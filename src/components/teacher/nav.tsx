@@ -6,6 +6,7 @@ const LINKS: [string, string, string?][] = [
   ['/teacher', 'Command Deck', 'Classroom'],
   ['/teacher/seating', 'Seating Chart'],
   ['/teacher/help', 'Project Help'],
+  ['/teacher/cfu', 'Check for Understanding'],
   ['/teacher/objectives', 'Objectives'],
   ['/teacher/campaign', 'Dungeon Campaign', 'Game'],
   ['/teacher/events', 'Classroom Events'],
@@ -30,6 +31,7 @@ export function TeacherNav({ isAdmin }: { isAdmin: boolean }) {
       ))}
       <div className="sect">Presentation</div>
       <Link href={`/display${q}`} target="_blank">Projector Display ↗</Link>
+      <Link href={`/display/checkpoint${q}`} target="_blank">Checkpoint Projector ↗</Link>
       {isAdmin && <><div className="sect">Admin</div><Link href="/teacher/admin" aria-current={path.startsWith('/teacher/admin') ? 'page' : undefined}>Demo Controls</Link></>}
     </>
   )

@@ -9,7 +9,8 @@
 6. **There is no Canvas integration**, by design. Canvas stays the gradebook. Game data never changes grades, and the help tracker's point deductions are recorded for the teacher to enter in Canvas by hand.
 7. **The projector refreshes every 15 seconds** instead of updating live in real time.
 8. **The voice uses the browser's built-in text-to-speech**, so quality and available voices vary by device. Sound effects are synthesized with WebAudio.
-9. **Hardware testing:** only emulated iPad, desktop and projector sizes in Chromium were tested, not physical iPads or Safari.
+9. **Live Checkpoint (CFU) uses polling, not Realtime.** Teacher and projector views poll every 3 seconds and students every 4 seconds. Timers are enforced by the server clock, so late answers are rejected whatever the browser shows. The interface is functional only; the visual redesign is pending. The 115-item True/False wording revision from OASIS is not imported because it is still pending approval there. Migration `002_live_checkpoint.sql` must be applied to the hosted database before the CFU pages work on a deployment.
+10. **Hardware testing:** only emulated iPad, desktop and projector sizes in Chromium were tested, not physical iPads or Safari.
 
 ## Recommendations
 - Before sharing a public URL, set `DEMO_PASSCODE` and `ADMIN_PASSCODE`, and set `DEMO_MODE=false` when you aren't demonstrating. Without `ADMIN_PASSCODE`, administrator access is disabled on deployments.

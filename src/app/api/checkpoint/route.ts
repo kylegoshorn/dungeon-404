@@ -1,0 +1,42 @@
+// Live Checkpoint polling endpoint (Dungeon 404 has no Realtime channel; clients poll every few seconds).
+//   student:            GET /api/checkpoint                    -> own class's current checkpoint + own answers
+//   teacher (private):  GET /api/checkpoint?q=<id>[&round=n]   -> roster, responses, private preview
+//   projector (staff):  GET /api/checkpoint?c=<classroom>      -> anonymous public boards only
+import { getDb } from '@/lib/db'
+import { getSessionUser } from '@/lib/auth'
+import { GameError } from '@/lib/game/engine'
+import { assertClassroom } from '@/lib/access'
+import { isUuid } from '@/lib/cfu/model'
+import { studentView, teacherView, projectorView } from '@/lib/cfu/server'
+
+export const dynamic = 'force-dynamic'
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
+
+export async function GET(req: Request) {
+  const user = await getSessionUser()
+  if (!user) return json({ error: 'Please sign in.' }, 401)
+  const url = new URL(req.url)
+  const q = url.searchParams.get('q'), c = url.searchParams.get('c'), roundRaw = url.searchParams.get('round')
+  try {
+    const db = await getDb()
+    if (user.role === 'student') {
+      if (q || c) return json({ error: 'Not available.' }, 404)
+      return json(await db.tx(t => studentView(t, user.id)))
+    }
+    if (q) {
+      if (!isUuid(q)) return json({ error: 'Invalid question.' }, 400)
+      return json(await db.tx(async t => {
+        const [row] = await t.query<{ classroom_id: string }>('select classroom_id from live_questions where id = $1', [q])
+        if (!row) throw new GameError('Question not found', 404)
+        await assertClassroom(t, user, row.classroom_id)
+        return teacherView(t, q, roundRaw ? Number(roundRaw) : null)
+      }))
+    }
+    if (c && isUuid(c)) return json(await db.tx(async t => { await assertClassroom(t, user, c); return projectorView(t, c) }))
+    return json({ error: 'Choose a class or question.' }, 400)
+  } catch (e) {
+    if (e instanceof GameError) return json({ error: e.message }, e.status)
+    console.error('[checkpoint api]', e)
+    return json({ error: 'Checkpoint temporarily unavailable.' }, 503)
+  }
+}

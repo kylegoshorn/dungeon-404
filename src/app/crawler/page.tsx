@@ -3,6 +3,7 @@ import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
 import { Avatar, ClassEmblem, ContentArt, Glyph } from '@/components/art'
 import { SystemTicker, CompanionQuip } from '@/components/ticker'
+import { LiveCheckpoint } from '@/components/live-checkpoint'
 import { LINES } from '@/lib/content/announcer'
 import type { ContentLike } from '@/components/art'
 
@@ -34,6 +35,8 @@ export default async function CrawlerInterface() {
           <span className="btn primary">Begin</span>
         </Link>
       ) : null}
+
+      <LiveCheckpoint />
 
       <div className="hud">
         <section className="panel" aria-labelledby="id-h">

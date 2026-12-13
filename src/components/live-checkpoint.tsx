@@ -1,0 +1,67 @@
+'use client'
+// Student-facing "Live Checkpoint" (teacher-facing: Check for Understanding). Functional UI; redesign pending.
+// Polls /api/checkpoint. Objective answers are submitted as the exact answer text (display order is irrelevant).
+import { useCallback, useEffect, useState, useTransition } from 'react'
+import { submitCheckpointAction } from '@/app/actions/cfu'
+import { Countdown } from '@/app/teacher/cfu/countdown'
+
+type Board = { id: string; mode: string; kind: string; question: string; choices: string[]; status: string; expiresAt: string | null; serverNow: number; round: number; attempt: number; responded: number; expected: number; revealed: boolean; counts: number[] | null; cards: string[]; correctChoice: number | null; classPercent: number | null; understanding: string | null; xp: number; reflectionBonusXp: number; setOrder: number | null; lesson: { title: string; objective: string } | null }
+type Item = { board: Board; own: { choice: number | null; text: string | null; attempt: number; answer: string | null } | null }
+
+export function LiveCheckpoint() {
+  const [items, setItems] = useState<Item[]>([])
+  const [idx, setIdx] = useState(0)
+  const [text, setText] = useState('')
+  const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
+  const [pending, start] = useTransition()
+  const load = useCallback(async () => {
+    const r = await fetch('/api/checkpoint', { cache: 'no-store' }).catch(() => null)
+    if (!r?.ok) return
+    const body = await r.json() as { items: Item[] }
+    setItems(body.items)
+  }, [])
+  useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t) }, [load])
+  if (!items.length) return null
+  const item = items[Math.min(idx, items.length - 1)], b = item.board
+  const open = b.status === 'open'
+  const answered = item.own && item.own.attempt === b.attempt
+  const send = (answer: string | null, body: string | null) => start(async () => {
+    const r = await submitCheckpointAction({ id: b.id, round: b.round, attempt: b.attempt, answer, text: body })
+    setMsg(r.ok ? { t: `Saved.${r.data.earned ? ` +${r.data.earned} XP` : ''}` } : { t: r.error, err: true })
+    if (r.ok) setText('')
+    load()
+  })
+  return (
+    <section className="panel hazard" aria-labelledby="lc-h">
+      <div className="row"><h2 id="lc-h" style={{ margin: 0 }}>Live Checkpoint</h2>
+        {items.length > 1 && items.map((it, i) => <button key={it.board.id} className={`btn xs ${i === idx ? '' : 'ghost'}`} onClick={() => { setIdx(i); setMsg(null) }}>Q{it.board.setOrder ?? i + 1}{it.own ? ' ✓' : ''}</button>)}
+        <span className="spacer" /><Countdown expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} />
+        {!open && <span className="chip">Closed</span>}
+      </div>
+      {b.lesson && <p className="dim">{b.lesson.title}</p>}
+      <p style={{ fontSize: '1.15rem' }}><strong>{b.question}</strong></p>
+      {b.kind === 'short' ? (
+        <form className="stack" onSubmit={e => { e.preventDefault(); if (text.trim()) send(null, text) }}>
+          <label className="sr" htmlFor="lc-text">Your response</label>
+          <textarea id="lc-text" rows={3} maxLength={1000} value={text} disabled={!open || pending} onChange={e => setText(e.target.value)} placeholder={item.own?.text ? 'Update your response…' : 'Type your response…'} />
+          <div className="row"><button className="btn primary" disabled={!open || pending || !text.trim()}>{item.own?.text ? 'Update response' : 'Submit'}</button>
+            {b.reflectionBonusXp ? <span className="dim">+{b.reflectionBonusXp} XP bonus for a reflection in the first 60 seconds.</span> : null}</div>
+          {item.own?.text && <p className="dim">Saved: “{item.own.text}”</p>}
+        </form>
+      ) : (
+        <div className="row" role="group" aria-label="Answer choices">
+          {b.choices.map((c, i) => {
+            const mine = item.own?.answer === c
+            const right = b.correctChoice === i
+            return <button key={i} className={`btn ${mine ? 'primary' : ''}`} aria-pressed={mine} disabled={!open || pending}
+              onClick={() => send(c, null)}>{c}{b.revealed && right ? ' ✔' : ''}{b.counts ? <span className="dim"> ({b.counts[i]})</span> : null}</button>
+          })}
+        </div>
+      )}
+      {answered && open && b.kind !== 'short' && <p className="muted">Answer saved — you can change it until time runs out.</p>}
+      {b.revealed && b.classPercent !== null && <p>Class result: {b.classPercent}% · {b.understanding}</p>}
+      {b.cards.length > 0 && <ul className="list">{b.cards.map((c, i) => <li key={i}>{c}</li>)}</ul>}
+      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
+    </section>
+  )
+}

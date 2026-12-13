@@ -20,7 +20,7 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 
 | Area | Status | Notes |
 |---|---|---|
-| CFU / Live Check / Live Poll | ❌ Missing | **The largest gap.** Being restored in Assignment 3. |
+| CFU / Live Check / Live Poll | ✅ Restored | Assignment 3: full bank, timers, moderation, XP and history. Uses polling instead of Realtime; visual redesign pending. |
 | Curriculum question bank (115 lessons, 460 + 4 questions) | ❌ Missing | Assignment 3 imports it unchanged. |
 | Weekly music video, ratings and reviews (Friday Throwback / Music Time Capsule) | ❌ Missing | |
 | Weekly XP CSV import | ❌ Missing | |
@@ -29,7 +29,7 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 | Actual classroom seating layout | 🟡 Partial | Same 26-seat shape and seat IDs. No 180° teacher view, landmarks or Home Screen app. |
 | Student account management | 🟡 Partial | Create, reset code, deactivate and move exist. Missing: edit name/tag, permanent delete, weekly-XP exclusion, directory filters. |
 | Project assistance tracking | ✅ / 🟡 | Same 3-free-then-1-point rule, logged from seats. Projects are Dungeon 404 objectives rather than OASIS assignments. |
-| XP progression and keycard rules | ✅ Parity | Same 20 thresholds, +100 one-time keys and undoable ledger. Automatic CFU XP depends on Assignment 3. |
+| XP progression and keycard rules | ✅ Parity | Same 20 thresholds, +100 one-time keys and undoable ledger. Automatic Live Checkpoint XP (+2 / +5 / reflection +5 bonus) restored in Assignment 3. |
 | Quarter lifecycle / week control / boss schedule | 🟡 Partial | Seasons and floors differ from the 9-week / boss-at-weeks-3, 6, 9 model. |
 | Class display (bell work, today's plan, success criteria, standards) | ❌ Missing | The Dungeon 404 display shows floor, events, rankings and feed instead. |
 | Mission Timer | ❌ Missing | |
@@ -37,40 +37,42 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 
 ---
 
-## 1. CFU (Check for Understanding) and Live Check — ❌ Missing
+## 1. CFU (Check for Understanding) and Live Check — ✅ Restored (Assignment 3; functional UI, redesign pending)
 
 OASIS is the reference throughout: migrations `20261009*`, `20261028*`, `20261031*`, `20261101031236`; `src/lib/live/*`, `src/lib/cfu/model.ts`, `src/app/api/live`, `src/app/api/cfu-library`, `src/components/live/*`, `src/components/cfu/*`.
 
 | OASIS capability | Dungeon 404 |
 |---|---|
-| **Ad-hoc Live Check / Live Poll.** Modes are `check` (scored) and `poll` (unscored). Kinds are multiple choice (2–6 distinct choices), True/False, short response and confidence (🟢/🟡/🔴). | ❌ |
-| **One current activity per class period.** Either one question or one objective set. Launching a new one archives the previous one under a per-period advisory lock. | ❌ |
-| **Timers enforced by the server clock.** Objective questions get 30 s, confidence 10 s, reflections 60 s and an objective set 90 s. Late submissions are rejected even if every browser disconnects. Reopen and reset start a fresh timer and keep the saved duration. | ❌ |
-| **Immutable launch snapshot.** It copies the prompt, choices, key, thresholds, lesson metadata and private teacher notes. Bank edits never change launched content or history. | ❌ |
-| **Randomized answers.** Choices are shuffled once per launch and the key is remapped by original position. The canonical answer text is stored, and scoring compares answer *content*, so "False" is always False. Shuffled order is stable across refresh, reopen and reset. | ❌ |
-| **Response collection.** Each response is unique per question, round, student and attempt. *End* closes responses. *Reopen* increments the attempt so each student can replace an answer once. *Reset* increments the round. All rounds stay in history. | ❌ |
-| **Launch roster snapshot.** Participation is counted against the launch roster. Accuracy uses submitted responses only, from each student's latest answer in the round. Non-responders never count as incorrect. | ❌ |
-| **Understanding recommendation.** 🟢 READY TO MOVE ON is ≥ ready (default 80). 🟡 QUICK REVIEW is ≥ review (default 60). Anything lower is 🔴 RETEACH. It uses unrounded accuracy and shows nothing when there are 0 responses. Thresholds can be set per launch. | ❌ |
-| **Close before reveal.** Results, keys and accuracy require the check to be closed *and* revealed (enforced on the server). Teachers keep a private preview. | ❌ |
-| **Anonymous projector** (`/live-results/[id]`). An explicit allowlist DTO with no names, IDs or unapproved text. Before reveal it shows no keys. It follows the class's next question. | ❌ |
-| **Moderated reflections.** Short responses stay private. The teacher edits or redacts, then approves a card for the projector, and can remove or clear cards. A replaced answer removes its approved card. | ❌ |
-| **XP rules (automatic, once per question across retries, reopen and reset).** +2 participation. +5 for a correct objective answer. Reflections earn +2, plus +5 if submitted within 60 s (7 total); a late reflection earns 2 XP until the teacher closes it. Receipts are stored in `live_xp_awards` and `live_correct_awards`. Correctness never appears on the public display. | ❌ |
+| **Ad-hoc Live Check / Live Poll.** Modes are `check` (scored) and `poll` (unscored). Kinds are multiple choice (2–6 distinct choices), True/False, short response and confidence (🟢/🟡/🔴). | ✅ |
+| **One current activity per class period.** Either one question or one objective set. Launching a new one archives the previous one under a per-period advisory lock. | ✅ |
+| **Timers enforced by the server clock.** Objective questions get 30 s, confidence 10 s, reflections 60 s and an objective set 90 s. Late submissions are rejected even if every browser disconnects. Reopen and reset start a fresh timer and keep the saved duration. | ✅ |
+| **Immutable launch snapshot.** It copies the prompt, choices, key, thresholds, lesson metadata and private teacher notes. Bank edits never change launched content or history. | ✅ |
+| **Randomized answers.** Choices are shuffled once per launch and the key is remapped by original position. The canonical answer text is stored, and scoring compares answer *content*, so "False" is always False. Shuffled order is stable across refresh, reopen and reset. | ✅ |
+| **Response collection.** Each response is unique per question, round, student and attempt. *End* closes responses. *Reopen* increments the attempt so each student can replace an answer once. *Reset* increments the round. All rounds stay in history. | ✅ |
+| **Launch roster snapshot.** Participation is counted against the launch roster. Accuracy uses submitted responses only, from each student's latest answer in the round. Non-responders never count as incorrect. | ✅ |
+| **Understanding recommendation.** 🟢 READY TO MOVE ON is ≥ ready (default 80). 🟡 QUICK REVIEW is ≥ review (default 60). Anything lower is 🔴 RETEACH. It uses unrounded accuracy and shows nothing when there are 0 responses. Thresholds can be set per launch. | ✅ |
+| **Close before reveal.** Results, keys and accuracy require the check to be closed *and* revealed (enforced on the server). Teachers keep a private preview. | ✅ |
+| **Anonymous projector** (`/live-results/[id]`). An explicit allowlist DTO with no names, IDs or unapproved text. Before reveal it shows no keys. It follows the class's next question. | ✅ `/display/checkpoint?c=<class>` (staff only); follows the class's current activity |
+| **Moderated reflections.** Short responses stay private. The teacher edits or redacts, then approves a card for the projector, and can remove or clear cards. A replaced answer removes its approved card. | ✅ |
+| **XP rules (automatic, once per question across retries, reopen and reset).** +2 participation. +5 for a correct objective answer. Reflections earn +2, plus +5 if submitted within 60 s (7 total); a late reflection earns 2 XP until the teacher closes it. Receipts are stored in `live_xp_awards` and `live_correct_awards`. Correctness never appears on the public display. | ✅ |
 | **Legacy optional "Award 5 XP to correct answers"** button for older questions. | ❌ (superseded by automatic XP) |
-| **History.** Paginated past questions, a round selector and a per-student roster with responses and bonus status. | ❌ |
-| **Realtime.** Only identity-free `live_signals` (period plus revision) are broadcast. Clients refetch an authorized snapshot. | ❌ (Dungeon 404 has no Realtime; a polling/refresh equivalent is needed) |
-| **Student panel** on the home and profile pages. Shows the current question, a countdown, a saved-answer confirmation and Q1/Q2/Q3 navigation for sets. | ❌ |
+| **History.** Paginated past questions, a round selector and a per-student roster with responses and bonus status. | 🟡 Latest 20 per class with a round selector and per-student roster; no page controls yet (the server function supports paging) |
+| **Realtime.** Only identity-free `live_signals` (period plus revision) are broadcast. Clients refetch an authorized snapshot. | 🟡 Polling instead: teacher and projector every 3 s, students every 4 s (`GET /api/checkpoint`), always returning the same authorized allowlist snapshot |
+| **Student panel** on the home and profile pages. Shows the current question, a countdown, a saved-answer confirmation and Q1/Q2/Q3 navigation for sets. | ✅ “Live Checkpoint” panel on `/crawler` |
 
 **Curriculum question bank (CFU Library)**
 
 | OASIS capability | Dungeon 404 |
 |---|---|
-| `curriculum/OASIS_CFU_Question_Bank_All_Grades.json` (SHA-256 `b16facd4…04fe1`), with **115 lessons and 460 questions**. Grade 6 has 37 lessons, Grade 7 has 38 and Grade 8 has 40. Each lesson has 3 objective questions (MC/TF) plus 1 reflection. World groups are Boot Sector, Code Caverns and Nexus Heights. | ❌ |
-| Grade → World → Lesson filtering. Preview, launch and edit per question. Quick launch for Q1, Q2, Q3, Reflection or the objective set. Selections are remembered locally. | ❌ |
-| Teacher editing: prompt, options, key and type; archive/restore of questions and lessons; duplicate; add alternate or recheck questions. Optimistic conflict detection rejects stale edits. | ❌ |
-| Append-only question revision history (`cfu_question_revisions`). | ❌ |
-| **Private teaching points** (`teacher_notes`): label, phase, *When to use*, what students need first, purpose, bubble reference and per-answer diagnostics. A content edit flags `needs_review`, which the teacher acknowledges. Notes never reach students or the projector. | ❌ |
-| Grade 8, Day 15 observation cards: hinge, recheck, "Painter · Find the condition" and "Painter · Two-action block", plus reviewed notes for Q1–Q4 (464 questions in total). | ❌ |
-| The 115-item True/False wording revision (`curriculum/revisions/observation-tf-v2`). It is **pending content approval** in OASIS itself and is *not* part of the active bank. | ➖ Do not import until approved |
+| `curriculum/OASIS_CFU_Question_Bank_All_Grades.json` (SHA-256 `b16facd4…04fe1`), with **115 lessons and 460 questions**. Grade 6 has 37 lessons, Grade 7 has 38 and Grade 8 has 40. Each lesson has 3 objective questions (MC/TF) plus 1 reflection. World groups are Boot Sector, Code Caverns and Nexus Heights. | ✅ |
+| Grade → World → Lesson filtering. Preview, launch and edit per question. Quick launch for Q1, Q2, Q3, Reflection or the objective set. Selections are remembered locally. | 🟡 Grade comes from the class; world group and lesson are chosen with URL parameters rather than remembered in local storage. Per-question launch, objective-set launch, edit and preview all work |
+| Teacher editing: prompt, options, key and type; archive/restore of questions and lessons; duplicate; add alternate or recheck questions. Optimistic conflict detection rejects stale edits. | ✅ |
+| Append-only question revision history (`cfu_question_revisions`). | ✅ |
+| **Private teaching points** (`teacher_notes`): label, phase, *When to use*, what students need first, purpose, bubble reference and per-answer diagnostics. A content edit flags `needs_review`, which the teacher acknowledges. Notes never reach students or the projector. | ✅ |
+| Grade 8, Day 15 observation cards: hinge, recheck, "Painter · Find the condition" and "Painter · Two-action block", plus reviewed notes for Q1–Q4 (464 questions in total). | ✅ |
+| The 115-item True/False wording revision (`curriculum/revisions/observation-tf-v2`). It is **pending content approval** in OASIS itself and is *not* part of the active bank. | ➖ Not imported (pending approval in OASIS) |
+
+**Where it lives:** `db/migrations/002_live_checkpoint.sql`, `db/curriculum/` (byte-identical OASIS bank and Day 15 files, checksum-verified on import), `src/lib/cfu/{model,curriculum,server}.ts`, `src/app/actions/cfu.ts`, `src/app/api/checkpoint/route.ts`, `src/app/teacher/cfu/`, `src/app/display/checkpoint/`, `src/components/live-checkpoint.tsx`, tests in `tests/cfu.test.ts`.
 
 **Naming for Dungeon 404:** students see **Live Checkpoint**. Teacher-facing academic text keeps **Check for Understanding (CFU)**.
 
@@ -220,7 +222,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 | Teacher XP range | ±500 per adjustment, bulk ≤ 200 students | 🟡 Custom XP ±100 by default (configurable); bulk ≤ 200 |
 | Ledger and audit | `xp_events` plus `audit_log` | ✅ `xp_events` with `request_id`, undo, audit |
 | Keys | Copper / Jade / Crystal; first award gives a **one-time +100 XP**; removing and re-awarding never repeats the bonus | ✅ Same (+100 once per season), plus a cosmetic loot box |
-| Live Check XP | +2 participation, +5 correct, reflection +2/+5 | ❌ until Assignment 3 |
+| Live Check XP | +2 participation, +5 correct, reflection +2/+5 | ✅ Same rules, once per question (category `checkpoint`) |
 | Display events | Named XP and key celebrations on the display; no names for live-check participation | 🟡 Announcer feed; celebrations per class are opt-in |
 | Boss schedule | Bosses at weeks 3, 6, 9 (Cipher Serpent, Firewall Titan, Glitch Warden); world = week band; a reveal-week popup runs Monday–Thursday | 🟡 Floors with bosses released and defeated by the teacher; no week-locked schedule or popup |
 
@@ -236,7 +238,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 | Week control | Weeks 1–9, "Start Week 1 Today", world derived from week | ❌ (floors replace weeks) |
 | Boss reveal / hide all | Locked to the scheduled week; audit-logged | 🟡 Floor boss release/defeat |
 | Class display content | Per grade: Bell Work, Today's Plan, Success Looks Like, Standards | ❌ |
-| Live Check / CFU Library / History | Yes | ❌ → Assignment 3 |
+| Live Check / CFU Library / History | Yes | ✅ `/teacher/cfu` |
 | Music Time Capsule | Yes | ❌ |
 | Weekly XP import | Yes | ❌ |
 | Student awards | Yes | 🟡 achievements |
@@ -251,7 +253,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 |---|---|---|
 | Profile: XP, level, keys, class crest | Yes | ✅ Crawler profile, level, keycards, race/class |
 | Avatar editor | Fantasy/cyber avatar (sanitized JSON) | ✅ Painted race/class art plus equipment (different system) |
-| Live Check panel | Yes | ❌ → Assignment 3 |
+| Live Check panel | Yes | ✅ Live Checkpoint on `/crawler` |
 | Rate the weekly song | Yes | ❌ |
 | Project help meter | Yes | ✅ |
 | Leaderboards and awards feed on the home page | Yes | 🟡 Class ranking (opt-in), system feed |
@@ -265,7 +267,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 
 ## Recommended order after CFU
 
-1. **CFU / Live Checkpoint** (Assignment 3, in progress).
+1. ~~**CFU / Live Checkpoint**~~ — restored in Assignment 3 (visual redesign by ChatGPT Work still to come).
 2. **Class display content.** Bell Work, Today's Plan, Success Looks Like and Standards per grade. Small and used daily.
 3. **Weekly XP CSV import.** Needs a stable external student code first; reuse `awardXp` with `request_id` and `setKeycard`.
 4. **Weekly awards** feed with custom title and bonus. This can reuse achievements as the storage layer.

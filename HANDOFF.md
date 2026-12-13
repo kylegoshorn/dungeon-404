@@ -8,7 +8,32 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Do not merge into it without the teacher's approval. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
-| `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU restoration. Every push gets a Vercel *preview* deployment. |
+| `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU restoration (all three done). Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Milestone 3 — Check for Understanding restored (Assignment 3)
+
+Teacher-facing name: **Check for Understanding** (`/teacher/cfu`). Student-facing name: **Live Checkpoint** (panel on `/crawler`). Projector: `/display/checkpoint?c=<class>`.
+The OASIS implementation was the reference throughout; nothing in OASIS was changed.
+
+### What exists now
+- **Curriculum bank.** The OASIS bank (`db/curriculum/OASIS_CFU_Question_Bank_All_Grades.json`, byte-identical, SHA-256 checked on import) plus the Grade 8 Day 15 observation cards and reviewed notes. That is 460 bank questions + 4 observation cards, across 115 lessons (G6 37, G7 38, G8 40). The import is repeat-safe and never overwrites teacher edits.
+- **Teacher page.** Class tabs → world group → lesson. Each question card shows the private *When to use* teaching point, the key and per-answer diagnostics. Per-question launch with understanding thresholds; launching Q1–Q3 as an objective set (90 s); editing with stale-edit conflict detection (content edits flag the teaching point for review); a teaching-point editor with *mark reviewed*; archive/restore of questions and lessons; + Recheck / + Alternate / + Extra; ad-hoc Live Check / Live Poll (MC, True/False, short, confidence); and history with a round selector.
+- **Live control.** A private roster with each student's answer. Private preview of accuracy and the 🟢/🟡/🔴 recommendation. End, Reveal (only after ending), Hide, Reopen (new attempt), Reset (new round) and Archive, for one question or the whole set. Reflection moderation: edit, approve, update, remove and clear board cards.
+- **Rules carried over from OASIS.** Server-clock timers (30 s objective / 10 s confidence / 60 s reflection / 90 s set). Choices are shuffled once per launch, and scoring uses answer *content*. XP is automatic and once per question: +2 participation, +5 correct, and +5 for a reflection within 60 s. Accuracy counts submitted answers only. The projector and student payloads come from an allowlist with no names, no IDs, no teaching points, and no key until the check is ended and revealed.
+- **Tests.** `tests/cfu.test.ts` has 10 tests. The full suite is 39/39 on PGlite and 39/39 on real Postgres 16. An end-to-end browser run against Postgres covered launching a set, a student answering Q1–Q3, the projector showing no key or teaching point, end + reveal, a reflection with the +7 XP total, moderation reaching the projector, and history.
+
+### ⚠️ Action needed before CFU works on Vercel
+**Migration `002_live_checkpoint.sql` has NOT been applied to the Dungeon 404 Supabase database** (`jlcadmjgqupqjjjfajma`). Production and previews share that database and have `AUTO_MIGRATE=false`, so until it is applied, `/teacher/cfu` and `/api/checkpoint` will return errors on deployments. The rest of the app is unaffected.
+To apply it once approved, run `DATABASE_URL=<Dungeon 404 URL> npm run db:setup` from a trusted machine. That command applies 002 under the migration lock and imports the curriculum. It is additive only: new tables, and no changes to existing ones.
+
+### Known gaps (documented in `docs/LIMITATIONS.md` and `FEATURE_PARITY.md` §1)
+- Polling (3–4 s) replaces OASIS Realtime.
+- History shows the latest 20 rows per class, with no paging controls.
+- Lesson selection is kept in the URL, not in local storage.
+- The OASIS True/False wording revision is not imported, because it is pending approval in OASIS.
+- The UI is deliberately plain; the visual redesign is for ChatGPT Work. The only navigation change is one sidebar link plus a "Checkpoint Projector" link.
 
 ---
 
