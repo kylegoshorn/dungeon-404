@@ -1,0 +1,3 @@
+import {AccessError,api,config,failure,validate} from '../server/backend.js';
+export default async function login(req,res){try{const b=validate(req,res),c=config();if(typeof b.email!=='string'||typeof b.password!=='string'||b.email.length>254||b.password.length>512)throw new AccessError(400,'Enter an email and password.');
+ const r=await api(c,'/auth/v1/token?grant_type=password',{key:c.key,token:null,method:'POST',body:{email:b.email,password:b.password}});if(!r.ok)throw new AccessError(r.status===429?429:401,'Sign-in unavailable or credentials incorrect.');const session=await r.json();return res.json({access_token:session.access_token})}catch(err){return failure(res,err)}}
