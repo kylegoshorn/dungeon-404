@@ -30,6 +30,11 @@ Each test runs against a fresh in-memory Postgres (PGlite) with the real migrati
 
 `npm run typecheck`: no errors. `npm run build`: succeeds, all routes compile.
 
+## Real Postgres (postgres.js driver)
+`TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5499/postgres npm test` runs all 20 tests against a real Postgres 16 server, with each test getting its own throwaway database. The browser end-to-end runs below were also repeated with the production build connected to real Postgres. All pass.
+
+*Fixed by this:* postgres.js JSON-encoded jsonb parameters a second time, so the first deploy to Supabase failed while seeding. The adapter now passes JSON text through unchanged.
+
 ## Browser end-to-end (Playwright + Chromium, production build)
 **Student:** every crawler page (Interface, Character, Loot, Inventory, Codex, Map, Feed) returns 200 with no console errors. Box open → reveal → skip works. Codex detail and crafting work. Equipping updates the avatar.
 
@@ -65,7 +70,6 @@ Pages scanned:
 All interactive targets are at least 44px. Reduced motion follows the OS setting and the in-app toggle. There is also a high-contrast toggle.
 
 ## Not tested
-- **Live Supabase and Vercel deployments.** These accounts could not be created from this environment; see LIMITATIONS.md. The Postgres code path (`postgres.js`) is the same SQL the tests run on PGlite, but it hasn't been run against a hosted database.
+- **Load testing** beyond the 75 demo students.
 - **Real Anthropic API calls.** No key was used, so AI drafting is covered only up to the "disabled / no key" behavior.
 - **Physical iPad Safari and real projector hardware.** Only emulated viewport sizes in Chromium were tested.
-- **Load testing** beyond 75 students.

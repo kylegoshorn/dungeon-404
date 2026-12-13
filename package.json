@@ -17,7 +17,7 @@
     "art:library": "node --experimental-strip-types scripts/art-library.ts"
   },
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

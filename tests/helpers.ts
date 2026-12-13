@@ -1,9 +1,26 @@
 import { openDb, migrate, type Db } from '../src/lib/db.ts'
 import { seedAll } from '../src/lib/seed.ts'
 
-/** Fresh in-memory Postgres (PGlite) with migrations + the full fictional demo seed. */
+/**
+ * Fresh database with migrations + the full fictional demo seed.
+ * Default: in-memory Postgres (PGlite). With TEST_DATABASE_URL set (a throwaway local server, never a
+ * real project), each call creates its own database there so the postgres.js driver path is tested too.
+ */
 export async function freshDb(): Promise<Db> {
-  const db = await openDb({ memory: true })
+  const admin = process.env.TEST_DATABASE_URL
+  let db: Db
+  if (admin) {
+    const { default: postgres } = await import('postgres')
+    const name = `d404_test_${Date.now()}_${Math.floor(Math.random() * 1e6)}`
+    const sql = postgres(admin, { max: 1, onnotice: () => {} })
+    await sql.unsafe(`create database ${name}`)
+    await sql.end()
+    const url = new URL(admin)
+    url.pathname = `/${name}`
+    db = await openDb({ url: url.toString() })
+  } else {
+    db = await openDb({ memory: true })
+  }
   await migrate(db)
   await db.tx(q => seedAll(q))
   return db

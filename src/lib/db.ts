@@ -21,7 +21,12 @@ export const j = (value: unknown) => JSON.stringify(value)
 
 async function createPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import('postgres')
-  const sql = postgres(url, { prepare: false, max: Number(process.env.DB_POOL_MAX ?? 5), idle_timeout: 20, connect_timeout: 15 })
+  const sql = postgres(url, {
+    prepare: false, max: Number(process.env.DB_POOL_MAX ?? 5), idle_timeout: 20, connect_timeout: 15,
+    // Parameters for json/jsonb are already JSON text (see `j()`). postgres.js would JSON.stringify them
+    // a second time and store a JSON *string* instead of an object, so pass text through unchanged.
+    types: { json: { to: 114, from: [114, 3802], serialize: (x: unknown) => (typeof x === 'string' ? x : JSON.stringify(x)), parse: (x: string) => JSON.parse(x) } },
+  })
   const wrap = (s: typeof sql): Queryable => ({
     async query<T>(text: string, params: unknown[] = []) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
