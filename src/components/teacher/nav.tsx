@@ -38,7 +38,7 @@ export function TeacherNav({ isAdmin }: { isAdmin: boolean }) {
 export function ClassTabs({ classes, current, base }: { classes: { id: string; name: string; student_count: number }[]; current: string | null; base: string }) {
   return (
     <nav className="class-tabs" aria-label="Classes">
-      {classes.map(c => <Link key={c.id} href={`${base}?c=${c.id}`} className={`btn sm ${c.id === current ? '' : 'ghost'}`} aria-current={c.id === current ? 'page' : undefined} aria-pressed={c.id === current}>{c.name} <span className="dim">({c.student_count})</span></Link>)}
+      {classes.map(c => <Link key={c.id} href={`${base}?c=${c.id}`} className={`btn sm ${c.id === current ? '' : 'ghost'}`} aria-current={c.id === current ? 'page' : undefined}>{c.name} <span className="dim">({c.student_count})</span></Link>)}
     </nav>
   )
 }

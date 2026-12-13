@@ -55,7 +55,7 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
           {msg && <p className="notice err" role="alert">{msg}</p>}
         </aside>
         <section className="panel">
-          <div className="tabs" role="tablist">{SLOTS.map(s => <button key={s.key} role="tab" aria-selected={slot === s.key} className="btn sm" aria-pressed={slot === s.key} onClick={() => setSlot(s.key)}>{s.label} ({items.filter(s.match).length})</button>)}</div>
+          <div className="tabs" role="tablist">{SLOTS.map(s => <button key={s.key} role="tab" aria-selected={slot === s.key} className="btn sm" onClick={() => setSlot(s.key)}>{s.label} ({items.filter(s.match).length})</button>)}</div>
           <div className="row" style={{ marginBottom: '.6rem' }}><span className="muted">Equipped: <strong>{eq(slot)?.name ?? 'nothing'}</strong></span><span className="spacer" />{equipped[slot] && <button className="btn sm ghost" disabled={pending} onClick={() => doEquip(null)}>Unequip</button>}</div>
           {list.length ? <div className="card-grid">{list.map(i => {
             const r = RARITY[i.rarity as Rarity] ?? RARITY.common

@@ -22,7 +22,7 @@ export default async function CampaignPage({ searchParams }: { searchParams: Pro
     <div className="stack">
       <div className="page-head"><div><div className="kicker">{season?.name ?? 'No active season'}{season ? ` · ${season.starts_on} → ${season.ends_on}` : ''}</div><h1>Dungeon Campaign</h1></div>
         <p className="muted" style={{ maxWidth: 520 }}>Nine floors per nine-week grading period, one per week. Floors and boss victories are controlled per grade campaign; every class in that grade shares the map.</p></div>
-      <nav className="class-tabs">{grades.map(x => <a key={x} className={`btn sm ${x === grade ? '' : 'ghost'}`} aria-pressed={x === grade} href={`/teacher/campaign?g=${x}`}>{x} grade campaign</a>)}</nav>
+      <nav className="class-tabs">{grades.map(x => <a key={x} className={`btn sm ${x === grade ? '' : 'ghost'}`} aria-current={(x === grade) ? 'page' : undefined} href={`/teacher/campaign?g=${x}`}>{x} grade campaign</a>)}</nav>
       <Campaign grade={grade} floors={floors as never} bosses={bosses as never} seasons={seasons as never} isAdmin={user.role === 'admin'} />
     </div>
   )

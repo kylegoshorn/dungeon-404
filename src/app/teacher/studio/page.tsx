@@ -31,7 +31,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
     <div className="stack">
       <div className="page-head"><div><div className="kicker">Teacher-only · nothing reaches students until you publish it</div><h1>System Content Studio</h1></div>
         <Link href="/teacher/studio/new" className="btn primary">Create from scratch</Link></div>
-      <div className="row">{STATUSES.map(s => <Link key={s} href={link({ status: s === status ? '' : s })} className={`btn sm ${s === status ? '' : 'ghost'}`} aria-pressed={s === status}>{s} ({counts.find(c => c.status === s)?.n ?? 0})</Link>)}</div>
+      <div className="row">{STATUSES.map(s => <Link key={s} href={link({ status: s === status ? '' : s })} className={`btn sm ${s === status ? '' : 'ghost'}`} aria-current={(s === status) ? 'page' : undefined}>{s} ({counts.find(c => c.status === s)?.n ?? 0})</Link>)}</div>
       <Generator kinds={STUDIO_KINDS.map(k => [k, KIND_LABEL[k]])} ai={ai} />
       <form className="row" action="/teacher/studio">
         <select name="kind" defaultValue={kind} aria-label="Type"><option value="">All types</option>{STUDIO_KINDS.map(k => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select>

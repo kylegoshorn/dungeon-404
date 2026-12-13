@@ -30,7 +30,7 @@ export default async function CrawlerInterface() {
       {(c.canChooseRace && !s.race_id) || (c.canChooseClass && !s.class_id) ? (
         <Link href="/crawler/character" className="panel hazard" style={{ display: 'flex', gap: '1rem', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
           <Glyph glyph="sparkle" color="#ffd23f" accent="#b46bff" size={56} />
-          <div className="grow"><div className="display" style={{ fontSize: '1.3rem', color: 'var(--hazard)' }}>{!s.race_id && c.canChooseRace ? 'RACE SELECTION UNLOCKED' : 'CLASS SELECTION UNLOCKED'}</div><div className="muted">The Office of Questionable Qualifications is ready for you. Tap to begin the selection event.</div></div>
+          <div className="grow"><div className="display-font" style={{ fontSize: '1.3rem', color: 'var(--hazard)' }}>{!s.race_id && c.canChooseRace ? 'RACE SELECTION UNLOCKED' : 'CLASS SELECTION UNLOCKED'}</div><div className="muted">The Office of Questionable Qualifications is ready for you. Tap to begin the selection event.</div></div>
           <span className="btn primary">Begin</span>
         </Link>
       ) : null}
@@ -59,7 +59,7 @@ export default async function CrawlerInterface() {
             <div className="stat"><div className="k">Level</div><div className="v portal">{s.level}</div></div>
             <div className="stat"><div className="k">Floor</div><div className="v term">B{c.floor}</div></div>
             <Link href="/crawler/loot" className="stat" style={{ textDecoration: 'none', color: 'inherit' }}><div className="k">Unopened Boxes</div><div className="v gold">{c.unopened}</div></Link>
-            <div className="stat"><div className="k">Keycards</div><div className="v" aria-label={`Copper ${s.copper_key ? 'earned' : 'not yet'}, Jade ${s.jade_key ? 'earned' : 'not yet'}, Crystal ${s.crystal_key ? 'earned' : 'not yet'}`}>
+            <div className="stat"><div className="k">Keycards</div><div className="v" role="img" aria-label={`Copper ${s.copper_key ? 'earned' : 'not yet'}, Jade ${s.jade_key ? 'earned' : 'not yet'}, Crystal ${s.crystal_key ? 'earned' : 'not yet'}`}>
               <span style={{ opacity: s.copper_key ? 1 : .25 }}><Glyph glyph="key" color="#d9734e" size={28} /></span><span style={{ opacity: s.jade_key ? 1 : .25 }}><Glyph glyph="key" color="#4fd18b" size={28} /></span><span style={{ opacity: s.crystal_key ? 1 : .25 }}><Glyph glyph="key" color="#9cd6ff" size={28} /></span></div></div>
             <div className="stat"><div className="k">Salvage</div><div className="v">{s.salvage}</div></div>
           </div>
@@ -79,7 +79,7 @@ export default async function CrawlerInterface() {
             <div className="panel-title"><h2 id="obj-h">Current Academic Objectives</h2><Link href="/crawler/map" className="btn xs">Map</Link></div>
             {required.length ? <ul className="list">{required.map(o => (
               <li key={o.id} className="objective">
-                <span className={`check ${o.status === 'complete' ? 'done' : o.status === 'excused' ? 'excused' : ''}`} aria-label={o.status === 'complete' ? 'Verified complete' : o.status === 'excused' ? 'Excused' : 'Not yet verified'}>{o.status === 'complete' ? '✓' : o.status === 'excused' ? '–' : ''}</span>
+                <span role="img" className={`check ${o.status === 'complete' ? 'done' : o.status === 'excused' ? 'excused' : ''}`} aria-label={o.status === 'complete' ? 'Verified complete' : o.status === 'excused' ? 'Excused' : 'Not yet verified'}>{o.status === 'complete' ? '✓' : o.status === 'excused' ? '–' : ''}</span>
                 <div className="grow"><div className="t">{o.title}</div><div className="s"><span className="cat">{o.category}</span> · {o.game_label || 'Objective'} · Floor {o.floor_number}{o.due_on ? ` · Due ${new Date(o.due_on + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}</div></div>
               </li>))}</ul> : <p className="muted">No objectives have been posted for your floor yet.</p>}
             <p className="dim" style={{ marginTop: '.6rem' }}>Checkmarks appear only after your teacher verifies an objective. Official grades live in Canvas.</p>

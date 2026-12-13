@@ -11,8 +11,10 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "node --experimental-strip-types scripts/db.ts migrate",
     "db:seed": "node --experimental-strip-types scripts/db.ts seed",
+    "db:content": "node --experimental-strip-types scripts/db.ts content",
     "db:setup": "node --experimental-strip-types scripts/db.ts setup",
-    "test": "node --experimental-strip-types --test tests/*.test.ts"
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "art:library": "node --experimental-strip-types scripts/art-library.ts"
   },
   "engines": {
     "node": ">=22"

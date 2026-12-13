@@ -84,7 +84,7 @@ export function CharacterSelect({ crawler, races, classes, raceUnlock, classUnlo
       <div className="select-stage">
         <aside className="panel preview" aria-label="Preview">
           <div className="spotlight"><Avatar raceArt={(race?.data.art as string) ?? 'human'} palette={crawler.palette} size={210} label="Preview portrait" /></div>
-          <div className="row" style={{ justifyContent: 'center' }}><ClassEmblem klass={klass} size={64} /><div style={{ textAlign: 'left' }}><div className="display" style={{ fontSize: '1.1rem' }}>{race?.name ?? 'No race yet'}</div><div className="mono" style={{ color: 'var(--gold)' }}>{klass?.name ?? (crawler.level >= classUnlock ? 'Choose a class' : `Class unlocks at level ${classUnlock}`)}</div></div></div>
+          <div className="row" style={{ justifyContent: 'center' }}><ClassEmblem klass={klass} size={64} /><div style={{ textAlign: 'left' }}><div className="display-font" style={{ fontSize: '1.1rem' }}>{race?.name ?? 'No race yet'}</div><div className="mono" style={{ color: 'var(--gold)' }}>{klass?.name ?? (crawler.level >= classUnlock ? 'Choose a class' : `Class unlocks at level ${classUnlock}`)}</div></div></div>
           {race && <p className="muted" style={{ marginTop: '.6rem' }}><strong>{String(race.data.ability)}:</strong> {String(race.data.abilityText)}</p>}
           {klass && <p className="muted"><strong>{String(klass.data.ability)}:</strong> {String(klass.data.abilityText)}</p>}
           {combo && <p className="notice">{combo}</p>}
@@ -95,8 +95,8 @@ export function CharacterSelect({ crawler, races, classes, raceUnlock, classUnlo
         <section className="panel">
           <div className="row" style={{ marginBottom: '.8rem' }}>
             <div className="tabs" role="tablist" style={{ margin: 0 }}>
-              <button role="tab" aria-selected={tab === 'race'} className="btn sm" aria-pressed={tab === 'race'} onClick={() => setTab('race')}>Races ({races.filter(r => r.available).length}/{races.length})</button>
-              <button role="tab" aria-selected={tab === 'class'} className="btn sm" aria-pressed={tab === 'class'} disabled={crawler.level < classUnlock} onClick={() => setTab('class')}>Classes {crawler.level < classUnlock ? `(Lv ${classUnlock})` : `(${classes.filter(k => k.available).length}/${classes.length})`}</button>
+              <button role="tab" aria-selected={tab === 'race'} className="btn sm" onClick={() => setTab('race')}>Races ({races.filter(r => r.available).length}/{races.length})</button>
+              <button role="tab" aria-selected={tab === 'class'} className="btn sm" disabled={crawler.level < classUnlock} onClick={() => setTab('class')}>Classes {crawler.level < classUnlock ? `(Lv ${classUnlock})` : `(${classes.filter(k => k.available).length}/${classes.length})`}</button>
             </div>
             <span className="spacer" />
             <input aria-label="Search" placeholder="Search…" value={query} onChange={e => setQuery(e.target.value)} style={{ maxWidth: 200 }} />

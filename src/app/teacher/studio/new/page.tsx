@@ -17,7 +17,7 @@ export default async function NewContent({ searchParams }: { searchParams: Promi
   return (
     <div className="stack">
       <Link href="/teacher/studio" className="dim">← Content Studio</Link>
-      <nav className="row">{STUDIO_KINDS.map(x => <Link key={x} href={`/teacher/studio/new?kind=${x}`} className={`btn xs ${x === kind ? '' : 'ghost'}`} aria-pressed={x === kind}>{x}</Link>)}</nav>
+      <nav className="row">{STUDIO_KINDS.map(x => <Link key={x} href={`/teacher/studio/new?kind=${x}`} className={`btn xs ${x === kind ? '' : 'ghost'}`} aria-current={(x === kind) ? 'page' : undefined}>{x}</Link>)}</nav>
       <Editor key={kind} initial={{ id: null, kind, name: '', rarity: seed.rarity as string ?? 'common', slot: (seed.slot as string) ?? null, description: '', data: seed.data ?? {}, status: 'draft', origin: 'teacher', grades: ['6th', '7th', '8th'], seasonal: false, owners: 0 }} art={ART_KEYS} rewards={rewards as never} />
     </div>
   )

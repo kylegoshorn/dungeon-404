@@ -17,7 +17,7 @@ export function Objectives({ classroomId, grade, objectives, selected, roster, p
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, ok: string, after?: () => void) => start(async () => { const r = await fn(); setMsg(r.ok ? { t: ok } : { t: r.error ?? 'Error', err: true }); if (r.ok) { after?.(); router.refresh() } })
   const edit = (o: Obj) => setForm({ id: o.id, floor: o.floor_number, title: o.title, category: o.category, gameLabel: o.game_label, description: o.description, dueOn: o.due_on ?? '', optional: o.optional })
   const list = objectives.filter(o => !floor || o.floor_number === floor)
-  const status = (ids: string[], s: 'complete' | 'excused' | 'clear') => selected && run(() => objectiveStatusAction(selected.id, ids, s), `${ids.length} updated`)
+  const status = (ids: string[], s: 'complete' | 'excused' | 'clear') => selected && ids.length > 0 && run(() => objectiveStatusAction(selected.id, ids, s), `${ids.length} updated`)
   return (
     <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', alignItems: 'start' }}>
       <section className="panel stack">
@@ -51,8 +51,8 @@ export function Objectives({ classroomId, grade, objectives, selected, roster, p
         {!selected ? <p className="muted">Select an objective to verify completion.</p> : <>
           <div className="panel-title"><h2>Verify: {selected.title}</h2></div>
           <div className="row">
-            <button className="btn sm term" disabled={pending} onClick={() => status(roster.filter(r => !progress[r.id]).map(r => r.id), 'complete')}>Mark everyone else complete</button>
-            <button className="btn sm ghost" disabled={pending} onClick={() => confirm('Clear all verification for this objective?') && status(roster.map(r => r.id), 'clear')}>Clear all</button>
+            <button className="btn sm term" disabled={pending || roster.every(r => progress[r.id])} onClick={() => status(roster.filter(r => !progress[r.id]).map(r => r.id), 'complete')}>Mark everyone else complete ({roster.filter(r => !progress[r.id]).length})</button>
+            <button className="btn sm ghost" disabled={pending || !roster.some(r => progress[r.id])} onClick={() => confirm('Clear all verification for this objective?') && status(roster.map(r => r.id), 'clear')}>Clear all</button>
           </div>
           <table><tbody>{roster.map(r => (
             <tr key={r.id}><td>{r.name} <span className="dim mono">{r.crawler}</span></td>

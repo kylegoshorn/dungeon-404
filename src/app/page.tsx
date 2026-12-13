@@ -60,7 +60,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
             {staff.map(s => (
               <form key={s.id} action={demoLogin} className="panel" style={{ display: 'grid', gap: '.5rem' }}>
                 <input type="hidden" name="userId" value={s.id} />
-                <strong className="display">{s.role === 'admin' ? 'Dungeon Overseer' : 'Dungeon Master (Teacher)'}</strong>
+                <strong className="display-font">{s.role === 'admin' ? 'Dungeon Overseer' : 'Dungeon Master (Teacher)'}</strong>
                 <span className="dim">{s.display_name}</span>
                 {needsPass && <input name="passcode" type="password" placeholder="Demo passcode" aria-label="Demo passcode" />}
                 <button className="btn primary">Enter as {s.role === 'admin' ? 'Admin' : 'Teacher'}</button>
