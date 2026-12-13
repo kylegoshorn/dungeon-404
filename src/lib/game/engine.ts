@@ -211,7 +211,8 @@ export async function openBox(q: Queryable, studentId: string, boxUuid: string) 
       `select c.id, c.name, c.kind, c.rarity, (i.content_id is not null) as owned from content c
        left join inventory i on i.content_id = c.id and i.student_id = $1
        where c.status = 'published' and c.kind in ('item','companion','title','frame','background') and c.rarity = $2
-         and coalesce((c.data->>'lootable')::boolean, true)`, [studentId, rarity])
+         and coalesce((c.data->>'lootable')::boolean, true)
+         and exists (select 1 from students s join classrooms cl on cl.id = s.classroom_id where s.user_id = $1 and cl.campaign_grade = any(c.grades))`, [studentId, rarity])
     if (!candidates.length) continue
     const fresh = candidates.filter(c => !c.owned)
     // 75% of the time prefer an undiscovered collectible when one exists: reduces duplicate frustration.

@@ -1,0 +1,23 @@
+'use client'
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { createStudentAction } from '@/app/actions/teacher'
+
+export function AddStudent({ classroomId }: { classroomId: string }) {
+  const router = useRouter()
+  const [pending, start] = useTransition()
+  const [f, setF] = useState({ realName: '', crawlerName: '', code: '' })
+  const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
+  return (
+    <details className="panel">
+      <summary><strong>Add a fictional student</strong> <span className="dim">(demo only: do not enter real student information)</span></summary>
+      <form className="row" style={{ marginTop: '.6rem' }} onSubmit={e => { e.preventDefault(); start(async () => { const r = await createStudentAction({ classroomId, ...f }); setMsg(r.ok ? { t: `Added ${f.crawlerName}. They sign in with their crawler name and code.` } : { t: r.error, err: true }); if (r.ok) { setF({ realName: '', crawlerName: '', code: '' }); router.refresh() } }) }}>
+        <input required placeholder="Display name" maxLength={80} value={f.realName} onChange={e => setF({ ...f, realName: e.target.value })} />
+        <input required placeholder="Crawler tag" pattern="[A-Za-z0-9_-]{3,20}" value={f.crawlerName} onChange={e => setF({ ...f, crawlerName: e.target.value })} />
+        <input required placeholder="Login code (4–10 digits)" inputMode="numeric" pattern="\d{4,10}" value={f.code} onChange={e => setF({ ...f, code: e.target.value.replace(/\D/g, '').slice(0, 10) })} />
+        <button className="btn" disabled={pending}>Add</button>
+      </form>
+      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
+    </details>
+  )
+}

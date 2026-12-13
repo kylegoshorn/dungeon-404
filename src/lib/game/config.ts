@@ -46,7 +46,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   deductionPerExtraHelp: 1,
   rankingsDefault: false,
   companionQuips: true,
-  ai: { enabled: false, monthlyRequestLimit: 0, model: 'claude-haiku-5-5' },
+  ai: { enabled: false, monthlyRequestLimit: 0, model: 'claude-opus-5-5' },
   expectations: [
     'Bell work is completed within three minutes after the bell.',
     'Typing.com practice averages three minutes per school day (15 minutes per week).',

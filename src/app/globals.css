@@ -272,3 +272,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
 ul.plain li { padding: .15rem 0; }
 .floor-scene { display: block; overflow: hidden; border-radius: 12px; }
 .floor-scene svg { display: block; width: 100%; height: auto; }
+label.row { flex-wrap: nowrap; align-items: center; }
+label.row input[type=checkbox] { flex: none; width: 20px; height: 20px; }
+.display .floor-scene svg { max-height: 30vh; }
+.display { align-content: start; }
+.rcard .acts .keychip { min-width: 30px; }
