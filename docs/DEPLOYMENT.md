@@ -23,7 +23,7 @@ Everything below fits within free tiers: a Supabase free project, a Vercel Hobby
 4. Dungeon 404 does **not** use Supabase Auth or the Supabase client keys. The server connects with the database connection string only. You don't need to copy the publishable or anon key anywhere.
 
 ## 3. Vercel project `dungeon-404`
-1. In Vercel, choose **Add New → Project** and import the `dungeon-404` repository. The framework preset is Next.js and the defaults are fine.
+1. In Vercel, choose **Add New → Project** and import the `dungeon-404` repository. Make sure **Framework Preset = Next.js** and **Node.js 22.x** (Settings → Build and Deployment); a blank preset deploys but every page returns 404.
 2. Under **Environment Variables**, add:
 
    | Name | Value |
