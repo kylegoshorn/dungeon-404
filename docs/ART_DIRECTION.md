@@ -1,10 +1,13 @@
 # Art direction
 
-Dungeon 404's look: **friendly corporate-dungeon cartoon.** Think a cheerful sticker sheet that a slightly sinister game-show corporation printed. Everything is **original**. Do not imitate Dungeon Crawler Carl, or any other franchise's characters, logos, illustration style or assets.
+Dungeon 404 combines hand-painted industrial character portraits and floor scenes with a modular vector equipment system. The painted set uses warm ochre light, violet rim light and teal shadows. Original species portraits have transparent backgrounds so the existing equipment, frame and background layers stay visible.
 
-All art is SVG **generated in code** (`src/lib/art`) so it is tiny, crisp on a projector, themeable and safe: the Content Studio picks from allow-listed art keys and colors and never accepts raw SVG. View everything in [art-library.html](art-library.html).
+The 30 species, 30 class emblems and nine floors have stable files in `public/art/crawl`. The running app resolves approved content IDs through `src/lib/art/painted.ts`. Teacher-created content can use the existing vector kit. The original experiment and its additional companion and item art are preserved in `experiments/crawler-interface`.
 
-## Rules
+Run `npm run art:library` to refresh the illustrated catalog. [Art library](art-library.html)
+
+## Vector art rules
+
 1. **Outline:** 3.5px ink outline (`INK #1b1128`) with round joins and caps. Small details use 2.5px.
 2. **Fill:** flat fills, **one** soft white highlight (`shine()`), at most one shadow tone (`tone(hex, -0.2)`). No gradients on characters; scenes may use simple gradients.
 3. **Shapes:** chunky, rounded, slightly oversized heads, readable at 40px. Silhouettes must be distinct (for Codex silhouettes).

@@ -1,11 +1,11 @@
 # Known limitations and recommendations
 
 ## Not completed in this build
-1. **The hosted environment was not created.** This build environment had no access to create a GitHub repository, Supabase project or Vercel project in your accounts. The GitHub CLI token was invalid, and no Supabase or Vercel connector was available. The code is ready, and [DEPLOYMENT.md](DEPLOYMENT.md) covers the roughly 15 minutes of steps (all free tiers). Until then the app runs locally with an embedded database.
+1. **Hosting.** Dungeon 404 has its own GitHub repository and Vercel project. Hosted database connectivity and provider-specific policies still need independent verification for this branch.
 2. **The Supabase and Postgres code path has not been tested against a hosted database.** The SQL is standard Postgres and is exercised by every test on PGlite (Postgres compiled to WASM), but connection pooling and latency on Supabase haven't been verified.
 3. **AI drafting has not been tested against the live API.** No API key was used, to avoid charges. The code uses the official Anthropic SDK with structured output and a server-side refusal fallback. Treat it as untested until you enable it with a small monthly limit.
 4. **Authentication is custom (scrypt + database sessions), not Supabase Auth.** This keeps the experiment fully separate and lets students log in with a crawler tag and a code. There is no password-reset email; teachers reset student codes, and the admin manages staff.
-5. **The art is procedural SVG, not painted or AI-generated images.** Image-generation credits were not spent. The SVG art is consistent, original and scales to a projector, but it is simpler than illustrated art.
+5. **Artwork coverage.** All 30 starter species, 30 class emblems and nine floors use original painted assets. Companions, equipment and bosses in the Next.js app currently use the vector kit.
 6. **There is no Canvas integration**, by design. Canvas stays the gradebook. Game data never changes grades, and the help tracker's point deductions are recorded for the teacher to enter in Canvas by hand.
 7. **The projector refreshes every 15 seconds** instead of updating live in real time.
 8. **The voice uses the browser's built-in text-to-speech**, so quality and available voices vary by device. Sound effects are synthesized with WebAudio.

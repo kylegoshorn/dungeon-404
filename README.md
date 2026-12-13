@@ -78,7 +78,7 @@ Admins see every class and can also use **Settings** (game rules, AI settings), 
 | Area | What's there |
 |---|---|
 | Content library | 30 races, 30 classes, 100 items (headwear/accessory/tool/artifact), 20 companions, 30 titles, 15 frames, 12 backgrounds, 12 avatar colors, 57 achievements, 6 loot boxes, 9 floors, 9 bosses, 10 classroom events, 12 corporate departments, 15 ads. 367 entries in total. |
-| Art | Original layered SVG generated in code: race portraits, item glyphs, companions, frames, backgrounds, floor scenes, bosses, loot boxes and 8 announcer expressions. See [docs/art-library.html](docs/art-library.html) and [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md). |
+| Art | 69 painted WebP assets cover starter species, class emblems and floors. Vector layers supply equipment, frames, backgrounds, bosses, loot boxes and eight announcer expressions. See [docs/art-library.html](docs/art-library.html) and [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md). |
 | Announcer | **H.A.L.L. Monitor** (Hyper-Advanced Learning Liaison), working for **Glimmerdyne Interstellar Edutainment Holdings**. Lines are assembled from template banks with thousands of combinations. There are synthesized sound effects and optional browser text-to-speech voice, both off with mute. |
 | Progression | OASIS XP rules unchanged: 20 levels (0…1090 XP), quick XP 1/2/5/10, custom up to ±100, keycards +100 once per season, 3 free helps. |
 | Loot | 6 rarities, free, cosmetic only, odds published, skip button, one box per level, milestone boxes at levels 5/10/15/20, keycard boxes, no near-miss animations, no purchase, and a duplicate → salvage → craft path to every loot collectible. |
