@@ -1,7 +1,7 @@
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
-import { getConfig, activeSeasonId } from '@/lib/game/engine'
-import { helpRoster } from '@/lib/game/help'
+import { getConfig } from '@/lib/game/engine'
+import { campaignProjects, helpRoster } from '@/lib/game/help'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
 import { ClassTabs } from '@/components/teacher/nav'
 import { HelpTracker } from './tracker'
@@ -16,8 +16,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
   const cls = pickClass(classes, c)
   if (!cls) return <p>No classes.</p>
   const cfg = await getConfig(db)
-  const season = await activeSeasonId(db)
-  const projects = season ? await db.query<{ id: string; title: string; floor_number: number }>(`select id, title, floor_number from objectives where season_id = $1 and grade = $2 and category = 'Project' order by floor_number desc`, [season, cls.campaign_grade]) : []
+  const projects = await campaignProjects(db, cls.campaign_grade)
   const project = projects.find(x => x.id === p) ?? projects[0]
   const roster = project ? await helpRoster(db, cls.id, project.id) : []
   return (

@@ -2,7 +2,7 @@
 // the projector, achievements, or game progression. Teachers keep full discretion via exemptions/overrides.
 import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
-import { getConfig, audit, GameError } from './engine.ts'
+import { activeSeasonId, getConfig, audit, GameError } from './engine.ts'
 
 export function helpSummary(used: number, exempt: number, freeHelps: number, perHelp: number, override: number | null, exemptAll: boolean) {
   const counted = Math.max(0, used - exempt)
@@ -46,6 +46,15 @@ export async function setHelpOverride(q: Queryable, studentId: string, objective
     on conflict (student_id, objective_id) do update set deduction_override = excluded.deduction_override, exempt_all = excluded.exempt_all, note = excluded.note, updated_by = excluded.updated_by, updated_at = now()`,
   [studentId, objectiveId, deduction, exemptAll, note.slice(0, 200), actorId])
   await audit(q, actorId, 'help.override', 'student', studentId, { objectiveId, deduction, exemptAll })
+}
+
+export async function campaignProjects(q: Queryable, grade: string) {
+  const season = await activeSeasonId(q)
+  if (!season) return []
+  return q.query<{ id: string; title: string; floor_number: number }>(
+    `select id, title, floor_number from objectives
+     where season_id = $1 and grade = $2 and category = 'Project'
+     order by floor_number desc, title, id`, [season, grade])
 }
 
 export async function helpRoster(q: Queryable, classroomId: string, objectiveId: string) {

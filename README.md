@@ -54,7 +54,7 @@ There are 3 demo classes: 6th grade Period 5, 7th grade Period 3 and 8th grade P
 
 ### 2. Teacher (10 minutes) — log in as `demo.teacher`
 1. **Command Deck:** class tabs, search, and per-card quick XP (+1/+2/+5/+10, −1) with a reason. Use **Select** to bulk-award a whole class. Keycard chips (Copper/Jade/Crystal, +100 XP once each per season). **Undo last** and a recent-XP table with per-row undo.
-2. **Seating Chart:** tap a seat to award XP, using the 4×8 OASIS layout. *Arrange* mode moves students.
+2. **Seating Chart:** tap a seat to award XP, using the 4×8 classroom layout. *Arrange* moves students. Choose **Project help**, pick a project, then tap a seat to record assistance. **Exempt requests** and **Undo last help** use the same private records as the Project Help tracker.
 3. **Project Help:** private tracker. 3 free helps per project, then −1 point each. Exempt, override, undo and notes are available, and everything is audited. Students never see other students' help counts.
 4. **Objectives:** create bell work, mini-challenges, quizzes and projects for a floor, then mark them complete or excused in a grid.
 5. **Campaign:** release or lock floors per grade, choose bosses, and **confirm boss defeat**. Bosses are never automatic.
