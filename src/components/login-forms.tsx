@@ -1,0 +1,27 @@
+'use client'
+import { useActionState } from 'react'
+import { staffLogin, studentLogin, type LoginState } from '@/app/actions/auth'
+
+export function StudentLogin() {
+  const [state, action, pending] = useActionState<LoginState, FormData>(studentLogin, {})
+  return (
+    <form action={action} className="stack">
+      <label>Crawler name<input name="crawler" autoComplete="username" required maxLength={20} placeholder="e.g. TurboGoose42" /></label>
+      <label>Access code<input name="code" type="password" inputMode="numeric" autoComplete="current-password" required maxLength={10} /></label>
+      {state.error && <p className="notice err" role="alert">{state.error}</p>}
+      <button className="btn portal" disabled={pending}>{pending ? 'Authenticating…' : 'Enter the Dungeon'}</button>
+    </form>
+  )
+}
+
+export function StaffLogin() {
+  const [state, action, pending] = useActionState<LoginState, FormData>(staffLogin, {})
+  return (
+    <form action={action} className="stack">
+      <label>Username<input name="username" autoComplete="username" required maxLength={32} /></label>
+      <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+      {state.error && <p className="notice err" role="alert">{state.error}</p>}
+      <button className="btn" disabled={pending}>{pending ? 'Checking…' : 'Dungeon Management Login'}</button>
+    </form>
+  )
+}

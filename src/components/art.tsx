@@ -1,0 +1,98 @@
+// React wrappers around the SVG art kit. All markup comes from trusted generator code; content rows
+// only select art keys and validated colors, so no user text is ever injected into SVG.
+import { svg, paletteHex, RARITY, type Rarity, INK } from '@/lib/art/kit'
+import { portraitSvg } from '@/lib/art/portraits'
+import { glyphSvg } from '@/lib/art/glyphs'
+import { companionSvg } from '@/lib/art/companions'
+import { FRAMES, BACKGROUNDS, BOSS_ART, boxSvg, floorSvg, systemFaceSvg } from '@/lib/art/scenes'
+
+type Data = Record<string, unknown> | null | undefined
+export type ContentLike = { id: string; kind: string; name: string; rarity?: string | null; slot?: string | null; data?: Data }
+
+const HEX = /^#[0-9a-fA-F]{6}$/
+const safeHex = (v: unknown, fb: string) => (typeof v === 'string' && HEX.test(v) ? v : fb)
+const str = (v: unknown, fb = '') => (typeof v === 'string' ? v : fb)
+
+function Svg({ html, className, label, size }: { html: string; className?: string; label?: string; size?: number | string }) {
+  return <span className={`art ${className ?? ''}`} style={size ? { width: size, height: size } : undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} dangerouslySetInnerHTML={{ __html: html }} />
+}
+
+export function Glyph({ glyph, color, accent = '#ffd23f', size, label }: { glyph: string; color?: string; accent?: string; size?: number | string; label?: string }) {
+  return <Svg size={size} label={label} html={svg(glyphSvg(glyph, safeHex(color, '#8b5cf6'), safeHex(accent, '#ffd23f')), '0 0 64 64')} />
+}
+
+export function ClassEmblem({ klass, size = 64 }: { klass: ContentLike | null | undefined; size?: number }) {
+  if (!klass) return <Svg size={size} label="No class yet" html={svg(`<path d="M32 3 L58 17 V47 L32 61 L6 47 V17 Z" fill="#2a2338" stroke="${INK}" stroke-width="3.5"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#6b6480" font-family="monospace">?</text>`, '0 0 64 64')} />
+  const c = safeHex(klass.data?.color, '#8b5cf6')
+  const inner = glyphSvg(str(klass.data?.glyph, 'sparkle'), c, '#ffd23f')
+  return <Svg size={size} label={`${klass.name} emblem`} html={svg(`<path d="M32 2 L60 17 V47 L32 62 L4 47 V17 Z" fill="#1d1730" stroke="${INK}" stroke-width="3.5"/><path d="M32 7 L55 19.5 V44.5 L32 57 L9 44.5 V19.5 Z" fill="none" stroke="${c}" stroke-width="2.5" opacity=".9"/><g transform="translate(14 14) scale(.5625)">${inner}</g>`, '0 0 64 64')} />
+}
+
+export function RarityTile({ rarity, children, size }: { rarity?: string | null; children: React.ReactNode; size?: number }) {
+  const r = RARITY[(rarity ?? 'common') as Rarity] ?? RARITY.common
+  return <span className={`tile rarity-${rarity ?? 'common'}`} style={{ ['--rc' as string]: r.color, ['--rg' as string]: r.glow, width: size, height: size }}>{children}</span>
+}
+
+/** Renders any content row's artwork by kind. */
+export function ContentArt({ item, size = 64, silhouette = false }: { item: ContentLike; size?: number; silhouette?: boolean }) {
+  const d = item.data ?? {}
+  let html = ''
+  switch (item.kind) {
+    case 'race': html = svg(portraitSvg(str(d.art, 'human'), '#8b5cf6'), '0 0 120 120'); break
+    case 'class': return <span className={silhouette ? 'silhouette' : ''}><ClassEmblem klass={item} size={size} /></span>
+    case 'companion': html = svg(companionSvg(str(d.art)), '0 0 64 64'); break
+    case 'frame': html = svg(`<rect x="10" y="10" width="120" height="120" rx="22" fill="#241d33"/>` + (FRAMES[str(d.art)] ?? FRAMES['standard-issue'])('#5ee06b'), '0 0 140 140'); break
+    case 'background': html = svg((BACKGROUNDS[str(d.art)] ?? BACKGROUNDS['holding-cell'])(), '0 0 120 120'); break
+    case 'boss': html = svg((BOSS_ART[str(d.art)] ?? BOSS_ART['bug-king'])(), '0 0 200 200'); break
+    case 'box': html = svg(boxSvg(safeHex(d.color, '#9aa3b5'), escapeText(str(d.label, 'BOX')), Number(d.tier) || 1), '0 0 100 100'); break
+    case 'title': html = svg(glyphSvg('certificate', RARITY[(item.rarity ?? 'common') as Rarity]?.color ?? '#9aa3b5', '#ffd23f'), '0 0 64 64'); break
+    case 'color': html = svg(`<circle cx="32" cy="32" r="24" fill="${safeHex(d.hex, '#8b5cf6')}" stroke="${INK}" stroke-width="3.5"/><ellipse cx="24" cy="22" rx="7" ry="4" fill="#fff" opacity=".4"/>`, '0 0 64 64'); break
+    case 'achievement': html = svg(`<circle cx="32" cy="32" r="29" fill="#1d1730" stroke="${INK}" stroke-width="3.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="${RARITY[(item.rarity ?? 'common') as Rarity]?.color ?? '#9aa3b5'}" stroke-width="3"/><g transform="translate(13 13) scale(.6)">${glyphSvg(str(d.glyph, 'star'), safeHex(d.color, '#ffd23f'), '#fff')}</g>`, '0 0 64 64'); break
+    default: html = svg(glyphSvg(str(d.glyph, 'sparkle'), safeHex(d.color, '#8b5cf6'), '#ffd23f'), '0 0 64 64')
+  }
+  return <Svg size={size} className={silhouette ? 'silhouette' : ''} label={silhouette ? 'Undiscovered' : item.name} html={html} />
+}
+
+export function escapeText(s: string) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+}
+
+export type AvatarProps = {
+  raceArt?: string | null; palette?: string | null; frameArt?: string | null; backgroundArt?: string | null
+  headwear?: ContentLike | null; accessory?: ContentLike | null; size?: number; label?: string
+}
+
+/** Layered crawler portrait: background → race portrait → headwear → accessory badge → frame. */
+export function Avatar({ raceArt, palette, frameArt, backgroundArt, headwear, accessory, size = 120, label }: AvatarProps) {
+  const color = paletteHex(palette)
+  const bg = (BACKGROUNDS[backgroundArt ?? ''] ?? BACKGROUNDS['holding-cell'])()
+  const hat = headwear ? `<g transform="translate(40 -4) scale(.95)">${glyphSvg(str(headwear.data?.glyph, 'cap'), safeHex(headwear.data?.color, '#8b5cf6'), '#ffd23f')}</g>` : ''
+  const acc = accessory ? `<g transform="translate(98 92)"><circle cx="16" cy="16" r="17" fill="#1d1730" stroke="${INK}" stroke-width="3"/><g transform="translate(2 2) scale(.44)">${glyphSvg(str(accessory.data?.glyph, 'badge'), safeHex(accessory.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
+  const frame = (FRAMES[frameArt ?? ''] ?? FRAMES['standard-issue'])(color)
+  const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitSvg(raceArt ?? (raceArt === null ? 'human' : 'human'), color)}</g></g><g transform="translate(10 10)">${hat}</g>${frame}${acc}`, '0 0 140 140')
+  return <Svg size={size} className="avatar" label={label ?? 'Crawler portrait'} html={html} />
+}
+
+export function Portrait({ raceArt, palette = 'violet', size = 96 }: { raceArt: string; palette?: string; size?: number }) {
+  return <Svg size={size} html={svg(`<rect width="120" height="120" rx="18" fill="#241d33"/>${portraitSvg(raceArt, paletteHex(palette))}`, '0 0 120 120')} />
+}
+
+export function SystemFace({ expression = 'smug', size = 120, accent }: { expression?: string; size?: number; accent?: string }) {
+  return <Svg size={size} className="system-face" label={`H.A.L.L. Monitor looking ${expression}`} html={svg(systemFaceSvg(expression, safeHex(accent, '#5ee06b')), '0 0 160 140')} />
+}
+
+export function FloorScene({ floor, size = '100%' }: { floor: ContentLike; size?: number | string }) {
+  const d = floor.data ?? {}
+  const props = Array.isArray(d.props) ? (d.props as unknown[]).map(p => str(p)).slice(0, 4) : []
+  return <span className="art floor-scene" style={{ width: size }} role="img" aria-label={`${floor.name} environment`} dangerouslySetInnerHTML={{ __html: svg(floorSvg({ wall: safeHex(d.wall, '#3a4a6a'), glow: safeHex(d.glow, '#3fa7ff'), props, number: Number(d.number) || 1 }), '0 0 240 120') }} />
+}
+
+export function RarityBadge({ rarity }: { rarity?: string | null }) {
+  if (!rarity) return null
+  const r = RARITY[rarity as Rarity]
+  return <span className={`rarity-badge rarity-${rarity}`} style={{ ['--rc' as string]: r?.color }}>{r?.label ?? rarity}</span>
+}
+
+export function Corp() {
+  return <Svg size={28} label="Glimmerdyne logo" html={svg(`<path d="M32 4 L58 32 L32 60 L6 32 Z" fill="#ffcc33" stroke="${INK}" stroke-width="3.5"/><path d="M32 16 L46 32 L32 48 L18 32 Z" fill="#1d1730"/><circle cx="32" cy="32" r="5" fill="#b46bff"/>`, '0 0 64 64')} />
+}
