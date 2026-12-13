@@ -1,0 +1,4952 @@
+{
+  "schema_version": 1,
+  "description": "OASIS CFU question bank derived from Computer Science Pacing Guide Final _.xlsm. Lesson number currently matches the pacing guide Day # so Grade + World + Lesson Number is a simple human-facing selector.",
+  "delivery_model": "For each lesson: 3 objective questions (MC or T/F) plus 1 short-response struggle check.",
+  "lessons": [
+    {
+      "grade": 6,
+      "lesson_number": 1,
+      "pacing_day": "Day 1",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Classroom Setup, Procedures, THE OASIS Intro",
+      "learning_objective": "Understand classroom procedures and THE OASIS system.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you do first when class begins?",
+          "options": [
+            "Wait for the teacher to tell you where to go",
+            "Begin the posted opening task and follow class procedures",
+            "Open a game until instruction starts",
+            "Ask a classmate what you missed"
+          ],
+          "correct_answer": "Begin the posted opening task and follow class procedures"
+        },
+        {
+          "type": "true_false",
+          "prompt": "THE OASIS is a classroom motivation system, not a replacement for your academic grade.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which choice best shows responsible use of class time?",
+          "options": [
+            "Following the current lesson directions",
+            "Watching unrelated videos",
+            "Changing seats without permission",
+            "Ignoring the posted task"
+          ],
+          "correct_answer": "Following the current lesson directions"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Classroom Setup, Procedures, THE OASIS Intro, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 2,
+      "pacing_day": "Day 2",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Canvas Setup + About Me + Intro to Websites & Apps",
+      "learning_objective": "Set up course tools and distinguish websites from apps.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Where should you look first for the current class assignment and its directions?",
+          "options": [
+            "Canvas Modules",
+            "A random Google search",
+            "The browser history",
+            "Another student's screen"
+          ],
+          "correct_answer": "Canvas Modules"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A website and an app can both be digital products, but they are not always designed or used in the same way.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best example of an app rather than a regular informational webpage?",
+          "options": [
+            "A page that only displays a school calendar",
+            "A tool where a user taps buttons and the screen responds",
+            "A page that only shows a paragraph",
+            "A page that only lists links"
+          ],
+          "correct_answer": "A tool where a user taps buttons and the screen responds"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Canvas Setup + About Me + Intro to Websites & Apps, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 3,
+      "pacing_day": "Day 3",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Chromebook Boot Camp",
+      "learning_objective": "Use a physical keyboard and trackpad confidently: Shift vs. Caps Lock, symbols, select, copy, cut, paste, undo.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which shortcut copies selected text or an item on a Chromebook?",
+          "options": [
+            "Ctrl+C",
+            "Ctrl+V",
+            "Ctrl+Z",
+            "Ctrl+X"
+          ],
+          "correct_answer": "Ctrl+C"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Ctrl+Z is used to undo the most recent action.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "You want to move selected text instead of leaving the original in place. Which shortcut should you use first?",
+          "options": [
+            "Ctrl+C",
+            "Ctrl+X",
+            "Ctrl+V",
+            "Ctrl+Shift+Z"
+          ],
+          "correct_answer": "Ctrl+X"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Chromebook Boot Camp, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 4,
+      "pacing_day": "Day 4",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L1 · Exploring Web Pages + Typing.com Setup",
+      "learning_objective": "Design for a user and begin daily keyboard fluency practice.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "When designing a webpage, why should you think about the user?",
+          "options": [
+            "So the page is easier for the intended audience to use",
+            "So every webpage looks exactly the same",
+            "So you can avoid organizing the content",
+            "So the page has as many colors as possible"
+          ],
+          "correct_answer": "So the page is easier for the intended audience to use"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A webpage can be designed differently depending on who is expected to use it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which design choice would most help a younger user read a webpage?",
+          "options": [
+            "Clear headings and readable text",
+            "Tiny text with no spacing",
+            "Randomly placed information",
+            "Several unrelated fonts in every sentence"
+          ],
+          "correct_answer": "Clear headings and readable text"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L1 · Exploring Web Pages + Typing.com Setup, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 5,
+      "pacing_day": "Day 5",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L2 · Intro to HTML — Day 1",
+      "learning_objective": "Understand content vs. structure and begin writing HTML.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is HTML mainly used for on a webpage?",
+          "options": [
+            "Structuring the content",
+            "Changing the computer's volume",
+            "Connecting to Wi-Fi",
+            "Editing a photo"
+          ],
+          "correct_answer": "Structuring the content"
+        },
+        {
+          "type": "true_false",
+          "prompt": "HTML tags help a browser understand the structure of webpage content.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which item is content rather than an HTML tag?",
+          "options": [
+            "My Favorite Movies",
+            "<h1>",
+            "</p>",
+            "<ul>"
+          ],
+          "correct_answer": "My Favorite Movies"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L2 · Intro to HTML — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 6,
+      "pacing_day": "Day 6",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L2 · Intro to HTML — Day 2",
+      "learning_objective": "Use opening and closing tags to structure webpage content.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which pair correctly opens and closes a paragraph?",
+          "options": [
+            "<p>Text</p>",
+            "<p>Text<p>",
+            "</p>Text<p>",
+            "<paragraph>Text</paragraph>"
+          ],
+          "correct_answer": "<p>Text</p>"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A closing HTML tag usually includes a forward slash before the tag name.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "What is most likely wrong with <h1>My Page<h1>?",
+          "options": [
+            "The second tag should be </h1>",
+            "The first tag should be </h1>",
+            "Headings cannot contain text",
+            "The tag must be <p>"
+          ],
+          "correct_answer": "The second tag should be </h1>"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L2 · Intro to HTML — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 7,
+      "pacing_day": "Day 7",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L3 · Headings and Lists — Day 1",
+      "learning_objective": "Use heading tags to structure a page and begin working with lists.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which tag is usually best for the main title of a webpage?",
+          "options": [
+            "<h1>",
+            "<li>",
+            "<p>",
+            "<ul>"
+          ],
+          "correct_answer": "<h1>"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Heading tags help organize a webpage into titles and sections.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which tag is used for an individual item inside a list?",
+          "options": [
+            "<li>",
+            "<h2>",
+            "<p>",
+            "<img>"
+          ],
+          "correct_answer": "<li>"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L3 · Headings and Lists — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 8,
+      "pacing_day": "Day 8",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L3 · Headings and Lists — Day 2",
+      "learning_objective": "Use ordered and unordered lists and list items correctly.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which tag creates a numbered list?",
+          "options": [
+            "<ol>",
+            "<ul>",
+            "<li>",
+            "<p>"
+          ],
+          "correct_answer": "<ol>"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Both ordered and unordered lists use <li> tags for the individual list items.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "You want a bulleted list of three favorite foods. Which outer tag should you use?",
+          "options": [
+            "<ul>",
+            "<ol>",
+            "<h1>",
+            "<p>"
+          ],
+          "correct_answer": "<ul>"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L3 · Headings and Lists — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 9,
+      "pacing_day": "Day 9",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L5 · Mini HTML Webpage — Plan + Begin Build",
+      "learning_objective": "Plan and begin an HTML webpage that meets project requirements.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why is it useful to check project requirements before you start building?",
+          "options": [
+            "So you know what your webpage must include",
+            "So you can skip the planning",
+            "So you can copy another student's work",
+            "So you can avoid testing later"
+          ],
+          "correct_answer": "So you know what your webpage must include"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A project plan can help you organize the headings, paragraph, and list before you code them.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best first step when starting a webpage project?",
+          "options": [
+            "Review the requirements and decide what content belongs on the page",
+            "Submit an empty page",
+            "Add random tags until something appears",
+            "Ignore the checklist until the end"
+          ],
+          "correct_answer": "Review the requirements and decide what content belongs on the page"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L5 · Mini HTML Webpage — Plan + Begin Build, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 10,
+      "pacing_day": "Day 10",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L5 · Mini HTML Webpage — Finish + Submit",
+      "learning_objective": "Finish, debug, and submit a basic HTML webpage.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Before submitting a webpage, what should you do?",
+          "options": [
+            "Check that the required elements are present and the page opens correctly",
+            "Delete the closing tags",
+            "Replace your content with placeholder text",
+            "Submit the browser address bar without checking it"
+          ],
+          "correct_answer": "Check that the required elements are present and the page opens correctly"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Testing your submitted link is part of making sure the teacher can view your work.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a list does not display correctly, what should you check first?",
+          "options": [
+            "The opening/closing list tags and each <li> item",
+            "The Chromebook battery color",
+            "The volume setting",
+            "The browser theme"
+          ],
+          "correct_answer": "The opening/closing list tags and each <li> item"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L5 · Mini HTML Webpage — Finish + Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 11,
+      "pacing_day": "Day 11",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L6 · Styling Text with CSS",
+      "learning_objective": "Use basic CSS rules to change the appearance of text.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is CSS mainly used for?",
+          "options": [
+            "Changing the appearance of webpage elements",
+            "Writing the main structure of the page",
+            "Creating Wi-Fi connections",
+            "Saving Canvas grades"
+          ],
+          "correct_answer": "Changing the appearance of webpage elements"
+        },
+        {
+          "type": "true_false",
+          "prompt": "CSS can change things such as text color, font size, and font style without changing the actual words.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If the HTML contains a paragraph and you want to change how paragraphs look, which tool should you use?",
+          "options": [
+            "CSS",
+            "A list tag",
+            "A heading tag",
+            "A file download"
+          ],
+          "correct_answer": "CSS"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L6 · Styling Text with CSS, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 12,
+      "pacing_day": "Day 12",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Web Dev L8 · Using Images",
+      "learning_objective": "Add images to webpages while respecting creators' rights.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which HTML element is used to display an image?",
+          "options": [
+            "<img>",
+            "<p>",
+            "<h1>",
+            "<li>"
+          ],
+          "correct_answer": "<img>"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Using an image responsibly may require giving credit to the creator or source.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the best reason to resize an image on a webpage?",
+          "options": [
+            "To make it fit the design and remain usable",
+            "To hide the page title",
+            "To remove all HTML",
+            "To make every image the same file type"
+          ],
+          "correct_answer": "To make it fit the design and remain usable"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L8 · Using Images, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 13,
+      "pacing_day": "Day 13",
+      "world": "Boot Sector — BOSS BATTLE 1",
+      "world_group": "Boot Sector",
+      "lesson_title": "Boss Battle 1",
+      "learning_objective": "Demonstrate mastery of HTML foundations through review and assessment.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which tag is best for a paragraph of normal text?",
+          "options": [
+            "<p>",
+            "<h1>",
+            "<li>",
+            "<ol>"
+          ],
+          "correct_answer": "<p>"
+        },
+        {
+          "type": "true_false",
+          "prompt": "HTML provides structure, while CSS is used mainly for styling.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which code correctly creates a bulleted list item inside an unordered list?",
+          "options": [
+            "<ul><li>Item</li></ul>",
+            "<ol><p>Item</p></ol>",
+            "<h1><li>Item</li></h1>",
+            "<p><ul>Item</ul></p>"
+          ],
+          "correct_answer": "<ul><li>Item</li></ul>"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Boss Battle 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 14,
+      "pacing_day": "Day 14",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L9 · Styling Elements with CSS — Day 1",
+      "learning_objective": "Apply CSS styling to non-text webpage elements.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best describes what CSS can do to webpage elements?",
+          "options": [
+            "Change their visual appearance",
+            "Turn every element into a heading",
+            "Replace all content with images",
+            "Submit the page to Canvas automatically"
+          ],
+          "correct_answer": "Change their visual appearance"
+        },
+        {
+          "type": "true_false",
+          "prompt": "CSS can be used to style more than just text.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If you want an element to have a visible border, which language should you use to style that border?",
+          "options": [
+            "CSS",
+            "HTML list syntax",
+            "Canvas markup",
+            "Keyboard shortcuts"
+          ],
+          "correct_answer": "CSS"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L9 · Styling Elements with CSS — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 15,
+      "pacing_day": "Day 15",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L9 · Styling Elements with CSS — Day 2",
+      "learning_objective": "Finish applying CSS properties to webpage elements.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a CSS property?",
+          "options": [
+            "A setting that controls part of an element's appearance",
+            "A second webpage file",
+            "A type of HTML heading",
+            "A Canvas submission"
+          ],
+          "correct_answer": "A setting that controls part of an element's appearance"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A CSS rule can include more than one property for the same selected element.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which choice best shows meaningful CSS styling?",
+          "options": [
+            "Using several properties to improve readability and design",
+            "Adding random styles that make the page hard to read",
+            "Deleting the HTML content",
+            "Changing only the browser zoom"
+          ],
+          "correct_answer": "Using several properties to improve readability and design"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L9 · Styling Elements with CSS — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 16,
+      "pacing_day": "Day 16",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L10 · Your Personal CSS — Day 1",
+      "learning_objective": "Create and connect a stylesheet, add required images/credits, and begin styling for a client.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why must an external stylesheet be connected to the HTML page?",
+          "options": [
+            "So the browser knows which CSS rules to apply",
+            "So the browser can create a new account",
+            "So images become videos",
+            "So Canvas can grade automatically"
+          ],
+          "correct_answer": "So the browser knows which CSS rules to apply"
+        },
+        {
+          "type": "true_false",
+          "prompt": "When designing for a client, your styling choices should support the client's needs rather than only your personal preferences.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which action best shows responsible image use in a client website?",
+          "options": [
+            "Add the required image credit or source information",
+            "Remove the creator's name",
+            "Claim the image as your own",
+            "Use any image without checking"
+          ],
+          "correct_answer": "Add the required image credit or source information"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L10 · Your Personal CSS — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 17,
+      "pacing_day": "Day 17",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L10 · Your Personal CSS — Day 2 / Submit",
+      "learning_objective": "Finish meaningful CSS changes, debug, and submit Savannah's Animal Shelter.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you do if a CSS change does not appear on the webpage?",
+          "options": [
+            "Check that the stylesheet is linked and the CSS rule is written correctly",
+            "Delete the HTML file",
+            "Submit without checking",
+            "Replace the page with a screenshot"
+          ],
+          "correct_answer": "Check that the stylesheet is linked and the CSS rule is written correctly"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A finished project should be tested before it is submitted.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the strongest final check for a client-style project?",
+          "options": [
+            "Compare the finished page with the project requirements",
+            "Only check whether the page has a title",
+            "Assume the code works because it saved",
+            "Ignore missing image credits"
+          ],
+          "correct_answer": "Compare the finished page with the project requirements"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L10 · Your Personal CSS — Day 2 / Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 18,
+      "pacing_day": "Day 18",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L11 · CSS Classes — Day 1",
+      "learning_objective": "Use CSS classes to style selected groups of elements consistently.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a main reason to use a CSS class?",
+          "options": [
+            "To apply the same style to selected elements",
+            "To create a new browser tab",
+            "To turn CSS into HTML",
+            "To submit a project"
+          ],
+          "correct_answer": "To apply the same style to selected elements"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Two different HTML elements can use the same CSS class.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If only some paragraphs should be highlighted, what is a good tool to use?",
+          "options": [
+            "A CSS class applied to those paragraphs",
+            "An h1 tag on every paragraph",
+            "A new browser window",
+            "A keyboard shortcut"
+          ],
+          "correct_answer": "A CSS class applied to those paragraphs"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L11 · CSS Classes — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 19,
+      "pacing_day": "Day 19",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L11 · CSS Classes — Day 2",
+      "learning_objective": "Apply CSS classes independently and debug class-based styling.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "If a class style is not appearing, what should you compare first?",
+          "options": [
+            "The class name in the HTML and the class selector in the CSS",
+            "The volume level and screen brightness",
+            "The page title and browser history",
+            "The Canvas grade and due date"
+          ],
+          "correct_answer": "The class name in the HTML and the class selector in the CSS"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A class name must be used consistently for the CSS rule to affect the intended elements.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which situation is best suited for a CSS class?",
+          "options": [
+            "Styling several selected items the same way",
+            "Changing every element on the internet",
+            "Creating a new image file",
+            "Renaming the Chromebook"
+          ],
+          "correct_answer": "Styling several selected items the same way"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L11 · CSS Classes — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 20,
+      "pacing_day": "Day 20",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L14 · One-Page Personal Webpage — Day 1: Plan + Begin",
+      "learning_objective": "Plan and begin a custom one-page website using HTML, images, CSS, and a wireframe.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the purpose of a wireframe?",
+          "options": [
+            "To plan the layout before building the webpage",
+            "To replace all HTML code",
+            "To test internet speed",
+            "To submit the project automatically"
+          ],
+          "correct_answer": "To plan the layout before building the webpage"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Planning content and layout before coding can reduce unnecessary changes later.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which should be decided during the planning stage?",
+          "options": [
+            "What content and sections the page needs",
+            "Only the final Canvas score",
+            "The teacher's password",
+            "A random set of colors with no purpose"
+          ],
+          "correct_answer": "What content and sections the page needs"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L14 · One-Page Personal Webpage — Day 1: Plan + Begin, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 21,
+      "pacing_day": "Day 21",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L14 · One-Page Personal Webpage — Day 2: HTML + CSS",
+      "learning_objective": "Build meaningful HTML content and apply at least 10 different CSS properties.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why should CSS properties be chosen intentionally in a personal webpage?",
+          "options": [
+            "To improve the design and support the content",
+            "To make the code as long as possible",
+            "To hide the content",
+            "To avoid using HTML"
+          ],
+          "correct_answer": "To improve the design and support the content"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A webpage can use multiple CSS properties together to create a consistent design.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best example of combining HTML and CSS?",
+          "options": [
+            "Use HTML for a heading and CSS to style its color and size",
+            "Use CSS to write the paragraph text",
+            "Use HTML to change Chromebook settings",
+            "Use Canvas to style the webpage"
+          ],
+          "correct_answer": "Use HTML for a heading and CSS to style its color and size"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L14 · One-Page Personal Webpage — Day 2: HTML + CSS, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 22,
+      "pacing_day": "Day 22",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L14 · One-Page Personal Webpage — Day 3: Classes + Final Check",
+      "learning_objective": "Use CSS classes, debug the project, and complete the final requirement check.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the best purpose of a final project checklist?",
+          "options": [
+            "To verify every required part is complete before submission",
+            "To replace testing",
+            "To add unrelated features",
+            "To avoid reading the directions"
+          ],
+          "correct_answer": "To verify every required part is complete before submission"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Debugging means finding and fixing problems in your code or project.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If two elements should share a special style but other elements should not, what should you use?",
+          "options": [
+            "A CSS class",
+            "A new Chromebook",
+            "A browser bookmark",
+            "A paragraph tag alone"
+          ],
+          "correct_answer": "A CSS class"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L14 · One-Page Personal Webpage — Day 3: Classes + Final Check, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 23,
+      "pacing_day": "Day 23",
+      "world": "Code Caverns — BOSS BATTLE 2",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L14 → L17 · Submit One-Page Personal Webpage + Boss Battle 2 + Start Linking Pages",
+      "learning_objective": "Demonstrate HTML/CSS mastery, submit the one-page project, and transition into multi-page websites.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What makes a multi-page website different from a one-page website?",
+          "options": [
+            "It contains separate webpages connected with links",
+            "It cannot use CSS",
+            "It cannot include images",
+            "It has no navigation"
+          ],
+          "correct_answer": "It contains separate webpages connected with links"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A navigation link can be used to move from one webpage to another.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Before submitting the one-page project, what should you verify?",
+          "options": [
+            "The link opens and the required HTML/CSS features are present",
+            "Only that the file has a name",
+            "That the browser has several tabs open",
+            "That all text is the same size"
+          ],
+          "correct_answer": "The link opens and the required HTML/CSS features are present"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L14 → L17 · Submit One-Page Personal Webpage + Boss Battle 2 + Start Linking Pages, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 24,
+      "pacing_day": "Day 24",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L17 · Linking Pages — Finish",
+      "learning_objective": "Connect multiple pages using links and usable navigation.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the purpose of website navigation?",
+          "options": [
+            "To help users move between pages",
+            "To change the computer's password",
+            "To remove CSS",
+            "To create a spreadsheet"
+          ],
+          "correct_answer": "To help users move between pages"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A navigation link should point to the correct page file for it to work.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you test on every page of a multi-page website?",
+          "options": [
+            "That the navigation links take users to the intended pages",
+            "That the page has exactly one color",
+            "That every paragraph is the same length",
+            "That the browser is maximized"
+          ],
+          "correct_answer": "That the navigation links take users to the intended pages"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L17 · Linking Pages — Finish, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 25,
+      "pacing_day": "Day 25",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L18 · CSS Pseudo-classes — Day 1",
+      "learning_objective": "Use pseudo-classes such as link, visited, hover, and active to create interactive link styling.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does the :hover pseudo-class allow you to style?",
+          "options": [
+            "A link or element when the pointer is over it",
+            "A page only after it is printed",
+            "A list before it is created",
+            "A file after it is deleted"
+          ],
+          "correct_answer": "A link or element when the pointer is over it"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Pseudo-classes can change how links look in different interaction states.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which pseudo-class is associated with a link the user has already visited?",
+          "options": [
+            ":visited",
+            ":hover",
+            ":active",
+            ":link"
+          ],
+          "correct_answer": ":visited"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L18 · CSS Pseudo-classes — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 26,
+      "pacing_day": "Day 26",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L18 · CSS Pseudo-classes — Day 2",
+      "learning_objective": "Apply pseudo-class styling correctly and explain the LoVe HAte order.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does the LoVe HAte reminder help you remember?",
+          "options": [
+            "The recommended order for link pseudo-class rules",
+            "The order of HTML heading sizes",
+            "The order for submitting Canvas work",
+            "The order of keyboard shortcuts"
+          ],
+          "correct_answer": "The recommended order for link pseudo-class rules"
+        },
+        {
+          "type": "true_false",
+          "prompt": "The order of link pseudo-class rules can affect which style appears.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which sequence matches LoVe HAte?",
+          "options": [
+            "link, visited, hover, active",
+            "visited, link, active, hover",
+            "hover, active, link, visited",
+            "active, hover, visited, link"
+          ],
+          "correct_answer": "link, visited, hover, active"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L18 · CSS Pseudo-classes — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 27,
+      "pacing_day": "Day 27",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L20 · Website for a Purpose — Day 1: Individual Setup + Pages + Navigation + Content",
+      "learning_objective": "Independently create the structure, pages, navigation, and core content for a four-page website.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should every page in a four-page website have so users can move around easily?",
+          "options": [
+            "Consistent navigation links",
+            "A different random file name",
+            "No headings",
+            "A separate browser"
+          ],
+          "correct_answer": "Consistent navigation links"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A multi-page website should have a clear purpose and organized content on each page.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best first-day priority for a four-page website project?",
+          "options": [
+            "Create the page structure, navigation, and core content",
+            "Spend all class choosing colors",
+            "Submit one empty page",
+            "Add animations before the pages exist"
+          ],
+          "correct_answer": "Create the page structure, navigation, and core content"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L20 · Website for a Purpose — Day 1: Individual Setup + Pages + Navigation + Content, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 28,
+      "pacing_day": "Day 28",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L20 · Website for a Purpose — Day 2: Images + Shared CSS",
+      "learning_objective": "Add images and apply one shared stylesheet so all four pages feel like one website.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is an advantage of using one shared stylesheet for several webpages?",
+          "options": [
+            "It helps keep the design consistent across pages",
+            "It prevents links from working",
+            "It removes the need for HTML",
+            "It makes every page contain identical text"
+          ],
+          "correct_answer": "It helps keep the design consistent across pages"
+        },
+        {
+          "type": "true_false",
+          "prompt": "If several pages use the same stylesheet, changing one CSS rule can affect all linked pages.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which choice would best make four pages feel like one website?",
+          "options": [
+            "Use consistent fonts, colors, navigation, and shared CSS",
+            "Give every page unrelated styles",
+            "Remove the navigation from three pages",
+            "Use a different purpose on every page"
+          ],
+          "correct_answer": "Use consistent fonts, colors, navigation, and shared CSS"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L20 · Website for a Purpose — Day 2: Images + Shared CSS, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 29,
+      "pacing_day": "Day 29",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Web Dev L20 · Website for a Purpose — Day 3: Classes + Debug + Submit",
+      "learning_objective": "Use a CSS class, debug all four pages and links, complete the checklist, and submit the finished website.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you test before submitting a multi-page website?",
+          "options": [
+            "Every page, navigation link, image, and required style",
+            "Only the home page title",
+            "Only one link",
+            "Only whether the browser opens"
+          ],
+          "correct_answer": "Every page, navigation link, image, and required style"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A broken link on one page can make the website harder for a user to navigate.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which action best shows a complete final check?",
+          "options": [
+            "Open each page and use the navigation like a real visitor",
+            "Read only the file names",
+            "Assume all links work because one link worked",
+            "Skip the project checklist"
+          ],
+          "correct_answer": "Open each page and use the navigation like a real visitor"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Web Dev L20 · Website for a Purpose — Day 3: Classes + Debug + Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 30,
+      "pacing_day": "Day 30",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Design Process L14 · Design Mode in App Lab — Day 1",
+      "learning_objective": "Use App Lab Design Mode to turn a paper interface into a digital screen.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the purpose of Design Mode in App Lab?",
+          "options": [
+            "To place and arrange interface elements on a screen",
+            "To calculate spreadsheet averages",
+            "To create HTML tags",
+            "To manage Canvas grades"
+          ],
+          "correct_answer": "To place and arrange interface elements on a screen"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A paper sketch can help you plan a digital interface before building it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is an interface element you might place in Design Mode?",
+          "options": [
+            "A button",
+            "A spreadsheet formula",
+            "An HTML closing tag",
+            "A browser history entry"
+          ],
+          "correct_answer": "A button"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Design Process L14 · Design Mode in App Lab — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 31,
+      "pacing_day": "Day 31",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Design Process L14 · Design Mode in App Lab — Day 2 / Submit",
+      "learning_objective": "Complete and refine a digital interface screen.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does it mean to refine an interface?",
+          "options": [
+            "Improve its layout, labels, and usability",
+            "Delete all controls",
+            "Make every element overlap",
+            "Add unrelated items"
+          ],
+          "correct_answer": "Improve its layout, labels, and usability"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A clear label can help a user understand what a button or control does.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which design is easiest for a user to understand?",
+          "options": [
+            "A clean layout with clear labels and spacing",
+            "Buttons placed randomly on top of text",
+            "Tiny text with unclear labels",
+            "Controls with no obvious purpose"
+          ],
+          "correct_answer": "A clean layout with clear labels and spacing"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Design Process L14 · Design Mode in App Lab — Day 2 / Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 32,
+      "pacing_day": "Day 32",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Design Process L16 · Events in App Lab — Day 1",
+      "learning_objective": "Use event-driven programming to make interface elements respond.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is an event in an app?",
+          "options": [
+            "An action such as a button click that can trigger code",
+            "A color chosen for the background",
+            "A file name",
+            "A spreadsheet row"
+          ],
+          "correct_answer": "An action such as a button click that can trigger code"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Event-driven programming allows an app to respond when the user interacts with it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which example best describes an event-driven action?",
+          "options": [
+            "A user taps a button and the screen changes",
+            "A webpage contains a heading",
+            "A spreadsheet has a title",
+            "A file is stored in a folder"
+          ],
+          "correct_answer": "A user taps a button and the screen changes"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Design Process L16 · Events in App Lab — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 33,
+      "pacing_day": "Day 33",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Design Process L16 · Events in App Lab — Day 2 / Submit",
+      "learning_objective": "Finish event-driven interactions and connect app screens.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should happen when you test a button that is supposed to change screens?",
+          "options": [
+            "The correct event should move the user to the intended screen",
+            "Nothing should happen",
+            "Every screen should open at once",
+            "The button should delete itself"
+          ],
+          "correct_answer": "The correct event should move the user to the intended screen"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Testing each interactive element helps you find events that do not behave as intended.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a button does nothing when clicked, what should you check?",
+          "options": [
+            "Whether the correct event is connected to that button",
+            "Whether the Chromebook volume is high",
+            "Whether the screen has an image",
+            "Whether the app title is long enough"
+          ],
+          "correct_answer": "Whether the correct event is connected to that button"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Design Process L16 · Events in App Lab — Day 2 / Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 34,
+      "pacing_day": "Day 34",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Design Process L17 · Linking Prototype Screens — Day 1",
+      "learning_objective": "Combine prototype screens into a complete digital prototype.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why do prototype screens need to be linked?",
+          "options": [
+            "So the user can move through the intended flow",
+            "So the app can become a spreadsheet",
+            "So all text becomes a heading",
+            "So the browser can be closed"
+          ],
+          "correct_answer": "So the user can move through the intended flow"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A prototype can be useful even if it is not a fully finished real-world app.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which test best checks the flow of a prototype?",
+          "options": [
+            "Start on the first screen and follow the controls through the intended path",
+            "Only look at the first screen",
+            "Check the file name",
+            "Change the computer wallpaper"
+          ],
+          "correct_answer": "Start on the first screen and follow the controls through the intended path"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Design Process L17 · Linking Prototype Screens — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 35,
+      "pacing_day": "Day 35",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Design Process L17 · Linking Prototype Screens — Day 2",
+      "learning_objective": "Continue linking, testing, and debugging prototype screens.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the goal of debugging a prototype?",
+          "options": [
+            "Find and fix interactions or screen links that do not work correctly",
+            "Add as many screens as possible",
+            "Remove all labels",
+            "Avoid testing"
+          ],
+          "correct_answer": "Find and fix interactions or screen links that do not work correctly"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A prototype should be tested from the user's point of view.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a Back button sends the user to the wrong screen, what kind of problem is this?",
+          "options": [
+            "A navigation/event problem",
+            "A spelling shortcut",
+            "A spreadsheet calculation",
+            "An image copyright credit"
+          ],
+          "correct_answer": "A navigation/event problem"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Design Process L17 · Linking Prototype Screens — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 36,
+      "pacing_day": "Day 36",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "App Design — Finish / Submit + Gallery Walk",
+      "learning_objective": "Finalize, test, present, and reflect on the digital prototype.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you do before presenting your app prototype?",
+          "options": [
+            "Test the main user path and fix obvious problems",
+            "Add random features at the last minute",
+            "Remove the directions",
+            "Skip checking the buttons"
+          ],
+          "correct_answer": "Test the main user path and fix obvious problems"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A gallery walk can help you learn by seeing how other students solved similar design problems.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which reflection is most useful after a prototype project?",
+          "options": [
+            "Explain one design choice that worked and one improvement you would make",
+            "Say only that the project is finished",
+            "List unrelated websites",
+            "Describe the Chromebook color"
+          ],
+          "correct_answer": "Explain one design choice that worked and one improvement you would make"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, App Design — Finish / Submit + Gallery Walk, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 6,
+      "lesson_number": 37,
+      "pacing_day": "Day 37",
+      "world": "Nexus Heights — BOSS BATTLE 3",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Boss Battle 3 + Quarter Wrap-Up",
+      "learning_objective": "Demonstrate mastery of app design concepts and complete the OASIS season.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which concept makes an app respond when a user clicks or taps something?",
+          "options": [
+            "An event",
+            "A heading tag",
+            "A spreadsheet filter",
+            "A browser bookmark"
+          ],
+          "correct_answer": "An event"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Testing and revising are important parts of creating both websites and app prototypes.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best summarizes the quarter?",
+          "options": [
+            "You used digital tools to design, build, test, and improve web and app projects",
+            "You only practiced typing",
+            "You only learned how to submit Canvas files",
+            "You avoided changing your work after testing"
+          ],
+          "correct_answer": "You used digital tools to design, build, test, and improve web and app projects"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Boss Battle 3 + Quarter Wrap-Up, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 1,
+      "pacing_day": "Day 1",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Getting to Know You, Seating, Rules/Expectations",
+      "learning_objective": "Understand classroom procedures and THE OASIS system.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which behavior best supports a productive computer science class?",
+          "options": [
+            "Follow the posted routine and use class time for the assigned work",
+            "Wait until the end of class to begin",
+            "Use devices for unrelated entertainment",
+            "Ignore the seating and device expectations"
+          ],
+          "correct_answer": "Follow the posted routine and use class time for the assigned work"
+        },
+        {
+          "type": "true_false",
+          "prompt": "THE OASIS supports classroom motivation but does not replace the academic grade.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "When you are unsure about a class procedure, what should you do first?",
+          "options": [
+            "Check the posted directions or class resources",
+            "Guess and hope it works",
+            "Open an unrelated app",
+            "Leave the assignment blank"
+          ],
+          "correct_answer": "Check the posted directions or class resources"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Getting to Know You, Seating, Rules/Expectations, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 2,
+      "pacing_day": "Day 2",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Canvas/Notability Setup + About Me",
+      "learning_objective": "Set up the digital workspace and practice the class submission process.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which workflow best matches a Notability assignment that must be submitted to Canvas?",
+          "options": [
+            "Complete it, export/share it in the required format, and submit it to the correct Canvas assignment",
+            "Take a screenshot and keep it on the iPad",
+            "Leave it only in Notability",
+            "Email it to a classmate"
+          ],
+          "correct_answer": "Complete it, export/share it in the required format, and submit it to the correct Canvas assignment"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Saving work in Notability does not automatically mean it has been submitted to Canvas.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Where should you look first for the current lesson materials?",
+          "options": [
+            "Canvas Modules",
+            "A random search engine",
+            "Another student's files",
+            "The device settings app"
+          ],
+          "correct_answer": "Canvas Modules"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Canvas/Notability Setup + About Me, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 3,
+      "pacing_day": "Day 3",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Why Computer Science?",
+      "learning_objective": "Explain why computer science matters and recognize how computing is used in school, work, and daily life.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best describes computer science?",
+          "options": [
+            "It includes solving problems with computing systems, data, and algorithms",
+            "It is only about repairing broken computers",
+            "It is only about playing video games",
+            "It is only about typing quickly"
+          ],
+          "correct_answer": "It includes solving problems with computing systems, data, and algorithms"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Computer science affects many jobs and everyday systems, not just careers with 'programmer' in the title.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is an example of computing affecting daily life?",
+          "options": [
+            "A navigation app choosing a route",
+            "A paper notebook with no digital tools",
+            "A wooden ruler",
+            "A handwritten sticky note"
+          ],
+          "correct_answer": "A navigation app choosing a route"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Why Computer Science?, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 4,
+      "pacing_day": "Day 4",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Hardware/Software/OS — Day 1",
+      "learning_objective": "Distinguish hardware, software, and operating systems.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which item is hardware?",
+          "options": [
+            "Keyboard",
+            "Web browser",
+            "Operating system",
+            "Word-processing app"
+          ],
+          "correct_answer": "Keyboard"
+        },
+        {
+          "type": "true_false",
+          "prompt": "An operating system manages the device and helps software work with the hardware.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which item is software?",
+          "options": [
+            "A web browser",
+            "A monitor",
+            "A mouse",
+            "A processor"
+          ],
+          "correct_answer": "A web browser"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Hardware/Software/OS — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 5,
+      "pacing_day": "Day 5",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Hardware/Software/OS — Day 2 + Labeling Quiz",
+      "learning_objective": "Apply hardware/software/OS concepts to real computer systems.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the main role of the CPU in a computer system?",
+          "options": [
+            "Process instructions and perform calculations",
+            "Display images to the user",
+            "Store files permanently by itself",
+            "Connect only to printers"
+          ],
+          "correct_answer": "Process instructions and perform calculations"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Hardware components and software depend on each other for a computer system to be useful.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which component is mainly used for temporary working memory while programs are running?",
+          "options": [
+            "RAM",
+            "Monitor",
+            "Keyboard",
+            "Case"
+          ],
+          "correct_answer": "RAM"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Hardware/Software/OS — Day 2 + Labeling Quiz, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 6,
+      "pacing_day": "Day 6",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "PC Part Picker — Day 1",
+      "learning_objective": "Select compatible PC components within a budget.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why does compatibility matter when choosing PC parts?",
+          "options": [
+            "The parts must be able to work together in the same system",
+            "Every part must be the same brand",
+            "The most expensive part always fits",
+            "Compatibility only matters for the case color"
+          ],
+          "correct_answer": "The parts must be able to work together in the same system"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A good PC build must consider both the budget and whether the selected parts work together.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which choice best shows responsible budgeting?",
+          "options": [
+            "Spend more on parts that support the user's needs and stay within the total budget",
+            "Choose the most expensive option in every category",
+            "Ignore the total cost until the end",
+            "Pick parts only by color"
+          ],
+          "correct_answer": "Spend more on parts that support the user's needs and stay within the total budget"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, PC Part Picker — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 7,
+      "pacing_day": "Day 7",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "PC Part Picker — Day 2 / Submit + NIM if time",
+      "learning_objective": "Justify component choices and complete a balanced PC build.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What makes a component justification strong?",
+          "options": [
+            "It explains how the part fits the user's needs, budget, and system",
+            "It says only 'I like it'",
+            "It lists the price with no reason",
+            "It copies another build"
+          ],
+          "correct_answer": "It explains how the part fits the user's needs, budget, and system"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A balanced PC build should be judged by how well it meets the intended user's needs, not only by the most powerful single part.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a build exceeds the budget, what is the best next step?",
+          "options": [
+            "Reevaluate parts and tradeoffs while preserving the main user needs",
+            "Ignore the budget",
+            "Delete the justification",
+            "Choose another random part without comparing"
+          ],
+          "correct_answer": "Reevaluate parts and tradeoffs while preserving the main user needs"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, PC Part Picker — Day 2 / Submit + NIM if time, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 8,
+      "pacing_day": "Day 8",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "The iPad 500 + Tech Tip Tutorial Intro",
+      "learning_objective": "Compare technology options and begin planning an instructional video.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "When comparing two technology options, which evidence is most useful?",
+          "options": [
+            "Features that matter for the intended user and task",
+            "Only the logo",
+            "Only the device color",
+            "A friend's favorite brand"
+          ],
+          "correct_answer": "Features that matter for the intended user and task"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A good tutorial plan should identify what the viewer needs to learn before recording begins.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best first step for an instructional video?",
+          "options": [
+            "Decide the goal and outline the steps the viewer must follow",
+            "Start recording without a topic",
+            "Add music before choosing the content",
+            "Skip testing the process"
+          ],
+          "correct_answer": "Decide the goal and outline the steps the viewer must follow"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, The iPad 500 + Tech Tip Tutorial Intro, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 9,
+      "pacing_day": "Day 9",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Tech Tip Tutorial — Build",
+      "learning_objective": "Research, script, record, and edit an individual tutorial.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why is a script or outline useful before recording a tutorial?",
+          "options": [
+            "It keeps the explanation organized and reduces missing steps",
+            "It guarantees the video needs no editing",
+            "It replaces the need to understand the topic",
+            "It makes the video longer"
+          ],
+          "correct_answer": "It keeps the explanation organized and reduces missing steps"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A tutorial should show the steps in a logical order that a viewer can follow.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which recording choice best supports the viewer?",
+          "options": [
+            "Explain what to do while clearly showing the relevant action",
+            "Move quickly without explaining",
+            "Hide important steps",
+            "Use unrelated footage"
+          ],
+          "correct_answer": "Explain what to do while clearly showing the relevant action"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Tech Tip Tutorial — Build, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 10,
+      "pacing_day": "Day 10",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Tech Tip Tutorial — Submit + Tech Tip Challenge Intro",
+      "learning_objective": "Finish the individual tutorial and prepare for the Tech Tip Challenge.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you check before submitting a tutorial?",
+          "options": [
+            "The steps are accurate, understandable, and the file plays correctly",
+            "Only the video title",
+            "Only the background music",
+            "Whether the file is the largest possible size"
+          ],
+          "correct_answer": "The steps are accurate, understandable, and the file plays correctly"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Testing your own tutorial as if you were the viewer can reveal missing or unclear steps.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a useful goal for the Tech Tip Challenge?",
+          "options": [
+            "Explain a troubleshooting process clearly enough that someone else could follow it",
+            "Make the shortest possible video regardless of accuracy",
+            "Avoid explaining why the steps matter",
+            "Use as many effects as possible"
+          ],
+          "correct_answer": "Explain a troubleshooting process clearly enough that someone else could follow it"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Tech Tip Tutorial — Submit + Tech Tip Challenge Intro, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 11,
+      "pacing_day": "Day 11",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Tech Tip Challenge — Day 1",
+      "learning_objective": "Collaborate to create a troubleshooting video with logical steps and clear communication.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What makes a troubleshooting process logical?",
+          "options": [
+            "The steps move from identifying the problem to testing possible fixes in a sensible order",
+            "The steps are random",
+            "The most difficult fix is always first",
+            "The explanation skips the problem"
+          ],
+          "correct_answer": "The steps move from identifying the problem to testing possible fixes in a sensible order"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A troubleshooting video should explain what the user should check, not just show the final solution.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If two teammates disagree about the next troubleshooting step, what should they do?",
+          "options": [
+            "Use evidence and the problem symptoms to decide which step makes sense",
+            "Choose whichever step is louder",
+            "Skip the problem",
+            "Record both answers without testing"
+          ],
+          "correct_answer": "Use evidence and the problem symptoms to decide which step makes sense"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Tech Tip Challenge — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 12,
+      "pacing_day": "Day 12",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Tech Tip Challenge — Day 2 / Submit",
+      "learning_objective": "Finish and evaluate a partner troubleshooting tutorial.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which feedback would be most useful when evaluating a troubleshooting tutorial?",
+          "options": [
+            "Identify a specific step that was clear or needs improvement",
+            "Say only 'good video'",
+            "Comment only on the music",
+            "Judge the person instead of the tutorial"
+          ],
+          "correct_answer": "Identify a specific step that was clear or needs improvement"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A strong troubleshooting tutorial should be accurate enough that another student could use it to solve the problem.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Before submitting, which test is most important?",
+          "options": [
+            "Follow the tutorial from start to finish and check that the steps make sense",
+            "Only check the file name",
+            "Only watch the first five seconds",
+            "Assume the partner checked everything"
+          ],
+          "correct_answer": "Follow the tutorial from start to finish and check that the steps make sense"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Tech Tip Challenge — Day 2 / Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 13,
+      "pacing_day": "Day 13",
+      "world": "Boot Sector — BOSS BATTLE 1",
+      "world_group": "Boot Sector",
+      "lesson_title": "Boss Battle 1 + Selected Tech Tip Share-Outs",
+      "learning_objective": "Demonstrate mastery of hardware, software, operating systems, PC components, and troubleshooting.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which item is software rather than hardware?",
+          "options": [
+            "Operating system",
+            "RAM",
+            "Keyboard",
+            "Monitor"
+          ],
+          "correct_answer": "Operating system"
+        },
+        {
+          "type": "true_false",
+          "prompt": "When troubleshooting, changing one thing at a time can help you identify what actually solved the problem.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best describes a balanced PC build?",
+          "options": [
+            "It uses compatible parts chosen to meet the user's needs within the budget",
+            "It uses only the most expensive parts",
+            "It ignores compatibility",
+            "It is chosen only by appearance"
+          ],
+          "correct_answer": "It uses compatible parts chosen to meet the user's needs within the budget"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Boss Battle 1 + Selected Tech Tip Share-Outs, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 14,
+      "pacing_day": "Day 14",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Internet & Networks — Day 1",
+      "learning_objective": "Explain how devices communicate through networks.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a computer network?",
+          "options": [
+            "A group of connected devices that can communicate or share resources",
+            "A single file on one device",
+            "A computer with no connections",
+            "A type of keyboard"
+          ],
+          "correct_answer": "A group of connected devices that can communicate or share resources"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Devices on a network need some way to send information between one another.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is an example of devices communicating over a network?",
+          "options": [
+            "A laptop sending a request to a website server",
+            "A disconnected calculator adding two numbers",
+            "A paper map showing a road",
+            "A book stored on a shelf"
+          ],
+          "correct_answer": "A laptop sending a request to a website server"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Internet & Networks — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 15,
+      "pacing_day": "Day 15",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Internet & Networks — Day 2 + Notes",
+      "learning_objective": "Apply network vocabulary and concepts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the role of a router in a network?",
+          "options": [
+            "Help direct data between networks or devices",
+            "Create the text in a document",
+            "Store every website permanently",
+            "Replace the operating system"
+          ],
+          "correct_answer": "Help direct data between networks or devices"
+        },
+        {
+          "type": "true_false",
+          "prompt": "The Internet is a network of many interconnected networks.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which device is commonly used to connect a local network to other networks?",
+          "options": [
+            "Router",
+            "Keyboard",
+            "Monitor",
+            "Microphone"
+          ],
+          "correct_answer": "Router"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Internet & Networks — Day 2 + Notes, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 16,
+      "pacing_day": "Day 16",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Internet & Networks Project — Day 1",
+      "learning_objective": "Apply network concepts in a project.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "When creating a network model, what should the connections represent?",
+          "options": [
+            "How devices or network components communicate",
+            "The order students sit in class",
+            "Only the color of each device",
+            "The age of each computer"
+          ],
+          "correct_answer": "How devices or network components communicate"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A useful network diagram should make it possible to explain how information travels through the system.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which detail would make a network project stronger?",
+          "options": [
+            "Label the important devices and explain their roles",
+            "Use unlabeled shapes only",
+            "Remove all connections",
+            "Add unrelated images"
+          ],
+          "correct_answer": "Label the important devices and explain their roles"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Internet & Networks Project — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 17,
+      "pacing_day": "Day 17",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Internet & Networks Project — Day 2 / Submit",
+      "learning_objective": "Finish and submit the networking project.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you verify before submitting a network project?",
+          "options": [
+            "The devices, connections, and explanations match the network concepts",
+            "Only the project title",
+            "Only the page color",
+            "Only that a file exists"
+          ],
+          "correct_answer": "The devices, connections, and explanations match the network concepts"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A network model can be checked by tracing how data would move from one device to another.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a device in your model has no clear connection to the network, what should you do?",
+          "options": [
+            "Recheck whether the model shows the correct path or connection",
+            "Ignore it",
+            "Delete the labels",
+            "Add an unrelated device"
+          ],
+          "correct_answer": "Recheck whether the model shows the correct path or connection"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Internet & Networks Project — Day 2 / Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 18,
+      "pacing_day": "Day 18",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Digital Divide — Day 1",
+      "learning_objective": "Explain causes and impacts of unequal technology access.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does the digital divide describe?",
+          "options": [
+            "Differences in access to technology, internet, or digital skills",
+            "A broken screen",
+            "A disagreement about computer brands",
+            "A type of computer virus"
+          ],
+          "correct_answer": "Differences in access to technology, internet, or digital skills"
+        },
+        {
+          "type": "true_false",
+          "prompt": "The digital divide can affect education, work, communication, and access to services.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which situation is an example of the digital divide?",
+          "options": [
+            "A student cannot complete online work because reliable internet is unavailable at home",
+            "Two students choose different phone colors",
+            "A laptop needs to be charged",
+            "A website uses two fonts"
+          ],
+          "correct_answer": "A student cannot complete online work because reliable internet is unavailable at home"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Digital Divide — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 19,
+      "pacing_day": "Day 19",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Digital Divide — Day 2",
+      "learning_objective": "Evaluate possible solutions to unequal technology access.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which solution most directly addresses lack of home internet access?",
+          "options": [
+            "Expand affordable reliable internet options",
+            "Change the school logo",
+            "Require larger computer screens",
+            "Use more complicated passwords"
+          ],
+          "correct_answer": "Expand affordable reliable internet options"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A good solution to the digital divide should match the specific barrier people are facing.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Why might giving someone a device not completely solve the digital divide?",
+          "options": [
+            "They may still lack internet access, support, or digital skills",
+            "Devices never help anyone",
+            "Every device is identical",
+            "Technology only works at school"
+          ],
+          "correct_answer": "They may still lack internet access, support, or digital skills"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Digital Divide — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 20,
+      "pacing_day": "Day 20",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Midterm Review Day",
+      "learning_objective": "Review first-half course concepts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which pair correctly matches a concept with an example?",
+          "options": [
+            "Hardware — keyboard",
+            "Software — monitor",
+            "Network — paper notebook",
+            "Operating system — mouse"
+          ],
+          "correct_answer": "Hardware — keyboard"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A router is part of networking, while RAM is a hardware component inside a computer system.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which topic is most connected to unequal access to devices and reliable internet?",
+          "options": [
+            "Digital divide",
+            "CSS classes",
+            "Image editing",
+            "Typing speed"
+          ],
+          "correct_answer": "Digital divide"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Midterm Review Day, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 21,
+      "pacing_day": "Day 21",
+      "world": "Code Caverns — Required Assessment",
+      "world_group": "Code Caverns",
+      "lesson_title": "MIDTERM EXAM",
+      "learning_objective": "Demonstrate cumulative first-half understanding.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best describes an operating system?",
+          "options": [
+            "Software that manages the device and supports applications",
+            "A physical storage shelf",
+            "A type of monitor cable only",
+            "A website link"
+          ],
+          "correct_answer": "Software that manages the device and supports applications"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A network allows connected devices to communicate or share resources.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best example of troubleshooting?",
+          "options": [
+            "Identify the problem, test a likely cause, and evaluate the result",
+            "Change many things at once without checking",
+            "Ignore the symptoms",
+            "Replace the entire system before testing"
+          ],
+          "correct_answer": "Identify the problem, test a likely cause, and evaluate the result"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, MIDTERM EXAM, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 22,
+      "pacing_day": "Day 22",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Terms of Service — Day 1",
+      "learning_objective": "Understand what users agree to when using online services.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a Terms of Service agreement?",
+          "options": [
+            "Rules and conditions a user agrees to when using a service",
+            "A computer's hardware manual",
+            "A network cable label",
+            "A spreadsheet formula"
+          ],
+          "correct_answer": "Rules and conditions a user agrees to when using a service"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Clicking 'I agree' can mean accepting rules about how a service may be used.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Why should users pay attention to Terms of Service?",
+          "options": [
+            "They can describe rights, responsibilities, limits, and data practices",
+            "They only choose the website colors",
+            "They always guarantee privacy",
+            "They replace the need for passwords"
+          ],
+          "correct_answer": "They can describe rights, responsibilities, limits, and data practices"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Terms of Service — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 23,
+      "pacing_day": "Day 23",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Terms of Service — Day 2 / Submit",
+      "learning_objective": "Analyze digital rights and responsibilities in online agreements.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which question is useful when analyzing an online agreement?",
+          "options": [
+            "What can the service do with my account or data?",
+            "What color is the company logo?",
+            "How many letters are in the website name?",
+            "What device am I using?"
+          ],
+          "correct_answer": "What can the service do with my account or data?"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A user's responsibilities can include following rules about acceptable behavior on a platform.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a Terms of Service section allows a company to collect certain information, what should you do when analyzing it?",
+          "options": [
+            "Identify what information is collected and why that matters to the user",
+            "Assume it has no effect",
+            "Ignore the section because it is long",
+            "Change the computer settings"
+          ],
+          "correct_answer": "Identify what information is collected and why that matters to the user"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Terms of Service — Day 2 / Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 24,
+      "pacing_day": "Day 24",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Cybersecurity — Day 1",
+      "learning_objective": "Identify common cybersecurity risks and safe practices.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is a common cybersecurity risk?",
+          "options": [
+            "A phishing message asking for login information",
+            "A strong unique password",
+            "Multi-factor authentication",
+            "Installing trusted updates"
+          ],
+          "correct_answer": "A phishing message asking for login information"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A message that creates urgency and asks for sensitive information should be treated cautiously.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which action is safest if a suspicious link appears in a message?",
+          "options": [
+            "Do not click it; verify the message through a trusted source",
+            "Click it quickly before it expires",
+            "Send your password to confirm your identity",
+            "Forward it to everyone"
+          ],
+          "correct_answer": "Do not click it; verify the message through a trusted source"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Cybersecurity — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 25,
+      "pacing_day": "Day 25",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Cybersecurity — Day 2 + Cybersecurity Essentials",
+      "learning_objective": "Apply cybersecurity best practices.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which practice adds an extra layer of account protection beyond a password?",
+          "options": [
+            "Multi-factor authentication",
+            "Reusing the same password everywhere",
+            "Sharing a password with friends",
+            "Turning off updates"
+          ],
+          "correct_answer": "Multi-factor authentication"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Physical security, such as controlling who can access a device, can be part of protecting information.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which password practice is strongest?",
+          "options": [
+            "Use a long unique password or passphrase for important accounts",
+            "Use the same short password everywhere",
+            "Use your first name only",
+            "Share the password so someone can remember it for you"
+          ],
+          "correct_answer": "Use a long unique password or passphrase for important accounts"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Cybersecurity — Day 2 + Cybersecurity Essentials, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 26,
+      "pacing_day": "Day 26",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Cybersecurity Podcast — Day 1: Listen, Notes + Plan",
+      "learning_objective": "Use a source to plan a group podcast explaining cybersecurity concepts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you do before using information from a source in a podcast?",
+          "options": [
+            "Make sure you understand the information and can explain it accurately",
+            "Copy the wording without reading it",
+            "Use the first claim you see without checking",
+            "Remove the source context"
+          ],
+          "correct_answer": "Make sure you understand the information and can explain it accurately"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A podcast plan should organize who will explain each topic and in what order.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which plan is most likely to produce a clear cybersecurity podcast?",
+          "options": [
+            "Assign topics, outline key points, and decide the speaking order",
+            "Start recording with no plan",
+            "Have everyone talk at the same time",
+            "Use only jokes and no cybersecurity content"
+          ],
+          "correct_answer": "Assign topics, outline key points, and decide the speaking order"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Cybersecurity Podcast — Day 1: Listen, Notes + Plan, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 27,
+      "pacing_day": "Day 27",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Cybersecurity Podcast — Day 2: Record + Edit",
+      "learning_objective": "Record and edit a cybersecurity podcast.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the main purpose of editing a podcast?",
+          "options": [
+            "Improve clarity, remove mistakes, and organize the final audio",
+            "Make the file impossible to hear",
+            "Replace the cybersecurity content",
+            "Add unrelated sections"
+          ],
+          "correct_answer": "Improve clarity, remove mistakes, and organize the final audio"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Clear speaking and accurate explanations matter more than adding lots of effects.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a recorded explanation is incorrect, what should the group do?",
+          "options": [
+            "Correct or rerecord that section before submitting",
+            "Leave it because it is already recorded",
+            "Delete the entire project",
+            "Hide the mistake with music"
+          ],
+          "correct_answer": "Correct or rerecord that section before submitting"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Cybersecurity Podcast — Day 2: Record + Edit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 28,
+      "pacing_day": "Day 28",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "Cybersecurity Podcast — Day 3 / Finish + Submit",
+      "learning_objective": "Finalize and submit the cybersecurity podcast.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the best final quality check for a podcast?",
+          "options": [
+            "Listen to the full file and verify the required cybersecurity ideas are clear and accurate",
+            "Only check the file name",
+            "Only check the first speaker",
+            "Assume it exported correctly"
+          ],
+          "correct_answer": "Listen to the full file and verify the required cybersecurity ideas are clear and accurate"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A final podcast should be understandable to someone who did not help create it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If the audio is difficult to hear, what should you do before submitting?",
+          "options": [
+            "Adjust or rerecord the problem section if possible",
+            "Ignore it",
+            "Add more unrelated sound effects",
+            "Submit a blank file"
+          ],
+          "correct_answer": "Adjust or rerecord the problem section if possible"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Cybersecurity Podcast — Day 3 / Finish + Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 29,
+      "pacing_day": "Day 29",
+      "world": "Code Caverns — BOSS BATTLE 2",
+      "world_group": "Code Caverns",
+      "lesson_title": "Boss Battle 2 + Start AI",
+      "learning_objective": "Demonstrate Code Caverns mastery and transition to the AI unit.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which choice is a strong cybersecurity practice?",
+          "options": [
+            "Use multi-factor authentication when available",
+            "Reuse one simple password everywhere",
+            "Click unknown links to test them",
+            "Share account credentials"
+          ],
+          "correct_answer": "Use multi-factor authentication when available"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Unequal access to technology can create different opportunities for different groups of people.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which question is most useful when beginning to study AI?",
+          "options": [
+            "What tasks can the system perform, and how does it make or support decisions?",
+            "What color is the computer case?",
+            "How fast can I type?",
+            "Which website has the longest name?"
+          ],
+          "correct_answer": "What tasks can the system perform, and how does it make or support decisions?"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Boss Battle 2 + Start AI, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 30,
+      "pacing_day": "Day 30",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "What Even Is AI?",
+      "learning_objective": "Build a foundational definition of artificial intelligence and recognize common AI systems.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which description best fits artificial intelligence?",
+          "options": [
+            "Computer systems designed to perform tasks that involve patterns, predictions, decisions, or generated outputs",
+            "Any device that uses electricity",
+            "Only robots shaped like humans",
+            "Every website on the internet"
+          ],
+          "correct_answer": "Computer systems designed to perform tasks that involve patterns, predictions, decisions, or generated outputs"
+        },
+        {
+          "type": "true_false",
+          "prompt": "An AI system does not have to look like a robot to be considered AI.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best example of an AI-related system?",
+          "options": [
+            "A system that recommends content based on patterns in past behavior",
+            "A basic light switch",
+            "A paper calendar",
+            "A ruler"
+          ],
+          "correct_answer": "A system that recommends content based on patterns in past behavior"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, What Even Is AI?, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 31,
+      "pacing_day": "Day 31",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "AI Impact & Ethics Lab",
+      "learning_objective": "Analyze ethical risks and potential concerns created by AI systems.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is an ethical concern that can arise with AI?",
+          "options": [
+            "Biased outcomes that unfairly affect people",
+            "The computer case being too large",
+            "The keyboard having arrow keys",
+            "The monitor being turned on"
+          ],
+          "correct_answer": "Biased outcomes that unfairly affect people"
+        },
+        {
+          "type": "true_false",
+          "prompt": "AI systems can create problems if the data or design behind them reflects unfair patterns.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If an AI system makes an important decision about people, what should be considered?",
+          "options": [
+            "Accuracy, fairness, privacy, and who may be affected",
+            "Only how fast the system runs",
+            "Only the company logo",
+            "Only the screen color"
+          ],
+          "correct_answer": "Accuracy, fairness, privacy, and who may be affected"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, AI Impact & Ethics Lab, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 32,
+      "pacing_day": "Day 32",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "AI & Society: Examining Tradeoffs & Impacts",
+      "learning_objective": "Evaluate benefits, risks, and tradeoffs of AI in society.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a tradeoff?",
+          "options": [
+            "A situation where a choice has both benefits and costs or risks",
+            "A choice with no consequences",
+            "A computer hardware part",
+            "A type of password"
+          ],
+          "correct_answer": "A situation where a choice has both benefits and costs or risks"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Evaluating an AI system should include both possible benefits and possible harms.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement shows balanced evaluation of an AI tool?",
+          "options": [
+            "It may save time, but we should also consider accuracy, privacy, and bias",
+            "It is new, so it must be good",
+            "It makes mistakes, so it can never be useful",
+            "Only speed matters"
+          ],
+          "correct_answer": "It may save time, but we should also consider accuracy, privacy, and bias"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, AI & Society: Examining Tradeoffs & Impacts, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 33,
+      "pacing_day": "Day 33",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "How Generative AI Works",
+      "learning_objective": "Explain the basic process behind generative AI and large language models.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does generative AI do?",
+          "options": [
+            "Creates new outputs based on patterns learned from data",
+            "Only stores files without changing them",
+            "Only performs keyboard shortcuts",
+            "Only connects devices to Wi-Fi"
+          ],
+          "correct_answer": "Creates new outputs based on patterns learned from data"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A generative AI response can sound confident and still contain incorrect information.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Why should a user verify important information produced by generative AI?",
+          "options": [
+            "The system can generate inaccurate or unsupported claims",
+            "AI outputs are always copied exactly from one source",
+            "AI can only answer math questions",
+            "Verification makes the internet faster"
+          ],
+          "correct_answer": "The system can generate inaccurate or unsupported claims"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, How Generative AI Works, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 34,
+      "pacing_day": "Day 34",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "The Art of Prompt Engineering",
+      "learning_objective": "Write clearer and more effective AI prompts using the 4 P's and revision.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which prompt is more likely to produce a useful response?",
+          "options": [
+            "Explain photosynthesis for a 7th-grade student in three clear bullet points",
+            "Tell me stuff",
+            "Do something about science",
+            "Answer"
+          ],
+          "correct_answer": "Explain photosynthesis for a 7th-grade student in three clear bullet points"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Adding clear context, purpose, and output expectations can improve a prompt.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If an AI response is too vague, what is a good next step?",
+          "options": [
+            "Revise the prompt with more specific instructions or context",
+            "Repeat the exact same vague prompt forever",
+            "Assume the first answer is the best possible",
+            "Remove all details"
+          ],
+          "correct_answer": "Revise the prompt with more specific instructions or context"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, The Art of Prompt Engineering, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 35,
+      "pacing_day": "Day 35",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Prompt Engineering Challenge",
+      "learning_objective": "Apply the 4 P's and iterative revision to improve AI prompts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does iterative revision mean in prompt engineering?",
+          "options": [
+            "Improve the prompt after reviewing the result, then try again",
+            "Use one prompt and never change it",
+            "Copy another person's answer",
+            "Delete the goal of the prompt"
+          ],
+          "correct_answer": "Improve the prompt after reviewing the result, then try again"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A stronger prompt should make the task and desired output clearer to the AI system.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "An AI gives an answer in a long paragraph, but you needed a table. What should you change?",
+          "options": [
+            "Tell the AI the required output format in the revised prompt",
+            "Ask the same prompt again with no changes",
+            "Remove the topic",
+            "Accept the wrong format automatically"
+          ],
+          "correct_answer": "Tell the AI the required output format in the revised prompt"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Prompt Engineering Challenge, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 36,
+      "pacing_day": "Day 36",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "AI Research Project — Day 1: Roth IRA Research",
+      "learning_objective": "Use AI as a research tool while verifying financial information with reliable sources.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you do when AI gives you a financial fact for a research project?",
+          "options": [
+            "Verify it with a reliable source before using it",
+            "Assume it is correct because it sounds confident",
+            "Use it without checking if it has numbers",
+            "Ask another student to guess"
+          ],
+          "correct_answer": "Verify it with a reliable source before using it"
+        },
+        {
+          "type": "true_false",
+          "prompt": "AI can help generate research leads, but it should not be the only source for important factual claims.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which source is generally stronger for verifying an important factual claim?",
+          "options": [
+            "A reliable source that directly supports the claim",
+            "An anonymous comment with no evidence",
+            "A made-up citation",
+            "A screenshot with no source"
+          ],
+          "correct_answer": "A reliable source that directly supports the claim"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, AI Research Project — Day 1: Roth IRA Research, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 37,
+      "pacing_day": "Day 37",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "AI Research Project — Day 2: Finish + Final Review",
+      "learning_objective": "Complete the final AI research product and review cumulative course concepts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the best way to finish an AI-assisted research project?",
+          "options": [
+            "Check that claims are accurate, sources support them, and the final product answers the task",
+            "Submit the first AI response unchanged",
+            "Remove the sources",
+            "Use information you cannot explain"
+          ],
+          "correct_answer": "Check that claims are accurate, sources support them, and the final product answers the task"
+        },
+        {
+          "type": "true_false",
+          "prompt": "You should be able to explain the information you submit, even if AI helped you research it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which practice best demonstrates responsible AI use?",
+          "options": [
+            "Use AI for support, verify important claims, and make your own final decisions",
+            "Let AI complete everything without review",
+            "Hide that facts were never checked",
+            "Use any output even if it contradicts reliable evidence"
+          ],
+          "correct_answer": "Use AI for support, verify important claims, and make your own final decisions"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, AI Research Project — Day 2: Finish + Final Review, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 7,
+      "lesson_number": 38,
+      "pacing_day": "Day 38",
+      "world": "Nexus Heights — BOSS BATTLE 3 / FINAL EXAM",
+      "world_group": "Nexus Heights",
+      "lesson_title": "FINAL EXAM · Boss Battle 3",
+      "learning_objective": "Demonstrate cumulative course understanding to clear the final Boss Battle.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best connects the major ideas from the course?",
+          "options": [
+            "Computing systems, networks, security, and AI all involve choices about how technology is designed and used",
+            "Computer science is only about hardware",
+            "Cybersecurity has no connection to users",
+            "AI systems never affect society"
+          ],
+          "correct_answer": "Computing systems, networks, security, and AI all involve choices about how technology is designed and used"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Responsible technology use includes considering security, privacy, accuracy, and impacts on other people.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which action best shows strong computer science thinking?",
+          "options": [
+            "Use evidence to understand a system, identify a problem, and choose a reasonable solution",
+            "Guess without checking",
+            "Ignore the user or context",
+            "Choose the first answer even when evidence disagrees"
+          ],
+          "correct_answer": "Use evidence to understand a system, identify a problem, and choose a reasonable solution"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, FINAL EXAM · Boss Battle 3, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 1,
+      "pacing_day": "Day 1",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Classroom Setup, Procedures, Seating",
+      "learning_objective": "Understand classroom procedures and THE OASIS system.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should you do when class begins?",
+          "options": [
+            "Follow the posted opening routine and begin the assigned task",
+            "Wait until someone reminds you several times",
+            "Open an unrelated game",
+            "Move to any seat you want"
+          ],
+          "correct_answer": "Follow the posted opening routine and begin the assigned task"
+        },
+        {
+          "type": "true_false",
+          "prompt": "THE OASIS is a motivation system that runs alongside, but does not replace, the academic grade.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which choice best supports a productive coding class?",
+          "options": [
+            "Use class time for the current lesson and ask for help after trying",
+            "Skip directions and wait for answers",
+            "Use devices for unrelated entertainment",
+            "Copy another student's work"
+          ],
+          "correct_answer": "Use class time for the current lesson and ask for help after trying"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Classroom Setup, Procedures, Seating, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 2,
+      "pacing_day": "Day 2",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "Canvas/Notability Setup + About Me",
+      "learning_objective": "Set up digital workspace and introduce yourself.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should happen before a Notability assignment is considered submitted?",
+          "options": [
+            "It is exported in the required format and uploaded to the correct Canvas assignment",
+            "It is saved only in Notability",
+            "It is shown to a friend",
+            "It is left open on the iPad"
+          ],
+          "correct_answer": "It is exported in the required format and uploaded to the correct Canvas assignment"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Canvas Modules should be your first place to look for the current lesson and assignment directions.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which action best verifies a submission?",
+          "options": [
+            "Open the submitted file or link and make sure the correct work is there",
+            "Assume it worked because you clicked once",
+            "Close Canvas immediately",
+            "Submit an unrelated file"
+          ],
+          "correct_answer": "Open the submitted file or link and make sure the correct work is there"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Canvas/Notability Setup + About Me, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 3,
+      "pacing_day": "Day 3",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "L2–3 · Computational Thinking + Designing Algorithms",
+      "learning_objective": "Break problems into parts and design an algorithm using sequencing, selection, and iteration.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is an algorithm?",
+          "options": [
+            "A clear sequence of steps for solving a problem or completing a task",
+            "A computer monitor",
+            "A type of password",
+            "A random guess"
+          ],
+          "correct_answer": "A clear sequence of steps for solving a problem or completing a task"
+        },
+        {
+          "type": "true_false",
+          "prompt": "In an algorithm, changing the order of steps can change the result.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which concept means repeating a set of steps?",
+          "options": [
+            "Iteration",
+            "Sequencing",
+            "Selection",
+            "Storage"
+          ],
+          "correct_answer": "Iteration"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L2–3 · Computational Thinking + Designing Algorithms, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 4,
+      "pacing_day": "Day 4",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "L4 · Variables & Data Flow — Day 1",
+      "learning_objective": "Understand variables and data flow.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a variable used for in a program?",
+          "options": [
+            "Store a value that the program can use or change",
+            "Draw the computer screen",
+            "Connect to Wi-Fi",
+            "Create a Canvas module"
+          ],
+          "correct_answer": "Store a value that the program can use or change"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A variable can hold information that is used later in a program.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If score = 10, what value is currently stored in score?",
+          "options": [
+            "10",
+            "score",
+            "0",
+            "True"
+          ],
+          "correct_answer": "10"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L4 · Variables & Data Flow — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 5,
+      "pacing_day": "Day 5",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "L4 · Variables & Data Flow — Day 2 + Moving Box Metaphor",
+      "learning_objective": "Apply variable concepts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "If count starts at 3 and then count = 5 runs, what value does count hold afterward?",
+          "options": [
+            "5",
+            "3",
+            "8",
+            "0"
+          ],
+          "correct_answer": "5"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Reassigning a variable replaces the value it previously stored.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best matches the moving-box metaphor for a variable?",
+          "options": [
+            "The labeled box can hold a value, and the value can be replaced",
+            "The box can never change after it is created",
+            "The label is the same as the value",
+            "The box only stores pictures"
+          ],
+          "correct_answer": "The labeled box can hold a value, and the value can be replaced"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L4 · Variables & Data Flow — Day 2 + Moving Box Metaphor, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 6,
+      "pacing_day": "Day 6",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "L5 · Working with Objects — Day 1",
+      "learning_objective": "Identify object properties and call available methods.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a property of an object?",
+          "options": [
+            "A piece of information that describes the object's current state",
+            "A command that always repeats forever",
+            "A Canvas assignment",
+            "A network password"
+          ],
+          "correct_answer": "A piece of information that describes the object's current state"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A method is an action that an object can perform or be told to perform.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which pair best matches the idea of property and method?",
+          "options": [
+            "color — property; move() — method",
+            "move() — property; color — method",
+            "if — property; else — method",
+            "Canvas — property; Notability — method"
+          ],
+          "correct_answer": "color — property; move() — method"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L5 · Working with Objects — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 7,
+      "pacing_day": "Day 7",
+      "world": "Boot Sector",
+      "world_group": "Boot Sector",
+      "lesson_title": "L5 · Working with Objects — Day 2",
+      "learning_objective": "Use dot notation to call multiple methods and change an object's properties.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does dot notation help a programmer do?",
+          "options": [
+            "Access an object's properties or methods",
+            "Create a spreadsheet chart",
+            "Submit Canvas work",
+            "Connect to a router"
+          ],
+          "correct_answer": "Access an object's properties or methods"
+        },
+        {
+          "type": "true_false",
+          "prompt": "An object can have more than one property or method.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which expression most clearly represents calling a method on an object?",
+          "options": [
+            "robot.move()",
+            "move.robot",
+            "robot = move",
+            "if robot"
+          ],
+          "correct_answer": "robot.move()"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L5 · Working with Objects — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 8,
+      "pacing_day": "Day 8",
+      "world": "Boot Sector — BOSS BATTLE 1",
+      "world_group": "Boot Sector",
+      "lesson_title": "L6 · Boss Battle 1 + Start Functions",
+      "learning_objective": "Demonstrate Boot Sector mastery and transition to functions.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best describes a variable?",
+          "options": [
+            "A named place to store a value",
+            "A method that always moves an object",
+            "A type of chart",
+            "A network device"
+          ],
+          "correct_answer": "A named place to store a value"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Objects can have properties that describe them and methods that perform actions.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Why are functions useful in programming?",
+          "options": [
+            "They let you group reusable instructions under a name",
+            "They make variables unnecessary",
+            "They prevent all errors",
+            "They are only used for comments"
+          ],
+          "correct_answer": "They let you group reusable instructions under a name"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L6 · Boss Battle 1 + Start Functions, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 9,
+      "pacing_day": "Day 9",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L6 · Functions — Finish",
+      "learning_objective": "Write and call reusable functions.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a main benefit of writing a function?",
+          "options": [
+            "You can reuse a named group of instructions",
+            "You must rewrite the same steps every time",
+            "It prevents variables from changing",
+            "It replaces all conditions"
+          ],
+          "correct_answer": "You can reuse a named group of instructions"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Defining a function and calling a function are different actions.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "When should you consider creating a function?",
+          "options": [
+            "When a useful sequence of instructions may be reused",
+            "When you want to delete the program",
+            "When you need a spreadsheet",
+            "When the code contains no repeated or meaningful task"
+          ],
+          "correct_answer": "When a useful sequence of instructions may be reused"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L6 · Functions — Finish, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 10,
+      "pacing_day": "Day 10",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L7 · Functions with Parameters — Day 1",
+      "learning_objective": "Understand how parameters customize functions.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does a parameter allow a function to do?",
+          "options": [
+            "Receive information so the same function can work in different ways",
+            "Run only once ever",
+            "Replace every variable in the program",
+            "Create a chart"
+          ],
+          "correct_answer": "Receive information so the same function can work in different ways"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A function with a parameter can often be reused with different input values.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Why is a function like draw_square(size) more flexible than draw_square() with one fixed size?",
+          "options": [
+            "The parameter lets the caller choose different sizes",
+            "It cannot be called more than once",
+            "It removes the need for instructions",
+            "It turns the function into a loop automatically"
+          ],
+          "correct_answer": "The parameter lets the caller choose different sizes"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L7 · Functions with Parameters — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 11,
+      "pacing_day": "Day 11",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L7 · Functions with Parameters — Day 2 + Build a Kiosk",
+      "learning_objective": "Apply parameters in a project.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which use best demonstrates why parameters are helpful?",
+          "options": [
+            "Calling the same function with different values to create different results",
+            "Copying the whole function many times",
+            "Using a different function name for every value",
+            "Deleting the function inputs"
+          ],
+          "correct_answer": "Calling the same function with different values to create different results"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Parameters can make a project easier to change because one function can handle multiple cases.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a kiosk function needs to display different item names, what is a useful design?",
+          "options": [
+            "Pass the item name as a parameter",
+            "Hard-code one item and never change it",
+            "Create a new program for every item",
+            "Remove the display code"
+          ],
+          "correct_answer": "Pass the item name as a parameter"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L7 · Functions with Parameters — Day 2 + Build a Kiosk, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 12,
+      "pacing_day": "Day 12",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L8 · Introduction to Loops — Day 1",
+      "learning_objective": "Understand how while loops repeat instructions while a condition holds.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does a while loop do?",
+          "options": [
+            "Repeats instructions while a condition is true",
+            "Runs an instruction exactly once no matter what",
+            "Stores a value without using it",
+            "Creates a spreadsheet"
+          ],
+          "correct_answer": "Repeats instructions while a condition is true"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A while loop should eventually have a way for its condition to become false if the program is supposed to stop repeating.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which situation is a good use of a loop?",
+          "options": [
+            "Repeat the same movement while a path remains open",
+            "Perform one unique action that never repeats",
+            "Write a project title",
+            "Rename a Canvas module"
+          ],
+          "correct_answer": "Repeat the same movement while a path remains open"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L8 · Introduction to Loops — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 13,
+      "pacing_day": "Day 13",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L8 · Introduction to Loops — Day 2",
+      "learning_objective": "Write and debug while loops using conditions like can_move() and has_paint().",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "If a loop says while can_move(): move(), when should it stop?",
+          "options": [
+            "When can_move() becomes false",
+            "After exactly one move no matter what",
+            "When the program starts",
+            "Only when the user closes Canvas"
+          ],
+          "correct_answer": "When can_move() becomes false"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A loop condition should be checked repeatedly as the loop runs.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "A robot gets stuck in an endless loop. What should you check first?",
+          "options": [
+            "Whether the loop condition can ever become false",
+            "Whether the file name is long enough",
+            "Whether the screen is bright",
+            "Whether a chart exists"
+          ],
+          "correct_answer": "Whether the loop condition can ever become false"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L8 · Introduction to Loops — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 14,
+      "pacing_day": "Day 14",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L8 · Introduction to Loops — Day 3 / Counters",
+      "learning_objective": "Use a counter variable (count = count + 1) to track how many times a loop has run.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "If count starts at 0 and count = count + 1 runs four times, what is count at the end?",
+          "options": [
+            "4",
+            "0",
+            "1",
+            "5"
+          ],
+          "correct_answer": "4"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A counter can be used to keep track of how many times something happens.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which line correctly increases count by 1?",
+          "options": [
+            "count = count + 1",
+            "count = 1",
+            "count + 1 = count",
+            "count = count - 1"
+          ],
+          "correct_answer": "count = count + 1"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L8 · Introduction to Loops — Day 3 / Counters, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 15,
+      "pacing_day": "Day 15",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L9 · Conditional Statements — Day 1",
+      "learning_objective": "Understand how conditionals make decisions.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does an if statement allow a program to do?",
+          "options": [
+            "Run code when a condition is true",
+            "Repeat code forever automatically",
+            "Store every value in a list",
+            "Create a chart"
+          ],
+          "correct_answer": "Run code when a condition is true"
+        },
+        {
+          "type": "true_false",
+          "prompt": "The code inside an if statement should run only when its condition is true.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If temperature = 80 and the code checks if temperature > 75, what should happen to the code inside the if block?",
+          "options": [
+            "It should run",
+            "It should be skipped",
+            "The variable becomes 75",
+            "The program must stop"
+          ],
+          "correct_answer": "It should run"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L9 · Conditional Statements — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 16,
+      "pacing_day": "Day 16",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L9 · Conditional Statements — Day 2 + Smart Window Rules",
+      "learning_objective": "Apply conditionals in a project.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which rule is best represented by a conditional?",
+          "options": [
+            "If the temperature is above a limit, open the window",
+            "Repeat a movement five times",
+            "Store a student's name",
+            "Create a title"
+          ],
+          "correct_answer": "If the temperature is above a limit, open the window"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A useful conditional rule connects a condition to an action that should happen when that condition is met.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If the condition in an if statement is false, what happens to the code inside that if block?",
+          "options": [
+            "It is skipped",
+            "It always runs twice",
+            "It changes the condition to true",
+            "It deletes the variable"
+          ],
+          "correct_answer": "It is skipped"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L9 · Conditional Statements — Day 2 + Smart Window Rules, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 17,
+      "pacing_day": "Day 17",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L11 · Decomposition",
+      "learning_objective": "Break complex problems into smaller parts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is decomposition?",
+          "options": [
+            "Breaking a complex problem into smaller manageable parts",
+            "Repeating the same code forever",
+            "Changing a variable value",
+            "Drawing a chart"
+          ],
+          "correct_answer": "Breaking a complex problem into smaller manageable parts"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Decomposition can make a large programming task easier to plan, test, and debug.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which is the best example of decomposition?",
+          "options": [
+            "Split an app into input, processing, and output tasks",
+            "Try to solve the entire project at once with no plan",
+            "Delete the hardest part",
+            "Use one giant step for everything"
+          ],
+          "correct_answer": "Split an app into input, processing, and output tasks"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L11 · Decomposition, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 18,
+      "pacing_day": "Day 18",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L12 · Two-Way Selection — Day 1",
+      "learning_objective": "Understand if/else branching.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the purpose of an if/else statement?",
+          "options": [
+            "Choose between two paths based on a condition",
+            "Repeat code until a condition changes",
+            "Store a number",
+            "Create a function automatically"
+          ],
+          "correct_answer": "Choose between two paths based on a condition"
+        },
+        {
+          "type": "true_false",
+          "prompt": "In a basic if/else structure, exactly one of the two branches runs for a given true-or-false condition.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If score = 70 and the code says if score >= 80: print('Pass') else: print('Retry'), what prints?",
+          "options": [
+            "Retry",
+            "Pass",
+            "70",
+            "Nothing"
+          ],
+          "correct_answer": "Retry"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L12 · Two-Way Selection — Day 1, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 19,
+      "pacing_day": "Day 19",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L12 · Two-Way Selection — Day 2",
+      "learning_objective": "Apply if/else logic.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why should you test both branches of an if/else?",
+          "options": [
+            "To make sure both possible outcomes behave correctly",
+            "Only the true branch can contain bugs",
+            "Testing changes the condition permanently",
+            "The else branch never runs"
+          ],
+          "correct_answer": "To make sure both possible outcomes behave correctly"
+        },
+        {
+          "type": "true_false",
+          "prompt": "An if/else program can work correctly for one input and still contain a bug for a different input.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which test is best for an if score >= 80 rule?",
+          "options": [
+            "Try at least one value above the boundary and one below it",
+            "Test only 100",
+            "Test only 80",
+            "Do not test the condition"
+          ],
+          "correct_answer": "Try at least one value above the boundary and one below it"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L12 · Two-Way Selection — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 20,
+      "pacing_day": "Day 20",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L13 · Pixels of Me — Day 1 / Plan",
+      "learning_objective": "Plan a project using functions, loops, and conditionals.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why should you plan functions before beginning a larger coding project?",
+          "options": [
+            "To identify reusable parts and organize the program",
+            "To avoid writing any code",
+            "To guarantee there will be no bugs",
+            "To make the file larger"
+          ],
+          "correct_answer": "To identify reusable parts and organize the program"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A project plan can include where loops or conditionals may be useful before the code is written.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which feature is a strong candidate for a reusable function?",
+          "options": [
+            "A drawing step that will be used several times",
+            "A one-time project title",
+            "The Canvas due date",
+            "A comment about the assignment"
+          ],
+          "correct_answer": "A drawing step that will be used several times"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L13 · Pixels of Me — Day 1 / Plan, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 21,
+      "pacing_day": "Day 21",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L13 · Pixels of Me — Day 2",
+      "learning_objective": "Build and test the project.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the best strategy while building a larger program?",
+          "options": [
+            "Build and test smaller parts as you go",
+            "Write everything first and never run it until the end",
+            "Copy unrelated code",
+            "Avoid checking function calls"
+          ],
+          "correct_answer": "Build and test smaller parts as you go"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Testing one part at a time can make it easier to locate a bug.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "A repeated drawing pattern appears several times. Which tool would most likely make the program easier to manage?",
+          "options": [
+            "A reusable function, possibly combined with a loop",
+            "A new file for every line",
+            "Removing the pattern",
+            "A spreadsheet filter"
+          ],
+          "correct_answer": "A reusable function, possibly combined with a loop"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L13 · Pixels of Me — Day 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 22,
+      "pacing_day": "Day 22",
+      "world": "Code Caverns",
+      "world_group": "Code Caverns",
+      "lesson_title": "L13 · Pixels of Me — Day 3 / Finish",
+      "learning_objective": "Finish and debug the project.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should debugging focus on?",
+          "options": [
+            "Finding where the actual behavior differs from the intended behavior",
+            "Changing random lines until something happens",
+            "Adding features before testing",
+            "Ignoring errors that only happen sometimes"
+          ],
+          "correct_answer": "Finding where the actual behavior differs from the intended behavior"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A finished-looking picture can still contain code problems that should be tested.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If a function works in one place but not another, what should you check?",
+          "options": [
+            "The values/parameters used when the function is called and the surrounding conditions",
+            "The Canvas theme color",
+            "The Chromebook wallpaper",
+            "The assignment title"
+          ],
+          "correct_answer": "The values/parameters used when the function is called and the surrounding conditions"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L13 · Pixels of Me — Day 3 / Finish, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 23,
+      "pacing_day": "Day 23",
+      "world": "Code Caverns — BOSS BATTLE 2",
+      "world_group": "Code Caverns",
+      "lesson_title": "L13 · Submit Pixels of Me + Boss Battle 2",
+      "learning_objective": "Demonstrate programming mastery and transition to data tools.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which programming structure is best for repeating a set of instructions?",
+          "options": [
+            "Loop",
+            "Variable",
+            "Comment",
+            "Spreadsheet"
+          ],
+          "correct_answer": "Loop"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Functions, loops, and conditionals can be combined in the same program.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which action best demonstrates programming mastery?",
+          "options": [
+            "Explain how your code uses structures and test that it works as intended",
+            "Submit code you cannot explain",
+            "Avoid testing",
+            "Copy a finished program"
+          ],
+          "correct_answer": "Explain how your code uses structures and test that it works as intended"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, L13 · Submit Pixels of Me + Boss Battle 2, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 24,
+      "pacing_day": "Day 24",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Welcome to Spreadsheets",
+      "learning_objective": "Enter, organize and format data.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a cell in a spreadsheet?",
+          "options": [
+            "A box where data or a formula can be entered",
+            "A full workbook file only",
+            "A chart title",
+            "A browser tab"
+          ],
+          "correct_answer": "A box where data or a formula can be entered"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Formatting can make spreadsheet data easier to read without changing the underlying values.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which practice makes a data table easier to understand?",
+          "options": [
+            "Use clear headers and keep related data in organized rows and columns",
+            "Put all values in one cell",
+            "Use random blank rows inside the data",
+            "Remove all labels"
+          ],
+          "correct_answer": "Use clear headers and keep related data in organized rows and columns"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Welcome to Spreadsheets, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 25,
+      "pacing_day": "Day 25",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Using Spreadsheets as a Calculator",
+      "learning_objective": "Use cell references and functions to calculate.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why use a cell reference in a formula instead of typing the value directly?",
+          "options": [
+            "The formula can update when the referenced value changes",
+            "It makes the spreadsheet unable to recalculate",
+            "It prevents formulas from using numbers",
+            "It changes the cell into text"
+          ],
+          "correct_answer": "The formula can update when the referenced value changes"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Functions such as SUM and AVERAGE can calculate results from a range of cells.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which formula correctly adds values in cells A1 through A5?",
+          "options": [
+            "=SUM(A1:A5)",
+            "SUM A1-A5",
+            "=A1:A5",
+            "=ADD(A1,A5 only)"
+          ],
+          "correct_answer": "=SUM(A1:A5)"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Using Spreadsheets as a Calculator, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 26,
+      "pacing_day": "Day 26",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Sorting, Filtering & Conditional Formatting",
+      "learning_objective": "Organize a complete data range and identify patterns.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is the difference between sorting and filtering?",
+          "options": [
+            "Sorting changes the order; filtering temporarily shows only rows that meet conditions",
+            "Sorting deletes rows; filtering changes formulas",
+            "They are exactly the same",
+            "Filtering changes the order only"
+          ],
+          "correct_answer": "Sorting changes the order; filtering temporarily shows only rows that meet conditions"
+        },
+        {
+          "type": "true_false",
+          "prompt": "When sorting a table, keeping the full data range together helps prevent values from becoming mismatched across rows.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "What does conditional formatting do?",
+          "options": [
+            "Automatically changes formatting when data meets a rule",
+            "Deletes values that are too large",
+            "Sorts every table automatically",
+            "Creates a Google Form"
+          ],
+          "correct_answer": "Automatically changes formatting when data meets a rule"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Sorting, Filtering & Conditional Formatting, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 27,
+      "pacing_day": "Day 27",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Foundations of Data + Intro to Charts",
+      "learning_objective": "Use data and appropriate charts to answer questions.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which chart is usually best for comparing amounts across categories?",
+          "options": [
+            "Bar or column chart",
+            "Pie chart for every situation",
+            "A paragraph",
+            "A password list"
+          ],
+          "correct_answer": "Bar or column chart"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Chart titles, labels, and scales help a viewer interpret the data accurately.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which chart is usually best for showing change over time?",
+          "options": [
+            "Line chart",
+            "Pie chart",
+            "Unlabeled table only",
+            "Scatter of random categories"
+          ],
+          "correct_answer": "Line chart"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Foundations of Data + Intro to Charts, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 28,
+      "pacing_day": "Day 28",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Your Index Fund: Day 1 — Select Stocks + Symbols",
+      "learning_objective": "Identify and organize information needed to build a simulated portfolio.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why is a ticker symbol useful in a stock-data project?",
+          "options": [
+            "It identifies the company in market data",
+            "It tells you the company's future price",
+            "It replaces the company name in every context",
+            "It guarantees the stock is a good investment"
+          ],
+          "correct_answer": "It identifies the company in market data"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Organizing company names and ticker symbols accurately is important before doing portfolio calculations.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which information is most important to record consistently for each selected company?",
+          "options": [
+            "Company name and correct ticker symbol",
+            "A random opinion about the logo",
+            "The teacher's favorite company",
+            "Only the first letter of the company"
+          ],
+          "correct_answer": "Company name and correct ticker symbol"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Your Index Fund: Day 1 — Select Stocks + Symbols, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 29,
+      "pacing_day": "Day 29",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Your Index Fund: Day 2 — Buy + Pie Chart",
+      "learning_objective": "Represent portfolio proportions with an appropriate chart.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does a pie chart show best in a portfolio?",
+          "options": [
+            "How the whole portfolio is divided among categories",
+            "How prices change across many dates",
+            "The order of rows alphabetically",
+            "A list of passwords"
+          ],
+          "correct_answer": "How the whole portfolio is divided among categories"
+        },
+        {
+          "type": "true_false",
+          "prompt": "The sections of a pie chart should represent parts of one whole.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If one investment is $250 out of a $1,000 portfolio, what percent of the portfolio is it?",
+          "options": [
+            "25%",
+            "250%",
+            "4%",
+            "75%"
+          ],
+          "correct_answer": "25%"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Your Index Fund: Day 2 — Buy + Pie Chart, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 30,
+      "pacing_day": "Day 30",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Index Fund Day 3 + OMS Day 1: Data Intercept",
+      "learning_objective": "Compare categories using bar and stacked-bar charts.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a bar chart especially useful for?",
+          "options": [
+            "Comparing values across categories",
+            "Showing only one number with no label",
+            "Displaying a password",
+            "Writing a paragraph"
+          ],
+          "correct_answer": "Comparing values across categories"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A stacked bar chart can show both a total and how that total is divided into parts.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "If one bar is twice as tall as another on the same scale, what does that usually mean?",
+          "options": [
+            "Its represented value is about twice as large",
+            "The category name is longer",
+            "The data is automatically incorrect",
+            "The chart must be a pie chart"
+          ],
+          "correct_answer": "Its represented value is about twice as large"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Index Fund Day 3 + OMS Day 1: Data Intercept, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 31,
+      "pacing_day": "Day 31",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Index Fund Day 4 + OMS Day 2: Traffic Intercept",
+      "learning_objective": "Interpret changes over time with line graphs.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why is a line graph useful for repeated measurements over time?",
+          "options": [
+            "It makes trends and changes easier to see",
+            "It only shows parts of a whole",
+            "It hides the order of the data",
+            "It cannot show increases or decreases"
+          ],
+          "correct_answer": "It makes trends and changes easier to see"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Where two lines intersect, their values are equal at that point on the graph.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "A line rises from left to right. What does that usually indicate?",
+          "options": [
+            "The value is increasing over time",
+            "The value is always zero",
+            "The categories are being filtered",
+            "The chart is a pie chart"
+          ],
+          "correct_answer": "The value is increasing over time"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Index Fund Day 4 + OMS Day 2: Traffic Intercept, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 32,
+      "pacing_day": "Day 32",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Index Fund Day 5 + OMS Day 3: The Final Breach",
+      "learning_objective": "Use proportions, percentages and chart evidence to solve data problems.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "If a pie-chart section represents 35% of the whole, what percent remains for all other sections combined?",
+          "options": [
+            "65%",
+            "35%",
+            "135%",
+            "75%"
+          ],
+          "correct_answer": "65%"
+        },
+        {
+          "type": "true_false",
+          "prompt": "To support a conclusion from a chart, you should use values or patterns that are actually visible in the data.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "A full circle is 360°. What angle represents 25% of a pie chart?",
+          "options": [
+            "90°",
+            "25°",
+            "180°",
+            "270°"
+          ],
+          "correct_answer": "90°"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Index Fund Day 5 + OMS Day 3: The Final Breach, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 33,
+      "pacing_day": "Day 33",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Your Index Fund: Day 6 — Sell + Comparison Chart + Submit",
+      "learning_objective": "Calculate ending values and gain/loss, then communicate a starting-versus-ending comparison accurately.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does gain/loss tell you in a simulated investment?",
+          "options": [
+            "How much the ending value changed compared with the starting value",
+            "Only the number of companies",
+            "The order of the rows",
+            "The chart title"
+          ],
+          "correct_answer": "How much the ending value changed compared with the starting value"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A comparison chart should make the starting and ending values easy to distinguish.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "A portfolio starts at $1,000 and ends at $1,080. What is the gain?",
+          "options": [
+            "$80",
+            "$1,080",
+            "$920",
+            "$180"
+          ],
+          "correct_answer": "$80"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Your Index Fund: Day 6 — Sell + Comparison Chart + Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 34,
+      "pacing_day": "Day 34",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Two Truths and a Lie: Build + Branch",
+      "learning_objective": "Build a Google Form with sections and answer-based branching.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What does answer-based branching allow a Google Form to do?",
+          "options": [
+            "Send respondents to different sections based on an answer",
+            "Automatically change all answers to correct",
+            "Delete the response sheet",
+            "Turn every question into a chart"
+          ],
+          "correct_answer": "Send respondents to different sections based on an answer"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A form with branching should be tested through each possible route before collecting real responses.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Why link a Google Form to a Google Sheet?",
+          "options": [
+            "To organize and analyze collected responses",
+            "To change the Form into a slideshow",
+            "To prevent anyone from responding",
+            "To remove question labels"
+          ],
+          "correct_answer": "To organize and analyze collected responses"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Two Truths and a Lie: Build + Branch, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 35,
+      "pacing_day": "Day 35",
+      "world": "Nexus Heights",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Two Truths and a Lie: Collect + Analyze",
+      "learning_objective": "Count and chart categorical responses from a working Form.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is COUNTIF useful for?",
+          "options": [
+            "Counting how many cells meet a specific condition",
+            "Finding the largest number only",
+            "Adding every value regardless of condition",
+            "Sorting a table alphabetically"
+          ],
+          "correct_answer": "Counting how many cells meet a specific condition"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A frequency table can summarize how many times each response category appears.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which chart is a good choice for comparing how many classmates selected each answer?",
+          "options": [
+            "Bar or column chart",
+            "Line graph over time",
+            "A blank pie chart",
+            "A paragraph with no values"
+          ],
+          "correct_answer": "Bar or column chart"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Two Truths and a Lie: Collect + Analyze, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 36,
+      "pacing_day": "Day 36",
+      "world": "Nexus Heights — REQUIRED SHARED PROJECT",
+      "world_group": "Nexus Heights",
+      "lesson_title": "REQUIRED SHARED 8TH-GRADE PROJECT · Day 1: Responsible Data + Plan",
+      "learning_objective": "Explain how collection methods affect conclusions, then plan a responsible survey for the final project.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What is a leading survey question?",
+          "options": [
+            "A question worded in a way that pushes respondents toward a certain answer",
+            "Any question with more than two choices",
+            "A question that uses a scale",
+            "A question with a title"
+          ],
+          "correct_answer": "A question worded in a way that pushes respondents toward a certain answer"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A sample can produce misleading conclusions if the respondents do not represent the group you want to understand.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which survey question is more neutral?",
+          "options": [
+            "How useful do you find school laptops?",
+            "Don't you agree school laptops are terrible?",
+            "Why are school laptops so bad?",
+            "Everyone dislikes school laptops, right?"
+          ],
+          "correct_answer": "How useful do you find school laptops?"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, REQUIRED SHARED 8TH-GRADE PROJECT · Day 1: Responsible Data + Plan, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 37,
+      "pacing_day": "Day 37",
+      "world": "Nexus Heights — REQUIRED SHARED PROJECT",
+      "world_group": "Nexus Heights",
+      "lesson_title": "REQUIRED SHARED 8TH-GRADE PROJECT · Day 2: Build + Test + Collect",
+      "learning_objective": "Build and test a survey from an approved plan and collect relevant classroom data.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Why should you test a Form before collecting real responses?",
+          "options": [
+            "To make sure questions, required settings, and branching work as intended",
+            "To make the final data less accurate",
+            "To avoid checking the respondent experience",
+            "To remove the response sheet"
+          ],
+          "correct_answer": "To make sure questions, required settings, and branching work as intended"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Test or duplicate responses should be identified before analyzing the final dataset.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which respondents are most useful for a survey?",
+          "options": [
+            "People who are relevant to the question you are trying to answer",
+            "Any random people regardless of the topic",
+            "Only the survey creator",
+            "Only people who will choose the answer you want"
+          ],
+          "correct_answer": "People who are relevant to the question you are trying to answer"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, REQUIRED SHARED 8TH-GRADE PROJECT · Day 2: Build + Test + Collect, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 38,
+      "pacing_day": "Day 38",
+      "world": "Nexus Heights — REQUIRED SHARED PROJECT",
+      "world_group": "Nexus Heights",
+      "lesson_title": "REQUIRED SHARED 8TH-GRADE PROJECT · Day 3: Organize + Analyze",
+      "learning_objective": "Use spreadsheet tools to summarize real responses.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which function would you use to find the average of numeric survey responses?",
+          "options": [
+            "AVERAGE",
+            "COUNTA",
+            "COUNTIF",
+            "MAX"
+          ],
+          "correct_answer": "AVERAGE"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Before analyzing data, you should check for obvious test responses, duplicates, or inconsistent formats that could affect the results.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which function is most useful for counting how many nonblank responses are in a range?",
+          "options": [
+            "COUNTA",
+            "AVERAGE",
+            "MIN",
+            "MAX"
+          ],
+          "correct_answer": "COUNTA"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, REQUIRED SHARED 8TH-GRADE PROJECT · Day 3: Organize + Analyze, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 39,
+      "pacing_day": "Day 39",
+      "world": "Nexus Heights — REQUIRED SHARED PROJECT",
+      "world_group": "Nexus Heights",
+      "lesson_title": "REQUIRED SHARED 8TH-GRADE PROJECT · Day 4: Charts + Submit",
+      "learning_objective": "Communicate findings with accurate charts and conclusions.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "What should determine which chart you choose?",
+          "options": [
+            "The type of data and the question you want the chart to answer",
+            "Which chart has the brightest colors",
+            "Which chart takes the most space",
+            "Which chart your friend used"
+          ],
+          "correct_answer": "The type of data and the question you want the chart to answer"
+        },
+        {
+          "type": "true_false",
+          "prompt": "A conclusion should be supported by the data shown in the chart rather than by what you hoped the results would show.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which makes a chart easier to understand?",
+          "options": [
+            "A clear title, labels, and an appropriate scale",
+            "Removing all labels",
+            "Changing the scale to exaggerate the difference",
+            "Using unrelated categories"
+          ],
+          "correct_answer": "A clear title, labels, and an appropriate scale"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, REQUIRED SHARED 8TH-GRADE PROJECT · Day 4: Charts + Submit, that you are still unsure about or would like another example of?"
+    },
+    {
+      "grade": 8,
+      "lesson_number": 40,
+      "pacing_day": "Day 40",
+      "world": "Nexus Heights — BOSS BATTLE 3",
+      "world_group": "Nexus Heights",
+      "lesson_title": "Boss Battle 3 + Reflection",
+      "learning_objective": "Demonstrate data collection, analysis and chart understanding.",
+      "questions": [
+        {
+          "type": "multiple_choice",
+          "prompt": "Which sequence best describes a responsible data project?",
+          "options": [
+            "Ask fair questions, collect relevant responses, clean/organize data, analyze it, and communicate results",
+            "Choose a conclusion first and change the data to match it",
+            "Collect any responses and skip checking them",
+            "Create a chart before collecting data"
+          ],
+          "correct_answer": "Ask fair questions, collect relevant responses, clean/organize data, analyze it, and communicate results"
+        },
+        {
+          "type": "true_false",
+          "prompt": "Charts and formulas are useful only when the underlying data is organized and interpreted responsibly.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_answer": "True"
+        },
+        {
+          "type": "multiple_choice",
+          "prompt": "Which statement best demonstrates data literacy?",
+          "options": [
+            "Use evidence from the dataset to make a claim and explain the limits of that claim",
+            "Assume every chart tells the whole story",
+            "Ignore how the data was collected",
+            "Choose the conclusion you prefer before looking at the results"
+          ],
+          "correct_answer": "Use evidence from the dataset to make a claim and explain the limits of that claim"
+        }
+      ],
+      "short_response": "What is one concept or step from today's lesson, Boss Battle 3 + Reflection, that you are still unsure about or would like another example of?"
+    }
+  ]
+}

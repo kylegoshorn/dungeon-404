@@ -3,6 +3,7 @@
 import { scryptSync, randomBytes } from 'node:crypto'
 import type { Db, Queryable } from './db.ts'
 import { j, LOCKS } from './db.ts'
+import { seedCurriculum } from './cfu/curriculum.ts'
 import { libraryRows } from './content/library.ts'
 import { DEFAULT_CONFIG, levelFromXp } from './game/config.ts'
 import { FLOORS } from './content/world.ts'
@@ -87,17 +88,20 @@ export async function syncContent(db: Db) {
   return db.tx(async q => {
     await q.query('select pg_advisory_xact_lock($1)', [LOCKS.seed])
     await seedContent(q)
+    await seedCurriculum(q)
   })
 }
 
 export async function wipeAll(q: Queryable) {
-  await q.query(`truncate table announcements, xp_events, loot_boxes, inventory, achievements_earned, objective_progress, project_help, help_overrides,
+  await q.query(`truncate table live_board_cards, live_responses, live_roster, live_xp_awards, live_correct_awards, live_questions,
+    cfu_question_revisions, cfu_questions, cfu_lessons, announcements, xp_events, loot_boxes, inventory, achievements_earned, objective_progress, project_help, help_overrides,
     event_participants, classroom_events, floor_states, objectives, seating_charts, students, classrooms, seasons, sessions, login_attempts, audit_log, ai_usage, content, app_users, settings restart identity cascade`)
 }
 
 export async function seedAll(q: Queryable) {
   await q.query('insert into settings(id, config) values (1, $1::jsonb) on conflict (id) do update set config = excluded.config, updated_at = now()', [j(DEFAULT_CONFIG)])
   await seedContent(q)
+  await seedCurriculum(q)
   await seedDemo(q)
 }
 

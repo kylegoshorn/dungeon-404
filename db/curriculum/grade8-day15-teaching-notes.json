@@ -1,0 +1,32 @@
+{
+  "revision": "when-to-use-2026-10-31",
+  "grade": 8,
+  "world_group": "Code Caverns",
+  "lesson_number": 15,
+  "notes": {
+    "pacing-v1:8:15:1": {
+      "use_after": "AFTER the opening model / BEFORE guided Bubble 1, as a simpler concept check if needed.",
+      "students_need_first": "Condition + action and True/False language.",
+      "purpose": "Distinguish conditional execution from repetition and unrelated operations. This is an available alternative, not an additional required poll alongside the stronger observation hinge.",
+      "bubble_reference": "Before guided Bubble 1, after the opening model."
+    },
+    "pacing-v1:8:15:2": {
+      "use_after": "AFTER guided Bubble 1 and a modeled False case / BEFORE independent Bubble 2, if this concept needs a quick check.",
+      "students_need_first": "See a valid block skipped when its condition is False.",
+      "purpose": "Check the execution rule: True runs the controlled block and False skips it. Avoid repeating this check if the hinge or contextual check supplied the evidence needed. Keep the active prompt and correct key: the source statement is True; the separate proposed revision is False. A content change flags this guidance for review.",
+      "bubble_reference": "After guided Bubble 1 / before independent Bubble 2."
+    },
+    "pacing-v1:8:15:3": {
+      "use_after": "AFTER Bubble 2 practice / BEFORE Bubble 3, if a comparison-based True prediction needs checking.",
+      "students_need_first": "Read > as “greater than” and explain what True makes the block do.",
+      "purpose": "The block runs. The comparison does not assign 75 to the variable or stop the program. This is an optional diagnostic choice, not another required pause.",
+      "bubble_reference": "After Bubble 2 practice / before Bubble 3."
+    },
+    "pacing-v1:8:15:4": {
+      "use_after": "AFTER individual if-writing and True/False predictions / BEFORE closure.",
+      "students_need_first": "Write or complete one valid if and explain or predict its True and False behavior.",
+      "purpose": "Identify the next example or support needed on Day 2. A confident student explains a part they understand. Preserve the existing reflection timing and reward behavior. Keep the final 7–8 minutes for individual code, predictions, reflection and closure.",
+      "bubble_reference": null
+    }
+  }
+}

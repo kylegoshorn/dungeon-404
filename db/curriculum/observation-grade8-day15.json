@@ -1,0 +1,118 @@
+{
+  "revision": "observation-2026-11-10",
+  "grade": 8,
+  "world_group": "Code Caverns",
+  "lesson_number": 15,
+  "expected_lesson_title": "L9 · Conditional Statements — Day 1",
+  "questions": [
+    {
+      "source_key": "observation-2026-11-10:8:15:hinge",
+      "question_order": 5,
+      "variant": "primary",
+      "kind": "multiple",
+      "prompt": "points = 7\nif points > 10:\n    print(\"Level Up\")\nprint(\"Try Again\")\n\nWhat will this code print?",
+      "choices": [
+        "Level Up",
+        "Try Again",
+        "Level Up and Try Again",
+        "Nothing"
+      ],
+      "correct_answer": "Try Again",
+      "teacher_notes": {
+        "label": "Observation hinge",
+        "phase": "Part 1 / Day 1 · after visual model · before guided Bubble 1",
+        "use_after": "AFTER the 5–7 minute visual model / BEFORE guided Bubble 1.",
+        "students_need_first": "A comparison, True/False, an indented block, and an outside line after a valid block.",
+        "bubble_reference": "Before Bubble 1, after the visual model.",
+        "diagnostics": {
+          "Level Up": "Check whether the student evaluated 7 > 10 and noticed the outside line.",
+          "Try Again": "Correct. Check transfer: ask which line still runs when the condition is False.",
+          "Level Up and Try Again": "May run every print regardless of the condition or misread the comparison.",
+          "Nothing": "May think False stops the program or controls every remaining line."
+        },
+        "purpose": "Check whether False skips only the block and execution continues outside it. Correct answer content: Try Again. Inspect the response pattern, adjust, and use the separate recheck when needed. Bubbles 1–3 are the Day 1 core; keep later checks optional."
+      }
+    },
+    {
+      "source_key": "observation-2026-11-10:8:15:recheck",
+      "question_order": 5,
+      "variant": "recheck",
+      "base_source_key": "observation-2026-11-10:8:15:hinge",
+      "kind": "multiple",
+      "prompt": "file_ready = False\nif file_ready:\n    print(\"Saved\")\n    print(\"Finished\")\n\nSaved should print only when file_ready is True. Finished should print every time. Which change fixes the program?",
+      "choices": [
+        "Move only print(\"Finished\") back to the left edge.",
+        "Move print(\"Finished\") farther to the right.",
+        "Change file_ready to True and leave both prints indented.",
+        "Remove the colon."
+      ],
+      "correct_answer": "Move only print(\"Finished\") back to the left edge.",
+      "teacher_notes": {
+        "label": "Observation recheck",
+        "phase": "Part 1 / Day 1 · after targeted review",
+        "use_after": "AFTER hinge-driven explanation, review, or reteaching / BEFORE resuming application. Normally before Bubble 1 after the opening hinge.",
+        "students_need_first": "A Boolean variable can hold True/False and serve as the condition; indentation identifies controlled actions.",
+        "bubble_reference": "After hinge review, before resuming Bubbles 1–3.",
+        "diagnostics": {
+          "Move only print(\"Finished\") back to the left edge.": "Correct. Ask the student to predict the output for both values of file_ready.",
+          "Move print(\"Finished\") farther to the right.": "May think more indentation makes a statement run independently; an extra indent here is invalid.",
+          "Change file_ready to True and leave both prints indented.": "Changes one input rather than fixing the requirement for every input.",
+          "Remove the colon.": "May confuse the syntax that opens the if block with the indentation that controls its scope."
+        },
+        "purpose": "Check transfer to fixing a rule. Move only print(\"Finished\") back to the left edge. Keep this launch/result separate from the hinge. It is available after a later reteach too, and is not a required second poll when other evidence shows readiness. Preserve individual writing time."
+      }
+    },
+    {
+      "source_key": "observation-2026-11-10:8:15:painter-condition",
+      "question_order": 6,
+      "variant": "primary",
+      "kind": "multiple",
+      "prompt": "if angie.is_facing_west():\n    angie.paint(\"blue\")\n\nWhich expression is the condition?",
+      "choices": [
+        "if",
+        "angie.is_facing_west()",
+        ":",
+        "angie.paint(\"blue\")"
+      ],
+      "correct_answer": "angie.is_facing_west()",
+      "teacher_notes": {
+        "label": "Painter · Find the condition",
+        "phase": "Part 1 / Day 1 · optional after guided Bubble 1",
+        "use_after": "AFTER guided Bubble 1 / BEFORE independent Bubble 2.",
+        "students_need_first": "Read the Angie if block and distinguish condition from action.",
+        "bubble_reference": "After guided Bubble 1, if needed.",
+        "diagnostics": {
+          "if": "Keyword: introduces the conditional statement, but is not the condition expression.",
+          "angie.is_facing_west()": "Condition: evaluates whether Angie is facing west. Correct.",
+          ":": "Punctuation: opens the block; it is not the condition expression.",
+          "angie.paint(\"blue\")": "Action: runs inside the block when the condition is True."
+        },
+        "purpose": "Distinguish keyword, condition, punctuation and action. Correct expression: angie.is_facing_west(). Follow answer content when choices shuffle. This is an optional teacher-selected alternative, not an additional required poll."
+      }
+    },
+    {
+      "source_key": "observation-2026-11-10:8:15:painter-block",
+      "question_order": 7,
+      "variant": "primary",
+      "kind": "boolean",
+      "prompt": "if tifa.is_on_paint():\n    turn_right(tifa)\n    tifa.move()\n\nTrue or False: “Within this shown block, the indented tifa.move() runs even when tifa.is_on_paint() is False.”",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "correct_answer": "False",
+      "teacher_notes": {
+        "label": "Painter · Two-action block",
+        "phase": "Part 1 / Day 1 · optional later transfer check",
+        "use_after": "AFTER students have read the two-action example from Bubble 3 / BEFORE optional Bubble 4 debugging or continuing practice.",
+        "students_need_first": "Read both actions at the same indentation level under one condition. Show the snippet if students are at different levels; individual completion of Bubble 3 is not required.",
+        "bubble_reference": "After guided Bubble 3, as an alternative to Bubble 5.",
+        "diagnostics": {
+          "True": "May think the if controls only the first indented action. Trace both lines when the condition is False.",
+          "False": "Correct. Both indented actions are skipped. Ask the student to predict both True and False behavior."
+        },
+        "purpose": "Check that False skips both turn_right(tifa) and tifa.move(). Correct answer: False. Choose this check OR Code.org Bubble 5 as the later whole-class transfer check. Do not require both. The generic Day 15 False statement is another proposed alternative, not another required launch."
+      }
+    }
+  ]
+}

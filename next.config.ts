@@ -3,7 +3,7 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@electric-sql/pglite'],
-  outputFileTracingIncludes: { '/**': ['./db/migrations/*.sql'] },
+  outputFileTracingIncludes: { '/**': ['./db/migrations/*.sql', './db/curriculum/*.json'] },
   async headers() {
     return [{
       source: '/(.*)',
