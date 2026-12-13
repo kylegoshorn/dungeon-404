@@ -281,3 +281,8 @@ main.display { align-content: start; }
 .rcard .acts .keychip { min-width: 30px; }
 .btn[aria-selected='true'], a.btn[aria-current='page'] { background: linear-gradient(180deg, #ffd84a, #ffae1f); color: #1a1205; }
 .display-font { font-family: var(--font-display); font-weight: 800; letter-spacing: .02em; line-height: 1.15; }
+
+.painted-emblem { vertical-align: middle; border-radius: 14%; object-fit: cover; }
+.silhouette .painted-emblem { filter: brightness(0) opacity(.35); }
+.floor-scene img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+main.display .floor-scene img { max-height: 30vh; }
