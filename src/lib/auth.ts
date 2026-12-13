@@ -3,11 +3,13 @@ import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { getDb } from './db'
+import { adminBinding, adminSessionValid, demoModeEnabled as demoPolicy } from './access-policy'
 
 export type Role = 'admin' | 'teacher' | 'student'
 export type SessionUser = { id: string; role: Role; username: string; displayName: string; isDemo: boolean }
 
 const COOKIE = 'd404_session'
+const ADMIN_COOKIE = 'd404_admin'
 const SESSION_HOURS = 12
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -36,12 +38,16 @@ export async function rateLimited(bucket: string, max: number, windowMinutes: nu
   return false
 }
 
-export async function createSession(userId: string) {
+export async function createSession(userId: string, opts: { admin?: boolean } = {}) {
   const token = randomBytes(32).toString('base64url')
   const db = await getDb()
   await db.query(`insert into sessions(token_hash, user_id, expires_at) values ($1,$2, now() + make_interval(hours => $3::int))`, [sha(token), userId, SESSION_HOURS])
+  if (Math.random() < 0.1) await db.query('delete from sessions where expires_at < now()')
   const jar = await cookies()
-  jar.set(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: SESSION_HOURS * 3600 })
+  const cookie = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: SESSION_HOURS * 3600 }
+  jar.set(COOKIE, token, cookie)
+  if (opts.admin) jar.set(ADMIN_COOKIE, adminBinding(token), { ...cookie, sameSite: 'strict' })
+  else jar.delete(ADMIN_COOKIE)
 }
 
 export async function destroySession() {
@@ -52,6 +58,7 @@ export async function destroySession() {
     await db.query('delete from sessions where token_hash = $1', [sha(token)])
   }
   jar.delete(COOKIE)
+  jar.delete(ADMIN_COOKIE)
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -62,7 +69,10 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const [u] = await db.query<{ id: string; role: Role; username: string; display_name: string; is_demo: boolean }>(
     `select u.id, u.role, u.username, u.display_name, u.is_demo from sessions s join app_users u on u.id = s.user_id
      where s.token_hash = $1 and s.expires_at > now() and u.active`, [sha(token)])
-  return u ? { id: u.id, role: u.role, username: u.username, displayName: u.display_name, isDemo: u.is_demo } : null
+  if (!u) return null
+  // Deployed admin sessions must still match the current ADMIN_PASSCODE (see access-policy.ts).
+  if (u.role === 'admin' && !adminSessionValid(token, jar.get(ADMIN_COOKIE)?.value)) return null
+  return { id: u.id, role: u.role, username: u.username, displayName: u.display_name, isDemo: u.is_demo }
 }
 
 export async function requireRole(...roles: Role[]) {
@@ -82,4 +92,4 @@ export async function assertRole(...roles: Role[]) {
   return user
 }
 
-export const demoModeEnabled = () => process.env.DEMO_MODE !== 'false'
+export const demoModeEnabled = () => demoPolicy()

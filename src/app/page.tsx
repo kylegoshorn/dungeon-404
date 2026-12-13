@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getDb } from '@/lib/db'
 import { getSessionUser, demoModeEnabled } from '@/lib/auth'
 import { demoLogin } from '@/app/actions/auth'
+import { isDeployed, adminPasscode } from '@/lib/access-policy'
 import { SystemFace, Corp, Avatar, ClassEmblem } from '@/components/art'
 import { StudentLogin, StaffLogin } from '@/components/login-forms'
 import { ADS, CORPORATION } from '@/lib/content/world'
@@ -13,6 +14,8 @@ const ERRORS: Record<string, string> = {
   demo: 'That demonstration account is not available.',
   'demo-off': 'Demonstration access is turned off on this deployment.',
   slow: 'Too many demo switches in a short time. Wait a moment.',
+  'admin-passcode': 'Administrator passcode required or incorrect.',
+  'admin-disabled': 'Administrator access is disabled on this deployment.',
 }
 
 export default async function Landing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -29,6 +32,9 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const featured = [students.find(s => s.xp === 0), students.find(s => s.level >= 3 && s.level < 5 && !s.race_art), students.find(s => s.level >= 5 && !s.class_name), [...students].sort((a, b) => b.xp - a.xp)[0]].filter(Boolean) as typeof students
   const labels = ['Fresh Crawler — Level 1, nothing unlocked yet', 'Ready to choose a race', 'Ready to choose a class', 'Veteran Crawler — top of the demo leaderboard']
   const needsPass = !!process.env.DEMO_PASSCODE
+  // Deployed: the demo admin needs ADMIN_PASSCODE; with none configured the admin card is hidden.
+  const adminNeedsPass = isDeployed()
+  const visibleStaff = staff.filter(s => s.role !== 'admin' || !adminNeedsPass || !!adminPasscode())
 
   return (
     <main id="main" className="landing">
@@ -57,12 +63,13 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           <p className="muted">Switch freely between the teacher, administrator and student perspectives. Changes persist; the administrator can reset all demonstration data.</p>
           {needsPass && <p className="dim">This deployment requires the demo passcode below for each switch (remembered for 7 days).</p>}
           <div className="demo-grid">
-            {staff.map(s => (
+            {visibleStaff.map(s => (
               <form key={s.id} action={demoLogin} className="panel" style={{ display: 'grid', gap: '.5rem' }}>
                 <input type="hidden" name="userId" value={s.id} />
                 <strong className="display-font">{s.role === 'admin' ? 'Dungeon Overseer' : 'Dungeon Master (Teacher)'}</strong>
                 <span className="dim">{s.display_name}</span>
                 {needsPass && <input name="passcode" type="password" placeholder="Demo passcode" aria-label="Demo passcode" />}
+                {s.role === 'admin' && adminNeedsPass && <input name="adminPasscode" type="password" required placeholder="Administrator passcode" aria-label="Administrator passcode" />}
                 <button className="btn primary">Enter as {s.role === 'admin' ? 'Admin' : 'Teacher'}</button>
               </form>
             ))}

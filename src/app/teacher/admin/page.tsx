@@ -1,4 +1,4 @@
-import { requireRole } from '@/lib/auth'
+import { requireRole, demoModeEnabled } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
 import { demoLogin } from '@/app/actions/auth'
 import { Admin } from './admin'
@@ -19,7 +19,7 @@ export default async function AdminPage() {
       <section className="panel">
         <div className="panel-title"><h2>Environment</h2></div>
         <div className="stats">{Object.entries(stats).map(([k, v]) => <div key={k} className="stat"><div className="k">{k.replace('_', ' ')}</div><div className="v">{v}</div></div>)}</div>
-        <p className="dim">Database: {process.env.DATABASE_URL ? 'Postgres (DATABASE_URL)' : 'embedded local database (.data/pglite)'} · Demo mode {process.env.DEMO_MODE === 'false' ? 'off' : 'on'}</p>
+        <p className="dim">Database: {process.env.DATABASE_URL ? 'Postgres (DATABASE_URL)' : 'embedded local database (.data/pglite)'} · Demo mode {demoModeEnabled() ? 'on' : 'off'}</p>
       </section>
       <section className="panel">
         <div className="panel-title"><h2>View switcher</h2></div>

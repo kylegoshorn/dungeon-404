@@ -3,7 +3,7 @@
 //   npm run db:content                             (add new library entries to an existing database; never overwrites)
 //   npm run db:migrate | db:seed                   (no DATABASE_URL = local embedded database in ./.data)
 import { openDb, migrate } from '../src/lib/db.ts'
-import { ensureSeeded, seedContent } from '../src/lib/seed.ts'
+import { ensureSeeded, syncContent } from '../src/lib/seed.ts'
 
 const cmd = process.argv[2] ?? 'setup'
 const url = process.env.DATABASE_URL || undefined
@@ -15,7 +15,7 @@ const db = await openDb({ url })
 try {
   if (cmd === 'migrate' || cmd === 'setup') console.log('Applied migrations:', (await migrate(db)).join(', ') || '(none pending)')
   if (cmd === 'seed' || cmd === 'setup') console.log((await ensureSeeded(db)) ? 'Seeded content library and demo environment.' : 'Already seeded; nothing to do.')
-  if (cmd === 'content') { await db.tx(async q => { await seedContent(q) }); console.log('Library content synced (missing entries added).') }
+  if (cmd === 'content') { await syncContent(db); console.log('Library content synced (missing entries added).') }
 } finally {
   await db.close()
 }

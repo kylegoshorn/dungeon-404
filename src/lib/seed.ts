@@ -2,7 +2,7 @@
 // No real student data is ever used: names are generated from fictional word lists.
 import { scryptSync, randomBytes } from 'node:crypto'
 import type { Db, Queryable } from './db.ts'
-import { j } from './db.ts'
+import { j, LOCKS } from './db.ts'
 import { libraryRows } from './content/library.ts'
 import { DEFAULT_CONFIG, levelFromXp } from './game/config.ts'
 import { FLOORS } from './content/world.ts'
@@ -68,11 +68,26 @@ export async function seedContent(q: Queryable) {
   }
 }
 
+/**
+ * Seed the library + fictional demo environment exactly once. Safe to call repeatedly and from
+ * concurrent instances: the advisory lock makes latecomers wait, then they see it is already done.
+ */
 export async function ensureSeeded(db: Db) {
-  const [row] = await db.query<{ n: number }>('select count(*)::int as n from settings')
-  if (row && row.n > 0) return false
-  await db.tx(async q => { await seedAll(q) })
-  return true
+  return db.tx(async q => {
+    await q.query('select pg_advisory_xact_lock($1)', [LOCKS.seed])
+    const [row] = await q.query<{ n: number }>('select count(*)::int as n from settings')
+    if (row && row.n > 0) return false
+    await seedAll(q)
+    return true
+  })
+}
+
+/** Add library entries that are missing (never overwrites). Safe to repeat. */
+export async function syncContent(db: Db) {
+  return db.tx(async q => {
+    await q.query('select pg_advisory_xact_lock($1)', [LOCKS.seed])
+    await seedContent(q)
+  })
 }
 
 export async function wipeAll(q: Queryable) {

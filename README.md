@@ -32,6 +32,8 @@ Requires Node 22+.
 
 All accounts are fictional. When `DEMO_MODE=true`, the home page shows one-click **demo login** buttons for every role. If `DEMO_PASSCODE` is set, that passcode is required first.
 
+**Administrator access on a deployed site** (Vercel, or any production server with `DATABASE_URL`) also requires `ADMIN_PASSCODE` (at least 12 characters, set only in Vercel), typed into the *Administrator passcode* field. Without it, administrator sign-in is disabled there and the admin demo card is hidden. Locally (`npm run dev`) the admin works with just the password below.
+
 | Role | Username | Password |
 |---|---|---|
 | Admin ("Dungeon Overseer") | `demo.overseer` | `overseer-404` |

@@ -8,6 +8,8 @@ import path from 'node:path'
 export type Row = Record<string, any>
 export interface Queryable {
   query<T = Row>(text: string, params?: unknown[]): Promise<T[]>
+  /** Run a multi-statement SQL script (no parameters). Inside `tx` it joins the transaction. */
+  exec?(sqlText: string): Promise<void>
 }
 export interface Db extends Queryable {
   tx<T>(fn: (q: Queryable) => Promise<T>): Promise<T>
@@ -33,6 +35,8 @@ async function createPostgres(url: string): Promise<Db> {
       const rows = await s.unsafe(text, params as any[])
       return [...rows] as unknown as T[]
     },
+    // No parameters = simple query protocol, so multi-statement scripts run as-is on this connection.
+    async exec(text: string) { await s.unsafe(text) },
   })
   const base = wrap(sql)
   return {
@@ -64,6 +68,7 @@ async function createPglite(dataDir?: string): Promise<Db> {
           const r = await tx.query(text, params)
           return r.rows as T[]
         },
+        async exec(text: string) { await tx.exec(text) },
       }))
     },
     async exec(text) { await pg.exec(text) },
@@ -75,18 +80,31 @@ export function migrationsDir() {
   return path.join(process.cwd(), 'db', 'migrations')
 }
 
+/**
+ * Advisory-lock keys. Every migrate/seed/reset runs inside ONE transaction that first takes
+ * pg_advisory_xact_lock(key): concurrent serverless instances (or a CLI run during a deploy) queue
+ * behind it instead of racing, and a failure rolls back completely. Transaction-scoped locks also
+ * work through Supabase's transaction-mode pooler, where session-level locks would not.
+ */
+export const LOCKS = { migrate: 404_001, seed: 404_002 } as const
+
+/** Apply pending db/migrations/*.sql files. Safe to run repeatedly and concurrently. */
 export async function migrate(db: Db, dir = migrationsDir()) {
-  await db.exec(`create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())`)
-  const done = new Set((await db.query<{ name: string }>('select name from schema_migrations')).map(r => r.name))
   const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort()
-  const applied: string[] = []
-  for (const file of files) {
-    if (done.has(file)) continue
-    const text = readFileSync(path.join(dir, file), 'utf8')
-    await db.exec(`begin;\n${text}\ninsert into schema_migrations(name) values ('${file.replace(/'/g, "''")}');\ncommit;`)
-    applied.push(file)
-  }
-  return applied
+  const scripts = files.map(file => ({ file, text: readFileSync(path.join(dir, file), 'utf8') }))
+  return db.tx(async q => {
+    await q.query('select pg_advisory_xact_lock($1)', [LOCKS.migrate])
+    await q.exec!(`create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())`)
+    const done = new Set((await q.query<{ name: string }>('select name from schema_migrations')).map(r => r.name))
+    const applied: string[] = []
+    for (const { file, text } of scripts) {
+      if (done.has(file)) continue
+      await q.exec!(text)
+      await q.query('insert into schema_migrations(name) values ($1)', [file])
+      applied.push(file)
+    }
+    return applied
+  })
 }
 
 export async function openDb(options: { url?: string; dataDir?: string; memory?: boolean } = {}) {

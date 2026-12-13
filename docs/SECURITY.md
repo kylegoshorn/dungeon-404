@@ -14,13 +14,15 @@
   |---|---|
   | Staff login | 10 per IP per 10 minutes |
   | Student login | 20 per IP and 8 per crawler name per 10 minutes |
-  | Demo login | 60 per 10 minutes |
+  | Demo login | 60 per IP per 10 minutes, checked before any passcode |
   | Student actions | 120 per minute |
   | Teacher actions | 600 per minute |
   | Studio actions | limited per minute |
   | AI drafting | 10 per minute, plus a monthly cap |
 
-- **Demo login** only works when `DEMO_MODE=true`, and only for demo accounts. If `DEMO_PASSCODE` is set, it is also required.
+- **Demo login** only works when demo mode is on, and only for demo accounts. On a deployment, demo mode is **off unless `DEMO_MODE=true`** is set explicitly; locally it defaults to on. If `DEMO_PASSCODE` is set, it is also required. The passcode is checked in constant time, *after* the rate limit, and the "remember me" cookie stores only a hash, never the passcode.
+- **Administrator gate (`src/lib/access-policy.ts`).** On a deployment, signing in as an admin (password *or* demo switch) also requires `ADMIN_PASSCODE` (≥12 characters). With no passcode configured, admin access is disabled entirely. Each admin session is bound, through an `httpOnly` `d404_admin` cookie, to the passcode in force when it was created, so changing or removing `ADMIN_PASSCODE` ends every admin session at once. The published demo admin password therefore no longer grants admin on the public site. Locally, the gate is open for development and tests.
+- **Staff login** is also limited per username (10 per 10 minutes), not only per IP. Expired sessions are cleaned up occasionally on sign-in.
 
 ## Authorization and scoping (`src/lib/access.ts`)
 - A teacher can act only on their own classes. Every student ID in a request (up to 200 per bulk action) must belong to one of the acting teacher's classes, or the whole request is rejected with 403. Admins can act on all classes.

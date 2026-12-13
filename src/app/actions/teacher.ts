@@ -3,8 +3,8 @@
 // student, objective or event belongs to that staff member, (3) runs in one transaction, (4) writes audit.
 import { createHash, randomInt } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
-import { getDb, j, type Queryable, type Row } from '@/lib/db'
-import { assertRole, rateLimited, type SessionUser } from '@/lib/auth'
+import { getDb, j, LOCKS, type Queryable, type Row } from '@/lib/db'
+import { assertRole, rateLimited, demoModeEnabled, type SessionUser } from '@/lib/auth'
 import {
   awardXp, undoXp, setKeycard, awardAchievement, revokeAchievement, setObjectiveStatus, setFloorReleased, setBossDefeated,
   contributeToEvent, completeEvent, audit, announce, getConfig, activeSeasonId, GameError, contentById,
@@ -385,11 +385,12 @@ export async function saveConfigAction(patch: Record<string, unknown>) {
 // ------------------------------------------------------------------ demo controls (admin)
 export async function resetDemoAction(confirm: string) {
   return run(async (q, user) => {
-    if (process.env.DEMO_MODE === 'false') throw new GameError('Demo reset is disabled on this deployment')
+    if (!demoModeEnabled()) throw new GameError('Demo reset is disabled on this deployment')
     if (confirm !== 'RESET DEMO') throw new GameError('Type RESET DEMO to confirm')
     const [real] = await q.query<{ n: number }>('select count(*)::int as n from app_users where not is_demo')
     if (real.n > 0) throw new GameError('Reset refused: this database contains non-demo accounts.')
     void user
+    await q.query('select pg_advisory_xact_lock($1)', [LOCKS.seed])
     await wipeAll(q)
     await seedAll(q)
     return { ok: true }

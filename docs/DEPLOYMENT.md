@@ -31,12 +31,15 @@ Everything below fits within free tiers: a Supabase free project, a Vercel Hobby
    | `DATABASE_URL` | the Dungeon 404 transaction pooler string from step 2 |
    | `DEMO_MODE` | `true` while demonstrating; `false` to hide the one-click demo logins |
    | `DEMO_PASSCODE` | recommended: any phrase. The public demo login then needs this passcode. |
+   | `ADMIN_PASSCODE` | **required for any admin access on a deployment**: 12+ characters. Without it, admin sign-in is disabled. Changing it signs every admin out. |
+   | `AUTO_MIGRATE` | `false` normally. `true` makes the first request apply pending migrations and seed an empty database (safe to repeat and safe under concurrent cold starts: both steps take a Postgres advisory lock). |
    | `ANTHROPIC_API_KEY` | *optional*, leave unset unless you approve AI drafting costs |
 
 3. Deploy. The URL will be `https://dungeon-404-<something>.vercel.app`, or `dungeon-404.vercel.app` if that name is free.
 
 ## 4. After the first deploy
-- Sign in as `demo.overseer` / `overseer-404`. On a public URL, change the demo passwords or set `DEMO_PASSCODE`.
+- Sign in as `demo.overseer` / `overseer-404` **plus your `ADMIN_PASSCODE`** in the *Administrator passcode* field. On a public URL, also set `DEMO_PASSCODE`.
+- Check `/api/health`: it reports database connectivity, applied migrations and whether the demo is seeded (no secrets).
 - Open **Settings** to check the expectations, grade weights and game rules.
 - Optional AI: set `ANTHROPIC_API_KEY` in Vercel, then in **Settings → AI drafting**, enable it and set a **monthly request limit**. Every request is billed by Anthropic to the account that owns the key. The model defaults to `claude-opus-5-5` and can be changed in Settings.
 

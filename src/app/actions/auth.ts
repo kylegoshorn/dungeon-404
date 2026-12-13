@@ -3,21 +3,31 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getDb } from '@/lib/db'
 import { createSession, destroySession, verifySecret, rateLimited, clientIp, demoModeEnabled } from '@/lib/auth'
+import { adminGate, demoPassToken, safeEqual } from '@/lib/access-policy'
 
 export type LoginState = { error?: string }
 
+const ADMIN_MESSAGES = {
+  disabled: 'Administrator access is disabled on this deployment (ADMIN_PASSCODE is not configured).',
+  passcode: 'Administrator passcode required or incorrect.',
+} as const
+
 async function finish(userId: string, role: string): Promise<never> {
-  await createSession(userId)
+  await createSession(userId, { admin: role === 'admin' })
   redirect(role === 'student' ? '/crawler' : '/teacher')
 }
 
 export async function staffLogin(_: LoginState, form: FormData): Promise<LoginState> {
   const username = String(form.get('username') ?? '').trim().toLowerCase().slice(0, 32)
   const password = String(form.get('password') ?? '').slice(0, 200)
-  if (await rateLimited(`staff:${await clientIp()}`, 10, 10)) return { error: 'Too many attempts. Wait 10 minutes and try again.' }
+  if (await rateLimited(`staff:${await clientIp()}`, 10, 10) || await rateLimited(`staff-name:${username}`, 10, 10)) return { error: 'Too many attempts. Wait 10 minutes and try again.' }
   const db = await getDb()
   const [u] = await db.query<{ id: string; role: string; password_hash: string }>(`select id, role, password_hash from app_users where lower(username) = $1 and role in ('teacher','admin') and active`, [username])
   if (!u || !verifySecret(u.password_hash, password)) return { error: 'That username and password did not match.' }
+  if (u.role === 'admin') {
+    const gate = adminGate(String(form.get('adminPasscode') ?? ''))
+    if (!gate.ok) return { error: ADMIN_MESSAGES[gate.reason] }
+  }
   return finish(u.id, u.role)
 }
 
@@ -32,22 +42,31 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   return finish(u.id, 'student')
 }
 
-/** One-click demonstration access. Only accounts flagged is_demo, only while DEMO_MODE is on. */
+/**
+ * One-click demonstration access. Only accounts flagged is_demo, only while demo mode is on.
+ * Rate-limited before any secret is checked; the demo administrator additionally needs the admin gate.
+ */
 export async function demoLogin(form: FormData) {
   if (!demoModeEnabled()) redirect('/?error=demo-off')
+  if (await rateLimited(`demo:${await clientIp()}`, 60, 10)) redirect('/?error=slow')
   const passcode = process.env.DEMO_PASSCODE
   const jar = await cookies()
   if (passcode) {
-    const given = String(form.get('passcode') ?? jar.get('d404_demo_pass')?.value ?? '')
-    if (given !== passcode) redirect('/?error=passcode')
-    jar.set('d404_demo_pass', given, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 86400 * 7 })
+    const typed = String(form.get('passcode') ?? '')
+    const remembered = jar.get('d404_demo_pass')?.value ?? ''
+    const ok = typed ? safeEqual(typed, passcode) : safeEqual(remembered, demoPassToken(passcode))
+    if (!ok) redirect('/?error=passcode')
+    jar.set('d404_demo_pass', demoPassToken(passcode), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 86400 * 7 })
   }
-  if (await rateLimited(`demo:${await clientIp()}`, 60, 10)) redirect('/?error=slow')
   const id = String(form.get('userId') ?? '')
   if (!/^[0-9a-f-]{36}$/i.test(id)) redirect('/')
   const db = await getDb()
   const [u] = await db.query<{ id: string; role: string }>('select id, role from app_users where id = $1 and is_demo and active', [id])
   if (!u) redirect('/?error=demo')
+  if (u.role === 'admin') {
+    const gate = adminGate(String(form.get('adminPasscode') ?? ''))
+    if (!gate.ok) redirect(`/?error=admin-${gate.reason}`)
+  }
   await destroySession()
   return finish(u.id, u.role)
 }

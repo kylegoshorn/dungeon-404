@@ -12,7 +12,7 @@
 9. **Hardware testing:** only emulated iPad, desktop and projector sizes in Chromium were tested, not physical iPads or Safari.
 
 ## Recommendations
-- Before sharing a public URL, set `DEMO_PASSCODE`, and set `DEMO_MODE=false` when you aren't demonstrating.
+- Before sharing a public URL, set `DEMO_PASSCODE` and `ADMIN_PASSCODE`, and set `DEMO_MODE=false` when you aren't demonstrating. Without `ADMIN_PASSCODE`, administrator access is disabled on deployments.
 - If you ever pilot with real students, do it as a **new decision**. Review it with your district first (student data privacy), use crawler tags rather than real names, keep AI drafting off or theme-only, and turn on Supabase backups.
 - Start AI drafting (if wanted) with a monthly limit of around 20 requests, and check `ai_usage` and your Anthropic console.
 - Keep OASIS and Dungeon 404 in separate Vercel and Supabase projects permanently, and never copy environment variables between them.

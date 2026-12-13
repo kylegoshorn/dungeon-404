@@ -20,6 +20,7 @@ export function StaffLogin() {
     <form action={action} className="stack">
       <label>Username<input name="username" autoComplete="username" required maxLength={32} /></label>
       <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+      <label>Administrator passcode <span className="dim">(administrators only)</span><input name="adminPasscode" type="password" autoComplete="off" /></label>
       {state.error && <p className="notice err" role="alert">{state.error}</p>}
       <button className="btn" disabled={pending}>{pending ? 'Checking…' : 'Dungeon Management Login'}</button>
     </form>

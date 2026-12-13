@@ -7,23 +7,24 @@ import { seedAll } from '../src/lib/seed.ts'
  * real project), each call creates its own database there so the postgres.js driver path is tested too.
  */
 export async function freshDb(): Promise<Db> {
-  const admin = process.env.TEST_DATABASE_URL
-  let db: Db
-  if (admin) {
-    const { default: postgres } = await import('postgres')
-    const name = `d404_test_${Date.now()}_${Math.floor(Math.random() * 1e6)}`
-    const sql = postgres(admin, { max: 1, onnotice: () => {} })
-    await sql.unsafe(`create database ${name}`)
-    await sql.end()
-    const url = new URL(admin)
-    url.pathname = `/${name}`
-    db = await openDb({ url: url.toString() })
-  } else {
-    db = await openDb({ memory: true })
-  }
+  const db = await emptyDb()
   await migrate(db)
   await db.tx(q => seedAll(q))
   return db
+}
+
+/** A brand-new database with nothing in it. With TEST_DATABASE_URL, returns its URL too so tests can open more connections. */
+export async function emptyDb(): Promise<Db & { url?: string }> {
+  const admin = process.env.TEST_DATABASE_URL
+  if (!admin) return openDb({ memory: true })
+  const { default: postgres } = await import('postgres')
+  const name = `d404_test_${Date.now()}_${Math.floor(Math.random() * 1e6)}`
+  const sql = postgres(admin, { max: 1, onnotice: () => {} })
+  await sql.unsafe(`create database ${name}`)
+  await sql.end()
+  const url = new URL(admin)
+  url.pathname = `/${name}`
+  return Object.assign(await openDb({ url: url.toString() }), { url: url.toString() })
 }
 
 export async function studentAt(db: Db, xp: number, offset = 0) {
