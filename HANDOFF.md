@@ -12,6 +12,15 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ---
 
+## Milestone 2 — OASIS feature parity audit (Assignment 2)
+
+- `FEATURE_PARITY.md` compares every OASIS feature (read-only review of `kylegoshorn/theoasis` @ `14f73e6`) with Dungeon 404, with status marks and a recommended build order.
+- **Biggest gaps:** CFU / Live Check plus the 460-question curriculum bank (now Assignment 3), weekly XP CSV import, the music rating feature, class display content (bell work and so on), grade leaderboards, weekly awards, and the timer.
+- **At parity:** XP thresholds, keycards and their +100 bonus, project-help rules, the 26-seat room layout, and quick points.
+- OASIS was not modified in any way: no commits, no database access, no deployments.
+
+---
+
 ## Milestone 1 — Backend stability (Assignment 1)
 
 ### What was wrong

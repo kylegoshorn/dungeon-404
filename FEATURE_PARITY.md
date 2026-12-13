@@ -1,0 +1,277 @@
+# OASIS → Dungeon 404 Feature Parity Audit
+
+**Reference reviewed:** `kylegoshorn/theoasis` at `main` commit `14f73e6` ("Log project help directly from students' saved seats").
+The review was strictly read-only. Nothing was committed, deployed or changed in OASIS. Its database, environment and authentication were never touched. No real student records were read; every observation comes from source code, migrations and handoff documents.
+
+**Compared against:** Dungeon 404, branch `feature/backend-stability` (art-branch commits plus Assignment 1).
+
+**Status key**
+
+| Mark | Meaning |
+|---|---|
+| ✅ **Parity** | Dungeon 404 does the same job with equivalent rules. |
+| 🟡 **Partial** | The concept exists, but rules, data or workflow differ from OASIS. |
+| ❌ **Missing** | Not present in Dungeon 404. |
+| ➖ **Not applicable / intentionally different** | By design of the experiment, for example fictional data only or no self-registration. |
+
+---
+
+## Summary
+
+| Area | Status | Notes |
+|---|---|---|
+| CFU / Live Check / Live Poll | ❌ Missing | **The largest gap.** Being restored in Assignment 3. |
+| Curriculum question bank (115 lessons, 460 + 4 questions) | ❌ Missing | Assignment 3 imports it unchanged. |
+| Weekly music video, ratings and reviews (Friday Throwback / Music Time Capsule) | ❌ Missing | |
+| Weekly XP CSV import | ❌ Missing | |
+| Student awards (Weekly Awards / Hall of Fame) | 🟡 Partial | Dungeon 404 has achievements, but no titled weekly award with a custom XP bonus or homepage feed. |
+| Grade-level leaderboards | 🟡 Partial | Only per-class rankings (opt-in). No grade Top 3, global High Five or teacher Top 10. |
+| Actual classroom seating layout | 🟡 Partial | Same 26-seat shape and seat IDs. No 180° teacher view, landmarks or Home Screen app. |
+| Student account management | 🟡 Partial | Create, reset code, deactivate and move exist. Missing: edit name/tag, permanent delete, weekly-XP exclusion, directory filters. |
+| Project assistance tracking | ✅ / 🟡 | Same 3-free-then-1-point rule, logged from seats. Projects are Dungeon 404 objectives rather than OASIS assignments. |
+| XP progression and keycard rules | ✅ Parity | Same 20 thresholds, +100 one-time keys and undoable ledger. Automatic CFU XP depends on Assignment 3. |
+| Quarter lifecycle / week control / boss schedule | 🟡 Partial | Seasons and floors differ from the 9-week / boss-at-weeks-3, 6, 9 model. |
+| Class display (bell work, today's plan, success criteria, standards) | ❌ Missing | The Dungeon 404 display shows floor, events, rankings and feed instead. |
+| Mission Timer | ❌ Missing | |
+| Registration / login / avatars | ➖ Different by design | |
+
+---
+
+## 1. CFU (Check for Understanding) and Live Check — ❌ Missing
+
+OASIS is the reference throughout: migrations `20261009*`, `20261028*`, `20261031*`, `20261101031236`; `src/lib/live/*`, `src/lib/cfu/model.ts`, `src/app/api/live`, `src/app/api/cfu-library`, `src/components/live/*`, `src/components/cfu/*`.
+
+| OASIS capability | Dungeon 404 |
+|---|---|
+| **Ad-hoc Live Check / Live Poll.** Modes are `check` (scored) and `poll` (unscored). Kinds are multiple choice (2–6 distinct choices), True/False, short response and confidence (🟢/🟡/🔴). | ❌ |
+| **One current activity per class period.** Either one question or one objective set. Launching a new one archives the previous one under a per-period advisory lock. | ❌ |
+| **Timers enforced by the server clock.** Objective questions get 30 s, confidence 10 s, reflections 60 s and an objective set 90 s. Late submissions are rejected even if every browser disconnects. Reopen and reset start a fresh timer and keep the saved duration. | ❌ |
+| **Immutable launch snapshot.** It copies the prompt, choices, key, thresholds, lesson metadata and private teacher notes. Bank edits never change launched content or history. | ❌ |
+| **Randomized answers.** Choices are shuffled once per launch and the key is remapped by original position. The canonical answer text is stored, and scoring compares answer *content*, so "False" is always False. Shuffled order is stable across refresh, reopen and reset. | ❌ |
+| **Response collection.** Each response is unique per question, round, student and attempt. *End* closes responses. *Reopen* increments the attempt so each student can replace an answer once. *Reset* increments the round. All rounds stay in history. | ❌ |
+| **Launch roster snapshot.** Participation is counted against the launch roster. Accuracy uses submitted responses only, from each student's latest answer in the round. Non-responders never count as incorrect. | ❌ |
+| **Understanding recommendation.** 🟢 READY TO MOVE ON is ≥ ready (default 80). 🟡 QUICK REVIEW is ≥ review (default 60). Anything lower is 🔴 RETEACH. It uses unrounded accuracy and shows nothing when there are 0 responses. Thresholds can be set per launch. | ❌ |
+| **Close before reveal.** Results, keys and accuracy require the check to be closed *and* revealed (enforced on the server). Teachers keep a private preview. | ❌ |
+| **Anonymous projector** (`/live-results/[id]`). An explicit allowlist DTO with no names, IDs or unapproved text. Before reveal it shows no keys. It follows the class's next question. | ❌ |
+| **Moderated reflections.** Short responses stay private. The teacher edits or redacts, then approves a card for the projector, and can remove or clear cards. A replaced answer removes its approved card. | ❌ |
+| **XP rules (automatic, once per question across retries, reopen and reset).** +2 participation. +5 for a correct objective answer. Reflections earn +2, plus +5 if submitted within 60 s (7 total); a late reflection earns 2 XP until the teacher closes it. Receipts are stored in `live_xp_awards` and `live_correct_awards`. Correctness never appears on the public display. | ❌ |
+| **Legacy optional "Award 5 XP to correct answers"** button for older questions. | ❌ (superseded by automatic XP) |
+| **History.** Paginated past questions, a round selector and a per-student roster with responses and bonus status. | ❌ |
+| **Realtime.** Only identity-free `live_signals` (period plus revision) are broadcast. Clients refetch an authorized snapshot. | ❌ (Dungeon 404 has no Realtime; a polling/refresh equivalent is needed) |
+| **Student panel** on the home and profile pages. Shows the current question, a countdown, a saved-answer confirmation and Q1/Q2/Q3 navigation for sets. | ❌ |
+
+**Curriculum question bank (CFU Library)**
+
+| OASIS capability | Dungeon 404 |
+|---|---|
+| `curriculum/OASIS_CFU_Question_Bank_All_Grades.json` (SHA-256 `b16facd4…04fe1`), with **115 lessons and 460 questions**. Grade 6 has 37 lessons, Grade 7 has 38 and Grade 8 has 40. Each lesson has 3 objective questions (MC/TF) plus 1 reflection. World groups are Boot Sector, Code Caverns and Nexus Heights. | ❌ |
+| Grade → World → Lesson filtering. Preview, launch and edit per question. Quick launch for Q1, Q2, Q3, Reflection or the objective set. Selections are remembered locally. | ❌ |
+| Teacher editing: prompt, options, key and type; archive/restore of questions and lessons; duplicate; add alternate or recheck questions. Optimistic conflict detection rejects stale edits. | ❌ |
+| Append-only question revision history (`cfu_question_revisions`). | ❌ |
+| **Private teaching points** (`teacher_notes`): label, phase, *When to use*, what students need first, purpose, bubble reference and per-answer diagnostics. A content edit flags `needs_review`, which the teacher acknowledges. Notes never reach students or the projector. | ❌ |
+| Grade 8, Day 15 observation cards: hinge, recheck, "Painter · Find the condition" and "Painter · Two-action block", plus reviewed notes for Q1–Q4 (464 questions in total). | ❌ |
+| The 115-item True/False wording revision (`curriculum/revisions/observation-tf-v2`). It is **pending content approval** in OASIS itself and is *not* part of the active bank. | ➖ Do not import until approved |
+
+**Naming for Dungeon 404:** students see **Live Checkpoint**. Teacher-facing academic text keeps **Check for Understanding (CFU)**.
+
+---
+
+## 2. Weekly music video, ratings and reviews — ❌ Missing
+
+OASIS reference: `20261002_friday_throwback.sql`, `src/app/my-oasis/*`, the *Music Time Capsule* section of `src/app/teacher/page.tsx`, and `src/app/teacher/music-reviews`.
+
+- **Teacher:** enters Friday's song (title, artist, optional year, optional http(s) video URL). Opening voting closes any song already open; only one song per season can be open. The teacher can close voting. Past songs are kept per quarter ("Past Relics") with average rating and vote counts.
+- **Student:** sees "Friday Throwback // Rate the Relic". Gives one rating (1–5 stars) plus an optional comment of up to 200 characters, once per song; it cannot be edited. The class average appears after voting.
+- **Review page** (`/teacher/music-reviews?song=`): teacher only, 50 per page, showing real name, gamer tag, period, rating, comment and time.
+- **Quarter archive** closes any open song.
+- No XP is attached.
+
+**Dungeon 404:** nothing equivalent. A port needs:
+- a moderation decision on whether student comments are shown publicly (OASIS shows them only to the teacher);
+- a URL allow-list for video links.
+
+---
+
+## 3. Weekly XP CSV import — ❌ Missing
+
+OASIS reference: `20261118220112_weekly_xp_csv_import.sql`, `src/lib/xp-import/model.ts`, `src/components/teacher/weekly-xp-import.tsx`, `src/app/api/weekly-xp`.
+
+- **CSV columns:** `oasis_id,xp,week_start,week_end[,keys_to_award]`.
+  - Up to 500 rows and 256 KB.
+  - IDs use the `NEMS-###` form.
+  - XP is 0–500 per row.
+  - The date range is 1–7 days, and every row must cover the same week.
+  - Keys are `copper;jade;crystal`.
+  - The parser is strict about quoting and rejects duplicate IDs.
+- **Preview** (signed token with an expiry), with a status for every row:
+  - ready;
+  - no_change;
+  - review (unknown ID);
+  - inactive or other quarter;
+  - excluded (the student is opted out with `include_in_weekly_xp`);
+  - overlap with a week already posted.
+  - Overlaps are also detected against legacy `xp_events` reasons named "Weekly XP YYYY-MM-DD to …".
+- **Post:** one idempotent batch per `request_id`. Each award is unique per (season, student, week_start, week_end). Keys go through the normal one-time +100 bonus.
+- **Receipt CSV:** BOM, CSV formula-injection escaping, before/after XP per student.
+- **Per-student "include in weekly XP" toggle** in account management.
+
+**Dungeon 404:** no CSV import of any kind. Students have no external ID equivalent to `NEMS-###`; a stable student code would be needed. The existing `awardXp` with `request_id` idempotency and `setKeycard` are the right building blocks.
+
+---
+
+## 4. Student awards — 🟡 Partial
+
+OASIS reference: `20260820_weekly_awards.sql`, the *STUDENT AWARDS* section of the teacher dashboard, and the homepage.
+
+- **OASIS:**
+  - `teacher_award_weekly` takes a title (2–60 chars, with suggestions such as "Explorer of the Week" and "Debugging Legend…"), an optional reason (≤ 220), an XP bonus (0–500) and a week label.
+  - It writes the award, the XP event and the audit log atomically.
+  - Awards appear in the homepage "Weekly Awards / Explorers of Note" feed using gamer tags only.
+  - Archiving a quarter un-features them.
+  - The dashboard counts this week's awards.
+- **Dungeon 404:**
+  - Teachers award catalogue **achievements** with an optional note. The catalogue is fixed, editable in the Content Studio.
+  - Achievements carry XP or rewards as defined in their content.
+  - The feed and announcer celebrate them.
+- **Missing:**
+  - free-text award titles;
+  - a per-award custom XP bonus;
+  - week labels;
+  - a "featured this week" homepage/display feed;
+  - un-featuring at quarter end.
+
+---
+
+## 5. Grade-level leaderboards — 🟡 Partial
+
+OASIS reference: `src/lib/leaderboards/*`, `src/components/grade-leaderboards.tsx`, `src/components/teacher/top-ten.tsx`, `/api/leaderboards`, `/api/teacher-rankings`, `/api/display`.
+
+- **OASIS:**
+  - Rankings are computed per active quarter, excluding teachers and inactive accounts.
+  - Grade is derived from period: P1–2 = 8th, P3–4 = 7th, P5–6 = 6th.
+  - Ties sort by XP desc, then gamer tag, then user ID.
+- **Public surfaces** (explicit allowlist: gamer tag, XP, level, grade, period, class, crest, avatar):
+  - homepage **High Five** (top 5) plus ranks 6–10;
+  - **Grade Top 3** for 8th, 7th and 6th;
+  - the display's global auto-scrolling leaderboard plus the selected grade's Top 3.
+- **Teacher only:** Top 10 overall and per grade, with real names and OASIS IDs.
+- **Dungeon 404:**
+  - Per-class ranking that is **off by default** and can be switched on per classroom. The student sees "You: #n of N"; the display shows the class's top crawlers.
+  - This deliberate design choice (cosmetic, opt-in) is documented in the content guide.
+  - There is no grade-level or school-wide board and no teacher Top 10 by grade.
+
+---
+
+## 6. Actual classroom seating layout — 🟡 Partial
+
+OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/components/seating/*`, and seating migration `20261101130927`.
+
+| OASIS | Dungeon 404 |
+|---|---|
+| 4×8 stored grid. Four groups of six desks (two across, three deep) plus a two-desk back pair: **26 seats**. Cells 24, 25 and 28–31 are floor space. | ✅ Same shape and seat indexes (`SEAT_LAYOUT` in `src/lib/access.ts`). |
+| Teacher view rotated 180°: board/front and door at the bottom, teacher desk top right, back pair at the top. Display coordinates only; seat IDs are unchanged. Aisles and landmarks can't be tapped. | 🟡 Unrotated grid with a "FRONT OF ROOM · TEACHER DESK" label. No door or board landmarks. |
+| Arrange mode (move/swap, no XP). Per teacher, period and quarter chart. Optimistic version check. Capacity notice; extra students wait in *Unassigned*. | ✅ Arrange and versioned save per classroom. Check the over-capacity handling. |
+| Quick Points: tap a seat for 1/2/5/10 or custom (≤ 100) XP, with a UUID receipt per tap. Lost-reply-safe retry, a recent-receipts list and Undo. | ✅ Equivalent: seat taps use `awardXp` with `request_id` and undo. |
+| iPad/iPhone **Home Screen web app** (manifest, Apple icon); a signed-out user returns to the chart through an allow-listed redirect. | ❌ |
+| Log project help directly from seats. | ✅ `help-seats.tsx` (art branch). |
+| `scripts/configure-classroom-seating.sql` applies the layout to all six period charts. | ➖ Demo seeds charts directly. |
+
+---
+
+## 7. Student account management — 🟡 Partial
+
+| OASIS | Dungeon 404 |
+|---|---|
+| Self-registration while open. The student supplies real name, gamer tag (3–20 characters, banned-word filter, case-insensitive unique), period (grade derived automatically), class and avatar. The **lunch code** becomes a server-side HMAC-derived password, and an `NEMS-###` ID is issued. A registration open/close toggle and an auth hook block direct sign-ups. | ➖ Teacher creates fictional students (`createStudentAction`). There is no self-registration, intentionally: no real student accounts. |
+| Login with gamer tag plus lunch code (3–10 digits). | 🟡 Crawler name plus a 4–10 digit access code. |
+| Teacher edits real name, gamer tag, period/grade and class. | 🟡 Move between classes only. Crawler-name edits go through the identity tools; **no real-name or tag edit**. |
+| Archive/restore (typed `ARCHIVE` confirmation; server re-verifies user ID plus OASIS ID). | ✅ Deactivate/reactivate (`setStudentActiveAction`). |
+| **Permanent delete.** Typed `DELETE` plus the exact gamer tag; cascades live-check rows; audit keeps the OASIS ID and XP at deletion. | ❌ (deliberately avoided in the demo) |
+| Weekly-XP inclusion toggle. | ❌ (tied to the CSV import) |
+| Explorer Directory: period tabs, grade filter, search (real name, tag, OASIS ID, class, period), first/last-name sort with last-initial grouping, active/archived view; filters kept after actions. | 🟡 Class roster with search (name/crawler) and sort (name/XP/crawler). No archived view, ID search or grade-wide view. |
+| Bulk XP (+10/+25/+50/−10/custom up to ±500), quick XP and per-student keys. | ✅ Bulk and quick XP with undo, plus keycards. |
+| Reset access code. | ✅ `resetCodeAction` (OASIS has no equivalent: its lunch code is fixed). |
+
+---
+
+## 8. Project assistance tracking — ✅ Parity (structure differs)
+
+- **OASIS:**
+  - Teacher creates a *Project* assignment per grade.
+  - A per-period roster logs help with idempotent event IDs.
+  - **First 3 helps free; each additional help costs 1 project point.**
+  - Undo marks the help undone rather than deleting it.
+  - The student panel shows the meter, free helps left and the deduction.
+  - Help can be logged from a saved seat; the server checks chart version and seat.
+- **Dungeon 404:**
+  - The same rule (`freeHelps: 3`, `deductionPerExtraHelp: 1`) on project objectives.
+  - Idempotent `request_id`, undo, logging from seats and a student-facing view.
+  - **Extras:** per-help exemption, per-student deduction override and "exempt all", plus help history.
+- **Difference:** projects are Dungeon 404 *objectives* (floor-scoped), not free-standing assignments. Teachers create them in Objectives, not inline in the tracker.
+
+---
+
+## 9. XP progression and keycard rules — ✅ Parity
+
+| Rule | OASIS | Dungeon 404 |
+|---|---|---|
+| Level thresholds | `0,45,90,…,1010,1090` (20 levels; XP continues past level 20) | ✅ Same defaults (`DEFAULT_CONFIG.levelThresholds`), configurable |
+| XP floor | XP never below 0 | ✅ |
+| Teacher XP range | ±500 per adjustment, bulk ≤ 200 students | 🟡 Custom XP ±100 by default (configurable); bulk ≤ 200 |
+| Ledger and audit | `xp_events` plus `audit_log` | ✅ `xp_events` with `request_id`, undo, audit |
+| Keys | Copper / Jade / Crystal; first award gives a **one-time +100 XP**; removing and re-awarding never repeats the bonus | ✅ Same (+100 once per season), plus a cosmetic loot box |
+| Live Check XP | +2 participation, +5 correct, reflection +2/+5 | ❌ until Assignment 3 |
+| Display events | Named XP and key celebrations on the display; no names for live-check participation | 🟡 Announcer feed; celebrations per class are opt-in |
+| Boss schedule | Bosses at weeks 3, 6, 9 (Cipher Serpent, Firewall Titan, Glitch Warden); world = week band; a reveal-week popup runs Monday–Thursday | 🟡 Floors with bosses released and defeated by the teacher; no week-locked schedule or popup |
+
+---
+
+## 10. Teacher and student workflows
+
+**Teacher (OASIS `/teacher`, tabs Overview / Display Settings / XP)**
+
+| Workflow | OASIS | Dungeon 404 |
+|---|---|---|
+| Quarter control | Calendar start/end dates, archive (typed confirmation; deactivates students, clears display, closes registration and music), start next quarter (season key, Q1–4, dates) | 🟡 Seasons: create/activate/archive with carry-over options |
+| Week control | Weeks 1–9, "Start Week 1 Today", world derived from week | ❌ (floors replace weeks) |
+| Boss reveal / hide all | Locked to the scheduled week; audit-logged | 🟡 Floor boss release/defeat |
+| Class display content | Per grade: Bell Work, Today's Plan, Success Looks Like, Standards | ❌ |
+| Live Check / CFU Library / History | Yes | ❌ → Assignment 3 |
+| Music Time Capsule | Yes | ❌ |
+| Weekly XP import | Yes | ❌ |
+| Student awards | Yes | 🟡 achievements |
+| Quick Points seating, project help | Yes | ✅ |
+| Mission Timer (`/timer`) | Presets (Bell Work, Independent, Group, Quiz, Full Class, Quick Reset), custom timers saved locally (12), a paired "No Teacher Questions" countdown, start/pause both | ❌ |
+| Audit trail | `audit_log` (no viewer page) | ✅ Audit page |
+| Content authoring | — | ✅ Content Studio (Dungeon 404 extra) |
+
+**Student (OASIS `/`, `/my-oasis`, `/my-oasis/avatar`)**
+
+| Workflow | OASIS | Dungeon 404 |
+|---|---|---|
+| Profile: XP, level, keys, class crest | Yes | ✅ Crawler profile, level, keycards, race/class |
+| Avatar editor | Fantasy/cyber avatar (sanitized JSON) | ✅ Painted race/class art plus equipment (different system) |
+| Live Check panel | Yes | ❌ → Assignment 3 |
+| Rate the weekly song | Yes | ❌ |
+| Project help meter | Yes | ✅ |
+| Leaderboards and awards feed on the home page | Yes | 🟡 Class ranking (opt-in), system feed |
+| Boss encounter popup | Reveal week, Monday–Thursday | ❌ |
+| Loot boxes, inventory, codex, map | — | ✅ Dungeon 404 extras |
+
+**Other OASIS items that are out of scope**
+- `/greiner` (a separate classroom board for another teacher on another Supabase project) is unrelated to OASIS student data. It does not need porting.
+
+---
+
+## Recommended order after CFU
+
+1. **CFU / Live Checkpoint** (Assignment 3, in progress).
+2. **Class display content.** Bell Work, Today's Plan, Success Looks Like and Standards per grade. Small and used daily.
+3. **Weekly XP CSV import.** Needs a stable external student code first; reuse `awardXp` with `request_id` and `setKeycard`.
+4. **Weekly awards** feed with custom title and bonus. This can reuse achievements as the storage layer.
+5. **Grade leaderboards** (opt-in, gamer tag only) and a teacher Top 10.
+6. **Music Time Capsule.**
+7. **Mission Timer.**
+8. **Seating polish:** 180° teacher view with landmarks and a Home Screen manifest.
+
+**Known limitation of this audit:** OASIS behavior was taken from code, migrations and handoff notes, not from running OASIS. No OASIS deployment or database was accessed.
