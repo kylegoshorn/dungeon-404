@@ -750,3 +750,11 @@ Branch feature/automated-dungeon begins at verified Sprint 7 commit 696267c74ca9
 Delivered centralized academic evaluation on canonical CFU submission, close and expiry and teacher objective verification. Evidence is scoped to the active season. Existing project, quiz and linked recheck improvement IDs are reused. Four CFU badges carry no XP or loot rewards. Academic announcements are private. Teacher revocations block automatic re-award. Weekly import receipts include actual achievement and box grant counts and retain replay behavior. Duplicate/common loot incidents have a private 15-minute category cooldown.
 
 Other incident sources, broader redemption claims and calendar execution remain deferred as documented. No migrations or hosted test writes were applied. Keep AUTO_MIGRATE=false. Production remains on main. Cross-connection Postgres concurrency and hosted signed-in flows require additional verification before production approval.
+
+Sprint 8 verification checkpoint
+
+- All 97 automated tests pass, including all 96 baseline tests.
+- Production build and Vercel preview build pass.
+- New regression covers verified versus excused objective evidence, first completed scored CFU, current-round reset behavior, repeat evaluation, private academic announcements, teacher revocation suppression and incident cooldown.
+- Existing tests continue to cover import replay and concurrent posting, authorization, privacy and H.A.L.L. queue behavior.
+- No cross-connection PostgreSQL concurrency test or hosted signed-in test was performed. Local fixtures use embedded Postgres.
