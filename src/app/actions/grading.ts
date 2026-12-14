@@ -5,6 +5,7 @@ import { getDb } from '@/lib/db'
 import { savePolicy } from '@/lib/grading/policy'
 import { approveDaily, approveWeek, addFlag, resolveFlag } from '@/lib/grading/ledger'
 import { createBatch, previewImport, commitImport, acceptSuggestions } from '@/lib/grading/gemini'
+import { parseCanvas, canvasPreview, canvasExport } from '@/lib/grading/canvas'
 
 type Result = { ok: true; result: unknown } | { ok: false; error: string }
 
@@ -23,6 +24,9 @@ export async function gradingAction(action: string, payload: Record<string, unkn
       }
       if (action === 'import-preview') return previewImport(q, user, String(payload.batchId), String(payload.csv ?? ''))
       if (action === 'import-commit') return commitImport(q, user, String(payload.batchId), String(payload.csv ?? ''), String(payload.hash ?? ''))
+      if (action === 'canvas-columns') return parseCanvas(String(payload.csv ?? '')).assignments.map(a => a.header)
+      if (action === 'canvas-preview') { const { decided: _d, header: _h, ...rest } = await canvasPreview(q, user, payload as Parameters<typeof canvasPreview>[2]); return rest }
+      if (action === 'canvas-export') return canvasExport(q, user, payload as Parameters<typeof canvasExport>[2])
       if (action === 'accept') return acceptSuggestions(q, user, String(payload.batchId), payload.dailyIds as string[])
       throw new Error('Unknown grading action')
     })

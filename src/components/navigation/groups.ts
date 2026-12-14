@@ -41,6 +41,7 @@ export const teacherGroups: Group[] = [
       ['Live Bell Work & Recap', '/teacher/bell-work'],
       ['Weekly Grading Center', '/teacher/grading'],
       ['Gemini Grading Workflow', '/teacher/grading/export'],
+      ['Canvas Grade Export', '/teacher/grading/canvas'],
       ['Projects', '/teacher/projects'],
     ],
   },
