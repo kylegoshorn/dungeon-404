@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Chakra_Petch, Atkinson_Hyperlegible, JetBrains_Mono } from 'next/font/google'
 import { PrefsBoot } from '@/components/prefs'
 import './globals.css'
+import './system.css'
 
 const display = Chakra_Petch({ subsets: ['latin'], weight: ['600', '700'], variable: '--f-display', display: 'swap' })
 const body = Atkinson_Hyperlegible({ subsets: ['latin'], weight: ['400', '700'], variable: '--f-body', display: 'swap' })
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: { icon: '/icon.svg' },
 }
-export const viewport: Viewport = { themeColor: '#0c0912', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#10151b', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
