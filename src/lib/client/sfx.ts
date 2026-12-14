@@ -15,6 +15,7 @@ export function setClassQuiet(quiet:boolean) {
   classQuiet=quiet
   if(typeof window!=='undefined') {
     document.documentElement.dataset.classQuiet=String(quiet)
+    applyPrefs(loadPrefs())
     window.dispatchEvent(new CustomEvent('d404-prefs',{detail:loadPrefs()}))
   }
 }
@@ -30,12 +31,12 @@ export function savePrefs(p: Prefs) {
     try { p={...p,quiet:Boolean(JSON.parse(localStorage.getItem(KEY)??'{}').quiet)} } catch { p={...p,quiet:false} }
   }
   localStorage.setItem(KEY, JSON.stringify(p))
-  applyPrefs(p)
+  applyPrefs(loadPrefs())
   window.dispatchEvent(new CustomEvent('d404-prefs', { detail: loadPrefs() }))
 }
 export function applyPrefs(p: Prefs) {
   const el = document.documentElement
-  el.dataset.motion = p.motion
+  el.dataset.motion = p.quiet ? 'reduce' : p.motion
   el.dataset.contrast = p.contrast
   el.dataset.text = p.text
 }
