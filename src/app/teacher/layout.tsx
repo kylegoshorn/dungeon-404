@@ -1,5 +1,7 @@
 import {calendarReady,reconcile} from '@/lib/season/server'
 import { requireStaff } from '@/lib/auth'
+import { redirect } from 'next/navigation'
+import { mustChangePassword } from '@/lib/security/accounts'
 import { getDb } from '@/lib/db'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
 import { logout } from '@/app/actions/auth'
@@ -14,6 +16,7 @@ export default async function TeacherLayout({
 }) {
   const user = await requireStaff()
   const db=await getDb()
+  if(await mustChangePassword(db,user.id))redirect('/account')
   if(await calendarReady(db)){
     const [season]=await db.query("select id from seasons where status='active'")
     const scopes=await staffClassrooms(db,user)

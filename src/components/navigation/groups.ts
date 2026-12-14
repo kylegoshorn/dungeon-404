@@ -91,6 +91,7 @@ export const teacherGroups: Group[] = [
       ['Artwork', '/teacher/artwork'],
       ['Audit History', '/teacher/audit'],
       ['Settings', '/teacher/settings'],
+      ['Sign-in Security', '/teacher/security'],
       ['Projector Display', '/display'],
       ['Checkpoint Projector', '/display/checkpoint'],
       ['Classroom Display Tools'],

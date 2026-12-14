@@ -13,6 +13,8 @@ import { recordHelp, undoHelp, setHelpExempt, setHelpOverride } from '@/lib/game
 import { normalizeConfig } from '@/lib/game/config'
 import { assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent, SEAT_LAYOUT } from '@/lib/teacher-data'
 import { hashSecret, wipeAll, seedAll } from '@/lib/seed'
+import { NEW_CODE, weakCode } from '@/lib/secrets'
+import { securityReady } from '@/lib/security/accounts'
 import { FLOORS } from '@/lib/content/world'
 import { startSeason } from '@/lib/season/rollover'
 import { openEnrollment, transferStudent, setStudentActive } from '@/lib/intake/enrollment'
@@ -143,7 +145,7 @@ export async function createStudentAction(input: { classroomId: string; realName
     const real = input.realName.trim().replace(/\s+/g, ' ')
     if (real.length < 2 || real.length > 80) throw new GameError('Name must be 2–80 characters')
     if (!CRAWLER.test(input.crawlerName)) throw new GameError('Crawler name: 3–20 letters, numbers, - or _')
-    if (!/^\d{4,10}$/.test(input.code)) throw new GameError('Login code must be 4–10 digits')
+    if (!NEW_CODE.test(input.code) || weakCode(input.code)) throw new GameError('New login codes are 6–10 digits and not a simple pattern like 123456')
     const [dup] = await q.query('select 1 from app_users where lower(username) = lower($1)', [input.crawlerName])
     if (dup) throw new GameError('That crawler name is taken')
     const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,$3) returning id`, [input.crawlerName, hashSecret(input.code), demoModeEnabled()])
@@ -160,8 +162,9 @@ export async function createStudentAction(input: { classroomId: string; realName
 export async function resetCodeAction(studentId: string, code: string) {
   return run(async (q, user) => {
     await assertStudents(q, user, [studentId])
-    if (!/^\d{4,10}$/.test(code)) throw new GameError('Login code must be 4–10 digits')
+    if (!NEW_CODE.test(code) || weakCode(code)) throw new GameError('New login codes are 6–10 digits and not a simple pattern like 123456')
     await q.query('update app_users set password_hash = $2 where id = $1', [studentId, hashSecret(code)])
+    if (await securityReady(q)) await q.query('update app_users set short_code_seen_at = null, credential_changed_at = now() where id = $1', [studentId])
     await q.query('delete from sessions where user_id = $1', [studentId])
     await audit(q, user.id, 'student.reset_code', 'student', studentId)
   })

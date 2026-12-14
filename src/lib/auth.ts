@@ -1,7 +1,7 @@
 import 'server-only'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { getDb } from './db'
 import { adminBinding, adminSessionValid, demoModeEnabled as demoPolicy } from './access-policy'
 
@@ -14,14 +14,7 @@ const SESSION_HOURS = 12
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 
-export function verifySecret(stored: string | null, given: string) {
-  if (!stored || !given) return false
-  const [algo, n, saltB64, hashB64] = stored.split('$')
-  if (algo !== 'scrypt') return false
-  const expected = Buffer.from(hashB64, 'base64')
-  const actual = scryptSync(given, Buffer.from(saltB64, 'base64'), expected.length, { N: Number(n), r: 8, p: 1 })
-  return actual.length === expected.length && timingSafeEqual(actual, expected)
-}
+export { verifySecret } from './secrets'
 
 export async function clientIp() {
   const h = await headers()
@@ -59,6 +52,12 @@ export async function destroySession() {
   }
   jar.delete(COOKIE)
   jar.delete(ADMIN_COOKIE)
+}
+
+/** Hash of this request's session token (used to keep the current session when signing others out). */
+export async function currentTokenHash() {
+  const t = (await cookies()).get(COOKIE)?.value
+  return t ? sha(t) : undefined
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {

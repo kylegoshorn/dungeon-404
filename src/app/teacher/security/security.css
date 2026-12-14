@@ -1,0 +1,6 @@
+@media print {
+  .no-print, nav, aside, header.site-header, .shell-nav, .shell-sidebar, .shell-header, .breadcrumbs, .page-head, form.row { display: none !important; }
+  body, main { background: #fff !important; color: #111 !important; }
+  .print-codes { border: 0; background: #fff; color: #111; }
+  .print-codes td, .print-codes th { color: #111; border: 1px solid #999; padding: .4rem; }
+}

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getDb } from '@/lib/db'
 import { createSession, destroySession, verifySecret, rateLimited, clientIp, demoModeEnabled } from '@/lib/auth'
+import { noteStudentCode, mustChangePassword, securityReady, STUDENT_LOCK, STAFF_LOCK, studentBucket, staffBucket } from '@/lib/security/accounts'
 import { adminGate, demoPassToken, safeEqual, passwordLoginAllowed } from '@/lib/access-policy'
 
 export type LoginState = { error?: string }
@@ -16,13 +17,14 @@ const ADMIN_MESSAGES = {
 
 async function finish(userId: string, role: string): Promise<never> {
   await createSession(userId, { admin: role === 'admin' })
+  if (role !== 'student' && await mustChangePassword(await getDb(), userId)) redirect('/account')
   redirect(role === 'student' ? '/crawler' : '/teacher')
 }
 
 export async function staffLogin(_: LoginState, form: FormData): Promise<LoginState> {
   const username = String(form.get('username') ?? '').trim().toLowerCase().slice(0, 32)
   const password = String(form.get('password') ?? '').slice(0, 200)
-  if (await rateLimited(`staff:${await clientIp()}`, 10, 10) || await rateLimited(`staff-name:${username}`, 10, 10)) return { error: 'Too many attempts. Wait 10 minutes and try again.' }
+  if (await rateLimited(`staff:${await clientIp()}`, 10, 10) || await rateLimited(staffBucket(username), STAFF_LOCK.max, STAFF_LOCK.minutes)) return { error: 'Too many attempts. Wait 10 minutes and try again.' }
   const db = await getDb()
   const [u] = await db.query<{ id: string; role: string; password_hash: string; is_demo: boolean }>(`select id, role, password_hash, is_demo from app_users where lower(username) = $1 and role in ('teacher','admin') and active`, [username])
   if (!u || !verifySecret(u.password_hash, password)) return { error: 'That username and password did not match.' }
@@ -38,11 +40,12 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   const name = String(form.get('crawler') ?? '').trim().toLowerCase().slice(0, 20)
   const code = String(form.get('code') ?? '').trim()
   if (!/^\d{4,10}$/.test(code)) return { error: 'Your access code is 4–10 digits.' }
-  if (await rateLimited(`student:${await clientIp()}`, 20, 10) || await rateLimited(`student-name:${name}`, 8, 10)) return { error: 'Too many attempts. Wait a few minutes and try again.' }
+  if (await rateLimited(`student:${await clientIp()}`, 20, 10) || await rateLimited(studentBucket(name), STUDENT_LOCK.max, STUDENT_LOCK.minutes)) return { error: 'Too many attempts. Wait a few minutes and try again.' }
   const db = await getDb()
   const [u] = await db.query<{ id: string; password_hash: string; is_demo: boolean }>(`select u.id, u.password_hash, u.is_demo from app_users u join students s on s.user_id = u.id where lower(s.crawler_name) = $1 and u.role = 'student' and u.active`, [name])
   if (!u || !verifySecret(u.password_hash, code)) return { error: 'Crawler name or access code not recognized.' }
   if (!passwordLoginAllowed(u.is_demo)) return { error: DEMO_ACCOUNT_MESSAGE }
+  if (await securityReady(db)) await noteStudentCode(db, u.id, code)
   return finish(u.id, 'student')
 }
 

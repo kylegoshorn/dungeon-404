@@ -9,6 +9,7 @@ import { audit, getConfig, activeSeasonId } from '@/lib/game/engine'
 import { cleanContent, StudioError, ID_PREFIX, slugify, STUDIO_KINDS, type StudioInput, type StudioKind } from '@/lib/studio/schema'
 import { generate } from '@/lib/studio/generator'
 import { aiDrafts } from '@/lib/studio/ai'
+import { assertEditable, assertTransition } from '@/lib/studio/permissions'
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 async function run<T>(fn: (q: Queryable, u: SessionUser) => Promise<T>, limit = 120): Promise<Result<T>> {
@@ -66,8 +67,9 @@ export async function createContentAction(input: StudioInput, extra: Extra = {})
 
 export async function updateContentAction(id: string, input: StudioInput, extra: Extra = {}) {
   return run(async (q, u) => {
-    const [row] = await q.query<{ kind: string; status: string }>('select kind, status from content where id = $1 for update', [id])
+    const [row] = await q.query<{ kind: string; status: string; created_by: string | null; origin: string }>('select kind, status, created_by, origin from content where id = $1 for update', [id])
     if (!row) throw new StudioError('Content not found')
+    assertEditable(u, row)
     if (row.kind !== input.kind) throw new StudioError('Content type cannot be changed')
     const c = cleanContent(input)
     const grades = (extra.grades ?? GRADES).filter(g => GRADES.includes(g))
@@ -91,8 +93,9 @@ const NEXT: Record<string, string[]> = {
 
 export async function setContentStatusAction(id: string, status: string, checks: { artReviewed?: boolean; unlocksReviewed?: boolean } = {}) {
   return run(async (q, u) => {
-    const [row] = await q.query<{ status: string; kind: string; data: Record<string, unknown> }>('select status, kind, data from content where id = $1 for update', [id])
+    const [row] = await q.query<{ status: string; kind: string; data: Record<string, unknown>; created_by: string | null; origin: string }>('select status, kind, data, created_by, origin from content where id = $1 for update', [id])
     if (!row) throw new StudioError('Content not found')
+    assertTransition(u, row, status)
     if (!NEXT[row.status]?.includes(status)) throw new StudioError(`Cannot move from ${row.status} to ${status}`)
     if (status === 'approved' && (!checks.artReviewed || !checks.unlocksReviewed)) throw new StudioError('Confirm you reviewed the art and the unlock rules before approving')
     if (status === 'published' && row.kind === 'achievement' && row.data?.reward) {
@@ -107,6 +110,8 @@ export async function setContentStatusAction(id: string, status: string, checks:
 
 export async function deleteDraftAction(id: string) {
   return run(async (q, u) => {
+    const [row] = await q.query<{ status: string; created_by: string | null; origin: string }>('select status, created_by, origin from content where id = $1 for update', [id])
+    if (row) assertEditable(u, row)
     const rows = await q.query(`delete from content where id = $1 and status in ('draft','review') and origin <> 'library' and published_at is null returning id`, [id])
     if (!rows.length) throw new StudioError('Only unpublished drafts can be deleted. Retire published content instead.')
     await audit(q, u.id, 'studio.delete', 'content', id)

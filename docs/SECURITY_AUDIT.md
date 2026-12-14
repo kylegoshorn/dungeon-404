@@ -1,4 +1,4 @@
-# Security and privacy audit · Sprints 1–13
+# Security and privacy audit · Sprints 1–13 + Convergence
 
 Branch `feature/crawler-intake` · December 2026. Scope: the Dungeon 404 application and its migrations, reviewed locally.
 
@@ -9,11 +9,11 @@ Branch `feature/crawler-intake` · December 2026. Scope: the Dungeon 404 applica
 | ID | Severity | Area | Status |
 |---|---|---|---|
 | S13-1 | **High** (launch blocker) | Account creation | **Fixed** in this sprint |
-| S13-2 | Medium | Student sign-in code strength | Recommendation (needs teacher-workflow decision) |
-| S13-3 | Medium | Content Studio is editable by every teacher | Recommendation (shared architecture) |
-| S13-4 | Low | Per-name login lockout can be triggered by a classmate | Recommendation |
+| S13-2 | Medium | Student sign-in code strength | **Addressed in Convergence H** (6-digit minimum for new codes; legacy codes replaced on the teacher's schedule) |
+| S13-3 | Medium | Content Studio is editable by every teacher | **Addressed in Convergence H** (teacher-owned drafts; admin approves and publishes) |
+| S13-4 | Low | Per-name login lockout can be triggered by a classmate | **Addressed in Convergence H** (teachers see and clear lockouts, with an audited reason) |
 | S13-5 | Low | Data API grants on Supabase rely on default privileges | **Fixed** for 060; verification query provided for hosted |
-| S13-6 | Low | No Content-Security-Policy header | Recommendation |
+| S13-6 | Low | No Content-Security-Policy header | **Report-only CSP added in Convergence H**; enforcing needs iPad testing |
 | S13-7 | Low | `/api/health` lists applied migration names publicly | Accepted (used for release checks); documented |
 | S13-8 | Info | Teacher layout runs season reconciliation on page views | Documented in AUTOMATION_PLAN.md |
 | S13-9 | Info | Rate limits key on `x-forwarded-for` | Accepted on Vercel (header set by the platform) |
@@ -88,3 +88,36 @@ The teacher layout calls the season `reconcile()` for the teacher's grades on ea
 - **Gamer tags:** chosen from fixed word lists (no free text), once, only during orientation. This prevents offensive names and impersonating a classmate. There are no classroom join codes.
 - **Quarter activation:** administrator only, with a typed phrase, an unchanged preview hash and a request id. It reuses the existing season rules and never deletes.
 - **Deactivation:** keeps every record. Bulk deactivation needs `DEACTIVATE <n>`. There is no delete in the app.
+
+## Convergence H · account security hardening (branch `feature/convergence`)
+
+All changes are additive (migration `070_account_security.sql` adds three columns to `app_users`). **No existing account, code, password or session is invalidated by deploying them.** Tests: `tests/account-security.test.ts` plus the existing `tests/security.test.ts`.
+
+| Area | What changed | Where |
+|---|---|---|
+| Student access codes | New and reset codes must be 6–10 digits and not a simple pattern (`111111`, `123456`, `654321`). Generated codes use `crypto.randomInt`. Sign-in still accepts existing 4–5 digit codes. A successful sign-in with one sets `short_code_seen_at`. | `src/lib/secrets.ts`, `src/lib/security/accounts.ts`, `src/app/actions/teacher.ts` |
+| Safe replacement | **Sign-in Security** (`/teacher/security`) lists students seen using a short code. The teacher picks students, generates new random 6-digit codes, and gets a printable list shown **once**. Only hashes are stored, and the audit log holds student IDs, never codes. Replacing a code signs out that student's sessions and clears their lockout. | same |
+| Lockout management | The per-name lockout (8 tries / 10 min) is shown per class. A teacher can clear a lockout for their own students only, with a reason that is written to the audit log. The per-device/IP limit is never cleared. | same |
+| Teacher account recovery | Administrator only. The administrator enters the reason and how identity was confirmed (audited). The teacher gets a one-time 16-character temporary password; sessions are revoked and `must_change_password` is set. The teacher is redirected to `/account` until they choose a ≥12-character password; changing it signs out other sessions. Admins cannot reset their own account here (ADMIN_PASSCODE protections are unchanged). | `recoverTeacher`, `changeOwnPassword`, `src/app/account/` |
+| Content Studio ownership | Teachers create drafts, edit or delete **their own** drafts, and submit them for review. Approving, publishing, retiring and restoring shared content (including achievement rewards) and editing anything not owned by the teacher now require an administrator. Library content has no teacher owner. All transitions are still audited. **Workflow change:** with one teacher, sign in as the administrator to approve and publish. | `src/lib/studio/permissions.ts`, `src/app/actions/studio.ts` |
+| Content-Security-Policy | `Content-Security-Policy-Report-Only` is sent on every page: `default-src 'self'`, no external hosts, `object-src 'none'`, `frame-ancestors 'self'`. Browsers only log violations; nothing is blocked. Inline scripts and styles are allowed in the report-only policy because Next.js uses them; moving to nonces is the step before enforcing. | `next.config.ts` |
+| Authorization of new surfaces | Grading, Gemini export/import, Canvas export, reports and history all check staff role plus classroom/student scope (`assertClassroom` / `assertStudents`). Tests cover stranger teachers and students for each one. | `tests/grading.test.ts`, `gemini`, `canvas`, `reports` |
+| Shared devices | Report downloads are `Cache-Control: no-store`. Codes and temporary passwords are shown once and never stored in the browser. The existing shared-device sign-out and privacy screen is unchanged. | |
+
+### Production and demonstration separation
+- **Production** (`dungeon-404.vercel.app`): `DEMO_MODE` off, `ADMIN_PASSCODE` set, its own database, `AUTO_MIGRATE=false`. Demo accounts cannot sign in there (`passwordLoginAllowed`), and roster imports create non-demo accounts.
+- **Demonstration / development**: a separate Vercel environment (preview or a dedicated dev subdomain) with `DEMO_MODE=true`, `DEMO_PASSCODE` set, and a **separate** database that holds only fictional data. It must never point at the production `DATABASE_URL`. `scripts/db.ts` already refuses the OASIS project.
+- None of these settings were changed in this work. Changing production environment variables needs your approval (RELEASE_DOMAINS.md).
+
+### District approvals to document before real students
+1. The district's data-privacy agreement or approval for hosting student names and Bell Work responses with Vercel and Supabase (the region and the processors).
+2. Approval to use Google Gemini through the district's Workspace for Education account. Only the exported XLSX is shared: pseudonymous S-numbers, no names, no codes. Confirm Gemini's district data terms (no training on student data) before the first real export.
+3. Canvas: confirm that downloading and re-uploading gradebook CSVs by hand is allowed (no API integration is used).
+4. Parent reports: confirm the district's rules for sending Bell Work responses home (format, and email or print).
+5. Content filtering: ask IT to allow the production domain (and the dev subdomain, if used). Do not bypass filtering.
+6. Record each approval's date, approver and scope in LAUNCH_READINESS.md.
+
+### Remaining recommendations
+- Enforce CSP after a clean console on physical iPads and Chromebooks; replace `'unsafe-inline'` with nonces first.
+- District SSO (deferred) would replace access codes entirely.
+- Teachers' own passwords have a minimum length but no breach check (an offline list was not added, to avoid new dependencies).

@@ -75,8 +75,8 @@ export function StudentTools({ student, earned, achievements, loot, classes, qui
           </div>
           <strong>Account (fictional demo student)</strong>
           <div className="row">
-            <input aria-label="New login code" inputMode="numeric" placeholder="New 4–10 digit code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))} style={{ width: 180 }} />
-            <button className="btn sm" disabled={pending || code.length < 4} onClick={() => { act(() => resetCodeAction(id, code), 'Login code changed; old sessions signed out'); setCode('') }}>Set code</button>
+            <input aria-label="New login code" inputMode="numeric" placeholder="New 6–10 digit code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))} style={{ width: 180 }} />
+            <button className="btn sm" disabled={pending || code.length < 6} onClick={() => { act(() => resetCodeAction(id, code), 'Login code changed; old sessions signed out'); setCode('') }}>Set code</button>
           </div>
           <div className="row">
             <select aria-label="Move to class" value={move} onChange={e => setMove(e.target.value)}>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
