@@ -1,6 +1,6 @@
 # Stable web addresses (production and testing)
 
-**Status:** proposal only. No domain was bought, no DNS was changed, no Vercel domain, branch, protection or environment setting was changed, and nothing here bypasses the school filter. Each step below needs the teacher's approval, and the school-side step needs IT's.
+**Status (Sprint 17):** configured with the teacher's approval. Branch `staging` exists, and `dungeon-404-staging.vercel.app` is assigned to it (free; no DNS, no purchase). Deployment protection and environment variables are **unchanged**. Still open: whether the address asks for a Vercel login on school devices, and IT allow-listing. Nothing bypasses the school filter.
 
 ## The problem
 The school filter blocks Vercel **preview** addresses: `dungeon-404-<hash>-degenrates.vercel.app` changes with every push, and `dungeon-404-git-<branch>-degenrates.vercel.app` changes with every branch. IT can't allow-list a moving target, and must not be asked to allow all of `*.vercel.app`.

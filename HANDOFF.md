@@ -7,6 +7,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `staging` | **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
 | `feature/launch-candidate` | Sprint 16, The Launch Candidate: reliability, defects, security and deployment readiness on top of `feature/convergence` @ `0c7641c`. Feature freeze. Preview only, not merged. **Integration point for new work.** |
 | `feature/convergence` | The Convergence: `feature/crawler-intake` (Claude, Sprints 5–13) + `feature/intelligent-classroom` (ChatGPT Work, Sprint 11 A–C) in one application, then the remaining Bell Work operations, grading, exports and reports. Preview only, not merged. |
 | `feature/crawler-intake` | Sprint 13: roster import, Quarterly Setup Wizard, student management, student orientation, security audit, migration rehearsal, launch readiness. Preview only, not merged. Based on `feature/hall-of-legends` @ `29c2b4d`. |
@@ -16,6 +17,28 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Sprint 17 — Activation and hosted acceptance (in progress)
+
+Approved by the teacher: the nine migrations on the demo project `jlcadmjgqupqjjjfajma`, conditional on a verified backup and restore; and a free permanent staging address.
+
+| Step | State |
+|---|---|
+| Remote branch verified | `feature/launch-candidate` was at `83c7172`; all nine migration hashes match the approval |
+| Hosted pre-check (read-only) | 001–004 only · 77 accounts, **all `is_demo`**, 0 non-demo staff · 0 new tables or columns · RLS on, 0 Data API grants · Postgres 17.12 · no active queries |
+| Backup / restore / rehearsal | **Waiting for the teacher.** The database password stays on the teacher's computer, so the backup runs there: `bash scripts/hosted-upgrade.sh prepare` (commit `0b2d1d5`). Script tested end to end on PostgreSQL 17.12 against a 001–004 stand-in |
+| Hosted migration | Not applied. Runs only after `prepare` passes: `bash scripts/hosted-upgrade.sh migrate` |
+| Content sync (`db:content`) | **Needs separate approval.** It would add the 6 Bell Work achievements (`ach-bell-*`) in *review* status, with 0 XP and no reward; nothing else is missing (hosted 367 vs 373) |
+| Staging | `staging` branch created; `dungeon-404-staging.vercel.app` added and assigned to it (free `vercel.app` name; no DNS, no purchase). Deployment READY at `0b2d1d5`; `/api/health` ok; `X-Robots-Tag: noindex, nofollow`. Whether it asks school devices for a Vercel login must be checked in a private window (Claude's fetch tool bypasses protection). Protection unchanged |
+| Repository privacy | **Not changed. Stopped to report a likely deployment consequence** (see LAUNCH_READINESS §1) |
+| Hosted acceptance tests | Waiting for the migration |
+
+**Repository privacy: why it was not changed.** Every commit Claude pushes is authored as `Dungeon 404 Builder <noreply@anthropic.com>`. On a free (Hobby) Vercel account, deployments from a **private** repository are expected to be blocked unless the commit author is the account owner. Collaboration on private repositories is a paid-plan feature. So making the repository private would most likely stop the staging and preview builds the next time Claude pushes. This could not be confirmed in Vercel's documentation from this environment. Options:
+1. Keep the repository public for the fictional demo, and make it private before real student work. Safe now, because the repo holds no secrets or student data.
+2. Make it private, and have the teacher push or redeploy each change from their own account. This needs the teacher's own commits or a manual "Redeploy" in Vercel.
+3. A paid Vercel plan. Excluded by the no-paid-services rule.
 
 ---
 

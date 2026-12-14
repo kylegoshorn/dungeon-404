@@ -1,6 +1,6 @@
 # Launch readiness: Dungeon 404
 
-This is the checklist to finish before real students use Dungeon 404. Last updated in Sprint 16, The Launch Candidate (`feature/launch-candidate`). Companion documents: `CLASSROOM_ACCEPTANCE_TEST.md` (school-day device checks), `docs/HOSTED_UPGRADE_RUNBOOK.md` (database upgrade), `docs/IT_TECHNICAL_SUMMARY.md` (district review), `docs/DEMO_SCENARIO.md` (hosted demonstration).
+This is the checklist to finish before real students use Dungeon 404. Last updated in Sprint 17, Activation (`feature/launch-candidate` / `staging`). Companion documents: `CLASSROOM_ACCEPTANCE_TEST.md` (school-day device checks), `docs/HOSTED_UPGRADE_RUNBOOK.md` (database upgrade), `docs/IT_TECHNICAL_SUMMARY.md` (district review), `docs/DEMO_SCENARIO.md` (hosted demonstration).
 
 **Production has not changed.** `main` and production are as they were. Nothing from Sprints 5–16 is merged, and the hosted database still has migrations 001–004 only (re-verified read-only on 14 Dec 2026: 77 fictional demo accounts, 0 real).
 
@@ -34,7 +34,7 @@ A row can carry more than one status. "Not started" means no one has done it yet
 | Privacy notice for families | **Awaiting approval** | Not written. The district usually provides the wording. |
 | Technical summary for IT | Implemented (document) · **Awaiting approval** | `docs/IT_TECHNICAL_SUMMARY.md` lists ten district decisions: Vercel, Supabase, student sign-in, Gemini, Canvas, family reports, retention/deletion, demo vs real-student isolation, allow-listing and the family notice. |
 | Demo vs real-student database isolation | **Awaiting approval** | Today Production and every Preview most likely share the one demo database (same creation time of the variables; values not read). Real students need a separate, district-approved database used only by Production (runbook §9). |
-| Source code visibility | **Awaiting approval** | The GitHub repository is **public**. It contains no secrets or student data, but making it private (free) is recommended before real use. |
+| Source code visibility | **Awaiting decision** | The repository is still **public** (no secrets or student data in it). Making it private was approved only if free and compatible. Not done, because on a free Vercel account private-repository deployments are expected to be blocked for commits not authored by the account owner, and Claude's commits use a separate author. That would stop staging and preview builds. Vercel's documentation could not be reached from this environment to confirm. Options are in HANDOFF (Sprint 17). |
 
 ### 2. Authentication and accounts
 
@@ -76,7 +76,7 @@ A row can carry more than one status. "Not started" means no one has done it yet
 
 | Item | Status | Notes / what is left |
 |---|---|---|
-| Migration review | Locally verified · Hosted verified (read-only) · **Awaiting approval** | All nine pending files (005, 006, 007, 008, 009, 010, 050, 060, 070) rehearsed together on local Postgres 16 (5/5 scenarios), and the runbook dress-rehearsed end to end (pre-check, backup, restore, migrate, post-check, rollback). Hosted is Postgres 17.12 at 001–004. **Not applied to hosted.** `docs/HOSTED_UPGRADE_RUNBOOK.md`. |
+| Migration review | Locally verified · Hosted verified (read-only) · **Approved (conditional)** | Teacher approved 005–070 for the demo project, subject to a verified backup and restore. Waiting for the teacher to run `scripts/hosted-upgrade.sh prepare` (backup, local restore, fingerprint match, rehearsal) and then `migrate`. |
 | Migration order with the Intelligent Classroom | Locally verified | 007–010 sort before 050/060/070 and were rehearsed together. |
 | `AUTO_MIGRATE` | Implemented | Stays `false`. Migrations run only from the teacher's own terminal (`npm run db:migrate`), and `scripts/db.ts` refuses the OASIS project. |
 | Backup and restore | Locally verified · **Awaiting approval** on hosted | Runbook §4–5: `pg_dump` 17+ from the teacher's computer through the Session pooler, restore into a local Postgres 17, compare counts and checksums. The Free plan's automatic backups are not downloadable; no paid plan needed. |
@@ -113,7 +113,7 @@ All physical-device checks are in **`CLASSROOM_ACCEPTANCE_TEST.md`** (marked �
 | Item | Status | Notes / what is left |
 |---|---|---|
 | Launch-candidate preview | See HANDOFF.md | `feature/launch-candidate`. It runs against the hosted database (001–004), so newer pages show "Unavailable · migration … requires approval". |
-| Stable testing address | **Awaiting approval** | Proposal: `dungeon-404-staging.vercel.app` assigned to a `staging` branch (docs/RELEASE_DOMAINS.md). Nothing configured. |
+| Stable testing address | Implemented · Hosted verified | `https://dungeon-404-staging.vercel.app` → branch `staging` (demo database, `DEMO_MODE=true`, `noindex`). Still to check: whether school devices see a Vercel login, and the IT allow-list. |
 | Merge order | **Awaiting approval** | Everything is in one line now: `feature/convergence` → `feature/launch-candidate`. Merge only that, after the hosted migrations and the acceptance test, with approval. |
 | Production deploy | **Awaiting approval** | Not done. Merging into `main` deploys to production. |
 | Production rollback | Implemented (process) · **Awaiting approval** | Roll back the **app** with Vercel *Instant Rollback* to the previous production deployment (recorded in HANDOFF.md). The migrations only add tables, so the old app keeps working on the newer schema, and the database does not need rolling back. Restore a backup only if data was damaged. |
