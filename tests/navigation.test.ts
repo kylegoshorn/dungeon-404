@@ -15,7 +15,6 @@ test('teacher navigation keeps disabled future tools distinct from working route
       .sort(),
     [
       'Classroom Display Tools',
-      'Grade Leaderboards',
       'Mission Timer',
       'Student Showcase',
     ],

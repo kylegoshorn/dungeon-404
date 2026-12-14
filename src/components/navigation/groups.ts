@@ -69,7 +69,7 @@ export const teacherGroups: Group[] = [
       ['CFU History', '/teacher/cfu#history'],
       ['XP History', '/teacher/activity#recent-xp'],
       ['Rankings', '/teacher/rankings'],
-      ['Grade Leaderboards'],
+      ['Grade Leaderboards', '/teacher/leaderboards'],
     ],
   },
   {
@@ -149,6 +149,7 @@ export const studentGroups: Group[] = [
     icon: 'chart',
     items: [
       ['Class Rankings', '/crawler/rankings'],
+      ['Leaderboards', '/crawler/leaderboards'],
       ['Season Progress', '/crawler/season'],
     ],
   },

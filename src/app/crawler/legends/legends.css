@@ -45,3 +45,8 @@
   .hol-plaque:hover { transform: translateY(-2px); }
 }
 @media (forced-colors: active) { .hol-plaque, .hol-case { border: 1px solid CanvasText; } }
+.hol-board { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.hol-board li { display: grid; grid-template-columns: 3.2rem 1fr auto auto; gap: .8rem; align-items: center; padding: .6rem .8rem; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.hol-board li:first-child { border-color: var(--brass); background: rgba(232,180,94,.1); }
+.hol-board li.you { outline: 2px solid #a98bff; }
+.hol-rank { font: 800 1rem var(--f-mono, monospace); color: var(--brass-2); }
