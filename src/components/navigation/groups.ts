@@ -43,7 +43,7 @@ export const teacherGroups: Group[] = [
     icon: 'radio',
     items: [
       ['The Broadcast Room', '/teacher/broadcast'],
-      ['Student Showcase'],
+      ['Student Showcase', '/teacher/showcase'],
       ['Weekly Awards', '/teacher/awards'],
       ['Hall of Legends', '/teacher/legends'],
     ],
@@ -142,6 +142,7 @@ export const studentGroups: Group[] = [
       ['Companions', '/crawler/codex?tab=companion'],
       ['Achievements', '/crawler/codex?tab=achievement'],
       ['Hall of Legends', '/crawler/legends'],
+      ['Student Showcase', '/crawler/showcase'],
     ],
   },
   {

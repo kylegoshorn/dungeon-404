@@ -16,7 +16,6 @@ test('teacher navigation keeps disabled future tools distinct from working route
     [
       'Classroom Display Tools',
       'Mission Timer',
-      'Student Showcase',
     ],
   )
   for (const [, href] of items)

@@ -6,6 +6,7 @@ import { getDb, type Queryable } from '@/lib/db'
 import { assertRole, rateLimited, type SessionUser } from '@/lib/auth'
 import { GameError } from '@/lib/game/engine'
 import { setRecognitionPrefs, setRecognitionSettings, type Prefs, type RecognitionSettings } from '@/lib/recognition/hall'
+import { submitShowcase, teacherCreateShowcase, moderateShowcase, editShowcase, type Draft, type ShowcaseStatus } from '@/lib/recognition/showcase'
 import { grantAwards, correctAward, revokeAward, publishAward, publishDueAwards, dismissRecommendation, type GrantInput, type Correction } from '@/lib/recognition/awards'
 
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
@@ -35,3 +36,7 @@ export async function dismissRecommendationAction(classroomId: string, key: stri
 export async function setMyPrefsAction(patch: Partial<Prefs>) { return run((q, u) => setRecognitionPrefs(q, u, u.id, patch), ['student']) }
 export async function setStudentPrefsAction(studentId: string, patch: Partial<Prefs>) { return run((q, u) => setRecognitionPrefs(q, u, studentId, patch)) }
 export async function setRecognitionSettingsAction(classroomId: string, patch: Partial<RecognitionSettings>) { return run((q, u) => setRecognitionSettings(q, u, classroomId, patch)) }
+export async function submitShowcaseAction(d: Draft) { return run((q, u) => submitShowcase(q, u, d), ['student']) }
+export async function teacherCreateShowcaseAction(studentId: string, d: Draft) { return run((q, u) => teacherCreateShowcase(q, u, studentId, d)) }
+export async function moderateShowcaseAction(id: string, status: ShowcaseStatus, feedback?: string) { return run((q, u) => moderateShowcase(q, u, id, status, feedback)) }
+export async function editShowcaseAction(id: string, d: Partial<Draft> & { feedback?: string }) { return run((q, u) => editShowcase(q, u, id, d)) }

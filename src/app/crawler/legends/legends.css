@@ -50,3 +50,4 @@
 .hol-board li:first-child { border-color: var(--brass); background: rgba(232,180,94,.1); }
 .hol-board li.you { outline: 2px solid #a98bff; }
 .hol-rank { font: 800 1rem var(--f-mono, monospace); color: var(--brass-2); }
+.hol-plaque.plain { background: linear-gradient(160deg, #2a2d3a, #1b1d27); color: #ece6f6; } .hol-plaque.plain .hol-k { color: #b3a7cf; } .hol-plaque a { color: inherit; text-decoration: underline; }
