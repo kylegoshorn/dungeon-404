@@ -1,3 +1,4 @@
+import {BellWork} from '@/components/bell-work'
 import Link from 'next/link'
 import './cinematic.css'
 import { requireStudent } from '@/lib/auth'
@@ -47,6 +48,7 @@ export default async function CrawlerInterface() {
 
   return (
     <div className="cx" style={{ ['--world' as string]: world.accent, ['--world-glow' as string]: world.glow }}>
+      <BellWork/>
       {/* ------------------------------------------------------------ stage */}
       <section className="cx-stage" aria-labelledby="cx-name">
         <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${sceneForFloor(c.floor)})` }} />

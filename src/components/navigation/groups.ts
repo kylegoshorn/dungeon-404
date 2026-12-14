@@ -36,6 +36,7 @@ export const teacherGroups: Group[] = [
       ['Question Banks', '/teacher/cfu#question-bank'],
       ['Academic Objectives', '/teacher/objectives'],
       ['Lesson Library & Today', '/teacher/lessons'],
+      ['Live Bell Work & Recap', '/teacher/bell-work'],
       ['Projects', '/teacher/projects'],
     ],
   },
