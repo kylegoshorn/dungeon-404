@@ -7,6 +7,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `feature/crawler-intake` | Sprint 13: roster import, Quarterly Setup Wizard, student management, student orientation, security audit, migration rehearsal, launch readiness. Preview only, not merged. Based on `feature/hall-of-legends` @ `29c2b4d`. |
 | `feature/aaa-visual-experience` | Sprint 7: H.A.L.L. mascot and dialogue, artwork manifest, world map, loot and achievement presentation, homepage refinement. Preview only, not merged. Based on the verified Sprint 6 commit `86ad2c24fa565a4fb6cb931688fc08cdabd4ffc3`. |
 | `feature/cinematic-crawler` | Sprint 6: OASIS-branded three-world presentation, cinematic crawler home, premium landing, H.A.L.L. visuals, shared-device privacy. Preview only, not merged. Based on `feature/hall-monitor-experience` at `c23b89ce9a728e3ba1e57bcbfe2f6271e88a7762`. |
 | `feature/hall-monitor-experience` | H.A.L.L. Monitor upgrade (voice, queue, reveals, controls). Preview only, not merged. Based on `feature/professional-navigation` at `3bb9b8c59ec45775308a8474673435b14f6e863d`. |
@@ -805,3 +806,90 @@ Branch `feature/hall-of-legends` from `feature/premium-command-center` @ `4e42c7
 **Requires:** `db/migrations/050_hall_of_legends.sql` (local only; not applied to hosted). Without it, pages show a clear notice. AUTO_MIGRATE stays false. No scheduler; scheduled awards publish when the teacher presses *Publish due awards*.
 
 **Limitations:** no image uploads (links only; screenshots open as links, not embedded); award emblems and the Hall banner are not painted yet (CSS plaques used); scheduled award publishing is teacher-triggered; grade "level" on the Showcase is the class grade; recognition is not shown on the projector display (display untouched by design).
+
+## Sprint 13 — The New Crawler Intake (preview only)
+
+Branch `feature/crawler-intake` from `feature/hall-of-legends` @ `29c2b4d`. Not merged. Production, the hosted database and the production environment variables are untouched. New migration: `db/migrations/060_crawler_intake.sql`, local only.
+
+**Commits:**
+- `86981e5` A: audit
+- `d940588` B: roster import
+- `5373f37` C: Quarterly Setup Wizard
+- `6b41f7c` D: student management and orientation
+- `c0350e6` E: security audit and migration rehearsal
+- F: docs, fixes and screenshots (`docs/sprint13/`)
+
+### What was built
+- **Roster Import** (`/teacher/roster-import`): CSV or XLSX upload with a downloadable template.
+  - A dry-run preview sorts each row as New, Existing, Transfer, Returning, Needs decision (ambiguous), Outside your classes, or Needs correction.
+  - Students are matched only by district ID or email, never by name alone. Ambiguous rows need an explicit skip, accept or create decision.
+  - Committing needs the preview's hash. A replay returns the same receipt, and every import is logged.
+  - Printable sign-in cards show 6-digit codes once; only a hash is stored.
+  - Students missing from the file are deactivated only if the teacher opts in.
+- **Quarterly Setup Wizard** (`/teacher/quarter-setup`, admin only), nine steps:
+  1. Name and reporting period
+  2. Dates and holidays
+  3. Grades
+  4. Classrooms and periods (with a rollover from the current classes)
+  5. Rosters
+  6. Returning students
+  7. Starting conditions
+  8. Preview
+  9. Activation, by typing `START <NAME>`
+
+  Activation reuses Season Control through `startSeason` (moved unchanged out of `createSeasonAction`). It writes paused calendars per grade when 005 is present. It never resets the current quarter and never deletes anything. The Intelligent Classroom templates appear only as a marked integration point.
+- **Student Management** (`/teacher/students`):
+  - Search and filter, transfer with enrollment history, deactivate and restore. Bulk deactivation requires typing `DEACTIVATE <n>`.
+  - Returning-student review, replay orientation, and per-student history.
+- **Crawler orientation** (`/crawler/welcome`, plus a banner on the crawler home):
+  - The student confirms their class and picks a generated gamer tag once, which also becomes their sign-in name.
+  - Short original H.A.L.L. lines explain XP, keycards, achievements and objectives, and show where activities are.
+  - It can be skipped, and it respects quiet mode and reduced motion. There are no classroom join codes, and a student cannot claim another student's identity.
+- **Security audit** (docs/SECURITY_AUDIT.md): 0 Critical findings.
+  - S13-1 (High) was **fixed**: teacher-created students were flagged as demo accounts and could not sign in on a real deployment.
+  - S13-2 (4-digit codes) and S13-3 (Content Studio editable by every teacher) are Medium and need the teacher's decision.
+  - There are four Low and two Info findings.
+- **Migration rehearsal** (docs/MIGRATION_REHEARSAL.md, `scripts/rehearse-migrations.ts`, local Postgres 16): every scenario passed.
+  - fresh install
+  - upgrade from the hosted state (001–004 → 005/006 → 050 → 060)
+  - repeat run
+  - failure rollback
+  - concurrent runs
+- **Docs:**
+  - LAUNCH_READINESS.md (new).
+  - AUTOMATION_PLAN.md: a deferred design for scheduled weekly awards; no scheduler was built.
+  - PARALLEL_INTEGRATION.md: the 060 and student/enrollment interface contract and the merge order.
+  - FEATURE_PARITY.md: the Sprint 13 table.
+
+### Shared files changed
+- `src/app/actions/teacher.ts`: `createStudentAction` sets `is_demo` from `demoModeEnabled()` (the S13-1 fix) and opens an enrollment row. Activate/deactivate and move delegate to `src/lib/intake/students.ts`. `createSeasonAction` now calls `startSeason` (`src/lib/season/rollover.ts`) with unchanged behaviour.
+- `src/components/navigation/groups.ts`: new entries Roster Import, Student Management, Quarterly Setup and Orientation.
+- `src/app/crawler/page.tsx`: the orientation banner.
+
+### Verification
+- **Tests:** 141/141 pass on PGlite and on real Postgres 16. The original 120 tests are preserved, and 21 are new.
+- **Checks:** typecheck is clean, and the production build passes.
+- **End to end:** Playwright ran against `next start` with local Postgres and fictional data, on desktop at 1440×900 and in iPad emulation. There were 0 console errors and 0 horizontal overflow.
+  - Roster import ran through preview → decisions → commit → cards → re-preview showing everything as Existing.
+  - Transfer, deactivate and restore worked.
+  - A teacher was blocked from the wizard; the admin activated a fictional quarter with 3 calendars.
+  - The orientation tag choice and skip worked.
+- Screenshots are in `docs/sprint13/`.
+
+### Limitations
+- Hosted is still on 001–004, so the new pages on the preview show "migration 060 required".
+- On a `DEMO_MODE=true` deployment, imported students are demo accounts. They can enter only through the demo cards, not with their codes. A real launch needs `DEMO_MODE` off (see LAUNCH_READINESS.md).
+- The Intelligent Classroom lesson templates, schedules and rubrics are an integration point only.
+- Guardian contacts are stored, but nothing sends messages to them.
+- There is no erase or delete tool; the app only deactivates.
+- Scheduled awards are a design only.
+- The XLSX reader handles plain worksheets only: no formulas evaluated, first sheet only.
+- iPad and projector testing on real hardware has not been done.
+
+### Needs teacher approval
+1. Hosted migrations 005, 006, 050 and 060, after a backup.
+2. Code length (S13-2) and Content Studio roles (S13-3).
+3. District approval before any real roster.
+4. A non-demo deployment for real students.
+5. Merge order across Sprints 5–13 and the Work branches.
+6. Any scheduler.

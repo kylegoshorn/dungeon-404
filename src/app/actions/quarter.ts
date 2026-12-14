@@ -8,7 +8,7 @@ import { saveQuarterDraft, previewQuarter, activateQuarter, cancelQuarterDraft }
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 
-async function admin<T>(bucket: string, max: number, fn: (q: Queryable, user: SessionUser) => Promise<T>): Promise<Result<T>> {
+async function admin<T>(bucket: string, max: number, fn: (q: Queryable, user: SessionUser) => Promise<T>, revalidate = false): Promise<Result<T>> {
   try {
     const user = await assertRole('admin')
     if (await rateLimited(`${bucket}:${user.id}`, max, 1)) return { ok: false, error: 'Too many requests in one minute.' }
@@ -16,7 +16,8 @@ async function admin<T>(bucket: string, max: number, fn: (q: Queryable, user: Se
     const [ready] = await db.query<{ ok: boolean }>(`select to_regclass('public.quarter_plans') is not null as ok`)
     if (!ready?.ok) return { ok: false, error: 'The Quarterly Setup Wizard needs migration 060 (pending review).' }
     const data = await db.tx(q => fn(q, user))
-    revalidatePath('/teacher', 'layout')
+    // Drafts and previews change no season data; revalidating would remount the open wizard.
+    if (revalidate) revalidatePath('/teacher', 'layout')
     return { ok: true, data }
   } catch (e) {
     if (e instanceof GameError) return { ok: false, error: e.message }
@@ -33,8 +34,8 @@ export async function previewQuarterAction(config: unknown) {
   return admin('quarter-preview', 60, (q, u) => previewQuarter(q, u, config))
 }
 export async function cancelQuarterAction(id: string) {
-  return admin('quarter-cancel', 20, (q, u) => cancelQuarterDraft(q, u, String(id)))
+  return admin('quarter-cancel', 20, (q, u) => cancelQuarterDraft(q, u, String(id)), true)
 }
 export async function activateQuarterAction(input: { planId: string; requestId: string; previewHash: string; confirm: string }) {
-  return admin('quarter-activate', 5, (q, u) => activateQuarter(q, u, { planId: String(input.planId), requestId: String(input.requestId), previewHash: String(input.previewHash), confirm: String(input.confirm ?? '') }))
+  return admin('quarter-activate', 5, (q, u) => activateQuarter(q, u, { planId: String(input.planId), requestId: String(input.requestId), previewHash: String(input.previewHash), confirm: String(input.confirm ?? '') }), true)
 }

@@ -94,3 +94,23 @@ Proposed configuration per grade encounter: (1) explicit eligible cohort capture
 | World accomplishment | Epic+ non-academic achievements earned this week | Academic categories excluded |
 
 Selection is round-robin across evidence types, one suggestion per crawler, max 8, crawlers already awarded this week skipped, teacher dismissals remembered per week. It is not an XP leaderboard: XP appears only as a self-comparison. Award narration uses original H.A.L.L. lines (`src/lib/recognition/hall-lines.ts`) through the existing announcement queue. Public celebration requires celebrations on, Hall on, classroom not quiet, award visible, non-private category and no student opt-out; the student is always told privately. No scheduler was added or activated.
+
+## Sprint 13 · Deferred design: scheduled weekly awards (documentation only — nothing implemented or activated)
+
+**Goal.** Teachers can already create *draft* awards with a `publish_on` date (050). Today they publish only when a teacher clicks "Publish due". This design lets them publish on their date with **no second scheduler**: the existing season reconciliation (`reconcile()` in `src/lib/season/server.ts`) delivers them, triggered the same way as everything else in the season (authorized teacher page views, and, only if you approve it later, the existing `/api/season/reconcile` endpoint).
+
+| Requirement | Design |
+|---|---|
+| One scheduler | Add an `awards` step inside `reconcile(q, seasonId, grade)`. It runs under the same per-season/grade advisory lock. There is no cron, queue or new endpoint. |
+| Idempotent publication | Each publication is keyed in the existing `season_deliveries` ledger as `award:<weekly_awards.id>` (`on conflict do nothing`). Within one transaction, `status` changes `draft → active` only `where status='draft'`, so a re-run finds nothing. |
+| Teacher cancellation | A draft revoked or deleted before its date is skipped (`status='draft'` filter). Revoking after publication uses the existing `revokeAward` path (XP undone through `undoXp`, record kept). |
+| Duplicate reward protection | The XP bonus uses the award's existing `request_id` through `awardXp` (unique `xp_events.request_id`). The unique index `weekly_awards_once` blocks the same title twice per student per week. |
+| Quiet mode / celebrations | Publication calls the existing `publish()` helper, so the public celebration rules are the Sprint 12 ones: celebrations on, Hall on, classroom not quiet (006), award visible, non-private category, no student opt-out. The student is always told privately. CFU hold and shared-device scope stay in the announcement queue. |
+| Privacy | No new data. The projector and Hall show gamer tags only. |
+| Audit | `weekly_award.publish` with `actor_id = null` and `metadata.source = 'season-reconcile'`, so automatic and manual publications can be told apart. |
+| Missed events | `publish_on <= schoolDate(now)` publishes late drafts on the next reconciliation. A paused calendar (Season Control) skips the awards step, the same as encounters. An archived season is never reconciled; its remaining drafts stay drafts and are listed for the teacher, not silently published. |
+| Activation | Behind a per-classroom `recognition_settings` switch, default **off**. It needs your approval and the hosted migrations 005 + 050 first. The GitHub Actions example (`docs/season-scheduler.example.yml`) stays uninstalled. |
+
+**Note (security audit S13-8).** Reconciliation already runs when teachers view pages, so a GET can write season deliveries. That is acceptable because it is idempotent and locked. It is mentioned here so the awards step is reviewed with that in mind.
+
+**Quarter rollover interaction.** Activating a new quarter (Quarterly Setup Wizard) archives the old season through `startSeason`. Drafts dated after the archive are not published automatically into the new season. They appear in the teacher's award list for a decision.

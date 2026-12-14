@@ -27,7 +27,7 @@ export function QuarterWizard({ planId: initialId, initial, classes, teachers }:
   async function save() {
     setBusy(true); setMsg(null)
     const r = await saveQuarterAction(planId, cfg)
-    if (r.ok) { setPlanId(r.data.id); setMsg({ t: r.data.problems.length ? `Draft saved. Still needed: ${r.data.problems.length} item(s).` : 'Draft saved.' }); router.replace(`/teacher/quarter-setup?plan=${r.data.id}`, { scroll: false }) }
+    if (r.ok) { setPlanId(r.data.id); setMsg({ t: r.data.problems.length ? `Draft saved. Still needed: ${r.data.problems.length} item(s).` : 'Draft saved.' }); window.history.replaceState(null, '', `/teacher/quarter-setup?plan=${r.data.id}`) }
     else setMsg({ t: r.error, err: true })
     setBusy(false)
     return r.ok

@@ -387,3 +387,16 @@ Base: `feature/hall-of-legends` @ `29c2b4d`. OASIS reviewed read-only (`src/app/
 **Works already:** scoped teacher access, per-student codes, deactivate without deleting, stable student codes, idempotent XP, season archive with identity/collection carry-over.
 **Missing (addressed this sprint):** bulk roster import, returning/transfer detection, enrollment history, a guided quarter setup, rollover preview, onboarding, searchable student management.
 **Deferred (shared architecture):** student sign-in by school ID or SSO, district e-mail login, Canvas user sync. These touch authentication and the Intelligent Classroom Canvas work; interfaces are documented in PARALLEL_INTEGRATION.md.
+
+### Sprint 13 delivered (branch `feature/crawler-intake`)
+
+| Capability | Status | Where |
+|---|---|---|
+| Bulk roster import (CSV/XLSX), template, dry-run preview, ambiguous decisions, idempotent commit, receipts, audit | Implemented · locally verified · needs migration 060 on hosted | `/teacher/roster-import` |
+| Quarterly Setup Wizard (9 steps), drafts, read-only rollover preview, explicit activation | Implemented · locally verified · admin only · needs 060 (calendars need 005) | `/teacher/quarter-setup` |
+| Student Management (search/filter, transfer, deactivate/restore, returning review, enrollment history, orientation replay) | Implemented · locally verified | `/teacher/students` |
+| New-crawler orientation (class confirmation, one-time safe gamer tag, identity, how it works, where to go; skippable) | Implemented · locally verified | `/crawler/welcome` |
+| Enrollment history on every move/deactivation, including the existing student-page tools | Implemented · locally verified | `src/lib/intake/enrollment.ts` |
+| S13-1 `is_demo` fix for teacher-created accounts | Fixed · tested | `src/app/actions/teacher.ts` |
+| Student sign-in by school ID / SSO, district e-mail login, Canvas user sync | Deferred (shared auth; see PARALLEL_INTEGRATION.md) | — |
+| Scheduled award publication | Designed only (AUTOMATION_PLAN.md) | — |

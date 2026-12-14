@@ -99,6 +99,7 @@ export const studentGroups: Group[] = [
     items: [
       ['Crawler Dashboard', '/crawler'],
       ['Activity Feed', '/crawler/feed'],
+      ['Orientation', '/crawler/welcome'],
     ],
   },
   {
