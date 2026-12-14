@@ -7,7 +7,7 @@ export function transmissionLook(seg: Pick<Segment, 'kind' | 'rarity' | 'tier'>)
   if (seg.kind === 'achievement') return { style: 'achievement', label: 'Achievement unlocked' }
   if (seg.kind === 'loot-legendary' || seg.rarity === 'legendary' || seg.rarity === 'mythic') return { style: 'legendary', label: 'Legendary loot detected' }
   if (seg.kind === 'race-chosen' || seg.kind === 'class-chosen') return { style: 'identity', label: 'Crawler registration' }
-  if (seg.kind === 'floor' || seg.kind === 'boss' || seg.kind === 'keycard') return { style: 'world', label: 'Dungeon bulletin' }
+  if (seg.kind === 'floor' || (seg.kind === 'boss' || seg.kind === 'boss-introduction') || seg.kind === 'keycard') return { style: 'world', label: 'Dungeon bulletin' }
   if (seg.kind === 'orientation') return { style: 'standard', label: 'Orientation broadcast' }
   return { style: 'standard', label: seg.tier === 'toast' ? 'H.A.L.L. Monitor' : 'Incoming transmission' }
 }
@@ -32,7 +32,7 @@ export function hallMood(seg: Pick<Segment, 'kind' | 'expression' | 'rarity' | '
   if (st.glitch) return 'malfunctioning'
   if (seg.kind === 'achievement') return st.revealed ? 'excited' : 'suspicious'
   if (seg.kind === 'loot-legendary') return st.revealed ? 'excited' : 'shocked'
-  if (seg.kind === 'orientation' || seg.kind === 'boss' || seg.kind === 'floor' || seg.kind === 'season') return 'dramatic'
+  if (seg.kind === 'orientation' || (seg.kind === 'boss' || seg.kind === 'boss-introduction') || seg.kind === 'floor' || seg.kind === 'season') return 'dramatic'
   if (seg.kind === 'level' || seg.kind === 'race-chosen' || seg.kind === 'class-chosen' || seg.kind === 'keycard') return 'excited'
   if (seg.kind === 'greeting' || seg.kind === 'xp' || seg.kind === 'equip') return 'amused'
   return FROM_EXPRESSION[seg.expression] ?? 'neutral'

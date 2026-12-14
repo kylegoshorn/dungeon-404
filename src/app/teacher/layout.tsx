@@ -1,3 +1,4 @@
+import {calendarReady,reconcile} from '@/lib/season/server'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
@@ -11,7 +12,13 @@ export default async function TeacherLayout({
   children: React.ReactNode
 }) {
   const user = await requireStaff()
-  const classes = (await staffClassrooms(await getDb(), user)).map((c) => ({
+  const db=await getDb()
+  if(await calendarReady(db)){
+    const [season]=await db.query("select id from seasons where status='active'")
+    const scopes=await staffClassrooms(db,user)
+    if(season)for(const grade of new Set(scopes.map(c=>String(c.campaign_grade))))await db.tx(q=>reconcile(q,season.id,grade))
+  }
+  const classes = (await staffClassrooms(db, user)).map((c) => ({
     id: String(c.id),
     name: String(c.name),
   }))

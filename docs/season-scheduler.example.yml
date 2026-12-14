@@ -1,0 +1,26 @@
+# Example only. This file does not activate a workflow.
+# After approval, install as .github/workflows/season-automation.yml.
+name: Dungeon 404 season reconciliation
+on:
+  schedule:
+    - cron: '15 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: season-reconciliation
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Reconcile scheduled season events
+        env:
+          SCHEDULER_URL: ${{ secrets.SEASON_SCHEDULER_URL }}
+          SCHEDULER_SECRET: ${{ secrets.SEASON_SCHEDULER_SECRET }}
+        run: |
+          test -n "$SCHEDULER_URL"
+          test -n "$SCHEDULER_SECRET"
+          curl --fail --silent --show-error --retry 2 --max-time 90 \
+            --request POST --header "Authorization: Bearer $SCHEDULER_SECRET" \
+            "$SCHEDULER_URL/api/season/reconcile"

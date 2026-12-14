@@ -8,7 +8,7 @@ import { floorAction, setFloorBossAction, createSeasonAction } from '@/app/actio
 
 type Floor = { floor_number: number; released: boolean; boss_defeated_at: string | null; boss_id: string | null; floor_name: string; floor_data: Record<string, unknown>; floor_id: string; boss_name: string | null; boss_data: Record<string, unknown> | null; objectives: number }
 
-export function Campaign({ grade, floors, bosses, seasons, isAdmin }: { grade: string; floors: Floor[]; bosses: { id: string; name: string }[]; seasons: { id: string; name: string; status: string; starts_on: string; ends_on: string }[]; isAdmin: boolean }) {
+export function Campaign({ scheduled=false, grade, floors, bosses, seasons, isAdmin }: { scheduled?:boolean; grade: string; floors: Floor[]; bosses: { id: string; name: string }[]; seasons: { id: string; name: string; status: string; starts_on: string; ends_on: string }[]; isAdmin: boolean }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
@@ -28,12 +28,12 @@ export function Campaign({ grade, floors, bosses, seasons, isAdmin }: { grade: s
             <div className="row">
               <button className={`btn sm ${f.released ? 'ghost' : 'term'}`} disabled={pending} onClick={() => (f.released ? confirm(`Lock floor ${f.floor_number} again? Students keep everything they earned.`) : true) && run(() => floorAction(grade, f.floor_number, f.released ? 'lock' : 'release'), f.released ? 'Floor locked' : `Floor ${f.floor_number} released: announcement sent`)}>{f.released ? 'Lock floor' : 'Release floor'}</button>
             </div>
-            <div className="row" style={{ alignItems: 'center' }}>
+            {(!scheduled||isMajorBossWeek(f.floor_number)) && <div className="row" style={{ alignItems: 'center' }}>
               {f.boss_id && <ContentArt item={{ id: f.boss_id, kind: 'boss', name: f.boss_name ?? '', data: f.boss_data }} size={56} />}
               <select aria-label={`Boss for floor ${f.floor_number}`} value={f.boss_id ?? ''} onChange={e => run(() => setFloorBossAction(grade, f.floor_number, e.target.value), 'Boss updated')}>{bosses.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
               <button className={`btn sm ${f.boss_defeated_at ? 'ghost' : 'primary'}`} disabled={pending || !f.released} onClick={() => run(() => floorAction(grade, f.floor_number, f.boss_defeated_at ? 'undefeat' : 'defeat'), f.boss_defeated_at ? 'Boss reset' : 'Boss defeated! Celebration sent to the campaign')}>{f.boss_defeated_at ? 'Undo defeat' : 'Confirm boss defeated'}</button>
             </div>
-            <p className="dim" style={{ margin: 0 }}>Boss victories are teacher-confirmed after the project milestone is reviewed.</p>
+            }<p className="dim" style={{ margin: 0 }}>Boss victories require verified academic completion or teacher confirmation.</p>
           </li>
         </Fragment>))}
       </ol>

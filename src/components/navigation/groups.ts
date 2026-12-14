@@ -77,6 +77,7 @@ export const teacherGroups: Group[] = [
     items: [
       ['Content Studio', '/teacher/studio'],
       ['Seasons', '/teacher/campaign#seasons'],
+      ['Season Control','/teacher/season-control'],
       ['Artwork', '/teacher/artwork'],
       ['Audit History', '/teacher/audit'],
       ['Settings', '/teacher/settings'],

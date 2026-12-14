@@ -19,12 +19,12 @@ export type Segment = {
 // ------------------------------------------------------------------ priorities
 export const PRIORITY: Record<string, number> = {
   orientation: 100, level: 90, 'loot-legendary': 88, achievement: 85, 'race-chosen': 80, 'class-chosen': 80,
-  boss: 75, keycard: 70, 'race-unlock': 65, 'class-unlock': 65, celebration: 60, floor: 55, objective: 55,
+  'boss-introduction':75, boss: 75, keycard: 70, 'race-unlock': 65, 'class-unlock': 65, celebration: 60, floor: 55, objective: 55,
   'event-complete': 50, event: 50, season: 50, greeting: 45, 'loot-epic': 42, loot: 35, improvement: 35,
   companion: 30, craft: 25, collection: 25, xp: 20, equip: 15, welcome: 40, idle: 5,
 }
 const SPOTLIGHT = new Set(['orientation', 'level', 'achievement', 'race-chosen', 'class-chosen', 'loot-legendary'])
-const STAGE = new Set(['boss', 'keycard', 'race-unlock', 'class-unlock', 'floor', 'objective', 'event', 'event-complete', 'season', 'celebration', 'greeting', 'welcome', 'loot-epic'])
+const STAGE = new Set(['boss-introduction','boss', 'keycard', 'race-unlock', 'class-unlock', 'floor', 'objective', 'event', 'event-complete', 'season', 'celebration', 'greeting', 'welcome', 'loot-epic'])
 
 // ------------------------------------------------------------------ helpers
 export function hash(s: string) {

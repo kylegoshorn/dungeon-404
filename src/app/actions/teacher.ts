@@ -232,6 +232,18 @@ export async function floorAction(grade: string, floor: number, kind: 'release' 
     await assertGrade(q, user, grade)
     const season = await activeSeasonId(q)
     if (!season) throw new GameError('No active season')
+    const {calendarReady}=await import('@/lib/season/server')
+    if(await calendarReady(q)){
+      await q.query("select pg_advisory_xact_lock(hashtextextended('calendar:'||$1||':'||$2,0))",[season,grade])
+      const [calendar]=await q.query('select config from season_calendars where season_id=$1 and grade=$2',[season,grade])
+      if(calendar){
+        if((kind==='defeat'||kind==='undefeat')&&![3,6,9].includes(floor))throw new GameError('Scheduled campaigns have major encounters in Weeks 3, 6 and 9.')
+        const config=calendar.config
+        if(kind==='release'||kind==='lock')config.floorOverrides[String(floor)]=kind==='release'
+        else config.bossOverrides[String(floor)]=kind==='defeat'
+        await q.query('update season_calendars set config=$3::jsonb where season_id=$1 and grade=$2',[season,grade,JSON.stringify(config)])
+      }
+    }
     if (kind === 'release' || kind === 'lock') await setFloorReleased(q, season, grade, floor, kind === 'release', user.id)
     else await setBossDefeated(q, season, grade, floor, kind === 'defeat', user.id)
   })

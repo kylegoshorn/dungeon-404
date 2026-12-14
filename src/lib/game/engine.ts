@@ -445,24 +445,32 @@ async function studentsInCampaign(q: Queryable, grade: string) {
   return q.query<{ user_id: string; classroom_id: string }>('select s.user_id, s.classroom_id from students s join classrooms c on c.id = s.classroom_id join app_users u on u.id = s.user_id where c.campaign_grade = $1 and c.active and u.active', [grade])
 }
 
-export async function setFloorReleased(q: Queryable, seasonId: string, grade: string, floor: number, released: boolean, actorId: string) {
-  const rows = await q.query<Row>('update floor_states set released = $4, released_at = case when $4 then coalesce(released_at, now()) else null end where season_id = $1 and grade = $2 and floor_number = $3 returning floor_id', [seasonId, grade, floor, released])
-  if (!rows.length) throw new GameError('Floor not found', 404)
+export async function setFloorReleased(q: Queryable, seasonId: string, grade: string, floor: number, released: boolean, actorId: string, silent = false) {
+  const rows = await q.query<Row>('update floor_states set released = $4, released_at = case when $4 then coalesce(released_at, now()) else null end where season_id = $1 and grade = $2 and floor_number = $3 and released is distinct from $4 returning floor_id', [seasonId, grade, floor, released])
+  if (!rows.length) {
+    const [exists]=await q.query('select 1 from floor_states where season_id=$1 and grade=$2 and floor_number=$3',[seasonId,grade,floor])
+    if(!exists)throw new GameError('Floor not found',404)
+    return
+  }
   await audit(q, actorId, released ? 'floor.release' : 'floor.lock', 'floor', `${grade}:${floor}`, { seasonId })
   if (released) {
     const f = await contentById(q, rows[0].floor_id)
     for (const s of await studentsInCampaign(q, grade)) {
-      await announce(q, 'floor', { studentId: s.user_id, vars: { floor, name: f?.name, intro: f?.data?.announce ?? f?.description }, payload: { floor } })
+      if(!silent) await announce(q, 'floor', { studentId: s.user_id, vars: { floor, name: f?.name, intro: f?.data?.announce ?? f?.description }, payload: { floor } })
       await checkAchievements(q, s.user_id, ['floor'])
     }
     const classes = await q.query<{ id: string }>('select id from classrooms where campaign_grade = $1 and active', [grade])
-    for (const c of classes) await q.query(`insert into announcements(classroom_id, kind, headline, body, expression, is_public) values ($1,'floor',$2,$3,'smug',true)`, [c.id, `WEEK ${floor} NOW OPEN · ${worldForFloor(floor).name.toUpperCase()}: ${f?.name ?? ''}`.slice(0, 140), String(f?.data?.announce ?? '')])
+    for (const c of silent?[]:classes) await q.query(`insert into announcements(classroom_id, kind, headline, body, expression, is_public) values ($1,'floor',$2,$3,'smug',true)`, [c.id, `WEEK ${floor} NOW OPEN · ${worldForFloor(floor).name.toUpperCase()}: ${f?.name ?? ''}`.slice(0, 140), String(f?.data?.announce ?? '')])
   }
 }
 
 export async function setBossDefeated(q: Queryable, seasonId: string, grade: string, floor: number, defeated: boolean, actorId: string) {
-  const rows = await q.query<Row>('update floor_states set boss_defeated_at = case when $4 then coalesce(boss_defeated_at, now()) else null end where season_id = $1 and grade = $2 and floor_number = $3 returning boss_id', [seasonId, grade, floor, defeated])
-  if (!rows.length) throw new GameError('Floor not found', 404)
+  const rows = await q.query<Row>('update floor_states set boss_defeated_at = case when $4 then coalesce(boss_defeated_at, now()) else null end where season_id = $1 and grade = $2 and floor_number = $3 and (boss_defeated_at is not null) is distinct from $4 returning boss_id', [seasonId, grade, floor, defeated])
+  if (!rows.length) {
+    const [exists]=await q.query('select 1 from floor_states where season_id=$1 and grade=$2 and floor_number=$3',[seasonId,grade,floor])
+    if(!exists)throw new GameError('Floor not found',404)
+    return
+  }
   await audit(q, actorId, defeated ? 'boss.defeat' : 'boss.reset', 'floor', `${grade}:${floor}`, { seasonId })
   if (defeated && rows[0].boss_id) {
     const b = await contentById(q, rows[0].boss_id)
