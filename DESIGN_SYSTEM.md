@@ -102,3 +102,26 @@ Use the components in `src/components/game-art.tsx`. Do not draw new key or box 
   - Use `closed` at rest, `shaking` only during an opening the student started, and `open` for the reveal.
   - Never animate a crate to attract attention on its own. There is no artificial pressure.
 - **Painted art:** follows the style bible in `ART_MANIFEST.md`. That means a painterly 3D-render look, an amber key light with a violet fill, the rarity colour as the rim light, and no lettering in images.
+
+## World map (Sprint 7)
+
+- **Node states** are shown by shape and icon, not colour alone:
+
+| State | Look |
+|---|---|
+| Cleared | check |
+| Current | filled pin with the world accent, a pulse and a "You are here" tag |
+| Open | outlined |
+| Locked | dashed outline with a lock |
+| Boss week | diamond |
+
+- **World accent colours:**
+
+| World | Accent |
+|---|---|
+| Boot Sector | `#f2a93b` |
+| Code Caverns | `#3fd6c4` |
+| Nexus Heights | `#b98cff` |
+
+- **Labels on the trail:** just "Week N" (plus "World boss"). Full names live in the node's accessible label and in the dossier, so the trail stays uncluttered.
+- **Locked content:** never reveal a locked week's name or boss.

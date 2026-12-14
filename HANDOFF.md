@@ -85,6 +85,31 @@ No image was generated: the available image tools are paid, and this sprint forb
 - **Verified:** npm test 92/92; build OK; authz, privacy and H.A.L.L. E2E pass; navigation suite 33 teacher / 24 crawler destinations with no errors; no horizontal overflow at desktop, iPad and phone.
 - **Not done:** painted bosses, companions, items, achievement art and world panoramas. They need the user to generate them; prompts are ready.
 
+### M3 · World map (`/crawler/map`)
+
+Presentation only: the same `floor_states` and `objectives` queries. The calendar, XP thresholds and schema are unchanged.
+
+- **Season route:**
+  - Each world is a cinematic panel showing its scene, accent colour and summary, with a trail through its three weeks.
+  - **Node states:** cleared (check), current (pulsing pin with a "You are here" tag), open, and locked (dashed outline with a lock).
+  - **Boss weeks** 3, 6 and 9 are diamond nodes marked "World boss".
+  - Trail segments light up as weeks are reached.
+- **World gates** sit between worlds, open or sealed. On iPad portrait and phones the worlds stack and the gates turn horizontal.
+- **Entrance motion:** the world panels slide in one after another, which is the cinematic transition. Reduced motion removes it and the pulse; checked with Playwright, the animation computes to `none`.
+- **Week dossiers** follow, grouped by world:
+  - each shows its state chip, the scene art, the description and objectives (with screen-reader status text), and the boss encounter;
+  - the current week links to its objectives on the crawler home.
+- **Accessibility:**
+  - Every node is a link with a full description, such as "Week 4: … You are here. 2 of 3 objectives done."
+  - Enter jumps to that week's dossier, which gets a focus ring.
+  - Locked weeks keep "Sealed by Management" and do not reveal their names.
+- **Files:** `src/app/crawler/map/page.tsx` and the new `map.css`.
+- **Verified:**
+  - Playwright checked node states, lit segments per world [2, 0, 0], keyboard Tab and Enter to `#week-1`, and reduced motion;
+  - no overflow at desktop, iPad or phone;
+  - npm test 92/92; navigation suite clean; authz unchanged.
+- **Limitation:** world panels use the existing 416 px week scenes, blurred, as backdrops. The 21:9 world panoramas are listed in ART_MANIFEST.md with prompts.
+
 ## Sprint 6 · The OASIS Crawler Experience (`feature/cinematic-crawler`)
 
 Branding: **THE OASIS PRESENTS · DUNGEON 404 · THE CLASSROOM CRAWL**, "Education is mandatory. Escape not found." Glimmerdyne and H.A.L.L. Monitor are kept. The premise is in `BRAND.premise` (`src/lib/worlds.ts`). No migrations, `AUTO_MIGRATE=false`, no XP, achievement or authentication rule changes.
