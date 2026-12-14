@@ -29,3 +29,46 @@ The active group and breadcrumb come from the route, filter and fragment. The te
 | Tooltip | Supplementary text revealed on hover and keyboard focus | Pair with an already labelled focusable control |
 
 Keep game art in its original aspect ratio. The desktop crawler rail uses a cropped floor scene as decoration. Full scenes, class art and portraits retain their existing renderers in content views. Apply large-text, high-contrast and reduced-motion settings using the existing preference controls.
+
+## Cinematic crawler layer (Sprint 6)
+
+Three crawler-facing surfaces use a richer, cinematic treatment. The teacher workspace keeps the professional system above unchanged.
+
+| Surface | Files | Class prefix |
+| --- | --- | --- |
+| Landing and login | `src/app/page.tsx`, `src/app/landing.css`, `src/components/landing/landing-client.tsx` | `ld-` |
+| Crawler home | `src/app/crawler/page.tsx`, `src/app/crawler/cinematic.css` | `cx-` |
+| H.A.L.L. transmissions | `src/components/announcer.tsx`, `src/components/hall-transmission.css` | `tx-` |
+
+### Visual language
+
+- **Colour:** midnight charcoal base (`#08090d`–`#18161f`), violet light (`#b99cff`) for character and system voice, amber (`#f2b45a`) for primary actions and OASIS / Glimmerdyne branding.
+- **World accents:** taken from `src/lib/worlds.ts`, never hard-coded per page: Boot Sector `#f2a93b`, Code Caverns `#3fd6c4`, Nexus Heights `#b98cff`.
+- **Depth:** one painted environment per screen, blurred and darkened under layered gradient haze, with faint static scanlines.
+  - Content sits on light-weight glass (translucent fill, 1 px inner highlight). Avoid stacks of bordered cards.
+  - Separate related groups with hairlines and spacing, not more boxes.
+- **Type:**
+  - Chakra Petch (`--f-display`) for names, titles and the logo;
+  - Atkinson Hyperlegible for reading;
+  - JetBrains Mono, uppercase and tracked, for instrument labels only.
+- **Motion:**
+  - Allowed: one entry per element, slow idle drift on the hero, short bursts for real events (level up, achievement, legendary loot).
+  - Nothing loops forever except the on-air speaking indicator, and it moves only while H.A.L.L. is actually speaking.
+  - Every animation is removed by `prefers-reduced-motion` and by the in-app reduced-motion preference. High contrast darkens backdrops and uses solid panels.
+- **Art:** painted WebP assets only (`/art/crawl/`). Emoji are never primary art. A painted H.A.L.L. portrait can be dropped in through `HALL_PORTRAIT` in `src/lib/art/painted.ts`; until then the SVG `SystemFace` is used.
+- **Layout:**
+  - iPad is the primary target: test at iPad Pro 11 portrait first, then 1440 desktop and iPhone 13.
+  - Use `minmax(0, 1fr)` grid columns wherever a child (for example, a long `<select>`) could otherwise widen the page.
+  - No horizontal overflow is acceptable.
+
+### H.A.L.L. presentation rules
+
+`src/lib/hall/look.ts` chooses the treatment for each announcement:
+- level up (cyan ring);
+- achievement (held "???" then a violet reveal);
+- legendary/mythic loot (a single gold glare);
+- registration (race or class);
+- dungeon bulletin;
+- standard.
+
+On phones the panel is a bottom sheet capped at 42% of the viewport. Quiet mode renders a static card with no sound.
