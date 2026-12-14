@@ -343,3 +343,19 @@ Implemented entry points: seating/quick XP, bulk XP and keycards (expand roster)
 | P3 | Student showcase | Teacher approval queue, moderation and limited projector fields |
 
 Boss eligibility configuration is proposed in AUTOMATION_PLAN.md; it remains unimplemented pending rule approval. No new calendar engine or changes to the 464 curriculum questions, XP thresholds or help deductions.
+
+## Sprint 12 audit — recognition, collection and leaderboards
+
+Audited against OASIS (read-only): `supabase/migrations/20260820_weekly_awards.sql`, `teacher_award_weekly()`, `src/lib/leaderboards/model.ts`. Dungeon 404 base: `4e42c79` (`feature/premium-command-center`).
+
+| Area | OASIS | Dungeon 404 before Sprint 12 | Gap closed in Sprint 12 |
+|---|---|---|---|
+| Weekly awards | Free-text title (2–60), detail (≤220), XP bonus 0–500, week label, featured flag; one SQL function updates XP + xp_events + audit | None. Teacher-only achievements and custom XP reasons only. Nav entry "Weekly Awards" had no destination | Category, custom title/detail, optional teacher-approved XP through the existing `awardXp` (idempotent `request_id`), multi-student grants, week label, drafts scheduled for a publish date, private notification, correction, revocation with XP reversal through `undoXp`, audit trail |
+| Award corrections | None (delete only, XP stays) | n/a | Text correction in place with before/after audit; XP correction reverses the old event and grants the new amount once |
+| Hall of fame | Featured awards feed on the homepage | None | Hall of Legends (classroom-scoped, gamer tags, teacher-enabled, per-award and per-student hiding) |
+| Grade leaderboards | Grade from period; ties XP ▸ gamer tag ▸ id; public allowlist gamer tag, XP, level, grade, class; teacher Top 10 with real names | Per-class top 5 only, opt-in `rankings_enabled` (default off); teacher roster sorted by XP | Classroom / grade / school scopes each opt-in per class; weekly, season and lifetime periods; top-N only (never the bottom); personal progress panel; student opt-out |
+| Showcase | Not in OASIS (Sprint 10 P3 plan) | Nav entry "Student Showcase" had no destination | Student submission queue, teacher approve/feature/edit/archive/remove, link allowlist, no uploads |
+| Recommendations | None | Automation engine awards verified academic achievements privately | Weekly recommendation list from verified records, diverse evidence types, teacher confirmation required for every grant |
+| Collection navigation | n/a | Codex tabs for achievements, titles, companions | Trophy shelf in the Hall linking existing Codex tabs, own awards and own featured work |
+
+Rules carried forward: XP thresholds, level rewards, help deductions, music-rating policy and the economy are unchanged. Academic achievement categories (`Assignment completion`, `Academic improvement`) stay private and never appear in the Hall. Grades, missing work, attendance, help requests and discipline are never read by recognition code. The projector display is not modified.
