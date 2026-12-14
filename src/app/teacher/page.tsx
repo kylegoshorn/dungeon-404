@@ -1,5 +1,5 @@
-import { ClassroomDeck } from '@/app/teacher/classroom-deck'
-export const metadata = { title: 'Command Deck' }
+import { CommandCenter } from './command-center'
+export const metadata = { title: 'Command Center' }
 export default function Page({searchParams}:{searchParams:Promise<{c?:string}>}) {
-  return <ClassroomDeck searchParams={searchParams} view="Command Deck"/>
+  return <CommandCenter searchParams={searchParams}/>
 }
