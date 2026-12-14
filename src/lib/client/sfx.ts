@@ -1,13 +1,21 @@
 'use client'
-// Synthesized sound effects (no audio files, no network) and optional voice announcements via the
-// browser's built-in speech synthesis. Both respect the student's mute/voice preferences.
-export type Prefs = { muted: boolean; voice: boolean; motion: 'auto' | 'reduce'; contrast: 'normal' | 'high'; text: 'normal' | 'large' }
-export const DEFAULT_PREFS: Prefs = { muted: false, voice: false, motion: 'auto', contrast: 'normal', text: 'normal' }
+// Synthesized sound effects (no audio files, no network). H.A.L.L. Monitor's voice lives in ./hall.ts and uses
+// the browser's built-in, free speech synthesis. Both respect the student's mute, voice and volume preferences.
+export type Prefs = {
+  muted: boolean; voice: boolean; sfx: boolean; voiceVolume: number; sfxVolume: number; subtitles: boolean
+  motion: 'auto' | 'reduce'; contrast: 'normal' | 'high'; text: 'normal' | 'large'
+}
+// Voice defaults to on, but browsers (and iPads in particular) keep it silent until the first tap on the page.
+export const DEFAULT_PREFS: Prefs = { muted: false, voice: true, sfx: true, voiceVolume: 0.9, sfxVolume: 0.7, subtitles: true, motion: 'auto', contrast: 'normal', text: 'normal' }
+const clamp01 = (n: unknown, d: number) => typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : d
 const KEY = 'd404-prefs-v1'
 
 export function loadPrefs(): Prefs {
   if (typeof window === 'undefined') return DEFAULT_PREFS
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return DEFAULT_PREFS }
+  try {
+    const p = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } as Prefs
+    return { ...p, voiceVolume: clamp01(p.voiceVolume, DEFAULT_PREFS.voiceVolume), sfxVolume: clamp01(p.sfxVolume, DEFAULT_PREFS.sfxVolume) }
+  } catch { return DEFAULT_PREFS }
 }
 export function savePrefs(p: Prefs) {
   localStorage.setItem(KEY, JSON.stringify(p))
@@ -26,6 +34,19 @@ export function reducedMotion() {
 }
 
 let ctx: AudioContext | null = null
+function audio() {
+  ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+  if (ctx.state === 'suspended') void ctx.resume()
+  return ctx
+}
+/** Call from a tap/click/keypress: iPad Safari only lets audio start inside a user gesture. */
+export function unlockAudio() {
+  try {
+    const c = audio()
+    const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource()
+    src.buffer = b; src.connect(c.destination); src.start(0)
+  } catch { /* audio unavailable */ }
+}
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'square', vol = 0.06) {
   if (!ctx) return
   const o = ctx.createOscillator(), g = ctx.createGain()
@@ -36,12 +57,14 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   o.connect(g).connect(ctx.destination)
   o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.05)
 }
-export type Sfx = 'blip' | 'level' | 'open' | 'reveal' | 'achievement' | 'error' | 'select'
+export type Sfx = 'blip' | 'level' | 'open' | 'reveal' | 'achievement' | 'error' | 'select' | 'chime' | 'drumroll' | 'legendary' | 'fanfare' | 'sting'
 export function play(kind: Sfx) {
-  if (typeof window === 'undefined' || loadPrefs().muted) return
+  if (typeof window === 'undefined') return
+  const p = loadPrefs()
+  if (p.muted || !p.sfx || p.sfxVolume <= 0) return
   try {
-    ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
-    if (ctx.state === 'suspended') void ctx.resume()
+    audio()
+    const gain = p.sfxVolume / 0.7
     const seq: Record<Sfx, [number, number, number, OscillatorType?][]> = {
       blip: [[880, 0, 0.08], [1320, 0.07, 0.1]],
       select: [[660, 0, 0.06, 'triangle'], [990, 0.05, 0.08, 'triangle']],
@@ -50,14 +73,12 @@ export function play(kind: Sfx) {
       reveal: [[784, 0, 0.1, 'triangle'], [988, 0.08, 0.1, 'triangle'], [1319, 0.16, 0.35, 'triangle']],
       achievement: [[659, 0, 0.1], [880, 0.1, 0.1], [1175, 0.2, 0.1], [1568, 0.3, 0.35, 'triangle']],
       error: [[200, 0, 0.18, 'sawtooth'], [150, 0.15, 0.25, 'sawtooth']],
+      chime: [[1047, 0, 0.18, 'sine'], [1319, 0.12, 0.18, 'sine'], [1568, 0.24, 0.35, 'sine']],
+      drumroll: [...Array.from({ length: 14 }, (_, i) => [110 + (i % 2) * 8, i * 0.06, 0.05, 'triangle'] as [number, number, number, OscillatorType]), [523, 0.9, 0.12], [1047, 1.0, 0.35, 'triangle']],
+      legendary: [[392, 0, 0.12], [523, 0.1, 0.12], [659, 0.2, 0.12], [784, 0.3, 0.12], [1047, 0.42, 0.18], [1319, 0.58, 0.18], [1568, 0.74, 0.5, 'triangle']],
+      fanfare: [[523, 0, 0.14], [523, 0.15, 0.08], [523, 0.24, 0.08], [698, 0.34, 0.4], [880, 0.5, 0.45, 'triangle']],
+      sting: [[330, 0, 0.12, 'sawtooth'], [440, 0.1, 0.12, 'sawtooth'], [660, 0.2, 0.3, 'triangle']],
     }
-    for (const [f, s, d, t] of seq[kind]) tone(f, s, d, t ?? 'square')
+    for (const [f, s, d, t] of seq[kind]) tone(f, s, d, t ?? 'square', 0.06 * gain)
   } catch { /* audio unavailable */ }
-}
-export function speak(text: string) {
-  const p = loadPrefs()
-  if (typeof window === 'undefined' || p.muted || !p.voice || !('speechSynthesis' in window)) return
-  const u = new SpeechSynthesisUtterance(text.slice(0, 220))
-  u.rate = 1.05; u.pitch = 0.75
-  window.speechSynthesis.cancel(); window.speechSynthesis.speak(u)
 }

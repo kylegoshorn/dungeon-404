@@ -7,7 +7,8 @@ import { Confetti } from '@/components/announcer'
 import { RARITY, type Rarity } from '@/lib/art/kit'
 import { COMBO_TEMPLATES, fill } from '@/lib/content/announcer'
 import { chooseIdentityAction } from '@/app/actions/crawler'
-import { play, speak, reducedMotion } from '@/lib/client/sfx'
+import { play, reducedMotion } from '@/lib/client/sfx'
+import { nudge } from '@/lib/client/hall'
 
 type Opt = ContentLike & { rarity: string; description: string; available: boolean; requirement: string; data: Record<string, unknown> }
 type Props = { crawler: { name: string; level: number; palette: string; raceId: string | null; classId: string | null }; races: Opt[]; classes: Opt[]; raceUnlock: number; classUnlock: number; cooldownUntil: string | null; cooldownDays: number }
@@ -43,7 +44,7 @@ export function CharacterSelect({ crawler, races, classes, raceUnlock, classUnlo
     if (!r.ok) { setError(r.error); play('error'); return }
     play('achievement')
     setDone({ race: raceId !== crawler.raceId ? race : undefined, klass: classId !== crawler.classId ? klass : undefined })
-    speak(`You are now a ${race?.name ?? ''} ${klass?.name ?? ''}`)
+    nudge() // H.A.L.L. picks up the stored announcement right away (one voice, no duplicates)
     router.refresh()
   })
 

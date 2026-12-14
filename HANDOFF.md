@@ -7,9 +7,95 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `feature/hall-monitor-experience` | H.A.L.L. Monitor upgrade (voice, queue, reveals, controls). Preview only, not merged. Based on `feature/professional-navigation` at `3bb9b8c59ec45775308a8474673435b14f6e863d`. |
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## H.A.L.L. Monitor upgrade (`feature/hall-monitor-experience`)
+
+H.A.L.L. Monitor now delivers whole announcements as spoken, captioned segments, with comedy aimed at Glimmerdyne's bureaucracy and never at students. It uses only the browser's built-in, free speech synthesis. There are **no database, XP, achievement or academic changes**: the announcer reads the same `announcements` rows the engine already writes. Every new behaviour is on the client.
+
+**Where things live**
+- `src/lib/hall/script.ts` (pure, unit-tested) is the writers' room plus the rules.
+  - `buildSegment()` turns a stored announcement into lines (subtitle text plus a speech-friendly version), a mood, a sound cue, a tier (toast / stage / spotlight) and a priority.
+  - Commentary is chosen deterministically from the announcement id, so a replay says the same thing.
+  - `greeting()` builds the daily check-in and `orientation()` the first-time briefing.
+  - `enqueue()` applies the queue rules; `speechify()` and `sentenceCase()` prepare text for speech.
+- `src/lib/client/hall.ts` is the single on-air engine shared by the whole page.
+  - It runs one segment at a time, speaks one utterance per line, and has a watchdog for browsers that never fire `end`.
+  - It handles iPad/Safari activation and voice selection.
+  - A localStorage lease keeps two open tabs from talking at once.
+  - It remembers played moments (2 days) and keeps a recent history (20).
+- `src/components/announcer.tsx`:
+  - `Announcer`: polls `/api/feed`, renders the card with captions, Skip and a voice toggle, and fires confetti.
+  - `HallButton`: the top-bar "H.A.L.L." button, opening a panel with sound controls, recent announcements, Replay orientation and a link to the full feed.
+  - `ReplayButton`: used on the System Feed.
+- `src/components/prefs.tsx` → `AudioControls`. `src/lib/client/sfx.ts` gains the new preferences and sound cues.
+
+**Behaviour**
+- **Full spoken announcements.** Headline and body are spoken sentence by sentence, followed by a quip for stage-sized moments. Headlines are sentence-cased so voices don't spell them out. "XP", "+25", "404" and "H.A.L.L." are rewritten so they read naturally.
+- **Daily greeting.** Varies by time of day, weekday and a tip, and names the crawler. It plays once per day per crawler per device.
+- **First-time orientation.** Six parts, shown one at a time. It repeats on each visit until it has played or been skipped once on that device, and can be replayed from the H.A.L.L. panel.
+- **Priority queue:** orientation 100, level 90, legendary loot 88, achievement 85, race/class 80, boss 75 … XP 20, equip 15.
+  - Several XP deposits merge into one ("+42 XP received, in 2 separate deposits").
+  - At most 6 segments wait; the lowest-priority items are dropped first and stay in the System Feed.
+- **No repeats or overlaps.** A moment is never played twice: it is matched by row id, or by achievement / level / race / class / boss / keycard / floor id. Only one utterance is spoken at a time, and across tabs only one tab speaks.
+  - The loot room and character select no longer speak by themselves. They call `nudge()`, so H.A.L.L. picks up the stored announcement straight away, through one voice with no duplicates.
+- **Big moments:**
+  - Achievements: drumroll, the name hidden as "???" until the reveal line, then confetti.
+  - Level-ups: hype opener, fanfare sound and a corporate quip.
+  - Legendary and mythic loot: a "code gold" reaction, its own sound and a glowing card.
+  - Race and class choices: a stage introduction.
+- **Controls** (top-bar H.A.L.L. button, Settings, and the teacher settings dialog):
+  - master mute;
+  - voice on/off with volume;
+  - sound effects on/off with volume;
+  - subtitles on/off;
+  - "Test H.A.L.L.'s voice";
+  - Skip and Voice toggle on every card.
+- **Replayable history.** A Replay button on every System Feed row, and the last 8 announcements in the H.A.L.L. panel.
+- **iPad and phones.** Browsers block speech until the first tap. The card shows "Tap anywhere to hear H.A.L.L."; the first tap anywhere unlocks speech and audio, and the line on screen is then spoken.
+- **Accessibility.**
+  - Reduced motion (the OS setting or the Settings toggle) removes confetti and animations.
+  - Screen readers get one polite live-region summary per announcement, not the captions.
+  - Long segments show one part at a time so the card never covers a phone screen.
+
+**Defaults:** voice on (silent until the first tap on each full page load; client-side navigation keeps it unlocked), effects on, voice 90 %, effects 70 %, subtitles on. Settings are saved per device (localStorage `d404-prefs-v1`).
+
+**Limitations (documented, not hidden)**
+- Voice quality depends on the device's built-in voices. Pitch and rate vary by mood, but cheap voices still sound robotic. Browsers without speech synthesis show the text only.
+- Greeting, orientation, played-moment memory and history are per device, not per account.
+- A full page reload needs one tap before H.A.L.L. can speak again (browser autoplay policy).
+- The dialogue library is a starter set. ChatGPT is building the larger library and visual identity. New lines go into `QUIPS`, `HYPE_OPENERS`, `REVEAL_LEADS`, `INTRO_LEADS` and `GREETING_*` in `src/lib/hall/script.ts`, and the server-side headline/body library stays in `src/lib/content/announcer.ts`. The `SystemFace` art is unchanged.
+
+**Verification**
+- `npm test`: 76/76, including 10 new tests in `tests/hall-monitor.test.ts`:
+  - reveal ordering with no spoilers;
+  - legendary and mythic reactions;
+  - race/class introductions;
+  - deterministic replays;
+  - every stored trigger becoming a segment;
+  - speech text clean-up;
+  - queue priority, merge, dedupe and cap;
+  - greeting variety;
+  - a banned-words safety sweep.
+- `tsc` and `npm run build` are clean.
+- `tests/navigation_browser.py` passes (33 teacher and 24 crawler destinations).
+- A local Chromium run against a local fictional database used a recording stand-in for `speechSynthesis`. Results:
+  - orientation needs a tap and then speaks all 6 parts with captions;
+  - 7 announcements inserted together play in the order level → legendary → achievement (shown "???" first) → race → merged XP → equip, with 0 overlapping utterances;
+  - a reload replays nothing;
+  - the voice volume slider reaches the utterance (0.4);
+  - voice off means silence with the card still shown;
+  - reduced motion shows no confetti;
+  - Replay works from the System Feed;
+  - with two tabs, only one speaks;
+  - iPad emulation shows the tap chip and then speaks;
+  - no console errors.
+- The test rows were deleted afterwards. Nothing was deployed or migrated, `AUTO_MIGRATE` is untouched and OASIS was not touched.
 
 ---
 

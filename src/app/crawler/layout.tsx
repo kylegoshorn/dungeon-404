@@ -4,7 +4,7 @@ import { getCrawler } from '@/lib/crawler-data'
 import { logout } from '@/app/actions/auth'
 import { Avatar } from '@/components/art'
 import { WorkspaceShell } from '@/components/navigation/shell'
-import { Announcer } from '@/components/announcer'
+import { Announcer, HallButton } from '@/components/announcer'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +26,7 @@ export default async function CrawlerLayout({
       identity={c.s.crawler_name}
       controls={
         <>
+          <HallButton crawlerName={c.s.crawler_name} />
           <Link href="/crawler/loot" className="btn sm ghost">
             Loot · {c.unopened}
           </Link>
@@ -45,7 +46,7 @@ export default async function CrawlerLayout({
       }
     >
       {children}
-      <Announcer />
+      <Announcer crawlerName={c.s.crawler_name} userKey={user.id} />
     </WorkspaceShell>
   )
 }

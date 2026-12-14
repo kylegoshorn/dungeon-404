@@ -6,7 +6,8 @@ import { ContentArt, RarityBadge, SystemFace, type ContentLike } from '@/compone
 import { Confetti } from '@/components/announcer'
 import { RARITY, RARITIES, type Rarity } from '@/lib/art/kit'
 import { openBoxAction } from '@/app/actions/crawler'
-import { play, speak, reducedMotion } from '@/lib/client/sfx'
+import { play, reducedMotion } from '@/lib/client/sfx'
+import { nudge } from '@/lib/client/hall'
 
 type Box = { id: string; box_id: string; source: string; name: string; data: Record<string, unknown> }
 type Result = { item: ContentLike & { rarity: string; description?: string }; rarity: Rarity; duplicate: boolean; salvage: number; boxName: string }
@@ -32,7 +33,7 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
     if (!r.ok) { setStage('idle'); setError(r.error); play('error'); return }
     const data = r.data as unknown as Result
     setResult(data); setStage('reveal'); play('reveal')
-    speak(`${RARITY[data.rarity]?.label ?? ''}. ${data.item?.name ?? ''}`)
+    nudge() // H.A.L.L. picks up the stored announcement right away (one voice, no duplicates)
     router.refresh()
   })
 
