@@ -1,3 +1,4 @@
+import {classroomQuiet} from '@/lib/classroom-presentation'
 import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db'
 import { getSessionUser } from '@/lib/auth'
@@ -20,5 +21,5 @@ export async function GET(req: Request) {
   // Timed Live Checkpoint open for this class right now: the client holds H.A.L.L.'s narration until it closes.
   const [{ cfu }] = await db.query<{ cfu: boolean }>(`select exists(select 1 from live_questions where classroom_id = $1 and status = 'open'
     and expires_at is not null and expires_at > now()) as cfu`, [s.classroom_id])
-  return NextResponse.json({ items, xp: s.xp, level: s.level, unopened: n, cursor: maxid, cfuActive: cfu }, { headers: { 'Cache-Control': 'no-store' } })
+  return NextResponse.json({ items, xp: s.xp, level: s.level, unopened: n, cursor: maxid, cfuActive: cfu, classroomQuiet: await classroomQuiet(db,s.classroom_id) }, { headers: { 'Cache-Control': 'no-store' } })
 }

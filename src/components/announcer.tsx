@@ -6,7 +6,7 @@ import { HALL_PORTRAIT } from '@/lib/art/painted'
 import { HallAvatar } from './hall-avatar'
 import { Modal } from './ui/dialog'
 import { AudioControls } from './prefs'
-import { loadPrefs, reducedMotion, savePrefs, type Prefs } from '@/lib/client/sfx'
+import { loadPrefs, setClassQuiet, reducedMotion, savePrefs, type Prefs } from '@/lib/client/sfx'
 import * as hall from '@/lib/client/hall'
 import { buildSegment, greeting, hash, orientation, type HallItem, type Segment } from '@/lib/hall/script'
 import './hall-transmission.css'
@@ -77,7 +77,8 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
       try {
         const r = await fetch(`/api/feed?after=${cursor.current}`, { cache: 'no-store' })
         if (r.ok) {
-          const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean }
+          const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean; classroomQuiet?: boolean }
+          setClassQuiet(Boolean(data.classroomQuiet))
           // A timed Live Checkpoint is open for this class: hold narration until it closes.
           hall.hold('cfu-feed', Boolean(data.cfuActive))
           const first = cursor.current === '0'
@@ -94,7 +95,7 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
     }
     void tick()
     const off = hall.onNudge(() => { setTimeout(() => void tick(), 250) })
-    return () => { alive = false; clearTimeout(timer); off(); hall.hold('cfu-feed', false) }
+    return () => { alive = false; clearTimeout(timer); off(); setClassQuiet(true); hall.hold('cfu-feed', false) }
   }, [router])
 
   const cur = s.current
@@ -120,7 +121,7 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
   const faceSize = cur.tier === 'spotlight' ? 96 : cur.tier === 'stage' ? 80 : 60
   return (
     <>
-      {party && <Confetti />}
+      {party && !prefs?.quiet && <Confetti />}
       <div className="toasts" data-hall-tier={cur.tier}>
         <section key={cur.key} className={`toast hall tx ${cur.tier} tx-${look.style}${cur.rarity ? ` r-${cur.rarity}` : ''}${s.revealed ? ' is-revealed' : ''}${s.speaking ? ' is-speaking' : ''}${prefs?.quiet ? ' tx-quiet' : ''}`}
           aria-label="H.A.L.L. Monitor announcement">

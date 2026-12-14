@@ -10,12 +10,20 @@ export const DEFAULT_PREFS: Prefs = { muted: false, quiet: false, voice: true, s
 const clamp01 = (n: unknown, d: number) => typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : d
 const KEY = 'd404-prefs-v1'
 
+let classQuiet = true // fail silent until the authenticated class policy arrives
+export function setClassQuiet(quiet:boolean) {
+  classQuiet=quiet
+  if(typeof window!=='undefined') {
+    document.documentElement.dataset.classQuiet=String(quiet)
+    window.dispatchEvent(new CustomEvent('d404-prefs',{detail:loadPrefs()}))
+  }
+}
 export function loadPrefs(): Prefs {
   if (typeof window === 'undefined') return DEFAULT_PREFS
   try {
     const p = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } as Prefs
-    return { ...p, voiceVolume: clamp01(p.voiceVolume, DEFAULT_PREFS.voiceVolume), sfxVolume: clamp01(p.sfxVolume, DEFAULT_PREFS.sfxVolume) }
-  } catch { return DEFAULT_PREFS }
+    return { ...p, quiet: classQuiet || p.quiet, voiceVolume: clamp01(p.voiceVolume, DEFAULT_PREFS.voiceVolume), sfxVolume: clamp01(p.sfxVolume, DEFAULT_PREFS.sfxVolume) }
+  } catch { return {...DEFAULT_PREFS,quiet:classQuiet} }
 }
 export function savePrefs(p: Prefs) {
   localStorage.setItem(KEY, JSON.stringify(p))
@@ -30,7 +38,7 @@ export function applyPrefs(p: Prefs) {
 }
 export function reducedMotion() {
   const p = loadPrefs()
-  return p.motion === 'reduce' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  return p.quiet || p.motion === 'reduce' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }
 
 let ctx: AudioContext | null = null

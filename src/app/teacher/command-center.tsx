@@ -1,3 +1,5 @@
+import {classroomQuiet,presentationReady} from '@/lib/classroom-presentation'
+import {quietAction} from '@/app/actions/presentation'
 import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
@@ -12,6 +14,7 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
   const user=await requireStaff(), db=await getDb()
   const cls=await pickClass(await staffClassrooms(db,user),(await searchParams).c)
   if(!cls)return <p className="notice">No authorized classrooms. Ask an administrator to assign your classes.</p>
+  const quietReady=await presentationReady(db), quiet=await classroomQuiet(db,cls.id)
   const scope=[cls.id]
   const [[weekly],cfu,rewards,achievements,[pending],[season]]=await Promise.all([
     db.query(`select coalesce(sum(x.delta),0)::int as xp,count(*)::int as events from xp_events x join students s on s.user_id=x.student_id where s.classroom_id=$1 and x.category<>'seed' and x.created_at >= date_trunc('week',now() at time zone 'America/Indiana/Indianapolis') at time zone 'America/Indiana/Indianapolis'`,scope),
@@ -34,6 +37,7 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
       <section className="panel"><h2>This week’s XP</h2><strong>{Number(weekly.xp).toLocaleString()} net XP</strong><p>{weekly.events} ledger entries · since Monday ET</p></section>
       <section className="panel"><h2>Automation</h2><strong>{!ready?'Migration 005 required':!cal?'Available · not configured':cal.config.paused?'Paused':'Enabled · teacher-triggered'}</strong><p>External scheduler: execution unverified</p><Link href={href('/teacher/season-control')}>Review automation</Link></section>
     </div>
+    <section className="panel"><h2>Classroom quiet mode</h2>{quietReady?<form action={quietAction}><input type="hidden" name="classroom" value={cls.id}/><input type="hidden" name="quiet" value={String(!quiet)}/><button className="btn" aria-pressed={quiet}>{quiet?'End quiet mode':'Enable quiet mode'}</button><span> Rewards continue; narration, sound and celebrations are suppressed.</span></form>:<p>Unavailable · migration 006 requires approval.</p>}</section>
     <nav className="command-actions" aria-label="Quick classroom actions">{actions.map(([label,path])=><Link className="btn ghost" key={path} href={href(path)}>{label}</Link>)}</nav>
     <div className="command-columns"><section className="panel"><h2>Academic review</h2><strong>{pending.n} required student-objective records unverified</strong><p className="muted">Includes missing records; this is a review queue, not a claim that students submitted work. Excused records are excluded.</p><Link href={href('/teacher/objectives')}>Review and verify</Link></section>
     <section className="panel"><h2>Recent loot distribution</h2>{rewards.length?<ul className="command-list">{rewards.map(r=><li key={r.id}><strong>{r.real_name}</strong><span>{r.source}</span></li>)}</ul>:<p>No loot distributed in this classroom.</p>}<Link href={href('/teacher/rewards')}>Reward controls</Link></section>
