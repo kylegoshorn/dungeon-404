@@ -4,6 +4,7 @@ import { getDb } from '@/lib/db'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
 import { ClassTabs } from '@/components/teacher/nav'
 import { WORLD_GROUPS, TEACHER_NAME, STUDENT_NAME, teachingPoint, questionLabel, isUuid, type TeacherNotes, type BankKind, type Variant } from '@/lib/cfu/model'
+import { ensureCurriculum } from '@/lib/cfu/curriculum'
 import { lessons as listLessons, lessonQuestions, currentActivity, history } from '@/lib/cfu/server'
 import { BankQuestion, LaunchSet, AdhocForm, LivePanel, type BankRow } from './client'
 
@@ -14,6 +15,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
   const user = await requireStaff()
   const sp = await searchParams
   const db = await getDb()
+  await ensureCurriculum(db)
   const classes = await staffClassrooms(db, user)
   const cls = pickClass(classes, sp.c)
   if (!cls) return <p>No classes.</p>

@@ -6,8 +6,8 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import type { Queryable } from '../db.ts'
-import { j } from '../db.ts'
+import type { Db, Queryable } from '../db.ts'
+import { j, LOCKS } from '../db.ts'
 
 export const BANK_FILE = 'OASIS_CFU_Question_Bank_All_Grades.json'
 export const BANK_SHA256 = 'b16facd413c983545b7e3e156cff48a45b712a14115e8a8ed77fdafe30004fe1'
@@ -120,4 +120,18 @@ export async function seedCurriculum(q: Queryable, dir = curriculumDir()) {
     }
   }
   return inserted
+}
+
+/**
+ * Hosted databases run with AUTO_MIGRATE=false. Once migration 002 exists, the first staff visit to the
+ * CFU page imports the bank with this same tested code, under the seed lock. The import is repeat-safe:
+ * existing rows and teacher edits are never touched. Returns true if anything was imported.
+ */
+export async function ensureCurriculum(db: Db) {
+  const [r] = await db.query<{ n: number }>('select count(*)::int as n from cfu_lessons')
+  if (r.n >= 115) return false
+  return db.tx(async q => {
+    await q.query('select pg_advisory_xact_lock($1)', [LOCKS.seed])
+    return (await seedCurriculum(q)) > 0
+  })
 }

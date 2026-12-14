@@ -237,3 +237,20 @@ test('model: understanding thresholds, zero responses, allowlisted public board,
   assert.throws(() => validateConfig({ mode: 'check', kind: 'multiple', question: 'Q', choices: ['a', 'a'] }), /distinct/)
   assert.throws(() => validateConfig({ mode: 'check', kind: 'boolean', question: 'Q' }), /correct answer/)
 })
+
+test('hosted activation: ensureCurriculum imports once into an empty bank, concurrently and repeat-safely', async () => {
+  const { openDb, migrate } = await import('../src/lib/db.ts')
+  const { emptyDb } = await import('./helpers.ts')
+  const { ensureCurriculum } = await import('../src/lib/cfu/curriculum.ts')
+  const fresh = await emptyDb()
+  try {
+    await migrate(fresh) // schema only, as on the hosted database after migration 002
+    const peers = fresh.url ? [fresh, await openDb({ url: fresh.url }), await openDb({ url: fresh.url })] : [fresh, fresh, fresh]
+    const results = await Promise.all(peers.map(d => ensureCurriculum(d)))
+    assert.equal(results.filter(Boolean).length, 1, 'exactly one visit performs the import')
+    const [c] = await fresh.query<{ l: number; q: number; r: number }>('select (select count(*)::int from cfu_lessons) l, (select count(*)::int from cfu_questions) q, (select count(*)::int from cfu_question_revisions) r')
+    assert.deepEqual(c, { l: 115, q: 464, r: 468 })
+    assert.equal(await ensureCurriculum(fresh), false, 'a later visit is a cheap no-op')
+    for (const d of peers.slice(1)) if (d !== fresh) await d.close()
+  } finally { await fresh.close() }
+})
