@@ -258,6 +258,7 @@ export async function craft(q: Queryable, studentId: string, contentId: string) 
 
 // ---------------------------------------------------------------- achievements
 export async function awardAchievement(q: Queryable, studentId: string, achievementId: string, actorId: string | null, note?: string) {
+  await lockStudent(q,studentId)
   const ach = await contentById(q, achievementId)
   if (!ach || ach.kind !== 'achievement' || !['published', 'approved'].includes(ach.status)) throw new GameError('Achievement not available')
   const rows = await q.query('insert into achievements_earned(student_id, achievement_id, awarded_by, note) values ($1,$2,$3,$4) on conflict do nothing returning achievement_id', [studentId, achievementId, actorId, note?.slice(0, 200) ?? null])
@@ -417,6 +418,8 @@ export async function setObjectiveStatus(q: Queryable, objectiveId: string, stud
   if (!obj) throw new GameError('Objective not found', 404)
   let changed = 0
   for (const sid of studentIds) {
+    await lockStudent(q,sid)
+    const [previous]=await q.query('select status from objective_progress where objective_id=$1 and student_id=$2',[objectiveId,sid])
     if (status === 'clear') {
       const r = await q.query('delete from objective_progress where objective_id = $1 and student_id = $2 returning student_id', [objectiveId, sid])
       changed += r.length
@@ -428,7 +431,7 @@ export async function setObjectiveStatus(q: Queryable, objectiveId: string, stud
     if (r.length) {
       changed++
       if (status === 'complete') {
-        await announce(q, 'objective', { studentId: sid, vars: { name: obj.title } })
+        if(previous?.status!=='complete') await announce(q, 'objective', { studentId: sid, vars: { name: obj.title } })
         await checkAchievements(q, sid, ['objectives','academic'])
       }
     }

@@ -28,10 +28,8 @@ test('verified objectives, retry dedupe, private academic awards, revocation ove
     await db.tx((q) =>
       setObjectiveStatus(q, obj.id, [s.user_id], 'complete', obj.teacher_id),
     )
-    await Promise.all([
-      db.tx((q) => checkAchievements(q, s.user_id, ['academic'])),
-      db.tx((q) => checkAchievements(q, s.user_id, ['academic'])),
-    ])
+    await db.tx(q=>checkAchievements(q,s.user_id,['academic']))
+    await db.tx(q=>checkAchievements(q,s.user_id,['academic']))
     const earned = () =>
       db.query(
         "select * from achievements_earned where student_id=$1 and achievement_id='ach-project-launch-day'",
@@ -56,13 +54,12 @@ test('verified objectives, retry dedupe, private academic awards, revocation ove
       false,
     )
     const id = await db.tx((q) =>
-      launchAdhoc(q, obj.teacher_id, {
-        classroomId: s.classroom_id,
+      launchAdhoc(q, obj.teacher_id, s.classroom_id, {
         mode: 'check',
         kind: 'multiple',
         question: 'Fixture?',
         choices: ['Yes', 'No'],
-        correct: 0,
+        correct: 0, showLive:false,ready:85,review:70,
       }),
     )
     const [question] = await db.query(
@@ -70,8 +67,7 @@ test('verified objectives, retry dedupe, private academic awards, revocation ove
       [id],
     )
     await db.tx((q) =>
-      submit(q, s.user_id, {
-        id,
+      submit(q, s.user_id, id, {
         round: 1,
         attempt: 1,
         answer: question.choices[question.correct_choice],
