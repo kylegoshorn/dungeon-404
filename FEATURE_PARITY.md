@@ -16,6 +16,22 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 
 ---
 
+## Status as of Sprint 16 (`feature/launch-candidate`)
+
+The summary table below is the original audit (Assignment 2) and is kept as history. Since then:
+
+| Area | Now |
+|---|---|
+| Curriculum question bank | ✅ Imported (Assignment 3) |
+| Student awards / Hall of Fame | ✅ Weekly Awards and Hall of Legends (Sprint 12) |
+| Grade-level leaderboards | ✅ Grade and classroom leaderboards (Sprint 12) |
+| Student account management | ✅ Roster import, Student Management, orientation (Sprint 13); account security (Convergence H) |
+| Class display (Bell Work, today's plan) | ✅ Lesson Library and classroom display (Sprint 11, integrated in the Convergence) |
+| Bell Work, attendance, weekly grading, Canvas, family reports | ✅ Beyond OASIS (Convergence; Sprint 16: multilingual PDFs, stale-grade protection) |
+| Mission Timer | ❌ Still missing: listed in navigation without a page (feature freeze in Sprint 16) |
+
+On hosted, everything after migration 004 still needs the approved upgrade (docs/HOSTED_UPGRADE_RUNBOOK.md). No original OASIS, Miller Bell Work, Miller Derby or Miller Compass code was modified.
+
 ## Summary
 
 | Area | Status | Notes |

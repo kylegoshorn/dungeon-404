@@ -1,0 +1,134 @@
+# Classroom acceptance test
+
+A printable checklist for testing Dungeon 404 at school **before any real student uses it**. Use fictional demo accounts only. Plan for one class period: about 45 minutes with two adults, or a planning period alone.
+
+**Legend:**
+- 📱 = needs a **physical device** or room equipment. It can't be checked in an emulator, and none of these were checked by automated tests.
+- 🖥 = automated tests already pass for this. Spot-check it once anyway.
+- ☐ = write ✔, ✘ or n/a, plus a short note.
+
+| | Detail |
+|---|---|
+| Date / room | |
+| Tester(s) | |
+| Address tested | `https://dungeon-404.vercel.app` or the approved testing address (docs/RELEASE_DOMAINS.md) |
+| Release | commit shown in HANDOFF.md |
+| Database state | `/api/health` → migrations listed: 001–004 only ☐ · all 13 ☐ |
+
+If only 001–004 are listed, the Bell Work, grading and report checks show "Unavailable · migration … requires approval". Record them as **n/a (pending migration)**, not as failures.
+
+## 1. Network and filter (do this first) 📱
+| # | Check | Result |
+|---|---|---|
+| 1.1 | The address opens on the **student Wi-Fi** (not the staff network) on an iPad and a Chromebook. | ☐ |
+| 1.2 | No filter warning or block page. Images, fonts and sounds load (no broken pictures). | ☐ |
+| 1.3 | Preview links (`…-git-…vercel.app`) are expected to be blocked. **Don't** try to get around the filter. | ☐ |
+
+## 2. Teacher desktop 📱
+| # | Check | Result |
+|---|---|---|
+| 2.1 | Sign in as the teacher (demo). The Command Center loads in under 5 s. | ☐ |
+| 2.2 | The navigation opens every group; no page shows an error. | ☐ |
+| 2.3 | Browser zoom at 125% and 150%: still usable, no sideways scrolling. 🖥 (1440×900 checked) | ☐ |
+
+## 3. Student iPad, Safari 📱
+Use a real classroom iPad in Safari. The automated runs used Chromium with an iPad-sized screen, not Safari.
+
+| # | Check | Result |
+|---|---|---|
+| 3.1 | Sign in with a printed fictional card (gamer tag + code). The on-screen keyboard doesn't cover the button. | ☐ |
+| 3.2 | Orientation: confirm class, choose a gamer tag, skip, then resume later. | ☐ |
+| 3.3 | Answer Bell Work, then revise it. The teacher's live view updates within ~10 s. | ☐ |
+| 3.4 | Rotate portrait and landscape: nothing is cut off. | ☐ |
+| 3.5 | "Add to Home Screen" icon opens the sign-in page (optional). | ☐ |
+| 3.6 | Sound only plays after a tap. Quiet mode silences H.A.L.L. | ☐ |
+
+## 4. Chromebook 📱
+| # | Check | Result |
+|---|---|---|
+| 4.1 | Student sign-in, dashboard, inventory, leaderboards. | ☐ |
+| 4.2 | Bell Work answer with a long paragraph (paste in ~300 words): saved in full. | ☐ |
+| 4.3 | Keyboard only (Tab / Enter): you can reach and submit the Bell Work form. | ☐ |
+
+## 5. Shared-device sign-out 📱
+| # | Check | Result |
+|---|---|---|
+| 5.1 | Student A signs out. Student B picks up the **same** iPad: the sign-in screen shows, with no trace of A's name, gamer tag or answers. | ☐ |
+| 5.2 | Press the Back button after signing out: no private page reappears. | ☐ |
+| 5.3 | Leave a student signed in and close Safari. Reopen it and note whether it is still signed in, and whether that is acceptable for your room. | ☐ |
+
+## 6. Bell Work deadline accuracy 📱
+| # | Check | Result |
+|---|---|---|
+| 6.1 | Publish Bell Work with a deadline 3 minutes from now. The student timer matches the wall clock within a few seconds. | ☐ |
+| 6.2 | Submit 30 s **before** the deadline: shows **on time**. | ☐ |
+| 6.3 | Submit **after** the deadline: shows **late** (or closed, per your policy). No answer is lost. | ☐ |
+| 6.4 | An iPad whose clock is set wrong (5 min fast) still gets the server's deadline. | ☐ |
+
+## 7. Wi-Fi interruption and reconnection 📱
+| # | Check | Result |
+|---|---|---|
+| 7.1 | Type an answer, turn on airplane mode, press Submit: a clear error appears, and the typed text is **still in the box**. | ☐ |
+| 7.2 | Turn Wi-Fi back on and submit again: saved once (not twice). | ☐ |
+| 7.3 | Drop the teacher laptop off Wi-Fi for 1 min during the live view: it recovers without signing out. | ☐ |
+
+## 8. CFU participation (Live Checkpoint) 📱
+| # | Check | Result |
+|---|---|---|
+| 8.1 | The teacher starts a checkpoint; 3+ devices join; the participation count matches. | ☐ |
+| 8.2 | The projector view (`/display/checkpoint`) shows **no student names**. | ☐ |
+| 8.3 | Answers arrive within ~5 s on school Wi-Fi with a full class connected. | ☐ |
+
+## 9. Projector 📱
+| # | Check | Result |
+|---|---|---|
+| 9.1 | `/display` on the projector is readable from the **back row**. | ☐ |
+| 9.2 | Colors are distinguishable on the projector (status chips, rarity colors). | ☐ |
+| 9.3 | No private data on screen (no grades, codes or real names). | ☐ |
+
+## 10. Downloads (Excel / CSV / PDF) 📱 + 🖥
+| # | Check | Result |
+|---|---|---|
+| 10.1 | The Gemini workbook (.xlsx) opens in **Excel** and **Google Sheets**. It contains S-numbers only, no names. 🖥 | ☐ |
+| 10.2 | The Canvas CSV opens in Excel with no garbled accents. Import it into a **Canvas sandbox/test course only**, never a live course, before trusting it. 🖥 | ☐ |
+| 10.3 | A roster import template downloads and reopens without changes. | ☐ |
+| 10.4 | Downloads save on the school laptop (no blocked-download prompt). | ☐ |
+
+## 11. Printing 📱
+| # | Check | Result |
+|---|---|---|
+| 11.1 | Printable sign-in cards on the classroom printer: codes readable, cards cut cleanly, nothing on the page edges. | ☐ |
+| 11.2 | One family report PDF printed: Spanish accents and Chinese characters print correctly (use the fictional sample). 🖥 (PDF text verified) | ☐ |
+| 11.3 | A combined report prints each student on separate pages. | ☐ |
+
+## 12. Family (parent) reports 📱 + 🖥
+| # | Check | Result |
+|---|---|---|
+| 12.1 | A single-student PDF shows only that student. There is no private teacher guidance. 🖥 | ☐ |
+| 12.2 | A response revised after the weekly approval shows "Being re-reviewed by the teacher", not an old grade. 🖥 | ☐ |
+| 12.3 | Characters the bundled fonts don't cover (for example Arabic or Hindi) print as `[U+…]` codes, with a note at the top, never as `?`. Decide whether that is acceptable for your families. 🖥 | ☐ |
+| 12.4 | Distribution follows the district rule (print / PDF / email). See docs/IT_TECHNICAL_SUMMARY.md. | ☐ |
+
+## 13. Quiet mode and accessibility
+| # | Check | Result |
+|---|---|---|
+| 13.1 | Teacher quiet mode: no H.A.L.L. sound on any student device in the class. 📱 | ☐ |
+| 13.2 | Student reduced motion: animations stop. 🖥 | ☐ |
+| 13.3 | Subtitles show for every H.A.L.L. line. | ☐ |
+
+## 14. Student account recovery
+| # | Check | Result |
+|---|---|---|
+| 14.1 | A student forgets their code. The teacher resets it on the student's page, and the new card prints. The old code no longer works. | ☐ |
+| 14.2 | Eight wrong codes within 10 minutes lock the account. The teacher clears the lockout with a reason, and it appears in Audit History. | ☐ |
+| 14.3 | A student can't open teacher pages (they are sent back to `/crawler`). 🖥 | ☐ |
+
+## 15. Sign-off
+| | |
+|---|---|
+| Failures to fix before launch | |
+| Accepted limitations | |
+| Teacher signature / date | |
+| IT contact / date | |
+
+Automated evidence: `docs/launch-candidate/FRIDAY_E2E_RESULTS.md`, `docs/convergence/E2E_RESULTS.md` and the test suite (HANDOFF.md).

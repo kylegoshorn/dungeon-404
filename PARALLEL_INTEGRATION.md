@@ -2,6 +2,8 @@
 
 `feature/crawler-intake` (Claude) and `feature/intelligent-classroom` (ChatGPT Work) are merged into one branch. Any further parallel work should branch from `feature/convergence`.
 
+**Sprint 16:** `feature/launch-candidate` continues from `feature/convergence` @ `0c7641c`. It is now the integration point for new work. No new migrations were added, so the next free numbers are still 011 and 071. New shared pieces: `src/lib/sheets/pdf-write.ts` (Unicode PDF writer, bundled fonts in `assets/fonts/`, `fontkit` as a server-external package), and staleness fields on `weekGrade` (`stale`, `staleReason`), which Canvas export and reports read. Any new grade consumer must respect `stale`.
+
 ## Migrations (filename order)
 | Block | Files | Owner | Depends on |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-# Security and privacy audit · Sprints 1–13 + Convergence
+# Security and privacy audit · Sprints 1–13 + Convergence + Sprint 16
 
 Branch `feature/crawler-intake` · December 2026. Scope: the Dungeon 404 application and its migrations, reviewed locally.
 
@@ -17,6 +17,10 @@ Branch `feature/crawler-intake` · December 2026. Scope: the Dungeon 404 applica
 | S13-7 | Low | `/api/health` lists applied migration names publicly | Accepted (used for release checks); documented |
 | S13-8 | Info | Teacher layout runs season reconciliation on page views | Documented in AUTOMATION_PLAN.md |
 | S13-9 | Info | Rate limits key on `x-forwarded-for` | Accepted on Vercel (header set by the platform) |
+| S16-1 | Medium (before real students) | Production and every Preview most likely share one database | Open · demo-only today; separation plan in HOSTED_UPGRADE_RUNBOOK.md §9 |
+| S16-2 | Low | The GitHub repository is public | Open · no secrets or student data found; make private before real use (free) |
+| S16-3 | Medium (grade integrity) | A revision after approval could reach Canvas or a family report with the old grade | **Fixed** in Sprint 16 |
+| S16-4 | Low (data integrity) | Family-report PDFs replaced non-Latin-1 student text with "?" | **Fixed** in Sprint 16 |
 
 There are no Critical findings. No cross-classroom data exposure was found.
 
@@ -121,3 +125,32 @@ All changes are additive (migration `070_account_security.sql` adds three column
 - Enforce CSP after a clean console on physical iPads and Chromebooks; replace `'unsafe-inline'` with nonces first.
 - District SSO (deferred) would replace access codes entirely.
 - Teachers' own passwords have a minimum length but no breach check (an offline list was not added, to avoid new dependencies).
+
+## Sprint 16 · launch candidate (`feature/launch-candidate`)
+
+### Hosted read-only verification (14 Dec 2026)
+Run through the Supabase connector with `SELECT` statements and the security advisor only; nothing was written.
+- Migrations 001–004; Postgres 17.12; 77 accounts, **all demo** (admin and teacher are `demo.*`; 75 generated student names); 3 classrooms.
+- RLS on every public table, 0 policies, **0 grants to `anon`/`authenticated`**. The advisor reports only INFO "RLS enabled, no policy" (39 tables), which is the intended design: the app connects server-side as the owner and the Data API stays closed.
+- Vercel environment variables were listed by name and scope only; no value was decrypted.
+
+### S16-1 · Shared database for Production and Previews
+`DATABASE_URL` exists once for Production and once for Preview, created at the same moment, so they very probably hold the same value. With fictional data this is fine, and it lets the preview show the hosted demo. With real students it would let any preview build of any branch read and write their records. **Before real students:** a separate database used only by Production, with Previews kept on the demo database (runbook §9). Changing production environment variables needs approval; nothing was changed.
+
+### S16-2 · Public repository
+`gh api` reports the repository as public. A scan for connection strings with passwords, API keys, JWTs and passcode values found none. The hosted project reference and the runbook are visible, which is not a credential. Making the repository private is free and recommended before real use.
+
+### S16-3 · Stale grades (fixed)
+Previously a weekly grade approved before a student's revision stayed "approved" and could be exported to Canvas or printed in a family report. Now:
+- the ledger marks the week stale and refuses re-approval until the revised days are re-approved;
+- Canvas export reports `needs re-approval` and leaves the cell unchanged;
+- reports print "Being re-reviewed by the teacher";
+- Gemini bulk approval skips responses revised after export.
+
+Tests: `tests/friday-grading.test.ts`, plus the browser run `scripts/friday-e2e.cjs`.
+
+### S16-4 · Multilingual PDFs (fixed)
+The PDF writer embeds bundled OFL Noto font subsets with a ToUnicode map, so text is preserved and stays searchable and copyable. Only fonts shipped in `assets/fonts/` are parsed, never user-supplied fonts. Unsupported characters are shown as `[U+XXXX]` with a visible note, never silently replaced. Tests: `tests/pdf-unicode.test.ts`.
+
+### Unchanged by this sprint
+Authentication, passcodes, demo restrictions, `AUTO_MIGRATE=false`, the inactive external scheduler, production environment variables and deployment protection.

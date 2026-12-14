@@ -1,8 +1,8 @@
 # Launch readiness: Dungeon 404
 
-This is the checklist to finish before real students use Dungeon 404. Last updated in Sprint 13 (`feature/crawler-intake`).
+This is the checklist to finish before real students use Dungeon 404. Last updated in Sprint 16, The Launch Candidate (`feature/launch-candidate`). Companion documents: `CLASSROOM_ACCEPTANCE_TEST.md` (school-day device checks), `docs/HOSTED_UPGRADE_RUNBOOK.md` (database upgrade), `docs/IT_TECHNICAL_SUMMARY.md` (district review), `docs/DEMO_SCENARIO.md` (hosted demonstration).
 
-**Production has not changed.** `main` and production are as they were. Nothing from Sprints 5–13 is merged, and the hosted database still has migrations 001–004 only.
+**Production has not changed.** `main` and production are as they were. Nothing from Sprints 5–16 is merged, and the hosted database still has migrations 001–004 only (re-verified read-only on 14 Dec 2026: 77 fictional demo accounts, 0 real).
 
 ## Status key
 
@@ -11,7 +11,7 @@ This is the checklist to finish before real students use Dungeon 404. Last updat
 | **Implemented** | The code exists and its unit tests pass. |
 | **Locally verified** | Exercised end to end on a local production build against local Postgres, with fictional data only. |
 | **Hosted verified** | Checked on a Vercel deployment or the hosted Dungeon 404 database (read-only). |
-| **Awaiting integration** | Depends on work in another branch, such as the Intelligent Classroom (ChatGPT Work) or earlier unmerged sprints. |
+| **Awaiting integration** | Depends on work in another branch. (Since the Convergence, the Intelligent Classroom and Sprints 5–13 are in one branch; no row is waiting on another branch now.) |
 | **Awaiting approval** | Needs a decision or an action from the teacher or the district. Claude has not done it and will not do it alone. |
 
 A row can carry more than one status. "Not started" means no one has done it yet.
@@ -27,11 +27,14 @@ A row can carry more than one status. "Not started" means no one has done it yet
 | Data minimization | Implemented · Locally verified | The roster import needs only first name, last name, grade and period. ID, email and guardian contact are optional. Guardian contacts go in their own table (`student_contacts`), visible only to teachers in that classroom. |
 | No student data sent to AI providers | Implemented | No feature calls an AI provider. H.A.L.L. lines are fixed, original text. The Gemini workflow is manual: the teacher uploads a pseudonymous workbook (S-numbers, no names) to the district's approved Gemini. |
 | District approval of the Gemini grading workflow | **Awaiting approval** | Confirm Gemini under the district's Workspace for Education terms (no training on student data) before the first real export (docs/SECURITY_AUDIT.md, Convergence H). |
-| Family reports policy | **Awaiting approval** | Reports exist (Bell Work Reports). Confirm with the district how Bell Work responses may be sent home (print, PDF, email). |
+| Family reports policy | **Awaiting approval** | Reports exist (Bell Work Reports): preview, print, PDF, CSV, zip. PDFs now keep English, Spanish, Traditional and Simplified Chinese, accents, math symbols and code (Sprint 16, bundled Noto fonts). Confirm with the district how they may be sent home (print, PDF, email). |
 | Leaderboards and the Hall of Legends show gamer tags only | Implemented · Locally verified | Public surfaces are off by default. Real names appear only on teacher pages. |
 | Student privacy settings | Implemented | Students can hide themselves from boards (Sprint 12). |
 | Data retention and deletion policy | **Awaiting approval** | The app deactivates students; it never deletes them. Decide with the district how long records are kept after a student leaves, and who erases them on request. No erase tool exists yet; it would be a database task. |
 | Privacy notice for families | **Awaiting approval** | Not written. The district usually provides the wording. |
+| Technical summary for IT | Implemented (document) · **Awaiting approval** | `docs/IT_TECHNICAL_SUMMARY.md` lists ten district decisions: Vercel, Supabase, student sign-in, Gemini, Canvas, family reports, retention/deletion, demo vs real-student isolation, allow-listing and the family notice. |
+| Demo vs real-student database isolation | **Awaiting approval** | Today Production and every Preview most likely share the one demo database (same creation time of the variables; values not read). Real students need a separate, district-approved database used only by Production (runbook §9). |
+| Source code visibility | **Awaiting approval** | The GitHub repository is **public**. It contains no secrets or student data, but making it private (free) is recommended before real use. |
 
 ### 2. Authentication and accounts
 
@@ -41,10 +44,10 @@ A row can carry more than one status. "Not started" means no one has done it yet
 | Demo restrictions | Implemented · Hosted verified | One-click demo cards require `DEMO_MODE=true` **and** `DEMO_PASSCODE`. Demo accounts cannot sign in with a password on a deployed site. |
 | **Demo mode must be off for real students** | **Awaiting approval** | Student accounts made by the roster import or by *Create student* are flagged `is_demo` when the site runs with `DEMO_MODE=true`. On such a site, those students can only enter through the demo cards, and their sign-in codes are refused. This is deliberate (security finding S13-1). For a real launch, use a deployment with `DEMO_MODE` unset or `false`, so students sign in with their gamer tag and code. **Do not change the production environment variables without the teacher's approval.** |
 | Student sign-in codes | Implemented · Locally verified | 6-digit codes are shown once on the printable cards and stored only as a hash. New and reset codes must be 6–10 digits and not a simple pattern. |
-| Replacing legacy 4-digit codes | Implemented · Locally verified (needs migration 070) | Old codes keep working. *Sign-in Security* lists students seen using a short code; generate new 6-digit codes in bulk and print them once. |
+| Replacing legacy 4-digit codes | Implemented · Locally verified · on hosted: **Awaiting approval** (migration 070) | Old codes keep working. *Sign-in Security* lists students seen using a short code; generate new 6-digit codes in bulk and print them once. |
 | Lockout management | Implemented · Locally verified | *Sign-in Security* shows lockouts per class; teachers clear them with a reason (audited). |
 | Teacher account recovery | Implemented · Locally verified | Administrator-only, audited, one-time temporary password, forced change at `/account`. |
-| Content Studio permissions (S13-3) | Implemented · Locally verified | Teachers own their drafts; an administrator approves, publishes and retires shared content and rewards. **With one teacher, sign in as the administrator to publish.** |
+| Content Studio permissions (S13-3) | Implemented · Locally verified (Convergence H) | Teachers own their drafts; an administrator approves, publishes and retires shared content and rewards. **With one teacher, sign in as the administrator to publish.** |
 | Teacher accounts | Not started | Create real teacher accounts for the classrooms and remove or retire the demo teachers once the real ones exist. |
 | Account setup for students | Implemented · Locally verified | Roster import → printable sign-in cards → first sign-in → orientation (`/crawler/welcome`), where the student confirms their class and picks a generated gamer tag once. Students cannot type another student's name or join a class by code. |
 
@@ -66,30 +69,35 @@ A row can carry more than one status. "Not started" means no one has done it yet
 | Calendar setup | Implemented · Locally verified | The wizard writes one season calendar per selected grade, **paused** by default. Set the real start date, end date and holidays for the quarter before activating it. |
 | Calendar on hosted | Awaiting approval | Needs migration 005 on hosted (§5). Without it, the wizard still starts the season but skips the calendars. |
 | Carryover and reset policy | **Awaiting approval** | No new carryover or reset rules were invented. The existing season rules (Sprint 9) apply. Decide whether returning students keep their cosmetics and titles; the wizard only reports what will happen. |
-| Lesson templates, schedules and rubrics from the Intelligent Classroom | **Awaiting integration** | The wizard has a marked integration point. It does nothing until ChatGPT Work's branch is merged and its interface is known. |
+| Lesson templates, schedules and Bell Work from the Intelligent Classroom | Implemented · Locally verified (Convergence) | Integrated: Lesson Library, *Publish display + Bell Work*, attendance, grading. On hosted: needs migrations 007–010. |
 | Scheduled weekly awards | Design only | Documented in AUTOMATION_PLAN.md. No second scheduler was built, and the external scheduler stays inactive. |
 
 ### 5. Database
 
 | Item | Status | Notes / what is left |
 |---|---|---|
-| Migration review | Locally verified · **Awaiting approval** | 005, 006, 050 and 060 have been rehearsed on local Postgres 16: fresh install, upgrade from the hosted state, repeat run, failure rollback and concurrent runs all pass (docs/MIGRATION_REHEARSAL.md). **Not applied to hosted.** |
-| Migration order with the Intelligent Classroom | **Awaiting integration** | Work's migrations use 007–049 and sort before 050/060. Rehearse again with both sets of files before release. |
+| Migration review | Locally verified · Hosted verified (read-only) · **Awaiting approval** | All nine pending files (005, 006, 007, 008, 009, 010, 050, 060, 070) rehearsed together on local Postgres 16 (5/5 scenarios), and the runbook dress-rehearsed end to end (pre-check, backup, restore, migrate, post-check, rollback). Hosted is Postgres 17.12 at 001–004. **Not applied to hosted.** `docs/HOSTED_UPGRADE_RUNBOOK.md`. |
+| Migration order with the Intelligent Classroom | Locally verified | 007–010 sort before 050/060/070 and were rehearsed together. |
 | `AUTO_MIGRATE` | Implemented | Stays `false`. Migrations run only from the teacher's own terminal (`npm run db:migrate`), and `scripts/db.ts` refuses the OASIS project. |
-| Backup and restore | **Awaiting approval** · Not started on hosted | Before any hosted migration, confirm a recent Supabase backup or take a `pg_dump`, then do a test restore into a scratch database. The procedure is in MIGRATION_REHEARSAL.md §4. No restore has been tested on hosted. |
-| Database security (RLS and Data API) | Implemented · Locally verified · Hosted verified for 001–004 | Every table has RLS enabled, and the `anon`/`authenticated` grants are revoked (060 revokes its own explicitly). After you apply 005–060, run the two verification queries in MIGRATION_REHEARSAL.md §4, step 5. |
-| Security audit, Sprints 1–13 | Implemented | docs/SECURITY_AUDIT.md: 0 Critical, 1 High (fixed), 2 Medium (awaiting decisions), 4 Low, 2 Info. |
-| Content-Security-Policy (S13-6) | Not started | Low priority. Add it after the art and embed sources are final. |
+| Backup and restore | Locally verified · **Awaiting approval** on hosted | Runbook §4–5: `pg_dump` 17+ from the teacher's computer through the Session pooler, restore into a local Postgres 17, compare counts and checksums. The Free plan's automatic backups are not downloadable; no paid plan needed. |
+| Database security (RLS and Data API) | Implemented · Locally verified · Hosted verified for 001–004 | RLS on every table, no `anon`/`authenticated` grants (re-checked 14 Dec 2026; Supabase advisor shows INFO-level "RLS enabled, no policy" only, which is intended). After the upgrade run `db/ops/hosted-postcheck.sql`. |
+| Security audit, Sprints 1–16 | Implemented | docs/SECURITY_AUDIT.md: 0 Critical, 1 High (fixed), 2 Medium (addressed in Convergence H), 4 Low, 2 Info, plus Sprint 16 notes. |
+| Content-Security-Policy (S13-6) | Implemented (report-only) | Enforce after it has been watched on real iPads. |
 
 ### 6. Devices and classroom testing
 
+All physical-device checks are in **`CLASSROOM_ACCEPTANCE_TEST.md`** (marked 📱). None of them can be done in this environment.
+
 | Item | Status | Notes / what is left |
 |---|---|---|
-| Teacher desktop | Locally verified (Playwright, 1440×900) | Roster import, student management and the wizard: no horizontal overflow and no console errors. |
-| iPad | Locally verified (Playwright iPad emulation) · **Not started on hardware** | Test on a real classroom iPad: Safari, the home-screen shortcut, the on-screen keyboard during sign-in, and the shared-device sign-out. |
-| Projector / classroom display | Not started for Sprint 13 | The display belongs to the Intelligent Classroom (Work) and was not touched. Check readability from the back of the room after the merge. |
-| Printable sign-in cards | Locally verified (print emulation) | Do a test print on the classroom printer and check that codes are readable and cards cut cleanly. |
+| Teacher desktop | Locally verified (Playwright, 1440×900) | Friday grading workflow, all 11 steps (docs/launch-candidate/FRIDAY_E2E_RESULTS.md) |
+| iPad / Safari | Locally verified (Chromium iPad emulation) · **Not started on hardware** | Acceptance test §3, §5–7 |
+| Chromebook | **Not started** | Acceptance test §4 |
+| Projector / classroom display | **Not started on hardware** | Acceptance test §8–9 |
+| Printer (sign-in cards, family reports) | Locally verified (PDF text extraction) · **Not started on hardware** | Acceptance test §11 |
+| Wi-Fi interruption, deadline accuracy | **Not started on hardware** | Acceptance test §6–7 |
 | Reduced motion, quiet mode and the skip button in orientation | Implemented · Locally verified | |
+| Pages before the hosted migrations | Locally verified | Every admin/teacher/student page crawled against a 001–004 database: "Unavailable · migration … requires approval", no crashes (tests/legacy_schema_browser.py) |
 
 ### 7. People and the first day
 
@@ -104,16 +112,16 @@ A row can carry more than one status. "Not started" means no one has done it yet
 
 | Item | Status | Notes / what is left |
 |---|---|---|
-| Vercel preview for Sprint 13 | See HANDOFF.md | A separate preview from `feature/crawler-intake`. It runs against the hosted database (001–004), so the new pages show "migration 060 required". |
-| Merge order | **Awaiting approval** · **Awaiting integration** | Sprints 5–13 and the Work branches must be merged in the order in PARALLEL_INTEGRATION.md. Do not merge unfinished Work branches. |
+| Launch-candidate preview | See HANDOFF.md | `feature/launch-candidate`. It runs against the hosted database (001–004), so newer pages show "Unavailable · migration … requires approval". |
+| Stable testing address | **Awaiting approval** | Proposal: `dungeon-404-staging.vercel.app` assigned to a `staging` branch (docs/RELEASE_DOMAINS.md). Nothing configured. |
+| Merge order | **Awaiting approval** | Everything is in one line now: `feature/convergence` → `feature/launch-candidate`. Merge only that, after the hosted migrations and the acceptance test, with approval. |
 | Production deploy | **Awaiting approval** | Not done. Merging into `main` deploys to production. |
 | Production rollback | Implemented (process) · **Awaiting approval** | Roll back the **app** with Vercel *Instant Rollback* to the previous production deployment (recorded in HANDOFF.md). The migrations only add tables, so the old app keeps working on the newer schema, and the database does not need rolling back. Restore a backup only if data was damaged. |
 
 ## Before the first real class: the short list
-1. District approval for student data (§1).
-2. Decisions on S13-2 (code length) and S13-3 (Content Studio roles).
-3. A real deployment with `DEMO_MODE` off, and real teacher accounts.
-4. A backup, then hosted migrations 005, 006, 050 and 060 (rehearsed together with any Work migrations), then the security verification queries.
+1. Approve and apply the hosted migrations, following `docs/HOSTED_UPGRADE_RUNBOOK.md` (backup → restore check → migrate → post-check).
+2. Run the hosted demonstration (`docs/DEMO_SCENARIO.md`) and the school-day acceptance test (`CLASSROOM_ACCEPTANCE_TEST.md`) with fictional accounts.
+3. District decisions 1–10 in `docs/IT_TECHNICAL_SUMMARY.md`, including the IT allow-list request (docs/RELEASE_DOMAINS.md).
+4. A separate real-student database and deployment with `DEMO_MODE` off; real teacher accounts; the repository made private.
 5. Real quarter dates and holidays through the wizard. Leave automation paused until you have reviewed it.
-6. Test on a real iPad and the projector, and do a printer test of the sign-in cards.
-7. Teacher training and the first-day run sheet.
+6. Teacher training and the first-day run sheet.

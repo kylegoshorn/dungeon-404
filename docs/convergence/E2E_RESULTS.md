@@ -23,3 +23,8 @@ Local production build (`next build` + `next start`) on a fresh local Postgres 1
 **Not tested here (no device available):** physical iPads, Chromebooks, a real printer, and Safari/WebKit. The iPad runs use Chromium with the iPad Pro 11 viewport and user agent. Print was checked through the print-media screenshot and the generated PDF only.
 
 Screenshots in this folder; `sample-family-report.pdf` is the generated single-student PDF.
+
+**Sprint 16 follow-up:**
+- The family-report PDF now embeds bundled Unicode fonts. Multilingual text survives (docs/launch-candidate/sample-multilingual-report.pdf).
+- A response revised after a weekly approval no longer reaches Canvas or a report with the old grade.
+- The full Friday grading workflow, including Gemini edge cases, is in `docs/launch-candidate/FRIDAY_E2E_RESULTS.md`.

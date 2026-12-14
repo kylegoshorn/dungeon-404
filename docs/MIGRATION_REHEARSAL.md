@@ -57,6 +57,15 @@ The same checks run on every `npm test` in embedded Postgres (`tests/migrations.
 | Concurrent runs | PASS · 13 + 0 |
 | Full test suite on real Postgres (`TEST_DATABASE_URL`) | PASS · 168/168 |
 
+### Launch-candidate re-run (Sprint 16, 14 Dec 2026)
+
+| Scenario | Result |
+|---|---|
+| `scripts/rehearse-migrations.ts` (fresh, staged upgrade, failure, Bell Work history plus backup/restore, concurrent) | 5/5 PASS |
+| Runbook dress rehearsal on a 001–004 copy: `db/ops/hosted-precheck.sql` → `pg_dump -Fc` → `pg_restore` → `npm run db:migrate` → `db/ops/hosted-postcheck.sql` → `npm run db:content` → `db/ops/rollback-schema-to-004.sql` → re-migrate | PASS. 9 files in 0.3 s; counts and md5 checksums of students and XP identical throughout; security 0/0/0/0; rollback returned to 001–004 and re-migration succeeded |
+
+The hosted procedure now lives in **docs/HOSTED_UPGRADE_RUNBOOK.md**, which supersedes §4 below. Hosted is Postgres 17.12; these rehearsals ran on 16.
+
 ## 3. Important behaviors and rollback limits
 - **One transaction per run.** If any file fails, *every* file pending in that run is rolled back, including earlier ones that succeeded. This is safe: nothing is half-applied. Fix the file and run again.
 - **No down-migrations.** Rollback means restoring a backup. The pending files are additive, so the app code of the previous release keeps working against the newer schema. Rolling back the *app* is therefore safe without rolling back the database.

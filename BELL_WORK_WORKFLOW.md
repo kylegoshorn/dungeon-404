@@ -84,15 +84,24 @@ All mutations authenticate the role and recheck session/class scope. The student
 - **Completion is separate from quality.** Late work counts as submitted. Denominators come from the actual required roster records; excused/not-required days are excluded. Summaries read `5/5`, `4/5*`, `3/5**`, `4/4`, and `2/3 (1 open)` while a window is still open. Unpublished lessons create no session and can never be missing.
 - **Policies** (no assumed values): daily points, optional weekly maximum, late and makeup treatment (full credit / percent of daily / points deducted / no credit / teacher decides), excused handling, rubric and levels. Every save is a new immutable version, and approved grades keep the version they were approved under.
 - **Manual grading:** daily approvals and weekly approvals. Weekly approval is refused while any activity is still open. Review flags can be added and resolved. Responses, timestamps and attendance are never changed by grading.
+- **Revisions after approval (Sprint 16).** A student may revise an answer after the teacher has graded it, for example during a makeup window. The old grade is then never used silently:
+  - The daily evaluation is marked out of date, and weekly approval is refused until the teacher re-approves that day.
+  - A weekly grade approved before the revision shows **re-approve** in the Grading Center (with the reason in its tooltip).
+  - Canvas export marks the row **needs re-approval** and leaves the Canvas cell unchanged.
+  - Family reports show "Being re-reviewed by the teacher" instead of the old grade.
+  - Re-approving clears all of these.
+- **Weekly maximum guidance.** An excused day lowers that student's maximum (e.g. 4 instead of 6). If the Canvas assignment has a fixed point value, the Canvas export reports **points mismatch** rather than rescaling. Either set the policy's weekly maximum to the Canvas value, or enter excused weeks in Canvas by hand (or use the `EX` option).
 
 ## Gemini workflow (Convergence D) — implemented, no AI API
 
 **Gemini Grading Workflow** (`/teacher/grading/export`):
 1. **Export** one grade and week (selected periods) to `Grade_8_World_2_Week_5_Bell_Work.xlsx` with these sheets: Instructions & Rubric, Weekly Questions, Student Responses (exact question, original response and every revision; stable daily IDs, including rows for missing responses), Weekly Summary, optional Progress History, and Review Flags. Students appear only as batch-specific random references (`S001`…); names never leave the app. All cells are text; nothing becomes a formula.
 2. **Prompt.** A ready-to-copy prompt carries the rubric and effort guidance. It separates a meaningful incorrect answer from an insufficient one, flags IDK, irrelevant, nonsense and similar answers, and treats possible copying or AI help as a flag for review, never as proof. Gemini returns the red-flag report first, then CSV with the header `export_batch_id, student_ref_id, daily_response_id, response_revision, grading_policy_version, suggested_score, maximum_points, flag_category, flag_explanation, suggested_weekly_total`.
-3. **Validate** (nothing saved). The import rejects duplicate, unknown, stale or unauthorized rows, and checks the batch, student, scope, revision, policy version and point range.
+3. **Validate** (nothing saved). The import rejects duplicate, unknown, stale or unauthorized rows, and checks the batch, student, scope, revision, policy version and point range. A file that is missing rows (an incomplete Gemini answer) is reported as incomplete; the missing responses stay ungraded. Results can arrive in several pastes: each part is validated on its own, and rows already imported count as duplicates.
 4. **Import** the validated preview (hash-checked). Suggestions are stored apart from approved grades.
-5. **Approve.** Only reviewed, unflagged, current suggestions can be bulk-approved; everything else is approved one by one in the Grading Center.
+5. **Approve.** Only reviewed, unflagged, current suggestions can be bulk-approved; everything else is approved one by one in the Grading Center. If a student revised a response **after the export**, bulk approval skips it ("response changed since export"), so a suggestion for the old text never becomes a grade.
+
+The whole Friday workflow (publish → responses → attendance → workbook → prompt → simulated import → flag review → adjustments → daily and weekly approval → Canvas → family reports) is exercised end to end in `scripts/friday-e2e.cjs`; results in `docs/launch-candidate/FRIDAY_E2E_RESULTS.md`. No AI service is called by the app or the tests.
 
 ## Canvas export (Convergence E) — implemented
 
@@ -101,7 +110,7 @@ All mutations authenticate the role and recheck session/class scope. The student
 ## Student history and family reports (Convergence F) — implemented
 
 - **Bell Work history** appears on the student profile, by week, with a Family report link.
-- **Bell Work Reports** (`/teacher/reports`) has three types (Weekly Summary, Detailed Record, Quarterly Overview) plus a combined Summary + Detailed. Ranges: week, world, quarter or custom dates. Output: on-screen preview, Print (print stylesheet), PDF (built in, one file per student; zip for several) and CSV.
+- **Bell Work Reports** (`/teacher/reports`) has three types (Weekly Summary, Detailed Record, Quarterly Overview) plus a combined Summary + Detailed. Ranges: week, world, quarter or custom dates. Output: on-screen preview, Print (print stylesheet), PDF (built in, one file per student; zip for several) and CSV. PDFs embed subsets of bundled Noto fonts (SIL Open Font License, `assets/fonts/`), so English, Spanish and other accented Latin text, Greek, Cyrillic, Traditional and Simplified Chinese, Korean, math symbols, arrows, emoji (monochrome) and code keep their characters. Long answers wrap, break across pages, and every page has a footer with page *i* of *n*.
 - Reports contain facts and teacher-approved results only. They never include AI suggestions or flags, check-in reasons, exception or accommodation notes, attendance detail, or other students. Exports are audited and sent with `no-store`. Scope is the teacher's own classes: a student's history from another teacher's class is not shown.
 
 ## Bell Work recognition (Convergence G) — implemented, off until published
@@ -114,7 +123,7 @@ Six original achievements: First Signal Received, Before the Bell (10 on time), 
 
 ## Migration and deployment requirements
 
-Pending on hosted (apply in filename order only after approval): 005, 006, 007, 008, 009, **010** (grading, needs 008/009), 050, 060, **070** (account security). All are additive, with RLS on and no client grants. Rehearsed together on local Postgres, including preserving Bell Work history and backup/restore (docs/MIGRATION_REHEARSAL.md). Hosted `AUTO_MIGRATE` stays false. On older schemas, grading, export, reports and security pages show an "unavailable" notice.
+Pending on hosted (apply in filename order only after approval): 005, 006, 007, 008, 009, **010** (grading, needs 008/009), 050, 060, **070** (account security). All are additive, with RLS on and no client grants. Rehearsed together on local Postgres, including preserving Bell Work history and backup/restore (docs/MIGRATION_REHEARSAL.md). Step-by-step hosted procedure: docs/HOSTED_UPGRADE_RUNBOOK.md. Hosted `AUTO_MIGRATE` stays false. On older schemas, grading, export, reports and security pages show an "unavailable" notice.
 
 ## District approval requirements before real student use
 
@@ -132,6 +141,6 @@ Before real enrollment, set an approved retention period and a process for acces
 - Sixth-grade schedules require setup.
 - There is no background recap reminder.
 - Family reports are scoped to the requesting teacher's classes.
-- PDFs use built-in Helvetica (Latin-1). Characters outside it (e.g. emoji) print as "?" in the PDF; the CSV and HTML keep them.
+- PDFs: right-to-left scripts (Arabic, Hebrew) and scripts without a bundled font (e.g. Devanagari, Thai) are **not** drawn, because they need text shaping. They are printed as visible `[U+0645]`-style codes, and a note at the top of the report says so. Nothing is replaced by "?". The CSV and the on-screen report keep the original text. Japanese kana and kanji print through the Chinese font.
 - Real-printer pagination was checked only through the generated PDF and the print-media screenshot, not on a physical printer.
 - Gemini output must be pasted in by hand, by design.

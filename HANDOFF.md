@@ -7,6 +7,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `feature/launch-candidate` | Sprint 16, The Launch Candidate: reliability, defects, security and deployment readiness on top of `feature/convergence` @ `0c7641c`. Feature freeze. Preview only, not merged. **Integration point for new work.** |
 | `feature/convergence` | The Convergence: `feature/crawler-intake` (Claude, Sprints 5–13) + `feature/intelligent-classroom` (ChatGPT Work, Sprint 11 A–C) in one application, then the remaining Bell Work operations, grading, exports and reports. Preview only, not merged. |
 | `feature/crawler-intake` | Sprint 13: roster import, Quarterly Setup Wizard, student management, student orientation, security audit, migration rehearsal, launch readiness. Preview only, not merged. Based on `feature/hall-of-legends` @ `29c2b4d`. |
 | `feature/aaa-visual-experience` | Sprint 7: H.A.L.L. mascot and dialogue, artwork manifest, world map, loot and achievement presentation, homepage refinement. Preview only, not merged. Based on the verified Sprint 6 commit `86ad2c24fa565a4fb6cb931688fc08cdabd4ffc3`. |
@@ -15,6 +16,43 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Sprint 16 — The Launch Candidate (`feature/launch-candidate`)
+
+Preview only. Not merged into `main`, no production deploy, **nothing written to the hosted database**, no production environment variable or deployment-protection change, external scheduler inactive, `AUTO_MIGRATE=false`. No OASIS, Miller Bell Work, Miller Derby or Miller Compass code was touched. Unrelated feature work was frozen.
+
+| Milestone | Commit | What it does |
+|---|---|---|
+| Multilingual PDFs | `87cc22b` | Family-report PDFs embed subsets of bundled Noto fonts (OFL, `assets/fonts/`, 17 MB) through `fontkit` (MIT), with a per-character font fallback and a ToUnicode map. English, Spanish/accents, Traditional and Simplified Chinese, Korean, Greek, Cyrillic, math, emoji and code are kept. Long answers wrap and break across pages with "page i of n". Unsupported scripts (RTL, Devanagari…) print as `[U+XXXX]` with a visible note. **Nothing is silently replaced with "?"** |
+| Unavailable states | `ff19179` | `scripts/legacy-schema-db.ts` and `tests/legacy_schema_browser.py`: a production build against a 001–004 database (the hosted state). 46 admin, 45 teacher and 23 student pages: no 5xx and no crashes; new features show "Unavailable · migration … requires approval" |
+| Stale grades + Friday E2E | `837a2c0` | **Defect fixed:** a weekly grade approved before a student's revision stayed approved and could go to Canvas or a family report. Now the week is flagged *re-approve*, Canvas says `needs re-approval` and leaves the cell, reports say "Being re-reviewed", and weekly re-approval is refused until revised days are re-approved. `scripts/friday-e2e.cjs` runs the 11-step Friday workflow in a browser (docs/launch-candidate/FRIDAY_E2E_RESULTS.md) |
+| Hosted upgrade runbook | `b138dc2` | docs/HOSTED_UPGRADE_RUNBOOK.md and `db/ops/` (read-only pre/post checks, last-resort rollback). Hosted state verified read-only. The runbook was dress-rehearsed end to end locally |
+| Launch docs | final | `CLASSROOM_ACCEPTANCE_TEST.md`, docs/DEMO_SCENARIO.md, docs/IT_TECHNICAL_SUMMARY.md, docs/RELEASE_DOMAINS.md (stable testing address proposal), and updates to LAUNCH_READINESS, BELL_WORK_WORKFLOW, SECURITY_AUDIT, MIGRATION_REHEARSAL, FEATURE_PARITY, PARALLEL_INTEGRATION and the Convergence E2E notes |
+
+**Verification** (fictional data, local databases only)
+- **Tests:** 176/176 on PGlite and on local Postgres 16 (`TEST_DATABASE_URL`): the 168 from the Convergence plus 5 `pdf-unicode` and 3 `friday-grading`. `tsc --noEmit` is clean and `next build` succeeds.
+- **Migration rehearsal:** `scripts/rehearse-migrations.ts` 5/5 PASS. The runbook dress rehearsal passed: pre-check → `pg_dump` → `pg_restore` → migrate (0.3 s) → post-check → `db:content` → rollback → re-migrate, with identical student/XP checksums.
+- **Browser:** the Friday workflow (all steps, no browser errors) and the legacy-schema crawl (0 errors).
+- **Hosted, read-only:** 001–004, Postgres 17.12, 77 accounts, all demo. RLS on everywhere, 0 Data API grants. The advisor shows INFO only.
+
+**Defects fixed:**
+- Multilingual text in PDFs became "?".
+- Stale weekly grades could reach Canvas or family reports.
+- Weekly approval was possible while a daily evaluation predated the student's latest revision (now refused).
+
+Already correct, now covered by regression tests: Gemini bulk approval skips a suggestion for a response revised after the export. Duplicate, incomplete, malformed, wrong-batch and unauthorized results are rejected.
+
+**Hosted migration approval request:** apply 005, 006, 007, 008, 009, 010, 050, 060 and 070 (hashes in the runbook §2) to the Dungeon 404 project, following the runbook (backup → restore check → `npm run db:migrate` from the teacher's terminal → post-check). **Waiting for explicit approval.**
+
+**Remaining limitations**
+- No physical iPad, Chromebook, Safari, projector or printer has been tested. See `CLASSROOM_ACCEPTANCE_TEST.md` (📱 items).
+- PDF: right-to-left scripts and scripts without a bundled font print as codes. The fake bold for CJK is a stroke effect. The bundled fonts add 17 MB to the report function.
+- Production and Preview probably share one database (S16-1), which is fine for the demo only. The repository is public (S16-2).
+- The excused-day maximum can differ from a fixed Canvas point value (`points mismatch`; guidance in BELL_WORK_WORKFLOW.md).
+- The stable testing address is only a proposal (docs/RELEASE_DOMAINS.md). The Mission Timer is still missing.
+- The rehearsals ran on Postgres 16; hosted is 17.12.
 
 ---
 
