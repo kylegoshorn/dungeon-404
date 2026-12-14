@@ -44,6 +44,19 @@ test('Eastern local dates across DST, pause, overrides and catch-up keys', () =>
     now = new Date('2027-01-01T12:00Z')
   assert.equal(dueEvents({ ...c, paused: true }, now).length, 0)
   assert.equal(calendarState({ ...c, override: 4 }, now).week, 4)
+  const frozen = {
+    ...c,
+    paused: true,
+    pausedAt: c.weeks[1].start + 'T17:00:00Z',
+  }
+  assert.equal(calendarState(frozen, now).week, 2)
+  assert.equal(calendarState({ ...frozen, paused: false }, now).week, 9)
+  assert.equal(
+    dueEvents({ ...c, override: 3 }, now).some(
+      (e) => e.key === 'week-3-closing',
+    ),
+    false,
+  )
   const events = dueEvents(c, now)
   assert.equal(events.filter((e) => e.type === 'opening').length, 9)
   assert.equal(events.filter((e) => e.type === 'closing').length, 9)

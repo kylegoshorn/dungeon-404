@@ -1,6 +1,7 @@
 import { schedulerAuthorized } from '@/lib/season/scheduler-auth'
 import { getDb } from '@/lib/db'
 import { calendarReady, reconcile } from '@/lib/season/server'
+export const maxDuration=60
 export const dynamic = 'force-dynamic'
 export async function POST(req: Request) {
   const secret = process.env.SEASON_SCHEDULER_SECRET

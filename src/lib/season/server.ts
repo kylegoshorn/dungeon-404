@@ -129,23 +129,28 @@ export async function reconcile(
     })
   }
   // A cleared manual hold returns an already-delivered week to calendar control.
-  for (let week = 1; week <= state.week; week++) {
+  const locked = await q.query<{ floor_number: number }>(
+    'select floor_number from floor_states where season_id=$1 and grade=$2 and floor_number<=$3 and not released order by floor_number',
+    [seasonId, grade, state.week],
+  )
+  for (const { floor_number: week } of locked) {
     if (config.floorOverrides[String(week)] === false) continue
     await setFloorReleased(q, seasonId, grade, week, true, row.updated_by, true)
   }
   // Only the three major encounters participate in automatic completion.
   for (const week of [3, 6, 9].filter((w) => w <= state.week)) {
     if (config.bossOverrides[String(week)] !== undefined) continue
+    const [floor] = await q.query(
+      'select boss_defeated_at,released from floor_states where season_id=$1 and grade=$2 and floor_number=$3',
+      [seasonId, grade, week],
+    )
+    if (!floor?.released || floor.boss_defeated_at) continue
     const [eligible] = await q.query<{ ok: boolean }>(
       `select exists(select 1 from objectives where season_id=$1 and grade=$2 and floor_number=$3 and not optional) and
       exists(select 1 from students s join classrooms c on c.id=s.classroom_id join app_users u on u.id=s.user_id where c.campaign_grade=$2 and c.active and u.active) and
       not exists(select 1 from students s join classrooms c on c.id=s.classroom_id join app_users u on u.id=s.user_id cross join objectives o
       where c.campaign_grade=$2 and c.active and u.active and o.season_id=$1 and o.grade=$2 and o.floor_number=$3 and not o.optional
       and not exists(select 1 from objective_progress p where p.objective_id=o.id and p.student_id=s.user_id and p.status='complete' and p.verified_by is not null)) as ok`,
-      [seasonId, grade, week],
-    )
-    const [floor] = await q.query(
-      'select boss_defeated_at,released from floor_states where season_id=$1 and grade=$2 and floor_number=$3',
       [seasonId, grade, week],
     )
     if (eligible.ok && floor?.released && !floor.boss_defeated_at)

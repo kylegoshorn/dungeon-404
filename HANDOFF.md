@@ -771,3 +771,9 @@ Migration 005_season_automation.sql is additive and tested locally. It has NOT b
 External hourly scheduling is prepared as an inert example in docs/season-scheduler.example.yml. The endpoint requires SEASON_SCHEDULER_SECRET. No scheduler secret, workflow, hosted migration or production environment variable was installed. Activation requires explicit teacher approval. Authorized teacher page requests provide server-side reconciliation in the meantime.
 
 The existing administrator season-creation flow remains the next-quarter review entry point. Automatic completion does not delete, reset or archive progress. Remaining optional incident integrations are deferred. No original OASIS resource was modified.
+
+Sprint 9 verification
+
+The original 97 tests passed before development. The expanded suite has 103 tests and passes on isolated local PostgreSQL with independent database connections. Coverage includes canonical comparable rechecks, revised records, duplicate XP requests and rewards, durable scheduled delivery, calendar boundaries, school holidays, daylight saving changes, pause/resume, overrides, verified boss completion and unapproved scheduler requests. All six calendar/audit regressions also run through the standard test command with embedded Postgres.
+
+Local browser checks cover 34 teacher and 24 student destinations at desktop, iPad and phone viewports. Season Control is exercised with fictional data for date editing, holiday generation, manual week override, pause persistence, dry run and unauthenticated scheduler rejection. Tablet coverage is browser emulation. Production builds pass. Hosted signed-in and enabled-scheduler verification remain gated by migration/setup approval.

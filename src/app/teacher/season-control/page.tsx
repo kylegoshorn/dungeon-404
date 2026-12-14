@@ -54,8 +54,25 @@ export default async function SeasonControl({
     'select event_key,detail,delivered_at::text from season_deliveries where season_id=$1 and grade=$2 order by delivered_at desc limit 15',
     [season.id, cls.campaign_grade],
   )
-  const next = initial.weeks.find((w) => w.start > state.day)
-  const boss = [3, 6, 9].find((w) => w >= state.week)
+  const upcoming = initial.weeks
+    .flatMap((w, i) => [
+      { day: w.start, label: 'Week ' + (i + 1) + ' opening' },
+      {
+        day: new Date(Date.parse(w.end + 'T12:00:00Z') + 86400000)
+          .toISOString()
+          .slice(0, 10),
+        label: 'Week ' + (i + 1) + ' closing',
+      },
+    ])
+    .filter((e) => e.day > state.day)
+    .sort((a, b) => a.day.localeCompare(b.day))[0]
+  const encounters = await db.query(
+    'select f.floor_number,f.released,f.boss_defeated_at,b.name from floor_states f left join content b on b.id=f.boss_id where f.season_id=$1 and f.grade=$2 and f.floor_number in(3,6,9) order by f.floor_number',
+    [season.id, cls.campaign_grade],
+  )
+  const boss = encounters.find(
+    (e) => e.floor_number >= state.week && !e.boss_defeated_at,
+  )?.floor_number
   return (
     <div className="stack">
       <div className="page-head">
@@ -81,9 +98,45 @@ export default async function SeasonControl({
             : 'Before Week 1'}
         </p>
         <p>
-          Next week opening {next?.start ?? 'None remaining'} · Upcoming boss{' '}
-          {boss ? 'Week ' + boss : 'None remaining'}
+          Next event{' '}
+          {initial.paused
+            ? 'Paused'
+            : initial.override
+              ? 'Manual week override active'
+              : upcoming
+                ? upcoming.label + ' · ' + upcoming.day
+                : 'Season summary ready'}{' '}
+          · Upcoming boss {boss ? 'Week ' + boss : 'None remaining'}
         </p>
+      </section>
+      <section className="panel">
+        <h2>Major encounters</h2>
+        <ul className="list">
+          {encounters.map((e) => (
+            <li key={e.floor_number}>
+              <div>
+                <strong>
+                  Week {e.floor_number} · {e.name ?? 'Boss not assigned'}
+                </strong>
+                <p>
+                  {e.boss_defeated_at
+                    ? 'Verified complete'
+                    : e.released
+                      ? 'Encounter available'
+                      : 'Scheduled'}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="row">
+          <a className="btn" href={'/teacher/objectives?c=' + cls.id}>
+            Encounter objectives
+          </a>
+          <a className="btn ghost" href={'/teacher/campaign?c=' + cls.id}>
+            Manual encounter controls
+          </a>
+        </div>
       </section>
       <SeasonControls
         key={cls.campaign_grade}
@@ -102,11 +155,39 @@ export default async function SeasonControl({
               <li key={e.event_key}>
                 <div>
                   <strong>{e.event_key}</strong>
-                  <p>{e.delivered_at}</p>
+                  <p>
+                    {new Date(e.delivered_at).toLocaleString('en-US', {
+                      timeZone: 'America/Indiana/Indianapolis',
+                    })}{' '}
+                    ET
+                  </p>
                   {e.event_key === 'completion-summary' && (
-                    <pre style={{ whiteSpace: 'pre-wrap' }}>
-                      {JSON.stringify(e.detail, null, 2)}
-                    </pre>
+                    <div>
+                      <dl className="kv">
+                        <dt>Worlds completed</dt>
+                        <dd>{e.detail.worlds_completed}</dd>
+                        <dt>Verified objectives</dt>
+                        <dd>{e.detail.verified_objectives}</dd>
+                        <dt>Net XP since season creation</dt>
+                        <dd>{e.detail.net_xp}</dd>
+                        <dt>Achievements earned</dt>
+                        <dd>{e.detail.achievements}</dd>
+                        <dt>Unique collectibles earned</dt>
+                        <dd>{e.detail.unique_collectibles}</dd>
+                      </dl>
+                      <p>
+                        Keycards earned ·{' '}
+                        {e.detail.keys
+                          .map(
+                            (k: { key_type: string; earned: number }) =>
+                              k.key_type + ' ' + k.earned,
+                          )
+                          .join(' · ') || 'None'}
+                      </p>
+                      <a className="btn" href="/teacher/campaign#seasons">
+                        Review next quarter
+                      </a>
+                    </div>
                   )}
                 </div>
               </li>
