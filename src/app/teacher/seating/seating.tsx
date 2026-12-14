@@ -1,4 +1,6 @@
 'use client'
+import { Modal } from '@/components/ui/dialog'
+import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { awardXpAction, undoRequestAction, saveSeatingAction } from '@/app/actions/teacher'
@@ -9,6 +11,8 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   classroomId: string; roster: Student[]; cells: (string | null)[]; version: number; layout: { rows: number; cols: number; seats: number[] }; quick: number[]; maxCustom: number; reasons: string[]
 }) {
   const router = useRouter()
+  const [inspect,setInspect]=useState(false)
+  const [studentSeat,setStudentSeat]=useState<number|null>(null)
   const [cells, setCells] = useState(initial)
   const [version, setVersion] = useState(v0)
   const [xp, setXp] = useState<Record<string, number>>(Object.fromEntries(roster.map(r => [r.user_id, r.xp])))
@@ -66,6 +70,10 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
 
   return (
     <div className="stack">
+      <div className="row"><button className="btn" aria-pressed={inspect} onClick={()=>setInspect(!inspect)}>{inspect?'Seat action: student tools':'Seat action: quick XP'}</button><span className="muted">Student tools opens private actions. Quick XP awards immediately.</span></div>
+      <Modal open={studentSeat!==null} onClose={()=>setStudentSeat(null)} title="Private student tools">
+        {studentSeat!==null && cells[studentSeat] && <div className="stack"><strong>{byId.get(cells[studentSeat]!)?.real_name}</strong><button className="btn" onClick={()=>tap(studentSeat)}>Award selected XP</button><Link className="btn" href={'/teacher/student/'+cells[studentSeat]+'?c='+classroomId}>Profile and keycards</Link><Link className="btn" href={'/teacher/seating?mode=help&c='+classroomId}>Project assistance and undo</Link><Link className="btn" href={'/teacher/objectives?c='+classroomId}>Academic verification</Link></div>}
+      </Modal>
       <div className="bulkbar">
         {!arrange ? <>
           <span className="mono">TAP AMOUNT</span>
@@ -85,7 +93,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
           const isSeat = layout.seats.includes(i); const s = sid ? byId.get(sid) : null
           if (!isSeat) return <div key={i} className="seat floor" aria-hidden />
           return (
-            <button key={i} className={`seat ${s ? '' : 'empty'} ${flash === i ? 'flash' : ''} ${picked === i ? 'picked' : ''}`} onClick={() => tap(i)}
+            <button key={i} className={`seat ${s ? '' : 'empty'} ${flash === i ? 'flash' : ''} ${picked === i ? 'picked' : ''}`} onClick={() => !arrange && inspect && s ? setStudentSeat(i) : tap(i)}
               aria-label={s ? `${s.real_name}, ${xp[s.user_id]} XP. ${arrange ? 'Select to swap' : 'Award XP'}` : `Empty seat ${i + 1}`}>
               {s ? <span><span className="nm">{names === 'real' ? s.real_name.split(' ')[0] + ' ' + (s.real_name.split(' ')[1]?.[0] ?? '') + '.' : s.crawler_name}</span><br /><span className="xp">{xp[s.user_id]} XP</span></span> : <span>empty</span>}
             </button>)
