@@ -20,7 +20,7 @@ export async function attendanceAction(q:Queryable,user:SessionUser,raw:unknown)
  await q.query('update bell_roster set disposition=$3,exception_note=$4 where session_id=$1 and student_id=$2',[s.id,id,p.value,p.note])
  }else if(p.kind==='technical')await q.query('update bell_roster set technical_problem=$3 where session_id=$1 and student_id=$2',[s.id,id,p.value==='true'])
  else {
- if(!p.note||!p.deadline||!p.closesAt||Date.parse(p.deadline)>Date.parse(p.closesAt))throw Error('Enter an exception reason and valid deadline/end timestamps')
+ if(!p.note||!p.deadline||!p.closesAt||Date.parse(p.deadline)>Date.parse(p.closesAt)||Date.parse(p.deadline)<new Date(s.opens_at).getTime())throw Error('Enter an exception reason and valid deadline/end timestamps')
  if(p.kind==='makeup'){
  const [now]=await q.query('select clock_timestamp() as now');if(new Date(p.deadline)<=new Date(now.now))throw Error('Makeup deadline must be in the future')
  const [m]=await q.query('insert into bell_makeups(session_id,student_id,opens_at,deadline,closes_at,reason,created_by) values($1,$2,$3,$4,$5,$6,$7) returning id',[s.id,id,now.now,p.deadline,p.closesAt,p.note,user.id])
@@ -39,4 +39,4 @@ export async function checkIn(q:Queryable,user:SessionUser,sessionId:string,reas
  const [submitted]=await q.query('select id from bell_responses where session_id=$1 and student_id=$2',[sessionId,user.id]);const [attendance]=await q.query('select status from bell_attendance where session_id=$1 and student_id=$2',[sessionId,user.id]);if(submitted||attendance&&attendance.status!=='unconfirmed'||r.technical_problem)throw Error('Already resolved; ask your teacher about corrections')
  await q.query('insert into bell_checkins(session_id,student_id,reason) values($1,$2,$3) on conflict do nothing',[sessionId,user.id,reason])
 }
-export async function finalizeRecap(q:Queryable,user:SessionUser,sessionId:string,finalize:boolean){await sessionStaff(q,user,sessionId);await q.query('update bell_sessions set recap_finalized_at=case when $2 then clock_timestamp() else null end where id=$1',[sessionId,finalize]);await audit(q,user.id,'bell.recap','bell-session',sessionId,{finalize})}
+export async function finalizeRecap(q:Queryable,user:SessionUser,sessionId:string,finalize:boolean){if(typeof finalize!=='boolean')throw Error('Invalid recap state');await sessionStaff(q,user,sessionId);await q.query('update bell_sessions set recap_finalized_at=case when $2 then clock_timestamp() else null end where id=$1',[sessionId,finalize]);await audit(q,user.id,'bell.recap','bell-session',sessionId,{finalize})}

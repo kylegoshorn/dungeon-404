@@ -9,12 +9,12 @@ export function AttendanceWorkspace({session,rows,cells,seats}:{session:any;rows
  const target=rows.find(r=>r.student_id===student)
  const attendance=(r:any)=>r.attendance_status??'unconfirmed'
  const discrepancy=(r:any)=>attendance(r)==='absent'&&Boolean(r.status||r.checkin_reason)
- const attention=(r:any)=>discrepancy(r)||attendance(r)==='unconfirmed'||r.technical_problem||r.checkin_reason==='need help'
+ const attention=(r:any)=>discrepancy(r)||attendance(r)==='unconfirmed'||r.technical_problem
  const doAction=(kind:string,value:string,ids:string[]=student?[student]:selected)=>{
  if(!ids.length){setMessage('Select a student first.');return}
  let times:any={};if(kind==='timing'||kind==='makeup'){try{const convert=(v:string)=>{const [day,time]=v.split('T');return schoolInstant(day,time).toISOString()};times={deadline:convert(deadline),closesAt:convert(end)}}catch{setMessage('Enter valid school-local deadline and closing times.');return}}
  const before=kind==='attendance'?rows.filter(r=>ids.includes(r.student_id)).map(r=>({id:r.student_id,status:attendance(r),note:r.attendance_note??''})):[]
- start(async()=>{const result=await bellAction('attendance',{sessionId:session.id,ids,kind,value,note,...times});setMessage(result.ok?'Saved. Official school attendance is unchanged.':result.error);if(result.ok){if(before.length)setLast(before);router.refresh()}})
+ start(async()=>{const result=await bellAction('attendance',{sessionId:session.id,ids,kind,value,note,...times});setMessage(result.ok?'Saved. Official school attendance is unchanged.':result.error);if(result.ok){if(before.length)setLast(before);setSelected([]);router.refresh()}})
  }
  const undo=()=>start(async()=>{let error='';for(const prev of last){const r=await bellAction('attendance',{sessionId:session.id,ids:[prev.id],kind:'attendance',value:prev.status,note:prev.note});if(!r.ok)error=r.error}setMessage(error||'Attendance restored with a correction audit.');setLast([]);router.refresh()})
  const recapped=Boolean(session.recap_finalized_at)
