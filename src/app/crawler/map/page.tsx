@@ -3,6 +3,7 @@ import { requireStudent } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
 import { getCrawler } from '@/lib/crawler-data'
 import { ContentArt, FloorScene } from '@/components/art'
+import { WORLDS, isMajorBossWeek, worldForFloor } from '@/lib/worlds'
 
 export const metadata = { title: 'Dungeon Map' }
 
@@ -18,9 +19,12 @@ export default async function MapPage() {
   return (
     <div className="stack">
       <div className="page-head"><div><div className="kicker">{c.season?.name ?? 'No active season'} · {c.s.campaign_grade} grade campaign</div><h1>Dungeon Map</h1></div>
-        <p className="muted" style={{ maxWidth: 420 }}>Each floor is one week of the nine-week grading period. Your teacher opens new floors and confirms boss victories.</p></div>
-      <ol className="map" aria-label="Dungeon floors">
-        {floors.map(f => {
+        <p className="muted" style={{ maxWidth: 460 }}>Three worlds, nine academic weeks. Your teacher opens each week and confirms boss victories. Your XP level is separate: it is yours alone.</p></div>
+      {WORLDS.map(w => (
+      <section key={w.id} aria-labelledby={`world-${w.number}`} className="stack">
+        <div className="world-heading"><div className="kicker" style={{ color: w.accent }}>World {w.number} · Weeks {w.weeks[0]}–{w.weeks[2]}</div><h2 id={`world-${w.number}`} style={{ margin: 0 }}>{w.name}</h2><p className="muted" style={{ margin: 0 }}>{w.summary}</p></div>
+      <ol className="map" aria-label={`${w.name} weeks`}>
+        {floors.filter(f => worldForFloor(Number(f.data?.number)).number === w.number).map(f => {
           const n = Number(f.data?.number); const st = byNum.get(n); const released = !!st?.released
           const objs = objectives.filter(o => o.floor_number === n)
           const done = objs.filter(o => o.status).length
@@ -28,7 +32,7 @@ export default async function MapPage() {
           return (
             <li key={f.id as string} className={`panel map-floor ${released ? '' : 'locked'} ${current ? 'current' : ''}`}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
-                <h2 style={{ margin: 0 }}>Floor {n}: {released ? f.name as string : 'Sealed by Management'}</h2>
+                <h3 style={{ margin: 0 }}>Week {n}: {released ? f.name as string : 'Sealed by Management'}</h3>
                 <span className={`chip ${released ? 'on' : ''}`}>{!released ? 'Locked' : st?.boss_defeated_at ? 'Cleared' : current ? 'You are here' : 'Open'}</span>
               </div>
               <div style={{ filter: released ? undefined : 'grayscale(1) brightness(.45)' }}><FloorScene floor={f as never} /></div>
@@ -41,12 +45,13 @@ export default async function MapPage() {
                 {st?.boss_id && (
                   <div className="row" style={{ alignItems: 'center', gap: '.8rem' }}>
                     <span style={{ filter: st.boss_defeated_at ? 'grayscale(.7)' : undefined }}><ContentArt item={{ id: st.boss_id as string, kind: 'boss', name: st.boss_name as string, data: st.boss_data as Record<string, unknown> }} size={72} /></span>
-                    <div><strong>Boss: {st.boss_name as string}</strong><br /><span className="dim">{st.boss_defeated_at ? `Defeated ${new Date(st.boss_defeated_at as string).toLocaleDateString()}` : (st.boss_desc as string)}</span></div>
+                    <div><strong>{isMajorBossWeek(n) ? 'World boss' : 'Weekly encounter'}: {st.boss_name as string}</strong><br /><span className="dim">{st.boss_defeated_at ? `Defeated ${new Date(st.boss_defeated_at as string).toLocaleDateString()}` : (st.boss_desc as string)}</span></div>
                   </div>)}
-              </> : <p className="dim">The System is still installing this floor. Estimated completion: whenever your teacher says so.</p>}
+              </> : <p className="dim">The System is still installing this week. Estimated completion: whenever your teacher says so.</p>}
             </li>)
         })}
       </ol>
+      </section>))}
     </div>
   )
 }

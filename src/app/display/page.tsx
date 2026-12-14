@@ -3,6 +3,7 @@ import { getDb, type Row } from '@/lib/db'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
 import { SystemFace, FloorScene, ContentArt, Corp } from '@/components/art'
 import { AutoRefresh } from './refresh'
+import { locationLabel } from '@/lib/worlds'
 
 export const metadata = { title: 'Projector Display' }
 export const dynamic = 'force-dynamic'
@@ -41,10 +42,10 @@ export default async function Display({ searchParams }: { searchParams: Promise<
             <p style={{ fontSize: '.9em' }}>{latest?.body ?? 'Education is mandatory. Escape not found.'}</p></div>
         </div>
         {current && <div className="panel">
-          <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ margin: 0 }}>Floor {current.floor_number}: {current.name}</h2>
+          <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ margin: 0 }}>{locationLabel(current.floor_number)}: {current.name}</h2>
             {current.bid && <span className="chip">{current.boss_defeated_at ? 'BOSS DEFEATED' : `Boss: ${current.boss}`}</span>}</div>
           <FloorScene floor={current as never} />
-          <div className="depth" style={{ marginTop: ".6em" }} role="group" aria-label="Floor progress">{floors.map(f => <a key={f.floor_number} className={f.boss_defeated_at ? 'done' : f.released ? 'open' : ''} aria-label={`Floor ${f.floor_number}`}>{f.floor_number}</a>)}</div>
+          <div className="depth" style={{ marginTop: ".6em" }} role="group" aria-label="Week progress">{floors.map(f => <a key={f.floor_number} className={f.boss_defeated_at ? 'done' : f.released ? 'open' : ''} aria-label={`Week ${f.floor_number}`}>{f.floor_number}</a>)}</div>
         </div>}
       </section>
       <section className="stack">

@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { saveObjectiveAction, deleteObjectiveAction, objectiveStatusAction } from '@/app/actions/teacher'
+import { worldForWeek } from '@/lib/worlds'
 
 type Obj = { id: string; floor_number: number; title: string; category: string; game_label: string; description: string; due_on: string | null; optional: boolean; done: number }
 const CATS: [string, string][] = [['Project', 'Boss Encounter'], ['Mini-challenge', 'Side Quest'], ['Quiz', 'Corporate Evaluation'], ['Bell work', 'Daily Briefing'], ['Typing practice', 'Keyboard Training'], ['Participation', 'Crowd Engagement'], ['Other', 'Miscellaneous Task']]
@@ -22,13 +23,13 @@ export function Objectives({ classroomId, grade, objectives, selected, roster, p
     <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', alignItems: 'start' }}>
       <section className="panel stack">
         <div className="panel-title"><h2>Objectives</h2>
-          <div className="row"><select aria-label="Floor filter" value={floor} onChange={e => setFloor(Number(e.target.value))}><option value={0}>All floors</option>{Array.from({ length: 9 }, (_, i) => <option key={i} value={i + 1}>Floor {i + 1}</option>)}</select>
+          <div className="row"><select aria-label="Week filter" value={floor} onChange={e => setFloor(Number(e.target.value))}><option value={0}>All weeks</option>{Array.from({ length: 9 }, (_, i) => <option key={i} value={i + 1}>{worldForWeek(i + 1).name} · Week {i + 1}</option>)}</select>
             <button className="btn sm primary" onClick={() => setForm({ ...blank, floor: floor || 1 })}>New</button></div></div>
         {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
         {form && (
           <form className="panel stack" onSubmit={e => { e.preventDefault(); run(() => saveObjectiveAction({ id: form.id || undefined, grade, floor: form.floor, title: form.title, category: form.category, gameLabel: form.gameLabel, description: form.description, dueOn: form.dueOn || null, optional: form.optional }), 'Saved', () => setForm(null)) }}>
             <div className="row">
-              <label>Floor <select value={form.floor} onChange={e => setForm({ ...form, floor: Number(e.target.value) })}>{Array.from({ length: 9 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
+              <label>Week <select value={form.floor} onChange={e => setForm({ ...form, floor: Number(e.target.value) })}>{Array.from({ length: 9 }, (_, i) => <option key={i} value={i + 1}>Week {i + 1} · {worldForWeek(i + 1).name}</option>)}</select></label>
               <label>Category <select value={form.category} onChange={e => { const c = CATS.find(x => x[0] === e.target.value)!; setForm({ ...form, category: c[0], gameLabel: form.gameLabel && !CATS.some(x => x[1] === form.gameLabel) ? form.gameLabel : c[1] }) }}>{CATS.map(([c]) => <option key={c}>{c}</option>)}</select></label>
               <label>Due <input type="date" value={form.dueOn} onChange={e => setForm({ ...form, dueOn: e.target.value })} /></label>
             </div>
@@ -41,7 +42,7 @@ export function Objectives({ classroomId, grade, objectives, selected, roster, p
           </form>)}
         <table><tbody>{list.map(o => (
           <tr key={o.id} style={{ background: selected?.id === o.id ? '#2a2210' : undefined }}>
-            <td className="mono dim">F{o.floor_number}</td>
+            <td className="mono dim">Wk {o.floor_number}</td>
             <td><Link href={`/teacher/objectives?c=${classroomId}&o=${o.id}`} style={{ color: 'inherit' }}><strong>{o.title}</strong></Link><div className="dim">{o.category} · {o.game_label}{o.due_on ? ` · due ${o.due_on}` : ''}{o.optional ? ' · optional' : ''}</div></td>
             <td className="mono">{o.done}/{roster.length || '—'}</td>
             <td><button className="btn xs ghost" onClick={() => edit(o)}>Edit</button></td>

@@ -1,5 +1,7 @@
 'use client'
 import { useState, useTransition } from 'react'
+import { Fragment } from 'react'
+import { isMajorBossWeek, weekInWorld, worldForFloor } from '@/lib/worlds'
 import { useRouter } from 'next/navigation'
 import { ContentArt, FloorScene } from '@/components/art'
 import { floorAction, setFloorBossAction, createSeasonAction } from '@/app/actions/teacher'
@@ -16,9 +18,10 @@ export function Campaign({ grade, floors, bosses, seasons, isAdmin }: { grade: s
     <div className="stack">
       {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
       <ol className="map" style={{ listStyle: 'none', padding: 0 }}>
-        {floors.map(f => (
-          <li key={f.floor_number} className={`panel map-floor ${f.released ? '' : 'locked'}`}>
-            <div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Floor {f.floor_number}: {f.floor_name}</h3>
+        {floors.map(f => (<Fragment key={f.floor_number}>
+          {weekInWorld(f.floor_number) === 1 && f.floor_number <= 9 ? <li className="world-heading"><h2 style={{ margin: '.6rem 0 0' }}>World {worldForFloor(f.floor_number).number} · {worldForFloor(f.floor_number).name}</h2><p className="muted" style={{ margin: 0 }}>Weeks {worldForFloor(f.floor_number).weeks[0]}–{worldForFloor(f.floor_number).weeks[2]} · {worldForFloor(f.floor_number).setting} · Major boss at the end of Week {worldForFloor(f.floor_number).bossWeek}</p></li> : null}
+          <li className={`panel map-floor ${f.released ? '' : 'locked'}`}>
+            <div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Week {f.floor_number}: {f.floor_name}{isMajorBossWeek(f.floor_number) ? ' · World boss' : ''}</h3>
               <span className={`chip ${f.released ? 'on' : ''}`}>{f.released ? (f.boss_defeated_at ? 'Cleared' : 'Released') : 'Locked'}</span></div>
             <div style={{ filter: f.released ? undefined : 'grayscale(1) brightness(.6)' }}><FloorScene floor={{ id: f.floor_id, kind: 'floor', name: f.floor_name, data: f.floor_data }} /></div>
             <div className="dim">{f.objectives} objectives</div>
@@ -31,7 +34,8 @@ export function Campaign({ grade, floors, bosses, seasons, isAdmin }: { grade: s
               <button className={`btn sm ${f.boss_defeated_at ? 'ghost' : 'primary'}`} disabled={pending || !f.released} onClick={() => run(() => floorAction(grade, f.floor_number, f.boss_defeated_at ? 'undefeat' : 'defeat'), f.boss_defeated_at ? 'Boss reset' : 'Boss defeated! Celebration sent to the campaign')}>{f.boss_defeated_at ? 'Undo defeat' : 'Confirm boss defeated'}</button>
             </div>
             <p className="dim" style={{ margin: 0 }}>Boss victories are teacher-confirmed after the project milestone is reviewed.</p>
-          </li>))}
+          </li>
+        </Fragment>))}
       </ol>
       <section id="seasons" className="panel">
         <div className="panel-title"><h2>Seasons</h2></div>

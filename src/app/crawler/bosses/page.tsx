@@ -4,6 +4,7 @@ import { getDb } from '@/lib/db'
 import { ContentArt } from '@/components/art'
 import { PageHeader, Panel, StateMessage } from '@/components/ui/core'
 import { floorStates } from '../map/floor-states'
+import { isMajorBossWeek, locationLabel } from '@/lib/worlds'
 
 export const metadata = { title: 'Boss Encounters' }
 export default async function Bosses() {
@@ -30,7 +31,7 @@ export default async function Bosses() {
                 size={72}
               />
               <div>
-                Floor {f.floor_number} ·{' '}
+                {locationLabel(f.floor_number)} · {isMajorBossWeek(f.floor_number) ? 'World boss' : 'Weekly encounter'} ·{' '}
                 {f.boss_defeated_at ? 'Defeated' : 'Encounter open'}
                 <p>{f.boss_desc}</p>
               </div>
@@ -38,7 +39,7 @@ export default async function Bosses() {
           </Panel>
         ))
       ) : (
-        <StateMessage>No boss encounters on released floors.</StateMessage>
+        <StateMessage>No boss encounters in released weeks yet.</StateMessage>
       )}
     </div>
   )

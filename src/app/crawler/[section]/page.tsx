@@ -6,6 +6,7 @@ import { BroadcastPanel } from '@/components/broadcast/panel'
 import { LiveCheckpoint } from '@/components/live-checkpoint'
 import { PreferenceControls } from '@/components/prefs'
 import { PageHeader, Panel, StateMessage, Progress } from '@/components/ui/core'
+import { locationLabel, shortLocation } from '@/lib/worlds'
 
 const titles: Record<string, string> = {
   identity: 'My Crawler',
@@ -71,7 +72,7 @@ export default async function CrawlerSection({
       body = (
         <Panel title={c.season?.name ?? 'Off-season'}>
           <p>
-            Floor {c.floor} · Level {c.s.level} · {c.s.xp} XP
+            {locationLabel(c.floor)} · Level {c.s.level} · {c.s.xp} XP
           </p>
           <Progress
             label="Progress to next level"
@@ -114,7 +115,7 @@ export default async function CrawlerSection({
                 <div>
                   <strong>{o.title}</strong>
                   <div className="muted">
-                    Floor {o.floor_number} · {o.category} ·{' '}
+                    {shortLocation(o.floor_number)} · {o.category} ·{' '}
                     {o.status || 'Awaiting verification'}
                   </div>
                 </div>

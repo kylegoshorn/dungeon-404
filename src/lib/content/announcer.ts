@@ -70,8 +70,8 @@ export const LINES: Record<Trigger, { headline: string[]; body: string[]; expres
     expression: ['excited', 'alarmed'],
   },
   floor: {
-    headline: ['FLOOR {floor} NOW OPEN', 'NOW ENTERING FLOOR {floor}', 'FLOOR ANNOUNCEMENT: {name}'],
-    body: ['{intro}', 'Welcome to Floor {floor}. The previous floor was apparently not educational enough.', 'Floor {floor} is open. Please mind the gap between floors. It is educational.'],
+    headline: ['WEEK {floor} NOW OPEN', 'NOW ENTERING WEEK {floor}', 'NEW SECTOR OPEN: {name}'],
+    body: ['{intro}', 'Welcome to Week {floor}. The previous week was apparently not educational enough.', 'Week {floor} is open. Please mind the gap between weeks. It is educational.'],
     expression: ['smug', 'excited'],
   },
   boss: {

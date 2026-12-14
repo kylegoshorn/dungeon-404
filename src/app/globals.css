@@ -312,3 +312,6 @@ main.display { align-content: start; }
 .silhouette .painted-emblem { filter: brightness(0) opacity(.35); }
 .floor-scene img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
 main.display .floor-scene img { max-height: 30vh; }
+
+/* ---------- three-world presentation (Sprint 6) ---------- */
+.world-heading { list-style: none; padding: .4rem 0 .2rem; border-bottom: 1px solid #ffffff14; }

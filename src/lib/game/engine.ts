@@ -4,6 +4,7 @@ import { randomInt } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
 import { normalizeConfig, levelFromXp, type GameConfig } from './config.ts'
+import { worldForFloor } from '../worlds.ts'
 import { LINES, SIGNOFFS, OPENERS, COMBO_TEMPLATES, fill, pick, type Trigger as AnnounceTrigger } from '../content/announcer.ts'
 import { RARITIES, RARITY, type Rarity } from '../art/kit.ts'
 
@@ -426,7 +427,7 @@ export async function setFloorReleased(q: Queryable, seasonId: string, grade: st
       await checkAchievements(q, s.user_id, ['floor'])
     }
     const classes = await q.query<{ id: string }>('select id from classrooms where campaign_grade = $1 and active', [grade])
-    for (const c of classes) await q.query(`insert into announcements(classroom_id, kind, headline, body, expression, is_public) values ($1,'floor',$2,$3,'smug',true)`, [c.id, `FLOOR ${floor} NOW OPEN: ${f?.name ?? ''}`.slice(0, 140), String(f?.data?.announce ?? '')])
+    for (const c of classes) await q.query(`insert into announcements(classroom_id, kind, headline, body, expression, is_public) values ($1,'floor',$2,$3,'smug',true)`, [c.id, `WEEK ${floor} NOW OPEN · ${worldForFloor(floor).name.toUpperCase()}: ${f?.name ?? ''}`.slice(0, 140), String(f?.data?.announce ?? '')])
   }
 }
 

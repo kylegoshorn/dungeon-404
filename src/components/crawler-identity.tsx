@@ -8,6 +8,7 @@ import {
   type ContentLike,
 } from '@/components/art'
 import { CompanionQuip } from '@/components/ticker'
+import { weekForFloor, worldForFloor } from '@/lib/worlds'
 
 export function CrawlerIdentity({
   c,
@@ -80,8 +81,8 @@ export function CrawlerIdentity({
           <div className="v portal">{s.level}</div>
         </div>
         <div className="stat">
-          <div className="k">Floor</div>
-          <div className="v term">B{c.floor}</div>
+          <div className="k">{worldForFloor(c.floor).name}</div>
+          <div className="v term">Wk {weekForFloor(c.floor)}</div>
         </div>
         <Link
           href="/crawler/loot"
