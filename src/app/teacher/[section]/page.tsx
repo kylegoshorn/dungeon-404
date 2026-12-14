@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { readdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { RACES } from '@/lib/content/races'
+import { CLASSES } from '@/lib/content/classes'
+import { FLOORS } from '@/lib/content/world'
+import { paintedArt } from '@/lib/art/painted'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { staffClassrooms, pickClass, rosterFor } from '@/lib/teacher-data'
@@ -21,8 +23,8 @@ export default async function TeacherSection({params,searchParams}:{params:Promi
     const actions=[['Award XP','/teacher/seating'],['Launch a check','/teacher/cfu'],['Record project help','/teacher/seating?mode=help'],['Import weekly XP','/teacher/xp-import']]
     content=<div className="row">{actions.map(([label,to])=><Link className="btn" key={to} href={href(to)}>{label}</Link>)}</div>
   } else if(section==='artwork') {
-    const files=(await readdir(join(process.cwd(),'public/art/crawl'))).filter(f=>f.endsWith('.webp')).sort()
-    content=<div className="art-grid">{files.map(f=><figure key={f}><img loading="lazy" alt="" width="144" src={'/art/crawl/'+f}/><figcaption>{f.replace('.webp','').replaceAll('-',' ')}</figcaption></figure>)}</div>
+    const entries=[...FLOORS,...RACES,...CLASSES]
+    content=<div className="art-grid">{entries.map(item=><figure key={item.id}><img loading="lazy" alt="" width="144" src={paintedArt(item.id)}/><figcaption>{item.name}</figcaption></figure>)}</div>
   } else if(section==='projects') {
     const projects=await campaignProjects(db,cls.campaign_grade)
     content=<Panel>{projects.length?<ul className="list">{projects.map(p=><li key={p.id}><Link href={href('/teacher/help?p='+p.id)}>{p.title}</Link></li>)}</ul>:<StateMessage>No projects in this campaign.</StateMessage>}<Link href={href('/teacher/objectives')}>Manage objectives</Link></Panel>

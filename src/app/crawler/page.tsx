@@ -4,7 +4,6 @@ import { getCrawler, getDashboard } from '@/lib/crawler-data'
 import { Avatar, ClassEmblem, ContentArt, Glyph } from '@/components/art'
 import { SystemTicker, CompanionQuip } from '@/components/ticker'
 import { LiveCheckpoint } from '@/components/live-checkpoint'
-import { BroadcastPanel } from '@/components/broadcast/panel'
 import { LINES } from '@/lib/content/announcer'
 import type { ContentLike } from '@/components/art'
 
@@ -38,7 +37,7 @@ export default async function CrawlerInterface() {
       ) : null}
 
       <LiveCheckpoint />
-      <BroadcastPanel studentId={user.id} />
+      <Link className="btn" style={{justifySelf:'start'}} href="/crawler/broadcast">The Broadcast Room</Link>
 
       <div className="hud">
         <section className="panel" aria-labelledby="id-h">

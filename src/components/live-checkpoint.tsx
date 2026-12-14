@@ -8,7 +8,7 @@ import { Countdown } from '@/app/teacher/cfu/countdown'
 type Board = { id: string; mode: string; kind: string; question: string; choices: string[]; status: string; expiresAt: string | null; serverNow: number; round: number; attempt: number; responded: number; expected: number; revealed: boolean; counts: number[] | null; cards: string[]; correctChoice: number | null; classPercent: number | null; understanding: string | null; xp: number; reflectionBonusXp: number; setOrder: number | null; lesson: { title: string; objective: string } | null }
 type Item = { board: Board; own: { choice: number | null; text: string | null; attempt: number; answer: string | null } | null }
 
-export function LiveCheckpoint() {
+export function LiveCheckpoint({standalone=false}:{standalone?:boolean}={}) {
   const [items, setItems] = useState<Item[]>([])
   const [idx, setIdx] = useState(0)
   const [text, setText] = useState('')
@@ -21,7 +21,7 @@ export function LiveCheckpoint() {
     setItems(body.items)
   }, [])
   useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t) }, [load])
-  if (!items.length) return null
+  if (!items.length) return standalone ? <p className="empty-state">Waiting for a live checkpoint from your teacher.</p> : null
   const item = items[Math.min(idx, items.length - 1)], b = item.board
   const open = b.status === 'open'
   const answered = item.own && item.own.attempt === b.attempt

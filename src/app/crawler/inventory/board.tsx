@@ -43,7 +43,7 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
 
   return (
     <div className="stack">
-      <div className="page-head"><div><div className="kicker">Personal Storage Unit</div><h1>Inventory & Equipment</h1></div><span className="chip">{items.length} collectibles · {salvage} salvage</span></div>
+      <div id="equipment" className="page-head"><div><div className="kicker">Personal Storage Unit</div><h1>Inventory & Equipment</h1></div><span className="chip">{items.length} collectibles · {salvage} salvage</span></div>
       <div className="select-stage">
         <aside className="panel preview">
           <div className="spotlight"><Avatar size={220} raceArt={raceArt} palette={palette} frameArt={eq('frame')?.data?.art as string} backgroundArt={eq('background')?.data?.art as string} headwear={eq('headwear')} accessory={eq('accessory')} label="Your crawler" /></div>

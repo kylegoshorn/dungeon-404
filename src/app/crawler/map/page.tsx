@@ -19,7 +19,7 @@ export default async function MapPage() {
     <div className="stack">
       <div className="page-head"><div><div className="kicker">{c.season?.name ?? 'No active season'} · {c.s.campaign_grade} grade campaign</div><h1>Dungeon Map</h1></div>
         <p className="muted" style={{ maxWidth: 420 }}>Each floor is one week of the nine-week grading period. Your teacher opens new floors and confirms boss victories.</p></div>
-      <ol className="map" aria-label="Dungeon floors">
+      <ol id="encounters" className="map" aria-label="Dungeon floors">
         {floors.map(f => {
           const n = Number(f.data?.number); const st = byNum.get(n); const released = !!st?.released
           const objs = objectives.filter(o => o.floor_number === n)

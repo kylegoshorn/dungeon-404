@@ -31,5 +31,5 @@ export default async function CodexPage({ searchParams }: { searchParams: Promis
     else { discovered = ownedMap.has(id); acquired = ownedMap.get(id) || null; how = d.lootable === false ? 'Special reward (events or achievements)' : 'Compensation Boxes, events, or crafting with salvage' }
     return { id, kind, name: r.name as string, rarity: (r.rarity as string) ?? 'common', slot: r.slot as string | null, description: r.description as string, data: d, seasonal: !!r.seasonal, season: (r.season_name as string) ?? null, discovered, acquired, how, equipped: equipped.has(id) }
   })
-  return <Codex entries={entries} initialTab={tab ?? 'race'} salvage={c.s.salvage} craftCost={c.cfg.craftCost} />
+  return <Codex key={tab ?? 'race'} entries={entries} initialTab={tab ?? 'race'} salvage={c.s.salvage} craftCost={c.cfg.craftCost} />
 }
