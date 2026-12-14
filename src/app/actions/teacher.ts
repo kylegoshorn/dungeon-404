@@ -14,7 +14,7 @@ import { normalizeConfig } from '@/lib/game/config'
 import { assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent, SEAT_LAYOUT } from '@/lib/teacher-data'
 import { hashSecret, wipeAll, seedAll } from '@/lib/seed'
 import { FLOORS } from '@/lib/content/world'
-import { closeSeasonSongs } from '@/lib/broadcast'
+import { startSeason } from '@/lib/season/rollover'
 
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -263,27 +263,8 @@ export async function setFloorBossAction(grade: string, floor: number, bossId: s
 
 // ------------------------------------------------------------------ seasons (admin)
 export async function createSeasonAction(input: { name: string; theme: string; startsOn: string; endsOn: string; copyObjectives: boolean; carryXp: boolean }) {
-  return run(async (q, user) => {
-    const name = input.name.trim()
-    if (name.length < 2 || name.length > 80) throw new GameError('Season name must be 2–80 characters')
-    for (const d of [input.startsOn, input.endsOn]) if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new GameError('Dates are required')
-    const prev = await activeSeasonId(q)
-    if (prev) await q.query(`update seasons set status = 'archived', archived_at = now() where id = $1`, [prev])
-    if (prev) await closeSeasonSongs(q, prev) // OASIS: archiving the quarter closes the open song
-    const [s] = await q.query<{ id: string }>(`insert into seasons(name, theme, starts_on, ends_on, status, carryover) values ($1,$2,$3,$4,'active',$5::jsonb) returning id`,
-      [name, input.theme.slice(0, 400), input.startsOn, input.endsOn, j({ identity: true, collection: true, xp: input.carryXp })])
-    for (const grade of ['6th', '7th', '8th']) for (const f of FLOORS) {
-      await q.query('insert into floor_states(season_id, grade, floor_number, floor_id, boss_id, released, released_at) values ($1,$2,$3,$4,$5,$6,$7)', [s.id, grade, f.number, f.id, f.boss, f.number === 1, f.number === 1 ? new Date() : null])
-    }
-    if (prev && input.copyObjectives) {
-      await q.query(`insert into objectives(season_id, grade, floor_number, title, category, game_label, description, optional, boss_id)
-        select $1, grade, floor_number, title, category, game_label, description, optional, boss_id from objectives where season_id = $2`, [s.id, prev])
-    }
-    // Identity and collection always carry over. XP/levels/keycards reset unless the teacher chose to keep them.
-    if (!input.carryXp) await q.query('update students set xp = 0, level = 1, copper_key = false, jade_key = false, crystal_key = false, current_floor = 1, updated_at = now()')
-    await audit(q, user.id, 'season.create', 'season', s.id, { previous: prev, carryXp: input.carryXp, copyObjectives: input.copyObjectives })
-    return { id: s.id }
-  }, { admin: true })
+  // Shared with the Quarterly Setup Wizard; the rules live in src/lib/season/rollover.ts (unchanged).
+  return run(async (q, user) => ({ id: (await startSeason(q, user, input)).id }), { admin: true })
 }
 
 // ------------------------------------------------------------------ events
