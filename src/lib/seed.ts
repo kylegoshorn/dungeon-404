@@ -5,6 +5,7 @@ import type { Db, Queryable } from './db.ts'
 import { j, LOCKS } from './db.ts'
 import { seedCurriculum } from './cfu/curriculum.ts'
 import { libraryRows } from './content/library.ts'
+import { ensureBellAchievements } from './bell-work/recognition.ts'
 import { DEFAULT_CONFIG, levelFromXp } from './game/config.ts'
 import { FLOORS } from './content/world.ts'
 import { DEFAULT_OWNED } from './game/engine.ts'
@@ -67,6 +68,7 @@ export async function seedContent(q: Queryable) {
       values ($1,$2,$3,$4,$5,$6,$7::jsonb,'published','library',$8, now()) on conflict (id) do nothing`,
     [r.id, r.kind, r.name, r.rarity, r.slot, r.description, j(r.data), r.sort_order])
   }
+  await ensureBellAchievements(q)
 }
 
 /**

@@ -3,6 +3,7 @@ import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { staffClassrooms } from '@/lib/access'
 import { gradingReady, listPolicies, policyConfig } from '@/lib/grading/policy'
+import { ensureBellAchievements } from '@/lib/bell-work/recognition'
 import { weeklyLedger, suggestedWeek, type LedgerFilter } from '@/lib/grading/ledger'
 import { WORLDS } from '@/lib/worlds'
 import { GradingClient, PolicyEditor } from './client'
@@ -17,6 +18,7 @@ const int = (v: string | undefined, lo: number, hi: number) => { const n = Numbe
 export default async function GradingPage({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requireStaff(), db = await getDb(), sp = await searchParams
   if (!(await gradingReady(db))) return <div className="stack"><h1>Weekly Grading Center</h1><p className="notice warn">Unavailable · migrations 008–010 (Bell Work and grading) require approval. Existing classroom tools remain available.</p></div>
+  await db.tx(q => ensureBellAchievements(q)) // definitions only, in 'review' until an administrator publishes them
   const classes = await staffClassrooms(db, user)
   const seasons = await db.query<{ id: string; name: string; status: string }>("select id, name, status from seasons order by (status='active') desc, created_at desc limit 12")
   const active = seasons.find(s => s.status === 'active')

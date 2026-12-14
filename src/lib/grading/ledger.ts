@@ -5,7 +5,7 @@
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertClassroom, staffClassrooms } from '../access.ts'
-import { audit, GameError } from '../game/engine.ts'
+import { audit, GameError, checkAchievements } from '../game/engine.ts'
 import { completionPoints, getPolicy, type PolicyConfig } from './policy.ts'
 
 export type LedgerFilter = {
@@ -174,6 +174,7 @@ export async function approveDaily(q: Queryable, user: SessionUser, input: { ses
        evaluated_revision = excluded.evaluated_revision, comment = excluded.comment, source = excluded.source, approved_by = excluded.approved_by, approved_at = clock_timestamp()`,
     [input.sessionId, input.studentId, policy.id, points, policy.config.dailyPoints, resp?.revision ?? null, comment, input.source ?? 'manual', user.id])
   await audit(q, user.id, 'grading.daily', 'bell-session', input.sessionId, { studentId: input.studentId, points, before: before ?? null })
+  await checkAchievements(q, input.studentId, ['bell-work'])
   return { points, maxPoints: policy.config.dailyPoints }
 }
 
@@ -197,6 +198,7 @@ export async function approveWeek(q: Queryable, user: SessionUser, input: { clas
        completion = excluded.completion, comment = excluded.comment, approved_by = excluded.approved_by, approved_at = clock_timestamp()`,
     [input.classroomId, input.seasonId, input.week, input.studentId, policy.id, points, max, g.summary, String(input.comment ?? '').slice(0, 1000), user.id])
   await audit(q, user.id, 'grading.week', 'student', input.studentId, { classroomId: input.classroomId, week: input.week, points, maxPoints: max, before: before ?? null })
+  await checkAchievements(q, input.studentId, ['bell-work'])
   return { points, maxPoints: max, completion: g.summary }
 }
 
@@ -214,4 +216,5 @@ export async function resolveFlag(q: Queryable, user: SessionUser, flagId: strin
   await rosterScope(q, user, f.session_id, f.student_id)
   await q.query('update bell_review_flags set resolved_at = clock_timestamp(), resolved_by = $2 where id = $1 and resolved_at is null', [flagId, user.id])
   await audit(q, user.id, 'grading.flag-resolved', 'bell-session', f.session_id, { flagId })
+  await checkAchievements(q, f.student_id, ['bell-work'])
 }

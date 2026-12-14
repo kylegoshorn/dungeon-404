@@ -7,6 +7,7 @@ import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
 import { normalizeConfig, levelFromXp, type GameConfig } from './config.ts'
 import { worldForFloor } from '../worlds.ts'
+import { bellRecognition, type BellKey } from '../bell-work/recognition.ts'
 import { LINES, SIGNOFFS, OPENERS, COMBO_TEMPLATES, fill, pick, type Trigger as AnnounceTrigger } from '../content/announcer.ts'
 import { RARITIES, RARITY, type Rarity } from '../art/kit.ts'
 
@@ -307,6 +308,7 @@ export async function checkAchievements(q: Queryable, studentId: string, kinds: 
   if (!candidates.length) return
   const stat = async (sql: string) => Number((await q.query<{ n: number }>(sql, [studentId]))[0]?.n ?? 0)
   const cache: Record<string, number> = {}
+  let bell: Set<BellKey> | undefined
   const get = async (key: string, sql: string) => (cache[key] ??= await stat(sql))
   for (const c of candidates) {
     const t = c.data.trigger as { type: string; level?: number; count?: number; key?: string; rarity?: string; floor?: number }
@@ -328,6 +330,7 @@ export async function checkAchievements(q: Queryable, studentId: string, kinds: 
       case 'objectives': ok = (await get('obj', `select count(*)::int as n from objective_progress where student_id = $1 and status = 'complete'`)) >= (t.count ?? 1); break
       case 'event': ok = (await get('event', 'select count(*)::int as n from event_participants p join classroom_events e on e.id = p.event_id where p.student_id = $1 and e.status = \'completed\' and p.contributions > 0')) > 0; break
       case 'boss': ok = (await get('boss', `select count(*)::int as n from floor_states f join classrooms c on c.campaign_grade = f.grade join students s on s.classroom_id = c.id join seasons se on se.id = f.season_id and se.status = 'active' where s.user_id = $1 and f.boss_defeated_at is not null`)) > 0; break
+      case 'bell-work': bell ??= await bellRecognition(q, studentId); ok = bell.has(t.key as BellKey); break
       case 'floor': ok = (await get('floor', `select coalesce(max(f.floor_number),0)::int as n from floor_states f join classrooms c on c.campaign_grade = f.grade join students s on s.classroom_id = c.id join seasons se on se.id = f.season_id and se.status = 'active' where s.user_id = $1 and f.released`)) >= (t.floor ?? 99); break
     }
     const [blocked]=ok ? await q.query("select 1 from audit_log where action='achievement.revoke' and entity_id=$1 and metadata->>'achievementId'=$2 limit 1",[studentId,c.id]):[]
