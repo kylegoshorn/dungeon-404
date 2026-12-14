@@ -1,4 +1,5 @@
 'use client'
+import { TabList } from '@/components/ui/tabs'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Avatar, ContentArt, RarityBadge, type ContentLike } from '@/components/art'
@@ -43,9 +44,9 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
 
   return (
     <div className="stack">
-      <div id="equipment" className="page-head"><div><div className="kicker">Personal Storage Unit</div><h1>Inventory & Equipment</h1></div><span className="chip">{items.length} collectibles · {salvage} salvage</span></div>
+      <div className="page-head"><div><div className="kicker">Personal Storage Unit</div><h1>Inventory & Equipment</h1></div><span className="chip">{items.length} collectibles · {salvage} salvage</span></div>
       <div className="select-stage">
-        <aside className="panel preview">
+        <aside id="equipment" className="panel preview">
           <div className="spotlight"><Avatar size={220} raceArt={raceArt} palette={palette} frameArt={eq('frame')?.data?.art as string} backgroundArt={eq('background')?.data?.art as string} headwear={eq('headwear')} accessory={eq('accessory')} label="Your crawler" /></div>
           <div className="mono" style={{ color: 'var(--gold)' }}>« {eq('title')?.name ?? 'No title equipped'} »</div>
           <fieldset style={{ marginTop: '.8rem' }}><legend>UNIFORM COLOR</legend>
@@ -55,7 +56,7 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
           {msg && <p className="notice err" role="alert">{msg}</p>}
         </aside>
         <section className="panel">
-          <div className="tabs" role="tablist">{SLOTS.map(s => <button key={s.key} role="tab" aria-selected={slot === s.key} className="btn sm" onClick={() => setSlot(s.key)}>{s.label} ({items.filter(s.match).length})</button>)}</div>
+          <TabList label="Equipment slots">{SLOTS.map(s => <button key={s.key} role="tab" tabIndex={slot === s.key ? 0 : -1} aria-selected={slot === s.key} className="btn sm" onClick={() => setSlot(s.key)}>{s.label} ({items.filter(s.match).length})</button>)}</TabList>
           <div className="row" style={{ marginBottom: '.6rem' }}><span className="muted">Equipped: <strong>{eq(slot)?.name ?? 'nothing'}</strong></span><span className="spacer" />{equipped[slot] && <button className="btn sm ghost" disabled={pending} onClick={() => doEquip(null)}>Unequip</button>}</div>
           {list.length ? <div className="card-grid">{list.map(i => {
             const r = RARITY[i.rarity as Rarity] ?? RARITY.common

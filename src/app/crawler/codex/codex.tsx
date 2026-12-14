@@ -1,6 +1,7 @@
 'use client'
+import { TabList } from '@/components/ui/tabs'
 import { useMemo, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ContentArt, RarityBadge, type ContentLike } from '@/components/art'
 import { RARITY, RARITIES, type Rarity } from '@/lib/art/kit'
 import { craftAction } from '@/app/actions/crawler'
@@ -12,7 +13,8 @@ const LOOT = ['item', 'companion', 'title', 'frame', 'background']
 
 export function Codex({ entries, initialTab, salvage, craftCost }: { entries: Entry[]; initialTab: string; salvage: number; craftCost: Record<string, number> }) {
   const router = useRouter()
-  const [tab, setTab] = useState(TABS.some(t => t[0] === initialTab) ? initialTab : 'race')
+  const requested = useSearchParams().get('tab') ?? initialTab
+  const tab = TABS.some(t => t[0] === requested) ? requested : 'race'
   const [rarity, setRarity] = useState('all')
   const [status, setStatus] = useState('all')
   const [sort, setSort] = useState('default')
@@ -44,7 +46,7 @@ export function Codex({ entries, initialTab, salvage, craftCost }: { entries: En
         <div style={{ minWidth: 260 }}><div className="row" style={{ justifyContent: 'space-between' }}><span className="mono">DISCOVERED</span><span className="mono">{found}/{total} · {Math.round((found / total) * 100)}%</span></div><div className="bar green"><span style={{ width: `${(found / total) * 100}%` }} /></div></div>
       </div>
       {recent.length > 0 && <section className="panel"><div className="panel-title"><h2>Recently Acquired</h2></div><div className="row">{recent.map(r => <button key={r.id} className="btn ghost" onClick={() => setSel(r)} style={{ minHeight: 60 }}><ContentArt item={r} size={44} /><span>{r.name}</span></button>)}</div></section>}
-      <div className="tabs" role="tablist">{TABS.map(([k, l]) => { const n = entries.filter(e => k === 'seasonal' ? e.seasonal : e.kind === k); if (!n.length) return null; return <button key={k} role="tab" aria-selected={tab === k} className="btn sm" onClick={() => { setTab(k); setSel(null) }}>{l} {n.filter(e => e.discovered).length}/{n.length}</button> })}</div>
+      <TabList label="Codex categories">{TABS.map(([k, l]) => { const n = entries.filter(e => k === 'seasonal' ? e.seasonal : e.kind === k); if (!n.length) return null; return <button key={k} role="tab" tabIndex={tab === k ? 0 : -1} aria-selected={tab === k} className="btn sm" onClick={() => { window.history.pushState(null, '', '/crawler/codex?tab='+k); setSel(null) }}>{l} {n.filter(e => e.discovered).length}/{n.length}</button> })}</TabList>
       <div className="row">
         <label>Rarity<select value={rarity} onChange={e => setRarity(e.target.value)}><option value="all">All</option>{RARITIES.map(r => <option key={r} value={r}>{RARITY[r].label}</option>)}</select></label>
         <label>Status<select value={status} onChange={e => setStatus(e.target.value)}><option value="all">All</option><option value="found">Discovered</option><option value="missing">Undiscovered</option></select></label>

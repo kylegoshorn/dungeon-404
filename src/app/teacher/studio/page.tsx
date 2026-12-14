@@ -1,3 +1,4 @@
+import { FilterBar, SearchField } from '@/components/ui/core'
 import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
@@ -33,13 +34,13 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
         <Link href="/teacher/studio/new" className="btn primary">Create from scratch</Link></div>
       <div className="row">{STATUSES.map(s => <Link key={s} href={link({ status: s === status ? '' : s })} className={`btn sm ${s === status ? '' : 'ghost'}`} aria-current={(s === status) ? 'page' : undefined}>{s} ({counts.find(c => c.status === s)?.n ?? 0})</Link>)}</div>
       <Generator kinds={STUDIO_KINDS.map(k => [k, KIND_LABEL[k]])} ai={ai} />
-      <form className="row" action="/teacher/studio">
+      <FilterBar action="/teacher/studio" aria-label="Filter content">
         <select name="kind" defaultValue={kind} aria-label="Type"><option value="">All types</option>{STUDIO_KINDS.map(k => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select>
         <select name="origin" defaultValue={origin} aria-label="Origin"><option value="">Any origin</option><option value="library">Built-in library</option><option value="template">Template generator</option><option value="ai">AI draft</option><option value="teacher">Teacher-made</option></select>
-        <input name="q" defaultValue={q} placeholder="Search names…" aria-label="Search" />
+        <SearchField name="q" defaultValue={q} label="Search names" />
         {status && <input type="hidden" name="status" value={status} />}
         <button className="btn sm">Filter</button>
-      </form>
+      </FilterBar>
       <div className="panel table-wrap"><table>
         <thead><tr><th></th><th>Name</th><th>Type</th><th>Rarity</th><th>Status</th><th>Origin</th></tr></thead>
         <tbody>{rows.map(r => (

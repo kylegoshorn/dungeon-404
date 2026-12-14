@@ -40,7 +40,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
         {watching ? <LivePanel key={watching} id={watching} /> : <p className="muted">Nothing is live for {String(cls.name)}. Launch a question below.</p>}
       </section>
 
-      <section id="question-bank" className="panel">
+      <section className="panel">
         <h2 id="curriculum" className="panel-title">Curriculum bank · Grade {grade}</h2>
         <nav className="tabs row" aria-label="World group">
           {WORLD_GROUPS.map(w => <Link key={w} className={`btn sm ${w === group ? '' : 'ghost'}`} aria-current={w === group ? 'page' : undefined} href={{ pathname: '/teacher/cfu', query: { c: cls.id, g: w } }}>{w}</Link>)}
@@ -55,6 +55,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
             <button className="btn sm">Open</button>
           </form>
         )}
+        <div id="question-bank"/>
         {lesson && (
           <div className="stack">
             <div><h3>{lesson.lesson_title}</h3><p><strong>Objective:</strong> {lesson.learning_objective}</p><p className="dim">{lesson.world} · Lesson {lesson.lesson_number} · Pacing day {lesson.pacing_day}</p></div>
