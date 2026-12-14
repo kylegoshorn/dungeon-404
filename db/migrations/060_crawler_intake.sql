@@ -67,3 +67,11 @@ alter table enrollment_history enable row level security;
 alter table student_contacts enable row level security;
 alter table roster_imports enable row level security;
 alter table quarter_plans enable row level security;
+
+-- Defense in depth on Supabase: no Data API access to intake tables (RLS is on with no policies; also revoke grants).
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke all on enrollment_history, student_contacts, roster_imports, quarter_plans from anon, authenticated';
+  end if;
+end $$;
