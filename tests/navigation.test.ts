@@ -18,7 +18,6 @@ test('teacher navigation keeps disabled future tools distinct from working route
       'Grade Leaderboards',
       'Mission Timer',
       'Student Showcase',
-      'Weekly Awards',
     ],
   )
   for (const [, href] of items)

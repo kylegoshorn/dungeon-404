@@ -44,7 +44,7 @@ export const teacherGroups: Group[] = [
     items: [
       ['The Broadcast Room', '/teacher/broadcast'],
       ['Student Showcase'],
-      ['Weekly Awards'],
+      ['Weekly Awards', '/teacher/awards'],
     ],
   },
   {
