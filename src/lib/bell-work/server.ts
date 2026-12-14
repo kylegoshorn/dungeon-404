@@ -2,7 +2,7 @@ import {attendanceReady} from './attendance.ts'
 import type {Queryable} from '../db.ts'
 import type {SessionUser} from '../auth.ts'
 import {assertClassroom} from '../access.ts'
-import {staff} from '../classroom/lessons.ts'
+import {staff,publishDisplay} from '../classroom/lessons.ts'
 import {audit} from '../game/engine.ts'
 import {defaultSchedule,scheduleInput,sessionWindow} from './schedule.ts'
 import {calendarReady} from '../season/server.ts'
@@ -31,4 +31,11 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
  const status=isMakeup?'makeup submitted':instant<=new Date(r.deadline)?'on time':'late'
  const [saved]=old?await q.query(`update bell_responses set response=$2,revised_at=$3,revision=revision+1,status=case when $4='makeup submitted' then $4 when status='late' or $4='late' then 'late' else status end where id=$1 returning *`,[old.id,response,instant,status]):await q.query(`insert into bell_responses(session_id,student_id,original_response,response,submitted_at,deadline,status) values($1,$2,$3,$3,$4,$5,$6) returning *`,[sessionId,user.id,response,instant,r.deadline,status])
  await q.query('insert into bell_response_revisions(response_id,revision,response,submitted_at,status,deadline) values($1,$2,$3,$4,$5,$6)',[saved.id,saved.revision,response,instant,status,r.deadline]);return saved
+}
+/** Publish the previewed classroom display and prepare that day's Bell Work from the same snapshot, in one transaction.
+ *  If preparation fails (no question, outside the season, no schedule, already prepared) the publish is rolled back too. */
+export async function publishWithBell(q:Queryable,user:SessionUser,classroomId:string,version:number,day:string){
+ await publishDisplay(q,user,classroomId,version)
+ const session=await openBell(q,user,classroomId,day)
+ return {sessionId:session.id,deadline:session.deadline}
 }
