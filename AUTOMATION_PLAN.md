@@ -1,0 +1,33 @@
+# Autonomous Dungeon
+
+## Audit and contract
+
+The existing engine is the central event processor. Authorized server actions pass a transaction into it. XP awards grant level boxes and configured milestone boxes. Keycards add their configured bonus once per season and grant configured boxes. Box opening, crafting, identity, equipment, verified objectives, floor releases, boss confirmation and completed classroom events already evaluate achievements. Weekly imports already invoke XP and keycard processing atomically.
+
+Existing protections include unique XP request IDs, unique student/source-reference boxes, unique earned achievements, locked student and box rows, CFU award ledgers and signed import previews with request and season advisory locks. Achievement rewards use the existing content definition. Reward evaluation must never award XP or recursively evaluate itself. No economy quantities, probabilities or thresholds change.
+
+Academic evidence comes from canonical CFU responses, current round snapshots, question modes, lesson IDs and variants, and teacher-verified objective_progress. XP and login activity never prove learning, attendance, typing practice or assignment completion. Manual debugging, creative solutions, sustained recovery and missing-assignment claims remain teacher-confirmed because records do not encode those facts.
+
+## Architecture
+
+Extend checkAchievements as the centralized evaluator and add a read-only academic eligibility module. Dispatch academic evaluation after a response is committed and after objective verification, even when no XP is awarded. Serialize by student. Database primary keys remain the durable idempotency boundary. The transaction commits evidence, achievement ownership, configured rewards and announcements together.
+
+Academic achievements are private personal announcements. Never call public celebration for them. Student/projector endpoints retain their existing allowlists. Classified achievements use the existing undiscovered codex presentation. Do not publish student improvement, incorrect responses or academic difficulty in public feeds.
+
+## Corrections, retries and boundaries
+
+Achievements are lifetime keepsakes, matching existing season carryover. Eligibility for new academic achievements uses the active season and current question round only. Corrections do not claw back cosmetics or regenerate loot. A teacher revocation is an explicit override and blocks automatic re-award through its existing audit record. Corrected evidence is checked again before any future new award.
+
+XP corrections retain compensating ledger behavior. Existing per-season box source references prevent dropping and regaining a level from minting extra boxes. Import replay returns its original receipt. Import reward summary must count only ownership and box inserts during that transaction.
+
+## Corporate incidents
+
+Incidents are entertainment with no XP, salvage or permanent achievement. Duplicate/common loot, failed salvage purchase, network errors and cosmetic changes can use private H.A.L.L. announcements with a per-student per-category cooldown. Persist cooldown evidence in the existing announcement table, serialize by student and use the current queue, quiet mode, CFU hold and shared-device scope. Do not infer an unsuccessful boss encounter from an incorrect CFU answer. Boss failure has no verified record today.
+
+## Calendar proposal
+
+Configure a quarter calendar in school-local time with weeks 1–3 Boot Sector, 4–6 Code Caverns and 7–9 Nexus Heights. Boss reveal weeks are 3, 6 and 9. Model pauses, school breaks, manual overrides and immutable scheduled event IDs. A free GitHub Actions scheduled workflow can invoke an authenticated server endpoint. Also reconcile due events on authorized teacher activity. Neither approach needs an open student device. Use a server lock and unique season/week/event delivery key. Boss victory and completion rewards require verified academic evidence. Prepare schema and approval separately before implementing this phase.
+
+## Future Automation Center
+
+Include defaults and enable switches, quarter calendar, upcoming events, quiet mode, reward history, achievement counts, dry-run eligibility and reward previews, override reasons and audit history. Manual override must take priority over reconciliation. Teacher scope is enforced on every query and action. No dashboard redesign in this sprint.
