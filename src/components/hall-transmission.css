@@ -157,3 +157,5 @@ html[data-motion='reduce'] .toast.hall.tx .h { animation: none !important; }
 html[data-motion='reduce'] .toast.hall.tx::before { opacity: 0; }
 html[data-contrast='high'] .toast.hall.tx { background: #0b0a10; box-shadow: 0 0 0 2px var(--tx-accent); }
 html[data-contrast='high'] .toast.hall.tx .b, html[data-contrast='high'] .tx-air { color: #fff; }
+html[data-class-quiet='true'] .confetti{display:none!important}
+html[data-class-quiet='true'] .hall-avatar *,html[data-class-quiet='true'] .loot-reveal *,html[data-class-quiet='true'] .collectible-card *{animation:none!important}

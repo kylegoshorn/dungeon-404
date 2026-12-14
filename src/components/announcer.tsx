@@ -79,12 +79,14 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
         if (r.ok) {
           const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean; classroomQuiet?: boolean }
           setClassQuiet(Boolean(data.classroomQuiet))
+          if(data.classroomQuiet) hall.archiveQuiet([])
           // A timed Live Checkpoint is open for this class: hold narration until it closes.
           hall.hold('cfu-feed', Boolean(data.cfuActive))
           const first = cursor.current === '0'
           cursor.current = data.cursor
           if (alive && data.items.length) {
-            hall.enqueue(data.items.map(buildSegment))
+            if(data.classroomQuiet) hall.archiveQuiet(data.items.map(buildSegment))
+            else hall.enqueue(data.items.map(buildSegment))
             void markSeenAction()
             if (!first) router.refresh()
           }

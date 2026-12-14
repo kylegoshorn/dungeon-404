@@ -176,6 +176,13 @@ async function pump() {
 
 // ---------------------------------------------------------------- public controls
 /** Add segments to the show. Already-played and already-waiting moments are dropped (see enqueue rules). */
+export function archiveQuiet(segments: Segment[]) {
+  for(const seg of [...(state.current?[state.current]:[]),...queue,...segments]) { markPlayed(seg.key); pushHistory(seg) }
+  queue=[]
+  abort?.abort()
+  hush()
+  set({current:null,speaking:false})
+}
 export function enqueue(segments: Segment[]) {
   if (!segments.length) return
   const played = new Set(Object.keys(readPlayed()))

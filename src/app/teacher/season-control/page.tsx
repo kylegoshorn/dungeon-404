@@ -54,6 +54,10 @@ export default async function SeasonControl({
     'select event_key,detail,delivered_at::text from season_deliveries where season_id=$1 and grade=$2 order by delivered_at desc limit 15',
     [season.id, cls.campaign_grade],
   )
+  const [stats] = await db.query(`select
+    (select count(*)::int from achievements_earned a join students s on s.user_id=a.student_id where s.classroom_id=$1 and a.awarded_by is null) as automatic_achievements,
+    (select count(*)::int from loot_boxes b join students s on s.user_id=b.student_id where s.classroom_id=$1) as boxes`,[cls.id])
+  const loot = await db.query(`select b.id,b.source,b.granted_at::text,s.real_name from loot_boxes b join students s on s.user_id=b.student_id where s.classroom_id=$1 order by b.granted_at desc limit 10`,[cls.id])
   const upcoming = initial.weeks
     .flatMap((w, i) => [
       { day: w.start, label: 'Week ' + (i + 1) + ' opening' },
@@ -147,6 +151,7 @@ export default async function SeasonControl({
           </a>
         </div>
       </section>
+      <section className="panel"><h2>Classroom rewards</h2><p>{stats.automatic_achievements} automatically earned achievements (lifetime) · {stats.boxes} loot boxes distributed (all sources).</p>{loot.length?<ul className="list">{loot.map(l=><li key={l.id}><div><strong>{l.real_name}</strong><p>{l.source} · {l.granted_at}</p></div></li>)}</ul>:<p>No loot history in this classroom.</p>}</section>
       <SeasonControls
         key={cls.campaign_grade}
         grade={cls.campaign_grade}

@@ -325,3 +325,21 @@ Season Control adds nine adjustable instructional weeks, holidays, pause/resume,
 Three scheduled world encounters reuse the original boss content. Automatic victory requires teacher-verified completion of every required encounter objective by every active student in the grade campaign. Manual confirmation and explicit holds are supported. Nine reusable story episodes use the existing H.A.L.L. queue. Completion summaries stay private to authorized staff.
 
 Migration 005 and unattended scheduler activation require approval. The preview gives a safe unavailable message on the existing hosted schema. No hosted migration, production deployment, external scheduler activation or paid service is included. Optional remaining incident integrations are deferred.
+
+## Sprint 10 parity and next sprint priorities
+
+Implemented entry points: seating/quick XP, bulk XP and keycards (expand roster), student profiles, help/undo/exemptions, objectives, CFU, weekly import, Broadcast Room, projector and Automation Center. No fake enabled buttons for unfinished tools.
+
+| Priority | Remaining tool | Implementation plan |
+|---|---|---|
+| P1 | Bell work / Typing.com reminders | Add teacher-authored grade display content, private edit / public allowlist, no automatic typing-completion claims |
+| P1 | Mission timer / classroom countdowns | Shared persisted timer state and projector, accessible pause/reset, school-local deadlines |
+| P1 | Seating refinements | Rotate teacher orientation, landmarks, inline keycard/help actions without mode navigation, capacity notice |
+| P1 | Scheduler telemetry | Durable run heartbeat, outcome and error audit, distinguish external runs from teacher reconciliation |
+| P2 | Weekly student awards | Custom reviewed title, week label, optional explicit XP, privacy-safe display |
+| P2 | Student account management | Archived roster, ID search, safe edits and audited restore; preserve demo-only policy |
+| P2 | Data export / backup | Staff-scoped CSV exports and admin restore rehearsal; no secrets or cross-class export |
+| P3 | Grade leaderboards | Explicit opt-in, gamer tags only; no academic/help metadata |
+| P3 | Student showcase | Teacher approval queue, moderation and limited projector fields |
+
+Boss eligibility configuration is proposed in AUTOMATION_PLAN.md; it remains unimplemented pending rule approval. No new calendar engine or changes to the 464 curriculum questions, XP thresholds or help deductions.

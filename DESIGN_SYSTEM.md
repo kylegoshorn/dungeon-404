@@ -148,3 +148,7 @@ Keep this order of questions:
 5. What's next: unlocks and the map.
 
 Open academic objectives always come first. Verified ones fold away. Do not add more tiles to the stage; new status belongs in an existing instrument.
+
+## Sprint 10 teacher Command Center
+
+Teacher homepage uses four compact status panels, wrapping quick-action links, three private operational summaries and an expandable existing roster/ledger. Four columns become two on iPad and one on narrow screens. No new decorative image downloads. Keep the persistent classroom selector and scope every action link. Missing calendar infrastructure and unknown scheduler execution have explicit states. Academic review counts mean missing verification records, not submissions. Seating keeps the one-tap XP workflow and adds an optional private student-tools modal; keyboard Escape and focus behavior reuse the existing native dialog. Student homepage art and navigation are unchanged.

@@ -26,9 +26,12 @@ export function loadPrefs(): Prefs {
   } catch { return {...DEFAULT_PREFS,quiet:classQuiet} }
 }
 export function savePrefs(p: Prefs) {
+  if(classQuiet) {
+    try { p={...p,quiet:Boolean(JSON.parse(localStorage.getItem(KEY)??'{}').quiet)} } catch { p={...p,quiet:false} }
+  }
   localStorage.setItem(KEY, JSON.stringify(p))
   applyPrefs(p)
-  window.dispatchEvent(new CustomEvent('d404-prefs', { detail: p }))
+  window.dispatchEvent(new CustomEvent('d404-prefs', { detail: loadPrefs() }))
 }
 export function applyPrefs(p: Prefs) {
   const el = document.documentElement
