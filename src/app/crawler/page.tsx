@@ -32,7 +32,10 @@ export default async function CrawlerInterface() {
   const week = weekForFloor(c.floor), world = worldForFloor(c.floor)
   const required = d.objectives.filter(o => !o.optional)
   const quests = d.objectives.filter(o => o.optional)
-  const openObjectives = required.filter(o => !o.status).length
+  const openReq = required.filter(o => !o.status).sort((a, b) => String(a.due_on ?? '9999').localeCompare(String(b.due_on ?? '9999')))
+  const doneReq = required.filter(o => o.status)
+  const openObjectives = openReq.length
+  const nextObjective = openReq[0]
   const latest = d.announcements[0]
   const raceArt = (c.race?.data?.art as string) ?? 'human'
   const portrait = paintedArt('race-' + raceArt) ?? (c.race ? paintedArt(c.race.id as string) : undefined)
@@ -68,6 +71,11 @@ export default async function CrawlerInterface() {
               <div className="cx-xp-meta dim"><span>{s.xp} total XP</span><span>{s.salvage} salvage</span></div>
             </div>
           </div>
+          <a className="cx-next" href="#cx-obj">
+            <span className="cx-k">{nextObjective ? 'Next objective' : 'Objectives'}</span>
+            <span className="cx-next-t">{nextObjective ? nextObjective.title : 'Everything posted so far is verified. Nicely done.'}</span>
+            {nextObjective ? <span className="cx-next-s">{nextObjective.category}{nextObjective.due_on ? ` · Due ${due(nextObjective.due_on)}` : ''}{openObjectives > 1 ? ` · ${openObjectives - 1} more open` : ''}</span> : null}
+          </a>
         </div>
 
         <figure className="cx-hero" aria-label={`${s.crawler_name}, ${c.race?.name ?? 'crawler'}`}>
@@ -144,11 +152,14 @@ export default async function CrawlerInterface() {
         <div className="cx-plane">
           <section id="cx-obj" aria-labelledby="obj-h">
             <header className="cx-head"><h2 id="obj-h">Academic Objectives</h2><span className="cx-k">{world.name} · Week {week}</span><Link href="/crawler/objectives" className="btn xs">All</Link></header>
-            {required.length ? <ul className="cx-missions">{required.map(o => (
-              <li key={o.id} className={o.status ? 'done' : ''}>
-                <span role="img" className={`cx-check ${o.status === 'complete' ? 'done' : o.status === 'excused' ? 'excused' : ''}`} aria-label={o.status === 'complete' ? 'Verified complete' : o.status === 'excused' ? 'Excused' : 'Not yet verified'}>{o.status === 'complete' ? '✓' : o.status === 'excused' ? '–' : ''}</span>
-                <div className="grow"><div className="t">{o.title}</div><div className="s"><span className="cat">{o.category}</span>{o.game_label ? ` · ${o.game_label}` : ''} · Week {weekForFloor(o.floor_number)}{o.due_on ? ` · Due ${due(o.due_on)}` : ''}</div></div>
-              </li>))}</ul> : <p className="muted">No objectives have been posted for this week yet.</p>}
+            {required.length ? <>
+              {openReq.length ? <ul className="cx-missions">{openReq.map(o => <Mission key={o.id} o={o} />)}</ul>
+                : <p className="cx-alldone">All posted objectives are verified. The System has nothing to nag you about. It is unsettled.</p>}
+              {doneReq.length > 0 && <details className="cx-verified">
+                <summary>Verified ({doneReq.length})</summary>
+                <ul className="cx-missions">{doneReq.map(o => <Mission key={o.id} o={o} />)}</ul>
+              </details>}
+            </> : <p className="muted">No objectives have been posted for this week yet.</p>}
             <p className="dim cx-note">Checkmarks appear only after your teacher verifies an objective. Official grades live in Canvas.</p>
           </section>
           {quests.length > 0 && (
@@ -189,5 +200,15 @@ export default async function CrawlerInterface() {
 
       {d.ad && <p className="cx-sponsor"><span>Fictional sponsor</span> {d.ad.name as string}: {d.ad.description as string}</p>}
     </div>
+  )
+}
+
+type Objective = Awaited<ReturnType<typeof getDashboard>>['objectives'][number]
+function Mission({ o }: { o: Objective }) {
+  return (
+    <li className={o.status ? 'done' : ''}>
+      <span role="img" className={`cx-check ${o.status === 'complete' ? 'done' : o.status === 'excused' ? 'excused' : ''}`} aria-label={o.status === 'complete' ? 'Verified complete' : o.status === 'excused' ? 'Excused' : 'Not yet verified'}>{o.status === 'complete' ? '✓' : o.status === 'excused' ? '–' : ''}</span>
+      <div className="grow"><div className="t">{o.title}</div><div className="s"><span className="cat">{o.category}</span>{o.game_label ? ` · ${o.game_label}` : ''} · Week {weekForFloor(o.floor_number)}{o.due_on ? ` · Due ${due(o.due_on)}` : ''}</div></div>
+    </li>
   )
 }

@@ -139,7 +139,7 @@ span.cx-portrait .avatar { width: 100% !important; height: 100% !important; }
 
 /* instruments */
 .cx-instruments { grid-area: inst; display: grid; gap: 0.55rem; align-self: center; }
-.cx-inst { display: grid; gap: 0.4rem; padding: 0.7rem 0.85rem; background: var(--cx-glass); border: 1px solid var(--cx-line); border-radius: 4px; backdrop-filter: blur(10px); color: inherit; text-decoration: none; }
+.cx-inst { display: grid; align-content: start; gap: 0.4rem; padding: 0.7rem 0.85rem; background: var(--cx-glass); border: 1px solid var(--cx-line); border-radius: 4px; backdrop-filter: blur(10px); color: inherit; text-decoration: none; }
 a.cx-inst:hover { border-color: rgba(255, 193, 119, 0.45); }
 .cx-keys { display: flex; gap: 0.35rem; flex-wrap: wrap; }
 .cx-keys > span { display: block; line-height: 0; opacity: 0.75; }
@@ -242,3 +242,14 @@ a.cx-inst:hover { border-color: rgba(255, 193, 119, 0.45); }
 }
 html[data-motion='reduce'] .cx-portrait, html[data-motion='reduce'] .cx-companion > .art, html[data-motion='reduce'] .cx-pedestal i, html[data-motion='reduce'] .cx-live, html[data-motion='reduce'] .cx-xp-bar > span, html[data-motion='reduce'] .cx-xp-bar > span::after { animation: none !important; }
 html[data-contrast='high'] .cx-haze { background: rgba(0, 0, 0, 0.82); }
+
+/* Sprint 7: "what to do next" — the next open objective, right under the level bar. */
+.cx-next { display: grid; gap: 0.15rem; margin-top: 0.8rem; max-width: 26rem; padding: 0.6rem 0.85rem; border-left: 3px solid var(--cx-amber, #ffc177); background: rgba(12, 8, 20, 0.62); border-radius: 0 4px 4px 0; color: inherit; text-decoration: none; backdrop-filter: blur(8px); }
+.cx-next:hover .cx-next-t, .cx-next:focus-visible .cx-next-t { text-decoration: underline; }
+.cx-next:focus-visible { outline: 3px solid #ffc177; outline-offset: 2px; }
+.cx-next-t { font-weight: 800; color: #fff; }
+.cx-next-s { font-size: 0.8rem; color: #a9a1bf; }
+.cx-verified { margin-top: 0.4rem; }
+.cx-verified > summary { cursor: pointer; padding: 0.5rem 0; font: 700 0.74rem var(--f-mono, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: #a9a1bf; }
+.cx-verified > summary:focus-visible { outline: 3px solid #ffc177; outline-offset: 2px; }
+.cx-alldone { margin: 0.4rem 0; color: #cfc8e0; }

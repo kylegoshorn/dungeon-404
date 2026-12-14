@@ -19,3 +19,9 @@
 - If you ever pilot with real students, do it as a **new decision**. Review it with your district first (student data privacy), use crawler tags rather than real names, keep AI drafting off or theme-only, and turn on Supabase backups.
 - Start AI drafting (if wanted) with a monthly limit of around 20 requests, and check `ai_usage` and your Anthropic console.
 - Keep OASIS and Dungeon 404 in separate Vercel and Supabase projects permanently, and never copy environment variables between them.
+
+## Sprint 7 additions
+
+- **Painted artwork is not generated.** Paid image tools are not allowed. See `ART_MANIFEST.md` and `docs/art-prompts.md`; 189 assets are still needed.
+- **Hosted signed-in checks need a person with the demo passcode.** Every Sprint 7 signed-in test ran locally against the same commit.
+- **Sound effects are synthesized tones,** not recorded audio.

@@ -142,6 +142,72 @@ Presentation only: the same `floor_states` and `objectives` queries. The calenda
   - Codex: 57 cards (26 earned), no overflow on desktop or iPad, and Enter opens the large card.
   - npm test 96/96; navigation, privacy and H.A.L.L. E2E pass.
 
+### M5 · Crawler home refinement and final verification
+
+- **Home** (`/crawler`): refined, not rebuilt.
+  - **Next objective:** a cue under the level bar shows the earliest-due open required objective, with its category, due date and how many more are open. It links to the objectives list.
+  - **Objectives list:** open objectives come first, sorted by due date. Verified ones fold into a "Verified (n)" disclosure, so the list holds only what is left to do.
+  - **Instrument tiles** align to the top. This fixes floating content on iPad landscape, which was already there in Sprint 6.
+  - **The page now answers five questions:**
+
+    | Question | Where it is answered |
+    |---|---|
+    | Who am I | name, title, race and class |
+    | Where am I | world and week chips |
+    | What to accomplish | the next-objective cue and the Objectives list |
+    | What I've earned | keycards, loot cache, achievements |
+    | What's next | upcoming unlocks and the map link |
+- **Quiet mode** now also suppresses loot-reveal confetti, matching transmissions. Sound effects already respected it.
+- **Final verification** ran on a local production build, `next start` against the local test database (fictional data):
+
+  | Check | Result |
+  |---|---|
+  | npm test | 96/96 |
+  | Navigation suite | 33 teacher and 24 crawler destinations, no errors |
+  | authz | anonymous users redirected and APIs return 401; students blocked from teacher pages and other checkpoints; teachers blocked from crawler pages |
+  | privacy | crawler B never sees A's history; timed CFU holds announcements (0 spoken) and resumes 5 s after it closes; quiet mode shows the card with no confetti and no speech; sign-out removes the per-user H.A.L.L. keys |
+  | H.A.L.L. E2E | order, suspense, one speaker across tabs, the iPad tap-to-hear chip |
+  | Map keyboard and reduced motion | pass |
+  | Loot reveal at every rarity | pass, on desktop and on iPad with reduced motion |
+  | Home keyboard | Tab reaches the next-objective cue; Enter goes to `#cx-obj` |
+
+- **Screens:** desktop 1440×900, iPad Pro 11 portrait and landscape, and iPhone 13, across home, map, loot and achievements, for both Sprint 6 and Sprint 7.
+  - No horizontal overflow, no console errors, and every `<img>` has a width and height.
+  - **Image weight:** the map adds about 50 KB for its three world backdrops (existing scene files). Keycards, crates and H.A.L.L. are inline SVG with no downloads.
+  - Screenshots and before/after comparisons are in `docs/sprint7/` (see its README).
+- **Unchanged:** teacher dashboard files, schema and migrations, env files and `scripts/db.ts`. Confirmed with `git diff 86ad2c2`.
+
+### Sprint 7 known limitations
+
+- **No painted art was generated.** The only image tools are paid, and the sprint forbids paid services.
+  - The asset list has 268 entries: 69 bundled (higher-resolution versions wanted), 10 final vector and 189 needed. `docs/art-prompts.md` has a prompt for each.
+  - Until painted files exist, bosses, companions, items and achievements keep their original vector glyphs.
+- **Hosted signed-in testing was not possible from this sandbox.** The preview host is outside the sandbox network allowlist, and signing in needs `DEMO_PASSCODE`, which was deliberately not requested.
+  - Hosted checks were limited to anonymous GETs and Vercel build status.
+  - Every signed-in check ran locally against the identical commit.
+- **World panels reuse the existing 416 px week scenes**, blurred. They look soft on very large screens until the 21:9 panoramas exist.
+- **Sound effects are synthesized tones** (Web Audio), not recorded audio. The loot sequence uses the existing `sting`, `chime`, `fanfare` and `legendary` cues.
+- **The Codex detail panel** shows both "Earned" (on the card) and "Acquired" (in the text) for achievements. This is minor duplication.
+
+### Sprint 8 recommendations
+
+1. Generate the painted assets from `docs/art-prompts.md`, highest impact first:
+   - the 3 world panoramas;
+   - the 9 bosses;
+   - the 20 companions;
+   - the 57 achievement-card artworks;
+   - the 100 item icons.
+
+   Add each id to `ADDED_PAINTED`; no other code change is needed.
+2. Run the hosted preview checklist yourself, signed in with the demo passcode, on a real classroom iPad:
+   - sign in as JellyNinja94, then as a second crawler on the same device;
+   - open a box;
+   - run a timed CFU from the teacher view;
+   - toggle quiet mode.
+3. Optional recorded or licensed sound for the legendary reveal and boss intros. Free sources only, or your approval for anything paid.
+4. A world-transition cinematic when a teacher opens Week 4 or Week 7: a one-time full-screen card, reusing the transmission queue so CFU holds still apply.
+5. Merge Sprint 7 to production only after your approval. The rollback target stays `dpl_DnC3sRbfFV6xo399yoqSqqNaGg6p`, which is `bfc6ff4`.
+
 ## Sprint 6 · The OASIS Crawler Experience (`feature/cinematic-crawler`)
 
 Branding: **THE OASIS PRESENTS · DUNGEON 404 · THE CLASSROOM CRAWL**, "Education is mandatory. Escape not found." Glimmerdyne and H.A.L.L. Monitor are kept. The premise is in `BRAND.premise` (`src/lib/worlds.ts`). No migrations, `AUTO_MIGRATE=false`, no XP, achievement or authentication rule changes.

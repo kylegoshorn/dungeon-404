@@ -10,7 +10,7 @@ import { revealLine, revealPlan } from '@/lib/loot/reveal'
 import { Confetti } from '@/components/announcer'
 import { RARITY, RARITIES, type Rarity } from '@/lib/art/kit'
 import { openBoxAction } from '@/app/actions/crawler'
-import { play, reducedMotion } from '@/lib/client/sfx'
+import { loadPrefs, play, reducedMotion } from '@/lib/client/sfx'
 import { nudge } from '@/lib/client/hall'
 
 type Box = { id: string; box_id: string; source: string; name: string; data: Record<string, unknown> }
@@ -69,7 +69,7 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
         const r = result ? RARITY[result.rarity] : null
         return (
         <div className={`overlay rv-overlay${result && stage !== 'opening' ? ` r-${result.rarity}` : ''}`} role="dialog" aria-modal="true" aria-label={stage === 'reveal' && result ? `You received ${result.item.name}` : 'Opening box'}>
-          {stage === 'reveal' && plan && plan.confetti > 0 && !reducedMotion() && <Confetti count={plan.confetti} />}
+          {stage === 'reveal' && plan && plan.confetti > 0 && !reducedMotion() && !loadPrefs().quiet && <Confetti count={plan.confetti} />}
           {stage === 'opening' && <div className="reveal rv-opening">
             <div className="rv-stage"><LootCrate box={crateOf(active)} size={210} state="shaking" /></div>
             <p className="mono" style={{ color: 'var(--term)' }}>UNSEALING {active.name.toUpperCase()}…</p>

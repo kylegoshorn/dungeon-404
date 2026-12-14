@@ -136,3 +136,15 @@ Use the components in `src/components/game-art.tsx`. Do not draw new key or box 
   - Never use purchase or urgency wording.
 - **Rarity is always written as text** (`RarityBadge`, the card's rarity label) next to its colour.
 - **Achievements:** use `AchievementCard` for collectible displays. Do not reveal a locked achievement's name in the card; the "How to get it" condition stays in the detail panel.
+
+## Crawler home hierarchy (Sprint 7)
+
+Keep this order of questions:
+
+1. Who am I: identity.
+2. Where am I: the world and week chips.
+3. What to do: the next-objective cue directly under the level bar.
+4. What I've earned: the instruments.
+5. What's next: unlocks and the map.
+
+Open academic objectives always come first. Verified ones fold away. Do not add more tiles to the stage; new status belongs in an existing instrument.
