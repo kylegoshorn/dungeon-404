@@ -92,7 +92,12 @@ export async function syncContent(db: Db) {
   })
 }
 
+/** Tables added by later migrations; a hosted database may not have them yet. Truncated only if present. */
+const OPTIONAL_TABLES = ['broadcast_ratings', 'broadcast_songs', 'broadcast_suggestions', 'weekly_xp_import_awards', 'weekly_xp_import_batches']
+
 export async function wipeAll(q: Queryable) {
+  const present = (await q.query<{ t: string | null }>('select to_regclass(x)::text as t from unnest($1::text[]) x', [OPTIONAL_TABLES])).map(r => r.t).filter(Boolean)
+  if (present.length) await q.query(`truncate table ${present.join(', ')} restart identity cascade`)
   await q.query(`truncate table live_board_cards, live_responses, live_roster, live_xp_awards, live_correct_awards, live_questions,
     cfu_question_revisions, cfu_questions, cfu_lessons, announcements, xp_events, loot_boxes, inventory, achievements_earned, objective_progress, project_help, help_overrides,
     event_participants, classroom_events, floor_states, objectives, seating_charts, students, classrooms, seasons, sessions, login_attempts, audit_log, ai_usage, content, app_users, settings restart identity cascade`)
@@ -257,5 +262,32 @@ async function seedDemo(q: Queryable) {
       await q.query(`insert into achievements_earned(student_id, achievement_id) values ($1,'ach-event-participant') on conflict do nothing`, [sid])
     }
   }
+  await seedBroadcast(q, season.id, teacherId, rand)
   await q.query(`insert into audit_log(actor_id, action, entity_type, entity_id, metadata) values ($1,'demo.seed','system','demo','{}'::jsonb)`, [adminId])
+}
+
+/** Demo Broadcast Room history: three closed weeks with fictional ratings (no XP, as in OASIS). Skipped before migration 003. */
+async function seedBroadcast(q: Queryable, seasonId: string, teacherId: string, rand: () => number) {
+  const [ready] = await q.query<{ ok: boolean }>(`select to_regclass('public.broadcast_songs') is not null as ok`)
+  if (!ready.ok) return
+  const songs = [
+    { week: 1, title: 'September', artist: 'Earth, Wind & Fire', year: 1978, bias: 4.4 },
+    { week: 2, title: 'Mr. Blue Sky', artist: 'Electric Light Orchestra', year: 1977, bias: 3.9 },
+    { week: 3, title: 'Take On Me', artist: 'a-ha', year: 1985, bias: 3.4 },
+  ]
+  const comments = ['Classic. Instant good mood.', 'The music video is wild.', 'Not my style but the beat is good.', 'Played this twice at home.', 'Too old for me lol', 'The ending is the best part.', '']
+  const pupils = await q.query<{ user_id: string; classroom_id: string; grade: string }>('select s.user_id, s.classroom_id, c.grade from students s join classrooms c on c.id = s.classroom_id order by s.crawler_name')
+  for (const [i, x] of songs.entries()) {
+    const days = 21 - i * 7
+    const [song] = await q.query<{ id: string }>(`insert into broadcast_songs(season_id, week_number, song_title, artist, release_year, status, created_by, published_at, opened_at, closed_at, created_at)
+      values ($1,$2,$3,$4,$5,'closed',$6, now() - make_interval(days => $7::int), now() - make_interval(days => $7::int), now() - make_interval(days => $7::int) + interval '1 hour', now() - make_interval(days => $7::int)) returning id`,
+    [seasonId, x.week, x.title, x.artist, x.year, teacherId, days])
+    for (const p of pupils) {
+      if (rand() < 0.3) continue
+      const rating = Math.max(1, Math.min(5, Math.round(x.bias + (rand() - 0.5) * 3)))
+      const comment = rand() < 0.4 ? comments[Math.floor(rand() * comments.length)] : ''
+      await q.query('insert into broadcast_ratings(song_id, student_id, rating, comment, classroom_id, grade, submitted_at) values ($1,$2,$3,$4,$5,$6, now() - make_interval(days => $7::int))',
+        [song.id, p.user_id, rating, comment, p.classroom_id, p.grade, days])
+    }
+  }
 }

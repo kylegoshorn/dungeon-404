@@ -22,7 +22,7 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 |---|---|---|
 | CFU / Live Check / Live Poll | ✅ Restored | Assignment 3: full bank, timers, moderation, XP and history. Uses polling instead of Realtime; visual redesign pending. |
 | Curriculum question bank (115 lessons, 460 + 4 questions) | ❌ Missing | Assignment 3 imports it unchanged. |
-| Weekly music video, ratings and reviews (Friday Throwback / Music Time Capsule) | ❌ Missing | |
+| Weekly music video, ratings and reviews (Friday Throwback / Music Time Capsule) | ✅ Restored (Sprint 3 M2) as the Broadcast Room; hosted activation needs migration 003 approval | |
 | Weekly XP CSV import | ❌ Missing | |
 | Student awards (Weekly Awards / Hall of Fame) | 🟡 Partial | Dungeon 404 has achievements, but no titled weekly award with a custom XP bonus or homepage feed. |
 | Grade-level leaderboards | 🟡 Partial | Only per-class rankings (opt-in). No grade Top 3, global High Five or teacher Top 10. |
@@ -78,7 +78,7 @@ OASIS is the reference throughout: migrations `20261009*`, `20261028*`, `2026103
 
 ---
 
-## 2. Weekly music video, ratings and reviews — ❌ Missing
+## 2. Weekly music video, ratings and reviews — ✅ Restored as the Broadcast Room (Sprint 3 · Milestone 2)
 
 OASIS reference: `20261002_friday_throwback.sql`, `src/app/my-oasis/*`, the *Music Time Capsule* section of `src/app/teacher/page.tsx`, and `src/app/teacher/music-reviews`.
 
@@ -88,9 +88,27 @@ OASIS reference: `20261002_friday_throwback.sql`, `src/app/my-oasis/*`, the *Mus
 - **Quarter archive** closes any open song.
 - No XP is attached.
 
-**Dungeon 404:** nothing equivalent. A port needs:
-- a moderation decision on whether student comments are shown publicly (OASIS shows them only to the teacher);
-- a URL allow-list for video links.
+**Dungeon 404 (Sprint 3 · Milestone 2):** `/teacher/broadcast`, `/teacher/broadcast/[id]` and the "📻 The Broadcast Room" panel on `/crawler`. Code: `src/lib/broadcast.ts`, `src/app/actions/broadcast.ts`, `db/migrations/003_broadcast_room.sql`; tests: `tests/broadcast.test.ts`.
+
+| OASIS rule | Dungeon 404 |
+|---|---|
+| Teacher enters title, artist, optional year, optional http(s) video link | ✅ Same validation (1–140 / 1900–2100 / http(s) ≤ 500). The video is shown **as a link only** (opens in a new tab), never embedded. Optional week number (defaults to the season's calendar week). |
+| Opening a song closes any open song; one open song per season | ✅ Enforced by a season advisory lock **and** a unique partial index. |
+| Close voting | ✅ Plus *reopen* (current season only; ratings already given stay final). |
+| Publishing controls | ➕ Draft → published (visible, voting not open) → open → closed. Unused drafts can be deleted; anything that was live stays in the archive. Title/artist/year/link/week can be edited. |
+| One final rating per student, 1–5, comment ≤ 200, no edits | ✅ Primary key `(song_id, student_id)`; duplicates are refused. |
+| Only active students in the current season can vote | ✅ Active account + active class + song in the active season + song status `open`. |
+| Comments are teacher-only; students see the class average and vote count | ✅ The student view never returns comments (tested). |
+| Review page: teacher only, 50 per page, names, period, newest first | ✅ Plus filters (class, rating, status, written-only) and **private review management**: mark reviewed / hidden / new. Hidden reviews leave the list but still count. Teachers see only students in their own classes; admins see all. |
+| Past songs with average and vote count ("Past Relics") | ✅ Archive across seasons with search (title/artist), filters (season, status, grade for the ratings), sort (newest, oldest, highest rated, most votes, title) and paging (25). |
+| — | ➕ Statistics per song: overall, by grade and by class (votes, average, 1–5 counts) and a rating-distribution bar chart. |
+| — | ➕ Optional moderated song suggestions (off by default): max 3 pending per student, never shown to other students, approval only creates a draft for the teacher. |
+| Quarter archive closes the open song | ✅ Starting a new season closes the previous season's open song. |
+| No XP | ✅ Ratings never touch XP (tested: XP unchanged after voting). |
+
+Grade and class are snapshotted on each rating, so moving a student later does not rewrite past statistics. Demo data: 3 closed fictional-class songs with about 70% participation and short fictional comments.
+
+**Limitation:** the hosted database does not have migration 003 yet (pending approval). Until it is applied, the teacher page shows a "not activated" notice and the student panel is hidden; nothing else changes.
 
 ---
 
@@ -234,12 +252,12 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 
 | Workflow | OASIS | Dungeon 404 |
 |---|---|---|
-| Quarter control | Calendar start/end dates, archive (typed confirmation; deactivates students, clears display, closes registration and music), start next quarter (season key, Q1–4, dates) | 🟡 Seasons: create/activate/archive with carry-over options |
+| Quarter control | Calendar start/end dates, archive (typed confirmation; deactivates students, clears display, closes registration and music), start next quarter (season key, Q1–4, dates) | 🟡 Seasons: create/activate/archive with carry-over options (a new season closes the open Broadcast Room song) |
 | Week control | Weeks 1–9, "Start Week 1 Today", world derived from week | ❌ (floors replace weeks) |
 | Boss reveal / hide all | Locked to the scheduled week; audit-logged | 🟡 Floor boss release/defeat |
 | Class display content | Per grade: Bell Work, Today's Plan, Success Looks Like, Standards | ❌ |
 | Live Check / CFU Library / History | Yes | ✅ `/teacher/cfu` |
-| Music Time Capsule | Yes | ❌ |
+| Music Time Capsule | Yes | ✅ `/teacher/broadcast` (needs migration 003 on hosted) |
 | Weekly XP import | Yes | ❌ |
 | Student awards | Yes | 🟡 achievements |
 | Quick Points seating, project help | Yes | ✅ |
@@ -272,7 +290,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 3. **Weekly XP CSV import.** Needs a stable external student code first; reuse `awardXp` with `request_id` and `setKeycard`.
 4. **Weekly awards** feed with custom title and bonus. This can reuse achievements as the storage layer.
 5. **Grade leaderboards** (opt-in, gamer tag only) and a teacher Top 10.
-6. **Music Time Capsule.**
+6. ~~**Music Time Capsule.**~~ — restored in Sprint 3 Milestone 2 as the Broadcast Room.
 7. **Mission Timer.**
 8. **Seating polish:** 180° teacher view with landmarks and a Home Screen manifest.
 

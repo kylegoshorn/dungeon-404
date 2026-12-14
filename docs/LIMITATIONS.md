@@ -10,7 +10,8 @@
 7. **The projector refreshes every 15 seconds** instead of updating live in real time.
 8. **The voice uses the browser's built-in text-to-speech**, so quality and available voices vary by device. Sound effects are synthesized with WebAudio.
 9. **Live Checkpoint (CFU) uses polling, not Realtime.** Teacher and projector views poll every 3 seconds and students every 4 seconds. Timers are enforced by the server clock, so late answers are rejected whatever the browser shows. The interface is functional only; the visual redesign is pending. The 115-item True/False wording revision from OASIS is not imported because it is still pending approval there. Migration `002_live_checkpoint.sql` is applied to the hosted database (Sprint 3); the bank is imported on the first staff visit to the CFU page.
-10. **Hardware testing:** only emulated iPad, desktop and projector sizes in Chromium were tested, not physical iPads or Safari.
+10. **Broadcast Room (music) is not active on the hosted database yet.** It needs migration `003_broadcast_room.sql`, which is documented in HANDOFF.md and waits for the teacher's approval. Until then the teacher page says so and the student panel stays hidden. Video links are shown as links only (never embedded), and the interface is functional, not styled.
+11. **Hardware testing:** only emulated iPad, desktop and projector sizes in Chromium were tested, not physical iPads or Safari.
 
 ## Recommendations
 - Before sharing a public URL, set `DEMO_PASSCODE` and `ADMIN_PASSCODE`, and set `DEMO_MODE=false` when you aren't demonstrating. Without `ADMIN_PASSCODE`, administrator access is disabled on deployments.

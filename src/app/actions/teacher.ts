@@ -14,6 +14,7 @@ import { normalizeConfig } from '@/lib/game/config'
 import { assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent, SEAT_LAYOUT } from '@/lib/teacher-data'
 import { hashSecret, wipeAll, seedAll } from '@/lib/seed'
 import { FLOORS } from '@/lib/content/world'
+import { closeSeasonSongs } from '@/lib/broadcast'
 
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -256,6 +257,7 @@ export async function createSeasonAction(input: { name: string; theme: string; s
     for (const d of [input.startsOn, input.endsOn]) if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new GameError('Dates are required')
     const prev = await activeSeasonId(q)
     if (prev) await q.query(`update seasons set status = 'archived', archived_at = now() where id = $1`, [prev])
+    if (prev) await closeSeasonSongs(q, prev) // OASIS: archiving the quarter closes the open song
     const [s] = await q.query<{ id: string }>(`insert into seasons(name, theme, starts_on, ends_on, status, carryover) values ($1,$2,$3,$4,'active',$5::jsonb) returning id`,
       [name, input.theme.slice(0, 400), input.startsOn, input.endsOn, j({ identity: true, collection: true, xp: input.carryXp })])
     for (const grade of ['6th', '7th', '8th']) for (const f of FLOORS) {

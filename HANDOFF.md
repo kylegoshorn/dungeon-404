@@ -12,6 +12,63 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ---
 
+## Sprint 3 · Milestone 2 — The Broadcast Room (OASIS Friday Throwback / Music Time Capsule)
+
+**Status: built and tested locally. Not active on the hosted database, because migration 003 needs your approval first.**
+
+### What it does
+- **Teacher, `/teacher/broadcast`** (new nav link "Broadcast Room"):
+  - Add the song of the week (title, artist, year, week, video link) as a draft, published, or open for voting.
+  - Controls: publish / unpublish / open voting / close voting / reopen / edit details / delete unused draft. Only one song can be open per season, and opening one closes the other.
+  - Live statistics for any song: average, votes out of active students, a 1–5 distribution chart, and tables by grade and by class.
+  - Historical archive across seasons: search, season/status/grade filters, five sort orders, 25 per page.
+  - Moderated song suggestions (off by default) with an approve → draft / decline queue.
+- **Teacher, `/teacher/broadcast/[id]`**: private reviews (name, crawler name, class, rating, note, time), 50 per page, filtered by class, rating, status or written-only. Mark reviewed / hidden / new. Teachers see only their own classes; admins see all.
+- **Student, `/crawler`**: the "📻 The Broadcast Room" panel shows the song, year and video link (link only, never embedded).
+  - One final 1–5 rating with an optional 200-character note that only teachers read; after voting, the class average and vote count.
+  - Optional suggestion form when the teacher turns it on.
+- **No XP for music ratings** (policy unchanged; tested).
+- OASIS privacy rules kept: comments never reach students or the projector; only active students in the active season can vote; the student id always comes from the session.
+
+### Files
+- `db/migrations/003_broadcast_room.sql`
+- `src/lib/broadcast.ts`
+- `src/app/actions/broadcast.ts`
+- `src/app/teacher/broadcast/{page,client}.tsx` and `src/app/teacher/broadcast/[id]/page.tsx`
+- `src/components/broadcast/{panel,forms}.tsx`
+- `src/components/rating-distribution.tsx`
+- `tests/broadcast.test.ts` (9 tests)
+- Seed: `seedBroadcast` in `src/lib/seed.ts`. On a fresh demo database it adds 3 closed songs with fictional ratings.
+- A new season now closes the previous season's open song (`createSeasonAction`). The suggestion toggle is stored as `broadcastSuggestions` in the settings config.
+
+**Note on commit d1ad9fd:** the Milestone 1 report commit accidentally also included the first versions of `003_broadcast_room.sql`, `src/lib/broadcast.ts` and `tests/broadcast.test.ts`, because untracked files were picked up. They had no runtime effect: nothing imported them, and the hosted database does not have 003. The Milestone 2 commit completes them. History was left as is rather than force-pushed.
+
+### Migration 003: approval needed before it is applied to the hosted Dungeon 404 database
+It only **adds**; it changes no existing table or row:
+- 3 new tables:
+  - `broadcast_songs`, with a unique partial index for one open song per season;
+  - `broadcast_ratings`, with primary key (song, student), rating 1–5 and note ≤ 200;
+  - `broadcast_suggestions`.
+- 6 indexes and 1 foreign key between the new tables.
+- Row-level security enabled on all three tables, and `anon`/`authenticated` privileges revoked (the same posture as 001/002: only the server connection reads them).
+- No changes to students, XP, settings rows, users or classrooms. The suggestion toggle defaults to off with no settings write.
+- The hosted database does not get the 3 demo songs. Seeding only runs on a fresh database; you would add real weekly songs yourself.
+- How it would be applied: the same procedure as 002.
+  - One transaction with the migration advisory lock, a guard that 003 isn't already recorded, then `insert into schema_migrations`.
+  - Before/after checksums of students, XP totals and settings.
+  - `AUTO_MIGRATE` stays `false`.
+
+### Tests run
+- `npm test`: **50/50** on PGlite and **50/50** on a local Postgres 16. `tsc` is clean, and `next build` passes.
+- Local browser run (Chromium, local Postgres, demo mode, fictional data), with no console errors:
+  - nav link; archive (3 seeded songs); search "blue" and "highest rated, 7th grade";
+  - teacher adds and opens a song; a student rates 4★ with a note and sees the class average; the note is not visible to that student or to another student;
+  - a suggestion is sent → approved into a draft; the review is hidden → it shows under the "hidden" filter;
+  - voting closed; a student who opens `/teacher/broadcast` is redirected to `/crawler`.
+- Not tested on the hosted preview, because the hosted database has no 003.
+
+---
+
 ## Sprint 3 · Milestone 1 — Hosted CFU activated
 
 ### Vercel environment (verified without reading any secret value)

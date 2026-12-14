@@ -256,7 +256,8 @@ export async function archive(q: Queryable, f: ArchiveFilter = {}) {
 }
 
 export const REVIEW_PAGE = 50
-export type ReviewFilter = { classroomId?: string; rating?: number; status?: string; withComments?: boolean; page?: number }
+/** scope: the classrooms this staff member manages (null = admin, every class). Student names never leave that scope. */
+export type ReviewFilter = { classroomId?: string; rating?: number; status?: string; withComments?: boolean; page?: number; scope?: string[] | null }
 
 /** Private teacher review list (OASIS /teacher/music-reviews): names, class, newest first, 50 per page. */
 export async function reviews(q: Queryable, songId: string, f: ReviewFilter = {}) {
@@ -264,10 +265,11 @@ export async function reviews(q: Queryable, songId: string, f: ReviewFilter = {}
   const rating = Number.isInteger(f.rating) && f.rating! >= 1 && f.rating! <= 5 ? f.rating! : null
   const cls = f.classroomId && /^[0-9a-f-]{36}$/i.test(f.classroomId) ? f.classroomId : null
   const page = Number.isInteger(f.page) && f.page! > 0 ? f.page! : 1
-  const params = [songId, cls, rating, status, f.withComments === true]
+  const params = [songId, cls, rating, status, f.withComments === true, f.scope ?? null]
   // Hidden reviews are left out unless the teacher filters for them.
   const where = `r.song_id = $1 and ($2::uuid is null or r.classroom_id = $2::uuid) and ($3::int is null or r.rating = $3) and
-    (case when $4::text is null then r.review_status <> 'hidden' else r.review_status = $4 end) and (not $5 or btrim(r.comment) <> '')`
+    (case when $4::text is null then r.review_status <> 'hidden' else r.review_status = $4 end) and (not $5 or btrim(r.comment) <> '')
+    and ($6::uuid[] is null or r.classroom_id = any($6::uuid[]))`
   const rows = await q.query<Row>(`select r.student_id, r.rating, r.comment, r.review_status, r.submitted_at, r.grade, c.name as class_name, s.real_name, s.crawler_name
     from broadcast_ratings r join classrooms c on c.id = r.classroom_id join students s on s.user_id = r.student_id
     where ${where} order by r.submitted_at desc, r.student_id limit ${REVIEW_PAGE} offset ${(page - 1) * REVIEW_PAGE}`, params)
@@ -275,25 +277,28 @@ export async function reviews(q: Queryable, songId: string, f: ReviewFilter = {}
   return { rows, total: count.n, page, pages: Math.max(1, Math.ceil(count.n / REVIEW_PAGE)) }
 }
 
-export async function setReviewStatus(q: Queryable, actorId: string, songId: string, studentIds: string[], status: string) {
+export async function setReviewStatus(q: Queryable, actorId: string, songId: string, studentIds: string[], status: string, scope: string[] | null = null) {
   if (!(REVIEW_STATUSES as readonly string[]).includes(status)) throw new GameError('Unknown review status')
   if (!studentIds.length || studentIds.length > 200) throw new GameError('Choose 1–200 reviews.')
-  const rows = await q.query('update broadcast_ratings set review_status = $3 where song_id = $1 and student_id = any($2::uuid[]) returning student_id', [songId, studentIds, status])
+  const rows = await q.query(`update broadcast_ratings set review_status = $3 where song_id = $1 and student_id = any($2::uuid[])
+    and ($4::uuid[] is null or classroom_id = any($4::uuid[])) returning student_id`, [songId, studentIds, status, scope])
+  if (rows.length !== new Set(studentIds).size) throw new GameError('One or more of those reviews is not in your classes.', 403)
   await audit(q, actorId, 'broadcast.review_status', 'broadcast_song', songId, { status, count: rows.length })
   return rows.length
 }
 
-export async function suggestionQueue(q: Queryable, status = 'pending') {
+export async function suggestionQueue(q: Queryable, status = 'pending', scope: string[] | null = null) {
   const st = ['pending', 'approved', 'declined'].includes(status) ? status : 'pending'
   return q.query<Row>(`select g.id, g.song_title, g.artist, g.note, g.status, g.created_at, s.real_name, s.crawler_name, c.name as class_name
     from broadcast_suggestions g join students s on s.user_id = g.student_id join classrooms c on c.id = s.classroom_id
-    where g.status = $1 order by g.created_at ${st === 'pending' ? 'asc' : 'desc'} limit 100`, [st])
+    where g.status = $1 and ($2::uuid[] is null or c.id = any($2::uuid[])) order by g.created_at ${st === 'pending' ? 'asc' : 'desc'} limit 100`, [st, scope])
 }
 
 /** Approve: becomes a teacher-owned draft (the teacher still decides when to publish). Decline: kept privately. */
-export async function reviewSuggestion(q: Queryable, actorId: string, id: string, decision: 'approve' | 'decline') {
-  const [g] = await q.query<Row>(`update broadcast_suggestions set status = $2, reviewed_by = $3, reviewed_at = clock_timestamp()
-    where id = $1 and status = 'pending' returning song_title, artist`, [id, decision === 'approve' ? 'approved' : 'declined', actorId])
+export async function reviewSuggestion(q: Queryable, actorId: string, id: string, decision: 'approve' | 'decline', scope: string[] | null = null) {
+  const [g] = await q.query<Row>(`update broadcast_suggestions g set status = $2, reviewed_by = $3, reviewed_at = clock_timestamp()
+    where g.id = $1 and g.status = 'pending' and ($4::uuid[] is null or exists (select 1 from students s where s.user_id = g.student_id and s.classroom_id = any($4::uuid[])))
+    returning song_title, artist`, [id, decision === 'approve' ? 'approved' : 'declined', actorId, scope])
   if (!g) throw new GameError('Suggestion already reviewed or not found.')
   await audit(q, actorId, `broadcast.suggestion.${decision}`, 'broadcast_suggestion', id)
   if (decision === 'approve') return createSong(q, actorId, { songTitle: g.song_title, artist: g.artist }, 'draft', id)

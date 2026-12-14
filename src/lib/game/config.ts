@@ -22,6 +22,7 @@ export type GameConfig = {
   expectations: string[]
   gradeCategories: { name: string; weight: number; gameLabel: string }[]
   xpReasons: string[]
+  broadcastSuggestions: boolean
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -60,6 +61,7 @@ export const DEFAULT_CONFIG: GameConfig = {
     { name: 'Mini-challenges', weight: 40, gameLabel: 'Side Quests' },
     { name: 'Quizzes', weight: 20, gameLabel: 'Corporate Evaluations' },
   ],
+  broadcastSuggestions: false, // Broadcast Room: optional, moderated student song suggestions
   xpReasons: ['Bell work', 'Participation', 'Typing practice', 'Helping a classmate', 'Focused work', 'Great question', 'Mini-challenge', 'Project milestone'],
 }
 
@@ -101,6 +103,7 @@ export function normalizeConfig(raw: unknown): GameConfig {
     ai: { enabled: r.ai?.enabled === true, monthlyRequestLimit: int(r.ai?.monthlyRequestLimit, 0, 10000, 0), model: typeof r.ai?.model === 'string' && /^[a-z0-9.-]{3,60}$/.test(r.ai.model) ? r.ai.model : d.ai.model },
     expectations: Array.isArray(r.expectations) && r.expectations.every(s => typeof s === 'string') ? r.expectations.slice(0, 20) : d.expectations,
     gradeCategories: Array.isArray(r.gradeCategories) ? r.gradeCategories : d.gradeCategories,
+    broadcastSuggestions: r.broadcastSuggestions === true,
     xpReasons: Array.isArray(r.xpReasons) && r.xpReasons.every(s => typeof s === 'string') ? r.xpReasons.slice(0, 20) : d.xpReasons,
   }
 }

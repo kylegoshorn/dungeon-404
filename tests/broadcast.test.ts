@@ -138,3 +138,26 @@ test('moderated suggestions: off by default, limited, private, approval creates 
   await fails(tx(q => reviewSuggestion(q, teacherId, queue[1].id as string, 'approve')), /already reviewed/)
   await tx(q => setSuggestions(q, teacherId, false))
 })
+
+test('teacher scope: reviews and suggestions stay inside the classes a teacher manages', async () => {
+  const [song] = await db.query<{ id: string }>(`select id from broadcast_songs where song_title = 'September'`)
+  const classes = await db.query<{ id: string; name: string }>('select id, name from classrooms order by period')
+  const own = [classes[0].id]
+  const scoped = await tx(q => reviews(q, song.id, { scope: own }))
+  const all = await tx(q => reviews(q, song.id, {}))
+  assert.ok(scoped.total > 0 && scoped.total < all.total)
+  assert.ok(scoped.rows.every(r => r.class_name === classes[0].name))
+  const [outsider] = await db.query<{ student_id: string }>('select student_id from broadcast_ratings where song_id = $1 and classroom_id <> $2 limit 1', [song.id, own[0]])
+  await fails(tx(q => setReviewStatus(q, teacherId, song.id, [outsider.student_id], 'hidden', own)), /not in your classes/)
+  const [st] = await db.query<{ review_status: string }>('select review_status from broadcast_ratings where song_id = $1 and student_id = $2', [song.id, outsider.student_id])
+  assert.notEqual(st.review_status, 'hidden', 'out-of-scope update rolled back')
+
+  await tx(q => setSuggestions(q, teacherId, true))
+  const [p] = await db.query<{ user_id: string }>(`select s.user_id from students s join app_users u on u.id = s.user_id and u.active where s.classroom_id <> $1 limit 1`, [own[0]])
+  await tx(q => suggestSong(q, p.user_id, { songTitle: 'Scoped Song', artist: 'Someone' }))
+  const mineQ = await tx(q => suggestionQueue(q, 'pending', own))
+  assert.ok(!mineQ.some(g => g.song_title === 'Scoped Song'))
+  const [g] = await db.query<{ id: string }>(`select id from broadcast_suggestions where song_title = 'Scoped Song'`)
+  await fails(tx(q => reviewSuggestion(q, teacherId, g.id, 'decline', own)), /already reviewed or not found/)
+  assert.equal(await tx(q => reviewSuggestion(q, teacherId, g.id, 'decline', null)), null)
+})

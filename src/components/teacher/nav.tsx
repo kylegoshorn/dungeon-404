@@ -7,6 +7,7 @@ const LINKS: [string, string, string?][] = [
   ['/teacher/seating', 'Seating Chart'],
   ['/teacher/help', 'Project Help'],
   ['/teacher/cfu', 'Check for Understanding'],
+  ['/teacher/broadcast', 'Broadcast Room'],
   ['/teacher/objectives', 'Objectives'],
   ['/teacher/campaign', 'Dungeon Campaign', 'Game'],
   ['/teacher/events', 'Classroom Events'],
