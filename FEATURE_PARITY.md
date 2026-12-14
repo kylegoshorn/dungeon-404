@@ -23,7 +23,7 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 | CFU / Live Check / Live Poll | ✅ Restored | Assignment 3: full bank, timers, moderation, XP and history. Uses polling instead of Realtime; visual redesign pending. |
 | Curriculum question bank (115 lessons, 460 + 4 questions) | ❌ Missing | Assignment 3 imports it unchanged. |
 | Weekly music video, ratings and reviews (Friday Throwback / Music Time Capsule) | ✅ Restored (Sprint 3 M2) as the Broadcast Room; hosted activation needs migration 003 approval | |
-| Weekly XP CSV import | ❌ Missing | |
+| Weekly XP CSV import | ✅ Restored (Sprint 3 M3) at `/teacher/xp-import`; hosted activation needs migration 004 approval | |
 | Student awards (Weekly Awards / Hall of Fame) | 🟡 Partial | Dungeon 404 has achievements, but no titled weekly award with a custom XP bonus or homepage feed. |
 | Grade-level leaderboards | 🟡 Partial | Only per-class rankings (opt-in). No grade Top 3, global High Five or teacher Top 10. |
 | Actual classroom seating layout | 🟡 Partial | Same 26-seat shape and seat IDs. No 180° teacher view, landmarks or Home Screen app. |
@@ -112,7 +112,7 @@ Grade and class are snapshotted on each rating, so moving a student later does n
 
 ---
 
-## 3. Weekly XP CSV import — ❌ Missing
+## 3. Weekly XP CSV import — ✅ Restored (Sprint 3 · Milestone 3)
 
 OASIS reference: `20261118220112_weekly_xp_csv_import.sql`, `src/lib/xp-import/model.ts`, `src/components/teacher/weekly-xp-import.tsx`, `src/app/api/weekly-xp`.
 
@@ -135,7 +135,23 @@ OASIS reference: `20261118220112_weekly_xp_csv_import.sql`, `src/lib/xp-import/m
 - **Receipt CSV:** BOM, CSV formula-injection escaping, before/after XP per student.
 - **Per-student "include in weekly XP" toggle** in account management.
 
-**Dungeon 404:** no CSV import of any kind. Students have no external ID equivalent to `NEMS-###`; a stable student code would be needed. The existing `awardXp` with `request_id` idempotency and `setKeycard` are the right building blocks.
+**Dungeon 404 (Sprint 3 · Milestone 3):** `/teacher/xp-import` (nav "Weekly XP Import"). Code: `src/lib/xp-import/model.ts` (parser and receipt, ported line for line), `src/lib/xp-import/server.ts` (preview/apply, ported from the two OASIS SQL functions), `src/app/actions/weekly-xp.ts`, `db/migrations/004_weekly_xp_import.sql`; tests: `tests/weekly-xp.test.ts` (the 5 OASIS model tests plus 8 database tests).
+
+| OASIS rule | Dungeon 404 |
+|---|---|
+| Stable `NEMS-###` ID per student | ✅ New `students.student_code` (unique, `NEMS-` + 3–10 digits). Demo and new students get fictional IDs from NEMS-9001 up; teachers can change an ID to match their roster (audited, unique). |
+| CSV format, limits, strict parser, BOM/CRLF, reordered columns | ✅ Identical. `student_code` is also accepted as the ID column name. |
+| Preview statuses ready / no_change / review / inactive / excluded / already_posted | ✅ Identical. "Inactive" means an archived account or class (Dungeon has no per-quarter student rows). Rows that match no student **in the teacher's own classes** are `review`, and no name is shown. |
+| Overlap detection, including legacy "Weekly XP YYYY-MM-DD to …" reasons | ✅ Identical. Undone (reversed) ledger entries are ignored. |
+| Signed preview, 10-minute expiry | ✅ HMAC-SHA256 with a random key stored in the database (`app_secrets`), so no OASIS or Supabase credential is involved. |
+| Posting: one batch per request id, replay returns the receipt, fresh preview must equal the reviewed preview, conflicts block, balances verified, all-or-nothing | ✅ Identical, in one database transaction with request and season advisory locks and student rows locked in a stable order. Tested with 3 concurrent connections: exactly one posting adds XP. |
+| XP reason `Weekly XP <start> to <end> \| CSV import`; audit `xp.weekly_import` | ✅ Identical; ledger category `weekly_import`. |
+| Keys: one-time bonus per key | ✅ Through Dungeon's `setKeycard` (configurable bonus, default +100 once per season, plus the keycard's loot box). |
+| Receipt CSV (BOM, formula-injection escaping) and recent imports | ✅ Same columns. The receipt can be downloaded after posting and from the paged **Import history** (teachers see their own imports, admins see all). |
+| Per-student "include in weekly XP" toggle | ✅ On the import page, with bulk include/exclude, scoped to the teacher's classes, audited. |
+| — | ➕ "Template with my students' IDs" download and a recent imported-XP ledger view. |
+
+**Limitation:** the hosted database does not have migration 004 yet (pending approval). Until it is applied, the page shows a "not activated" notice.
 
 ---
 
@@ -207,7 +223,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 | Teacher edits real name, gamer tag, period/grade and class. | 🟡 Move between classes only. Crawler-name edits go through the identity tools; **no real-name or tag edit**. |
 | Archive/restore (typed `ARCHIVE` confirmation; server re-verifies user ID plus OASIS ID). | ✅ Deactivate/reactivate (`setStudentActiveAction`). |
 | **Permanent delete.** Typed `DELETE` plus the exact gamer tag; cascades live-check rows; audit keeps the OASIS ID and XP at deletion. | ❌ (deliberately avoided in the demo) |
-| Weekly-XP inclusion toggle. | ❌ (tied to the CSV import) |
+| Weekly-XP inclusion toggle. | ✅ `/teacher/xp-import` → Student IDs and inclusion |
 | Explorer Directory: period tabs, grade filter, search (real name, tag, OASIS ID, class, period), first/last-name sort with last-initial grouping, active/archived view; filters kept after actions. | 🟡 Class roster with search (name/crawler) and sort (name/XP/crawler). No archived view, ID search or grade-wide view. |
 | Bulk XP (+10/+25/+50/−10/custom up to ±500), quick XP and per-student keys. | ✅ Bulk and quick XP with undo, plus keycards. |
 | Reset access code. | ✅ `resetCodeAction` (OASIS has no equivalent: its lunch code is fixed). |
@@ -258,7 +274,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 | Class display content | Per grade: Bell Work, Today's Plan, Success Looks Like, Standards | ❌ |
 | Live Check / CFU Library / History | Yes | ✅ `/teacher/cfu` |
 | Music Time Capsule | Yes | ✅ `/teacher/broadcast` (needs migration 003 on hosted) |
-| Weekly XP import | Yes | ❌ |
+| Weekly XP import | Yes | ✅ `/teacher/xp-import` (needs migration 004 on hosted) |
 | Student awards | Yes | 🟡 achievements |
 | Quick Points seating, project help | Yes | ✅ |
 | Mission Timer (`/timer`) | Presets (Bell Work, Independent, Group, Quiz, Full Class, Quick Reset), custom timers saved locally (12), a paired "No Teacher Questions" countdown, start/pause both | ❌ |
@@ -287,7 +303,7 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 
 1. ~~**CFU / Live Checkpoint**~~ — restored in Assignment 3 (visual redesign by ChatGPT Work still to come).
 2. **Class display content.** Bell Work, Today's Plan, Success Looks Like and Standards per grade. Small and used daily.
-3. **Weekly XP CSV import.** Needs a stable external student code first; reuse `awardXp` with `request_id` and `setKeycard`.
+3. ~~**Weekly XP CSV import.**~~ — restored in Sprint 3 Milestone 3.
 4. **Weekly awards** feed with custom title and bonus. This can reuse achievements as the storage layer.
 5. **Grade leaderboards** (opt-in, gamer tag only) and a teacher Top 10.
 6. ~~**Music Time Capsule.**~~ — restored in Sprint 3 Milestone 2 as the Broadcast Room.

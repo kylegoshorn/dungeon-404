@@ -12,6 +12,69 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ---
 
+## Sprint 3 · Milestone 3 — Weekly XP CSV import (OASIS Weekly XP // CSV Import)
+
+**Status: built and tested locally. Not active on the hosted database, because migration 004 needs your approval first.**
+
+### What it does (`/teacher/xp-import`, new nav link "Weekly XP Import")
+- **CSV upload**, in the same format as OASIS: `oasis_id,xp,week_start,week_end,keys_to_award` (keys optional; any column order; BOM/CRLF accepted; 500 rows / 256 KB).
+  - Templates: blank, or pre-filled with your students' IDs.
+- **Preview** of every row before anything is written: student, class, XP before and after, new keys, key bonus.
+  - Each row gets a status: ready, no change, already posted, needs review, inactive, or excluded.
+  - Duplicate IDs and mixed weeks are rejected.
+  - A week overlapping one already posted needs review, including hand-entered "Weekly XP YYYY-MM-DD to YYYY-MM-DD" awards.
+  - Any row needing review blocks posting.
+- **Posting** requires a confirmation checkbox.
+  - It runs as one all-or-nothing transaction, with an idempotent request id: retrying returns the original receipt and never adds twice.
+  - The reviewed preview is HMAC-signed and valid for 10 minutes; if anything changed since, posting is refused.
+  - Every resulting balance is verified.
+  - XP reason: `Weekly XP <start> to <end> | CSV import`. Audit action: `xp.weekly_import`.
+- **Optional keycard awards** through the normal keycard rules: one-time bonus per season plus the keycard's loot box.
+- **Downloadable receipts**: immediately after posting, and later from the paged Import history.
+- **XP history and audit**: a recent imported-XP ledger on the page. Full per-student history and Undo are on the student page. Every import, ID change and inclusion change is in Audit History.
+- **Stable student IDs and exclusion controls**:
+  - Every student has a unique `NEMS-###` ID; demo IDs start at NEMS-9001 and are fictional.
+  - Teachers can edit IDs to match their roster and bulk include/exclude students.
+  - Everything is scoped to the teacher's own classes (admins see all).
+
+### Files
+- `db/migrations/004_weekly_xp_import.sql`
+- `src/lib/xp-import/{model,server}.ts`
+- `src/app/actions/weekly-xp.ts`
+- `src/app/teacher/xp-import/{page,client}.tsx`
+- `tests/weekly-xp.test.ts` (13 tests)
+
+### Migration 004: approval needed before it is applied to the hosted Dungeon 404 database
+This migration is additive, but unlike 003 it **adds two columns to the existing `students` table**:
+- `student_code text not null unique`, filled automatically from a new sequence `student_code_seq` starting at 9001. On hosted, this gives each existing (fictional) student an ID NEMS-9001, NEMS-9002, … in no particular order. No existing value changes.
+- `include_in_weekly_xp boolean not null default true`.
+
+It also creates:
+- `weekly_xp_import_batches` and `weekly_xp_import_awards`;
+- `app_secrets`, with one row: a random 244-bit preview-signing key generated inside the database and never shown or logged.
+
+All three new tables get RLS enabled and `anon`/`authenticated` privileges revoked.
+
+**What does not change:** XP, levels, keys, settings, users and classrooms. Adding the columns rewrites the `students` table once (75 rows, instant).
+
+**How it would be applied:** the same verified procedure as 002. That means one transaction with the migration lock, then before/after checksums of XP totals, keys and settings, and of student rows with the new columns excluded. `AUTO_MIGRATE` stays `false`.
+
+### Tests run
+- `npm test`: **63/63** on PGlite and **63/63** on local Postgres 16, including 3 real concurrent connections posting the same week (exactly one succeeds). `tsc` is clean, and `next build` passes.
+- Local browser run (Chromium, fictional data), with no console errors:
+  - a duplicate-ID CSV is rejected;
+  - an unmatched ID blocks posting;
+  - excluding a student shows it as "excluded";
+  - a CSV with BOM and reordered columns previews 2 ready / 2 skipped;
+  - posting 165 XP and 1 jade key gives a receipt download whose rows match the database;
+  - history and ledger rows appear, and the history receipt downloads;
+  - re-uploading the same file gives "Nothing new to award";
+  - a duplicate ID edit is refused, and a valid ID edit is saved;
+  - a student who opens the page is redirected to `/crawler`.
+- Not tested on the hosted preview, because the hosted database has no 004.
+
+---
+
 ## Sprint 3 · Milestone 2 — The Broadcast Room (OASIS Friday Throwback / Music Time Capsule)
 
 **Status: built and tested locally. Not active on the hosted database, because migration 003 needs your approval first.**
