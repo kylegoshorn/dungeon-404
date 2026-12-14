@@ -6,15 +6,84 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 ## Branches
 | Branch | Purpose |
 |---|---|
-| `main` | Deployed to production (`dungeon-404.vercel.app`). Do not merge into it without the teacher's approval. |
+| `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
-| `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU restoration (all three done). Every push gets a Vercel *preview* deployment. |
+| `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Sprint 3 · Finalization — migrations 003/004 applied, merged to production
+
+### Recovery plan (prepared and rehearsed before anything was applied)
+- **Code:** the previous production deployment (`dpl_7NU5Fb1sraeVxwuLG51irgG8EK9S`, commit 78651a5) remains the instant-rollback target in Vercel. The new code also runs safely on a database without 003/004, because those pages show a "not activated" notice.
+- **Database:** a rollback script drops the new tables, the two new `students` columns and the sequence, removes the `broadcastSuggestions` key and deletes the two `schema_migrations` rows. Existing rows are untouched.
+  - Rehearsed locally: apply → roll back → the student checksum is identical → apply again succeeds.
+  - Script (in one transaction with lock 404001):
+    `drop table app_secrets, weekly_xp_import_awards, weekly_xp_import_batches; alter table students drop column include_in_weekly_xp, drop column student_code; alter table broadcast_songs drop constraint broadcast_songs_suggestion; drop table broadcast_ratings, broadcast_suggestions, broadcast_songs; update settings set config = config - 'broadcastSuggestions' where id = 1; delete from schema_migrations where name in ('003_broadcast_room.sql','004_weekly_xp_import.sql');`
+
+### Before (hosted Dungeon 404 project `jlcadmjgqupqjjjfajma`, the only connected project; OASIS ref never touched)
+- Migrations: 001 and 002.
+- Counts: 77 users (all demo), 75 students, total XP 29,302 (= sum of the ledger), 3,433 XP events, keys 41/16/6 (copper/jade/crystal), 5 sessions.
+- Checksums:
+  - students (core columns) `1f687a8dcea58d92093d83ec5acd9e78`
+  - keys `72b30a67307166333f427d4dda44f94e`
+  - XP events `540f5bb056ec044fd34fa60ac2767cc8`
+  - settings `c593599eb5af35b18649e37bbd7ab2b9`
+  - classrooms `1d444fb16da1962c045bf1fbddde9939`
+
+### Applied
+- 003 and 004 ran in **one transaction**: migration advisory lock; a guard that the database is at 002 and that 003/004 aren't already recorded; both migrations; both `schema_migrations` rows.
+- A built-in check before commit compared students, XP events, settings, classrooms and user count with the values captured inside the transaction, and verified that every student has a unique ID and the signing key exists. Any difference would have rolled the whole thing back.
+- The same script was rehearsed first on a local copy, including a refused second run.
+
+### Verified after
+- All five checksums are **identical** to before. Migrations: 001–004.
+- Students have IDs NEMS-9001 to NEMS-9075 (unique) and all are included in imports.
+- The new columns, indexes and constraints match the local reference exactly (checksums `a4e54118…`, `032b8cfb…`, `e2a31b22…`).
+- Every public table has RLS. There are 0 table or sequence grants to `anon`/`authenticated`. The Supabase security advisor reports only the expected INFO note "RLS enabled, no policies": these tables are server-only.
+
+### Hosted preview test (commit adc4a0a, fictional demo accounts)
+- I signed in with three short-lived test sessions inserted directly into `sessions` (token hashes only; no passcode was used or seen).
+- **Broadcast Room:**
+  - The teacher created and opened a song.
+  - Student NEMS-9005 rated 5★ with a note; student NEMS-9006 rated 3★ and did not see the note. The average was shown (4/5, 2 votes).
+  - Teacher statistics: 2 of 75 voted. The private review list showed 2 entries.
+  - The teacher closed voting. A student asking for the teacher page was redirected.
+  - **No XP was created by voting** (checked in the database).
+  - Afterwards I deleted the test song and its 2 ratings; the audit entries remain.
+- **Weekly XP Import:**
+  - CSV `NEMS-9005,5,2026-08-03,2026-08-07` → preview "1 ready" → posted.
+  - Receipt downloaded: 378 → 383, verified.
+  - Re-uploading the same file gave "Nothing new to award".
+  - History row, ledger entry (`Weekly XP 2026-08-03 to 2026-08-07 | CSV import`), award row and `xp.weekly_import` audit are all present.
+  - **This +5 XP for fictional student NEMS-9005 was left in place as the audit trail of the test** (summer test week, so it won't collide with a real week).
+- **Authentication** (preview):
+  - Wrong demo passcode → refused. Admin card with wrong passcodes → refused.
+  - Published admin password, with no admin passcode or a wrong one → refused.
+  - Published demo teacher password → refused ("demo cards only").
+  - Wrong password → refused. Published student code → refused.
+  - Signed-out API → 401.
+
+### Session invalidation (security transition)
+- All sessions of demo accounts were deleted **before** the merge: 8, i.e. 5 older sessions plus the 3 test sessions.
+- They were deleted **again** right after production switched to the fixed code: 0 found, so none were created through the old login path in between.
+- Anyone signed in before has to sign in again through the protected demo cards.
+
+### Merge and production
+- `main` was fast-forwarded 78651a5 → adc4a0a (13 commits, including ChatGPT Work's 4 art commits; no merge commit), then to this documentation commit.
+- Production deployment `dpl_FaD7nJXiyforaZ2GPzg52bRRevTT` (adc4a0a) is READY.
+- `/api/health` reports ok and connected, migrations 001–004, seeded.
+- Signed out: `/api/checkpoint` → 401, and `/teacher/xp-import` serves the sign-in page with passcode fields on every demo card.
+- No runtime errors in Vercel.
+- The browser login checks above ran against the preview of the same commit with the same environment variables. My sandbox can't reach the production host directly; production was checked through Vercel's fetch tool.
+- Database after: total XP 29,307 (29,302 + the 5 test XP), keys and settings unchanged, 0 sessions, 0 songs, 1 import batch.
+- `AUTO_MIGRATE=false` was not changed.
 
 ---
 
 ## Sprint 3 · Milestone 3 — Weekly XP CSV import (OASIS Weekly XP // CSV Import)
 
-**Status: built and tested locally. Not active on the hosted database, because migration 004 needs your approval first.**
+**Status: live in production. Migration 004 was applied in Sprint 3 finalization (see above).**
 
 ### What it does (`/teacher/xp-import`, new nav link "Weekly XP Import")
 - **CSV upload**, in the same format as OASIS: `oasis_id,xp,week_start,week_end,keys_to_award` (keys optional; any column order; BOM/CRLF accepted; 500 rows / 256 KB).
@@ -44,7 +113,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 - `src/app/teacher/xp-import/{page,client}.tsx`
 - `tests/weekly-xp.test.ts` (13 tests)
 
-### Migration 004: approval needed before it is applied to the hosted Dungeon 404 database
+### Migration 004 (approved and applied in finalization)
 This migration is additive, but unlike 003 it **adds two columns to the existing `students` table**:
 - `student_code text not null unique`, filled automatically from a new sequence `student_code_seq` starting at 9001. On hosted, this gives each existing (fictional) student an ID NEMS-9001, NEMS-9002, … in no particular order. No existing value changes.
 - `include_in_weekly_xp boolean not null default true`.
@@ -77,7 +146,7 @@ All three new tables get RLS enabled and `anon`/`authenticated` privileges revok
 
 ## Sprint 3 · Milestone 2 — The Broadcast Room (OASIS Friday Throwback / Music Time Capsule)
 
-**Status: built and tested locally. Not active on the hosted database, because migration 003 needs your approval first.**
+**Status: live in production. Migration 003 was applied in Sprint 3 finalization (see above).**
 
 ### What it does
 - **Teacher, `/teacher/broadcast`** (new nav link "Broadcast Room"):
@@ -106,7 +175,7 @@ All three new tables get RLS enabled and `anon`/`authenticated` privileges revok
 
 **Note on commit d1ad9fd:** the Milestone 1 report commit accidentally also included the first versions of `003_broadcast_room.sql`, `src/lib/broadcast.ts` and `tests/broadcast.test.ts`, because untracked files were picked up. They had no runtime effect: nothing imported them, and the hosted database does not have 003. The Milestone 2 commit completes them. History was left as is rather than force-pushed.
 
-### Migration 003: approval needed before it is applied to the hosted Dungeon 404 database
+### Migration 003 (approved and applied in finalization)
 It only **adds**; it changes no existing table or row:
 - 3 new tables:
   - `broadcast_songs`, with a unique partial index for one open song per season;

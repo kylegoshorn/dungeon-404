@@ -22,8 +22,8 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 |---|---|---|
 | CFU / Live Check / Live Poll | ✅ Restored | Assignment 3: full bank, timers, moderation, XP and history. Uses polling instead of Realtime; visual redesign pending. |
 | Curriculum question bank (115 lessons, 460 + 4 questions) | ❌ Missing | Assignment 3 imports it unchanged. |
-| Weekly music video, ratings and reviews (Friday Throwback / Music Time Capsule) | ✅ Restored (Sprint 3 M2) as the Broadcast Room; hosted activation needs migration 003 approval | |
-| Weekly XP CSV import | ✅ Restored (Sprint 3 M3) at `/teacher/xp-import`; hosted activation needs migration 004 approval | |
+| Weekly music video, ratings and reviews (Friday Throwback / Music Time Capsule) | ✅ Restored (Sprint 3 M2) as the Broadcast Room; live in production (migration 003 applied) | |
+| Weekly XP CSV import | ✅ Restored (Sprint 3 M3) at `/teacher/xp-import`; live in production (migration 004 applied) | |
 | Student awards (Weekly Awards / Hall of Fame) | 🟡 Partial | Dungeon 404 has achievements, but no titled weekly award with a custom XP bonus or homepage feed. |
 | Grade-level leaderboards | 🟡 Partial | Only per-class rankings (opt-in). No grade Top 3, global High Five or teacher Top 10. |
 | Actual classroom seating layout | 🟡 Partial | Same 26-seat shape and seat IDs. No 180° teacher view, landmarks or Home Screen app. |
@@ -108,7 +108,7 @@ OASIS reference: `20261002_friday_throwback.sql`, `src/app/my-oasis/*`, the *Mus
 
 Grade and class are snapshotted on each rating, so moving a student later does not rewrite past statistics. Demo data: 3 closed fictional-class songs with about 70% participation and short fictional comments.
 
-**Limitation:** the hosted database does not have migration 003 yet (pending approval). Until it is applied, the teacher page shows a "not activated" notice and the student panel is hidden; nothing else changes.
+**Hosted status:** migration 003 was applied to the Dungeon 404 database during Sprint 3 finalization and the feature is live in production. On a database without 003, the teacher page shows a "not activated" notice and the student panel stays hidden.
 
 ---
 
@@ -151,7 +151,7 @@ OASIS reference: `20261118220112_weekly_xp_csv_import.sql`, `src/lib/xp-import/m
 | Per-student "include in weekly XP" toggle | ✅ On the import page, with bulk include/exclude, scoped to the teacher's classes, audited. |
 | — | ➕ "Template with my students' IDs" download and a recent imported-XP ledger view. |
 
-**Limitation:** the hosted database does not have migration 004 yet (pending approval). Until it is applied, the page shows a "not activated" notice.
+**Hosted status:** migration 004 was applied to the Dungeon 404 database during Sprint 3 finalization and the feature is live in production. Hosted students received fictional IDs NEMS-9001 to NEMS-9075. On a database without 004, the page shows a "not activated" notice.
 
 ---
 
@@ -273,8 +273,8 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 | Boss reveal / hide all | Locked to the scheduled week; audit-logged | 🟡 Floor boss release/defeat |
 | Class display content | Per grade: Bell Work, Today's Plan, Success Looks Like, Standards | ❌ |
 | Live Check / CFU Library / History | Yes | ✅ `/teacher/cfu` |
-| Music Time Capsule | Yes | ✅ `/teacher/broadcast` (needs migration 003 on hosted) |
-| Weekly XP import | Yes | ✅ `/teacher/xp-import` (needs migration 004 on hosted) |
+| Music Time Capsule | Yes | ✅ `/teacher/broadcast` |
+| Weekly XP import | Yes | ✅ `/teacher/xp-import` |
 | Student awards | Yes | 🟡 achievements |
 | Quick Points seating, project help | Yes | ✅ |
 | Mission Timer (`/timer`) | Presets (Bell Work, Independent, Group, Quiz, Full Class, Quick Reset), custom timers saved locally (12), a paired "No Teacher Questions" countdown, start/pause both | ❌ |
