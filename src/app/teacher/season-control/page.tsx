@@ -24,7 +24,7 @@ export default async function SeasonControl({
   if (!(await calendarReady(db)))
     return (
       <div className="stack">
-        <h1>Season Control</h1>
+        <h1>Automation Center</h1>
         <p className="notice warn">
           Season automation is unavailable. Migration 005_season_automation.sql
           requires approval and application to this database. Existing game
@@ -78,7 +78,7 @@ export default async function SeasonControl({
       <div className="page-head">
         <div>
           <div className="kicker">{cls.name}</div>
-          <h1>Season Control</h1>
+          <h1>Automation Center</h1>
         </div>
       </div>
       <section className="panel">
@@ -87,7 +87,7 @@ export default async function SeasonControl({
           {row
             ? initial.paused
               ? 'Paused'
-              : 'Automation active'
+              : 'Enabled · teacher-triggered'
             : 'Not configured'}{' '}
           ·{' '}
           {state.week
@@ -108,6 +108,15 @@ export default async function SeasonControl({
                 : 'Season summary ready'}{' '}
           · Upcoming boss {boss ? 'Week ' + boss : 'None remaining'}
         </p>
+      </section>
+      <section className="panel">
+        <h2>Infrastructure and scheduler health</h2>
+        <dl className="kv"><dt>Calendar infrastructure</dt><dd>Migration 005 available</dd><dt>Automation enabled</dt><dd>{row ? initial.paused ? 'Paused' : 'Yes' : 'No · save a calendar first'}</dd><dt>Scheduler credential</dt><dd>{process.env.SEASON_SCHEDULER_SECRET ? 'Configured' : 'Not configured'}</dd><dt>External scheduler connection</dt><dd>Unverified · a credential alone does not prove connection</dd><dt>Last successful scheduler execution</dt><dd>Unavailable · no durable execution heartbeat is recorded</dd><dt>Recent calendar delivery</dt><dd>{events[0]?.delivered_at ?? 'None recorded'}</dd></dl>
+        <p className="muted">Deliveries may come from teacher activity. They do not establish external scheduler health. Pause processing below; resume by clearing Pause and saving. Manual encounter controls and dry runs use Season Control.</p>
+      </section>
+      <section className="panel">
+        <h2>Weekly story and world schedule</h2>
+        <div style={{overflowX:'auto'}}><table><thead><tr><th>Week</th><th>Dates</th><th>World</th><th>Story / encounter</th></tr></thead><tbody>{initial.weeks.map((w,i)=><tr key={w.start}><td>{i+1}</td><td>{w.start} – {w.end}</td><td>{WORLDS[Math.floor(i/3)].name}</td><td>Weekly episode{[2,5,8].includes(i)?' · Boss reveal':''}{[3,6].includes(i)?' · World transition':''}</td></tr>)}</tbody></table></div>
       </section>
       <section className="panel">
         <h2>Major encounters</h2>
