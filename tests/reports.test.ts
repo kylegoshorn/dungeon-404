@@ -1,7 +1,6 @@
 // Convergence Milestone F: Bell Work history and family reports (fictional data only).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { inflateSync } from 'node:zlib'
 import { bellWeek, openWindow, closeWindow, submit } from './helpers-bell.ts'
 import { attendanceAction, checkIn } from '../src/lib/bell-work/attendance.ts'
 import { savePolicy } from '../src/lib/grading/policy.ts'
@@ -9,21 +8,10 @@ import { approveDaily, approveWeek, addFlag } from '../src/lib/grading/ledger.ts
 import { studentReport, parseRange, reportBlocks, reportCsvRows, reportFileBase } from '../src/lib/grading/reports.ts'
 import { writePdf } from '../src/lib/sheets/pdf-write.ts'
 import { toCsv } from '../src/lib/sheets/xlsx-write.ts'
+import { pdfText } from './helpers-pdf.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
 const config = { dailyPoints: 2, weeklyMax: null, late: { mode: 'percent of daily', value: 50 }, makeup: { mode: 'full credit', value: 0 }, excused: 'exclude from denominator', rubric: 'Fictional rubric.', levels: [] }
-
-/** Text drawn in a PDF: inflate every content stream and pull out the literal strings. */
-function pdfText(pdf: Buffer) {
-  const s = pdf.toString('latin1'), out: string[] = []
-  for (const m of s.matchAll(/stream\r?\n/g)) {
-    const start = m.index! + m[0].length, end = s.indexOf('endstream', start)
-    let body: string
-    try { body = inflateSync(pdf.subarray(start, end)).toString('latin1') } catch { body = s.slice(start, end) }
-    for (const t of body.matchAll(/\(((?:\\.|[^\\)])*)\)\s*Tj/g)) out.push(t[1].replace(/\\([()\\])/g, '$1'))
-  }
-  return out.join('\n')
-}
 
 test('range parsing validates every input', () => {
   const season = '00000000-0000-4000-8000-000000000001'

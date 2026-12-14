@@ -19,8 +19,12 @@ const CSP_REPORT_ONLY = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['@electric-sql/pglite'],
-  outputFileTracingIncludes: { '/**': ['./db/migrations/*.sql', './db/curriculum/*.json'] },
+  serverExternalPackages: ['@electric-sql/pglite', 'fontkit'],
+  outputFileTracingIncludes: {
+    '/**': ['./db/migrations/*.sql', './db/curriculum/*.json'],
+    // Report PDFs embed these fonts (read at request time, so tracing cannot see them).
+    '/teacher/reports/download': ['./assets/fonts/*.ttf'],
+  },
   async headers() {
     return [{
       source: '/(.*)',
