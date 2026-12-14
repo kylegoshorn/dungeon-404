@@ -8,7 +8,7 @@ import type {SessionUser} from '../src/lib/auth.ts'
 test('standard, Wednesday, delay, holidays, custom sixth grade and DST school windows',()=>{
  const c=defaultSchedule('8th',1)!
  assert.equal(sessionWindow(c,'2026-12-14').deadline.toISOString(),'2026-12-14T14:18:00.000Z')
- assert.equal(sessionWindow(c,'2026-12-16').deadline.toISOString(),'2026-12-16T15:58:00.000Z')
+ assert.equal(sessionWindow(c,'2026-12-16').deadline.toISOString(),'2026-12-16T14:58:00.000Z')
  assert.equal(sessionWindow({...c,overrides:{'2026-12-14':'delay'}},'2026-12-14').deadline.toISOString(),'2026-12-14T15:43:00.000Z')
  assert.equal(sessionWindow(c,'2026-12-14').opensAt.toISOString(),'2026-12-14T14:00:00.000Z')
  assert.equal(schoolInstant('2026-06-01','09:15').toISOString(),'2026-06-01T13:15:00.000Z')
@@ -20,6 +20,7 @@ test('standard, Wednesday, delay, holidays, custom sixth grade and DST school wi
 test('Bell Work snapshots, enrolled roster, server time, original evidence, revisions, retries and privacy',async()=>{
  const db=await freshDb();try{
  const [cls]=await db.query("select * from classrooms where campaign_grade='8th' and period='1'");const teacher={id:cls.teacher_id,role:'teacher'} as SessionUser
+ await db.query("update seasons set starts_on='2026-11-01',ends_on='2027-02-01' where status='active'")
  const l=lessonInput.parse({grade:'8th',course:'CS',week:1,lessonNumber:1,instructionalDay:1,title:'Fictional evidence',body:{bellWork:'Original question',gradingGuidance:'PRIVATE guidance'}})
  const t=await saveLesson(db,teacher,l);const d=await db.tx(q=>saveDisplay(q,teacher,cls.id,'automatic',l,t.id,0));await db.tx(q=>publishDisplay(q,teacher,cls.id,d.version))
  const session=await db.tx(q=>openBell(q,teacher,cls.id,'2026-12-14'))

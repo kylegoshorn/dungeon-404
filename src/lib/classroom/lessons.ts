@@ -32,6 +32,7 @@ export async function saveDisplay(q:Queryable,user:SessionUser,classroomId:strin
 }
 export async function publishDisplay(q:Queryable,user:SessionUser,classroomId:string,version:number){
  staff(user);await assertClassroom(q,user,classroomId)
+ await q.query("select pg_advisory_xact_lock(hashtextextended('lesson-display:'||$1,0))",[classroomId])
  const [r]=await q.query('select * from classroom_lessons where classroom_id=$1 for update',[classroomId])
  if(!r||r.version!==version)throw Error('Display changed. Preview the latest saved draft.')
  await q.query('update classroom_lessons set published=$2::jsonb,published_source=$3::jsonb,published_at=now(),version=version+1 where classroom_id=$1',[classroomId,JSON.stringify(publicLesson(lessonInput.parse(r.draft))),JSON.stringify(lessonInput.parse(r.draft))])

@@ -1,3 +1,4 @@
+import {attendanceReady} from './attendance.ts'
 import type {Queryable} from '../db.ts'
 import type {SessionUser} from '../auth.ts'
 import {assertClassroom} from '../access.ts'
@@ -9,7 +10,8 @@ export async function bellReady(q:Queryable){const [r]=await q.query("select to_
 export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown){staff(user);await assertClassroom(q,user,classroomId);const c=scheduleInput.parse(raw);await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id]);await audit(q,user.id,'bell.schedule','classroom',classroomId)}
 export async function openBell(q:Queryable,user:SessionUser,classroomId:string,day:string){
  staff(user);const cls=await assertClassroom(q,user,classroomId)
- const [season]=await q.query("select id from seasons where status='active'");if(!season)throw Error('An active season is required')
+ const [season]=await q.query("select id,starts_on::text,ends_on::text from seasons where status='active'");if(!season)throw Error('An active season is required')
+ if(day<season.starts_on||day>season.ends_on)throw Error('Instructional date is outside the active season')
  const [display]=await q.query('select * from classroom_lessons where classroom_id=$1',[classroomId]);if(!display?.published_source?.body?.bellWork?.trim())throw Error('Publish a lesson with a Bell Work question first')
  const [saved]=await q.query('select config from classroom_schedules where classroom_id=$1',[classroomId]);const config=saved?.config??defaultSchedule(cls.campaign_grade,cls.period);if(!config)throw Error('This classroom needs a configured schedule; sixth-grade times are not supplied')
  const [cal]=await calendarReady(q)?await q.query('select config from season_calendars where season_id=$1 and grade=$2',[season.id,cls.campaign_grade]):[]
@@ -25,7 +27,8 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
  if(instant<new Date(r.opens_at)||instant>new Date(r.closes_at))throw Error('Submission window is closed')
  if(r.disposition!=='required')throw Error('This activity is excused or not required')
  const [old]=await q.query('select * from bell_responses where session_id=$1 and student_id=$2',[sessionId,user.id]);if((old?.revision??0)!==expectedRevision)throw Error('A newer response exists. Reload before revising.')
- const status=instant<=new Date(r.deadline)?'on time':'late'
- const [saved]=old?await q.query(`update bell_responses set response=$2,revised_at=$3,revision=revision+1,status=case when status='late' or $4='late' then 'late' else status end where id=$1 returning *`,[old.id,response,instant,status]):await q.query(`insert into bell_responses(session_id,student_id,original_response,response,submitted_at,deadline,status) values($1,$2,$3,$3,$4,$5,$6) returning *`,[sessionId,user.id,response,instant,r.deadline,status])
- await q.query('insert into bell_response_revisions(response_id,revision,response,submitted_at,status) values($1,$2,$3,$4,$5)',[saved.id,saved.revision,response,instant,status]);return saved
+ const isMakeup=await attendanceReady(q)&&Boolean(r.makeup_id)
+ const status=isMakeup?'makeup submitted':instant<=new Date(r.deadline)?'on time':'late'
+ const [saved]=old?await q.query(`update bell_responses set response=$2,revised_at=$3,revision=revision+1,status=case when $4='makeup submitted' then $4 when status='late' or $4='late' then 'late' else status end where id=$1 returning *`,[old.id,response,instant,status]):await q.query(`insert into bell_responses(session_id,student_id,original_response,response,submitted_at,deadline,status) values($1,$2,$3,$3,$4,$5,$6) returning *`,[sessionId,user.id,response,instant,r.deadline,status])
+ await q.query('insert into bell_response_revisions(response_id,revision,response,submitted_at,status,deadline) values($1,$2,$3,$4,$5,$6)',[saved.id,saved.revision,response,instant,status,r.deadline]);return saved
 }

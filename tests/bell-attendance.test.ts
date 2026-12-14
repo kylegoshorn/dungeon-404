@@ -1,0 +1,37 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {freshDb} from './helpers.ts'
+import {attendanceAction,checkIn,finalizeRecap} from '../src/lib/bell-work/attendance.ts'
+import {submitBell} from '../src/lib/bell-work/server.ts'
+import type {SessionUser} from '../src/lib/auth.ts'
+test('live attendance, bulk correction, self-report privacy, accommodations, discrepancy, recap and makeup',async()=>{
+ const db=await freshDb();try{
+ const [cls]=await db.query('select * from classrooms order by name limit 1');const teacher={id:cls.teacher_id,role:'teacher'} as SessionUser
+ const [season]=await db.query("select id from seasons where status='active'")
+ const [s]=await db.query(`insert into bell_sessions(classroom_id,season_id,instructional_date,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,'2026-12-14','{"body":{"bellWork":"Original question"}}',now()-interval '1 hour',now()-interval '1 minute',now()+interval '1 hour',$3) returning *`,[cls.id,season.id,teacher.id])
+ const roster=await db.query('select user_id from students where classroom_id=$1 limit 3',[cls.id]);const ids=roster.map(r=>r.user_id)
+ await db.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at) select $1,user_id,classroom_id,now()-interval '1 minute',now()+interval '1 hour' from students where classroom_id=$2`,[s.id,cls.id])
+ const apply=(kind:string,value:string,list=ids,extra={})=>db.tx(q=>attendanceAction(q,teacher,{sessionId:s.id,ids:list,kind,value,...extra}))
+ // Teachers can mark absence before any response; no timer or submission condition.
+ await apply('attendance','absent');let rows=await db.query('select * from bell_attendance where session_id=$1',[s.id]);assert.equal(rows.length,3);assert.ok(rows.every(r=>r.status==='absent'))
+ const student={id:ids[0],role:'student'} as SessionUser
+ await db.tx(q=>submitBell(q,student,s.id,'I arrived after the bell',0));const [a]=await db.query('select status from bell_attendance where session_id=$1 and student_id=$2',[s.id,ids[0]]);assert.equal(a.status,'absent','submission does not overwrite a teacher absence')
+ await apply('attendance','late arrival',[ids[0]],{note:'Corrected after visual confirmation'})
+ await apply('attendance','unconfirmed',[ids[1]])
+ const second={...student,id:ids[1]};await db.tx(q=>checkIn(q,second,s.id,'technical problem'));await db.tx(q=>checkIn(q,second,s.id,'need help'))
+ const [ci]=await db.query('select reason from bell_checkins where session_id=$1 and student_id=$2',[s.id,ids[1]]);assert.equal(ci.reason,'technical problem')
+ const [b]=await db.query('select status from bell_attendance where session_id=$1 and student_id=$2',[s.id,ids[1]]);assert.equal(b.status,'unconfirmed')
+ await apply('disposition','excused',[ids[2]]);await assert.rejects(()=>db.tx(q=>submitBell(q,{...student,id:ids[2]},s.id,'excused',0)))
+ const [now]=await db.query('select clock_timestamp() as now');const deadline=new Date(new Date(now.now).getTime()+60000).toISOString(),closesAt=new Date(new Date(now.now).getTime()+120000).toISOString()
+ await apply('timing','',[ids[1]],{deadline,closesAt,note:'Approved timing exception'})
+ const accommodated=await db.tx(q=>submitBell(q,second,s.id,'Now submitted within my exception',0));assert.equal(accommodated.status,'on time')
+ await db.tx(q=>finalizeRecap(q,teacher,s.id,true));await db.tx(q=>finalizeRecap(q,teacher,s.id,false));const [recap]=await db.query('select recap_finalized_at from bell_sessions where id=$1',[s.id]);assert.equal(recap.recap_finalized_at,null)
+ await apply('makeup','',[ids[2]],{deadline,closesAt,note:'Teacher-approved makeup for original activity'})
+ const makeup=await db.tx(q=>submitBell(q,{...student,id:ids[2]},s.id,'Makeup response',0));assert.equal(makeup.status,'makeup submitted')
+ const [absence]=await db.query('select status from bell_attendance where session_id=$1 and student_id=$2',[s.id,ids[2]]);assert.equal(absence.status,'absent')
+ const [outsider]=await db.query('select user_id from students where classroom_id<>$1 limit 1',[cls.id]);await assert.rejects(()=>apply('attendance','absent',[outsider.user_id]))
+ await assert.rejects(()=>db.tx(q=>attendanceAction(q,student,{sessionId:s.id,ids,kind:'attendance',value:'present'})))
+ const [other]=await db.query("insert into app_users(role,username,display_name) values('teacher','attendance-other','Other') returning id");await assert.rejects(()=>db.tx(q=>finalizeRecap(q,{id:other.id,role:'teacher'} as SessionUser,s.id,true)))
+ const [audits]=await db.query("select count(*)::int as n from audit_log where action='bell.attendance'");assert.ok(audits.n>=5)
+ }finally{await db.close()}
+})

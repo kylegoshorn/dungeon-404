@@ -24,7 +24,7 @@ create table bell_responses (
 );
 create table bell_response_revisions (
  response_id uuid not null references bell_responses(id),revision integer not null,response text not null,
- submitted_at timestamptz not null default clock_timestamp(),status text not null,primary key(response_id,revision)
+ submitted_at timestamptz not null default clock_timestamp(),deadline timestamptz not null,status text not null,primary key(response_id,revision)
 );
 alter table classroom_schedules enable row level security;
 alter table bell_sessions enable row level security;
