@@ -359,3 +359,7 @@ Audited against OASIS (read-only): `supabase/migrations/20260820_weekly_awards.s
 | Collection navigation | n/a | Codex tabs for achievements, titles, companions | Trophy shelf in the Hall linking existing Codex tabs, own awards and own featured work |
 
 Rules carried forward: XP thresholds, level rewards, help deductions, music-rating policy and the economy are unchanged. Academic achievement categories (`Assignment completion`, `Academic improvement`) stay private and never appear in the Hall. Grades, missing work, attendance, help requests and discipline are never read by recognition code. The projector display is not modified.
+
+### Sprint 12 outcome
+
+§4 Student awards: ✅ Implemented on the preview branch (migration 050 pending approval). §5 Grade leaderboards: ✅ Implemented (opt-in, top-N, gamer tags). Student Showcase: ✅ Implemented (teacher-moderated, links only). Remaining: painted award art, projector presentation of awards (display owned by the Intelligent Classroom assignment), automatic weekly publish via an approved scheduler.

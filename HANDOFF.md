@@ -791,3 +791,17 @@ Verification: Sprint 9 baseline 103/103; final expanded suite 105/105, TypeScrip
 Approval gates: hosted migration 005 (existing) and 006 (new) have NOT been applied. AUTO_MIGRATE remains false for hosted execution. No external scheduler activation, environment edits, production deployment, main merge, paid service or original OASIS changes. Preview on the older schema intentionally shows unavailable states. Scheduler connection and last successful execution remain explicitly unverified: no durable heartbeat exists. Proposed configurable boss criteria are documented in AUTOMATION_PLAN.md and are NOT implemented or approved. Existing all-active/all-required academic and reward rules remain unchanged.
 
 Remaining: richer inline seating keycards/help without mode navigation; bell work, timers/countdowns, Typing.com reminders, custom weekly awards, showcase, grade boards and export/backup. Prioritized plan in FEATURE_PARITY.md. Reward dashboard history includes all sources, labelled accordingly; academic review counts missing records rather than claiming submissions. Homepage boss cue is scheduled week, not a live eligibility verdict. No new enable flags beyond existing pause controls; future independent automation switches need additive schema and review.
+
+## Sprint 12 — The Hall of Legends (preview only)
+
+Branch `feature/hall-of-legends` from `feature/premium-command-center` @ `4e42c79`. Not merged; production untouched. See PARALLEL_INTEGRATION.md for migration and merge notes.
+
+**Teacher:** Weekly Activities ▸ *Weekly Awards* (`/teacher/awards`): grant to one or many crawlers (category, custom title/description, optional XP bonus capped at the existing custom XP limit, week label, optional publish date), suggestions from verified records, correct, undo with XP reversal, publish due drafts, history by week. *Hall of Legends* (`/teacher/legends`): switches for Hall, Showcase, grade board, schoolwide board, board size; per-student privacy; preview of what students see. *Student Showcase* (`/teacher/showcase`): review queue, approve/feature/edit/archive/remove, add for a student. Analytics ▸ *Grade Leaderboards* (`/teacher/leaderboards`): full-class teacher view with real names (not for projection).
+
+**Crawler:** Collection ▸ *Hall of Legends* (`/crawler/legends`, includes the private trophy shelf and privacy controls) and *Student Showcase* (`/crawler/showcase`); Rankings ▸ *Leaderboards* (`/crawler/leaderboards`, class/grade/school × week/season/lifetime, plus personal progress).
+
+**Defaults:** every public recognition surface is off. The class board still follows the existing `rankings_enabled` switch.
+
+**Requires:** `db/migrations/050_hall_of_legends.sql` (local only; not applied to hosted). Without it, pages show a clear notice. AUTO_MIGRATE stays false. No scheduler; scheduled awards publish when the teacher presses *Publish due awards*.
+
+**Limitations:** no image uploads (links only; screenshots open as links, not embedded); award emblems and the Hall banner are not painted yet (CSS plaques used); scheduled award publishing is teacher-triggered; grade "level" on the Showcase is the class grade; recognition is not shown on the projector display (display untouched by design).

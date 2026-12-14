@@ -94,6 +94,29 @@ out.push({ id: 'hall-monitor', group: 'H.A.L.L.', name: 'H.A.L.L. Monitor (8 moo
   prompt: `Optional painted variant, one image per mood (neutral, amused, excited, disappointed, suspicious, shocked, malfunctioning, dramatic). ${STYLE.character} An original retro-futuristic monitor robot head called H.A.L.L.: a rounded charcoal CRT housing with an amber trim line, a single antenna with a glowing tip, side vents, a dark glass screen showing two simple glowing eyes and a mouth line in the mood colour. Expression: <mood>. Transparent background, square, centered.`,
   negative: STYLE.avoid })
 
+// Sprint 12 · Hall of Legends: weekly award plaque emblems and the Hall banner (ids are stable; app art hook not yet wired).
+const AWARD_ART: [string, string, string][] = [
+  ['effort', 'Exceptional effort', 'a brass employee-of-the-week plaque with a glowing gear and a laurel ring'],
+  ['creativity', 'Creativity', 'a paint-splashed holographic palette orbiting a lightbulb made of stained glass'],
+  ['improvement', 'Improvement', 'a staircase of glowing crystal steps rising toward a small sunrise'],
+  ['collaboration', 'Collaboration', 'two friendly robot hands assembling one glowing puzzle piece'],
+  ['problem-solving', 'Problem-solving', 'a brass key turning inside a floating circuit-board maze'],
+  ['contribution', 'Positive classroom contribution', 'a warm lantern lighting up a cozy server-room campfire circle'],
+  ['academic', 'Academic accomplishment', 'an open glowing codebook with a small trophy rising out of its pages'],
+  ['custom', 'Certified Legend', 'a golden wall plaque with a star-shaped bolt and a ribbon seal (no text)'],
+]
+for (const [id, name, motif] of AWARD_ART) {
+  const path = `/art/crawl/award-${id}.webp`
+  out.push({ id: `award-${id}`, group: 'Weekly award emblems', name, path, status: has(path) ? 'bundled' : 'needed', size: [0, 0], target: [512, 512], format: 'WebP, transparent (RGBA)',
+    usage: 'Hall of Legends plaques, Weekly Awards desk, crawler trophy shelf.',
+    prompt: `${STYLE.icon} Weekly award emblem for "${name}": ${motif}. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.`,
+    negative: STYLE.avoid })
+}
+out.push({ id: 'hall-of-legends-banner', group: 'Hall of Legends', name: 'Hall of Legends banner', path: '/art/crawl/hall-of-legends.webp', status: has('/art/crawl/hall-of-legends.webp') ? 'bundled' : 'needed', size: [0, 0], target: [2560, 900], format: 'WebP, ≤350 KB, opaque',
+  usage: 'Hero backdrop of /crawler/legends, /crawler/leaderboards and /crawler/showcase (CSS gradient until painted).',
+  prompt: `${STYLE.scene} A grand underground corporate trophy hall inside a sci-fi dungeon: dark stone arches, rows of empty brass plaques and lit glass display cases, warm amber spotlights, violet ambient haze, a polished floor reflecting the light. Empty of people. 2560×900.`,
+  negative: STYLE.avoid })
+
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/art-manifest.json', JSON.stringify(out, null, 2) + '\n')
 

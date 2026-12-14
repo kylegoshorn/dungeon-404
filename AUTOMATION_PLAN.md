@@ -79,3 +79,18 @@ Migration 006_classroom_quiet.sql adds an RLS-protected classroom presentation p
 The current all-active-students × all-required-objectives rule is academically conservative but operationally brittle. An absent student, excused task or late enrollment can hold the whole grade indefinitely. Preserve it until a teacher approves a new policy.
 
 Proposed configuration per grade encounter: (1) explicit eligible cohort captured at reveal, with reviewed late-enrollment additions; (2) student-objective applicability overrides for accommodations and excused work, with reason and actor; (3) configurable completion percentage among applicable records, default 100%; (4) minimum eligible student count and at least one applicable required objective; (5) absence grace deadline and teacher-confirmed exclusions, never inferred from login or XP; (6) explicit teacher review before victory when exclusions exist. Report numerator, denominator and exclusions privately in dry run. Changes need additive storage, audit, replay tests and explicit approval. No academic, grade, XP or reward rule changed in Sprint 10.
+
+## Sprint 12 · Weekly recognition recommendations
+
+`src/lib/recognition/recommend.ts` builds a short teacher-only suggestion list each week. It reuses the sources the automation engine already trusts and never grants anything; every award needs a teacher click.
+
+| Evidence | Source | Notes |
+|---|---|---|
+| Verified objectives | `objective_progress` with `status='complete'` and `verified_by` set, verified this week | Excused and unverified rows ignored |
+| Checkpoint participation | Distinct answered questions in closed/archived Live Checkpoints; milestone 10/25/50/100/200 crossed this week | Participation only, never correctness |
+| Personal best week | XP ledger (undo-netted) this week vs the crawler's **best** of the previous four weeks; needs two active prior weeks and ≥20 XP | Marked private/sensitive; dipping never helps |
+| Character progression | Level now vs level at start of week (existing thresholds) | |
+| Collection milestone | First legendary/mythic find this week, or 10/25/50/100 items crossed | |
+| World accomplishment | Epic+ non-academic achievements earned this week | Academic categories excluded |
+
+Selection is round-robin across evidence types, one suggestion per crawler, max 8, crawlers already awarded this week skipped, teacher dismissals remembered per week. It is not an XP leaderboard: XP appears only as a self-comparison. Award narration uses original H.A.L.L. lines (`src/lib/recognition/hall-lines.ts`) through the existing announcement queue. Public celebration requires celebrations on, Hall on, classroom not quiet, award visible, non-private category and no student opt-out; the student is always told privately. No scheduler was added or activated.

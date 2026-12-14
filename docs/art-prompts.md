@@ -1356,3 +1356,52 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 
 > Optional painted variant, one image per mood (neutral, amused, excited, disappointed, suspicious, shocked, malfunctioning, dramatic). Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. An original retro-futuristic monitor robot head called H.A.L.L.: a rounded charcoal CRT housing with an amber trim line, a single antenna with a glowing tip, side vents, a dark glass screen showing two simple glowing eyes and a mouth line in the mood colour. Expression: <mood>. Transparent background, square, centered.
 
+## Weekly award emblems (8)
+
+### Exceptional effort
+- id: `award-effort` · path: `/art/crawl/award-effort.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Exceptional effort": a brass employee-of-the-week plaque with a glowing gear and a laurel ring. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+### Creativity
+- id: `award-creativity` · path: `/art/crawl/award-creativity.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Creativity": a paint-splashed holographic palette orbiting a lightbulb made of stained glass. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+### Improvement
+- id: `award-improvement` · path: `/art/crawl/award-improvement.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Improvement": a staircase of glowing crystal steps rising toward a small sunrise. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+### Collaboration
+- id: `award-collaboration` · path: `/art/crawl/award-collaboration.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Collaboration": two friendly robot hands assembling one glowing puzzle piece. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+### Problem-solving
+- id: `award-problem-solving` · path: `/art/crawl/award-problem-solving.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Problem-solving": a brass key turning inside a floating circuit-board maze. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+### Positive classroom contribution
+- id: `award-contribution` · path: `/art/crawl/award-contribution.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Positive classroom contribution": a warm lantern lighting up a cozy server-room campfire circle. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+### Academic accomplishment
+- id: `award-academic` · path: `/art/crawl/award-academic.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Academic accomplishment": an open glowing codebook with a small trophy rising out of its pages. Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+### Certified Legend
+- id: `award-custom` · path: `/art/crawl/award-custom.webp` · status: **needed** · target: 512×512 · WebP, transparent (RGBA)
+
+> Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. Weekly award emblem for "Certified Legend": a golden wall plaque with a star-shaped bolt and a ribbon seal (no text). Brass and amber materials, golden amber rim light with radiant god-rays, reads clearly at 64 px.
+
+## Hall of Legends (1)
+
+### Hall of Legends banner
+- id: `hall-of-legends-banner` · path: `/art/crawl/hall-of-legends.webp` · status: **needed** · target: 2560×900 · WebP, ≤350 KB, opaque
+
+> Original cinematic sci-fi environment concept art for a family-friendly classroom video game, wide establishing shot, volumetric light, atmospheric depth, rich but uncluttered composition with a clear dark area on the left third for overlaid UI text, no characters in the foreground, no text, no logos, no watermark. A grand underground corporate trophy hall inside a sci-fi dungeon: dark stone arches, rows of empty brass plaques and lit glass display cases, warm amber spotlights, violet ambient haze, a polished floor reflecting the light. Empty of people. 2560×900.
+
