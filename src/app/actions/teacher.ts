@@ -15,6 +15,7 @@ import { assertClassroom, assertStudents, assertGrade, assertObjective, assertEv
 import { hashSecret, wipeAll, seedAll } from '@/lib/seed'
 import { FLOORS } from '@/lib/content/world'
 import { startSeason } from '@/lib/season/rollover'
+import { openEnrollment, transferStudent, setStudentActive } from '@/lib/intake/enrollment'
 
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -145,8 +146,10 @@ export async function createStudentAction(input: { classroomId: string; realName
     if (!/^\d{4,10}$/.test(input.code)) throw new GameError('Login code must be 4–10 digits')
     const [dup] = await q.query('select 1 from app_users where lower(username) = lower($1)', [input.crawlerName])
     if (dup) throw new GameError('That crawler name is taken')
-    const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,true) returning id`, [input.crawlerName, hashSecret(input.code)])
-    await q.query('insert into students(user_id, classroom_id, real_name, crawler_name) values ($1,$2,$3,$4)', [u.id, input.classroomId, real, input.crawlerName])
+    const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,$3) returning id`, [input.crawlerName, hashSecret(input.code), demoModeEnabled()])
+    // S13-1: real accounts on a deployment with demo mode off must not be flagged is_demo (demo accounts cannot sign in there).
+    await q.query(`insert into students(user_id, classroom_id, real_name, crawler_name, prefs) values ($1,$2,$3,$4,'{"onboarding":"pending"}'::jsonb)`, [u.id, input.classroomId, real, input.crawlerName])
+    await openEnrollment(q, u.id, input.classroomId, 'manual', user.id)
     for (const d of ['frame-standard-issue', 'bg-holding-cell', 'title-the-unproven', 'title-freshly-spawned']) await q.query(`insert into inventory(student_id, content_id, source) values ($1,$2,'starter') on conflict do nothing`, [u.id, d])
     await q.query(`insert into announcements(student_id, kind, headline, body, expression) values ($1,'welcome','WELCOME, CRAWLER','Welcome to Dungeon 404. Education is mandatory. Escape not found.','excited')`, [u.id])
     await audit(q, user.id, 'student.create', 'student', u.id, { classroomId: input.classroomId })
@@ -167,18 +170,15 @@ export async function resetCodeAction(studentId: string, code: string) {
 export async function setStudentActiveAction(studentId: string, active: boolean) {
   return run(async (q, user) => {
     await assertStudents(q, user, [studentId])
-    await q.query('update app_users set active = $2 where id = $1', [studentId, active])
-    if (!active) await q.query('delete from sessions where user_id = $1', [studentId])
-    await audit(q, user.id, active ? 'student.activate' : 'student.deactivate', 'student', studentId)
+    // Deactivation keeps every record; enrollment history notes when the account was turned off or restored.
+    await setStudentActive(q, user.id, studentId, active)
   })
 }
 
 export async function moveStudentAction(studentId: string, classroomId: string) {
   return run(async (q, user) => {
     await assertStudents(q, user, [studentId]); await assertClassroom(q, user, classroomId)
-    await q.query('update students set classroom_id = $2 where user_id = $1', [studentId, classroomId])
-    await q.query(`update seating_charts set cells = (select jsonb_agg(case when e #>> '{}' = $1 then 'null'::jsonb else e end order by o) from jsonb_array_elements(cells) with ordinality as t(e, o)), version = version + 1`, [studentId])
-    await audit(q, user.id, 'student.move', 'student', studentId, { classroomId })
+    await transferStudent(q, user.id, studentId, classroomId)
   })
 }
 

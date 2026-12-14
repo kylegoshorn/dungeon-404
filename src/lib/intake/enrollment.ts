@@ -17,8 +17,17 @@ async function seasonId(q: Queryable) {
   return s?.id ?? null
 }
 
+/** Students created before 060 or by the demo seed have no history yet: record their current class as 'initial'. */
+export async function ensureEnrollment(q: Queryable, studentId: string) {
+  if (!(await hasEnrollment(q))) return
+  await q.query(`insert into enrollment_history(student_id, classroom_id, season_id, started_at, reason)
+    select s.user_id, s.classroom_id, (select id from seasons where status = 'active' limit 1), s.created_at, 'initial' from students s
+    where s.user_id = $1 and not exists (select 1 from enrollment_history e where e.student_id = $1)`, [studentId])
+}
+
 export async function closeEnrollment(q: Queryable, studentId: string, endReason: EndReason) {
   if (!(await hasEnrollment(q))) return
+  await ensureEnrollment(q, studentId)
   await q.query('update enrollment_history set ended_at = now(), end_reason = $2 where student_id = $1 and ended_at is null', [studentId, endReason])
 }
 
@@ -33,6 +42,7 @@ export async function openEnrollment(q: Queryable, studentId: string, classroomI
 export async function transferStudent(q: Queryable, actorId: string, studentId: string, classroomId: string, opts: { reason?: EnrollReason; importId?: string | null } = {}) {
   const [s] = await q.query<{ classroom_id: string }>('select classroom_id from students where user_id = $1', [studentId])
   if (!s || s.classroom_id === classroomId) return false
+  await ensureEnrollment(q, studentId)
   await q.query('update students set classroom_id = $2 where user_id = $1', [studentId, classroomId])
   await q.query(`update seating_charts set cells = (select jsonb_agg(case when e #>> '{}' = $1 then 'null'::jsonb else e end order by o) from jsonb_array_elements(cells) with ordinality as t(e, o)), version = version + 1
     where cells @> jsonb_build_array($1::text)`, [studentId])

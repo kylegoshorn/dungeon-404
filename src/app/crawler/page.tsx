@@ -47,6 +47,9 @@ export default async function CrawlerInterface() {
 
   return (
     <div className="cx" style={{ ['--world' as string]: world.accent, ['--world-glow' as string]: world.glow }}>
+      {(s.prefs as Record<string, unknown> | null)?.onboarding === 'pending' && (
+        <p className="notice" style={{ margin: '0 0 .6rem' }}>New here? <Link href="/crawler/welcome">Take the two-minute orientation</Link> — or skip it there and start on your objectives.</p>
+      )}
       {/* ------------------------------------------------------------ stage */}
       <section className="cx-stage" aria-labelledby="cx-name">
         <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${sceneForFloor(c.floor)})` }} />
