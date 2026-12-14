@@ -110,6 +110,38 @@ Presentation only: the same `floor_states` and `objectives` queries. The calenda
   - npm test 92/92; navigation suite clean; authz unchanged.
 - **Limitation:** world panels use the existing 416 px week scenes, blurred, as backdrops. The 21:9 world panoramas are listed in ART_MANIFEST.md with prompts.
 
+### M4 · Loot reveals and collectible achievement cards
+
+- **Loot reveal** (`src/app/crawler/loot/room.tsx`, `reveal.css`). Each rarity's timing and effects come from one table, `REVEAL` in `src/lib/loot/reveal.ts`, plus `tests/loot-reveal.test.ts`. The sequence is:
+  1. Crate shake: the existing 1.1 s, skippable.
+  2. A "signal" beat, for epic (0.55 s) and legendary or mythic (0.95 s) only: H.A.L.L. turns suspicious or shocked and a short sting plays. It can be skipped.
+  3. The reveal: the crate opens and the item rises in a rarity-framed card.
+
+  | Rarity | Reveal effects | Sound |
+  |---|---|---|
+  | Common, uncommon | beam | `reveal` |
+  | Rare | adds a flare | `chime` |
+  | Epic | adds sparkles and confetti | `fanfare` |
+  | Legendary, mythic | adds god-rays, a holographic foil sweep, a gold or pink backdrop, more confetti and a gold item name | `legendary` |
+
+  - **H.A.L.L. commentary:** each reveal shows H.A.L.L. in its after-reveal mood with a line from the M1 loot banks. The line is chosen deterministically per item.
+- **Fairness:**
+  - The server rolls the item before any animation plays.
+  - The signal beat is under a second and skippable, and reduced motion removes it.
+  - There are no reels, near misses, "so close" or purchase language; a test bans these words. Published odds are unchanged.
+- **Fixed bug:** the old flow ran inside an async `useTransition`. React holds back state updates in an async transition until the whole action ends, so the "Unsealing…" stage never actually appeared. A plain busy flag now shows each stage; confirmed with Playwright.
+- **Achievement cards** (`src/components/collectible-card.tsx` and `.css`), used in the Codex achievements tab and the detail panel:
+  - Each is a 5:7 trading card: category and rarity text at the top, a rarity-lit art window, then the name and the earned date.
+  - Locked cards are dashed and desaturated, show "???" and say "Not yet earned".
+  - Earned legendary and mythic cards get a foil sweep, which reduced motion turns off.
+- **Verified:**
+  - Every box was opened through the UI on desktop and on iPad with reduced motion; mythic, legendary, epic, rare and common all revealed correctly.
+  - Test data was changed on the local test database only and restored from a snapshot afterwards.
+  - With reduced motion there is no signal beat, and the card animation computes to `none`.
+  - Keyboard: focus lands on "Next box" or "Done", and Enter continues.
+  - Codex: 57 cards (26 earned), no overflow on desktop or iPad, and Enter opens the large card.
+  - npm test 96/96; navigation, privacy and H.A.L.L. E2E pass.
+
 ## Sprint 6 · The OASIS Crawler Experience (`feature/cinematic-crawler`)
 
 Branding: **THE OASIS PRESENTS · DUNGEON 404 · THE CLASSROOM CRAWL**, "Education is mandatory. Escape not found." Glimmerdyne and H.A.L.L. Monitor are kept. The premise is in `BRAND.premise` (`src/lib/worlds.ts`). No migrations, `AUTO_MIGRATE=false`, no XP, achievement or authentication rule changes.

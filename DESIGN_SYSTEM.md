@@ -125,3 +125,14 @@ Use the components in `src/components/game-art.tsx`. Do not draw new key or box 
 
 - **Labels on the trail:** just "Week N" (plus "World boss"). Full names live in the node's accessible label and in the dossier, so the trail stays uncluttered.
 - **Locked content:** never reveal a locked week's name or boss.
+
+## Loot reveals and collectible cards (Sprint 7)
+
+- **Change reveal behaviour only in `REVEAL`** (`src/lib/loot/reveal.ts`). Effects must grow with rarity, and legendary must stay clearly the biggest moment.
+- **Hard rules:**
+  - Suspense is at most 1 s and always skippable.
+  - Reduced motion removes it.
+  - Never show other possible results, spinning reels or near misses.
+  - Never use purchase or urgency wording.
+- **Rarity is always written as text** (`RarityBadge`, the card's rarity label) next to its colour.
+- **Achievements:** use `AchievementCard` for collectible displays. Do not reveal a locked achievement's name in the card; the "How to get it" condition stays in the detail panel.

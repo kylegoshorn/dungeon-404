@@ -3,6 +3,7 @@ import { TabList } from '@/components/ui/tabs'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ContentArt, RarityBadge, type ContentLike } from '@/components/art'
+import { AchievementCard } from '@/components/collectible-card'
 import { RARITY, RARITIES, type Rarity } from '@/lib/art/kit'
 import { craftAction } from '@/app/actions/crawler'
 import { play } from '@/lib/client/sfx'
@@ -57,7 +58,9 @@ export function Codex({ entries, initialTab, salvage, craftCost }: { entries: En
       <div className="select-stage" style={{ gridTemplateColumns: sel ? undefined : '1fr' }}>
         {sel && (
           <aside className="panel preview" aria-live="polite">
-            <span className="tile" style={{ ['--rc' as string]: RARITY[sel.rarity as Rarity]?.color, ['--rg' as string]: RARITY[sel.rarity as Rarity]?.glow, padding: 14 }}><ContentArt item={sel} size={150} silhouette={!sel.discovered} /></span>
+            {sel.kind === 'achievement'
+              ? <AchievementCard item={sel} earned={sel.discovered} earnedAt={sel.acquired} size="lg" />
+              : <span className="tile" style={{ ['--rc' as string]: RARITY[sel.rarity as Rarity]?.color, ['--rg' as string]: RARITY[sel.rarity as Rarity]?.glow, padding: 14 }}><ContentArt item={sel} size={150} silhouette={!sel.discovered} /></span>}
             <h2 style={{ margin: '.6rem 0 .2rem' }}>{sel.discovered ? sel.name : '??? Undiscovered'}</h2>
             <RarityBadge rarity={sel.rarity} /> {sel.equipped && <span className="chip on">Equipped</span>}
             {sel.discovered ? <>
@@ -75,6 +78,13 @@ export function Codex({ entries, initialTab, salvage, craftCost }: { entries: En
             <button className="btn sm ghost" onClick={() => setSel(null)}>Close</button>
           </aside>
         )}
+        {tab === 'achievement' ? <div className="ach-grid">
+          {list.map(e => (
+            <button key={e.id} className="ach-btn" onClick={() => { setSel(e); setMsg('') }} aria-label={e.discovered ? `${e.name}, ${RARITY[e.rarity as Rarity]?.label ?? e.rarity}, earned` : `Undiscovered ${RARITY[e.rarity as Rarity]?.label ?? ''} achievement`}>
+              <AchievementCard item={e} earned={e.discovered} earnedAt={e.acquired} />
+            </button>))}
+          {!list.length && <p className="muted">Nothing matches those filters.</p>}
+        </div> :
         <div className="card-grid" style={{ alignContent: 'start' }}>
           {list.map(e => { const r = RARITY[e.rarity as Rarity] ?? RARITY.common; return (
             <button key={e.id} className="ccard" style={{ ['--rc' as string]: e.discovered ? r.color : '#3a2f52', ['--rg' as string]: r.glow }} onClick={() => { setSel(e); setMsg('') }} aria-label={e.discovered ? e.name : `Undiscovered ${e.kind}`}>
@@ -84,7 +94,7 @@ export function Codex({ entries, initialTab, salvage, craftCost }: { entries: En
               <RarityBadge rarity={e.rarity} />
             </button>) })}
           {!list.length && <p className="muted">Nothing matches those filters.</p>}
-        </div>
+        </div>}
       </div>
       <p className="dim">Collection completion is optional and never required for academic success.</p>
     </div>
