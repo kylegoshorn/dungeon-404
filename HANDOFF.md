@@ -7,10 +7,52 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `feature/cinematic-crawler` | Sprint 6: OASIS-branded three-world presentation, cinematic crawler home, premium landing, H.A.L.L. visuals, shared-device privacy. Preview only, not merged. Based on `feature/hall-monitor-experience` at `c23b89ce9a728e3ba1e57bcbfe2f6271e88a7762`. |
 | `feature/hall-monitor-experience` | H.A.L.L. Monitor upgrade (voice, queue, reveals, controls). Preview only, not merged. Based on `feature/professional-navigation` at `3bb9b8c59ec45775308a8474673435b14f6e863d`. |
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Sprint 6 · The OASIS Crawler Experience (`feature/cinematic-crawler`)
+
+Branding: **THE OASIS PRESENTS · DUNGEON 404 · THE CLASSROOM CRAWL**, "Education is mandatory. Escape not found." Glimmerdyne and H.A.L.L. Monitor are kept. The premise is in `BRAND.premise` (`src/lib/worlds.ts`). No migrations, `AUTO_MIGRATE=false`, no XP, achievement or authentication rule changes.
+
+### A · Three-world presentation (commit `c8329c6`)
+See **WORLD_STRUCTURE.md**. Stored floors 1–9 are Weeks 1–9:
+- Boot Sector: Weeks 1–3, world boss Week 3.
+- Code Caverns: Weeks 4–6, world boss Week 6.
+- Nexus Heights: Weeks 7–9, world boss Week 9.
+
+The world names come from the CFU `WORLD_GROUPS`. The other weeks' bosses become weekly encounters. The 20 XP levels and thresholds are unchanged (tested).
+
+Student pages, the projector and the teacher campaign/objectives labels now say World/Week. Week-release announcements read "WEEK n NOW OPEN · WORLD". Future schema changes are listed in WORLD_STRUCTURE.md and are not applied.
+
+### B · Cinematic crawler home (`/crawler`)
+`src/app/crawler/page.tsx` + `src/app/crawler/cinematic.css` (all classes prefixed `cx-`).
+
+- **Stage:** the current week's painted scene as a blurred, darkened backdrop, lit in the world's accent colour.
+  - Left: identity — OASIS Presents line, World/Week tags, crawler name, title, race / class, combo line.
+  - Centre: the large transparent race portrait on a holographic pedestal, with the class emblem and the equipped companion and its quip.
+  - Right: instrument column — keycards, loot cache (glows when boxes are waiting), the upcoming-unlocks track, and the loadout linking to Inventory.
+- **XP HUD:** a hexagonal level badge and a segmented bar that fills on load with one sheen pass.
+- **Below the stage:**
+  - race/class selection callout;
+  - **Live Checkpoint** (only renders while a check is active);
+  - a five-way **mission deck**: Objectives, Live Checkpoint, Quests, Broadcast Room, current world;
+  - classroom events;
+  - one "operations plane" with Academic Objectives, Current Quests and Recent Achievements, separated by hairlines rather than separate cards;
+  - side column: H.A.L.L.'s transmission console (latest line with Replay), the Broadcast Room panel, and rankings when the teacher enables them;
+  - fictional sponsor line.
+- **Responsive:**
+  - wide desktop: three stage columns;
+  - ≤1280 px: two columns, with the instruments in a row beneath;
+  - ≤900 px: the operations area becomes one column;
+  - ≤700 px (phone): everything stacks.
+  - No horizontal overflow at 1440, iPad Pro 11 or iPhone 13.
+- **Motion:** idle float, companion bob, pedestal ring and XP fill. All are disabled by reduced motion (OS setting or the in-app toggle). High contrast darkens the backdrop.
+- **Art:** existing painted assets only (`/art/crawl/race-*`, `class-*`, `floor-*`). Race portraits are 208 px, so they are slightly soft at showcase size. Higher-resolution portraits from ChatGPT will drop in at the same paths. Studio-made races without painted art fall back to the layered SVG `Avatar`.
 
 ---
 

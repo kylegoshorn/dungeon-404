@@ -1,102 +1,188 @@
 import Link from 'next/link'
-import { CrawlerIdentity } from '@/components/crawler-identity'
+import './cinematic.css'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
-import { ContentArt, Glyph } from '@/components/art'
-import { SystemTicker } from '@/components/ticker'
+import { Avatar, ContentArt, Glyph, SystemFace, type ContentLike } from '@/components/art'
+import { CompanionQuip } from '@/components/ticker'
 import { LiveCheckpoint } from '@/components/live-checkpoint'
-import { LINES } from '@/lib/content/announcer'
-import type { ContentLike } from '@/components/art'
+import { BroadcastPanel } from '@/components/broadcast/panel'
+import { ReplayButton } from '@/components/announcer'
+import { paintedArt } from '@/lib/art/painted'
+import { BRAND, isMajorBossWeek, sceneForFloor, weekForFloor, weekInWorld, worldForFloor } from '@/lib/worlds'
 
 export const metadata = { title: 'Crawler Interface' }
 
-const SLOT_LABELS: [string, string][] = [['companion', 'Companion'], ['headwear', 'Headwear'], ['accessory', 'Accessory'], ['tool', 'Tool'], ['artifact', 'Artifact'], ['title', 'Title'], ['frame', 'Frame'], ['background', 'Backdrop']]
+const SLOTS: [string, string][] = [['headwear', 'Headwear'], ['accessory', 'Accessory'], ['tool', 'Tool'], ['artifact', 'Artifact'], ['frame', 'Frame'], ['background', 'Backdrop']]
+const KEYS: [string, string, string][] = [['copper_key', 'Copper', '#d9734e'], ['jade_key', 'Jade', '#4fd18b'], ['crystal_key', 'Crystal', '#9cd6ff']]
+const due = (d: unknown) => (d ? new Date(String(d) + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')
 
+/**
+ * The crawler home: a cinematic "character select" stage set in the current world, with the
+ * progression HUD layered over it, then the academic mission deck and the operations floor below.
+ */
 export default async function CrawlerInterface() {
   const user = await requireStudent()
   const c = (await getCrawler(user.id))!
   const d = await getDashboard(c)
   const s = c.s
-  const pct = d.collection.total ? Math.round((d.collection.owned / d.collection.total) * 100) : 0
+  const week = weekForFloor(c.floor), world = worldForFloor(c.floor)
   const required = d.objectives.filter(o => !o.optional)
   const quests = d.objectives.filter(o => o.optional)
+  const openObjectives = required.filter(o => !o.status).length
   const latest = d.announcements[0]
-  return (
-    <div className="stack" style={{ gap: '1rem' }}>
-      <div className="page-head">
-        <div><div className="kicker">Crawler Interface · {c.season?.name ?? 'Off-season'}</div><h1>Welcome back, {s.crawler_name}</h1></div>
-        <div className="row"><span className="chip">{s.classroom_name}</span><span className="chip on">Floor {c.floor}</span></div>
-      </div>
+  const raceArt = (c.race?.data?.art as string) ?? 'human'
+  const portrait = paintedArt('race-' + raceArt) ?? (c.race ? paintedArt(c.race.id as string) : undefined)
+  const companion = c.equipped.companion
+  const keys = KEYS.filter(([k]) => s[k]).length
+  const pct = c.progress.pct
+  const chooser = (c.canChooseRace && !s.race_id) || (c.canChooseClass && !s.class_id)
+  const quips = c.cfg.companionQuips ? ((companion?.data?.quips as string[]) ?? []) : []
 
-      {(c.canChooseRace && !s.race_id) || (c.canChooseClass && !s.class_id) ? (
-        <Link href="/crawler/character" className="panel hazard" style={{ display: 'flex', gap: '1rem', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
-          <Glyph glyph="sparkle" color="#ffd23f" accent="#b46bff" size={56} />
-          <div className="grow"><div className="display-font" style={{ fontSize: '1.3rem', color: 'var(--hazard)' }}>{!s.race_id && c.canChooseRace ? 'RACE SELECTION UNLOCKED' : 'CLASS SELECTION UNLOCKED'}</div><div className="muted">The Office of Questionable Qualifications is ready for you. Tap to begin the selection event.</div></div>
-          <span className="btn primary">Begin</span>
+  return (
+    <div className="cx" style={{ ['--world' as string]: world.accent, ['--world-glow' as string]: world.glow }}>
+      {/* ------------------------------------------------------------ stage */}
+      <section className="cx-stage" aria-labelledby="cx-name">
+        <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${sceneForFloor(c.floor)})` }} />
+        <div className="cx-haze" aria-hidden="true" />
+
+        <div className="cx-identity">
+          <p className="cx-presents">{BRAND.presenter} · {BRAND.title}</p>
+          <p className="cx-location"><span>World {world.number}</span> {world.name} <span>Week {week}</span></p>
+          <h1 id="cx-name" className="cx-name">{s.crawler_name}</h1>
+          <p className="cx-title">{c.title}</p>
+          <p className="cx-build"><strong>{c.race?.name ?? 'Unregistered Crawler'}</strong><i aria-hidden="true">/</i><strong>{c.klass?.name ?? 'Unemployed'}</strong></p>
+          {c.combo ? <p className="cx-combo">{c.combo}</p> : null}
+
+          <div className="cx-xp" role="group" aria-label="Level and experience">
+            <div className="cx-level" aria-hidden="true"><small>LVL</small>{c.progress.level}</div>
+            <div className="cx-xp-track">
+              <div className="cx-xp-meta"><span>Level {c.progress.level}{c.progress.max ? ' · Max' : ''}</span><span>{c.progress.max ? 'Maximum level reached' : `${c.progress.needed} XP to level ${c.progress.level + 1}`}</span></div>
+              <div className="cx-xp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progress to next level">
+                <span style={{ ['--pct' as string]: `${pct}%` }} />
+                {Array.from({ length: 9 }, (_, i) => <i key={i} style={{ left: `${(i + 1) * 10}%` }} />)}
+              </div>
+              <div className="cx-xp-meta dim"><span>{s.xp} total XP</span><span>{s.salvage} salvage</span></div>
+            </div>
+          </div>
+        </div>
+
+        <figure className="cx-hero" aria-label={`${s.crawler_name}, ${c.race?.name ?? 'crawler'}`}>
+          <div className="cx-pedestal" aria-hidden="true"><i /><i /><i /></div>
+          {portrait
+            ? <img className="cx-portrait" src={portrait} alt="" width={208} height={208} />
+            : <span className="cx-portrait"><Avatar size={260} raceArt={raceArt} palette={s.palette} label="" /></span>}
+          {c.klass ? <span className="cx-emblem"><ContentArt item={c.klass as ContentLike} size={64} /></span> : null}
+          {companion ? (
+            <div className="cx-companion">
+              <ContentArt item={companion as ContentLike} size={76} />
+              <CompanionQuip name={companion.name as string} quips={quips} />
+            </div>
+          ) : null}
+        </figure>
+
+        <aside className="cx-instruments" aria-label="Crawler status">
+          <div className="cx-inst">
+            <span className="cx-k">Keycards · {keys}/3</span>
+            <div className="cx-keys" role="img" aria-label={KEYS.map(([k, n]) => `${n} ${s[k] ? 'earned' : 'not yet'}`).join(', ')}>
+              {KEYS.map(([k, n, col]) => <span key={k} className={s[k] ? 'on' : ''} title={`${n} keycard`}><Glyph glyph="key" color={col} size={30} /></span>)}
+            </div>
+          </div>
+          <Link href="/crawler/loot" className={`cx-inst cx-loot ${c.unopened ? 'ready' : ''}`}>
+            <span className="cx-k">Loot cache</span>
+            <span className="cx-v">{c.unopened}<small>{c.unopened === 1 ? 'box ready' : 'boxes ready'}</small></span>
+          </Link>
+          <div className="cx-inst">
+            <span className="cx-k">Upcoming unlocks</span>
+            <ol className="cx-track">
+              {d.upcoming.slice(0, 4).map(u => <li key={u.label}><b>Lv {u.at}</b><span>{u.label}</span></li>)}
+              {!d.upcoming.length && <li><span>Everything unlocked. Show-off.</span></li>}
+            </ol>
+          </div>
+          <Link href="/crawler/inventory" className="cx-inst cx-loadout" aria-label="Loadout: change equipment">
+            <span className="cx-k">Loadout</span>
+            <span className="cx-slots">{SLOTS.map(([slot, label]) => { const it = c.equipped[slot]; return <span key={slot} title={it?.name as string ?? label}>{it ? <ContentArt item={it as ContentLike} size={34} /> : <em aria-hidden="true">+</em>}</span> })}</span>
+          </Link>
+        </aside>
+      </section>
+
+      {chooser ? (
+        <Link href="/crawler/character" className="cx-callout">
+          <Glyph glyph="sparkle" color="#ffc177" accent="#b46bff" size={40} />
+          <span><strong>{!s.race_id && c.canChooseRace ? 'Race selection unlocked' : 'Class selection unlocked'}</strong> The Office of Questionable Qualifications is ready for you.</span>
+          <span className="btn sm primary">Begin</span>
         </Link>
       ) : null}
 
+      {/* ------------------------------------------------------------ live academic activity first */}
       <LiveCheckpoint />
-      <Link className="btn" style={{justifySelf:'start'}} href="/crawler/broadcast">The Broadcast Room</Link>
 
-      <div className="hud">
-        <CrawlerIdentity c={c}/>
-
-        <div className="stack">
-          <section className="panel system-panel" aria-label="System announcements">
-            <SystemTicker latest={latest ? { headline: latest.headline, body: latest.body, expression: latest.expression } : null} idle={LINES.idle.body} />
-          </section>
-          <section className="panel" aria-labelledby="obj-h">
-            <div className="panel-title"><h2 id="obj-h">Current Academic Objectives</h2><Link href="/crawler/map" className="btn xs">Map</Link></div>
-            {required.length ? <ul className="list">{required.map(o => (
-              <li key={o.id} className="objective">
-                <span role="img" className={`check ${o.status === 'complete' ? 'done' : o.status === 'excused' ? 'excused' : ''}`} aria-label={o.status === 'complete' ? 'Verified complete' : o.status === 'excused' ? 'Excused' : 'Not yet verified'}>{o.status === 'complete' ? '✓' : o.status === 'excused' ? '–' : ''}</span>
-                <div className="grow"><div className="t">{o.title}</div><div className="s"><span className="cat">{o.category}</span> · {o.game_label || 'Objective'} · Floor {o.floor_number}{o.due_on ? ` · Due ${new Date(o.due_on + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}</div></div>
-              </li>))}</ul> : <p className="muted">No objectives have been posted for your floor yet.</p>}
-            <p className="dim" style={{ marginTop: '.6rem' }}>Checkmarks appear only after your teacher verifies an objective. Official grades live in Canvas.</p>
-          </section>
-          {quests.length > 0 && <section className="panel" aria-labelledby="q-h"><div className="panel-title"><h2 id="q-h">Optional Side Quests</h2></div><ul className="list">{quests.map(o => <li key={o.id}><Glyph glyph="map" color="#e0a85c" size={34} /><div className="grow"><div className="t">{o.title}</div><div className="s">{o.category} · {o.status === 'complete' ? 'Complete' : 'Available'}</div></div></li>)}</ul></section>}
-        </div>
-      </div>
+      {/* ------------------------------------------------------------ mission deck */}
+      <nav className="cx-deck" aria-label="Academic quick access">
+        <a href="#cx-obj"><Glyph glyph="clipboard" color="#ffc177" size={30} /><span>Objectives<small>{openObjectives ? `${openObjectives} awaiting` : 'All verified'}</small></span></a>
+        <Link href="/crawler/checkpoint"><Glyph glyph="bolt" color="#99dabd" size={30} /><span>Live Checkpoint<small>Answer when your teacher opens one</small></span></Link>
+        <Link href="/crawler/quests"><Glyph glyph="map" color="#c5aeff" size={30} /><span>Quests<small>{quests.length} side quest{quests.length === 1 ? '' : 's'}</small></span></Link>
+        <Link href="/crawler/broadcast"><Glyph glyph="megaphone" color="#98cef6" size={30} /><span>Broadcast Room<small>Rate this week’s song</small></span></Link>
+        <Link href="/crawler/map"><Glyph glyph="portal" color="#c5aeff" size={30} /><span>{world.name}<small>Week {weekInWorld(week)} of 3{isMajorBossWeek(week) ? ' · World boss' : ''}</small></span></Link>
+      </nav>
 
       {d.events.map(e => (
-        <section key={e.id} className="panel hazard" aria-label={`Classroom event ${e.name}`}>
-          <div className="row"><Glyph glyph={e.art} color="#ffd23f" size={56} /><div className="grow"><div className="floor-tag">CLASSROOM EVENT IN PROGRESS</div><h2 style={{ margin: 0 }}>{e.name}</h2><p className="muted" style={{ margin: 0 }}>{e.announcement}</p></div></div>
-          {e.mode === 'collective' && <div style={{ marginTop: '.6rem' }}><div className="row" style={{ justifyContent: 'space-between' }}><span className="mono">CLASS PROGRESS</span><span className="mono">{Math.min(e.progress, e.goal)} / {e.goal}</span></div><div className="bar gold"><span style={{ width: `${Math.min(100, Math.round((e.progress / e.goal) * 100))}%` }} /></div></div>}
-          <p className="dim" style={{ marginTop: '.4rem' }}>Objective: {e.objective}</p>
+        <section key={e.id} className="cx-event" aria-label={`Classroom event ${e.name}`}>
+          <Glyph glyph={e.art} color="#ffc177" size={48} />
+          <div className="grow"><div className="cx-k">Classroom event in progress</div><h2>{e.name}</h2><p>{e.announcement}</p>
+            {e.mode === 'collective' && <div className="cx-xp-bar thin" role="progressbar" aria-label="Class progress" aria-valuemin={0} aria-valuemax={e.goal} aria-valuenow={Math.min(e.progress, e.goal)}><span style={{ ['--pct' as string]: `${Math.min(100, Math.round((e.progress / e.goal) * 100))}%` }} /></div>}
+            <p className="dim">Objective: {e.objective}</p></div>
         </section>
       ))}
 
-      <div className="grid cols-3">
-        <section className="panel" aria-labelledby="eq-h">
-          <div className="panel-title"><h2 id="eq-h">Equipped</h2><Link className="btn xs" href="/crawler/inventory">Change</Link></div>
-          <div className="slots">{SLOT_LABELS.map(([slot, label]) => { const it = c.equipped[slot]; return <div key={slot} className="slot">{it ? <ContentArt item={it as ContentLike} size={56} /> : <span className="empty">+</span>}<span>{it?.name ?? label}</span></div> })}</div>
-        </section>
-        <section className="panel" aria-labelledby="ach-h">
-          <div className="panel-title"><h2 id="ach-h">Recent Achievements</h2><Link className="btn xs" href="/crawler/codex?tab=achievement">All</Link></div>
-          {d.achievements.length ? <ul className="list">{d.achievements.map(a => <li key={a.id}><ContentArt item={a as ContentLike} size={42} /><div className="grow"><div className="t">{a.name}</div><div className="s">{a.description}</div></div></li>)}</ul> : <p className="muted">None yet. The System is watching (supportively).</p>}
-        </section>
-        <section className="panel" aria-labelledby="up-h">
-          <div className="panel-title"><h2 id="up-h">Upcoming Unlocks</h2></div>
-          <ul className="list">{d.upcoming.map(u => <li key={u.label}><span className="chip">Lv {u.at}</span><span className="grow">{u.label}</span></li>)}</ul>
-          <div style={{ marginTop: '.8rem' }}>
-            <div className="row" style={{ justifyContent: 'space-between' }}><span className="mono">CODEX COLLECTION</span><span className="mono">{d.collection.owned}/{d.collection.total} · {pct}%</span></div>
-            <div className="bar green"><span style={{ width: `${pct}%` }} /></div>
-          </div>
-        </section>
-        {d.ranking && (
-          <section className="panel" aria-labelledby="rank-h">
-            <div className="panel-title"><h2 id="rank-h">Class Rankings</h2><span className="chip">You: #{d.ranking.rank} of {d.ranking.total}</span></div>
-            <ol className="list">{d.ranking.top.map((r, i) => <li key={r.user_id} style={r.user_id === s.user_id ? { borderColor: 'var(--hazard)' } : undefined}><span className="mono" style={{ width: 24 }}>#{i + 1}</span><span className="grow">{r.crawler_name}</span><span className="mono dim">Lv {r.level}</span></li>)}</ol>
-            <p className="dim">Rankings are shown because your teacher enabled them. They are just for fun.</p>
+      {/* ------------------------------------------------------------ operations floor */}
+      <div className="cx-ops">
+        <div className="cx-plane">
+          <section id="cx-obj" aria-labelledby="obj-h">
+            <header className="cx-head"><h2 id="obj-h">Academic Objectives</h2><span className="cx-k">{world.name} · Week {week}</span><Link href="/crawler/objectives" className="btn xs">All</Link></header>
+            {required.length ? <ul className="cx-missions">{required.map(o => (
+              <li key={o.id} className={o.status ? 'done' : ''}>
+                <span role="img" className={`cx-check ${o.status === 'complete' ? 'done' : o.status === 'excused' ? 'excused' : ''}`} aria-label={o.status === 'complete' ? 'Verified complete' : o.status === 'excused' ? 'Excused' : 'Not yet verified'}>{o.status === 'complete' ? '✓' : o.status === 'excused' ? '–' : ''}</span>
+                <div className="grow"><div className="t">{o.title}</div><div className="s"><span className="cat">{o.category}</span>{o.game_label ? ` · ${o.game_label}` : ''} · Week {weekForFloor(o.floor_number)}{o.due_on ? ` · Due ${due(o.due_on)}` : ''}</div></div>
+              </li>))}</ul> : <p className="muted">No objectives have been posted for this week yet.</p>}
+            <p className="dim cx-note">Checkmarks appear only after your teacher verifies an objective. Official grades live in Canvas.</p>
           </section>
-        )}
-        <section className="panel" aria-labelledby="feed-h">
-          <div className="panel-title"><h2 id="feed-h">System Log</h2><Link className="btn xs" href="/crawler/feed">History</Link></div>
-          <ul className="list">{d.announcements.slice(0, 4).map(a => <li key={a.id}><span className="grow"><span className="t mono" style={{ color: 'var(--term)', fontSize: '.85rem' }}>{a.headline}</span></span></li>)}</ul>
-        </section>
-        {d.ad && <aside className="ad" aria-label="Fictional in-world advertisement"><Glyph glyph="megaphone" color="#ffd23f" size={44} /><div><div className="sponsor">Fictional sponsor message</div><div className="name">{d.ad.name}</div><div className="muted">{d.ad.description}</div></div></aside>}
+          {quests.length > 0 && (
+            <section aria-labelledby="q-h">
+              <header className="cx-head"><h2 id="q-h">Current Quests</h2><Link href="/crawler/quests" className="btn xs">Quest log</Link></header>
+              <ul className="cx-missions">{quests.map(o => <li key={o.id} className={o.status ? 'done' : ''}><Glyph glyph="map" color="#e0a85c" size={28} /><div className="grow"><div className="t">{o.title}</div><div className="s">{o.category} · {o.status === 'complete' ? 'Complete' : 'Available'}</div></div></li>)}</ul>
+            </section>
+          )}
+          <section aria-labelledby="ach-h">
+            <header className="cx-head"><h2 id="ach-h">Recent Achievements</h2><Link className="btn xs" href="/crawler/codex?tab=achievement">Codex</Link></header>
+            {d.achievements.length ? <ul className="cx-medals">{d.achievements.map(a => <li key={a.id as string}><ContentArt item={a as ContentLike} size={52} /><span><strong>{a.name as string}</strong><small>{a.description as string}</small></span></li>)}</ul>
+              : <p className="muted">None yet. The System is watching (supportively).</p>}
+          </section>
+        </div>
+
+        <div className="cx-side">
+          <section className="cx-transmission" aria-labelledby="tx-h">
+            <header className="cx-head"><h2 id="tx-h"><span className="cx-live" aria-hidden="true" />H.A.L.L. Monitor</h2><Link href="/crawler/feed" className="btn xs">Log</Link></header>
+            <div className="cx-tx-body">
+              <SystemFace expression={(latest?.expression as string) ?? 'smug'} size={84} />
+              <div>
+                <div className="cx-tx-h">{(latest?.headline as string) ?? 'ALL SYSTEMS NOMINAL'}</div>
+                <p>{(latest?.body as string) ?? BRAND.tagline}</p>
+                {latest ? <ReplayButton item={{ id: latest.id as string, kind: latest.kind as string, headline: latest.headline as string, body: latest.body as string, expression: latest.expression as string }} /> : null}
+              </div>
+            </div>
+            {d.announcements.length > 1 && <ul className="cx-log">{d.announcements.slice(1, 4).map(a => <li key={a.id as string}>{a.headline as string}</li>)}</ul>}
+          </section>
+          <BroadcastPanel studentId={user.id} />
+          {d.ranking && (
+            <section className="cx-rank" aria-labelledby="rank-h">
+              <header className="cx-head"><h2 id="rank-h">Class Rankings</h2><span className="cx-k">You · #{d.ranking.rank} of {d.ranking.total}</span></header>
+              <ol>{d.ranking.top.map((r, i) => <li key={r.user_id as string} className={r.user_id === s.user_id ? 'me' : ''}><b>#{i + 1}</b><span>{r.crawler_name as string}</span><em>Lv {r.level as number}</em></li>)}</ol>
+            </section>
+          )}
+        </div>
       </div>
+
+      {d.ad && <p className="cx-sponsor"><span>Fictional sponsor</span> {d.ad.name as string}: {d.ad.description as string}</p>}
     </div>
   )
 }
