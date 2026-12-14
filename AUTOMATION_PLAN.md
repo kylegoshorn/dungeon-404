@@ -31,3 +31,15 @@ Configure a quarter calendar in school-local time with weeks 1–3 Boot Sector, 
 ## Future Automation Center
 
 Include defaults and enable switches, quarter calendar, upcoming events, quiet mode, reward history, achievement counts, dry-run eligibility and reward previews, override reasons and audit history. Manual override must take priority over reconciliation. Teacher scope is enforced on every query and action. No dashboard redesign in this sprint.
+
+## Delivered implementation and limitations
+
+Academic checks reuse Project Launch Day, Quiz Survivor and Unexpected Character Development. Improvement requires a correct comparable recheck linked by base_question_id after an incorrect primary response, within the active season. Four badge-only achievements cover first completed scored checkpoint, five distinct scored checkpoints, ten correct answers across distinct checkpoints, and a perfect three-question set. Their content records are inserted idempotently on first eligibility using the existing content table, with no XP or loot reward. The perfect-set badge is classified until earned. Closed/archived questions and current-round latest answers are required. Deadline expiry is reconciled by existing server polling and teacher controls.
+
+Corrections retain lifetime keepsakes. Revocations in the audit log prevent re-award. Objective completion transitions from excused to complete now evaluate achievements too. All academic awards bypass public celebrations. Imports include actual granted achievement/box counts in their durable receipts, including replayed receipts.
+
+Duplicate and common loot produce private Corporate Incident Reports with two variations each and a 15-minute category cooldown. The existing H.A.L.L. queue handles their captions, audio settings, privacy, quiet mode and CFU hold. Insufficient salvage incident helper exists but is not dispatched inside a failed transaction, because rolling back would erase it. Network failure, repeated cosmetic changes and failed boss incidents remain future integrations. They grant no rewards.
+
+No schema changes are proposed in this delivery. No hosted migrations, content synchronization or test writes were performed. Hosted content insertion happens only following legitimate eligibility on this branch. Classified badges appear only after being earned. A future content release can expose the three visible CFU badges before earning through an approved content-library synchronization.
+
+Calendar scheduling and Automation Center remain design proposals. No scheduled workflow or scheduler secret is installed.

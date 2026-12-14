@@ -39,7 +39,7 @@ export async function checkpointMilestones(q: Queryable, studentId: string) {
     where x.student_id=$1 and x.round=l.round and l.mode='check' and l.correct_choice is not null
       and l.status in ('closed','archived')
     order by x.question_id,x.attempt desc
-  ) select count(*)::int completed,count(*) filter(where correct)::int correct,
+  ) select count(distinct coalesce(objective_set_id::text,question_id::text))::int completed,count(*) filter(where correct)::int correct,
     exists(select 1 from answers a where a.objective_set_id is not null group by a.objective_set_id
       having count(distinct curriculum_order)=3 and bool_and(correct)
       and count(*)=(select count(*) from live_questions l where l.objective_set_id=a.objective_set_id)) perfect from answers`,

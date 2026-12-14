@@ -742,3 +742,11 @@ The security review also found that **anyone visiting the public site could beco
 ### Not changed or still open
 - The demo passwords in README stay public by design (fictional demo). On deployments they no longer grant admin.
 - Login rate limits are keyed by the first `x-forwarded-for` value (Vercel sets it). That is fine on Vercel but spoofable behind another proxy.
+
+## Sprint 8 automation preview
+
+Branch feature/automated-dungeon begins at verified Sprint 7 commit 696267c74ca9d2e3939987b3752ecf33852e2959. Earlier unfinished Sprint 5 edits remain in their original checkout. Read AUTOMATION_PLAN.md for the audit, correction policy and future calendar and Automation Center requirements.
+
+Delivered centralized academic evaluation on canonical CFU submission, close and expiry and teacher objective verification. Evidence is scoped to the active season. Existing project, quiz and linked recheck improvement IDs are reused. Four CFU badges carry no XP or loot rewards. Academic announcements are private. Teacher revocations block automatic re-award. Weekly import receipts include actual achievement and box grant counts and retain replay behavior. Duplicate/common loot incidents have a private 15-minute category cooldown.
+
+Other incident sources, broader redemption claims and calendar execution remain deferred as documented. No migrations or hosted test writes were applied. Keep AUTO_MIGRATE=false. Production remains on main. Cross-connection Postgres concurrency and hosted signed-in flows require additional verification before production approval.

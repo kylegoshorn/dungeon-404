@@ -311,3 +311,9 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 8. **Seating polish:** 180° teacher view with landmarks and a Home Screen manifest.
 
 **Known limitation of this audit:** OASIS behavior was taken from code, migrations and handoff notes, not from running OASIS. No OASIS deployment or database was accessed.
+
+## Sprint 8 automation extension
+
+The existing economy engine remains authoritative. Academic evaluation recognizes verified project/quiz completion and comparable linked recheck improvement using existing IDs. Cosmetic-only badges recognize completed scored CFU participation, cumulative canonical correct responses and perfect completed objective sets. Academic announcements stay private. Revocations block automatic re-award. Import receipts add actual box and achievement grant totals.
+
+Two corporate incident sources have private cooldowns. Other incident sources and unsupported redemption claims remain deferred. Future calendar automation and Automation Center requirements are in AUTOMATION_PLAN.md. No scheduler, hosted migration or production merge is included.
