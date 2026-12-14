@@ -65,6 +65,18 @@ The upgrade creates 29 tables, all with RLS on and Data API access revoked.
 | **Connection string** | Supabase's direct connection is IPv6-only unless you buy the paid IPv4 add-on. | Use the **Session pooler** string (port 5432) from the dashboard's Connect button. Do not buy the add-on. |
 | **Secrets** | The connection string is a password. | Paste it only into your own terminal, never into chat, a file in the repo or a ticket. Clear it with `unset DATABASE_URL` afterwards. |
 
+## 3a. One guarded script for §4–7 (Sprint 17)
+
+`scripts/hosted-upgrade.sh` runs the whole procedure, with the same checks, and stops at the first mismatch:
+- `prepare` is read-only on hosted. It runs the pre-check, then `pg_dump`. It restores the backup into a temporary local PostgreSQL 17 cluster that only listens on 127.0.0.1, compares a fingerprint, rehearses the nine migrations on the copy, runs the post-check, and confirms a repeat run applies nothing.
+- `migrate` requires a successful `prepare` from the last 24 hours, and hosted data unchanged since that backup. You must type `MIGRATE jlcadmjgqupqjjjfajma` to continue. It then runs `npm run db:migrate` (the app's runner) and checks everything in §7 on hosted.
+
+The fingerprint covers counts and md5 checksums of students, XP, inventory, achievements, live responses, content and the accounts themselves (including password hashes, so existing sign-ins keep working).
+
+The connection string is entered at a hidden prompt, and the script refuses any project other than `jlcadmjgqupqjjjfajma` (and the OASIS project by name). It never prints or saves the string. Files go to `~/dungeon404-backups/run-*` with owner-only permissions. The script never runs `db:content` and never changes `AUTO_MIGRATE`.
+
+Tested end to end on PostgreSQL 17.12 against a 001–004 stand-in database. Both phases passed, and the guards stopped on: data changed after the backup, the wrong project, and the OASIS project.
+
 ## 4. Backup procedure (the teacher, on a trusted computer)
 
 The Supabase Free plan's automatic backups cannot be downloaded or restored to a point in time. Don't upgrade the plan for this; take your own backup.

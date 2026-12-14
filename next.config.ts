@@ -17,6 +17,10 @@ const CSP_REPORT_ONLY = [
   "frame-ancestors 'self'",
 ].join('; ')
 
+// Sprint 17: every non-production Vercel build (previews and the permanent staging address,
+// dungeon-404-staging.vercel.app) asks search engines not to index it. Production is unaffected.
+const NOINDEX = process.env.VERCEL_ENV === 'preview' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@electric-sql/pglite', 'fontkit'],
@@ -34,6 +38,7 @@ const nextConfig: NextConfig = {
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY },
+        ...NOINDEX,
       ],
     }]
   },
