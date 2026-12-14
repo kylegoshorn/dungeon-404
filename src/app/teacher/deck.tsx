@@ -9,7 +9,7 @@ type Student = { user_id: string; real_name: string; crawler_name: string; xp: n
 type Recent = { id: string; delta: number; reason: string | null; created_at: string; undone_at: string | null; reverses_id: string | null; crawler_name: string; real_name: string }
 type Last = { requestId: string; ids: string[]; label: string }
 
-export function Deck({ classroomId, roster, recent, quick, bulk, maxCustom, reasons }: { classroomId: string; roster: Student[]; recent: Recent[]; quick: number[]; bulk: number[]; maxCustom: number; reasons: string[] }) {
+export function Deck({ view, classroomId, roster, recent, quick, bulk, maxCustom, reasons }: { view: 'Class Rosters'|'Command Deck'|'Recent Activity'; classroomId: string; roster: Student[]; recent: Recent[]; quick: number[]; bulk: number[]; maxCustom: number; reasons: string[] }) {
   const router = useRouter()
   const [rows, setRows] = useState(roster)
   const [q, setQ] = useState('')
@@ -63,7 +63,7 @@ export function Deck({ classroomId, roster, recent, quick, bulk, maxCustom, reas
 
   return (
     <div className="stack">
-      <div className="row">
+      {view!=='Recent Activity' && <><div className="row">
         <label className="sr" htmlFor="rs">Search students</label>
         <input id="rs" type="search" placeholder="Search name or crawler tag…" value={q} onChange={e => setQ(e.target.value)} style={{ flex: '1 1 220px' }} />
         <label>Sort <select value={sort} onChange={e => setSort(e.target.value as never)}><option value="name">Name</option><option value="crawler">Crawler tag</option><option value="xp">XP</option></select></label>
@@ -105,7 +105,8 @@ export function Deck({ classroomId, roster, recent, quick, bulk, maxCustom, reas
         {!list.length && <p className="muted">No crawlers match.</p>}
       </div>
 
-      <section className="panel">
+      </>}
+      {view!=='Class Rosters' && <section id="recent-xp" className="panel">
         <div className="panel-title"><h2>Recent XP</h2><span className="dim">Undo creates a correction entry; history is never erased.</span></div>
         <div className="table-wrap"><table className="tbl">
           <thead><tr><th>When</th><th>Student</th><th>XP</th><th>Reason</th><th></th></tr></thead>
@@ -118,7 +119,7 @@ export function Deck({ classroomId, roster, recent, quick, bulk, maxCustom, reas
               <td>{!r.undone_at && !r.reverses_id && <button className="btn xs ghost" disabled={pending} onClick={() => undoOne(r.id)}>Undo</button>}</td>
             </tr>))}</tbody>
         </table></div>
-      </section>
+      </section>}
     </div>
   )
 }

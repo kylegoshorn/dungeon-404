@@ -5,7 +5,6 @@ import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { getConfig } from '@/lib/game/engine'
 import { staffClassrooms, pickClass, rosterFor, SEAT_LAYOUT } from '@/lib/teacher-data'
-import { ClassTabs } from '@/components/teacher/nav'
 import { Seating } from './seating'
 
 export const metadata = { title: 'Seating Chart' }
@@ -15,7 +14,7 @@ export default async function SeatingPage({ searchParams }: { searchParams: Prom
   const { c, mode, p } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = pickClass(classes, c)
+  const cls = await pickClass(classes, c)
   if (!cls) return <p>No classes.</p>
   const [cfg, roster, [chart]] = await Promise.all([getConfig(db), rosterFor(db, cls.id), db.query<{ cells: (string | null)[]; version: number }>('select cells, version from seating_charts where classroom_id = $1', [cls.id])])
   const size = SEAT_LAYOUT.rows * SEAT_LAYOUT.cols
@@ -28,7 +27,6 @@ export default async function SeatingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="stack">
       <div className="page-head"><div><div className="kicker">Private teacher controls</div><h1>Seating Chart</h1></div></div>
-      <ClassTabs classes={classes as never} current={cls.id as string} base="/teacher/seating" query={helpMode ? { mode: 'help' } : undefined} />
       <nav className="row" aria-label="Seating chart mode">
         <Link className="btn sm" aria-current={!helpMode ? 'page' : undefined} href={`/teacher/seating?c=${cls.id}`}>Award XP</Link>
         <Link className="btn sm" aria-current={helpMode ? 'page' : undefined} href={`/teacher/seating?c=${cls.id}&mode=help`}>Project help</Link>

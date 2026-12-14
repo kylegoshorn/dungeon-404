@@ -10,7 +10,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const { c } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = pickClass(classes, c)
+  const cls = await pickClass(classes, c)
   const ids = classes.map(x => x.id as string)
   const [templates, rewards, events] = await Promise.all([
     db.query<Row>(`select id, name, description, data from content where kind = 'event' and status = 'published' order by sort_order`),
@@ -25,7 +25,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     <div className="stack">
       <div className="page-head"><div><div className="kicker">Individual or collective</div><h1>Classroom Events</h1></div>
         <p className="muted" style={{ maxWidth: 520 }}>Events are optional, cosmetic-only and confirmed by you. Collective goals reward everyone who contributed. Show progress on the projector display.</p></div>
-      <Events classes={classes.map(x => ({ id: x.id as string, name: x.name as string }))} current={cls?.id ?? null} templates={templates as never} rewards={rewards as never} events={events as never}
+      <Events key={cls?.id} classes={classes.map(x => ({ id: x.id as string, name: x.name as string }))} current={cls?.id ?? null} templates={templates as never} rewards={rewards as never} events={events as never}
         roster={roster.map(r => ({ id: r.user_id as string, name: r.real_name as string }))} />
     </div>
   )

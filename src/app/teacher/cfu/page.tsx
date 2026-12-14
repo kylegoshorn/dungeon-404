@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
-import { ClassTabs } from '@/components/teacher/nav'
 import { WORLD_GROUPS, TEACHER_NAME, STUDENT_NAME, teachingPoint, questionLabel, isUuid, type TeacherNotes, type BankKind, type Variant } from '@/lib/cfu/model'
 import { ensureCurriculum } from '@/lib/cfu/curriculum'
 import { lessons as listLessons, lessonQuestions, currentActivity, history } from '@/lib/cfu/server'
@@ -17,7 +16,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
   const db = await getDb()
   await ensureCurriculum(db)
   const classes = await staffClassrooms(db, user)
-  const cls = pickClass(classes, sp.c)
+  const cls = await pickClass(classes, sp.c)
   if (!cls) return <p>No classes.</p>
   const grade = GRADE_NUMBER[String(cls.grade)] ?? 8
   const group = (WORLD_GROUPS as readonly string[]).includes(sp.g ?? '') ? sp.g! : WORLD_GROUPS[0]
@@ -35,15 +34,14 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
     <div className="stack">
       <div className="page-head"><div><div className="kicker">Teacher tool · students see this as “{STUDENT_NAME}”</div><h1>{TEACHER_NAME}</h1></div>
         <p className="muted" style={{ maxWidth: 560 }}>OASIS curriculum bank (Grades 6–8). Launch Q1–Q3 together as an objective set (90 s), a single saved question (30 s, reflection 60 s), or an ad-hoc Live Check / Live Poll. Results are private until you end responses and reveal them. Teaching points never leave this page.</p></div>
-      <ClassTabs classes={classes as never} current={cls.id} base="/teacher/cfu" />
 
       <section className="panel private">
         <h2 className="panel-title">Live control</h2>
         {watching ? <LivePanel key={watching} id={watching} /> : <p className="muted">Nothing is live for {String(cls.name)}. Launch a question below.</p>}
       </section>
 
-      <section className="panel">
-        <h2 className="panel-title">Curriculum bank · Grade {grade}</h2>
+      <section id="question-bank" className="panel">
+        <h2 id="curriculum" className="panel-title">Curriculum bank · Grade {grade}</h2>
         <nav className="tabs row" aria-label="World group">
           {WORLD_GROUPS.map(w => <Link key={w} className={`btn sm ${w === group ? '' : 'ghost'}`} aria-current={w === group ? 'page' : undefined} href={{ pathname: '/teacher/cfu', query: { c: cls.id, g: w } }}>{w}</Link>)}
           <span className="spacer" />
@@ -76,7 +74,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
       </section>
 
       <section className="panel">
-        <h2 className="panel-title">History (this class)</h2>
+        <h2 id="history" className="panel-title">History (this class)</h2>
         {!past.length ? <p className="muted">No checks yet.</p> : (
           <div className="table-wrap"><table>
             <thead><tr><th>When</th><th>Question</th><th>Type</th><th>Responded</th><th>Status</th><th></th></tr></thead>

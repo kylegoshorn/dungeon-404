@@ -3,7 +3,6 @@ import { getDb } from '@/lib/db'
 import { getConfig } from '@/lib/game/engine'
 import { campaignProjects, helpRoster } from '@/lib/game/help'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
-import { ClassTabs } from '@/components/teacher/nav'
 import { HelpTracker } from './tracker'
 
 export const metadata = { title: 'Project Assistance' }
@@ -13,7 +12,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
   const { c, p } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = pickClass(classes, c)
+  const cls = await pickClass(classes, c)
   if (!cls) return <p>No classes.</p>
   const cfg = await getConfig(db)
   const projects = await campaignProjects(db, cls.campaign_grade)
@@ -23,7 +22,6 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
     <div className="stack">
       <div className="page-head"><div><div className="kicker">Private teacher tool</div><h1>Project Assistance Tracker</h1></div>
         <p className="muted" style={{ maxWidth: 520 }}>{cfg.freeHelps} free help requests per project, then −{cfg.deductionPerExtraHelp} point each. Students never see other students’ counts; this data is not shown on the projector or used in the game.</p></div>
-      <ClassTabs classes={classes as never} current={cls.id} base="/teacher/help" />
       {!project ? <p className="notice">No projects in this campaign yet. Add one on the Objectives page.</p> :
         <HelpTracker key={`${cls.id}:${project.id}`} classroomId={cls.id} projects={projects} projectId={project.id} roster={roster} freeHelps={cfg.freeHelps} />}
     </div>

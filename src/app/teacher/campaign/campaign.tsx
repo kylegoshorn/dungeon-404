@@ -33,7 +33,7 @@ export function Campaign({ grade, floors, bosses, seasons, isAdmin }: { grade: s
             <p className="dim" style={{ margin: 0 }}>Boss victories are teacher-confirmed after the project milestone is reviewed.</p>
           </li>))}
       </ol>
-      <section className="panel">
+      <section id="seasons" className="panel">
         <div className="panel-title"><h2>Seasons</h2></div>
         <table><tbody>{seasons.map(s => <tr key={s.id}><td><strong>{s.name}</strong></td><td className="dim">{s.starts_on} → {s.ends_on}</td><td><span className={`chip ${s.status === 'active' ? 'on' : ''}`}>{s.status}</span></td></tr>)}</tbody></table>
         {isAdmin ? (

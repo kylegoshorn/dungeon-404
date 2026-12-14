@@ -1,17 +1,18 @@
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
-import { staffClassrooms } from '@/lib/teacher-data'
+import { pickClass, staffClassrooms } from '@/lib/teacher-data'
 import { Campaign } from './campaign'
 
 export const metadata = { title: 'Dungeon Campaign' }
 
-export default async function CampaignPage({ searchParams }: { searchParams: Promise<{ g?: string }> }) {
+export default async function CampaignPage({ searchParams }: { searchParams: Promise<{ g?: string; c?:string }> }) {
   const user = await requireStaff()
-  const { g } = await searchParams
+  const { g,c } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
   const grades = [...new Set(classes.map(c => c.campaign_grade as string))]
-  const grade = grades.includes(g ?? '') ? g! : grades[0]
+  const selected=await pickClass(classes,c)
+  const grade = grades.includes(g ?? '') ? g! : selected?.campaign_grade ?? grades[0]
   const [season] = await db.query<Row>(`select id, name, theme, starts_on::text, ends_on::text, carryover from seasons where status = 'active'`)
   const seasons = await db.query<Row>(`select id, name, status, starts_on::text, ends_on::text from seasons order by created_at desc`)
   const floors = season && grade ? await db.query<Row>(`select fs.floor_number, fs.released, fs.boss_defeated_at, fs.boss_id, f.name as floor_name, f.data as floor_data, f.id as floor_id, b.name as boss_name, b.data as boss_data,
@@ -23,7 +24,7 @@ export default async function CampaignPage({ searchParams }: { searchParams: Pro
       <div className="page-head"><div><div className="kicker">{season?.name ?? 'No active season'}{season ? ` · ${season.starts_on} → ${season.ends_on}` : ''}</div><h1>Dungeon Campaign</h1></div>
         <p className="muted" style={{ maxWidth: 520 }}>Nine floors per nine-week grading period, one per week. Floors and boss victories are controlled per grade campaign; every class in that grade shares the map.</p></div>
       <nav className="class-tabs">{grades.map(x => <a key={x} className={`btn sm ${x === grade ? '' : 'ghost'}`} aria-current={(x === grade) ? 'page' : undefined} href={`/teacher/campaign?g=${x}`}>{x} grade campaign</a>)}</nav>
-      <Campaign grade={grade} floors={floors as never} bosses={bosses as never} seasons={seasons as never} isAdmin={user.role === 'admin'} />
+      <div id="floors"/><Campaign key={grade} grade={grade} floors={floors as never} bosses={bosses as never} seasons={seasons as never} isAdmin={user.role === 'admin'} />
     </div>
   )
 }

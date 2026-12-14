@@ -11,7 +11,7 @@ export default async function CheckpointDisplay({ searchParams }: { searchParams
   const user = await requireStaff()
   const { c } = await searchParams
   const db = await getDb()
-  const cls = pickClass(await staffClassrooms(db, user), c)
+  const cls = await pickClass(await staffClassrooms(db, user), c)
   if (!cls) return <p>No classes.</p>
   return (
     <main className="display" style={{ display: 'block' }}>

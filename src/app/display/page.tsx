@@ -13,7 +13,7 @@ export default async function Display({ searchParams }: { searchParams: Promise<
   const { c } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = pickClass(classes, c)
+  const cls = await pickClass(classes, c)
   if (!cls) return <p>No classes.</p>
   const [[season], events, feed, ad] = await Promise.all([
     db.query<Row>(`select id, name from seasons where status = 'active'`),

@@ -1,0 +1,69 @@
+'use client'
+import Link from 'next/link'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState, type ReactNode } from 'react'
+import { logout } from '@/app/actions/auth'
+import { Corp } from '@/components/art'
+import { Modal } from '@/components/ui/dialog'
+import { Icon } from './icon'
+import { studentGroups, teacherGroups } from './groups'
+
+type Classroom = {id:string; name:string}
+export function WorkspaceShell({teacher=false, admin=false, classes=[], initialClass='', identity, controls, children}:{
+  teacher?:boolean; admin?:boolean; classes?:Classroom[]; initialClass?:string; identity:string; controls:ReactNode; children:ReactNode
+}) {
+  const path=usePathname(), params=useSearchParams(), router=useRouter()
+  const groups=teacher ? teacherGroups : studentGroups
+  const home=teacher ? '/teacher' : '/crawler'
+  const [saved,setSaved]=useState(initialClass)
+  const selected=classes.find(c=>c.id===params.get('c'))?.id || saved
+  const [hash,setHash]=useState(''), [drawer,setDrawer]=useState(false), [open,setOpen]=useState(''), [notice,setNotice]=useState('')
+  useEffect(()=>{
+    const sync=()=>setHash(location.hash)
+    sync(); window.addEventListener('hashchange',sync); window.addEventListener('popstate',sync)
+    return ()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync)}
+  },[path,params])
+  useEffect(()=>{if(selected){document.cookie='d404_class='+encodeURIComponent(selected)+'; Path=/; SameSite=Lax';setSaved(selected)}},[selected])
+  useEffect(()=>{if(notice){const t=setTimeout(()=>setNotice(''),2400);return ()=>clearTimeout(t)}},[notice])
+  const parsed=(href:string)=>new URL(href,'https://dungeon.invalid')
+  const scoped=(href:string)=>{
+    const url=parsed(href)
+    if(teacher && selected) url.searchParams.set('c',selected)
+    return url.pathname+url.search+url.hash
+  }
+  const matches=(href?:string)=>{
+    if(!href || href==='logout') return -1
+    const url=parsed(href)
+    if(path!==url.pathname && (url.pathname===home || !path.startsWith(url.pathname+'/'))) return -1
+    if(url.hash && url.hash!==hash) return -1
+    for(const [key,value] of url.searchParams) if(params.get(key)!==value) return -1
+    return url.pathname.length+url.search.length+url.hash.length
+  }
+  const current=groups.flatMap(g=>g.items.map(([label,href])=>({label,href,group:g.name,score:matches(href)}))).filter(i=>i.score>=0).sort((a,b)=>b.score-a.score)[0]
+  const choose=(id:string)=>{
+    document.cookie='d404_class='+encodeURIComponent(id)+'; Path=/; SameSite=Lax'
+    setSaved(id);setNotice(classes.find(c=>c.id===id)?.name ?? '')
+    const query=new URLSearchParams({c:id})
+    if(path==='/teacher/seating' && params.get('mode')) query.set('mode',params.get('mode')!)
+    router.push((path.startsWith('/teacher/student/')?home:path)+'?'+query)
+  }
+  const menu=(mobile:boolean)=><nav aria-label={teacher?'Teacher navigation':'Crawler navigation'}>{groups.map(group=>{
+    const expanded=open===group.name, id=(mobile?'mobile-':'rail-')+group.icon
+    return <div className="nav-group" key={group.name} onKeyDown={e=>{if(expanded && e.key==='Escape'){e.preventDefault();e.stopPropagation();setOpen('');e.currentTarget.querySelector('button')?.focus()}}}>
+      <button className="group-trigger" data-active={current?.group===group.name || undefined} aria-expanded={expanded} aria-controls={id} onClick={()=>setOpen(expanded?'':group.name)}><Icon name={group.icon}/>{group.name}<Icon name="down"/></button>
+      <div className="group-items" hidden={!expanded} id={id}>{group.items.map(([label,href])=>href==='logout'?<form key={label} action={logout}><button className="nav-action">{label}</button></form>:href?
+        <Link key={label} href={scoped(href)} prefetch={false} aria-current={current?.href===href?'page':undefined} onClick={()=>{setDrawer(false);setHash(parsed(href).hash)}}>{label}</Link>:
+        <span key={label}>{label}<small>Planned</small></span>)}
+        {admin && group.name==='Administration' && <Link href="/teacher/admin">Demo Controls</Link>}
+      </div></div>
+  })}</nav>
+  return <div className={'workspace '+(teacher?'staff':'player')}>
+    <aside className="workspace-rail"><Link className="brand" href={scoped(home)}><Corp/> Dungeon <b>404</b></Link>{menu(false)}</aside>
+    <div className="workspace-body"><header className="workspace-bar"><button className="btn drawer-trigger" aria-expanded={drawer} onClick={()=>setDrawer(true)}><Icon name="menu"/> Menu</button>
+      <div className="workspace-name">{teacher?'Teacher console':'Crawler interface'}<small>{identity}</small></div>
+      {teacher && classes.length>0 && <label className="class-choice"><span>Classroom</span><select aria-label="Classroom" value={selected} onChange={e=>choose(e.target.value)}>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+      <div className="shell-controls">{controls}</div></header>
+      <main id="main" className="main"><nav aria-label="Breadcrumb" className="crumb"><Link href={scoped(home)}>{teacher?'Teacher':'Crawler'}</Link> / {current?.group ?? 'Administration'} / {current?.label ?? (path.split('/').pop())}</nav>{children}</main></div>
+    <Modal open={drawer} onClose={()=>setDrawer(false)} title={teacher?'Teacher console':'Crawler interface'}>{menu(true)}</Modal>
+    <div role="status" className="ds-toast">{notice && 'Classroom · '+notice}</div></div>
+}

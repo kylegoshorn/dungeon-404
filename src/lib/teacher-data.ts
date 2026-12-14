@@ -1,4 +1,5 @@
 import 'server-only'
+import { cookies } from 'next/headers'
 import type { Queryable, Row } from './db'
 export { SEAT_LAYOUT, staffClassrooms, assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent } from './access'
 
@@ -12,6 +13,7 @@ export async function rosterFor(q: Queryable, classroomId: string) {
     where s.classroom_id = $1 order by s.real_name`, [classroomId])
 }
 
-export function pickClass(classes: Row[], wanted?: string | null): (Row & { id: string }) | null {
-  return (classes.find(c => c.id === wanted) ?? classes[0] ?? null) as (Row & { id: string }) | null
+export async function pickClass(classes: Row[], wanted?: string | null): Promise<(Row & { id: string }) | null> {
+  const remembered = (await cookies()).get('d404_class')?.value
+  return (classes.find(c => c.id === wanted) ?? classes.find(c => c.id === remembered) ?? classes[0] ?? null) as (Row & { id: string }) | null
 }

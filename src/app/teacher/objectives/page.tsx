@@ -2,7 +2,6 @@ import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { getConfig, activeSeasonId } from '@/lib/game/engine'
 import { staffClassrooms, pickClass, rosterFor } from '@/lib/teacher-data'
-import { ClassTabs } from '@/components/teacher/nav'
 import { Objectives } from './objectives'
 
 export const metadata = { title: 'Objectives' }
@@ -12,7 +11,7 @@ export default async function ObjectivesPage({ searchParams }: { searchParams: P
   const { c, o } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = pickClass(classes, c)
+  const cls = await pickClass(classes, c)
   if (!cls) return <p>No classes.</p>
   const cfg = await getConfig(db)
   const season = await activeSeasonId(db)
@@ -25,7 +24,6 @@ export default async function ObjectivesPage({ searchParams }: { searchParams: P
     <div className="stack">
       <div className="page-head"><div><div className="kicker">{cls.campaign_grade} grade campaign · academic terms shown with game labels</div><h1>Objectives & Verification</h1></div>
         <div className="row">{cfg.gradeCategories.map(g => <span key={g.name} className="chip">{g.name} {g.weight}% = {g.gameLabel}</span>)}</div></div>
-      <ClassTabs classes={classes as never} current={cls.id} base="/teacher/objectives" />
       <p className="dim">Checkmarks are teacher verification only. Students never mark their own work complete, and grades stay in Canvas.</p>
       <Objectives key={cls.id + (sel?.id ?? '')} classroomId={cls.id} grade={cls.campaign_grade} objectives={objectives as never} selected={sel as never}
         roster={roster.map(r => ({ id: r.user_id as string, name: r.real_name as string, crawler: r.crawler_name as string }))}
