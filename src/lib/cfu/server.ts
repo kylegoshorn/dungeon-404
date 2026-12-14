@@ -3,6 +3,7 @@
 // live_control, cfu_control_set, live_expire, live_submit(_answer), live_snapshot and
 // cfu_set_snapshot. Every function runs inside the caller's transaction; callers authorize first
 // (teachers through assertClassroom, students through their own session).
+import { checkAchievements } from '../game/engine.ts'
 import { randomInt, randomUUID } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
@@ -118,8 +119,12 @@ export async function launchFromBank(q: Queryable, teacherId: string, classroomI
 
 /** Persist the deadline. Reflections with a bonus window stay open until the teacher ends them. */
 export async function expire(q: Queryable, id: string) {
-  await q.query(`update live_questions set status = 'closed', updated_at = clock_timestamp()
-    where id = $1 and status = 'open' and reflection_bonus_xp = 0 and expires_at <= clock_timestamp()`, [id])
+  const changed=await q.query(`update live_questions set status = 'closed', updated_at = clock_timestamp()
+    where id = $1 and status = 'open' and reflection_bonus_xp = 0 and expires_at <= clock_timestamp() returning id`, [id])
+  if(changed.length) {
+    const roster=await q.query<{student_id:string}>('select student_id from live_roster where question_id=$1 order by student_id',[id])
+    for(const member of roster) await checkAchievements(q,member.student_id,['academic'])
+  }
 }
 
 async function lockQuestion(q: Queryable, id: string) {
@@ -160,6 +165,10 @@ export async function control(q: Queryable, teacherId: string, id: string, actio
     }
   }
   await q.query('update live_questions set updated_at = clock_timestamp() where id = $1', [id])
+  if(['close','archive'].includes(action)) {
+    const roster=await q.query<{student_id:string}>('select student_id from live_roster where question_id=$1 order by student_id',[id])
+    for(const member of roster) await checkAchievements(q,member.student_id,['academic'])
+  }
   await audit(q, teacherId, `cfu.${action}`, 'live_question', id, responseId ? { response_id: responseId } : {})
 }
 
@@ -227,6 +236,7 @@ export async function submit(q: Queryable, studentId: string, id: string, input:
   // A replaced answer must not leave previously approved text on the board.
   await q.query(`delete from live_board_cards b using live_responses r where b.response_id = r.id and r.question_id = $1 and r.round = $2 and r.student_id = $3 and r.id <> (
       select id from live_responses where question_id = $1 and round = $2 and student_id = $3 order by attempt desc limit 1)`, [id, lq.round, studentId])
+  await checkAchievements(q,studentId,['academic'])
   return { earned }
 }
 

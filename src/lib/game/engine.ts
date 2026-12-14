@@ -1,5 +1,7 @@
 // Dungeon 404 game engine. Every function takes a transaction handle and performs authoritative,
 // server-side state changes. Callers are responsible for authorization (see src/lib/auth.ts).
+import { incident } from './incidents.ts'
+import { academicEligibility, checkpointMilestones } from './academic.ts'
 import { randomInt } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
@@ -208,7 +210,7 @@ export async function openBox(q: Queryable, studentId: string, boxUuid: string) 
   const order = [target, ...RARITIES.slice(0, RARITIES.indexOf(target)).reverse(), ...RARITIES.slice(RARITIES.indexOf(target) + 1)]
   let chosen: Row | null = null
   for (const rarity of order) {
-    const candidates = await q.query<Row>(
+  const candidates = await q.query<Row>(
       `select c.id, c.name, c.kind, c.rarity, (i.content_id is not null) as owned from content c
        left join inventory i on i.content_id = c.id and i.student_id = $1
        where c.status = 'published' and c.kind in ('item','companion','title','frame','background') and c.rarity = $2
@@ -230,6 +232,8 @@ export async function openBox(q: Queryable, studentId: string, boxUuid: string) 
     const s = await celebrationsEnabled(q, studentId)
     if (s) await celebrate(q, studentId, `${RARITY[chosen.rarity as Rarity].label.toUpperCase()} DROP!`, `{crawler} found ${chosen.name}! Corporate Loot Distribution is reviewing the footage.`)
   }
+  if(result?.duplicate) await incident(q,studentId,'duplicate')
+  else if(chosen.rarity==='common') await incident(q,studentId,'common')
   await checkAchievements(q, studentId, ['boxes', 'collection', 'rarity'])
   return { alreadyOpened: false, item: await contentById(q, chosen.id), rarity: chosen.rarity as Rarity, duplicate: result?.duplicate ?? false, salvage: result?.salvage ?? 0, boxName: box.box_name }
 }
@@ -261,7 +265,7 @@ export async function awardAchievement(q: Queryable, studentId: string, achievem
   await announce(q, 'achievement', { studentId, vars: { name: ach.name, detail: `${ach.description} ${ach.data?.announce ?? ''}`.trim() }, payload: { achievementId, rarity: ach.rarity, celebrate: true } })
   if (ach.data?.reward) await grantContent(q, studentId, String(ach.data.reward), `achievement:${achievementId}`)
   if (actorId) await audit(q, actorId, 'achievement.award', 'student', studentId, { achievementId, note })
-  await celebrate(q, studentId, `ACHIEVEMENT: ${ach.name}`, `{crawler} unlocked "${ach.name}". ${ach.data?.announce ?? ''}`)
+  if (!['Assignment completion','Academic improvement'].includes(String(ach.data?.category))) await celebrate(q, studentId, `ACHIEVEMENT: ${ach.name}`, `{crawler} unlocked "${ach.name}". ${ach.data?.announce ?? ''}`)
   return { awarded: true }
 }
 
@@ -273,8 +277,28 @@ export async function revokeAchievement(q: Queryable, studentId: string, achieve
 
 /** Evaluate automatic achievements. Teacher-only achievements are never auto-awarded. */
 export async function checkAchievements(q: Queryable, studentId: string, kinds: string[]) {
-  const [s] = await q.query<Row>('select * from students where user_id = $1', [studentId])
+  const [s] = await q.query<Row>('select * from students where user_id = $1 for update', [studentId])
   if (!s) return
+    if (kinds.includes('academic')) {
+    for(const milestone of await checkpointMilestones(q,studentId)) {
+      if(!milestone.eligible) continue
+      await q.query(`insert into content(id,kind,name,rarity,description,data,status,origin) values ($1,'achievement',$2,'common','Verified checkpoint accomplishment.',$3::jsonb,'published','library') on conflict(id) do nothing`,
+        [milestone.id,milestone.name,j({category:'Academic improvement',classified:milestone.classified,trigger:{type:'teacher'},condition:'Verified completed checkpoint evidence.',glyph:'book',color:'#b46bff'})])
+      const [blocked]=await q.query("select 1 from audit_log where action='achievement.revoke' and entity_id=$1 and metadata->>'achievementId'=$2 limit 1",[studentId,milestone.id])
+      if(!blocked) await awardAchievement(q,studentId,milestone.id,null)
+    }
+    const evidence=await academicEligibility(q,studentId)
+    const awards=[
+      ['ach-project-launch-day',evidence.project],
+      ['ach-quiz-survivor',evidence.quiz],
+      ['ach-unexpected-character-development',evidence.improved]
+    ] as const
+    for (const [id,eligible] of awards) {
+      const [blocked]=await q.query("select 1 from audit_log where action='achievement.revoke' and entity_id=$1 and metadata->>'achievementId'=$2 limit 1",[studentId,id])
+      const content=await contentById(q,id)
+      if(eligible && !blocked && content?.status==='published') await awardAchievement(q,studentId,id,null)
+    }
+  }
   const candidates = await q.query<Row>(`select c.id, c.data from content c where c.kind = 'achievement' and c.status = 'published'
     and c.data->'trigger'->>'type' = any(array(select jsonb_array_elements_text($2::jsonb)))
     and not exists (select 1 from achievements_earned e where e.student_id = $1 and e.achievement_id = c.id)`, [studentId, j(kinds.flatMap(k => k === 'keycard' ? ['keycard', 'all-keycards'] : [k]))])
@@ -304,7 +328,8 @@ export async function checkAchievements(q: Queryable, studentId: string, kinds: 
       case 'boss': ok = (await get('boss', `select count(*)::int as n from floor_states f join classrooms c on c.campaign_grade = f.grade join students s on s.classroom_id = c.id join seasons se on se.id = f.season_id and se.status = 'active' where s.user_id = $1 and f.boss_defeated_at is not null`)) > 0; break
       case 'floor': ok = (await get('floor', `select coalesce(max(f.floor_number),0)::int as n from floor_states f join classrooms c on c.campaign_grade = f.grade join students s on s.classroom_id = c.id join seasons se on se.id = f.season_id and se.status = 'active' where s.user_id = $1 and f.released`)) >= (t.floor ?? 99); break
     }
-    if (ok) await awardAchievement(q, studentId, c.id, null)
+    const [blocked]=ok ? await q.query("select 1 from audit_log where action='achievement.revoke' and entity_id=$1 and metadata->>'achievementId'=$2 limit 1",[studentId,c.id]):[]
+    if (ok && !blocked) await awardAchievement(q, studentId, c.id, null)
   }
 }
 
@@ -402,9 +427,9 @@ export async function setObjectiveStatus(q: Queryable, objectiveId: string, stud
       returning (xmax = 0) as inserted`, [objectiveId, sid, status, actorId])
     if (r.length) {
       changed++
-      if (status === 'complete' && r[0].inserted) {
+      if (status === 'complete') {
         await announce(q, 'objective', { studentId: sid, vars: { name: obj.title } })
-        await checkAchievements(q, sid, ['objectives'])
+        await checkAchievements(q, sid, ['objectives','academic'])
       }
     }
   }
