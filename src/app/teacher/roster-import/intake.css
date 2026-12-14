@@ -1,0 +1,11 @@
+/* Sprint 13 · roster import sign-in cards (screen + print). */
+.intake-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem; }
+.intake-card { border: 1px dashed var(--line, #4a4a5a); border-radius: 10px; padding: .7rem .8rem; display: grid; gap: .25rem; break-inside: avoid; }
+.intake-card code { font-size: 1.05rem; letter-spacing: .04em; }
+@media print {
+  body * { visibility: hidden; }
+  .intake-cards, .intake-cards * { visibility: visible; }
+  .intake-cards { position: absolute; inset: 0; grid-template-columns: repeat(2, 1fr); color: #000; background: #fff; }
+  .intake-card { border-color: #000; color: #000; }
+  .intake-card .muted, .intake-card .kicker { color: #333; }
+}

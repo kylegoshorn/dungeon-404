@@ -22,6 +22,7 @@ export const teacherGroups: Group[] = [
       ['Class Rosters', '/teacher/rosters'],
       ['Seating Chart', '/teacher/seating'],
       ['Quick XP', '/teacher/seating?mode=xp'],
+      ['Roster Import', '/teacher/roster-import'],
       ['Weekly XP Import', '/teacher/xp-import'],
       ['Project Help', '/teacher/help'],
       ['Student Accounts', '/teacher/accounts'],
