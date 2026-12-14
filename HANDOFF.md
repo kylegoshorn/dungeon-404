@@ -875,6 +875,7 @@ Branch `feature/crawler-intake` from `feature/hall-of-legends` @ `29c2b4d`. Not 
   - A teacher was blocked from the wizard; the admin activated a fictional quarter with 3 calendars.
   - The orientation tag choice and skip worked.
 - Screenshots are in `docs/sprint13/`.
+- **Hosted preview:** `dungeon-404-git-feature-crawler-intake-degenrates.vercel.app` (deployment `dpl_5DooNdrrasLf74iHfMfFQN11aDFP`, Ready). `/api/health` reports the database connected with 001–004. Signed out, `/teacher/roster-import` and its template redirect to the landing page.
 
 ### Limitations
 - Hosted is still on 001–004, so the new pages on the preview show "migration 060 required".
