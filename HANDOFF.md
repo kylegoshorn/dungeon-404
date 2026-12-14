@@ -758,3 +758,4 @@ Sprint 8 verification checkpoint
 - New regression covers verified versus excused objective evidence, first completed scored CFU, current-round reset behavior, repeat evaluation, private academic announcements, teacher revocation suppression and incident cooldown.
 - Existing tests continue to cover import replay and concurrent posting, authorization, privacy and H.A.L.L. queue behavior.
 - No cross-connection PostgreSQL concurrency test or hosted signed-in test was performed. Local fixtures use embedded Postgres.
+- Local Chromium navigation suite passed all 33 teacher and 24 crawler destinations at desktop, iPad and phone viewports, including role guards, sign-out, classroom persistence and keyboard/touch menus. This is browser emulation, not physical iPad hardware testing.
