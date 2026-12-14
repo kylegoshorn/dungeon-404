@@ -23,7 +23,7 @@ The school filter blocks Vercel **preview** addresses: `dungeon-404-<hash>-degen
 | Git branch | `staging`: created from the approved launch candidate. Feature branches merge **into `staging`** after review; `staging` is never merged into `main` automatically | One address that moves forward only when the teacher decides |
 | Vercel domain | Add `dungeon-404-staging.vercel.app` in Project → Settings → Domains, **assigned to Git branch `staging`** (free; no DNS, because Vercel owns `vercel.app`). If the name is taken, use `dungeon-404-test.vercel.app` | Fixed hostname for IT to allow |
 | Environment | Vercel **Preview** scope: `DEMO_MODE=true`, `AUTO_MIGRATE=false`, the demo database, its own passcodes | Fictional data only. Never the real-student database |
-| Search engines | Add an `X-Robots-Tag: noindex` header when `VERCEL_ENV=preview` (small code change, later) | Testing site stays out of search results |
+| Search engines | Vercel already sends `X-Robots-Tag: noindex` on preview deployments (seen on the launch-candidate preview). Confirm it on the new domain | Testing site stays out of search results |
 | Deployment protection | **Decide after adding the domain.** Open it in a private window: if it asks for a Vercel login, school devices can't use it. Making it reachable without a Vercel login is a deployment-protection change and **needs your approval**. The app's own demo passcode still guards every sign-in either way | Don't weaken protection without a decision |
 
 **What IT is asked to allow:** exactly two hostnames, `dungeon-404.vercel.app` and `dungeon-404-staging.vercel.app`. That's not a wildcard, and nothing else.
