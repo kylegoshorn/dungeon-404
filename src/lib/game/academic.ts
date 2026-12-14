@@ -18,6 +18,7 @@ export async function academicEligibility(q: Queryable, studentId: string) {
       join seasons se on se.id=qb.season_id and se.status='active'
       where a.student_id=$1 and a.correct=false and b.correct=true and qa.mode='check' and qb.mode='check'
         and qa.cfu_lesson_id is not null and qa.season_id=qb.season_id and qa.round=a.round and qb.round=b.round
+        and qb.status in ('closed','archived') and qa.status in ('closed','archived')
         and bank.variant='recheck' and bank.base_question_id=qa.cfu_question_id
         and b.submitted_at>a.submitted_at
         and not exists(select 1 from live_responses newer where newer.question_id=a.question_id and newer.student_id=a.student_id and newer.round=a.round and newer.attempt>a.attempt)

@@ -103,6 +103,7 @@ export async function awardXp(q: Queryable, input: XpInput) {
   const delta = Math.trunc(input.delta)
   if (!Number.isInteger(delta) || delta === 0 || delta < -500 || delta > 500) throw new GameError('XP change must be between -500 and 500 and not zero')
   if (input.requestId) {
+    await q.query("select pg_advisory_xact_lock(hashtextextended('xp-request:' || $1::text,0))",[input.requestId])
     const [dup] = await q.query<{ resulting_xp: number }>('select resulting_xp from xp_events where request_id = $1', [input.requestId])
     if (dup) return { xp: dup.resulting_xp, duplicate: true, levelsGained: 0, level: 0 }
   }
@@ -417,7 +418,7 @@ export async function setObjectiveStatus(q: Queryable, objectiveId: string, stud
   const [obj] = await q.query<Row>('select * from objectives where id = $1', [objectiveId])
   if (!obj) throw new GameError('Objective not found', 404)
   let changed = 0
-  for (const sid of studentIds) {
+  for (const sid of [...new Set(studentIds)].sort()) {
     await lockStudent(q,sid)
     const [previous]=await q.query('select status from objective_progress where objective_id=$1 and student_id=$2',[objectiveId,sid])
     if (status === 'clear') {
