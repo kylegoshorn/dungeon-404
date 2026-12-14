@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { getDb, type Queryable } from '@/lib/db'
 import { assertRole, rateLimited, type SessionUser } from '@/lib/auth'
 import { GameError } from '@/lib/game/engine'
+import { setRecognitionPrefs, setRecognitionSettings, type Prefs, type RecognitionSettings } from '@/lib/recognition/hall'
 import { grantAwards, correctAward, revokeAward, publishAward, publishDueAwards, dismissRecommendation, type GrantInput, type Correction } from '@/lib/recognition/awards'
 
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
@@ -31,3 +32,6 @@ export async function revokeAwardAction(id: string, reason: string) { return run
 export async function publishAwardAction(id: string) { return run((q, u) => publishAward(q, u, id)) }
 export async function publishDueAction(classroomId: string) { return run((q, u) => publishDueAwards(q, u, classroomId)) }
 export async function dismissRecommendationAction(classroomId: string, key: string) { return run((q, u) => dismissRecommendation(q, u, classroomId, key)) }
+export async function setMyPrefsAction(patch: Partial<Prefs>) { return run((q, u) => setRecognitionPrefs(q, u, u.id, patch), ['student']) }
+export async function setStudentPrefsAction(studentId: string, patch: Partial<Prefs>) { return run((q, u) => setRecognitionPrefs(q, u, studentId, patch)) }
+export async function setRecognitionSettingsAction(classroomId: string, patch: Partial<RecognitionSettings>) { return run((q, u) => setRecognitionSettings(q, u, classroomId, patch)) }

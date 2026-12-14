@@ -45,6 +45,7 @@ export const teacherGroups: Group[] = [
       ['The Broadcast Room', '/teacher/broadcast'],
       ['Student Showcase'],
       ['Weekly Awards', '/teacher/awards'],
+      ['Hall of Legends', '/teacher/legends'],
     ],
   },
   {
@@ -140,6 +141,7 @@ export const studentGroups: Group[] = [
       ['Crawler Codex', '/crawler/codex'],
       ['Companions', '/crawler/codex?tab=companion'],
       ['Achievements', '/crawler/codex?tab=achievement'],
+      ['Hall of Legends', '/crawler/legends'],
     ],
   },
   {
