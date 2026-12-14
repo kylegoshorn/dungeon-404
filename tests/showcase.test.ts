@@ -10,7 +10,7 @@ test('safeLink: https on allowlisted hosts only', () => {
   assert.equal(safeLink('https://someone.github.io/game/'), 'https://someone.github.io/game/')
   assert.equal(safeLink(''), null)
   for (const bad of ['http://scratch.mit.edu/x', 'javascript:alert(1)', 'https://evil.example.com', 'https://user:pw@github.com/x', 'https://scratch.mit.edu.evil.com', 'data:text/html,hi'])
-    assert.throws(() => safeLink(bad), undefined, bad)
+    assert.throws(() => safeLink(bad), Error, bad)
 })
 
 test('showcase: nothing publishes without teacher approval; moderation is scoped and audited', async () => {
