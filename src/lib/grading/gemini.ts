@@ -255,7 +255,7 @@ export async function acceptSuggestions(q: Queryable, user: SessionUser, batchId
 
 export async function listBatches(q: Queryable, user: SessionUser) {
   if (!['teacher', 'admin'].includes(user.role)) throw new GameError('Staff authorization required', 403)
-  return q.query(`select b.id, b.label, b.week, b.created_at, b.policy_id, jsonb_object_length(b.snapshot->'daily') as rows,
+  return q.query(`select b.id, b.label, b.week, b.created_at, b.policy_id, (select count(*)::int from jsonb_object_keys(b.snapshot->'daily')) as rows,
       (select count(*)::int from bell_suggestions s where s.batch_id = b.id) as imported
     from grading_batches b where b.created_by = $1 or $2 order by b.created_at desc limit 30`, [user.id, user.role === 'admin'])
 }

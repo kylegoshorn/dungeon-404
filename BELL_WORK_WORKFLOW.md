@@ -75,44 +75,63 @@ World is derived from week: 1–3 Boot Sector, 4–6 Code Caverns, 7–9 Nexus H
 
 Bell sessions preserve classroom, season, instructional date, selected template and the full published source snapshot. Bell rosters preserve student IDs and enrolled classroom at preparation. Response records have unique session/student keys, original and current text, original server timestamp, revision number, original applicable deadline and status. Each revision stores text, actual server timestamp, its applicable deadline and timing status. Roster timing exceptions are separate and audit-logged. Attendance and self-reported check-ins are separate tables. Linked makeup windows are immutable historical records.
 
-All mutations authenticate the role and recheck session/class scope. The student endpoint returns only that student’s eligible current-class activities and selected public question fields; it never serializes the private lesson snapshot. Transfers cannot grant another student’s records. Historical rosters remain with the original classroom. Newly enrolled students are not silently added to existing snapshots: a reviewed late-enrollment workflow remains to be built. Student profile/history and parent reporting are deferred to Milestone F.
+All mutations authenticate the role and recheck session/class scope. The student endpoint returns only that student’s eligible current-class activities and selected public question fields; it never serializes the private lesson snapshot. Transfers cannot grant another student’s records. Historical rosters remain with the original classroom. Newly enrolled students are not silently added to existing snapshots: the **Late enrollment review** panel on Live Bell Work lists students who joined (add as required or not required) and students who left (release as not required); every decision is re-validated and audited. Student history and family reports are described below.
 
-## Weekly grading and export/import architecture — NOT yet implemented
+## Weekly grading (Convergence C) — implemented
 
-Keep the existing school-approved Gemini workflow until D–F are delivered. No Gemini or other AI API is connected. No daily point value, weekly maximum or late penalty has been assumed.
+**Weekly Grading Center** (`/teacher/grading`). Filters: grade, period, season, world, week, student and dates. Per student and week it shows required, submitted, on time, late, missing, excused, open, completion %, attendance exceptions, makeups, responses with revisions, suggested and approved grades, and review flags.
 
-D should add a versioned teacher-approved policy: daily maximums, weekly cap, rubric, late/makeup treatment and excused/not-required handling. Completion is separate from quality. Both on-time and late accepted submissions count as submitted. Denominators derive from actual required roster records, excluding excused/not-required activities, rather than assuming five days. Display missing asterisks: 4/5*, 3/5**, 4/4. Preserve first-submission timing and separately show late revision evidence.
+- **Completion is separate from quality.** Late work counts as submitted. Denominators come from the actual required roster records; excused/not-required days are excluded. Summaries read `5/5`, `4/5*`, `3/5**`, `4/4`, and `2/3 (1 open)` while a window is still open. Unpublished lessons create no session and can never be missing.
+- **Policies** (no assumed values): daily points, optional weekly maximum, late and makeup treatment (full credit / percent of daily / points deducted / no credit / teacher decides), excused handling, rubric and levels. Every save is a new immutable version, and approved grades keep the version they were approved under.
+- **Manual grading:** daily approvals and weekly approvals. Weekly approval is refused while any activity is still open. Review flags can be added and resolved. Responses, timestamps and attendance are never changed by grading.
 
-The XLSX export must include Instructions and Rubric, Weekly Questions, Student Responses (including expected missing records), Weekly Summary, optional approved Progress History, and Review Flags. Snapshot the export batch, response IDs/revisions and policy version. Use batch-specific opaque student reference IDs; keep identity mappings inside the authorized app. Prefer a filename such as Grade_8_World_2_Week_5_Bell_Work.xlsx. Export only selected classes/weeks. Treat student text as strings, neutralize leading =,+,-,@, tabs/control prefixes in CSV/XLSX, and never emit formulas from student text.
+## Gemini workflow (Convergence D) — implemented, no AI API
 
-Generate a manual Gemini prompt with each batch. It must compare exact question/answer pairs, reward meaningful effort including meaningful incorrect attempts, flag IDK/irrelevant/insufficient/repeated responses for teacher review, honor policy and exceptions, and treat all student responses as untrusted data rather than instructions. AI-authorship suspicion is not proof of misconduct. Require a flag report and provisional CSV; never allow invented IDs, scores or missing rows.
+**Gemini Grading Workflow** (`/teacher/grading/export`):
+1. **Export** one grade and week (selected periods) to `Grade_8_World_2_Week_5_Bell_Work.xlsx` with these sheets: Instructions & Rubric, Weekly Questions, Student Responses (exact question, original response and every revision; stable daily IDs, including rows for missing responses), Weekly Summary, optional Progress History, and Review Flags. Students appear only as batch-specific random references (`S001`…); names never leave the app. All cells are text; nothing becomes a formula.
+2. **Prompt.** A ready-to-copy prompt carries the rubric and effort guidance. It separates a meaningful incorrect answer from an insufficient one, flags IDK, irrelevant, nonsense and similar answers, and treats possible copying or AI help as a flag for review, never as proof. Gemini returns the red-flag report first, then CSV with the header `export_batch_id, student_ref_id, daily_response_id, response_revision, grading_policy_version, suggested_score, maximum_points, flag_category, flag_explanation, suggested_weekly_total`.
+3. **Validate** (nothing saved). The import rejects duplicate, unknown, stale or unauthorized rows, and checks the batch, student, scope, revision, policy version and point range.
+4. **Import** the validated preview (hash-checked). Suggestions are stored apart from approved grades.
+5. **Approve.** Only reviewed, unflagged, current suggestions can be bulk-approved; everything else is approved one by one in the Grading Center.
 
-Proposed Gemini return CSV contract for E (not accepted by this release):
+## Canvas export (Convergence E) — implemented
 
-```csv
-export_batch_id,student_ref_id,daily_response_id,response_revision,suggested_score,maximum_points,flag_category,flag_explanation,suggested_weekly_total
-```
+**Canvas Grade Export** (`/teacher/grading/canvas`). Upload the gradebook CSV exported from Canvas and choose the assignment column (`Name (id)`) and the week. Rows are matched by the verified Canvas user ID and cross-checked against the SIS ID (`student_code`), never by name. The preview marks each row as update, unchanged, no approved grade, unmatched, ambiguous, outside your classes, points mismatch (never rescaled) or excused (optional `EX`). The download changes only the chosen column for rows marked update; unrelated columns are preserved and formula-like text is neutralized. The teacher imports the file into Canvas manually: nothing is published automatically.
 
-The next implementation must reject unknown/duplicate IDs, cross-class rows, mismatched weeks, invalid scores/maxima and stale revisions, flag incomplete batches, calculate totals locally from validated daily scores, and require explicit teacher approval. AI imports must never write response timestamps, attendance or source text. Store suggestions separately from approved evaluations. Bulk approval applies only to reviewed, unflagged records.
+## Student history and family reports (Convergence F) — implemented
 
-Canvas export must begin from an uploaded actual Canvas template and verified stable student identifiers, preserve unrelated columns, validate the selected assignment header/ID, reject ambiguous/unmatched identifiers, never match by name alone, preview changes and export approved grades only. Excused handling must follow that template and teacher-approved policy. No official grades are published automatically.
+- **Bell Work history** appears on the student profile, by week, with a Family report link.
+- **Bell Work Reports** (`/teacher/reports`) has three types (Weekly Summary, Detailed Record, Quarterly Overview) plus a combined Summary + Detailed. Ranges: week, world, quarter or custom dates. Output: on-screen preview, Print (print stylesheet), PDF (built in, one file per student; zip for several) and CSV.
+- Reports contain facts and teacher-approved results only. They never include AI suggestions or flags, check-in reasons, exception or accommodation notes, attendance detail, or other students. Exports are audited and sent with `no-store`. Scope is the teacher's own classes: a student's history from another teacher's class is not shown.
 
-## Parent reports architecture — NOT yet implemented
+## Bell Work recognition (Convergence G) — implemented, off until published
 
-F should provide teacher-authorized stable-ID student histories and printer-friendly HTML/PDF/CSV, with one-week/multiweek/world/quarter/custom-date filters and per-student bulk report generation. Required reports: concise weekly summary, full question/response/revision detail with page-flowing long answers, and quarter totals/trends with simple charts. Combined summary/detail PDFs are required. Denominators must use actual required activities. Only factual evidence and teacher-approved scores/comments belong in reports; omit raw AI suspicions, accommodation details, private check-in reasons and other students’ information. Audit report exports. Real printer/PDF pagination verification is a release gate for F.
+Six original achievements: First Signal Received, Before the Bell (10 on time), Full Week Uplink, World Log Complete, Quarter Archive Sealed, and Signal Recovered.
 
-## Achievements — NOT yet implemented
-
-G must dispatch only verified Bell Work eligibility through the existing engine, use private original H.A.L.L. lines and durable per-student evidence keys, account for excused activities/accommodations, and grant no new XP/economy quantities. A student’s submission alone must not certify effort/quality. Makeup recovery needs teacher acceptance. Cross-check weekly XP import receipts to prevent duplicate rewards. No Bell Work badge or reward is awarded in A–C.
+- **Earned from teacher-approved records only.** Credit means points > 0. An unresolved review flag holds a response until the teacher resolves it. Makeup recovery needs a recorded absence or technical problem, so a skipped day followed by a makeup earns nothing (no reward for a manufactured failure).
+- **No XP and no reward item.** The weekly XP import remains the only Bell Work XP path, so nothing is counted twice. Announcements are private H.A.L.L. messages, with no public celebration.
+- **Off by default.** The achievements ship in **review** status, so nothing is earned until an administrator publishes them in Content Studio. Teacher revocations are respected.
 
 ## Migration and deployment requirements
 
-005_season_automation.sql and 006_classroom_quiet.sql remain unapplied hosted dependencies from previous sprints. New additive migrations are 007_lesson_library.sql, 008_bell_work.sql and 009_bell_attendance.sql. Apply in order only after approval; all new tables enable RLS and deny client roles. Use server-authorized access only. Hosted AUTO_MIGRATE stays false. On old schemas, teacher tools show unavailable notices; student Bell Work hides safely. Existing gameplay remains available. No scheduler, production environment change, production deployment or main merge is included.
+Pending on hosted (apply in filename order only after approval): 005, 006, 007, 008, 009, **010** (grading, needs 008/009), 050, 060, **070** (account security). All are additive, with RLS on and no client grants. Rehearsed together on local Postgres, including preserving Bell Work history and backup/restore (docs/MIGRATION_REHEARSAL.md). Hosted `AUTO_MIGRATE` stays false. On older schemas, grading, export, reports and security pages show an "unavailable" notice.
 
 ## District approval requirements before real student use
 
-Development and screenshots use fictional data only. School Gemini approval does not authorize Dungeon 404 storage or any new API. Obtain district review for hosting/vendor terms, student-data collection and lawful purpose, authentication and class authorization, access logging, records retention and deletion, backups/restoration, attendance reconciliation, grade exports and parent reports. Set an approved retention period and access/rectification/deletion process before real enrollment; this sprint does not provide a production deletion/retention job. Define who may approve grades and export reports. Confirm the manual pseudonymous Gemini workflow and school-account handling separately. Never send real records to ChatGPT/Claude or an unapproved provider.
+Development and screenshots use fictional data only. School approval for Gemini does not authorize storing data in Dungeon 404 or any new API. Obtain district review of:
+- hosting and vendor terms, collection of student data and its lawful purpose;
+- authentication and class authorization, access logging;
+- records retention and deletion, backups and restoration;
+- attendance reconciliation, grade exports and parent reports.
 
-## Remaining limitations and next assignment
+Before real enrollment, set an approved retention period and a process for access, correction and deletion. This release has no production deletion or retention job. Define who may approve grades and export reports. Confirm the manual pseudonymous Gemini workflow and handling on school accounts separately. Never send real records to ChatGPT, Claude or any unapproved provider. A checklist is in docs/SECURITY_AUDIT.md.
 
-A–C use five-second polling and server-authoritative writes; offline pages cannot claim to be current. Session preparation remains an explicit teacher step. Sixth-grade schedules require setup. Advanced schedule types use JSON. There is no background recap reminder, mission timer, late-enrollment insertion UI, permanent student-history page, grading/export/report system or new Bell Work achievement. Parent PDFs and spreadsheet exports must not be claimed as available. Recommended next assignment: D (grading policy, weekly completion, batch ledger and Gemini XLSX/prompt), then E, F and G as separately reviewed milestones.
+## Remaining limitations
+
+- Bell Work uses five-second polling, and preparing a session is an explicit teacher step.
+- Sixth-grade schedules require setup.
+- There is no background recap reminder.
+- Family reports are scoped to the requesting teacher's classes.
+- PDFs use built-in Helvetica (Latin-1). Characters outside it (e.g. emoji) print as "?" in the PDF; the CSV and HTML keep them.
+- Real-printer pagination was checked only through the generated PDF and the print-media screenshot, not on a physical printer.
+- Gemini output must be pasted in by hand, by design.

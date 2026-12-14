@@ -18,6 +18,51 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ---
 
+## The Convergence — integration and classroom readiness (`feature/convergence`)
+
+Preview only. Not merged into `main`, nothing applied to the hosted database, and no production environment variable changed. `AUTO_MIGRATE=false` throughout.
+
+| Milestone | Commit | What it does |
+|---|---|---|
+| A Integrate | `bd0d889` | `feature/crawler-intake` @ `90d1f4e` + `feature/intelligent-classroom` @ `689d599`. One student identity, details at the bottom of this file |
+| B Daily operations | `2050e08` | **Publish display + Bell Work** in one step from the reviewed draft. Late enrollment is a reviewed add to an open session, never silent |
+| C Grading Center | `b2d0972` | Migration `010_bell_grading.sql`. Weekly policy (late, makeup and excused rules, stated explicitly), daily then weekly approval, flags, and a ledger. Nothing is published to an official gradebook automatically |
+| D Gemini | `a8f3558` | Weekly workbook (`.xlsx`, written in-house, **no student names**: pseudonymous row keys), a copyable prompt, and a validated CSV import that stages suggestions for teacher approval. Requires district approval before real use; no AI API is called |
+| E Canvas | `5f29087` | Upload the teacher's own Canvas gradebook export, choose a column, download the filled CSV. Only approved weekly grades, matched by Canvas ID or SIS ID. Unmatched rows and students without a grade are reported, never guessed. Nothing is sent to Canvas |
+| F Reports | `3e92046` | Bell Work history on the student page. Family report as preview, print, PDF, CSV, or a zip for several students. Excludes private guidance and other students. Exports are audited |
+| G Recognition | `48eff7c` | Six Bell Work achievements, created as **review drafts with 0 XP and no reward**, so nothing is awarded until an administrator publishes them. Awarded only from approved grading. No new XP bonuses; existing reward rules unchanged |
+| H Security | `350f96b` | Migration `070_account_security.sql`. New and reset student codes are 6–10 digits and not trivially weak. Existing shorter codes **still work** and are listed for replacement on **Sign-in Security**. Teachers can clear lockouts (with a reason, audited). An administrator can recover a teacher account (temporary password, forced change). Studio approval and publishing are admin only. Report-only CSP |
+| Rehearsal and docs | `fe38dc1` + final | Migration rehearsal including 010/070 and a Bell Work history backup and restore. `docs/RELEASE_DOMAINS.md`. E2E fixes and evidence |
+
+**Final verification** (fictional data, local databases only)
+- **Tests:** 168/168 on PGlite, and 168/168 with `TEST_DATABASE_URL` on local Postgres 16. The shared 105-test baseline is counted once. `tsc --noEmit` is clean and `next build` succeeds.
+- **Rehearsal** (`scripts/rehearse-migrations.ts`, real Postgres): PASS for fresh (13 migrations), staged upgrade 006→009→010→050→060→070, injected failure with rollback, Bell Work history with `pg_dump`/`pg_restore`, and concurrent start.
+- **Browser** (`tests/navigation_browser.py`): PASS. 48 teacher destinations, 28 crawler destinations, Season Control, 390 px and iPad layouts.
+- **End-to-end fictional week:** enrollment through the family report, on desktop and the iPad viewport. See `docs/convergence/E2E_RESULTS.md`, the screenshots in that folder, and `scripts/convergence-e2e.cjs`.
+- **Bugs found and fixed:**
+  - The Gemini Workflow page used a function that does not exist in Postgres (`jsonb_object_length`). It now has a test.
+  - The Sign-in Security tables overflowed at 390 px.
+
+**Hosted migrations waiting for teacher approval** (in order, all additive): `005`, `006`, `007`, `008`, `009`, `010`, `050`, `060`, `070`. Back up first and follow `docs/MIGRATION_REHEARSAL.md`. Next free numbers: `011` (classroom block) and `071` (security block).
+
+**Limitations**
+- **Devices:** no physical iPad, Chromebook, Safari or printer has been tested. iPad results come from Chromium emulation.
+- **PDF text:** the PDF writer is Latin-1, so other characters print as `?`. The CSV and the on-screen report keep the full text.
+- **Reports:** limited to the teacher's own classes. An administrator sees all classes.
+- **Bell Work achievements:** stay invisible until an administrator publishes them in Studio.
+- **CSP:** report-only until it has been watched on the hosted preview.
+- **District approvals still needed:** Gemini use with student work, family report distribution, and the Canvas export workflow. See `BELL_WORK_WORKFLOW.md` and `LAUNCH_READINESS.md`.
+- **Domain:** `dungeon-404.vercel.app` is the only domain. Nothing was purchased and DNS was not changed (`docs/RELEASE_DOMAINS.md`).
+
+**Next assignment**
+1. The teacher approves and applies the hosted migrations, with a backup taken first.
+2. Smoke-test the preview against the hosted database.
+3. Get the district approvals.
+4. Do a real-device pass: iPad, Chromebook and a printer.
+5. Watch the CSP reports, then enforce the policy.
+
+---
+
 ## Sprint 7 · The AAA Visual Experience (`feature/aaa-visual-experience`)
 
 Presentation work only: no schema change, no migration, `AUTO_MIGRATE=false`, XP thresholds and academic calendar unchanged, teacher dashboard untouched.
@@ -916,7 +961,7 @@ Sprint 11 verification: production build and signed-in local production HTTP che
 
 Final regression suite: 109/109 passed, zero failures/skips, using `--test-concurrency=1` and fictional local databases. The original 105 tests remain preserved. Exact final remote commit and Vercel Ready preview are reported in the accompanying sprint response.
 
-## The Convergence — Milestone A checkpoint (integration)
+## The Convergence — Milestone A checkpoint (integration; see the full Convergence section at the top)
 
 Branch `feature/convergence` = `feature/crawler-intake` @ `90d1f4e` merged with `feature/intelligent-classroom` @ `689d599` (merge base `4e42c79`). No Sprint 14 security branch, local stash or pull request existed, so there was nothing else to preserve.
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { inflateRawSync } from 'node:zlib'
 import { bellWeek, openWindow, closeWindow, submit } from './helpers-bell.ts'
 import { savePolicy } from '../src/lib/grading/policy.ts'
-import { createBatch, previewImport, commitImport, acceptSuggestions, RETURN_HEADER, workbookFileName, type Snapshot } from '../src/lib/grading/gemini.ts'
+import { createBatch, listBatches, previewImport, commitImport, acceptSuggestions, RETURN_HEADER, workbookFileName, type Snapshot } from '../src/lib/grading/gemini.ts'
 import { toCsv, safeText } from '../src/lib/sheets/xlsx-write.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
@@ -39,6 +39,10 @@ test('weekly workbook: pseudonymous, chronological, exact text, missing rows, pr
     await closeWindow(db, sessions[2]) // nobody answered day 3 → missing rows
     const policy = await savePolicy(db, teacher, { name: 'Fictional', config })
     const out = await db.tx(q => createBatch(q, teacher, { classroomIds: [cls.id], seasonId: season, week: 5, policyId: policy.id, includeHistory: true }))
+    // The batch list (Gemini Workflow page) counts the snapshot's daily rows on real Postgres too.
+    const listed = await listBatches(db, teacher)
+    assert.equal(listed.length, 1); assert.equal(listed[0].id, out.batchId); assert.equal(listed[0].rows, out.rows); assert.equal(listed[0].imported, 0)
+    await assert.rejects(() => listBatches(db, { id: students[0], role: 'student' } as SessionUser))
     assert.equal(out.fileName, 'Grade_8_World_2_Week_5_Bell_Work.xlsx')
     assert.match(out.prompt, new RegExp(out.batchId)); assert.match(out.prompt, new RegExp(RETURN_HEADER.join(',')))
     assert.match(out.prompt, /never proof of misconduct/)

@@ -1,3 +1,27 @@
+# Parallel integration · The Convergence (`feature/convergence`)
+
+`feature/crawler-intake` (Claude) and `feature/intelligent-classroom` (ChatGPT Work) are merged into one branch. Any further parallel work should branch from `feature/convergence`.
+
+## Migrations (filename order)
+| Block | Files | Owner | Depends on |
+|---|---|---|---|
+| 001–004 | core, CFU, broadcast, weekly XP | hosted | — |
+| 005–006 | season automation, classroom quiet | Claude | 001 |
+| 007–049 | 007 lessons, 008 Bell Work, 009 attendance, **010 grading** | Work (007–009), Convergence (010) | 010 needs 008 + 009 |
+| 050–059 | 050 Hall of Legends | Claude | 001 |
+| 060–069 | 060 crawler intake | Claude | 001, 004 |
+| 070–079 | **070 account security** | Convergence | 001 |
+
+The next free numbers are 011 in the Bell Work block and 071 in the security block. Never rename an applied file.
+
+## Shared contracts
+- **Identity:** `students.user_id` is the key everywhere. Bell Work freezes `bell_roster.classroom_id` at preparation. Intake owns `student_code`, `enrollment_history` and `student_contacts.canvas_user_id`, which Canvas export uses as its verified ID.
+- **Authorization:** use `assertClassroom` / `assertStudents` (`src/lib/access.ts`) for any new staff surface; ledger, reports, exports and security all do.
+- **Achievements:** new automatic achievements go through `checkAchievements(q, studentId, [kind])` in the engine, ship in `review` status, and carry no XP unless the teacher approves.
+- **Shared files touched by the Convergence:** `src/lib/game/engine.ts` (trigger `bell-work`), `src/lib/auth.ts` (`verifySecret` moved to `src/lib/secrets.ts`, `currentTokenHash`), `src/app/actions/{auth,teacher,studio}.ts`, `src/app/teacher/layout.tsx`, `src/components/navigation/groups.ts`, `next.config.ts` (report-only CSP), `src/lib/seed.ts`.
+
+---
+
 # Parallel integration · Sprint 12 (Hall of Legends)
 
 Branch `feature/hall-of-legends`, based on `feature/premium-command-center` @ `4e42c79`. Not merged into main, not rebased on any unfinished Work branch. Other work in flight:
