@@ -45,6 +45,10 @@ function portraitLayer(art: string, color: string) {
 /** Renders any content row's artwork by kind. */
 export function ContentArt({ item, size = 64, silhouette = false }: { item: ContentLike; size?: number; silhouette?: boolean }) {
   const d = item.data ?? {}
+  if (item.kind === 'companion' || item.kind === 'item' || item.kind === 'boss' || item.kind === 'achievement') {
+    const painted = paintedArt(item.id)
+    if (painted) return <img className={`painted-art${silhouette ? ' silhouette' : ''}`} src={painted} alt={item.name} width={size} height={size} loading="lazy" />
+  }
   let html = ''
   switch (item.kind) {
     case 'race': html = svg(portraitLayer(str(d.art, 'human'), '#8b5cf6'), '0 0 120 120'); break

@@ -64,7 +64,7 @@ function Mouth({ mood, a }: { mood: HallMood; a: string }) {
 export function HallAvatar({ mood = 'neutral', speaking = false, size = 96, decorative = false, className = '' }: {
   mood?: HallMood; speaking?: boolean; size?: number; decorative?: boolean; className?: string
 }) {
-  const id = useId().replace(/:/g, '')
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '') + mood
   const m: HallMood = HALL_MOODS.includes(mood) ? mood : 'neutral'
   const { a, b, label } = PALETTE[m]
   return (

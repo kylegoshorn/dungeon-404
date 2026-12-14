@@ -3,6 +3,7 @@ import { useState, useTransition, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ContentArt, RarityBadge, SystemFace, type ContentLike } from '@/components/art'
+import { LootCrate } from '@/components/game-art'
 import { Confetti } from '@/components/announcer'
 import { RARITY, RARITIES, type Rarity } from '@/lib/art/kit'
 import { openBoxAction } from '@/app/actions/crawler'
@@ -47,7 +48,7 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
       {error && <p className="notice err" role="alert">{error}</p>}
       {boxes.length > 0 && <div className="loot-grid">{boxes.map(b => (
         <button key={b.id} className="box-btn" onClick={() => open(b)} disabled={pending} aria-label={`Open ${b.name} from ${b.source}`}>
-          <ContentArt item={{ id: b.box_id, kind: 'box', name: b.name, data: b.data }} size={110} />
+          <span aria-hidden="true"><LootCrate box={{ id: b.box_id, name: b.name, tier: Number(b.data.tier) || 1, color: String(b.data.color ?? ''), label: String(b.data.label ?? '') }} size={120} /></span>
           <span className="nm">{b.name}</span><span className="dim">{b.source}</span>
         </button>))}</div>}
 
@@ -56,7 +57,7 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
           {stage === 'reveal' && result && ['epic', 'legendary', 'mythic'].includes(result.rarity) && !reducedMotion() && <Confetti count={80} />}
           <div className="reveal" style={{ ['--rg' as string]: result ? RARITY[result.rarity].glow : '#fff' }}>
             {stage === 'opening' && <>
-              <div className="burst"><span className="shake"><ContentArt item={{ id: active.box_id, kind: 'box', name: active.name, data: active.data }} size={200} /></span></div>
+              <div className="burst"><span className="shake"><LootCrate box={{ id: active.box_id, name: active.name, tier: Number(active.data.tier) || 1, color: String(active.data.color ?? ''), label: String(active.data.label ?? '') }} size={210} state="shaking" /></span></div>
               <p className="mono" style={{ color: 'var(--term)' }}>UNSEALING {active.name.toUpperCase()}…</p>
               <button className="btn sm ghost" onClick={() => skip.current?.()}>Skip animation</button>
             </>}

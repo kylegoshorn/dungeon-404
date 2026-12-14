@@ -89,3 +89,16 @@ H.A.L.L. is the mascot. Use `<HallAvatar mood speaking size>` (`src/components/h
 | dramatic | `#ffb347` with a spotlight | bosses, new weeks, seasons, orientation |
 
 Choose moods with `hallMood()` rather than ad hoc. Sizes: 96 px spotlight, 80 px stage, 60 px toast, about 110 px on the landing page. Keep the halo subtle. Motion is limited to blink, float and the voice meter while speaking, and all of it is removed by reduced motion and quiet mode.
+
+## Game art: keycards and loot containers (Sprint 7)
+
+Use the components in `src/components/game-art.tsx`. Do not draw new key or box glyphs.
+
+- **`<Keycard kind earned size label>`:**
+  - Show all three cards, always. An unearned card is a locked silhouette, never hidden.
+  - Use 64 px or less in instruments, with `label={false}`; use 120 px or more where the card is the subject.
+- **`<LootCrate box size state>`:**
+  - The tier sets the trim. The box colour comes from content data.
+  - Use `closed` at rest, `shaking` only during an opening the student started, and `open` for the reveal.
+  - Never animate a crate to attract attention on its own. There is no artificial pressure.
+- **Painted art:** follows the style bible in `ART_MANIFEST.md`. That means a painterly 3D-render look, an amber key light with a violet fill, the rarity colour as the rim light, and no lettering in images.

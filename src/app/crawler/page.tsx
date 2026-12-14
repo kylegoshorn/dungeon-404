@@ -4,6 +4,7 @@ import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
 import { Avatar, ContentArt, Glyph, type ContentLike } from '@/components/art'
 import { HallAvatar } from '@/components/hall-avatar'
+import { Keycard, LootCrate, type KeycardKind } from '@/components/game-art'
 import { hallMood } from '@/lib/hall/look'
 import { CompanionQuip } from '@/components/ticker'
 import { LiveCheckpoint } from '@/components/live-checkpoint'
@@ -15,7 +16,8 @@ import { BRAND, isMajorBossWeek, sceneForFloor, weekForFloor, weekInWorld, world
 export const metadata = { title: 'Crawler Interface' }
 
 const SLOTS: [string, string][] = [['headwear', 'Headwear'], ['accessory', 'Accessory'], ['tool', 'Tool'], ['artifact', 'Artifact'], ['frame', 'Frame'], ['background', 'Backdrop']]
-const KEYS: [string, string, string][] = [['copper_key', 'Copper', '#d9734e'], ['jade_key', 'Jade', '#4fd18b'], ['crystal_key', 'Crystal', '#9cd6ff']]
+const KEYS: [string, string, KeycardKind][] = [['copper_key', 'Copper', 'copper'], ['jade_key', 'Jade', 'jade'], ['crystal_key', 'Crystal', 'crystal']]
+const CACHE_BOX = { id: 'box-slightly-better', tier: 2, color: '#4fd18b', label: 'STD-02+', name: 'Loot cache' }
 const due = (d: unknown) => (d ? new Date(String(d) + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')
 
 /**
@@ -85,12 +87,13 @@ export default async function CrawlerInterface() {
         <aside className="cx-instruments" aria-label="Crawler status">
           <div className="cx-inst">
             <span className="cx-k">Keycards · {keys}/3</span>
-            <div className="cx-keys" role="img" aria-label={KEYS.map(([k, n]) => `${n} ${s[k] ? 'earned' : 'not yet'}`).join(', ')}>
-              {KEYS.map(([k, n, col]) => <span key={k} className={s[k] ? 'on' : ''} title={`${n} keycard`}><Glyph glyph="key" color={col} size={30} /></span>)}
+            <div className="cx-keys">
+              {KEYS.map(([k, n, kind]) => <span key={k} className={s[k] ? 'on' : ''} title={`${n} keycard${s[k] ? '' : ' (not yet earned)'}`}><Keycard kind={kind} earned={Boolean(s[k])} size={64} label={false} /></span>)}
             </div>
           </div>
           <Link href="/crawler/loot" className={`cx-inst cx-loot ${c.unopened ? 'ready' : ''}`}>
             <span className="cx-k">Loot cache</span>
+            <span className="cx-crate" aria-hidden="true"><LootCrate box={CACHE_BOX} size={58} state="closed" /></span>
             <span className="cx-v">{c.unopened}<small>{c.unopened === 1 ? 'box ready' : 'boxes ready'}</small></span>
           </Link>
           <div className="cx-inst">

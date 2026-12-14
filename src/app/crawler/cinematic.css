@@ -141,9 +141,14 @@ span.cx-portrait .avatar { width: 100% !important; height: 100% !important; }
 .cx-instruments { grid-area: inst; display: grid; gap: 0.55rem; align-self: center; }
 .cx-inst { display: grid; gap: 0.4rem; padding: 0.7rem 0.85rem; background: var(--cx-glass); border: 1px solid var(--cx-line); border-radius: 4px; backdrop-filter: blur(10px); color: inherit; text-decoration: none; }
 a.cx-inst:hover { border-color: rgba(255, 193, 119, 0.45); }
-.cx-keys { display: flex; gap: 0.6rem; }
-.cx-keys > span { opacity: 0.22; filter: grayscale(0.8); }
-.cx-keys > span.on { opacity: 1; filter: drop-shadow(0 0 8px rgba(255, 193, 119, 0.35)); }
+.cx-keys { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.cx-keys > span { display: block; line-height: 0; opacity: 0.75; }
+.cx-keys > span.on { opacity: 1; }
+.cx-keys svg { width: clamp(46px, 4.4vw, 64px); height: auto; }
+.cx-loot { grid-template-columns: auto 1fr; align-items: center; column-gap: 0.7rem; }
+.cx-loot .cx-k { grid-column: 1 / -1; }
+.cx-crate { line-height: 0; }
+.cx-loot:not(.ready) .cx-crate { opacity: 0.6; filter: saturate(0.4); }
 .cx-v { font: 800 1.8rem/1 var(--f-display, var(--font-display)); color: #fff; display: flex; align-items: baseline; gap: 0.5rem; }
 .cx-v small { font: 600 0.78rem var(--f-body, sans-serif); color: #a9a1bf; }
 .cx-loot.ready { border-color: rgba(255, 193, 119, 0.55); box-shadow: 0 0 24px -8px rgba(255, 193, 119, 0.6); }
