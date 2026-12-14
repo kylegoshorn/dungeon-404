@@ -6,13 +6,14 @@ import { createHash } from 'node:crypto'
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { staffClassrooms } from '../access.ts'
+import { weeklyLedger } from './ledger.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { csvRows } from '../intake/roster.ts'
 
 const MAX_BYTES = 2_000_000, MAX_ROWS = 2000
 const ASSIGNMENT = /\((\d{1,20})\)\s*$/
 
-export type CanvasRowStatus = 'update' | 'unchanged' | 'no approved grade' | 'unmatched' | 'ambiguous' | 'outside your classes' | 'points mismatch' | 'excused' | 'not a student row'
+export type CanvasRowStatus = 'update' | 'unchanged' | 'no approved grade' | 'unmatched' | 'ambiguous' | 'outside your classes' | 'points mismatch' | 'excused' | 'needs re-approval' | 'not a student row'
 export type CanvasPreviewRow = { line: number; canvasId: string; sis: string; section: string; status: CanvasRowStatus; current: string; next: string; note: string }
 
 export function parseCanvas(text: string) {
@@ -58,6 +59,9 @@ export async function canvasPreview(q: Queryable, user: SessionUser, input: { cs
   const grades = await q.query<{ student_id: string; classroom_id: string; points: string; max_points: string; completion: string }>(
     `select student_id, classroom_id, points, max_points, completion from bell_week_grades where season_id = $1 and week = $2 and classroom_id = any($3::uuid[])`,
     [input.seasonId, week, [...mine]])
+  // A grade approved before later changes (revision, makeup, attendance, re-evaluation) is never exported silently.
+  const stale = new Map((await weeklyLedger(q, user, { classroomIds: [...mine], seasonId: input.seasonId, week }))
+    .filter(g => g.weekGrade?.stale).map(g => [`${g.studentId}|${g.classroomId}`, g.weekGrade!.staleReason]))
   const gradeOf = new Map<string, typeof grades>()
   for (const g of grades) gradeOf.set(g.student_id, [...(gradeOf.get(g.student_id) ?? []), g])
   const fullyExcused = input.excusedAsEX ? new Set((await q.query<{ student_id: string }>(
@@ -87,6 +91,8 @@ export async function canvasPreview(q: Queryable, user: SessionUser, input: { cs
     }
     if (gs.length > 1) { out.push({ ...base, status: 'ambiguous', next: current, note: 'Approved grades exist in more than one class this week. Combine them by hand.' }); return }
     const g = gs[0], max = Number(g.max_points), pts = Number(g.points)
+    const why = stale.get(`${sid}|${g.classroom_id}`)
+    if (why) { out.push({ ...base, status: 'needs re-approval', next: current, note: `The approved grade is out of date: ${why}. Re-approve it in the Grading Center; this row is left unchanged.` }); return }
     if (!Number.isFinite(possible)) { out.push({ ...base, status: 'points mismatch', next: current, note: 'The gradebook has no Points Possible for this assignment.' }); return }
     if (Math.abs(possible - max) > 0.001) { out.push({ ...base, status: 'points mismatch', next: current, note: `Approved out of ${fmt(max)}, but the Canvas assignment is worth ${fmt(possible)}. Set a weekly maximum in the policy or adjust Canvas; nothing is rescaled.` }); return }
     const next = fmt(pts)

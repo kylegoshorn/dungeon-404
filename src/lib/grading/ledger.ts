@@ -19,7 +19,7 @@ export type Day = {
   responseId: string | null; original: string | null; response: string | null; revision: number; submittedAt: string | null; revisedAt: string | null
   revisions: { revision: number; response: string; submitted_at: string; status: string; deadline: string }[]
   attendance: string; technical: boolean; exceptionNote: string; makeup: boolean
-  evaluation: { points: number; maxPoints: number; comment: string; revision: number | null; stale: boolean; source: string } | null
+  evaluation: { points: number; maxPoints: number; comment: string; revision: number | null; stale: boolean; source: string; approvedAt: string } | null
   suggestion: { score: number; maxPoints: number; flag: string | null; explanation: string; batchId: string; stale: boolean } | null
   flags: { id: string; category: string; explanation: string; source: string }[]
 }
@@ -29,7 +29,8 @@ export type StudentWeek = {
   completionPct: number | null; summary: string; attendanceExceptions: number; flags: number
   days: Day[]
   approvedDailyPoints: number; approvedDailyCount: number
-  weekGrade: { points: number; maxPoints: number; completion: string; comment: string; policyId: string } | null
+  /** `stale`: a response, attendance decision or daily evaluation changed after this weekly grade was approved. It must be re-approved before export. */
+  weekGrade: { points: number; maxPoints: number; completion: string; comment: string; policyId: string; approvedAt: string; stale: boolean; staleReason: string } | null
 }
 
 const worldWeeks = (w: number) => [3 * w - 2, 3 * w - 1, 3 * w]
@@ -57,7 +58,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
             (select jsonb_agg(jsonb_build_object('revision',v.revision,'response',v.response,'submitted_at',v.submitted_at,'status',v.status,'deadline',v.deadline) order by v.revision)
                from bell_response_revisions v where v.response_id = a.id) as revisions,
             at.status as attendance,
-            e.points, e.max_points, e.comment as eval_comment, e.evaluated_revision, e.source as eval_source,
+            e.points, e.max_points, e.comment as eval_comment, e.evaluated_revision, e.source as eval_source, e.approved_at as eval_approved_at,
             sg.score, sg.max_points as sg_max, sg.flag_category, sg.flag_explanation, sg.batch_id, sg.response_revision as sg_revision,
             (select coalesce(jsonb_agg(jsonb_build_object('id',fl.id,'category',fl.category,'explanation',fl.explanation,'source',fl.source)), '[]'::jsonb)
                from bell_review_flags fl where fl.session_id = r.session_id and fl.student_id = r.student_id and fl.resolved_at is null) as flags
@@ -96,7 +97,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
       g = { studentId: r.student_id, name: r.real_name, classroomId: r.classroom_id, classroom: r.classroom, grade: r.grade, period: r.period,
         seasonId: r.season_id, week: r.week, world: Math.ceil(r.week / 3), required: 0, submitted: 0, onTime: 0, late: 0, makeup: 0, missing: 0, open: 0, excused: 0,
         completionPct: null, summary: '', attendanceExceptions: 0, flags: 0, days: [], approvedDailyPoints: 0, approvedDailyCount: 0,
-        weekGrade: wg ? { points: Number(wg.points), maxPoints: Number(wg.max_points), completion: wg.completion, comment: wg.comment, policyId: wg.policy_id } : null }
+        weekGrade: wg ? { points: Number(wg.points), maxPoints: Number(wg.max_points), completion: wg.completion, comment: wg.comment, policyId: wg.policy_id, approvedAt: new Date(wg.approved_at).toISOString(), stale: false, staleReason: '' } : null }
       groups.set(key, g)
     }
     const status: DayStatus = r.disposition !== 'required' ? (r.disposition as DayStatus)
@@ -109,7 +110,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
       responseId: r.response_id, original: r.original_response, response: r.response, revision, submittedAt: r.submitted_at ? new Date(r.submitted_at).toISOString() : null,
       revisedAt: r.revised_at ? new Date(r.revised_at).toISOString() : null, revisions: r.revisions ?? [],
       attendance: r.attendance ?? 'unconfirmed', technical: Boolean(r.technical_problem), exceptionNote: r.exception_note ?? '', makeup: Boolean(r.makeup_id),
-      evaluation: r.points == null ? null : { points: Number(r.points), maxPoints: Number(r.max_points), comment: r.eval_comment, revision: r.evaluated_revision, stale: (r.evaluated_revision ?? 0) !== revision, source: r.eval_source },
+      evaluation: r.points == null ? null : { points: Number(r.points), maxPoints: Number(r.max_points), comment: r.eval_comment, revision: r.evaluated_revision, stale: (r.evaluated_revision ?? 0) !== revision, source: r.eval_source, approvedAt: new Date(r.eval_approved_at).toISOString() },
       suggestion: r.score == null ? null : { score: Number(r.score), maxPoints: Number(r.sg_max), flag: r.flag_category, explanation: r.flag_explanation, batchId: r.batch_id, stale: (r.sg_revision ?? 0) !== revision },
       flags: r.flags ?? [],
     }
@@ -130,6 +131,16 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
   for (const g of groups.values()) {
     g.completionPct = g.required ? Math.round((g.submitted / g.required) * 1000) / 10 : null
     g.summary = completionSummary(g.submitted, g.required, g.missing, g.open)
+    const wg = g.weekGrade
+    if (wg) {
+      const after = (t: string | null | undefined) => !!t && Date.parse(t) > Date.parse(wg.approvedAt)
+      const reason = wg.completion !== g.summary ? `completion changed from ${wg.completion} to ${g.summary}`
+        : g.days.some(d => d.evaluation?.stale) ? 'a response was revised after its daily evaluation'
+        : g.days.some(d => after(d.revisedAt) || after(d.submittedAt)) ? 'a response was submitted or revised after weekly approval'
+        : g.days.some(d => after(d.evaluation?.approvedAt)) ? 'a daily evaluation changed after weekly approval'
+        : ''
+      wg.stale = Boolean(reason); wg.staleReason = reason
+    }
   }
   return [...groups.values()]
 }
@@ -185,6 +196,8 @@ export async function approveWeek(q: Queryable, user: SessionUser, input: { clas
   const [g] = await weeklyLedger(q, user, { classroomIds: [input.classroomId], seasonId: input.seasonId, week: input.week, studentId: input.studentId })
   if (!g) throw new GameError('No Bell Work for that student and week')
   if (g.open) throw new GameError('Some activities this week are still open. Approve after they close.')
+  const revised = g.days.filter(d => d.evaluation?.stale)
+  if (revised.length) throw new GameError(`Re-approve the revised response${revised.length > 1 ? 's' : ''} first (${revised.map(d => d.date).join(', ')}): the student changed ${revised.length > 1 ? 'them' : 'it'} after the daily evaluation.`)
   const sug = suggestedWeek(g, policy.config)
   const max = sug.maxPoints
   const points = Number(input.points)

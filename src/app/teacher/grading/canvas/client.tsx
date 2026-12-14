@@ -39,7 +39,7 @@ export function CanvasExport({ seasons }: { seasons: { id: string; name: string;
       <h2>Preview · {preview.assignment}</h2>
       <p>Points possible in Canvas: <strong>{preview.pointsPossible ?? 'not found'}</strong> · {Object.entries(preview.counts).filter(([k]) => k !== 'not a student row').map(([k, v]) => `${v} ${k}`).join(' · ')}</p>
       <div style={{ overflowX: 'auto' }}><table><thead><tr><th>Line</th><th>Canvas ID</th><th>Section</th><th>Status</th><th>Current</th><th>New</th><th>Note</th></tr></thead>
-        <tbody>{shown.map(r => <tr key={r.line}><td>{r.line}</td><td>{r.canvasId}</td><td>{r.section}</td><td><span className={`chip ${r.status === 'update' ? 'on' : ['unmatched', 'ambiguous', 'points mismatch'].includes(r.status) ? 'warn' : ''}`}>{r.status}</span></td><td>{r.current}</td><td>{r.next}</td><td className="small">{r.note}</td></tr>)}</tbody></table></div>
+        <tbody>{shown.map(r => <tr key={r.line}><td>{r.line}</td><td>{r.canvasId}</td><td>{r.section}</td><td><span className={`chip ${r.status === 'update' ? 'on' : ['unmatched', 'ambiguous', 'points mismatch', 'needs re-approval'].includes(r.status) ? 'warn' : ''}`}>{r.status}</span></td><td>{r.current}</td><td>{r.next}</td><td className="small">{r.note}</td></tr>)}</tbody></table></div>
       <p className="muted small">Unmatched, ambiguous, mismatched and unapproved rows keep their current Canvas value. Names are shown in Canvas only, not here.</p>
       <div className="row"><button className="btn primary" disabled={busy || !(preview.counts.update || preview.counts.excused)} onClick={doExport}>Download Canvas CSV</button></div>
     </section>}

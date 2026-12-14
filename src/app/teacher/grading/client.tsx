@@ -69,7 +69,7 @@ export function GradingClient({ rows, policy }: { rows: Row[]; policy: PolicyRef
         <td>{r.grade} · P{r.period}</td><td>W{r.week}</td><td><strong>{r.summary}</strong></td><td>{r.onTime}</td><td>{r.late}</td><td>{r.missing}</td><td>{r.excused}</td>
         <td>{r.completionPct ?? '—'}</td><td>{r.attendanceExceptions}</td><td>{r.makeup}</td>
         <td>{r.suggested ? `${r.suggested.points}/${r.suggested.maxPoints}` : '—'}</td>
-        <td>{r.weekGrade ? <span className="chip on">{r.weekGrade.points}/{r.weekGrade.maxPoints}</span> : '—'}</td><td>{r.flags || ''}</td>
+        <td>{r.weekGrade ? <span className={`chip ${r.weekGrade.stale ? 'warn' : 'on'}`} title={r.weekGrade.stale ? `Re-approve: ${r.weekGrade.staleReason}` : undefined}>{r.weekGrade.points}/{r.weekGrade.maxPoints}{r.weekGrade.stale ? ' · re-approve' : ''}</span> : '—'}</td><td>{r.flags || ''}</td>
       </tr>,
       isOpen && <tr key={key + ':d'} className="detail"><td colSpan={14}><div className="stack">
         {r.days.map(d => <DayCard key={d.sessionId} d={d} policy={policy} />)}

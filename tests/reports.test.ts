@@ -48,7 +48,7 @@ test('family report: facts and approved results only, never private or other-stu
     assert.equal(r.weeks.length, 1)
     const w = r.weeks[0]
     assert.deepEqual([w.required, w.submitted, w.onTime, w.late, w.missing, w.excused, w.summary], [2, 2, 1, 1, 0, 1, '2/2'])
-    assert.deepEqual(w.grade, { points: 3, maxPoints: 4, comment: 'Nice week' }) // excused day leaves the denominator
+    assert.deepEqual(w.grade, { points: 3, maxPoints: 4, comment: 'Nice week', stale: false }) // excused day leaves the denominator
     const d1 = w.days.find(d => d.date === '2026-12-14')!
     assert.equal(d1.original, 'My fictional first answer')
     assert.equal(d1.revised, 'My fictional revised answer')

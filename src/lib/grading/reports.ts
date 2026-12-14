@@ -18,7 +18,7 @@ export type Range =
   | { kind: 'custom'; from: string; to: string; seasonId?: string }
 
 export type ReportDay = { date: string; lesson: string; question: string; original: string | null; revised: string | null; submittedAt: string | null; revisedAt: string | null; deadline: string; status: string; points: number | null; maxPoints: number | null; comment: string }
-export type ReportWeek = { seasonId: string; week: number; world: string; classroom: string; required: number; submitted: number; onTime: number; late: number; missing: number; excused: number; open: number; completionPct: number | null; summary: string; grade: { points: number; maxPoints: number; comment: string } | null; days: ReportDay[] }
+export type ReportWeek = { seasonId: string; week: number; world: string; classroom: string; required: number; submitted: number; onTime: number; late: number; missing: number; excused: number; open: number; completionPct: number | null; summary: string; grade: { points: number; maxPoints: number; comment: string; stale?: boolean } | null; days: ReportDay[] }
 export type StudentReport = { studentId: string; name: string; grade: string; rangeLabel: string; generatedAt: string; weeks: ReportWeek[]; totals: { required: number; submitted: number; onTime: number; late: number; missing: number; excused: number; points: number; maxPoints: number; completionPct: number | null } }
 
 const TZ = 'America/Indiana/Indianapolis'
@@ -54,7 +54,7 @@ export async function studentReport(q: Queryable, user: SessionUser, studentId: 
   const weeks: ReportWeek[] = groups.map(g => ({
     seasonId: g.seasonId, week: g.week, world: WORLDS[g.world - 1].name, classroom: `${g.grade} · Period ${g.period}`,
     required: g.required, submitted: g.submitted, onTime: g.onTime, late: g.late, missing: g.missing, excused: g.excused, open: g.open, completionPct: g.completionPct, summary: g.summary,
-    grade: g.weekGrade ? { points: g.weekGrade.points, maxPoints: g.weekGrade.maxPoints, comment: g.weekGrade.comment } : null,
+    grade: g.weekGrade ? { points: g.weekGrade.points, maxPoints: g.weekGrade.maxPoints, comment: g.weekGrade.comment, stale: g.weekGrade.stale } : null,
     days: [...g.days].sort((a, b) => a.date.localeCompare(b.date)).map(d => ({
       date: d.date, lesson: d.lesson, question: d.question, original: d.original, revised: d.revision > 1 ? d.response : null, submittedAt: d.submittedAt, revisedAt: d.revision > 1 ? d.revisedAt : null,
       deadline: d.deadline, status: d.status === 'not required' ? 'excused' : d.status, points: d.evaluation?.points ?? null, maxPoints: d.evaluation?.maxPoints ?? null, comment: d.evaluation?.comment ?? '',
@@ -69,7 +69,7 @@ export async function logReportExport(q: Queryable, user: SessionUser, studentId
 }
 
 const pct = (v: number | null) => (v == null ? '-' : `${v}%`)
-const gradeText = (g: ReportWeek['grade']) => (g ? `${g.points}/${g.maxPoints}` : 'Not yet approved')
+const gradeText = (g: ReportWeek['grade']) => (!g ? 'Not yet approved' : g.stale ? 'Being re-reviewed by the teacher' : `${g.points}/${g.maxPoints}`)
 
 /** PDF blocks for one student. */
 export function reportBlocks(r: StudentReport, type: ReportType): Block[] {
