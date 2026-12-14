@@ -19,7 +19,10 @@ export async function saveCalendar(
   try {
     const user = await assertRole('teacher', 'admin'),
       db = await getDb()
-    const config = validateCalendar(raw)
+    const config = validateCalendar({
+      ...raw,
+      holidays: raw.holidays.map((d) => d.trim()).filter(Boolean),
+    })
     await db.tx(async (q) => {
       await assertGrade(q, user, grade)
       if (!(await calendarReady(q)))
@@ -39,14 +42,8 @@ export async function saveCalendar(
       config.pausedAt = config.paused
         ? (previous?.config.pausedAt ?? new Date().toISOString())
         : null
-      config.floorOverrides = {
-        ...config.floorOverrides,
-        ...previous?.config.floorOverrides,
-      }
-      config.bossOverrides = {
-        ...config.bossOverrides,
-        ...previous?.config.bossOverrides,
-      }
+      config.floorOverrides = previous?.config.floorOverrides ?? {}
+      config.bossOverrides = previous?.config.bossOverrides ?? {}
       const [bounds] = await q.query(
         'select starts_on::text,ends_on::text from seasons where id=$1',
         [season],
