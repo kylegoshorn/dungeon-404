@@ -54,6 +54,26 @@ Student pages, the projector and the teacher campaign/objectives labels now say 
 - **Motion:** idle float, companion bob, pedestal ring and XP fill. All are disabled by reduced motion (OS setting or the in-app toggle). High contrast darkens the backdrop.
 - **Art:** existing painted assets only (`/art/crawl/race-*`, `class-*`, `floor-*`). Race portraits are 208 px, so they are slightly soft at showcase size. Higher-resolution portraits from ChatGPT will drop in at the same paths. Studio-made races without painted art fall back to the layered SVG `Avatar`.
 
+### C · Landing and login (`/`)
+`src/app/page.tsx`, `src/app/landing.css` (classes prefixed `ld-`) and `src/components/landing/landing-client.tsx`.
+
+- **Gate:** full-width World 1 painting. On the left, the lockup: THE OASIS PRESENTS / DUNGEON 404 / THE CLASSROOM CRAWL, the tagline, the Glimmerdyne premise, the three worlds and the Glimmerdyne identity line. On the right, the login console with **Crawler login** and **Staff login** tabs.
+- **Login forms are unchanged:** the same `StudentLogin` and `StaffLogin` components post to the same server actions.
+- **H.A.L.L. welcome:** a transmission strip with original lines that rotate every 9 s. All lines share one grid cell, so the strip never changes height.
+- **Demonstration access** (only when demo mode is on), labelled "Fictional classes and students only":
+  - one shared passcode field;
+  - staff cards (an administrator passcode field when deployed);
+  - four featured crawlers with portraits;
+  - a full roster dropdown.
+- **Entry sequence:** about 3.5 s, once per browser session. It can be skipped by click, Escape, Enter or Space. It never plays with reduced motion.
+- **Auth protections preserved:**
+  - `DEMO_PASSCODE` is still checked on the server for every switch: the typed value, or the existing 7-day cookie.
+  - The passcode is copied into each card's form at submit time and never rendered into the HTML.
+  - `ADMIN_PASSCODE` handling and the hidden-admin-when-unset rule are unchanged.
+  - Checked locally with a test passcode: a wrong passcode returns `?error=passcode`; the correct one enters `/crawler`; the passcode does not appear in the page HTML.
+- **Fixed on the way:** the roster dropdown's long option labels used to widen the demo column on phones and cover the Enter button. The grid columns are now `minmax(0, 1fr)`.
+- **Verified:** no horizontal overflow at 1440, iPad Pro 11 or iPhone 13; no console errors; 81/81 tests; the navigation suite passes (33 teacher and 24 crawler destinations).
+
 ---
 
 ## H.A.L.L. Monitor upgrade (`feature/hall-monitor-experience`)
