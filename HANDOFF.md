@@ -7,6 +7,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `feature/convergence` | The Convergence: `feature/crawler-intake` (Claude, Sprints 5–13) + `feature/intelligent-classroom` (ChatGPT Work, Sprint 11 A–C) in one application, then the remaining Bell Work operations, grading, exports and reports. Preview only, not merged. |
 | `feature/crawler-intake` | Sprint 13: roster import, Quarterly Setup Wizard, student management, student orientation, security audit, migration rehearsal, launch readiness. Preview only, not merged. Based on `feature/hall-of-legends` @ `29c2b4d`. |
 | `feature/aaa-visual-experience` | Sprint 7: H.A.L.L. mascot and dialogue, artwork manifest, world map, loot and achievement presentation, homepage refinement. Preview only, not merged. Based on the verified Sprint 6 commit `86ad2c24fa565a4fb6cb931688fc08cdabd4ffc3`. |
 | `feature/cinematic-crawler` | Sprint 6: OASIS-branded three-world presentation, cinematic crawler home, premium landing, H.A.L.L. visuals, shared-device privacy. Preview only, not merged. Based on `feature/hall-monitor-experience` at `c23b89ce9a728e3ba1e57bcbfe2f6271e88a7762`. |
@@ -894,3 +895,33 @@ Branch `feature/crawler-intake` from `feature/hall-of-legends` @ `29c2b4d`. Not 
 4. A non-demo deployment for real students.
 5. Merge order across Sprints 5–13 and the Work branches.
 6. Any scheduler.
+
+## Sprint 11 — Intelligent Classroom, Milestones A–C
+
+Branch: feature/intelligent-classroom. Base verified against remote feature/premium-command-center at 4e42c79b7897738117084e8bdcaa44d51d2923e8. Original OASIS source was reviewed read-only through GitHub (display API/page and teacher page); no OASIS database, deployment or real student data was accessed or changed.
+
+Delivered: reusable teacher-owned lesson templates, grade/week/world/day organization, existing CFU lesson references, transactional JSON imports, per-class automatic/customized/manual drafts, saved-draft preview and explicit publication. Public display uses an allowlist, five-second refresh and the frozen Bell Work question once a session exists. Private grading guidance and teacher notes never reach projection.
+
+Bell Work: configurable school-local schedules, supplied four classroom defaults, automatic Wednesday schedule, explicit delay/date overrides, holidays and active-season bounds; no sixth-grade schedule guesses. Roster/question/guidance snapshots, server-clock windows and submissions, unique canonical response, immutable first text/time, versioned revisions with their applicable deadline, late-revision status and stale-save rejection. Students use their enrolled class. No new XP or rewards.
+
+Attendance: private seating and attention-first live recap, bulk present/absent, late arrival, correction/undo audit, technical flags, per-student timing exceptions, first self-reported check-in, discrepancy alerts and linked individual makeup windows. Finalize/reopen does not stop late submissions. Missing work never means absent, and student activity never overwrites teacher confirmation. Existing seating XP/help/keycards and crawler navigation are preserved.
+
+New additive migrations: 007_lesson_library.sql, 008_bell_work.sql, 009_bell_attendance.sql. Existing 005/006 remain unapplied hosted dependencies. None were applied to hosted Supabase. AUTO_MIGRATE stays false hosted; no scheduler activation, production environment change, main merge or production deployment. New tables enable RLS and deny direct client access; server operations authenticate and enforce class/student scope. Local validation uses fictional isolated databases only.
+
+Delivery boundary: A–C only. D–G (weekly grading/XLSX/prompt, Gemini results, Canvas grade export, permanent student-profile history, parent PDFs and Bell Work achievements) remain unimplemented. BELL_WORK_WORKFLOW.md documents current workflows, lesson import template, future export/import contracts, grading/report architecture, district approval requirements and remaining limitations. No grading points or late penalty assumed, no AI API integrated, no unfinished feature buttons.
+
+Known limitations: reviewed late-enrollment insertion UI still needed; classroom roster is snapshotted at preparation. Schedule preparation is an explicit step. Advanced custom schedule types use JSON. End-of-class reminders appear only while the workspace is open. Five-second polling requires connectivity. Student histories and parent reports are not available yet. Real iPad Safari and hosted authenticated behavior need separate verification. Recommended next assignment: Milestone D with grading-policy versioning and export-batch evidence, followed by E, F and G.
+
+Sprint 11 verification: production build and signed-in local production HTTP checks passed, including teacher pages, projector privacy allowlist and the student's own Bell Work endpoint. Browser screenshots/layout execution could not complete: Chromium's executable was missing and the attempted download failed. No screenshots are claimed. The reproducible browser and HTTP checks are in docs/sprint11. Visual, touch, keyboard and hosted authenticated verification remain outstanding.
+
+Final regression suite: 109/109 passed, zero failures/skips, using `--test-concurrency=1` and fictional local databases. The original 105 tests remain preserved. Exact final remote commit and Vercel Ready preview are reported in the accompanying sprint response.
+
+## The Convergence — Milestone A checkpoint (integration)
+
+Branch `feature/convergence` = `feature/crawler-intake` @ `90d1f4e` merged with `feature/intelligent-classroom` @ `689d599` (merge base `4e42c79`). No Sprint 14 security branch, local stash or pull request existed, so there was nothing else to preserve.
+
+- **Conflicts:** HANDOFF, FEATURE_PARITY, AUTOMATION_PLAN (both sides kept in full), crawler home (orientation banner **and** Bell Work panel). Navigation, Command Center, seating and display merged cleanly; checked by hand.
+- **Identity:** one model. Bell Work rows key on `students.user_id` and freeze the classroom at preparation (`bell_roster.classroom_id`); intake keeps `students.student_code`, `students.classroom_id`, `enrollment_history` and `student_contacts.canvas_user_id`. A transfer, deactivation or return rewrites none of it (`tests/convergence-identity.test.ts`). Bell tables have no cascade, so a student with evidence cannot be deleted.
+- **Orientation:** the "Where to go" step now explains Bell Work.
+- **Migrations:** 001–004 (hosted) → 005, 006 → 007, 008, 009 (Work) → 050 → 060. No cross-dependencies; the rehearsal script now stages 009.
+- **Tests:** 146/146 (shared 105-test baseline counted once: 105 + 36 Claude + 4 Work + 1 convergence).

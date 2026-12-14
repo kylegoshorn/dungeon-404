@@ -1,0 +1,18 @@
+'use server'
+import {attendanceAction,checkIn,finalizeRecap} from '@/lib/bell-work/attendance'
+import {assertRole} from '@/lib/auth'
+import {getDb} from '@/lib/db'
+import {openBell,saveSchedule,submitBell} from '@/lib/bell-work/server'
+import {revalidatePath} from 'next/cache'
+export async function bellAction(action:string,payload:any){try{
+ const user=await assertRole(['submit','checkin'].includes(action)?'student':'teacher',...(['submit','checkin'].includes(action)?[]:['admin'] as ('admin')[])),db=await getDb()
+ const result=await db.tx(async q=>{
+ if(action==='open')return openBell(q,user,payload.classroomId,payload.day)
+ if(action==='schedule')return saveSchedule(q,user,payload.classroomId,payload.config)
+ if(action==='attendance')return attendanceAction(q,user,payload)
+ if(action==='recap')return finalizeRecap(q,user,payload.sessionId,payload.finalize)
+ if(action==='checkin')return checkIn(q,user,payload.sessionId,payload.reason)
+ if(action==='submit')return submitBell(q,user,payload.sessionId,payload.response,payload.revision)
+ throw Error('Unknown Bell Work action')})
+ revalidatePath('/teacher/bell-work');return {ok:true as const,result:JSON.parse(JSON.stringify(result??null))}
+ }catch(e){return {ok:false as const,error:e instanceof Error?e.message:'Unable to save'}}}

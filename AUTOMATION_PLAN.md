@@ -114,3 +114,9 @@ Selection is round-robin across evidence types, one suggestion per crawler, max 
 **Note (security audit S13-8).** Reconciliation already runs when teachers view pages, so a GET can write season deliveries. That is acceptable because it is idempotent and locked. It is mentioned here so the awards step is reviewed with that in mind.
 
 **Quarter rollover interaction.** Activating a new quarter (Quarterly Setup Wizard) archives the old season through `startSeason`. Drafts dated after the archive are not published automatically into the new season. They appear in the teacher's award list for a decision.
+
+## Sprint 11 — Bell Work automation boundary
+
+Bell Work uses server clock timestamps and the actual enrolled classroom. Schedule defaults are only those supplied (8.1, 8.2, 7.3, 7.4); Wednesday is automatic, delays are explicit date overrides, and sixth-grade times require configuration. Saved Season Control holidays and active-season bounds apply; no competing academic calendar is created. Each class can select a different lesson. Preparation/publication are explicit teacher actions, with frozen question/guidance/roster evidence.
+
+Post-cutoff check-ins are private silent H.A.L.L. panels, not public announcements or reward events. Attendance is never inferred from missing work. Teacher-confirmed absence survives later submissions, with a private discrepancy alert. Finalizing recap does not freeze responses. Makeup windows preserve the original session/date and teacher absence. No new achievements or XP are granted in A–C; future eligibility needs verified evidence and import dedupe. Polling, not a new external scheduler, refreshes pages. No hosted migrations or scheduler activation.

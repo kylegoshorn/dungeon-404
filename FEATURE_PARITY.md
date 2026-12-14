@@ -400,3 +400,9 @@ Base: `feature/hall-of-legends` @ `29c2b4d`. OASIS reviewed read-only (`src/app/
 | S13-1 `is_demo` fix for teacher-created accounts | Fixed · tested | `src/app/actions/teacher.ts` |
 | Student sign-in by school ID / SSO, district e-mail login, Canvas user sync | Deferred (shared auth; see PARALLEL_INTEGRATION.md) | — |
 | Scheduled award publication | Designed only (AUTOMATION_PLAN.md) | — |
+
+## Sprint 11 — Intelligent Classroom, A–C
+
+Implemented reusable private Lesson Library, linked existing CFU records, per-class automatic/customized/manual draft and published display, five-second projector synchronization, Typing.com reminder, configurable ET schedules and date overrides, school-calendar holidays, roster-snapshotted Bell Work, server-timed original/revised responses, private seating attendance/recap, bulk presence/absence, corrections, check-ins, timing exceptions and linked individual makeup windows. Existing XP, help, CFU and quiet-mode tools remain available.
+
+D–G remain unimplemented: weekly grading/XLSX/prompt, Gemini results review, Canvas export, permanent student profile histories, parent reports and Bell Work achievements. No fake controls or arbitrary point values. See BELL_WORK_WORKFLOW.md for exact current workflows and proposed export/import contracts. Next priority is D with policy and export-batch evidence before E/F/G.

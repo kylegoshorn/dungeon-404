@@ -65,7 +65,7 @@ await withDb('fresh', async db => {
   return `${done.length} migrations; seeded ${await count(db, 'students')} fictional students; enrollment rows ${enroll} (seed after 060 → filled lazily); ${await security(db)}`
 })
 
-// 2–4. Upgrade path that mirrors hosted (001–004), with fictional records, then 005/006, 050, 060; then repeat.
+// 2–4. Upgrade path that mirrors hosted (001–004), with fictional records, then 005/006, 007–009, 050, 060; then repeat.
 await withDb('upgrade', async db => {
   const steps: string[] = []
   await migrate(db, dirWith(upTo('004')))
@@ -73,7 +73,7 @@ await withDb('upgrade', async db => {
   const before = { students: await count(db, 'students'), xp: await count(db, 'xp_events'), inv: await count(db, 'inventory'), ach: await count(db, 'achievements_earned'),
     lifetime: (await db.query<{ s: number }>('select coalesce(sum(lifetime_xp),0)::int s from students'))[0].s, codes: await count(db, 'students where student_code is not null') }
   steps.push(`001–004 + seed: ${before.students} students, ${before.xp} XP events`)
-  for (const stage of ['006', '050', '060']) {
+  for (const stage of ['006', '009', '050', '060']) {
     const got = await migrate(db, dirWith(upTo(stage)))
     steps.push(`→${stage}: applied ${got.join(', ') || 'nothing'}`)
   }

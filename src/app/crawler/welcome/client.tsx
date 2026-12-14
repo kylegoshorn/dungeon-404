@@ -67,6 +67,7 @@ export function Welcome({ crawlerName, classroom, teacher, tags, identityOpen, h
 
       {step === 4 && <ul className="list">
         <li><Link href="/crawler">Dashboard</Link> — your objectives, current floor and announcements.</li>
+        <li><strong>Bell Work</strong> — when class starts, today's question appears at the top of your <Link href="/crawler">dashboard</Link>. It opens 15 minutes before the bell and is on time until 3 minutes after.</li>
         <li><Link href="/crawler/map">World map</Link> — the floors and bosses for this season.</li>
         <li><Link href="/crawler/loot">Loot</Link> and <Link href="/crawler/inventory">Inventory</Link> — open rewards and equip items.</li>
         <li><Link href="/crawler/showcase">Showcase</Link> and <Link href="/crawler/legends">Hall of Legends</Link> — class work and recognition.</li>

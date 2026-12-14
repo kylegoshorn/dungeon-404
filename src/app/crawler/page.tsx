@@ -1,3 +1,4 @@
+import {BellWork} from '@/components/bell-work'
 import Link from 'next/link'
 import './cinematic.css'
 import { requireStudent } from '@/lib/auth'
@@ -50,6 +51,7 @@ export default async function CrawlerInterface() {
       {(s.prefs as Record<string, unknown> | null)?.onboarding === 'pending' && (
         <p className="notice" style={{ margin: '0 0 .6rem' }}>New here? <Link href="/crawler/welcome">Take the two-minute orientation</Link> — or skip it there and start on your objectives.</p>
       )}
+      <BellWork/>
       {/* ------------------------------------------------------------ stage */}
       <section className="cx-stage" aria-labelledby="cx-name">
         <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${sceneForFloor(c.floor)})` }} />

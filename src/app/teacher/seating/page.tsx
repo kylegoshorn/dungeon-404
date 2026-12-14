@@ -27,7 +27,7 @@ export default async function SeatingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="stack">
       <div className="page-head"><div><div className="kicker">Private teacher controls</div><h1>Seating Chart</h1></div></div>
-      <nav className="row" aria-label="Seating chart mode">
+      <nav className="row" aria-label="Seating chart mode"><Link className="btn sm" href={`/teacher/bell-work?c=${cls.id}`}>Live Bell Work & attendance seats</Link>
         <Link className="btn sm" aria-current={!helpMode ? 'page' : undefined} href={`/teacher/seating?c=${cls.id}`}>Award XP</Link>
         <Link className="btn sm" aria-current={helpMode ? 'page' : undefined} href={`/teacher/seating?c=${cls.id}&mode=help`}>Project help</Link>
       </nav>
