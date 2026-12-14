@@ -36,6 +36,9 @@ export async function saveCalendar(
         'select config from season_calendars where season_id=$1 and grade=$2',
         [season, grade],
       )
+      config.pausedAt = config.paused
+        ? (previous?.config.pausedAt ?? new Date().toISOString())
+        : null
       config.floorOverrides = {
         ...config.floorOverrides,
         ...previous?.config.floorOverrides,

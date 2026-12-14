@@ -759,3 +759,15 @@ Sprint 8 verification checkpoint
 - Existing tests continue to cover import replay and concurrent posting, authorization, privacy and H.A.L.L. queue behavior.
 - No cross-connection PostgreSQL concurrency test or hosted signed-in test was performed. Local fixtures use embedded Postgres.
 - Local Chromium navigation suite passed all 33 teacher and 24 crawler destinations at desktop, iPad and phone viewports, including role guards, sign-out, classroom persistence and keyboard/touch menus. This is browser emulation, not physical iPad hardware testing.
+
+## Sprint 9 · The Self-Running Season
+
+Branch feature/season-automation begins at verified remote Sprint 8 commit 217ab8952a3d02dacdfcf306119d42475579cf23. All earlier contributions are retained. Sprint 8 baseline passed 97/97 tests before these changes.
+
+The academic audit fixed premature improvement eligibility and concurrent XP request checks. New Season Control is available from Administration and Campaigns. It manages per-grade calendars, holidays, nine adjustable weeks, pause/resume, manual week override, dry runs and recent automatic event history. Three major encounters are shown in configured campaigns, using existing content and verified objective completion. Nine story episodes and a staff-only completion summary are delivered transactionally through a durable event ledger. See AUTOMATION_PLAN.md for exact evidence and correction rules.
+
+Migration 005_season_automation.sql is additive and tested locally. It has NOT been applied to the hosted database. The preview's Season Control page explains that the migration is required. Existing gameplay continues on 001–004. Keep AUTO_MIGRATE=false.
+
+External hourly scheduling is prepared as an inert example in docs/season-scheduler.example.yml. The endpoint requires SEASON_SCHEDULER_SECRET. No scheduler secret, workflow, hosted migration or production environment variable was installed. Activation requires explicit teacher approval. Authorized teacher page requests provide server-side reconciliation in the meantime.
+
+The existing administrator season-creation flow remains the next-quarter review entry point. Automatic completion does not delete, reset or archive progress. Remaining optional incident integrations are deferred. No original OASIS resource was modified.

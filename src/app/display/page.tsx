@@ -1,3 +1,4 @@
+import {currentInstructionalWeek} from '@/lib/season/server'
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
@@ -24,7 +25,9 @@ export default async function Display({ searchParams }: { searchParams: Promise<
   ])
   const floors = season ? await db.query<Row>(`select fs.floor_number, fs.released, fs.boss_defeated_at, f.id, f.kind, f.name, f.data, b.id as bid, b.name as boss, b.data as bdata
     from floor_states fs join content f on f.id = fs.floor_id left join content b on b.id = fs.boss_id where fs.season_id = $1 and fs.grade = $2 order by fs.floor_number`, [season.id, cls.campaign_grade]) : []
-  const current = [...floors].reverse().find(f => f.released) ?? floors[0]
+  const released = [...floors].reverse().find(f => f.released) ?? floors[0]
+  const week=season?await currentInstructionalWeek(db,season.id,cls.campaign_grade,released?.floor_number??1):1
+  const current=floors.find(f=>f.floor_number===week)??released
   const top = cls.rankings_enabled ? await db.query<Row>(`select s.crawler_name, s.level, s.xp from students s join app_users u on u.id = s.user_id and u.active where s.classroom_id = $1 order by s.xp desc limit 5`, [cls.id]) : []
   const latest = feed[0]
   return (

@@ -3,7 +3,6 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   generateWeeks,
-  calendarState,
   type Calendar,
 } from '@/lib/season/calendar'
 import {

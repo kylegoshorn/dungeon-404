@@ -45,3 +45,9 @@ No migration, no data change, no XP or achievement rule change.
 4. **Grade-specific world art.** Optional per-grade scene overrides if 6th, 7th and 8th grade campaigns should look different.
 5. **Announcement text.** Existing `content` rows of kind `floor` still contain "Welcome to Floor N" intros. Re-seeding the floor content (`npm run db:content`) would refresh them to week wording, but it rewrites content rows and needs approval.
 6. **Classroom-wide audio control.** See HANDOFF.md, "Shared-device privacy and classroom audio". A teacher-controlled quiet or voice switch for the whole class needs a `classrooms.audio_policy` column.
+
+## Sprint 9 season calendars
+
+Configured grade campaigns use an instructional calendar to determine the academic week and world. All nine weekly environments remain available. Only Weeks 3, 6 and 9 expose scheduled major encounters. The other boss assignments and artwork stay stored for future optional encounters. Legacy campaigns continue their existing manual behavior until configured.
+
+A manual week override changes the current displayed location. It preserves previously released weeks, XP levels, achievements and inventory. Pause freezes calendar presentation and scheduled execution. Existing Campaign controls create explicit release/encounter overrides, which take priority over calendar processing. Season Control can return those controls to automation.

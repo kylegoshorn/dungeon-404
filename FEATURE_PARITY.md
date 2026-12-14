@@ -317,3 +317,11 @@ OASIS reference: `src/lib/seating/model.ts`, `docs/quick-points.md`, `src/compon
 The existing economy engine remains authoritative. Academic evaluation recognizes verified project/quiz completion and comparable linked recheck improvement using existing IDs. Cosmetic-only badges recognize completed scored CFU participation, cumulative canonical correct responses and perfect completed objective sets. Academic announcements stay private. Revocations block automatic re-award. Import receipts add actual box and achievement grant totals.
 
 Two corporate incident sources have private cooldowns. Other incident sources and unsupported redemption claims remain deferred. Future calendar automation and Automation Center requirements are in AUTOMATION_PLAN.md. No scheduler, hosted migration or production merge is included.
+
+## Sprint 9 calendar and encounter automation
+
+Season Control adds nine adjustable instructional weeks, holidays, pause/resume, manual week override, pending-event dry runs and durable event history. Teacher/admin actions enforce existing grade permissions. Only administrators edit season-wide names and dates. Student week/world presentation uses the configured calendar, with the 20 XP levels kept independent.
+
+Three scheduled world encounters reuse the original boss content. Automatic victory requires teacher-verified completion of every required encounter objective by every active student in the grade campaign. Manual confirmation and explicit holds are supported. Nine reusable story episodes use the existing H.A.L.L. queue. Completion summaries stay private to authorized staff.
+
+Migration 005 and unattended scheduler activation require approval. The preview gives a safe unavailable message on the existing hosted schema. No hosted migration, production deployment, external scheduler activation or paid service is included. Optional remaining incident integrations are deferred.

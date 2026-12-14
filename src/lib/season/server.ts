@@ -153,7 +153,7 @@ export async function reconcile(
   }
   if (state.finished)
     await q.query(
-      "update season_deliveries set detail=$3::jsonb where season_id=$1 and grade=$2 and event_key='completion-summary'",
+      "update season_deliveries set detail=$3::jsonb where season_id=$1 and grade=$2 and event_key='completion-summary' and detail is distinct from $3::jsonb",
       [
         seasonId,
         grade,
@@ -190,4 +190,20 @@ export async function seasonSummary(
     keys,
     next_quarter: 'Awaiting teacher review. Progress retained.',
   }
+}
+
+export async function currentInstructionalWeek(
+  q: Queryable,
+  seasonId: string,
+  grade: string,
+  fallback: number,
+) {
+  if (!(await calendarReady(q))) return fallback
+  const [row] = await q.query<{ config: Calendar }>(
+    'select config from season_calendars where season_id=$1 and grade=$2',
+    [seasonId, grade],
+  )
+  return row
+    ? calendarState(validateCalendar(row.config), new Date()).week || 1
+    : fallback
 }

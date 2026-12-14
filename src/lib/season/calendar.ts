@@ -1,6 +1,7 @@
 export const SCHOOL_ZONE = 'America/Indiana/Indianapolis'
 export type Week = { start: string; end: string }
 export type Calendar = {
+  pausedAt?: string | null
   weeks: Week[]
   holidays: string[]
   paused: boolean
@@ -86,7 +87,10 @@ export function validateCalendar(raw: unknown): Calendar {
       )
     )
       throw Error('Invalid encounter override.')
+  if (c.pausedAt && !Number.isFinite(Date.parse(c.pausedAt)))
+    throw Error('Invalid pause timestamp.')
   return {
+    pausedAt: c.pausedAt ?? null,
     weeks: c.weeks,
     holidays: c.holidays,
     paused: c.paused,
@@ -96,7 +100,7 @@ export function validateCalendar(raw: unknown): Calendar {
   }
 }
 export function calendarState(c: Calendar, now: Date) {
-  const day = schoolDate(now)
+  const day = schoolDate(c.paused && c.pausedAt ? new Date(c.pausedAt) : now)
   const week =
     c.override ?? c.weeks.reduce((n, w, i) => (day >= w.start ? i + 1 : n), 0)
   return {
@@ -117,7 +121,11 @@ export function dueEvents(c: Calendar, now: Date) {
   }[] = []
   for (let i = 1; i <= state.week; i++) {
     events.push({ key: 'week-' + i + '-opening', week: i, type: 'opening' })
-    if (i < state.week || state.day > c.weeks[i - 1].end || state.finished)
+    if (
+      i < state.week ||
+      (!c.override && state.day > c.weeks[i - 1].end) ||
+      state.finished
+    )
       events.push({ key: 'week-' + i + '-closing', week: i, type: 'closing' })
   }
   if (state.finished)

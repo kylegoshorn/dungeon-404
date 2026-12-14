@@ -43,3 +43,27 @@ Duplicate and common loot produce private Corporate Incident Reports with two va
 No schema changes are proposed in this delivery. No hosted migrations, content synchronization or test writes were performed. Hosted content insertion happens only following legitimate eligibility on this branch. Classified badges appear only after being earned. A future content release can expose the three visible CFU badges before earning through an approved content-library synchronization.
 
 Calendar scheduling and Automation Center remain design proposals. No scheduled workflow or scheduler secret is installed.
+
+## Sprint 9 implementation
+
+Migration 005 adds season_calendars and season_deliveries, both with RLS enabled. Calendar rows are keyed by season and shared grade campaign. Delivery primary keys combine season, grade and event key. A transaction-scoped advisory lock serializes configuration, reconciliation and manual overrides. An archived season is never reconciled.
+
+The calendar defaults to America/Indiana/Indianapolis. Date arithmetic uses ISO school dates and UTC calendar-day iteration. Week generation collects five instructional weekdays per week while excluding listed holidays. All nine start/end pairs can then be adjusted manually. Pause freezes the displayed school date at the saved pause timestamp and stops event processing. Resume follows the calendar and catches up. Manual week override changes the current academic week without lowering student XP or deleting already released locations. Per-week locks and encounter overrides take precedence until cleared explicitly.
+
+Three world encounters use the existing boss assignments at Weeks 3, 6 and 9. Optional boss content and assignments remain stored. Opted-in campaigns hide their six optional encounters from the student map and teacher campaign controls. Automatic victory requires at least one required objective and every active enrolled student to have every required objective for that encounter verified complete. Excused, missing and unverified work do not meet this rule. Explicit teacher confirmation still works and is audited. No loot probabilities, keycard bonuses, level thresholds or reward quantities change.
+
+Nine original episodes provide opening, narrative objective, environmental update and closing text. Weeks 4 and 7 use the existing skippable H.A.L.L. season presentation. Boss availability has a separate introduction kind so it cannot imply a victory. Timed CFU hold, quiet mode, reduced motion and shared-device privacy remain in the existing announcement queue. Historical missed weeks are recorded and released quietly, while only the current episode is announced. Rewards and announcements commit atomically with the delivery ledger.
+
+At the end of Week 9, a teacher-only grade summary records verified objectives, net ledger XP, first-time achievement ownership, unique collectible acquisitions, keycard bonus grants and major encounter outcomes. The summary uses existing timestamps and the current grade cohort. It is refreshed when verified data changes. It does not reset or archive progress. The next season is created only through the existing administrator review flow.
+
+### Activation requires approval
+
+The preview does not apply migration 005. Season Control gives a clear unavailable message until the migration is approved and applied. Other gameplay works on migrations 001–004.
+
+Authorized teacher page requests reconcile configured grade campaigns even without an external scheduler. Continuous unattended delivery requires an external invocation. The POST /api/season/reconcile endpoint is disabled unless SEASON_SCHEDULER_SECRET is configured and requires an exact bearer secret. It never accepts a browser-provided teacher or classroom identity. An hourly GitHub Actions example is in docs/season-scheduler.example.yml. It is an inert example, not an installed workflow. Approval is required to set the deployment secret, the matching GitHub secret and URL, and install/enable the workflow. No secrets or production environment variables were changed. GitHub schedules run from the default branch, so activation must be coordinated with an approved release or an approved separate scheduling repository. Use free included minutes only, with no billing upgrade.
+
+A scheduler delay is recovered on the next invocation. The initial implementation scans only configured active grade calendars. It does not poll from student devices or require a browser to stay open. Dry run performs reads under the calendar lock and shows pending delivery IDs without awarding anything.
+
+### Sprint 8 audit corrections
+
+Comparable improvement now requires both source and recheck sessions to be closed or archived. XP request IDs acquire an advisory lock before duplicate checks. Objective batch locking uses a stable student order. Existing teacher revocations still suppress automatic re-award, while earned cosmetics remain lifetime keepsakes after academic corrections. Repeated release and boss-confirmation requests no longer repeat announcements. Separate local PostgreSQL connections verify concurrent XP retries, achievement evaluation, calendar reconciliation and existing import protection.

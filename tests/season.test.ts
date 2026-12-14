@@ -213,3 +213,99 @@ test('scheduler requires a configured exact secret and boss availability uses th
   assert.equal(buildSegment(item).tier, 'stage')
   assert.equal(buildSegment(item).key, buildSegment(item).key)
 })
+
+test('unapplied migration is detected without writes', async () => {
+  const { emptyDb } = await import('./helpers.ts')
+  const db = await emptyDb()
+  try {
+    assert.equal(await calendarReady(db), false)
+    assert.deepEqual(await reconcile(db, crypto.randomUUID(), '6th'), {
+      unavailable: true,
+      events: [],
+    })
+  } finally {
+    await db.close()
+  }
+})
+
+test('comparable recheck requires closed canonical evidence and revised records stop new eligibility', async () => {
+  const { launchFromBank, addQuestion, submit, control } =
+    await import('../src/lib/cfu/server.ts')
+  const { academicEligibility } = await import('../src/lib/game/academic.ts')
+  const db = await freshDb()
+  try {
+    const pupil = await newStudent(db)
+    const [cls] = await db.query(
+      'select grade,teacher_id from classrooms where id=$1',
+      [pupil.classroom_id],
+    )
+    const [bank] = await db.query(
+      "select q.id,q.lesson_id from cfu_questions q join cfu_lessons l on l.id=q.lesson_id where l.grade=$1 and q.kind='multiple' and q.variant='primary' and not q.archived order by l.display_order limit 1",
+      [parseInt(cls.grade)],
+    )
+    const primary = await db.tx((q) =>
+      launchFromBank(
+        q,
+        cls.teacher_id,
+        pupil.classroom_id,
+        bank.lesson_id,
+        bank.id,
+      ),
+    )
+    const [a] = await db.query(
+      'select choices,correct_choice from live_questions where id=$1',
+      [primary],
+    )
+    await db.tx((q) =>
+      submit(q, pupil.user_id, primary, {
+        round: 1,
+        attempt: 1,
+        answer: a.choices[(a.correct_choice + 1) % a.choices.length],
+      }),
+    )
+    await db.tx((q) => control(q, cls.teacher_id, primary, 'close'))
+    const alternate = await db.tx((q) =>
+      addQuestion(q, cls.teacher_id, bank.id, 'recheck'),
+    )
+    const recheck = await db.tx((q) =>
+      launchFromBank(
+        q,
+        cls.teacher_id,
+        pupil.classroom_id,
+        bank.lesson_id,
+        alternate,
+      ),
+    )
+    const [b] = await db.query(
+      'select choices,correct_choice from live_questions where id=$1',
+      [recheck],
+    )
+    await db.tx((q) =>
+      submit(q, pupil.user_id, recheck, {
+        round: 1,
+        attempt: 1,
+        answer: b.choices[b.correct_choice],
+      }),
+    )
+    assert.equal((await academicEligibility(db, pupil.user_id)).improved, false)
+    await db.tx((q) => control(q, cls.teacher_id, recheck, 'close'))
+    assert.equal((await academicEligibility(db, pupil.user_id)).improved, true)
+    assert.equal(
+      (
+        await db.query(
+          "select * from announcements where is_public and headline like '%Unexpected Character%'",
+        )
+      ).length,
+      0,
+    )
+    await db.query(
+      'update live_responses set correct=true where question_id=$1',
+      [primary],
+    )
+    assert.equal((await academicEligibility(db, pupil.user_id)).improved, false)
+    await db.query("update seasons set status='archived' where status='active'")
+    assert.equal((await academicEligibility(db, pupil.user_id)).project, false)
+  } finally {
+    await db.close()
+  }
+})

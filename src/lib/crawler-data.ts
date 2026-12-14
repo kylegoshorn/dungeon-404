@@ -1,4 +1,5 @@
 import 'server-only'
+import {currentInstructionalWeek} from './season/server'
 import { getDb, type Row } from './db'
 import { getConfig, raceAvailable, classAvailable, comboDescription, DEFAULT_OWNED } from './game/engine'
 import { levelProgress } from './game/config'
@@ -20,7 +21,7 @@ export async function getCrawler(userId: string) {
   const race = s.race_id ? byId.get(s.race_id) ?? null : null
   const klass = s.class_id ? byId.get(s.class_id) ?? null : null
   return {
-    s, cfg, season: season ?? null, floor: floorRow?.n ?? 1, unopened,
+    s, cfg, season: season ?? null, floor: season?await currentInstructionalWeek(db,season.id,s.campaign_grade,floorRow?.n??1):1, unopened,
     progress: levelProgress(s.xp, cfg.levelThresholds), race, klass, equipped,
     title: equipped.title?.name ?? klass?.data?.title ?? 'The Unproven',
     combo: comboDescription(race, klass, s.crawler_name.length + (s.level ?? 0)),
