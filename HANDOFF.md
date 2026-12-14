@@ -7,8 +7,34 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Sprint 4 · Professional interface foundation
+
+The feature branch adds a shared teacher and crawler shell, seven teacher groups, eight crawler groups, a persistent classroom selector and a mobile navigation drawer. See `DESIGN_SYSTEM.md` for component guidance and `src/components/navigation/groups.ts` for the full route map.
+
+- Teacher entry points include Quick Actions, Class Rosters, Recent Activity, Student Accounts, Projects, Student Progress, Rankings and Artwork. Class pages use the staff member’s existing authorized classroom list. Direct classroom links take precedence over the remembered selection. Campaign controls still act at grade level and weekly imports keep their original scope.
+- Crawler entry points include My Crawler, Boss Encounters, Quests, Events, Academic Objectives, Projects, Live Checkpoint, Broadcast Room, Class Rankings, Season Progress and device preferences. The dashboard still surfaces live checks during class. Boss Encounters shows only released floors. The rankings view uses the existing teacher visibility setting.
+- Content Studio filters, Codex tabs, equipment controls, CFU bank/history and seasonal controls have direct navigation targets. The two existing projector pages remain available. Student Showcase, Weekly Awards, Grade Leaderboards, additional Classroom Display Tools and Mission Timer are labelled Planned.
+- Production continues on the Sprint 3 baseline. The preview shares the Dungeon 404 database. Keep `AUTO_MIGRATE=false`. Sprint 4 changes the presentation and route organization. Authentication, scoring and reward actions, migrations, curriculum data and recovered artwork stay on the baseline implementation.
+
+### Verification
+
+The 63 baseline tests and three new navigation tests pass. The production build includes a TypeScript check. The Chromium browser suite enumerates 33 teacher and 24 crawler menu links, checks deep links and fragment targets, and measures horizontal overflow at 1440 × 900, 820 × 1180 and 390 × 844. It exercises touch drawer selection, keyboard disclosure, focus restoration, back/forward navigation, classroom persistence and role isolation. Tablet and phone coverage uses emulated viewports.
+
+Run from the repository root with Node 22 and installed dependencies:
+
+```sh
+env -u DATABASE_URL -u TEST_DATABASE_URL AUTO_MIGRATE=false npm test
+env -u DATABASE_URL -u TEST_DATABASE_URL AUTO_MIGRATE=false npm run build
+python tests/navigation_browser.py
+```
+
+The browser suite requires Python Playwright and Chromium. Set `CHROMIUM_PATH` for a separately installed browser. The test starts its own loopback Next.js server with an isolated temporary directory, fresh local PGlite fixtures and an environment that excludes deployment credentials. All signed-in checks run there.
 
 ---
 
