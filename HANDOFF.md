@@ -12,6 +12,44 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ---
 
+## Sprint 3 · Milestone 1 — Hosted CFU activated
+
+### Vercel environment (verified without reading any secret value)
+- `ADMIN_PASSCODE`, `DEMO_PASSCODE` and `DATABASE_URL` are stored as *sensitive* for Production and Preview.
+- `AUTO_MIGRATE=false` and `DEMO_MODE=true` apply to Production and Preview.
+- On the redeployed preview, the admin demo card is shown *with* a passcode field, which only happens when `ADMIN_PASSCODE` is at least 12 characters. Every demo card asks for the demo passcode, so `DEMO_PASSCODE` is set.
+
+### Database (Supabase `jlcadmjgqupqjjjfajma`, the only connected project; OASIS is untouched)
+- **Before:** only `001_dungeon_core.sql`; 75 students, total XP 29,279, 3,426 XP events. Checksums of `students` and `settings` were recorded.
+- **Migration `002_live_checkpoint.sql`** was applied in one transaction, holding the same advisory lock the app uses for migrations. It first checks this is the Dungeon 404 database and that 002 isn't already applied. The applied schema (columns, constraints, indexes) matches the locally tested schema exactly.
+- **RLS** is on for every public table, and `anon` / `authenticated` have no grants on any of them.
+- **Existing data is unchanged:** the `students` and `settings` checksums and the XP totals match the before snapshot.
+- **Curriculum:** 115 lessons (G6 37 / G7 38 / G8 40), 464 questions and 468 revision records. The content checksums match a reference import made locally with the same code.
+  - The bank was imported by the deployed app itself (`ensureCurriculum`, new). The first staff visit to `/teacher/cfu` runs the tested `seedCurriculum` under the seed lock; it is repeat- and concurrency-safe (regression test).
+  - It was not sent through the database tool, because pasting about 760 KB of SQL would have risked transcription errors.
+- `AUTO_MIGRATE` is still `false`.
+
+### Deployed test (preview `feature/backend-stability`, real browser)
+- **CFU flow passed:**
+  - Teacher launched the Q1–Q3 set; a student answered with a server countdown and earned +2/+5 XP.
+  - The projector showed no answer key or teaching point, and the student got 404 on the teacher view.
+  - End + reveal worked, with a private set result.
+  - A reflection earned +7 XP; moderation reached the projector; history showed the checks.
+- **Test footprint (fictional data only):**
+  - One test student, `QuantumOtter42`, earned 2 + 7 + 7 + 7 XP.
+  - 4 checks remain in that class's history.
+  - The demo reset clears both.
+- **Access protections:**
+  - Wrong demo passcode and wrong administrator passcode are refused, on the demo cards and on the ordinary staff form.
+  - Signed out, `/teacher/cfu` redirects to sign-in and `/api/checkpoint` returns 401.
+- **Gap found and fixed (c111aa1):** ordinary sign-in accepted the README's published demo passwords (`demo.teacher` and student code `4040`), bypassing `DEMO_PASSCODE` and `DEMO_MODE`. Deployed demo accounts now sign in only through the demo cards. Real accounts and local development are unchanged. The fix was re-verified on the preview.
+- ⚠️ **Production (`main`) still has that bypass until this branch is merged** with your approval. Production and preview share the database.
+
+### New environment for this work
+A personal "Dungeon 404" Claude cloud environment allows exactly one extra host: the branch's stable preview URL. It was created with your approval so the preview could be browser-tested.
+
+---
+
 ## Milestone 3 — Check for Understanding restored (Assignment 3)
 
 Teacher-facing name: **Check for Understanding** (`/teacher/cfu`). Student-facing name: **Live Checkpoint** (panel on `/crawler`). Projector: `/display/checkpoint?c=<class>`.
