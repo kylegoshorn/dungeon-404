@@ -135,7 +135,7 @@ def main():
             admin.get_by_role("link",name="Demo Controls").click()
             expect(admin.get_by_role("heading",name="Demo Controls",exact=True)).to_be_visible()
             admin.goto(BASE+"/teacher/season-control")
-            expect(admin.get_by_role("heading",name="Season Control",exact=True)).to_be_visible()
+            expect(admin.get_by_role("heading",name="Automation Center",exact=True)).to_be_visible()
             admin.get_by_label("Start",exact=True).fill("2026-01-05")
             admin.get_by_label("End",exact=True).fill("2026-12-31")
             admin.get_by_label("Holidays and break dates, one per line").fill("2026-01-19")
