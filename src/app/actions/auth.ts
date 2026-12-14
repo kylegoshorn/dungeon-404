@@ -3,9 +3,11 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getDb } from '@/lib/db'
 import { createSession, destroySession, verifySecret, rateLimited, clientIp, demoModeEnabled } from '@/lib/auth'
-import { adminGate, demoPassToken, safeEqual } from '@/lib/access-policy'
+import { adminGate, demoPassToken, safeEqual, passwordLoginAllowed } from '@/lib/access-policy'
 
 export type LoginState = { error?: string }
+
+const DEMO_ACCOUNT_MESSAGE = 'Demonstration accounts sign in with the demo cards on this page (demo passcode required).'
 
 const ADMIN_MESSAGES = {
   disabled: 'Administrator access is disabled on this deployment (ADMIN_PASSCODE is not configured).',
@@ -22,8 +24,9 @@ export async function staffLogin(_: LoginState, form: FormData): Promise<LoginSt
   const password = String(form.get('password') ?? '').slice(0, 200)
   if (await rateLimited(`staff:${await clientIp()}`, 10, 10) || await rateLimited(`staff-name:${username}`, 10, 10)) return { error: 'Too many attempts. Wait 10 minutes and try again.' }
   const db = await getDb()
-  const [u] = await db.query<{ id: string; role: string; password_hash: string }>(`select id, role, password_hash from app_users where lower(username) = $1 and role in ('teacher','admin') and active`, [username])
+  const [u] = await db.query<{ id: string; role: string; password_hash: string; is_demo: boolean }>(`select id, role, password_hash, is_demo from app_users where lower(username) = $1 and role in ('teacher','admin') and active`, [username])
   if (!u || !verifySecret(u.password_hash, password)) return { error: 'That username and password did not match.' }
+  if (!passwordLoginAllowed(u.is_demo)) return { error: DEMO_ACCOUNT_MESSAGE }
   if (u.role === 'admin') {
     const gate = adminGate(String(form.get('adminPasscode') ?? ''))
     if (!gate.ok) return { error: ADMIN_MESSAGES[gate.reason] }
@@ -37,8 +40,9 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   if (!/^\d{4,10}$/.test(code)) return { error: 'Your access code is 4–10 digits.' }
   if (await rateLimited(`student:${await clientIp()}`, 20, 10) || await rateLimited(`student-name:${name}`, 8, 10)) return { error: 'Too many attempts. Wait a few minutes and try again.' }
   const db = await getDb()
-  const [u] = await db.query<{ id: string; password_hash: string }>(`select u.id, u.password_hash from app_users u join students s on s.user_id = u.id where lower(s.crawler_name) = $1 and u.role = 'student' and u.active`, [name])
+  const [u] = await db.query<{ id: string; password_hash: string; is_demo: boolean }>(`select u.id, u.password_hash, u.is_demo from app_users u join students s on s.user_id = u.id where lower(s.crawler_name) = $1 and u.role = 'student' and u.active`, [name])
   if (!u || !verifySecret(u.password_hash, code)) return { error: 'Crawler name or access code not recognized.' }
+  if (!passwordLoginAllowed(u.is_demo)) return { error: DEMO_ACCOUNT_MESSAGE }
   return finish(u.id, 'student')
 }
 

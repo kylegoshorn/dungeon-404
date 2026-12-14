@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { openDb, migrate, type Db } from '../src/lib/db.ts'
 import { ensureSeeded, syncContent } from '../src/lib/seed.ts'
 import {
-  adminBinding, adminGate, adminSessionValid, demoModeEnabled, demoPassToken, isDeployed, safeEqual,
+  adminBinding, adminGate, adminSessionValid, demoModeEnabled, demoPassToken, isDeployed, safeEqual, passwordLoginAllowed,
 } from '../src/lib/access-policy.ts'
 import { emptyDb } from './helpers.ts'
 
@@ -108,4 +108,11 @@ test('secrets: constant-time compare and no raw passcode in cookies', () => {
   assert.equal(safeEqual('abc', 'abcd'), false)
   assert.notEqual(demoPassToken('letmein'), 'letmein')
   assert.equal(demoPassToken('letmein'), demoPassToken('letmein'))
+})
+
+test('policy: demo accounts (published passwords) cannot use password or code sign-in when deployed', () => {
+  assert.equal(passwordLoginAllowed(true, VERCEL), false, 'deployed demo account: demo cards only')
+  assert.equal(passwordLoginAllowed(false, VERCEL), true, 'real accounts keep password sign-in')
+  assert.equal(passwordLoginAllowed(true, LOCAL), true, 'local development unchanged')
+  assert.equal(passwordLoginAllowed(true, { NODE_ENV: 'production', DATABASE_URL: 'postgres://x' }), false, 'any production server with a database counts as deployed')
 })

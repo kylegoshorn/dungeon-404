@@ -19,6 +19,15 @@ export function demoModeEnabled(env: Env = process.env) {
   return !isDeployed(env)
 }
 
+/**
+ * Password / access-code sign-in. Demonstration accounts have published passwords (README), so on a
+ * deployment they may only enter through the demo cards, which enforce DEMO_MODE and DEMO_PASSCODE
+ * (and ADMIN_PASSCODE for the administrator). Real accounts are unaffected; local development is unaffected.
+ */
+export function passwordLoginAllowed(isDemoAccount: boolean, env: Env = process.env) {
+  return !isDemoAccount || !isDeployed(env)
+}
+
 export const MIN_ADMIN_PASSCODE = 12
 
 /** The configured administrator passcode, or null when unset/too short (admin access then disabled when deployed). */
