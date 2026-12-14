@@ -8,6 +8,9 @@ import { staffClassrooms } from '@/lib/teacher-data'
 import { levelProgress } from '@/lib/game/config'
 import { Avatar, ClassEmblem, ContentArt, RarityBadge } from '@/components/art'
 import { StudentTools, XpHistory } from './tools'
+import { gradingReady } from '@/lib/grading/policy'
+import { weeklyLedger, type StudentWeek } from '@/lib/grading/ledger'
+import { WORLDS } from '@/lib/worlds'
 
 export const metadata = { title: 'Crawler File' }
 
@@ -32,6 +35,10 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     db.query<Row>(`select id, kind, name, rarity from content where status = 'published' and kind in ('item','companion','title','frame','background') order by kind, name`),
     db.query<Row>(`select id, kind, name, data from content where id = any(array(select jsonb_array_elements_text($1::jsonb)))`, [JSON.stringify(Object.values(s.equipped ?? {}))]),
   ])
+  let bell: StudentWeek[] | null = null
+  if (await gradingReady(db)) {
+    try { bell = (await weeklyLedger(db, user, { studentId: id })).sort((a, b) => b.seasonId.localeCompare(a.seasonId) || b.week - a.week) } catch { bell = null }
+  }
   const eqBy = Object.fromEntries(Object.entries(s.equipped ?? {}).map(([slot, cid]) => [slot, eq.find(e => e.id === cid)]))
   const prog = levelProgress(s.xp, cfg.levelThresholds)
   return (
@@ -61,6 +68,9 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
 
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' }}>
         <section className="panel"><div className="panel-title"><h2>XP history</h2><span className="dim">{xp.length} entries</span></div><XpHistory rows={xp as never} /></section>
+        <section className="panel"><div className="panel-title"><h2>Bell Work history</h2><Link href={`/teacher/reports?c=${s.classroom_id}&students=${id}`} className="btn xs">Family report</Link></div>
+          {bell == null ? <p className="dim">Bell Work grading migrations are not applied yet.</p> : bell.length ? <table><thead><tr><th>Week</th><th>Class</th><th>Completion</th><th>Late</th><th>Missing</th><th>Approved</th></tr></thead><tbody>{bell.map(w => <tr key={`${w.seasonId}-${w.week}-${w.classroomId}`}><td>Week {w.week} · {WORLDS[w.world - 1]?.name}</td><td className="dim">{w.grade} · P{w.period}</td><td>{w.summary}</td><td>{w.late}</td><td>{w.missing}</td><td>{w.weekGrade ? `${w.weekGrade.points}/${w.weekGrade.maxPoints}` : '—'}</td></tr>)}</tbody></table> : <p className="dim">No Bell Work activities assigned yet.</p>}
+        </section>
         <section className="panel"><div className="panel-title"><h2>Achievements ({ach.length})</h2></div>
           <ul className="plain">{ach.map(a => <li key={a.id} className="row" style={{ gap: '.5rem' }}><ContentArt item={a as never} size={30} /> <strong>{a.name}</strong> <RarityBadge rarity={a.rarity} /> <span className="dim">{new Date(a.earned_at).toLocaleDateString()}{a.awarded_by ? ` · by ${a.awarded_by}` : ' · automatic'}{a.note ? ` · ${a.note}` : ''}</span></li>)}</ul>
         </section>

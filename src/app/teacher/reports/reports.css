@@ -1,0 +1,23 @@
+.report-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem; align-items: end; }
+.report-form label { display: grid; gap: .2rem; font-size: .85rem; }
+.report-students { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .2rem .8rem; max-height: 260px; overflow: auto; }
+.report-doc { background: #fff; color: #111; padding: 1.5rem 1.8rem; border-radius: 6px; font-family: Georgia, 'Times New Roman', serif; line-height: 1.45; }
+.report-doc h2 { margin: 0 0 .2rem; font-family: Arial, Helvetica, sans-serif; }
+.report-doc h3, .report-doc h4 { font-family: Arial, Helvetica, sans-serif; margin: 1rem 0 .3rem; }
+.report-doc table { width: 100%; border-collapse: collapse; margin: .4rem 0; font-size: .9rem; }
+.report-doc th, .report-doc td { border: 1px solid #bbb; padding: .25rem .4rem; text-align: left; color: #111; background: #fff; }
+.report-doc th { background: #eee; }
+.report-muted { color: #555; font-size: .85rem; }
+.report-resp { white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-day { border-top: 1px solid #ccc; padding-top: .4rem; break-inside: avoid-page; }
+.report-week { break-inside: avoid-page; }
+.report-bars { display: grid; grid-template-columns: minmax(180px, 1fr) 3fr; gap: .3rem .8rem; align-items: center; }
+.report-bar { display: block; height: .8rem; background: #ddd; border-radius: 3px; overflow: hidden; }
+.report-bar > span { display: block; height: 100%; background: #333; }
+.reports .report-doc + .report-doc { margin-top: 1.2rem; }
+@media print {
+  .no-print, nav, header.site-header, aside, .shell-nav, .shell-sidebar, .shell-header, .breadcrumbs { display: none !important; }
+  body, main { background: #fff !important; color: #111 !important; }
+  .report-doc { padding: 0; border-radius: 0; }
+  .reports .report-doc + .report-doc, .report-break { break-before: page; }
+}

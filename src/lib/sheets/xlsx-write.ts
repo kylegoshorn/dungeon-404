@@ -39,7 +39,7 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleShe
 <cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" quotePrefix="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" quotePrefix="1"/></cellXfs>
 </styleSheet>`
 
-function zip(files: { name: string; data: Buffer }[]) {
+export function zipFiles(files: { name: string; data: Buffer }[]) {
   const local: Buffer[] = [], central: Buffer[] = []
   let offset = 0
   for (const f of files) {
@@ -70,7 +70,7 @@ export function writeXlsx(sheets: Sheet[], meta: { title?: string } = {}): Buffe
     { name: 'xl/styles.xml', data: b(STYLES) },
     ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: b(sheetXml(s)) })),
   ]
-  return zip(files)
+  return zipFiles(files)
 }
 
 /** CSV with every text field neutralized against formula injection and quoted when needed. */
