@@ -40,6 +40,7 @@ export const teacherGroups: Group[] = [
       ['Lesson Library & Today', '/teacher/lessons'],
       ['Live Bell Work & Recap', '/teacher/bell-work'],
       ['Weekly Grading Center', '/teacher/grading'],
+      ['Gemini Grading Workflow', '/teacher/grading/export'],
       ['Projects', '/teacher/projects'],
     ],
   },

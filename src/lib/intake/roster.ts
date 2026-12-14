@@ -39,7 +39,7 @@ const REQUIRED: (keyof RosterRow)[] = ['student_id', 'first_name', 'last_name', 
 export type RosterRow = { line: number; student_id: string; first_name: string; last_name: string; grade: string; period: string; email: string; canvas_id: string }
 
 // ------------------------------------------------------------------ parsing (pure)
-export function csvRows(text: string): string[][] {
+export function csvRows(text: string, maxRows = MAX_ROSTER_ROWS): string[][] {
   const out: string[][] = []
   let row: string[] = [], cell = '', quoted = false, closed = false
   const endCell = () => { row.push(cell); cell = ''; closed = false }
@@ -47,7 +47,7 @@ export function csvRows(text: string): string[][] {
     endCell()
     if (row.some(v => v.trim())) out.push(row)
     row = []
-    if (out.length > MAX_ROSTER_ROWS + 1) throw new GameError(`Use at most ${MAX_ROSTER_ROWS} student rows.`)
+    if (out.length > maxRows + 1) throw new GameError(`Use at most ${maxRows} rows.`)
   }
   for (let i = 0; i < text.length; i++) {
     const c = text[i]

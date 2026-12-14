@@ -4,6 +4,7 @@ import { assertRole } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { savePolicy } from '@/lib/grading/policy'
 import { approveDaily, approveWeek, addFlag, resolveFlag } from '@/lib/grading/ledger'
+import { createBatch, previewImport, commitImport, acceptSuggestions } from '@/lib/grading/gemini'
 
 type Result = { ok: true; result: unknown } | { ok: false; error: string }
 
@@ -16,6 +17,13 @@ export async function gradingAction(action: string, payload: Record<string, unkn
       if (action === 'week') return approveWeek(q, user, payload as Parameters<typeof approveWeek>[2])
       if (action === 'flag') return addFlag(q, user, payload as Parameters<typeof addFlag>[2])
       if (action === 'resolve') return resolveFlag(q, user, String(payload.flagId))
+      if (action === 'export') {
+        const r = await createBatch(q, user, payload as Parameters<typeof createBatch>[2])
+        return { batchId: r.batchId, label: r.label, fileName: r.fileName, prompt: r.prompt, rows: r.rows, excludedOpen: r.excludedOpen, base64: r.workbook.toString('base64') }
+      }
+      if (action === 'import-preview') return previewImport(q, user, String(payload.batchId), String(payload.csv ?? ''))
+      if (action === 'import-commit') return commitImport(q, user, String(payload.batchId), String(payload.csv ?? ''), String(payload.hash ?? ''))
+      if (action === 'accept') return acceptSuggestions(q, user, String(payload.batchId), payload.dailyIds as string[])
       throw new Error('Unknown grading action')
     })
     revalidatePath('/teacher/grading')
