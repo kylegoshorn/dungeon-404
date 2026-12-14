@@ -1,0 +1,19 @@
+.grading-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .6rem; align-items: end; }
+.grading-filters label { display: grid; gap: .2rem; font-size: .85rem; }
+.grading-totals { display: flex; flex-wrap: wrap; gap: .8rem; }
+.grading-totals > div { display: grid; padding: .6rem .9rem; border: 1px solid var(--line, #2a3440); border-radius: 8px; min-width: 120px; }
+.grading-totals strong { font-size: 1.4rem; }
+.grading-totals span { font-size: .8rem; opacity: .8; }
+.grading-table td, .grading-table th { white-space: nowrap; }
+.grading-table tr.detail td { white-space: normal; background: rgba(255,255,255,.02); }
+.grading .linkish { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+.day-card { border: 1px solid var(--line, #2a3440); border-radius: 8px; padding: .6rem .8rem; display: grid; gap: .35rem; }
+.day-card header { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.day-card .resp { white-space: pre-wrap; overflow-wrap: anywhere; }
+.day-card.st-missing { border-left: 4px solid #c0392b; }
+.day-card.st-late { border-left: 4px solid #d68910; }
+.day-card.st-on-time, .day-card.st-makeup-submitted { border-left: 4px solid #1e8449; }
+.day-card .approve label, .approve.week label { display: grid; gap: .2rem; font-size: .85rem; }
+.day-card .approve input[type=number], .approve.week input[type=number] { width: 7rem; }
+.grading .small { font-size: .85rem; }
+.grading .suggestion { background: rgba(80, 140, 255, .08); padding: .3rem .5rem; border-radius: 6px; }

@@ -39,6 +39,7 @@ export const teacherGroups: Group[] = [
       ['Academic Objectives', '/teacher/objectives'],
       ['Lesson Library & Today', '/teacher/lessons'],
       ['Live Bell Work & Recap', '/teacher/bell-work'],
+      ['Weekly Grading Center', '/teacher/grading'],
       ['Projects', '/teacher/projects'],
     ],
   },
