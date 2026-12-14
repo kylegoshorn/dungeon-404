@@ -17,5 +17,8 @@ export async function GET(req: Request) {
     order by id limit 10`, [user.id, s.classroom_id, Number.isFinite(after) ? Math.max(0, Math.floor(after)) : 0])
   const [{ n }] = await db.query<{ n: number }>('select count(*)::int as n from loot_boxes where student_id = $1 and opened_at is null', [user.id])
   const [{ maxid }] = await db.query<{ maxid: string }>('select coalesce(max(id),0)::text as maxid from announcements')
-  return NextResponse.json({ items, xp: s.xp, level: s.level, unopened: n, cursor: maxid }, { headers: { 'Cache-Control': 'no-store' } })
+  // Timed Live Checkpoint open for this class right now: the client holds H.A.L.L.'s narration until it closes.
+  const [{ cfu }] = await db.query<{ cfu: boolean }>(`select exists(select 1 from live_questions where classroom_id = $1 and status = 'open'
+    and expires_at is not null and expires_at > now()) as cfu`, [s.classroom_id])
+  return NextResponse.json({ items, xp: s.xp, level: s.level, unopened: n, cursor: maxid, cfuActive: cfu }, { headers: { 'Cache-Control': 'no-store' } })
 }

@@ -97,6 +97,33 @@ Presentation only. The queue, speech, priority and replay engine (`src/lib/clien
   - the iPad tap-to-enable chip works;
   - no console errors.
 
+### E · Shared-device privacy and classroom audio
+Client-side only: no schema change, no migration. Engine edits are limited to storage scoping and a pause hook.
+
+- **Per crawler and per season.** H.A.L.L. history and played-memory are stored as `d404-hall-history-v2:<scope>` and `d404-hall-played-v2:<scope>`.
+  - `<scope>` = `scopeFor(userId, activeSeasonId)` in `src/lib/hall/scope.ts`: two hashes, so no raw ID appears in key names (unit-tested).
+  - The orientation flag is hashed the same way. The old raw-ID key is migrated once.
+  - The old shared `-v1` buckets are deleted on first load.
+  - Nothing is read or written until the crawler layout names the signed-in crawler (`hall.setIdentity`).
+- **Account switching.** A different crawler on the same browser stops speech, empties the queue and clears the panel before its own history loads.
+  - A segment that was playing during the switch is never filed under the new crawler.
+- **Sign-out.** Both Exit buttons (the top bar `SignOutButton` and the navigation menu) call `hall.signOut()`. This deletes that crawler's history and played-memory from the device and stops everything, then the server signs out as before.
+  - If a session simply expires without Exit, the previous crawler's cache stays on the device under its own scope. The next crawler cannot see it through the app.
+- **Pause for timed CFUs** (`hall.hold`):
+  - `/api/feed` now also returns `cfuActive`: true while the class has an open Live Checkpoint whose timer has not expired.
+  - The Live Checkpoint panel also holds narration while the student has an open, timed, unanswered question.
+  - Anything playing stops and goes back, unheard, to the front of the queue. The queue resumes when the checkpoint closes.
+- **Quiet mode** (H.A.L.L. button → sound settings, and Preferences): no voice, sound effects, confetti or suspense. Announcements appear as a calm static card and are still kept in Recent announcements. Separate voice/effects/volume/subtitle controls are unchanged.
+- **Unchanged:** reduced motion is respected throughout. Browser speech only; no paid voice.
+- **Verified with E2E (fake speech recorder, local database):**
+  - crawler B never sees crawler A's announcement, on screen or in history;
+  - no raw IDs in key names; legacy keys removed;
+  - during a timed CFU nothing was shown or spoken, and the held announcement played about 5 s after the CFU closed;
+  - quiet mode showed the card with 0 speech and no confetti;
+  - Exit removed that crawler's two keys;
+  - the earlier H.A.L.L. E2E still passes; no console errors.
+- **Future (needs a database change, not done):** teacher-controlled classroom audio. A `classrooms.audio_policy` column (`normal` / `quiet` / `projector-only`) would let a teacher silence every student device or route the voice to the projector only. The feed would return it the same way as `cfuActive`. See WORLD_STRUCTURE.md item 6.
+
 ---
 
 ## H.A.L.L. Monitor upgrade (`feature/hall-monitor-experience`)

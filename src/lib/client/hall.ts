@@ -3,14 +3,25 @@
 // built-in (free) speech synthesis, captioned line by line. A single module-level instance is shared by
 // every component on the page, so nothing can talk over anything else.
 import { enqueue as queueRules, estimateMs, MOOD_VOICE, type Line, type Segment } from '@/lib/hall/script'
+import { scopeFor } from '@/lib/hall/scope'
 import { loadPrefs, play, reducedMotion, unlockAudio } from './sfx'
 
 export type HallState = {
   current: Segment | null; line: number; caption: string; revealed: boolean; speaking: boolean
   waiting: number; needsTap: boolean; history: Segment[]
 }
-const PLAYED_KEY = 'd404-hall-played-v1', HISTORY_KEY = 'd404-hall-history-v1', LEASE_KEY = 'd404-hall-lease-v1'
+// Shared-device privacy: history and played-memory are stored per crawler AND per season, under a hashed
+// scope id (no raw user ids in key names). Nothing is read or written until setIdentity() names the crawler.
+// The v1 keys (one shared bucket for every crawler on the device) are deleted on install.
+const LEGACY_KEYS = ['d404-hall-played-v1', 'd404-hall-history-v1']
+const LEASE_KEY = 'd404-hall-lease-v1' // holds only a random tab id and a time: no announcement content
 const HISTORY_MAX = 20, PLAYED_TTL = 2 * 864e5
+let scope: string | null = null
+const playedKey = () => `d404-hall-played-v2:${scope}`
+const historyKey = () => `d404-hall-history-v2:${scope}`
+const holds = new Set<string>()
+let holdWake: (() => void) | null = null
+let interruptedByHold = false
 
 let state: HallState = { current: null, line: -1, caption: '', revealed: true, speaking: false, waiting: 0, needsTap: false, history: [] }
 let queue: Segment[] = []
@@ -29,23 +40,27 @@ export function getServerState() { return SERVER_STATE }
 
 // ---------------------------------------------------------------- persistence (this device only)
 function readPlayed(): Record<string, number> {
+  if (!scope) return {}
   try {
-    const all = JSON.parse(localStorage.getItem(PLAYED_KEY) ?? '{}') as Record<string, number>
+    const all = JSON.parse(localStorage.getItem(playedKey()) ?? '{}') as Record<string, number>
     const now = Date.now()
     return Object.fromEntries(Object.entries(all).filter(([, t]) => now - t < PLAYED_TTL))
   } catch { return {} }
 }
 export function markPlayed(key: string) {
+  if (!scope) return
   const all = readPlayed()
   for (const k of key.split('+')) all[k] = Date.now()
-  try { localStorage.setItem(PLAYED_KEY, JSON.stringify(all)) } catch { /* storage full or blocked */ }
+  try { localStorage.setItem(playedKey(), JSON.stringify(all)) } catch { /* storage full or blocked */ }
 }
 function readHistory(): Segment[] {
-  try { return (JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]') as Segment[]).slice(0, HISTORY_MAX) } catch { return [] }
+  if (!scope) return []
+  try { return (JSON.parse(localStorage.getItem(historyKey()) ?? '[]') as Segment[]).slice(0, HISTORY_MAX) } catch { return [] }
 }
 function pushHistory(s: Segment) {
+  if (!scope) return
   const h = [s, ...readHistory().filter(x => x.key !== s.key)].slice(0, HISTORY_MAX)
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)) } catch { /* ignore */ }
+  try { localStorage.setItem(historyKey(), JSON.stringify(h)) } catch { /* ignore */ }
   set({ history: h })
 }
 export function hasPlayed(key: string) { return key in readPlayed() }
@@ -72,7 +87,7 @@ function pickVoice() {
   voice = prefer.map(r => en.find(v => r.test(v.name))).find(Boolean) ?? en.find(v => v.localService) ?? en[0] ?? null
 }
 export function voiceSupported() { return Boolean(synth()) }
-function voiceWanted() { const p = loadPrefs(); return !p.muted && p.voice && p.voiceVolume > 0 && Boolean(synth()) }
+function voiceWanted() { const p = loadPrefs(); return !p.muted && !p.quiet && p.voice && p.voiceVolume > 0 && Boolean(synth()) }
 function canSpeakNow() { return voiceWanted() && unlocked && !document.hidden && !leaseHeldElsewhere() }
 
 function sleep(ms: number, signal: AbortSignal) {
@@ -105,10 +120,13 @@ function speakLine(l: Line, signal: AbortSignal) {
 // ---------------------------------------------------------------- the show
 async function run(seg: Segment) {
   abort = new AbortController()
+  interruptedByHold = false
   const { signal } = abort
-  set({ current: seg, line: -1, caption: '', revealed: !seg.suspense, speaking: false, needsTap: voiceWanted() && !unlocked })
-  play(seg.sfx === 'drumroll' && reducedMotion() ? 'achievement' : seg.sfx)
-  await sleep(seg.sfx === 'drumroll' ? 1100 : seg.sfx === 'legendary' ? 900 : 350, signal)
+  const myScope = scope
+  const quiet = loadPrefs().quiet
+  set({ current: seg, line: -1, caption: '', revealed: quiet || !seg.suspense, speaking: false, needsTap: voiceWanted() && !unlocked })
+  if (!quiet) play(seg.sfx === 'drumroll' && reducedMotion() ? 'achievement' : seg.sfx)
+  await sleep(quiet ? 0 : seg.sfx === 'drumroll' ? 1100 : seg.sfx === 'legendary' ? 900 : 350, signal)
   let voiced = false
   if (canSpeakNow()) synth()!.cancel()
   for (let i = 0; i < seg.lines.length && !signal.aborted; i++) {
@@ -116,7 +134,7 @@ async function run(seg: Segment) {
     const speaking = canSpeakNow()
     voiced ||= speaking
     set({ line: i, caption: l.text, speaking, revealed: state.revealed || Boolean(l.reveal), needsTap: voiceWanted() && !unlocked })
-    if (l.reveal && seg.kind === 'achievement') play('reveal')
+    if (l.reveal && seg.kind === 'achievement' && !quiet) play('reveal')
     if (speaking) await speakLine(l, signal)
     else {
       // Silent (voice off, or waiting for the first tap). If the first tap arrives now, say this line out loud.
@@ -130,6 +148,10 @@ async function run(seg: Segment) {
     await sleep(l.pauseAfter ?? 120, signal)
   }
   dropLease()
+  // Paused for a timed Live Checkpoint: put it back at the front, unheard, and play it afterwards.
+  if (interruptedByHold && myScope === scope) { queue.unshift(seg); set({ current: null, speaking: false, caption: '', line: -1 }); return }
+  // The crawler changed (sign-out / account switch) while this played: never file it under the new crawler.
+  if (myScope !== scope) return
   set({ revealed: true, speaking: false, caption: '', line: seg.lines.length })
   pushHistory(seg)
   markPlayed(seg.key)
@@ -140,6 +162,7 @@ async function pump() {
   running = true
   try {
     while (queue.length) {
+      if (holds.size) { await new Promise<void>(res => { holdWake = res }); continue }
       const next = queue.shift()!
       await run(next)
     }
@@ -167,6 +190,48 @@ export function replay(seg: Segment) {
   set({})
   void pump()
 }
+/**
+ * Name the signed-in crawler (and season) whose history this device shows. A different crawler clears the
+ * queue, stops speech and drops anything on screen before the new crawler's own history is loaded.
+ */
+export function setIdentity(userId: string, seasonId: string | null) {
+  const next = scopeFor(userId, seasonId)
+  if (next === scope) return
+  clearLive()
+  scope = next
+  set({ history: readHistory() })
+}
+/** Sign-out on a shared device: forget this crawler's announcements here and stop everything. */
+export function signOut() {
+  if (scope) { try { localStorage.removeItem(playedKey()); localStorage.removeItem(historyKey()) } catch { /* ignore */ } }
+  clearLive()
+  scope = null
+  set({ history: [] })
+}
+function clearLive() {
+  queue = []
+  abort?.abort()
+  hush()
+  dropLease()
+  set({ current: null, line: -1, caption: '', speaking: false, needsTap: false, revealed: true })
+}
+/**
+ * Hold narration (e.g. while a timed Live Checkpoint is open). Anything playing stops and waits at the front
+ * of the queue; queued announcements resume when every hold is released.
+ */
+export function hold(reason: string, on: boolean) {
+  if (on) {
+    if (holds.has(reason)) return
+    holds.add(reason)
+    if (state.current) { interruptedByHold = true; abort?.abort() }
+    hush()
+  } else if (holds.delete(reason) && !holds.size) {
+    const w = holdWake; holdWake = null; w?.()
+  }
+  set({})
+}
+export function isHeld() { return holds.size > 0 }
+
 /** Skip the current announcement. */
 export function skip() { abort?.abort() }
 /** Stop talking immediately (used when the voice is turned off or muted). The text stays on screen. */
@@ -196,6 +261,7 @@ export function isUnlocked() { return unlocked }
 export function install() {
   if (installed || typeof window === 'undefined') return
   installed = true
+  try { LEGACY_KEYS.forEach(k => localStorage.removeItem(k)) } catch { /* ignore */ }
   set({ history: readHistory() })
   const gesture = () => { unlock(); ['pointerdown', 'keydown', 'touchend'].forEach(e => window.removeEventListener(e, gesture, true)) }
   ;['pointerdown', 'keydown', 'touchend'].forEach(e => window.addEventListener(e, gesture, true))

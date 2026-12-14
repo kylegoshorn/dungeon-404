@@ -2,11 +2,11 @@
 // Synthesized sound effects (no audio files, no network). H.A.L.L. Monitor's voice lives in ./hall.ts and uses
 // the browser's built-in, free speech synthesis. Both respect the student's mute, voice and volume preferences.
 export type Prefs = {
-  muted: boolean; voice: boolean; sfx: boolean; voiceVolume: number; sfxVolume: number; subtitles: boolean
+  muted: boolean; quiet: boolean; voice: boolean; sfx: boolean; voiceVolume: number; sfxVolume: number; subtitles: boolean
   motion: 'auto' | 'reduce'; contrast: 'normal' | 'high'; text: 'normal' | 'large'
 }
 // Voice defaults to on, but browsers (and iPads in particular) keep it silent until the first tap on the page.
-export const DEFAULT_PREFS: Prefs = { muted: false, voice: true, sfx: true, voiceVolume: 0.9, sfxVolume: 0.7, subtitles: true, motion: 'auto', contrast: 'normal', text: 'normal' }
+export const DEFAULT_PREFS: Prefs = { muted: false, quiet: false, voice: true, sfx: true, voiceVolume: 0.9, sfxVolume: 0.7, subtitles: true, motion: 'auto', contrast: 'normal', text: 'normal' }
 const clamp01 = (n: unknown, d: number) => typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : d
 const KEY = 'd404-prefs-v1'
 
@@ -61,7 +61,7 @@ export type Sfx = 'blip' | 'level' | 'open' | 'reveal' | 'achievement' | 'error'
 export function play(kind: Sfx) {
   if (typeof window === 'undefined') return
   const p = loadPrefs()
-  if (p.muted || !p.sfx || p.sfxVolume <= 0) return
+  if (p.muted || p.quiet || !p.sfx || p.sfxVolume <= 0) return
   try {
     audio()
     const gain = p.sfxVolume / 0.7

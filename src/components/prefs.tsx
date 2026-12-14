@@ -37,12 +37,14 @@ export function AudioControls({ test = false }: { test?: boolean }) {
   return (
     <div className="stack audio-controls">
       <button id="sound" className="btn sm" aria-pressed={p.muted} onClick={() => { set({ muted: !p.muted }); if (!p.muted) hall.hush() }}>{p.muted ? 'All sound: muted' : 'All sound: on'}</button>
-      <fieldset className="audio-group" disabled={p.muted}>
+      <button className="btn sm" aria-pressed={p.quiet} aria-describedby="quiet-hint" onClick={() => { set({ quiet: !p.quiet }); if (!p.quiet) hall.hush() }}>{p.quiet ? 'Quiet mode: on' : 'Quiet mode: off'}</button>
+      <p id="quiet-hint" className="dim" style={{ margin: 0 }}>Quiet mode: no voice, no sound effects, no confetti or suspense. Announcements still appear briefly on screen and stay in Recent announcements.</p>
+      <fieldset className="audio-group" disabled={p.muted || p.quiet}>
         <legend>H.A.L.L. voice</legend>
         <button className="btn sm" aria-pressed={p.voice} onClick={() => { set({ voice: !p.voice }); if (p.voice) hall.hush(); else hall.unlock() }}>{p.voice ? 'Voice: on' : 'Voice: off'}</button>
         <label className="range-row">Voice volume <input type="range" min={0} max={100} step={5} value={Math.round(p.voiceVolume * 100)} aria-valuetext={pct(p.voiceVolume)} onChange={e => set({ voiceVolume: Number(e.target.value) / 100 }, false)} /><span className="mono dim">{pct(p.voiceVolume)}</span></label>
       </fieldset>
-      <fieldset className="audio-group" disabled={p.muted}>
+      <fieldset className="audio-group" disabled={p.muted || p.quiet}>
         <legend>Sound effects</legend>
         <button className="btn sm" aria-pressed={p.sfx} onClick={() => set({ sfx: !p.sfx })}>{p.sfx ? 'Effects: on' : 'Effects: off'}</button>
         <label className="range-row">Effects volume <input type="range" min={0} max={100} step={5} value={Math.round(p.sfxVolume * 100)} aria-valuetext={pct(p.sfxVolume)} onChange={e => set({ sfxVolume: Number(e.target.value) / 100 }, false)} onPointerUp={() => play('select')} onKeyUp={() => play('select')} /><span className="mono dim">{pct(p.sfxVolume)}</span></label>

@@ -136,6 +136,11 @@
   .tx-air { font-size: 0.6rem; }
 }
 
+/* quiet mode: a calm, static card */
+.toast.hall.tx.tx-quiet, .toast.hall.tx.tx-quiet::before, .tx-quiet .tx-halo, .tx-quiet .tx-glitch,
+.toast.hall.tx.tx-quiet .hall-face::after, .tx-quiet .hall-face svg { animation: none !important; }
+.toast.hall.tx.tx-quiet::before { opacity: 0; }
+
 /* --- accessibility --- */
 @media (prefers-reduced-motion: reduce) {
   .toast.hall.tx, .toast.hall.tx::before, .tx-wave i, .tx-halo, .tx-glitch,

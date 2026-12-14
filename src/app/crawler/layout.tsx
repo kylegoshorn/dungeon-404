@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler } from '@/lib/crawler-data'
-import { logout } from '@/app/actions/auth'
 import { Avatar } from '@/components/art'
 import { WorkspaceShell } from '@/components/navigation/shell'
-import { Announcer, HallButton } from '@/components/announcer'
+import { Announcer, HallButton, SignOutButton } from '@/components/announcer'
+import { getDb } from '@/lib/db'
+import { activeSeasonId } from '@/lib/game/engine'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,6 +16,7 @@ export default async function CrawlerLayout({
 }) {
   const user = await requireStudent()
   const c = await getCrawler(user.id)
+  const season = await activeSeasonId(await getDb())
   if (!c)
     return (
       <main className="main">
@@ -39,14 +41,12 @@ export default async function CrawlerLayout({
               size={42}
             />
           </Link>
-          <form action={logout}>
-            <button className="btn sm ghost">Exit</button>
-          </form>
+          <SignOutButton />
         </>
       }
     >
       {children}
-      <Announcer crawlerName={c.s.crawler_name} userKey={user.id} />
+      <Announcer crawlerName={c.s.crawler_name} userKey={user.id} seasonKey={season} />
     </WorkspaceShell>
   )
 }

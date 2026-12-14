@@ -11,7 +11,9 @@ import * as hall from '@/lib/client/hall'
 import { buildSegment, greeting, hash, orientation, type HallItem, type Segment } from '@/lib/hall/script'
 import './hall-transmission.css'
 import { transmissionLook } from '@/lib/hall/look'
+import { scopeFor } from '@/lib/hall/scope'
 import { markSeenAction } from '@/app/actions/crawler'
+import { logout } from '@/app/actions/auth'
 
 export function Confetti({ count = 60 }: { count?: number }) {
   const colors = ['#ffd23f', '#b46bff', '#5ee06b', '#3fa7ff', '#ff5fa2', '#ff8a1f']
@@ -29,13 +31,19 @@ function usePrefs() {
   }, [])
   return p
 }
-const orientedKey = (u: string) => `d404-hall-oriented-${u}`
+// Per-crawler orientation flag under a hashed id (no raw user id in storage key names). The old raw-id key
+// is migrated once so nobody hears orientation twice.
+const orientedKey = (u: string) => {
+  const k = `d404-hall-oriented-v2:${scopeFor(u, 'orientation')}`
+  try { const legacy = `d404-hall-oriented-${u}`; const v = localStorage.getItem(legacy); if (v) { localStorage.setItem(k, v); localStorage.removeItem(legacy) } } catch { /* ignore */ }
+  return k
+}
 
 /**
  * H.A.L.L. Monitor, live: polls the System feed, turns each announcement into a spoken, captioned segment
  * and plays them one at a time in priority order. Also runs first-time orientation and the daily greeting.
  */
-export function Announcer({ crawlerName, userKey }: { crawlerName: string; userKey: string }) {
+export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: string; userKey: string; seasonKey: string | null }) {
   const s = useHall()
   const prefs = usePrefs()
   const cursor = useRef('0')
@@ -44,12 +52,14 @@ export function Announcer({ crawlerName, userKey }: { crawlerName: string; userK
 
   useEffect(() => {
     hall.install()
+    // Load only this crawler's (and this season's) history; a different crawler on this device is cleared first.
+    hall.setIdentity(userKey, seasonKey)
     try {
       // Orientation repeats on each visit until it has actually played (or been skipped) once.
       if (!localStorage.getItem(orientedKey(userKey))) hall.enqueue([orientation(crawlerName)])
       else hall.enqueue([greeting(crawlerName, new Date())])
     } catch { /* storage blocked: skip greetings */ }
-  }, [crawlerName, userKey])
+  }, [crawlerName, userKey, seasonKey])
   useEffect(() => {
     if (!s.history.some(h => h.key === orientation(crawlerName).key)) return
     try {
@@ -67,7 +77,9 @@ export function Announcer({ crawlerName, userKey }: { crawlerName: string; userK
       try {
         const r = await fetch(`/api/feed?after=${cursor.current}`, { cache: 'no-store' })
         if (r.ok) {
-          const data = await r.json() as { items: HallItem[]; cursor: string }
+          const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean }
+          // A timed Live Checkpoint is open for this class: hold narration until it closes.
+          hall.hold('cfu-feed', Boolean(data.cfuActive))
           const first = cursor.current === '0'
           cursor.current = data.cursor
           if (alive && data.items.length) {
@@ -82,11 +94,11 @@ export function Announcer({ crawlerName, userKey }: { crawlerName: string; userK
     }
     void tick()
     const off = hall.onNudge(() => { setTimeout(() => void tick(), 250) })
-    return () => { alive = false; clearTimeout(timer); off() }
+    return () => { alive = false; clearTimeout(timer); off(); hall.hold('cfu-feed', false) }
   }, [router])
 
   const cur = s.current
-  const showParty = Boolean(cur?.celebrate && s.revealed && prefs && !reducedMotion())
+  const showParty = Boolean(cur?.celebrate && s.revealed && prefs && !prefs.quiet && !reducedMotion())
   useEffect(() => {
     if (!showParty) return
     setParty(true)
@@ -107,13 +119,13 @@ export function Announcer({ crawlerName, userKey }: { crawlerName: string; userK
     <>
       {party && <Confetti />}
       <div className="toasts" data-hall-tier={cur.tier}>
-        <section key={cur.key} className={`toast hall tx ${cur.tier} tx-${look.style}${cur.rarity ? ` r-${cur.rarity}` : ''}${s.revealed ? ' is-revealed' : ''}${s.speaking ? ' is-speaking' : ''}`}
+        <section key={cur.key} className={`toast hall tx ${cur.tier} tx-${look.style}${cur.rarity ? ` r-${cur.rarity}` : ''}${s.revealed ? ' is-revealed' : ''}${s.speaking ? ' is-speaking' : ''}${prefs?.quiet ? ' tx-quiet' : ''}`}
           aria-label="H.A.L.L. Monitor announcement">
           <div className="tx-bar">
             <span className={`tx-label mono${glitch ? ' tx-glitch' : ''}`} data-text={look.label}>{look.label}</span>
             <span className="tx-air mono">
               <span className="tx-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-              {s.speaking ? 'On air' : s.needsTap ? 'Sound paused' : 'Live'}{s.waiting ? ` · ${s.waiting} waiting` : ''}
+              {s.speaking ? 'On air' : prefs?.quiet ? 'Quiet mode' : s.needsTap ? 'Sound paused' : 'Live'}{s.waiting ? ` · ${s.waiting} waiting` : ''}
             </span>
           </div>
           <div className={`hall-face${s.speaking ? ' talking' : ''}`}>
@@ -140,6 +152,11 @@ export function Announcer({ crawlerName, userKey }: { crawlerName: string; userK
       </div>
     </>
   )
+}
+
+/** Exit button that also clears this crawler's H.A.L.L. data from a shared device before signing out. */
+export function SignOutButton({ className = 'btn sm ghost', label = 'Exit' }: { className?: string; label?: string }) {
+  return <form action={logout} onSubmit={() => hall.signOut()}><button className={className}>{label}</button></form>
 }
 
 /** Top-bar button: H.A.L.L.'s sound controls, recent announcements with replay, and orientation. */

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { logout } from '@/app/actions/auth'
+import * as hall from '@/lib/client/hall'
 import { Corp } from '@/components/art'
 import { Toast, Button } from '@/components/ui/core'
 import { Modal } from '@/components/ui/dialog'
@@ -142,7 +143,7 @@ export function WorkspaceShell({
             <div className="group-items" hidden={!expanded} id={id}>
               {group.items.map(([label, href]) =>
                 href === 'logout' ? (
-                  <form key={label} action={logout}>
+                  <form key={label} action={logout} onSubmit={() => hall.signOut()}>
                     <button className="nav-action">{label}</button>
                   </form>
                 ) : href ? (
