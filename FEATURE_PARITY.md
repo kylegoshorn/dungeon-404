@@ -363,3 +363,27 @@ Rules carried forward: XP thresholds, level rewards, help deductions, music-rati
 ### Sprint 12 outcome
 
 §4 Student awards: ✅ Implemented on the preview branch (migration 050 pending approval). §5 Grade leaderboards: ✅ Implemented (opt-in, top-N, gamer tags). Student Showcase: ✅ Implemented (teacher-moderated, links only). Remaining: painted award art, projector presentation of awards (display owned by the Intelligent Classroom assignment), automatic weekly publish via an approved scheduler.
+
+## Sprint 13 audit — enrollment, accounts and quarterly administration
+
+Base: `feature/hall-of-legends` @ `29c2b4d`. OASIS reviewed read-only (`src/app/register/actions.ts`, `20260822_quarter_lifecycle_and_boss_schedule.sql`, `20261009174542_student_account_delete_cascade_live_checks.sql`).
+
+| Capability | OASIS | Dungeon 404 before Sprint 13 | Sprint 13 |
+|---|---|---|---|
+| Account creation | Students self-register while registration is open (real name, gamer tag, period, lunch-code-derived password) | Teacher adds one student at a time (display name, crawler tag, 4–10 digit code). Always created with `is_demo=true` | Bulk roster import with dry-run preview; one-off add kept. New accounts take `is_demo` from the deployment's demo mode (fix, see SECURITY_AUDIT.md S13-1) |
+| Authentication | Supabase Auth with synthetic e-mail | Own `app_users` + scrypt; student signs in with crawler tag + access code; 12 h sessions; rate limits | Unchanged. Import issues random 6-digit codes shown once on printable sign-in cards; only hashes stored |
+| Classroom enrollment | `profiles.class_period`, grade derived from period | `students.classroom_id` (one current class) | Unchanged column; adds `enrollment_history` |
+| Grade / period | Period → grade map | `classrooms.grade`, `period`, `campaign_grade` | Roster rows map (grade, period) → the importing teacher's classroom |
+| Stable identifier | `oasis_id` (NEMS-###) | `students.student_code` (NEMS-####, unique), used by Weekly XP import | **Reused** as the roster identifier. No second identity system. Bare digits normalize to `NEMS-<digits>` |
+| Returning students | New quarter = re-register; archive deactivates every profile | Deactivated account can be re-activated manually | Import recognizes inactive accounts by identifier and offers "returning" (reactivate, keep collection and history) |
+| Transfers | Edit period | `moveStudentAction` (no history; clears seat) | Transfer tool and import transfers record enrollment history; cross-teacher moves need an admin |
+| Password reset | Lunch code | Teacher sets a new code; sessions revoked | Unchanged; bulk "issue new codes" is out of scope |
+| Deactivation | `is_active=false` | `app_users.active=false`; sessions revoked; rows kept | Same mechanism, plus reason and history in the management view; no delete path added |
+| Archived students | Quarter archive deactivates all | No archive concept beyond `active` | Inactive = archived; searchable and restorable |
+| Historical enrollment | None | None | `enrollment_history` (backfilled from current classroom) |
+| Quarter lifecycle | `teacher_archive_quarter()` deactivates all profiles, un-features awards, clears class content | Admin "Start new season" archives the active season, creates floors, optionally copies objectives; when XP is not carried, resets **all** students' XP, level, keycards and floor | Wizard wraps the same function (extracted unchanged to `src/lib/season/rollover.ts`); read-only rollover preview first |
+| Teacher / admin authorization | RLS + role checks | `assertClassroom`/`assertStudents`; admin sees all | Reused for every new action |
+
+**Works already:** scoped teacher access, per-student codes, deactivate without deleting, stable student codes, idempotent XP, season archive with identity/collection carry-over.
+**Missing (addressed this sprint):** bulk roster import, returning/transfer detection, enrollment history, a guided quarter setup, rollover preview, onboarding, searchable student management.
+**Deferred (shared architecture):** student sign-in by school ID or SSO, district e-mail login, Canvas user sync. These touch authentication and the Intelligent Classroom Canvas work; interfaces are documented in PARALLEL_INTEGRATION.md.
