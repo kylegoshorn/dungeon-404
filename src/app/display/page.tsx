@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import {currentInstructionalWeek} from '@/lib/season/server'
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
@@ -34,7 +35,7 @@ export default async function Display({ searchParams }: { searchParams: Promise<
     <main className="display">
       <AutoRefresh seconds={15} />
       <header style={{ gridColumn: '1 / -1' }} className="row">
-        <Corp /><h1 style={{ margin: 0 }}>DUNGEON <span style={{ color: 'var(--hazard)' }}>404</span></h1>
+        <Link className="btn" href={'/display/lesson?c='+cls.id}>Today’s lesson</Link><Corp /><h1 style={{ margin: 0 }}>DUNGEON <span style={{ color: 'var(--hazard)' }}>404</span></h1>
         <span className="spacer" /><span className="chip">{cls.name}</span><span className="chip">{season?.name ?? ''}</span>
       </header>
       <section className="stack">

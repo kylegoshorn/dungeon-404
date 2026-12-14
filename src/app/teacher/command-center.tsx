@@ -28,7 +28,7 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
   const [cal]=ready&&season?await db.query<{config:Calendar}>('select config from season_calendars where season_id=$1 and grade=$2',[season.id,cls.campaign_grade]):[]
   const state=cal?calendarState(cal.config,new Date()):null
   const href=(path:string)=>path+(path.includes('?')?'&':'?')+'c='+cls.id
-  const actions=[['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
+  const actions=[['Today’s lesson','/teacher/lessons'],['Lesson projector','/display/lesson'],['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
   return <div className="command-center stack">
     <header className="page-head"><div><div className="kicker">OASIS · CLASSROOM OPERATIONS</div><h1>Command Center</h1><p className="muted">{cls.name} · Grade {cls.campaign_grade} · Period {cls.period}</p></div><Link className="btn primary" href={href('/teacher/seating')}>Open seating workspace</Link></header>
     <div className="command-metrics">

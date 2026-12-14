@@ -1,0 +1,5 @@
+import type {publicLesson} from '@/lib/classroom/lesson-model'
+import {WORLDS} from '@/lib/worlds'
+export function LessonDisplay({lesson}:{lesson:ReturnType<typeof publicLesson>}){
+ return <article className="stack"><header><div className="kicker">OASIS · Grade {lesson.grade} · {WORLDS[lesson.world-1].name} · Week {lesson.week}</div><h1>Lesson {lesson.lessonNumber}: {lesson.title}</h1><p>{lesson.course} · Day {lesson.instructionalDay}</p></header><section className="panel"><h2>Bell Work</h2><p style={{whiteSpace:'pre-wrap',fontSize:'1.4em'}}>{lesson.bellWork||'No Bell Work question provided.'}</p></section><div className="lesson-grid">{([['Learning objectives','objectives'],['Today’s agenda','agenda'],['Success looks like','successCriteria'],['Typing.com','typingReminder'],['Materials','materials'],['Mini-Challenges','miniChallenges'],['Projects','projects'],['Exit tickets','exitTickets'],['Announcements','announcements'],['Resources','resources']] as const).filter(([,k])=>lesson[k]).map(([label,k])=><section className="panel" key={k}><h2>{label}</h2><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{lesson[k]}</p></section>)}</div></article>
+}
