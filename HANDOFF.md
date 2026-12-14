@@ -74,6 +74,29 @@ Student pages, the projector and the teacher campaign/objectives labels now say 
 - **Fixed on the way:** the roster dropdown's long option labels used to widen the demo column on phones and cover the Enter button. The grid columns are now `minmax(0, 1fr)`.
 - **Verified:** no horizontal overflow at 1440, iPad Pro 11 or iPhone 13; no console errors; 81/81 tests; the navigation suite passes (33 teacher and 24 crawler destinations).
 
+### D · H.A.L.L. visual presentation
+Presentation only. The queue, speech, priority and replay engine (`src/lib/client/hall.ts`, `src/lib/hall/script.ts`) is unchanged; only a few original lines of dialogue were added.
+
+- **Transmission panel** (`src/components/hall-transmission.css`, classes prefixed `tx-`):
+  - a header bar with a label for each kind of moment and an on-air indicator (five bars that move only while H.A.L.L. is speaking);
+  - a one-pass incoming-transmission sweep, a halo behind the face, and captions with an accent rule.
+- **Distinct reveals** (rules in the pure `src/lib/hall/look.ts`, which has a unit test):
+  - **Achievement:** the name is held as "???" and then lands with a violet ring.
+  - **Level up:** a cyan ring burst and a gradient headline, with confetti as before.
+  - **Legendary or mythic loot:** one gold glare across the panel.
+  - **Race/class registration** and **dungeon bulletins** (week, boss, keycard) have their own accents.
+- **Personality:** roughly one transmission in seven shows a short "signal glitch" on its header label. It is chosen deterministically from the announcement, so replays match. Two new original malfunction lines were added to the default commentary. No joke targets a student.
+- **Art:** `HALL_PORTRAIT` in `src/lib/art/painted.ts` is the drop-in slot for a painted H.A.L.L. portrait. It is `null` because no painted H.A.L.L. art exists yet, so the expressive SVG `SystemFace` is used everywhere.
+- **Phones:** a compact bottom sheet, at most 42% of the screen, with a 48 px face and inline controls.
+- **Accessibility:** all motion is off with reduced motion (OS or in-app). High contrast uses a solid panel with a 2 px accent outline. The `role=status` live region is unchanged.
+- **Verified with the H.A.L.L. E2E (fake speech recorder):**
+  - priority order and achievement suspense correct;
+  - confetti shown; 0 overlapping utterances;
+  - voice off silences speech and hides captions;
+  - two tabs give one speaker;
+  - the iPad tap-to-enable chip works;
+  - no console errors.
+
 ---
 
 ## H.A.L.L. Monitor upgrade (`feature/hall-monitor-experience`)

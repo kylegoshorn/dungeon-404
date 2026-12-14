@@ -119,7 +119,9 @@ const QUIPS: Record<string, string[]> = {
   objective: ['That one is real progress. The System is not joking about this one.', 'Your teacher signed off on it. That is the best signature there is.'],
   floor: ['Please mind the gap between floors. The gap is also educational.', 'Elevator status: still not invented.'],
   xp: ['Number go up.', 'The accounting department has updated its spreadsheet. Again.', 'Deposited. No paperwork required. Okay, a little paperwork.'],
-  default: ['H.A.L.L. Monitor out. Please do not unplug me.', 'This message was approved by the Department of Redundancy. Twice.', 'Keep crawling.'],
+  default: ['H.A.L.L. Monitor out. Please do not unplug me.', 'This message was approved by the Department of Redundancy. Twice.', 'Keep crawling.',
+    'Apologies for the static. A pigeon is sitting on the antenna. The pigeon has been asked to leave.',
+    'My speech module just rebooted. Everything I said before this was brilliant. Please assume so.'],
 }
 const REVEAL_LEADS = [
   'The Department of Accomplishments has verified a brand new achievement. It is called',

@@ -3,11 +3,14 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { SystemFace } from './art'
+import { HALL_PORTRAIT } from '@/lib/art/painted'
 import { Modal } from './ui/dialog'
 import { AudioControls } from './prefs'
 import { loadPrefs, reducedMotion, savePrefs, type Prefs } from '@/lib/client/sfx'
 import * as hall from '@/lib/client/hall'
-import { buildSegment, greeting, orientation, type HallItem, type Segment } from '@/lib/hall/script'
+import { buildSegment, greeting, hash, orientation, type HallItem, type Segment } from '@/lib/hall/script'
+import './hall-transmission.css'
+import { transmissionLook } from '@/lib/hall/look'
 import { markSeenAction } from '@/app/actions/crawler'
 
 export function Confetti({ count = 60 }: { count?: number }) {
@@ -96,19 +99,33 @@ export function Announcer({ crawlerName, userKey }: { crawlerName: string; userK
   const title = s.revealed ? cur.headline : cur.kind === 'achievement' ? 'NEW ACHIEVEMENT: ???' : cur.headline
   const big = cur.tier !== 'toast'
   const long = cur.body.length > 240 && cur.lines.length > 3
+  const look = transmissionLook(cur)
+  // Roughly one transmission in seven arrives with a harmless "signal glitch" on the header. Deterministic per
+  // announcement, so a replay looks the same. Purely visual and disabled with reduced motion.
+  const glitch = hash(cur.key) % 7 === 3
   return (
     <>
       {party && <Confetti />}
       <div className="toasts" data-hall-tier={cur.tier}>
-        <section className={`toast hall ${cur.tier}${cur.rarity ? ` r-${cur.rarity}` : ''}`} aria-label="H.A.L.L. Monitor announcement">
-          <div className={`hall-face${s.speaking ? ' talking' : ''}`}><SystemFace expression={cur.expression} size={big ? 72 : 56} /></div>
+        <section key={cur.key} className={`toast hall tx ${cur.tier} tx-${look.style}${cur.rarity ? ` r-${cur.rarity}` : ''}${s.revealed ? ' is-revealed' : ''}${s.speaking ? ' is-speaking' : ''}`}
+          aria-label="H.A.L.L. Monitor announcement">
+          <div className="tx-bar">
+            <span className={`tx-label mono${glitch ? ' tx-glitch' : ''}`} data-text={look.label}>{look.label}</span>
+            <span className="tx-air mono">
+              <span className="tx-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+              {s.speaking ? 'On air' : s.needsTap ? 'Sound paused' : 'Live'}{s.waiting ? ` · ${s.waiting} waiting` : ''}
+            </span>
+          </div>
+          <div className={`hall-face${s.speaking ? ' talking' : ''}`}>
+            <span className="tx-halo" aria-hidden="true" />
+            {HALL_PORTRAIT ? <img className="tx-portrait" src={HALL_PORTRAIT} alt="" width={big ? 76 : 56} height={big ? 76 : 56} /> : <SystemFace expression={cur.expression} size={big ? 76 : 56} />}
+          </div>
           <div className="hall-copy">
-            <div className="hall-kicker mono">H.A.L.L. MONITOR · {s.speaking ? 'ON AIR' : 'LIVE'}{s.waiting ? ` · ${s.waiting} waiting` : ''}</div>
             <div className={`h${s.revealed ? ' revealed' : ' pending'}`}>{title}</div>
             {long ? (
               // Long segments (orientation) show one part at a time so the card never covers a phone screen.
               <><div className="b">{cur.lines[Math.min(Math.max(s.line, 0), cur.lines.length - 1)]?.text}</div>
-                <div className="hall-kicker mono" style={{ marginTop: '.3rem' }}>Part {Math.min(Math.max(s.line, 0) + 1, cur.lines.length)} of {cur.lines.length}</div></>
+                <div className="tx-part mono">Part {Math.min(Math.max(s.line, 0) + 1, cur.lines.length)} of {cur.lines.length}</div></>
             ) : s.revealed && cur.body ? <div className="b">{cur.body}</div> : null}
             {!long && subtitles && s.speaking && s.caption ? <p className="hall-caption" aria-hidden="true">{s.caption}</p> : null}
             <p className="sr-only" role="status" aria-live="polite">{s.revealed ? `${cur.headline}. ${cur.body}` : 'Incoming announcement.'}</p>
