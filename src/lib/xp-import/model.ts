@@ -22,7 +22,7 @@ export type ImportPreview = {
   regular_xp: number; key_bonus: number; new_keys: number; total_xp: number
   ready: number; skipped: number; conflicts: number
 }
-export type ImportReceipt = ImportPreview & { request_id: string; posted_at: string; replayed?: boolean }
+export type ImportReceipt = ImportPreview & { request_id: string; posted_at: string; replayed?: boolean; rewards?: { achievements:number; boxes:number } }
 export type SignedPreview = { preview: ImportPreview; token: string; expires_at: number }
 
 function csvCells(text: string): string[][] {

@@ -136,6 +136,13 @@ export async function applyImport(q: Queryable, user: Staff, rows: ImportRow[], 
   if (fresh.conflicts > 0) throw new GameError('Resolve every review row before posting.', 409)
   if (fresh.ready === 0) throw new GameError('Nothing new to post.', 409)
   await q.query('insert into weekly_xp_import_batches(request_id, teacher_id, season_id, intent) values ($1,$2,$3,$4::jsonb)', [requestId, user.id, seasonId, JSON.stringify(rows)])
+  const rewardCounts=async()=> {
+    const [r]=await q.query<{achievements:number;boxes:number}>(`select
+      (select count(*)::int from achievements_earned a join students s on s.user_id=a.student_id where s.student_code=any($1::text[])) achievements,
+      (select count(*)::int from loot_boxes b join students s on s.user_id=b.student_id where s.student_code=any($1::text[])) boxes`,[fresh.rows.filter(r=>r.status==='ready').map(r=>r.oasis_id)])
+    return r
+  }
+  const beforeRewards=await rewardCounts()
   const reason = `${REASON_PREFIX} ${fresh.week_start} to ${fresh.week_end} | CSV import`
   const posted: PreviewRow[] = []
   for (const row of fresh.rows) {
@@ -152,7 +159,8 @@ export async function applyImport(q: Queryable, user: Staff, rows: ImportRow[], 
     posted.push({ ...row, status: 'posted', message: 'Posted; resulting XP balance verified.', after_xp: after.xp })
   }
   const [{ now }] = await q.query<{ now: string }>('select clock_timestamp()::text as now')
-  const receipt: ImportReceipt = { ...fresh, rows: posted, request_id: requestId, posted_at: new Date(now).toISOString() }
+  const afterRewards=await rewardCounts()
+  const receipt: ImportReceipt = { ...fresh, rewards:{achievements:afterRewards.achievements-beforeRewards.achievements,boxes:afterRewards.boxes-beforeRewards.boxes}, rows: posted, request_id: requestId, posted_at: new Date(now).toISOString() }
   await q.query('update weekly_xp_import_batches set receipt = $2::jsonb where request_id = $1', [requestId, JSON.stringify(receipt)])
   await audit(q, user.id, 'xp.weekly_import', 'weekly_xp_import', requestId, {
     season: seasonId, week_start: fresh.week_start, week_end: fresh.week_end, regular_xp: fresh.regular_xp, key_bonus: fresh.key_bonus, new_keys: fresh.new_keys, students: fresh.ready,

@@ -78,7 +78,7 @@ export function WeeklyXpImport() {
       {error && <p className="notice err" role="alert">{error}</p>}
       {preview && <>
         {receipt
-          ? <p className="notice ok" role="status"><strong>Import complete</strong> · {receipt.ready} student row{receipt.ready === 1 ? '' : 's'} posted; {receipt.skipped} skipped. Every posted balance was verified.{receipt.replayed && ' This is the receipt for your original posting; no points were added again.'}</p>
+          ? <p className="notice ok" role="status"><strong>Import complete</strong> · {receipt.ready} student row{receipt.ready === 1 ? '' : 's'} posted; {receipt.skipped} skipped. Every posted balance was verified.{receipt.rewards && ` Rewards granted: ${receipt.rewards.achievements} achievements and ${receipt.rewards.boxes} loot boxes.`}{receipt.replayed && ' This is the receipt for your original posting; no points were added again.'}</p>
           : <p><strong>{preview.week_start} through {preview.week_end}</strong> · {preview.season} · {preview.rows.length} rows · {preview.ready} ready · {preview.skipped} skipped · {preview.conflicts} need review</p>}
         <div className="row" style={{ flexWrap: 'wrap', gap: '.5rem' }}>
           {([['Regular XP', preview.regular_xp], ['New keys', preview.new_keys], ['Key bonus XP', preview.key_bonus], [receipt ? 'Total XP added' : 'Total XP to add', preview.total_xp]] as const).map(([label, value]) => (
