@@ -72,3 +72,20 @@ Three crawler-facing surfaces use a richer, cinematic treatment. The teacher wor
 - standard.
 
 On phones the panel is a bottom sheet capped at 42% of the viewport. Quiet mode renders a static card with no sound.
+
+## H.A.L.L. Monitor identity (Sprint 7)
+
+H.A.L.L. is the mascot. Use `<HallAvatar mood speaking size>` (`src/components/hall-avatar.tsx`) on crawler-facing surfaces. Do not use emoji or the older `SystemFace` there; `SystemFace` remains for projector and teacher views.
+
+| Mood | Colour | Use |
+| --- | --- | --- |
+| neutral | `#8fe3ff` | default, informational |
+| amused | `#7fe0b5` | greetings, XP, equipment |
+| excited | `#ffd36a` | level up, reveals, registrations, keycards |
+| disappointed | `#9fb0e6` | sympathetic moments (never aimed at a student) |
+| suspicious | `#c9a0ff` | suspense before an achievement reveal |
+| shocked | `#ff9a8a` | legendary loot before its reveal |
+| malfunctioning | `#4fe3d0` / `#ff4f8b` | signal glitches |
+| dramatic | `#ffb347` with a spotlight | bosses, new weeks, seasons, orientation |
+
+Choose moods with `hallMood()` rather than ad hoc. Sizes: 96 px spotlight, 80 px stage, 60 px toast, about 110 px on the landing page. Keep the halo subtle. Motion is limited to blink, float and the voice meter while speaking, and all of it is removed by reduced motion and quiet mode.

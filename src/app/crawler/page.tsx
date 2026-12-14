@@ -2,7 +2,9 @@ import Link from 'next/link'
 import './cinematic.css'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
-import { Avatar, ContentArt, Glyph, SystemFace, type ContentLike } from '@/components/art'
+import { Avatar, ContentArt, Glyph, type ContentLike } from '@/components/art'
+import { HallAvatar } from '@/components/hall-avatar'
+import { hallMood } from '@/lib/hall/look'
 import { CompanionQuip } from '@/components/ticker'
 import { LiveCheckpoint } from '@/components/live-checkpoint'
 import { BroadcastPanel } from '@/components/broadcast/panel'
@@ -163,7 +165,7 @@ export default async function CrawlerInterface() {
           <section className="cx-transmission" aria-labelledby="tx-h">
             <header className="cx-head"><h2 id="tx-h"><span className="cx-live" aria-hidden="true" />H.A.L.L. Monitor</h2><Link href="/crawler/feed" className="btn xs">Log</Link></header>
             <div className="cx-tx-body">
-              <SystemFace expression={(latest?.expression as string) ?? 'smug'} size={84} />
+              <HallAvatar mood={hallMood(latest ? { kind: String(latest.kind ?? ''), expression: String(latest.expression ?? 'smug'), suspense: false } : null, { revealed: true })} size={96} />
               <div>
                 <div className="cx-tx-h">{(latest?.headline as string) ?? 'ALL SYSTEMS NOMINAL'}</div>
                 <p>{(latest?.body as string) ?? BRAND.tagline}</p>

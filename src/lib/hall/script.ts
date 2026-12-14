@@ -2,6 +2,7 @@
 // Pure module (no browser APIs) so the queue, dedupe and dialogue rules are unit-tested in Node.
 // Dialogue rules: original, school-appropriate and supportive. The joke is always Glimmerdyne's
 // paperwork, departments and corporate nonsense; never a student.
+import { MORE_GREETING_DAY, MORE_GREETING_TIME, MORE_GREETING_TIPS, MORE_HYPE_OPENERS, MORE_INTRO_LEADS, MORE_QUIPS, MORE_REVEAL_LEADS, RARE, RETURNING } from './lines.ts'
 
 export type Mood = 'hype' | 'smug' | 'alarm' | 'warm' | 'hush' | 'deadpan'
 export type Tier = 'toast' | 'stage' | 'spotlight'
@@ -80,6 +81,7 @@ export function sentences(body: string, max = 180) {
 }
 
 // ------------------------------------------------------------------ the writers' room
+// Sprint 7 expanded banks (src/lib/hall/lines.ts) are merged into each table below.
 export const HYPE_OPENERS = [
   'Stop the presses. Actually, keep the presses. We need them for this.',
   'Cue the lights. Cue the fog machine. Someone find the fog machine.',
@@ -87,6 +89,7 @@ export const HYPE_OPENERS = [
   'Ladies, gentlemen, and slimes, eyes on the monitor, please.',
   'The Department of Big Moments has approved this big moment.',
   'Hold on to your jumpsuits.',
+  ...MORE_HYPE_OPENERS,
 ]
 const QUIPS: Record<string, string[]> = {
   level: [
@@ -123,15 +126,18 @@ const QUIPS: Record<string, string[]> = {
     'Apologies for the static. A pigeon is sitting on the antenna. The pigeon has been asked to leave.',
     'My speech module just rebooted. Everything I said before this was brilliant. Please assume so.'],
 }
+for (const [k, v] of Object.entries(MORE_QUIPS)) QUIPS[k] = [...(QUIPS[k] ?? []), ...v.filter(x => !(QUIPS[k] ?? []).includes(x))]
 const REVEAL_LEADS = [
   'The Department of Accomplishments has verified a brand new achievement. It is called',
   'After a thorough review by three committees and one very serious goose, the achievement is',
   'Please open the golden envelope. The envelope is paper. The achievement is',
+  ...MORE_REVEAL_LEADS,
 ]
 const INTRO_LEADS = [
   'Presenting, for the first time anywhere in this dungeon, our newest',
   'Please welcome to the stage, freshly processed by Human Resources, the one, the only',
   'Clear the hallway. Here comes the dungeon\'s newest',
+  ...MORE_INTRO_LEADS,
 ]
 const GREETING_TIME: Record<'morning' | 'midday' | 'afternoon' | 'evening', string[]> = {
   morning: ['Good morning, {name}. The coffee machine is still booting. You are already here. Impressive.', 'Rise and crawl, {name}. The dungeon\'s morning announcements are now in session.'],
@@ -139,6 +145,7 @@ const GREETING_TIME: Record<'morning' | 'midday' | 'afternoon' | 'evening', stri
   afternoon: ['Good afternoon, {name}. Corporate has declared this the most productive afternoon on record. They say that every afternoon.', 'Afternoon check-in, {name}. All floors report: still floors.'],
   evening: ['Good evening, {name}. Working late? The Department of Overtime is proud and slightly confused.', 'Evening shift, {name}. The dungeon lights are on. Someone forgot to turn them off. Glimmerdyne blames the lights.'],
 }
+for (const k of Object.keys(GREETING_TIME) as (keyof typeof GREETING_TIME)[]) GREETING_TIME[k].push(...MORE_GREETING_TIME[k])
 const GREETING_DAY = [
   'Today is officially a Sunday. The dungeon is mostly napping.',
   'It is Monday. The Department of Mondays has filed its weekly apology.',
@@ -150,14 +157,17 @@ const GREETING_DAY = [
 ]
 const GREETING_TIPS = [
   'Remember: asking for help is a legendary move.',
-  'Fun fact: there are nine floors and zero elevators. We are working on it.',
   'Today\'s forecast: seventy-two degrees with a chance of learning.',
   'Hydration check. The water fountain is real and judgment free.',
   'Your companion says hi. It cannot talk. It said it anyway.',
   'Reminder: grades live in the gradebook. Hats live here.',
+  ...MORE_GREETING_TIPS,
 ]
+/** All lines for one weekday: the original line first, then the Sprint 7 additions. */
+const dayLines = (day: number) => [GREETING_DAY[day], ...(MORE_GREETING_DAY[day] ?? [])]
 
 // ------------------------------------------------------------------ segment builder
+function rarityOf(item: HallItem) { return String(item.payload?.rarity ?? '').toLowerCase() }
 function variant(item: HallItem) {
   if (item.kind !== 'loot') return item.kind
   const r = String(item.payload?.rarity ?? '').toLowerCase()
@@ -184,7 +194,9 @@ export function buildSegment(item: HallItem): Segment {
   const tier: Tier = SPOTLIGHT.has(kind) ? 'spotlight' : STAGE.has(kind) ? 'stage' : 'toast'
   const lines: Line[] = []
   const bodyLines = (mood: Mood) => sentences(body).forEach(s => lines.push(line(s, mood)))
-  const quip = (mood: Mood = 'deadpan') => lines.push(line(choose(QUIPS[kind] ?? QUIPS.default, seed, 7), mood))
+  const quipKey = kind === 'loot' && (rarityOf(item) === 'rare' || rarityOf(item) === 'uncommon') ? `loot-${rarityOf(item)}` : kind
+  // About one announcement in twenty-five closes with a rare line instead (same choice on every replay).
+  const quip = (mood: Mood = 'deadpan') => lines.push(line(seed % 25 === 11 ? choose(RARE, seed, 9) : choose(QUIPS[quipKey] ?? QUIPS.default, seed, 7), mood))
   let suspense = false, revealName: string | undefined
   const rarity = item.payload?.rarity ? String(item.payload.rarity) : undefined
 
@@ -239,11 +251,17 @@ export function timeOfDay(d: Date): keyof typeof GREETING_TIME {
   const h = d.getHours()
   return h < 11 ? 'morning' : h < 13 ? 'midday' : h < 17 ? 'afternoon' : 'evening'
 }
-export function greeting(name: string, d: Date): Segment {
+/**
+ * The daily check-in. `daysAway` (counted on this device only) switches the opening to a welcome-back line
+ * after three or more days away, and to a longer one after a week.
+ */
+export function greeting(name: string, d: Date, opts: { daysAway?: number } = {}): Segment {
   const day = d.toISOString().slice(0, 10)
   const seed = hash(day + name)
-  const first = choose(GREETING_TIME[timeOfDay(d)], seed, 1).replace('{name}', name)
-  const lines = [line(first, 'warm'), line(GREETING_DAY[d.getDay()], 'deadpan'), line(choose(GREETING_TIPS, seed, 2), 'warm')]
+  const away = opts.daysAway ?? 0
+  const opener = away >= 7 ? choose(RETURNING.long, seed, 4) : away >= 3 ? choose(RETURNING.short, seed, 4) : choose(GREETING_TIME[timeOfDay(d)], seed, 1)
+  const first = opener.replace('{name}', name)
+  const lines = [line(first, away >= 3 ? 'hype' : 'warm'), line(choose(dayLines(d.getDay()), seed, 3), 'deadpan'), line(choose(GREETING_TIPS, seed, 2), 'warm')]
   return { id: `greeting-${day}`, key: `greeting:${day}:${name}`, kind: 'greeting', priority: PRIORITY.greeting, tier: 'stage', sfx: 'chime',
     headline: 'DAILY CHECK-IN', body: lines.map(l => l.text).join(' '), expression: 'smug', lines, celebrate: false, suspense: false }
 }

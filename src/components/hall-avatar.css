@@ -1,0 +1,32 @@
+/* H.A.L.L. mascot motion. Subtle by default; all of it stops with reduced motion or quiet mode. */
+.hall-avatar { display: block; overflow: visible; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45)); }
+.hall-avatar .ha-float { animation: ha-float 6s ease-in-out infinite; transform-origin: 100px 100px; }
+.hall-avatar .ha-eyes { transform-box: fill-box; transform-origin: center; animation: ha-blink 5.2s infinite; }
+.hall-avatar .ha-tip { animation: ha-tip 2.4s ease-in-out infinite; }
+.hall-avatar .ha-led { animation: ha-tip 1.6s steps(2, end) infinite; }
+.hall-avatar .ha-halo { transition: opacity 0.4s ease; opacity: 0.75; }
+.hall-avatar .ha-voice { display: none; }
+.hall-avatar.is-speaking .ha-mouth { display: none; }
+.hall-avatar.is-speaking .ha-voice { display: inline; }
+.hall-avatar.is-speaking .ha-voice rect { transform-box: fill-box; transform-origin: center; animation: ha-voice 0.55s ease-in-out infinite alternate; }
+.hall-avatar.is-speaking .ha-halo { opacity: 1; animation: ha-halo 1.4s ease-in-out infinite; }
+.hall-avatar.mood-malfunctioning .ha-face { animation: ha-jitter 1.8s steps(3, end) infinite; }
+.hall-avatar.mood-malfunctioning .ha-glitch { animation: ha-glitchbar 1.2s steps(4, end) infinite; }
+.hall-avatar.mood-shocked .ha-float { animation-duration: 0.35s; animation-iteration-count: 3; animation-name: ha-recoil; }
+.hall-avatar.mood-dramatic .ha-spot { animation: ha-spot 3s ease-in-out infinite; }
+.hall-avatar.mood-excited .ha-float { animation-duration: 2.2s; }
+
+@keyframes ha-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes ha-blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes ha-tip { 50% { opacity: 0.35; } }
+@keyframes ha-voice { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@keyframes ha-halo { 50% { opacity: 0.6; } }
+@keyframes ha-jitter { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-2px, 1px); } 66% { transform: translate(2px, -1px); } }
+@keyframes ha-glitchbar { 0% { transform: translateY(0); } 50% { transform: translateY(14px); } 100% { transform: translateY(-8px); } }
+@keyframes ha-recoil { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.04); } }
+@keyframes ha-spot { 50% { opacity: 0.2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-avatar *, .hall-avatar .ha-float, .hall-avatar .ha-eyes { animation: none !important; }
+}
+html[data-motion='reduce'] .hall-avatar *, .tx-quiet .hall-avatar * { animation: none !important; }

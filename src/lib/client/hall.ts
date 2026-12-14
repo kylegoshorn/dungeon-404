@@ -19,6 +19,8 @@ const HISTORY_MAX = 20, PLAYED_TTL = 2 * 864e5
 let scope: string | null = null
 const playedKey = () => `d404-hall-played-v2:${scope}`
 const historyKey = () => `d404-hall-history-v2:${scope}`
+// Last visit time only (no content). Kept on sign-out so a returning crawler can still be welcomed back.
+const visitKey = () => `d404-hall-visit-v2:${scope}`
 const holds = new Set<string>()
 let holdWake: (() => void) | null = null
 let interruptedByHold = false
@@ -231,6 +233,15 @@ export function hold(reason: string, on: boolean) {
   set({})
 }
 export function isHeld() { return holds.size > 0 }
+/** Whole days since this crawler last opened the dungeon on this device (0 on a first visit), then records now. */
+export function daysAwayAndTouch(now = Date.now()) {
+  if (!scope) return 0
+  try {
+    const last = Number(localStorage.getItem(visitKey()))
+    localStorage.setItem(visitKey(), String(now))
+    return Number.isFinite(last) && last > 0 ? Math.floor((now - last) / 864e5) : 0
+  } catch { return 0 }
+}
 
 /** Skip the current announcement. */
 export function skip() { abort?.abort() }

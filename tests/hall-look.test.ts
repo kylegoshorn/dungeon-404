@@ -13,3 +13,20 @@ test('each major H.A.L.L. moment gets a distinct presentation', () => {
   const styles = new Set(['level', 'achievement', 'loot-legendary'].map(kind => transmissionLook({ kind, tier: 'spotlight' }).label))
   assert.equal(styles.size, 3)
 })
+
+import { HALL_MOODS, hallMood } from '../src/lib/hall/look.ts'
+test('H.A.L.L. has eight moods and each moment maps to one', () => {
+  assert.deepEqual([...HALL_MOODS], ['neutral', 'amused', 'excited', 'disappointed', 'suspicious', 'shocked', 'malfunctioning', 'dramatic'])
+  const s = (kind: string, expression = 'smug') => ({ kind, expression, suspense: false })
+  assert.equal(hallMood(s('achievement')), 'suspicious')
+  assert.equal(hallMood(s('achievement'), { revealed: true }), 'excited')
+  assert.equal(hallMood(s('loot-legendary')), 'shocked')
+  assert.equal(hallMood(s('boss')), 'dramatic')
+  assert.equal(hallMood(s('orientation')), 'dramatic')
+  assert.equal(hallMood(s('greeting')), 'amused')
+  assert.equal(hallMood(s('event', 'sleepy')), 'disappointed')
+  assert.equal(hallMood(s('event', 'glitch')), 'malfunctioning')
+  assert.equal(hallMood(s('level'), { glitch: true }), 'malfunctioning')
+  assert.equal(hallMood(s('event', 'unknown-expression')), 'neutral')
+  assert.equal(hallMood(null), 'neutral')
+})

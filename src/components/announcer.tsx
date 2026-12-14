@@ -2,15 +2,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { SystemFace } from './art'
 import { HALL_PORTRAIT } from '@/lib/art/painted'
+import { HallAvatar } from './hall-avatar'
 import { Modal } from './ui/dialog'
 import { AudioControls } from './prefs'
 import { loadPrefs, reducedMotion, savePrefs, type Prefs } from '@/lib/client/sfx'
 import * as hall from '@/lib/client/hall'
 import { buildSegment, greeting, hash, orientation, type HallItem, type Segment } from '@/lib/hall/script'
 import './hall-transmission.css'
-import { transmissionLook } from '@/lib/hall/look'
+import { hallMood, transmissionLook } from '@/lib/hall/look'
 import { scopeFor } from '@/lib/hall/scope'
 import { markSeenAction } from '@/app/actions/crawler'
 import { logout } from '@/app/actions/auth'
@@ -56,8 +56,8 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
     hall.setIdentity(userKey, seasonKey)
     try {
       // Orientation repeats on each visit until it has actually played (or been skipped) once.
-      if (!localStorage.getItem(orientedKey(userKey))) hall.enqueue([orientation(crawlerName)])
-      else hall.enqueue([greeting(crawlerName, new Date())])
+      if (!localStorage.getItem(orientedKey(userKey))) { hall.daysAwayAndTouch(); hall.enqueue([orientation(crawlerName)]) }
+      else hall.enqueue([greeting(crawlerName, new Date(), { daysAway: hall.daysAwayAndTouch() })])
     } catch { /* storage blocked: skip greetings */ }
   }, [crawlerName, userKey, seasonKey])
   useEffect(() => {
@@ -115,6 +115,9 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
   // Roughly one transmission in seven arrives with a harmless "signal glitch" on the header. Deterministic per
   // announcement, so a replay looks the same. Purely visual and disabled with reduced motion.
   const glitch = hash(cur.key) % 7 === 3
+  // The glitch face shows only before the line starts; then H.A.L.L. "recovers" into the real mood.
+  const mood = hallMood(cur, { revealed: s.revealed, glitch: glitch && s.line < 0 })
+  const faceSize = cur.tier === 'spotlight' ? 96 : cur.tier === 'stage' ? 80 : 60
   return (
     <>
       {party && <Confetti />}
@@ -130,7 +133,7 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
           </div>
           <div className={`hall-face${s.speaking ? ' talking' : ''}`}>
             <span className="tx-halo" aria-hidden="true" />
-            {HALL_PORTRAIT ? <img className="tx-portrait" src={HALL_PORTRAIT} alt="" width={big ? 76 : 56} height={big ? 76 : 56} /> : <SystemFace expression={cur.expression} size={big ? 76 : 56} />}
+            {HALL_PORTRAIT ? <img className="tx-portrait" src={HALL_PORTRAIT} alt="" width={faceSize} height={faceSize} /> : <HallAvatar mood={mood} speaking={s.speaking} size={faceSize} decorative />}
           </div>
           <div className="hall-copy">
             <div className={`h${s.revealed ? ' revealed' : ' pending'}`}>{title}</div>

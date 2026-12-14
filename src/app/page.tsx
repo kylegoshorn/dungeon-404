@@ -4,7 +4,8 @@ import { getSessionUser, demoModeEnabled } from '@/lib/auth'
 import { demoLogin } from '@/app/actions/auth'
 import { isDeployed, adminPasscode } from '@/lib/access-policy'
 import './landing.css'
-import { SystemFace, Corp } from '@/components/art'
+import { Corp } from '@/components/art'
+import { HallAvatar } from '@/components/hall-avatar'
 import { StudentLogin, StaffLogin } from '@/components/login-forms'
 import { CORPORATION } from '@/lib/content/world'
 import { paintedArt } from '@/lib/art/painted'
@@ -73,7 +74,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       </section>
 
       <section className="ld-hall" aria-label="H.A.L.L. Monitor">
-        <SystemFace expression="excited" size={92} />
+        <HallAvatar mood="amused" size={110} />
         <div>
           <p className="ld-k"><span className="ld-live" aria-hidden="true" />Incoming transmission · H.A.L.L. Monitor</p>
           <HallWelcome lines={welcome} />

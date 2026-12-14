@@ -7,11 +7,63 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
+| `feature/aaa-visual-experience` | Sprint 7: H.A.L.L. mascot and dialogue, artwork manifest, world map, loot and achievement presentation, homepage refinement. Preview only, not merged. Based on the verified Sprint 6 commit `86ad2c24fa565a4fb6cb931688fc08cdabd4ffc3`. |
 | `feature/cinematic-crawler` | Sprint 6: OASIS-branded three-world presentation, cinematic crawler home, premium landing, H.A.L.L. visuals, shared-device privacy. Preview only, not merged. Based on `feature/hall-monitor-experience` at `c23b89ce9a728e3ba1e57bcbfe2f6271e88a7762`. |
 | `feature/hall-monitor-experience` | H.A.L.L. Monitor upgrade (voice, queue, reveals, controls). Preview only, not merged. Based on `feature/professional-navigation` at `3bb9b8c59ec45775308a8474673435b14f6e863d`. |
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Sprint 7 · The AAA Visual Experience (`feature/aaa-visual-experience`)
+
+Presentation work only: no schema change, no migration, `AUTO_MIGRATE=false`, XP thresholds and academic calendar unchanged, teacher dashboard untouched.
+
+### Phase 1 · Release verification of Sprint 6 (`86ad2c2`)
+- **Branch state:** `feature/cinematic-crawler` = `86ad2c2` locally and on origin; 12 commits ahead of `main`, 0 behind.
+- **Hosted preview** (`dungeon-404-git-feature-cinematic-crawler-degenrates.vercel.app`, deployment `dpl_ERivhvQQNzb9LpLvgWfiJxYd3gER`, Ready):
+  - landing renders with the new branding and passcode-protected demo access;
+  - signed out, `/api/feed` and `/api/checkpoint` return 401 and `/teacher` redirects to the landing page;
+  - no runtime errors from any Sprint 6 deployment (the only errors in the last 24 h are seeding errors from earlier-sprint deployments, already fixed).
+- **Hosted sign-in was not tested:** it needs the demo passcode, and this sandbox cannot reach the preview host in a browser. Signed-in flows were run locally against the identical commit.
+- **Hosted database** (read-only query on Supabase `jlcadmjgqupqjjjfajma`):
+  - 77 accounts, all `is_demo`; 0 non-demo accounts or students; 3 classrooms; 1 active season.
+  - No production student information exists for a demo account to reach.
+- **Local, signed in:**
+  - Access rules: signed-out visitors are sent to the landing page and the feeds return 401; students are sent away from teacher pages (and get 404 for a classroom checkpoint view); teachers are sent away from crawler pages and get 401 from the student feed.
+  - Shared-device privacy E2E: no cross-crawler leaks, hashed keys, CFU hold and resume (about 5 s), quiet mode, sign-out wipe.
+  - H.A.L.L. E2E: priority order, suspense, confetti, 0 overlaps, voice off, one speaker across tabs, iPad tap.
+  - 84/84 unit tests; navigation suite clean (33 teacher, 24 crawler).
+- **Rollback target:** current production is `dpl_DnC3sRbfFV6xo399yoqSqqNaGg6p` (`bfc6ff4`, `isRollbackCandidate: true`). If a future merge misbehaves, promote or roll back to it in Vercel. Sprint 6 needs no database rollback, because it changed no schema.
+- **Production merge:** not done. Waiting for the teacher's approval.
+
+### M1 · H.A.L.L. visual identity and dialogue
+- **Mascot** (`src/components/hall-avatar.tsx` + `hall-avatar.css`): an original vector character with a CRT face, antenna, side vents, Glimmerdyne badge and floating base.
+  - Eight moods: neutral, amused, excited, disappointed, suspicious, shocked, malfunctioning, dramatic (with a spotlight).
+  - Idle motion: blink, float, antenna pulse. While speaking, the mouth becomes a voice meter.
+  - Malfunction jitter and dramatic spotlight; mood-coloured halo.
+  - All motion stops with reduced motion and in quiet mode. Vector, so it is sharp at every size.
+- **Mood rules** (pure, unit-tested `hallMood` in `src/lib/hall/look.ts`):
+  - achievements: suspicious, then excited on reveal;
+  - legendary loot: shocked, then excited;
+  - boss, new week, season and orientation: dramatic;
+  - greetings and XP: amused;
+  - signal glitch: malfunctioning before the first line;
+  - older stored expressions are mapped as well (for example, sleepy becomes disappointed).
+- **Where it appears:** transmission panel (96, 80 or 60 px by tier), crawler home console, landing welcome strip. `HALL_PORTRAIT` still overrides it if a painted portrait is ever added. Teacher pages are unchanged.
+- **Dialogue:** `src/lib/hall/lines.ts` adds **258 new original lines** (about 330 in total with the existing ones), merged into the existing tables. Coverage:
+  - greetings for each time of day;
+  - lines for each weekday (six for Friday);
+  - returning crawlers (3+ days and 7+ days away, measured on the device under the hashed crawler scope);
+  - tips; level-ups; achievements; academic objectives (including "A perfect score? Please remain calm while we investigate this statistical anomaly."); improvement;
+  - loot for each rarity (common, uncommon, rare, epic, legendary);
+  - bosses, keycards, new weeks, race/class registration, companions, collections, events, seasons, celebrations, XP, equipment;
+  - sixteen rare lines (about one announcement in 25, the same on every replay);
+  - malfunction lines.
+- **Tests:** the 200-line minimum, required categories, a wider list of banned words, caption length, returning-crawler openings, and rare-line frequency and determinism.
+- **Unchanged:** queue rules, priorities, dedupe, privacy scoping, CFU hold and audio controls. The H.A.L.L. E2E still passes (no overlaps, suspense, one speaker, iPad tap).
+- The last-visit timestamp (`d404-hall-visit-v2:<scope>`, no content) is kept on sign-out so a returning crawler can still be welcomed back.
 
 ---
 
