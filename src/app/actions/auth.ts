@@ -2,7 +2,8 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getDb } from '@/lib/db'
-import { createSession, destroySession, verifySecret, rateLimited, clientIp, demoModeEnabled } from '@/lib/auth'
+import { createSession, destroySession, verifySecret, rateLimited, clientIp, demoModeEnabled, homeFor } from '@/lib/auth'
+import { safeNext } from '@/lib/east-time/core'
 import { noteStudentCode, mustChangePassword, securityReady, STUDENT_LOCK, STAFF_LOCK, studentBucket, staffBucket } from '@/lib/security/accounts'
 import { adminGate, demoPassToken, safeEqual, passwordLoginAllowed } from '@/lib/access-policy'
 
@@ -15,10 +16,11 @@ const ADMIN_MESSAGES = {
   passcode: 'Administrator passcode required or incorrect.',
 } as const
 
-async function finish(userId: string, role: string): Promise<never> {
+async function finish(userId: string, role: string, next?: string | null): Promise<never> {
   await createSession(userId, { admin: role === 'admin' })
   if (role !== 'student' && await mustChangePassword(await getDb(), userId)) redirect('/account')
-  redirect(role === 'student' ? '/crawler' : '/teacher')
+  // A validated East Time portal link (from a notification email) is honoured only for staff roles.
+  redirect(role !== 'student' && next ? next : homeFor(role))
 }
 
 export async function staffLogin(_: LoginState, form: FormData): Promise<LoginState> {
@@ -26,14 +28,14 @@ export async function staffLogin(_: LoginState, form: FormData): Promise<LoginSt
   const password = String(form.get('password') ?? '').slice(0, 200)
   if (await rateLimited(`staff:${await clientIp()}`, 10, 10) || await rateLimited(staffBucket(username), STAFF_LOCK.max, STAFF_LOCK.minutes)) return { error: 'Too many attempts. Wait 10 minutes and try again.' }
   const db = await getDb()
-  const [u] = await db.query<{ id: string; role: string; password_hash: string; is_demo: boolean }>(`select id, role, password_hash, is_demo from app_users where lower(username) = $1 and role in ('teacher','admin') and active`, [username])
+  const [u] = await db.query<{ id: string; role: string; password_hash: string; is_demo: boolean }>(`select id, role, password_hash, is_demo from app_users where lower(username) = $1 and role in ('teacher','admin','team_teacher') and active`, [username])
   if (!u || !verifySecret(u.password_hash, password)) return { error: 'That username and password did not match.' }
   if (!passwordLoginAllowed(u.is_demo)) return { error: DEMO_ACCOUNT_MESSAGE }
   if (u.role === 'admin') {
     const gate = adminGate(String(form.get('adminPasscode') ?? ''))
     if (!gate.ok) return { error: ADMIN_MESSAGES[gate.reason] }
   }
-  return finish(u.id, u.role)
+  return finish(u.id, u.role, safeNext(String(form.get('next') ?? '')))
 }
 
 export async function studentLogin(_: LoginState, form: FormData): Promise<LoginState> {
@@ -42,7 +44,9 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   if (!/^\d{4,10}$/.test(code)) return { error: 'Your access code is 4–10 digits.' }
   if (await rateLimited(`student:${await clientIp()}`, 20, 10) || await rateLimited(studentBucket(name), STUDENT_LOCK.max, STUDENT_LOCK.minutes)) return { error: 'Too many attempts. Wait a few minutes and try again.' }
   const db = await getDb()
-  const [u] = await db.query<{ id: string; password_hash: string; is_demo: boolean }>(`select u.id, u.password_hash, u.is_demo from app_users u join students s on s.user_id = u.id where lower(s.crawler_name) = $1 and u.role = 'student' and u.active`, [name])
+  const [u] = await db.query<{ id: string; password_hash: string; is_demo: boolean }>(`select u.id, u.password_hash, u.is_demo from app_users u left join students s on s.user_id = u.id
+    where u.role = 'student' and u.active and (lower(s.crawler_name) = $1 or (s.user_id is null and lower(u.username) = $1))
+    order by (s.user_id is null) limit 1`, [name])
   if (!u || !verifySecret(u.password_hash, code)) return { error: 'Crawler name or access code not recognized.' }
   if (!passwordLoginAllowed(u.is_demo)) return { error: DEMO_ACCOUNT_MESSAGE }
   if (await securityReady(db)) await noteStudentCode(db, u.id, code)

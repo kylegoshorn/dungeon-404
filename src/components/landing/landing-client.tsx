@@ -76,10 +76,10 @@ export function DemoAccess({ staff, featured, all, needsPass }: { staff: DemoSta
             {staff.map(s => (
               <form key={s.id} action={demoLogin} className="ld-card staff">
                 <input type="hidden" name="userId" value={s.id} />{hidden}
-                <strong>{s.role === 'admin' ? 'Dungeon Overseer' : 'Dungeon Master'}</strong>
-                <span>{s.role === 'admin' ? 'Administrator' : 'Teacher'} · {s.display_name}</span>
+                <strong>{s.role === 'admin' ? 'Dungeon Overseer' : s.role === 'team_teacher' ? 'East Time Team' : 'Dungeon Master'}</strong>
+                <span>{s.role === 'admin' ? 'Administrator' : s.role === 'team_teacher' ? 'Core team teacher (read-only)' : 'Teacher'} · {s.display_name}</span>
                 {s.needsAdminPass && <input name="adminPasscode" type="password" required placeholder="Administrator passcode" aria-label="Administrator passcode" autoComplete="off" />}
-                <button className="btn sm primary">Enter as {s.role === 'admin' ? 'Admin' : 'Teacher'}</button>
+                <button className="btn sm primary">Enter as {s.role === 'admin' ? 'Admin' : s.role === 'team_teacher' ? 'Team teacher' : 'Teacher'}</button>
               </form>
             ))}
           </div>

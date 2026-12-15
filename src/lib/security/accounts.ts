@@ -85,7 +85,7 @@ export async function recoverTeacher(q: Queryable, user: SessionUser, teacherId:
 
 /** Staff change their own password (required after recovery). Other sessions are signed out. */
 export async function changeOwnPassword(q: Queryable, user: SessionUser, current: string, next: string, keepToken?: string) {
-  staff(user)
+  if (user.role !== 'team_teacher') staff(user)
   const [u] = await q.query<{ password_hash: string }>('select password_hash from app_users where id = $1', [user.id])
   if (!u || !verifySecret(u.password_hash, current)) throw new GameError('Current password is incorrect')
   if (next.length < 12 || next.length > 200) throw new GameError('Choose a password of at least 12 characters')

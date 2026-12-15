@@ -27,7 +27,7 @@ export async function securityAction(action: string, payload: Record<string, unk
 
 export type PasswordState = { error?: string }
 export async function changePasswordAction(_: PasswordState, form: FormData): Promise<PasswordState> {
-  const user = await assertRole('teacher', 'admin').catch(() => null)
+  const user = await assertRole('teacher', 'admin', 'team_teacher').catch(() => null)
   if (!user) return { error: 'Please sign in again.' }
   if (await rateLimited(`password:${user.id}`, 8, 10)) return { error: 'Too many attempts. Wait 10 minutes.' }
   const next = String(form.get('next') ?? ''), confirm = String(form.get('confirm') ?? '')
@@ -35,5 +35,5 @@ export async function changePasswordAction(_: PasswordState, form: FormData): Pr
   const db = await getDb()
   try { const keep = await currentTokenHash(); await db.tx(q => changeOwnPassword(q, user, String(form.get('current') ?? ''), next, keep)) }
   catch (e) { return { error: e instanceof Error ? e.message : 'Unable to change the password' } }
-  redirect('/teacher?password=changed')
+  redirect(user.role === 'team_teacher' ? '/east-time/portal?password=changed' : '/teacher?password=changed')
 }

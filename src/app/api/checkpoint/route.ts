@@ -15,6 +15,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 export async function GET(req: Request) {
   const user = await getSessionUser()
   if (!user) return json({ error: 'Please sign in.' }, 401)
+  if (user.role === 'team_teacher') return json({ error: 'Not authorized' }, 403)
   const url = new URL(req.url)
   const q = url.searchParams.get('q'), c = url.searchParams.get('c'), roundRaw = url.searchParams.get('round')
   try {

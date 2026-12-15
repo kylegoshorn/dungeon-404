@@ -5,7 +5,9 @@ import { createHash, randomBytes } from 'node:crypto'
 import { getDb } from './db'
 import { adminBinding, adminSessionValid, demoModeEnabled as demoPolicy } from './access-policy'
 
-export type Role = 'admin' | 'teacher' | 'student'
+export type Role = 'admin' | 'teacher' | 'student' | 'team_teacher'
+/** Where each role lands after sign-in. Core team teachers only ever see the East Time portal. */
+export const homeFor = (role: string) => role === 'student' ? '/crawler' : role === 'team_teacher' ? '/east-time/portal' : '/teacher'
 export type SessionUser = { id: string; role: Role; username: string; displayName: string; isDemo: boolean }
 
 const COOKIE = 'd404_session'
@@ -77,7 +79,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 export async function requireRole(...roles: Role[]) {
   const user = await getSessionUser()
   if (!user) redirect('/')
-  if (!roles.includes(user.role)) redirect(user.role === 'student' ? '/crawler' : '/teacher')
+  if (!roles.includes(user.role)) redirect(homeFor(user.role))
   return user
 }
 

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getDb } from '@/lib/db'
-import { getSessionUser, demoModeEnabled } from '@/lib/auth'
+import { getSessionUser, demoModeEnabled, homeFor } from '@/lib/auth'
 import { demoLogin } from '@/app/actions/auth'
 import { isDeployed, adminPasscode } from '@/lib/access-policy'
 import './landing.css'
@@ -25,11 +25,11 @@ const ERRORS: Record<string, string> = {
 
 export default async function Landing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await getSessionUser()
-  if (user) redirect(user.role === 'student' ? '/crawler' : '/teacher')
+  if (user) redirect(homeFor(user.role))
   const { error } = await searchParams
   const demo = demoModeEnabled()
   const db = await getDb()
-  const staff = demo ? await db.query<{ id: string; role: string; display_name: string }>(`select id, role, display_name from app_users where is_demo and role in ('admin','teacher') and active order by role desc`) : []
+  const staff = demo ? await db.query<{ id: string; role: string; display_name: string }>(`select id, role, display_name from app_users where is_demo and role in ('admin','teacher','team_teacher') and active order by case role when 'teacher' then 0 when 'admin' then 1 else 2 end, display_name`) : []
   const students = demo ? await db.query<{ id: string; crawler_name: string; level: number; xp: number; classroom: string; race_art: string | null; palette: string; class_id: string | null; class_data: Record<string, unknown> | null; class_name: string | null }>(
     `select s.user_id as id, s.crawler_name, s.level, s.xp, c.name as classroom, r.data->>'art' as race_art, s.palette, s.class_id, k.data as class_data, k.name as class_name
      from students s join classrooms c on c.id = s.classroom_id join app_users u on u.id = s.user_id and u.is_demo and u.active
