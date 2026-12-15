@@ -184,12 +184,13 @@ The assistant's Supabase and Vercel connectors have account-level access. After 
 | Database access server-side only | No Supabase client keys in the app; no public database variables | Code review |
 | RLS and restricted Data API | The tool enforces and verifies RLS on every table and 0 `anon`/`authenticated` grants | Rehearsal; hosted advisor today: INFO only |
 | Production secrets isolated | Production-scoped variables only; Preview has none after §5 step 2 | Hosted check §9.3 |
-| **Still open** | Per-student deletion procedure (§11); district approval of the student-data workflow; Vercel's written Hobby answer (§2) | — |
+| Per-student deletion | Administrator-only CLI with preview, typed confirmation, verified-backup requirement, re-import and restore protection (STUDENT_DATA_RETENTION.md) | 5 unit tests; backup rehearsal 42/42 (fictional data) |
+| **Still open** | District approval of the student-data workflow and the retention values (STUDENT_DATA_RETENTION.md §6); Vercel's written Hobby answer (§2) | — |
 
 ## 11. Retention and deletion
 
 - Retention defaults and the backup schedule are in BACKUP_AND_RECOVERY.md §6. The district must confirm the period.
-- The app deactivates students and never deletes them. A reviewed per-student deletion procedure (dry run first; run by the teacher after a verified backup) must be written before real enrollment.
+- The app deactivates students in normal use. District-required deletions follow **STUDENT_DATA_RETENTION.md**, administrator only. The procedure is: verified backup (receipt under 24 h old, same database), read-only preview, typed confirmation phrase, a single transaction, a hashed ledger, and an import block on the deleted ID.
 
 ## 12. Rollback
 

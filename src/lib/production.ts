@@ -29,6 +29,14 @@ export function projectRef(url: string | undefined): string | null {
   } catch { return null }
 }
 
+/** Stable, password-free name for a database: the Supabase project ref, else host:port/database. */
+export function targetId(url: string | undefined): string | null {
+  if (!url) return null
+  const ref = projectRef(url)
+  if (ref) return `supabase:${ref}`
+  try { const u = new URL(url); return `${u.hostname || 'socket'}:${u.port || '5432'}/${decodeURIComponent(u.pathname.slice(1))}` } catch { return null }
+}
+
 export class ProductionGuardError extends Error {
   constructor(message: string) { super(message); this.name = 'ProductionGuardError' }
 }
@@ -71,7 +79,7 @@ const INFRA_TABLES = ['schema_migrations', 'app_secrets']
 async function rotateAppSecrets(q: Queryable) {
   const exists = await q.query(`select 1 from pg_tables where schemaname = 'public' and tablename = 'app_secrets'`)
   if (!exists.length) return 0
-  const rows = await q.query(`update app_secrets set value = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') returning name`)
+  const rows = await q.query(`update app_secrets set value = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') where name not like 'tombstone:%' returning name`)
   return rows.length
 }
 

@@ -2,6 +2,7 @@
 // Rules: students are matched ONLY by the stable school ID (students.student_code). Names are never used to match;
 // a name that collides with a different/missing ID is flagged "ambiguous" and skipped unless the teacher decides.
 // Nothing is merged automatically. Re-importing the same roster is a no-op. Sign-in codes are shown once, never stored.
+import { tombstonedCodes } from '../retention.ts'
 import { createHash, randomInt } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
@@ -149,6 +150,7 @@ export async function buildPlan(q: Queryable, user: SessionUser, rows: RosterRow
       ${contacts ? 'sc.school_email, sc.canvas_user_id' : 'null::text as school_email, null::text as canvas_user_id'}
     from students s join app_users u on u.id = s.user_id join classrooms c on c.id = s.classroom_id
     ${contacts ? 'left join student_contacts sc on sc.student_id = s.user_id' : ''}`
+  const deleted = await tombstonedCodes(q, ids)
   const byId = new Map((await q.query<Existing>(`${select} where s.student_code = any(array(select jsonb_array_elements_text($1::jsonb)))`, [j(ids)])).map(e => [e.student_code, e]))
   const byName = new Map<string, Existing[]>()
   for (const e of await q.query<Existing>(`${select} where lower(regexp_replace(s.real_name, '\\s+', ' ', 'g')) = any(array(select jsonb_array_elements_text($1::jsonb)))`, [j(names)])) {
@@ -188,6 +190,7 @@ export async function buildPlan(q: Queryable, user: SessionUser, rows: RosterRow
       else if (!matches.length) issue(`No class you manage for ${grade} grade, period ${period}`)
       else issue(`More than one class matches ${grade} grade, period ${period}`)
     }
+    if (id && deleted.has(id)) issue(`Student ID ${id} belongs to records deleted at the district's request. It cannot be re-imported unless an administrator clears the deletion record`)
     if (p.issues.length) { p.message = p.issues.join('; '); return p }
 
     const e = byId.get(id!)

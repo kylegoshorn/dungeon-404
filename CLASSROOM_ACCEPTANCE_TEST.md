@@ -188,11 +188,77 @@ Run on `https://dungeon-404-staging.vercel.app` (demo database) with the demo te
 
 ### 18C. Approval request (separate; not yet granted)
 
-> I approve running the **M** steps of CLASSROOM_ACCEPTANCE_TEST.md §18A and §18B on the Dungeon 404 **demo** database (`jlcadmjgqupqjjjfajma`), through the staging site, with the demo teacher and fictional crawlers only. These steps add and change fictional records only. No migrations, no environment-variable changes, no production deployment. Before starting, take a `pg_dump` backup (runbook §4) so the demo data can be restored.
+> I approve running the **M** steps of CLASSROOM_ACCEPTANCE_TEST.md §18A and §18B on the Dungeon 404 **demo** database (`jlcadmjgqupqjjjfajma`), through the staging site, with the demo teacher and fictional crawlers only. These steps add and change fictional records only. No migrations, no environment-variable changes, no production deployment. Before starting, take a verified backup with `bash scripts/d404-backup.sh backup pre-release` (docs/BACKUP_AND_RECOVERY.md) so the demo data can be restored.
 >
 > Signed / date: __________________
 
 The R steps may be run at any time.
+
+## 19. Final launch acceptance (final launch review, 15 Dec 2026)
+
+Complete these after Phase 2. Most rows can be done on the **demo** database through staging with fictional crawlers. Rows marked ⛔ need the approval named in the row, and are never done just for practice. No step here uses real student information.
+
+### 19A. Character appearance: boy/girl selection and changes 📱
+| # | Check | Result |
+|---|---|---|
+| 19A.1 | A fresh fictional crawler's orientation offers **Boy** and **Girl** portraits with equal prominence. Neither is preselected. Choose one: the dashboard portrait matches. | ☐ |
+| 19A.2 | **Character** page: change the appearance. The portrait updates everywhere it appears (dashboard, Character page) without signing out. | ☐ |
+| 19A.3 | Another fictional crawler **skips** orientation without choosing: the standard default portrait shows, and the choice can be made later on the Character page. Nothing is inferred from the name. | ☐ |
+| 19A.4 | All 30 races and classes can be chosen with either appearance. No option is locked, costs XP or is hidden by the choice. 🖥 (unit tests) | ☐ |
+| 19A.5 | The choice never appears on the projector, leaderboards or teacher reports as "gender". The teacher sees it only as a portrait. | ☐ |
+| 19A.6 | A combination without premium art shows the fallback portrait, never a broken image. 🖥 | ☐ |
+| 19A.7 | Shared iPad: student A chooses Girl and signs out; student B signs in on the same iPad and sees **their own** appearance. | ☐ |
+
+### 19B. Free-tier performance (docs/FREE_TIER_CAPACITY.md) 📱
+| # | Check | Result |
+|---|---|---|
+| 19B.1 | Before launch, write down the Vercel **Usage** numbers (whole account): invocations, **Active CPU**, CDN requests, function storage, data transfer. Use the project filter to note Dungeon 404's share. | ☐ |
+| 19B.2 | Run one full class period with demo crawlers on 5+ devices. Afterwards, Active CPU rose by roughly ≤ 1–2 min for that period. Note the number. | ☐ |
+| 19B.3 | Student dashboard left open 2 min: about 5 requests/min (Safari ▸ Develop ▸ Network, or the Vercel logs). Hidden tab or locked iPad: none. | ☐ |
+| 19B.4 | Projector: lesson display refreshes about every 8 s. The Mission Timer stays accurate to the second. | ☐ |
+| 19B.5 | After week 1 of real use, Active CPU is under 1 h for the whole account. Otherwise apply the CPU levers (FREE_TIER_CAPACITY.md §4) **the same day**. | ☐ |
+| 19B.6 | Old preview deployments you no longer need are deleted (all projects), and function storage is noted afterwards. | ☐ |
+
+### 19C. Backup and recovery (docs/BACKUP_AND_RECOVERY.md) 📱 + 🖥
+| # | Check | Result |
+|---|---|---|
+| 19C.1 | One-time setup done: encrypted image (`diskutil info` says Encrypted: Yes), `.passphrase` with `chmod 600`, both secrets in the password manager, FileVault on. | ☐ |
+| 19C.2 | `bash scripts/d404-backup.sh backup pre-release` on the **demo** database ends with **BACKUP VERIFIED**. The image then holds only `.dump.enc`, `.sha256`, `.fp` and `.verified.json`, with no `.work-*` folder and no `.dump`. | ☐ |
+| 19C.3 | `bash scripts/d404-backup.sh list` shows it. `verify <file>` re-verifies it. | ☐ |
+| 19C.4 | The helper refuses when the image is not mounted. Eject the image and try: it prints `STOP: … not mounted`. | ☐ |
+| 19C.5 | Fictional-data rehearsal passed: `scripts/rehearse-backup.sh` 42/42. It covers content change, damage, wrong passphrase, restore error, production isolation and no network port. 🖥 | ☐ |
+| 19C.6 | Student deletion **preview** on the demo database (read-only) lists a demo crawler and the confirmation phrase. ⛔ Do **not** run `delete` on hosted data without a district request. | ☐ |
+| 19C.7 | The district has confirmed the retention values (STUDENT_DATA_RETENTION.md §6), or the gap is recorded under "Accepted limitations". | ☐ |
+
+### 19D. Production initialization and conversion (docs/PRODUCTION_DATABASE_PLAN.md) ⛔ separate approval
+| # | Check | Result |
+|---|---|---|
+| 19D.1 | Phase 2 complete: `/api/health` lists 15 migrations. `npm run prod:check` runs (read-only). | ☐ |
+| 19D.2 | `npm run prod:plan` (read-only) lists the demo rows that conversion would remove. Nothing changes. | ☐ |
+| 19D.3 | ⛔ With the conversion approval: verified `pre-release` backup → Preview variables removed → password reset → `prod:convert` → production variables → redeploy (§5 steps 1–9). | ☐ |
+| 19D.4 | Post-checks §9 all pass: 0 demo accounts; 0 students; RLS on every table; 0 Data API grants; 0 published Bell Work achievements; staff must change their passwords. | ☐ |
+| 19D.5 | Sign in as the production teacher: you are sent to change your password, and no demo cards are shown. | ☐ |
+| 19D.6 | First production backup verified (`weekly`). | ☐ |
+
+### 19E. Historical preview database isolation ⛔ (after 19D.3)
+| # | Check | Result |
+|---|---|---|
+| 19E.1 | Vercel ▸ Environment Variables: no `DATABASE_URL`, `DEMO_PASSCODE` or `ADMIN_PASSCODE` in **Preview** scope. | ☐ |
+| 19E.2 | Open an **old** preview deployment from before the password reset, for example the character-customization preview. Its `/api/health` reports the database as unavailable, and signing in fails. That proves the old build's stored credentials are dead. | ☐ |
+| 19E.3 | Open the current staging/preview URL: "Database not connected", and `/api/health` says `not configured`. | ☐ |
+| 19E.4 | Optional, free: delete preview deployments you no longer need (also lowers function storage). | ☐ |
+| 19E.5 | Production `/api/health`: connected, 15 migrations. | ☐ |
+
+### 19F. Physical iPad testing 📱 (real classroom iPads, Safari, student Wi-Fi)
+| # | Check | Result |
+|---|---|---|
+| 19F.1 | §1 and §3 completed on at least **two** classroom iPads, one older model. | ☐ |
+| 19F.2 | Orientation including 19A.1 with the on-screen keyboard: nothing is covered, and the portrait choice is easy to tap. | ☐ |
+| 19F.3 | Bell Work answer, then lock the iPad for 2 minutes and unlock it: the page refreshes, and no answer is lost. | ☐ |
+| 19F.4 | Live Checkpoint appears on the iPad within about 5 s when the class is in "Check for understanding", and within 15 s otherwise. | ☐ |
+| 19F.5 | Painted portraits and art load on the student Wi-Fi through the filter. Sound plays only after a tap. | ☐ |
+| 19F.6 | Shared-device sign-out (§5) on the iPads used by different periods. | ☐ |
+| 19F.7 | Teacher iPad: Today's Classroom and the seating chart are usable (§17.10). | ☐ |
 
 ## 15. Sign-off
 | | |

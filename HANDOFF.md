@@ -8,6 +8,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **At `096ced2`** (Sprint 19, fast-forwarded with the teacher's approval, 15 Dec 2026). **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/final-launch-readiness` | Final launch safety review, from `feature/character-customization` @ `49a5975`. Backup helper, student-deletion procedure, capacity update, final acceptance §19. Preview only, not merged. No migration. |
 | `feature/character-customization` | Boy / girl character appearance, from `881af6b`. Preview only, not merged. No migration. |
 | `feature/classroom-readiness` | Sprint 19, from `6f27475`: two-phase activation (Phase 1 applied by the teacher 15 Dec 2026), reconciliation, Today's Classroom, projector; then the zero-cost production-readiness work. `staging` = `096ced2`. Not merged. |
 | `feature/curriculum-engine` | Sprint 18, The Quarterly Curriculum Engine, from `181190b`. **`staging` fast-forwarded to `576a381`** (teacher-approved, 15 Dec 2026). Not merged into `main`. Adds migrations 011 and 012 (not applied anywhere hosted). |
@@ -20,6 +21,62 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Final launch safety review (`feature/final-launch-readiness`, preview only)
+
+Branched from `feature/character-customization` @ `49a5975`. Not merged.
+
+**Unchanged:** staging (`096ced2`), production (`bfc6ff4`), environment variables, and the hosted database. The only hosted access was one read-only transaction confirming the public schema has no policies, extensions, triggers or functions (PostgreSQL 17.12). **No migration** was added. Phase 2 (011 + 012) still runs exactly as in ACTIVATION.md, from `~/dungeon404-activate` (`feature/classroom-readiness`). `scripts/activate.sh`, `scripts/hosted-upgrade.sh` and every migration file are untouched.
+
+**1. Backup and recovery: `scripts/d404-backup.sh`** (bash 3.2, Mac). Commands: `backup <label>`, `verify`, `list`, `cleanup`.
+- Stops on any unexpected error and keeps nothing (`set -Eeuo pipefail`, ERR/EXIT traps, `pg_restore --exit-on-error`).
+- Verifies **contents**: per table, row count plus an MD5 of every row's text, under normalized settings. Production is fingerprinted before and after the dump.
+- The decrypted dump and the throwaway database live **inside the encrypted image**. On a Mac it refuses a non-encrypted volume. The passphrase must be `chmod 600`.
+- Production isolation: the throwaway cluster has `listen_addresses=''` and a socket in the image. All `PG*`/`DATABASE_URL` variables are removed for local commands, and the data directory is checked.
+- Each backup writes a receipt, `.verified.json`, recording: sha256, fingerprint hash, target `supabase:<ref>`, tables, rows, `predates_deletions`.
+- `scripts/rehearse-backup.sh` (fictional data, local PG17): **42/42**.
+- docs/BACKUP_AND_RECOVERY.md was rewritten around the helper: secure-cleanup rules, restore with the mandatory deletion reapply, and §6 now points to the retention procedure.
+
+**2. Student-data retention: `src/lib/retention.ts` + `scripts/student-records.ts`** (`npm run students:retention -- target|preview|delete|reapply|ledger-check`).
+- Administrator only: an active, non-demo admin account. Demo admins are allowed only with `D404_REHEARSAL=1`.
+- Preview is read-only. `delete` requires a `CONFIRM` phrase bound to a hash of the plan, and a verified-backup receipt that is under 24 h old and of the same database.
+- One transaction under advisory lock 404077. Deletes every `student_id` row, then sessions, the student and the account. Redacts mentions in every text and JSON column: seats nulled, list entries dropped, names, IDs and crawler names replaced with `[deleted student]`.
+- **Tombstones** (salted SHA-256 of the school ID) are kept in `app_secrets` as `tombstone:student:*`. Reasons: `normalizeConfig` would drop them from settings, and app_secrets avoids a migration. `rotateAppSecrets` skips them.
+- `buildPlan` in the roster import refuses a tombstoned ID.
+- Ledger in the vault: `deletions/*.json` plus `tombstones.txt`, with no names. `ledger-check` exits with status 3 if a restored database contains deleted students; `reapply` removes them again.
+- docs/STUDENT_DATA_RETENTION.md covers the procedure, what is deleted and redacted, and the **retention values needing district approval** (§6).
+
+**3. Capacity (docs/FREE_TIER_CAPACITY.md §0).**
+- Actual whole-account usage over 30 days, all projects: 63K invocations, 1 h 12 m Active CPU, 80K CDN requests, 3.09 GB function storage, 564 MB transfer.
+- These are kept separate from the Dungeon 404 projection, and both are combined in §0.3.
+- Measured locally on a production build: feed poll 5.5 ms CPU, Bell Work 6.3 ms, checkpoint 10.2 ms, `/crawler` 35 ms, cold start about 1.4 s.
+- **Active CPU is the likely binding limit:** combined about 3.7–4.2 h of 4 h. The levers lengthen refresh intervals and remove no feature. The largest item is the projector `router.refresh` every 8 s.
+- Function storage: delete old previews, which also strengthens preview isolation.
+
+**4. Acceptance.** CLASSROOM_ACCEPTANCE_TEST.md §19 covers:
+- 19A boy/girl selection and changes;
+- 19B free-tier performance;
+- 19C backup and recovery;
+- 19D production initialization and conversion;
+- 19E historical preview database isolation;
+- 19F physical iPads.
+
+LAUNCH_READINESS.md and PRODUCTION_DATABASE_PLAN.md §10–11 are updated.
+
+**Verification.**
+- 213/213 tests: 208 plus 5 in `tests/student-deletion.test.ts`. They cover preview immutability, refusals, deletion and redaction with unrelated rows unchanged, the import block, restore detection and reapply, and rotation keeping tombstones.
+- TypeScript clean; `next build` OK; backup and deletion rehearsal 42/42.
+
+**Remaining blockers before real students** (none is code):
+- Phase 2 tonight.
+- Acceptance §18 (approval) and §19 on real devices.
+- Conversion approval and the steps in PRODUCTION_DATABASE_PLAN §5.
+- District approval of the student-data workflows and the retention values.
+- IT allow-listing.
+- Vercel's written Hobby answer.
+- Week-1 Active CPU measurement.
 
 ---
 

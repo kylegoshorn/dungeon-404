@@ -1,6 +1,6 @@
 # Launch readiness: Dungeon 404
 
-This is the checklist to finish before real students use Dungeon 404. Last updated in Sprint 19, Classroom readiness (`feature/classroom-readiness`). Companion documents: `CLASSROOM_ACCEPTANCE_TEST.md` (school-day device checks), `docs/HOSTED_UPGRADE_RUNBOOK.md` (database upgrade), `docs/IT_TECHNICAL_SUMMARY.md` (district review), `docs/DEMO_SCENARIO.md` (hosted demonstration).
+This is the checklist to finish before real students use Dungeon 404. Last updated in the **final launch safety review** (`feature/final-launch-readiness`, 15 Dec 2026), which adds: the backup helper, the student-deletion procedure, the capacity update with actual account usage, and final acceptance §19. Companion documents: `CLASSROOM_ACCEPTANCE_TEST.md` (school-day device checks), `docs/HOSTED_UPGRADE_RUNBOOK.md` (database upgrade), `docs/IT_TECHNICAL_SUMMARY.md` (district review), `docs/DEMO_SCENARIO.md` (hosted demonstration).
 
 **Production has not changed.** `main` and production (`bfc6ff4`) are as they were. Staging is `096ced2` (Sprint 19, fast-forwarded with approval on 15 Dec 2026).
 
@@ -78,7 +78,7 @@ A row can carry more than one status. "Not started" means no one has done it yet
 | Family reports policy | **Awaiting approval** | Reports exist (Bell Work Reports): preview, print, PDF, CSV, zip. PDFs now keep English, Spanish, Traditional and Simplified Chinese, accents, math symbols and code (Sprint 16, bundled Noto fonts). Confirm with the district how they may be sent home (print, PDF, email). |
 | Leaderboards and the Hall of Legends show gamer tags only | Implemented · Locally verified | Public surfaces are off by default. Real names appear only on teacher pages. |
 | Student privacy settings | Implemented | Students can hide themselves from boards (Sprint 12). |
-| Data retention and deletion policy | **Awaiting approval** | The app deactivates students; it never deletes them. Decide with the district how long records are kept after a student leaves, and who erases them on request. No erase tool exists yet; it would be a database task. |
+| Data retention and deletion policy | Implemented (procedure) · Locally verified (fictional data) · **Awaiting approval** | The app deactivates students in normal use. District-required deletions use the administrator-only procedure in `docs/STUDENT_DATA_RETENTION.md`: verified backup, preview, typed confirmation, deletion, ledger, and a block on re-import and on restore. The district must approve the retention values in §6 of that document. No hosted record has been deleted. |
 | Privacy notice for families | **Awaiting approval** | Not written. The district usually provides the wording. |
 | Technical summary for IT | Implemented (document) · **Awaiting approval** | `docs/IT_TECHNICAL_SUMMARY.md` lists ten district decisions: Vercel, Supabase, student sign-in, Gemini, Canvas, family reports, retention/deletion, demo vs real-student isolation, allow-listing and the family notice. |
 | Demo vs real-student database isolation | **Awaiting approval** · plan written | The current Supabase project stays the demo database. A separate production database that previews cannot reach: see `docs/PRODUCTION_DATABASE_PLAN.md` (options, ownership, environment separation, seeding, backups, retention, rollback, open cost and ownership questions). Nothing created. |
@@ -127,7 +127,8 @@ A row can carry more than one status. "Not started" means no one has done it yet
 | Migration review | Locally verified · **Hosted applied (Phase 1, 15 Dec 2026)** · Hosted verified (read-only) | 005–070 applied by the teacher with `activate.sh phase1`. Phase 2 (011, 012) rehearsed 26/26 on PG17 with real-looking classroom history; **awaiting approval**. |
 | Migration order with the Intelligent Classroom | Locally verified | 007–010 sort before 050/060/070 and were rehearsed together. |
 | `AUTO_MIGRATE` | Implemented | Stays `false`. Migrations run only from the teacher's own terminal (`npm run db:migrate`), and `scripts/db.ts` refuses the OASIS project. |
-| Backup and restore | Locally verified · **Hosted verified by the teacher (Phase 1)** | `activate.sh` takes a `pg_dump`, restores it into local Postgres 17 and compares a content fingerprint before every phase. |
+| Backup and restore | Locally verified · **Hosted verified by the teacher (Phase 1)** | `activate.sh` takes a `pg_dump`, restores it into local Postgres 17 and compares a content fingerprint before every phase. For routine backups use the new `scripts/d404-backup.sh`. It stops on any error and compares every table's contents. Its work files stay inside the encrypted image, and its throwaway database has no network port. Fictional-data rehearsal 42/42. |
+| Free-tier capacity | Estimated · measured locally · **Watch Active CPU** | Actual account usage (last 30 days, all projects): 63K invocations, 1 h 12 m Active CPU, 80K CDN requests, 3.09 GB function storage, 564 MB transfer. Dungeon 404 typical projection: about 0.56M invocations and about 2.5–3 h Active CPU. Combined, about 3.7–4.2 h of the 4 h Active CPU limit. Levers without removing features are in `docs/FREE_TIER_CAPACITY.md` §0 and §4. |
 | Database security (RLS and Data API) | Implemented · Locally verified · **Hosted verified for 001–070** | RLS on all 68 tables, no `anon`/`authenticated` grants, advisor shows only "RLS enabled, no policy" (read-only check, 15 Dec 2026). |
 | Security audit, Sprints 1–16 | Implemented | docs/SECURITY_AUDIT.md: 0 Critical, 1 High (fixed), 2 Medium (addressed in Convergence H), 4 Low, 2 Info, plus Sprint 16 notes. |
 | Content-Security-Policy (S13-6) | Implemented (report-only) | Enforce after it has been watched on real iPads. |
@@ -191,15 +192,19 @@ All physical-device checks are in **`CLASSROOM_ACCEPTANCE_TEST.md`** (marked �
 | 16 | Hosted acceptance §18 (fictional day and week), after its separate approval | Teacher + Claude | ☐ approval request in acceptance §18C |
 | 17 | Production database: approve Option A + C (docs/PRODUCTION_DATABASE_PLAN.md). Remove `DATABASE_URL` from Preview, rotate the database password, then `npm run prod:convert` after a verified encrypted backup | Teacher | ☐ tools rehearsed 35/35 on PG17 🤖; the conversion refuses until Phase 2 is applied |
 | 17a | Ask Vercel Support in writing whether teacher-funded classroom use fits Hobby ("non-commercial personal use") | Teacher | ☐ free alternatives are in the plan §2 |
-| 17b | Weekly encrypted backup on the Mac, restore verified once (docs/BACKUP_AND_RECOVERY.md) | Teacher | ☐ |
-| 17c | Friday usage check on Vercel and Supabase (docs/FREE_TIER_CAPACITY.md) | Teacher | ☐ |
+| 17b | Backup helper set up on the Mac; first `bash scripts/d404-backup.sh backup pre-release` ends with BACKUP VERIFIED (docs/BACKUP_AND_RECOVERY.md; acceptance §19C) | Teacher | ☐ (rehearsal 42/42 🤖) |
+| 17c | Friday usage check on Vercel and Supabase, **Active CPU first** (docs/FREE_TIER_CAPACITY.md §4; acceptance §19B) | Teacher | ☐ |
+| 17d | Historical previews cannot reach the database after the password reset (acceptance §19E) | Teacher 📱 | ☐ after #17 |
+| 17e | Character appearance on real iPads (acceptance §19A, §19F) | Teacher 📱 | ☐ (browser tests 22/22 🤖) |
+| 17f | District approves the retention values (docs/STUDENT_DATA_RETENTION.md §6) | District | ☐ deletion procedure ready 🤖 |
 | 18 | District student-data approval for the workflows actually used (rosters, Gemini, family reports, retention) | District | ☐ |
 | 19 | Real rosters exported; sign-in cards printed | Teacher | ☐ after #17 and #18 |
 | 20 | Quarterly curriculum import (real workbook) into production; plans created per class | Teacher | ☐ (real file verified locally 🤖) |
 | 21 | Production release approval: the commit, environment variables (`DEMO_MODE` off), and the merge into `main` | Teacher | ☐ |
 
-Automated evidence for Sprint 19 (HANDOFF.md):
-- 200/200 tests;
+Automated evidence (HANDOFF.md):
+- 213/213 tests (final launch review);
+- backup and deletion rehearsal 42/42 on PG17 (fictional data);
 - TypeScript clean;
 - production build;
 - PG17 activation rehearsal 26/26;

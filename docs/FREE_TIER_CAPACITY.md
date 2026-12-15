@@ -12,6 +12,82 @@ Limits below are from the providers' documentation, read 15 Dec 2026. Re-check t
 - supabase.com/pricing
 - supabase.com/docs/guides/platform/database-size
 
+## 0. Actual usage versus projection (final launch review, 15 Dec 2026)
+
+Vercel Hobby limits apply to the **whole account**, not to each project. Every project shares one allowance: Dungeon 404, the original OASIS, Miller Derby, Miller Bell Work and Miller Compass.
+
+### 0.1 Actual historical usage: whole account, last 30 days
+
+These numbers were reported by the teacher from the Vercel Usage page. They are measured, not estimated.
+
+| Resource | Used | Limit | Share |
+|---|---|---|---|
+| Function invocations | 63K | 1M | 6% |
+| Active CPU | 1 h 12 m | 4 h | **30%** |
+| CDN (edge) requests | 80K | 1M | 8% |
+| Function storage | 3.09 GB | 10 GB | 31% |
+| Data transfer | 564.2 MB | 100 GB | < 1% |
+
+What these numbers include:
+- the original OASIS in classroom use;
+- Miller Derby and Miller Bell Work;
+- Miller Compass;
+- Dungeon 404 previews used for testing.
+
+Dungeon 404 has **not** served real students yet, so none of its classroom load is included.
+
+Average Active CPU per invocation across the account is about **69 ms** (72 min ÷ 63K). That average includes cold starts. With light, spread-out traffic, a larger share of requests start a fresh instance. Steady classroom traffic keeps instances warm, so the per-request cost should be lower, but this is **not guaranteed**.
+
+### 0.2 Projected Dungeon 404 usage (estimates)
+
+| Resource | Dungeon 404, typical month (§3) | Basis |
+|---|---|---|
+| Function invocations | ≈ 0.56M (range 0.39–1.24M) | polling audit, measured request rates |
+| Active CPU | **≈ 2–3 h** (range 1.5–4 h+) | local measurement below, plus cold starts |
+| CDN requests | ≈ 0.65M | invocations plus uncached assets |
+| Data transfer | ≈ 10–30 GB | about 150 KB per page view, 1–3 KB per poll; art cached by browsers |
+| Function storage | +45 MB of server code per stored deployment | measured build output |
+
+**Measured CPU cost per request.** Measured on a local production build (`next build` + `next start`) as a signed-in demo student. Each figure is the average of 150 sequential requests after warm-up. The local database runs **inside** the server process, so these figures include database work that runs on Supabase in hosting. They are therefore upper bounds.
+
+| Request | CPU per request |
+|---|---|
+| `/api/feed` (H.A.L.L. feed poll) | 5.5 ms |
+| `/api/bell-work` (Bell Work poll) | 6.3 ms |
+| `/api/checkpoint` (Live Checkpoint poll) | 10.2 ms |
+| `/crawler` (full student page render) | 35 ms |
+| Cold start (new server instance, first requests) | about 1.4 s locally, including in-process database start-up |
+
+**Typical day, Dungeon 404 only:**
+- about 20.5k polls × about 7 ms ≈ 2.4 min;
+- about 7.7k page renders (student pages and projector refreshes) × about 35 ms ≈ 4.5 min;
+- cold starts, maybe 50–100 a day × about 1 s ≈ 1–2 min.
+
+That totals about 8–9 min a day, or **about 2.5–3 h over 20 school days**.
+
+Vercel's processors may be slower than the test machine. The account's historical 69 ms per invocation, applied to 0.56M invocations, would be about 10 h. That is the pessimistic bound, and it is why Active CPU must be measured in week 1.
+
+### 0.3 Combined projection: what the account will carry
+
+Once Dungeon 404 replaces OASIS, OASIS's share of the history goes away. Compass is unlikely to be used. Derby and Bell Work continue. Their share of the 63K and the 72 min is not known per project: check it with the Usage page's project filter (step 1 of §4).
+
+| Resource | Other projects (upper bound: today's whole account) | + Dungeon 404, typical | **Combined** | Limit | Risk |
+|---|---|---|---|---|---|
+| Invocations | ≤ 63K | ≈ 560K | **≈ 0.62M** | 1M | Medium. A heavy month (1.24M) would exceed it. |
+| Active CPU | ≤ 1 h 12 m | ≈ 2.5–3 h | **≈ 3.7–4.2 h** | 4 h | **High: the binding limit** |
+| CDN requests | ≤ 80K | ≈ 650K | **≈ 0.73M** | 1M | Medium |
+| Data transfer | ≤ 0.6 GB | ≈ 10–30 GB | **≈ 11–31 GB** | 100 GB | Low |
+| Function storage | 3.09 GB (all stored deployments) | grows by about 45 MB a deployment | — | 10 GB | Low, if old previews are cleaned up |
+
+**Conclusions:**
+1. **Active CPU, not invocations, is the most likely limit to be reached.** If the account goes over, Vercel pauses functions until the window resets. There is never a charge on Hobby, but an outage mid-quarter is a real classroom risk. Measure it closely in the first two weeks (§4).
+2. **No features are removed.** The levers in §4 change only how often screens refresh. Every feature and every deadline stays the same.
+3. **Function storage** grows with every stored deployment, from every project and every branch preview.
+   - Deleting old preview deployments you no longer need (Vercel ▸ project ▸ Deployments ▸ ⋯ ▸ Delete), or setting a deployment-retention period in project settings, keeps it low. That is a teacher action, and free.
+   - Keep the current production and staging deployments, and the deployment you would roll back to.
+   - **Deleting a preview also ends its database access for good**, which helps the "historical preview isolation" acceptance item.
+4. Data transfer and CDN requests have ample headroom.
+
 ## 1. Limits that matter
 
 | Provider | Limit (per month unless stated) | What happens at the limit |
@@ -89,10 +165,11 @@ Breakdown, typical day:
 
 **Other resources (typical):**
 - **Edge requests:** invocations plus static assets. Assets are cached by browsers after the first load. About 0.65M, or 65%. This is as tight as invocations, so watch both.
-- **Active CPU:** probably 1–2 h of the 4 h. Requests mostly wait on the database, and waiting is not Active CPU.
+- **Active CPU:** about 2.5–3 h of the 4 h for Dungeon 404 alone, measured as in §0.2. Together with the other projects this approaches the limit (§0.3).
+  - Waiting on the database is not Active CPU, but page rendering is.
   - Each sign-in costs about 50 ms of scrypt; 150 a day is negligible.
   - Each PDF report costs about 0.5–2 s; 150 weekly reports is about 5 min a month.
-  - Highest uncertainty: measure it.
+  - **This is the highest-risk number: measure it in week 1.**
 - **Provisioned memory and data transfer:** well under the limits. Poll responses are 1–3 KB, and pages and art are cached.
 
 **Supabase:**
@@ -106,26 +183,30 @@ Breakdown, typical day:
   - There is no Supabase Realtime and no file storage. The app stores no files: PDFs and spreadsheets are generated and downloaded.
 
 **Conclusion:**
-- Typical classroom use fits the free tiers with margin, after this sprint's polling changes.
+- Typical classroom use fits the invocation, request and transfer limits with margin, after the polling changes.
+- **Active CPU is the tight one** once the other projects' use is added (§0.3).
 - Heavy use, with dashboards visible all period every day, could exceed Vercel's 1M invocations.
 - The original polling would have exceeded it about fourfold.
 
 ## 4. Monitoring (5 minutes every Friday, with the weekly backup)
 
-1. **Vercel** ▸ team *degenrates* ▸ **Usage**: note Function Invocations, Edge Requests, Active CPU and Fast Data Transfer for the current period.
-   - **Above 25% after week 1, or above 50% by mid-month: apply a lever below.**
+1. **Vercel** ▸ team *degenrates* ▸ **Usage**: note Function Invocations, Edge Requests, **Active CPU**, Function storage and Fast Data Transfer for the current period.
+   - Use the project filter to note **Dungeon 404's share separately** from Derby and Bell Work. That replaces the estimates in §0 with real numbers.
+   - **Active CPU above 1 h after week 1 (whole account), or above 2 h by mid-month: apply the CPU levers below the same day.**
+   - **Any other meter above 25% after week 1, or above 50% by mid-month: apply a lever below.**
 2. **Supabase** ▸ organization ▸ **Usage**: note database size and egress.
    - Above 300 MB: plan an archive.
    - Egress above 3 GB by mid-month: apply a lever below.
 3. **Supabase** emails about pausing or quota: act the same day (BACKUP_AND_RECOVERY.md §4).
 4. Write the numbers in a short log, for example in your weekly grading notes. After two weeks, replace the estimates above with the measured trend.
 
-**Levers.** Each is a small code change and a normal release (approval as usual). None costs money.
+**Levers.** Each is a small code change and a normal release (approval as usual). None costs money, and **none removes a feature**. They are listed in order of CPU saved.
+- **Lesson projector:** 8 s → 15 s. Each projector refresh is a full page render, about 35 ms. Projector renders are the largest single CPU item, about a third of the daily total. A follow-up could change the projector to poll a small API instead of re-rendering the page; that is a later, optional change.
+- **Teacher Today's Classroom:** 20 s → 60 s (also a page render).
 - Student feed 15 s → 30 s. Turn on the "Check for understanding" phase before launching a checkpoint, so detection stays at 5 s.
-- Lesson projector 8 s → 15 s.
-- Today's Classroom 20 s → 60 s.
 - Ask students to close the Dungeon 404 tab after Bell Work. Hidden tabs already cost nothing.
-- Archive and delete records from past school years to stay well under 500 MB.
+- Archive and delete records from past school years to stay well under 500 MB (STUDENT_DATA_RETENTION.md).
+- Delete old preview deployments of all projects to reduce function storage (§0.3).
 
 If even the levers cannot keep usage under the limits, the options are:
 - a paid plan, which needs your approval and conflicts with the $0 budget;

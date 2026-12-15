@@ -18,7 +18,9 @@
     "prod:init": "node --experimental-strip-types scripts/production-db.ts init",
     "prod:convert": "node --experimental-strip-types scripts/production-db.ts convert",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "art:library": "node --experimental-strip-types scripts/art-library.ts"
+    "art:library": "node --experimental-strip-types scripts/art-library.ts",
+    "students:retention": "node --experimental-strip-types scripts/student-records.ts",
+    "backup": "bash scripts/d404-backup.sh backup"
   },
   "engines": {
     "node": "22.x"
