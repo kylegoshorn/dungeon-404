@@ -133,6 +133,30 @@ const cls = g => sql(`select id from classrooms where campaign_grade='${g}' orde
       await t.screenshot({ path: OUT + 'curriculum-item-links.png' })
       return 'link stored (https only)'
     })
+    await step('Mission Timer: start, refresh-safe, projector agrees, pause; Bell Work untouched', async () => {
+      const bells = sql('select count(*)||max(deadline)::text from bell_sessions')
+      await t.goto(B + `/teacher/timer?c=${c7}`)
+      await t.locator('input[placeholder="e.g. Partner coding"]').fill('Podcast recording')
+      await t.locator('button:has-text("3 min")').click(); await t.locator('.mt-status:has-text("Running")').waitFor()
+      await t.waitForTimeout(2500); await t.reload(); await t.locator('.mt-status:has-text("Running")').waitFor()
+      const c1 = await t.locator('.mt-clock').innerText()
+      expect(/^2:5\d$/.test(c1), 'clock continues after refresh, got ' + c1)
+      const pc = await b.newContext({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' }); const pp = await pc.newPage(); wire(pp)
+      await pp.goto(B); await pp.locator('button:has-text("Enter as Teacher")').click(); await pp.waitForURL('**/teacher**')
+      await pp.goto(B + `/display/timer?c=${c7}`); await pp.locator('.mt-status:has-text("Running")').waitFor()
+      const [a, p] = [await t.locator('.mt-clock').innerText(), await pp.locator('.mt-clock').innerText()]
+      const sec = s => { const [m, x] = s.split(':').map(Number); return m * 60 + x }
+      expect(Math.abs(sec(a) - sec(p)) <= 1, `teacher ${a} vs projector ${p}`)
+      expect(await pp.locator('.mt-label').innerText() === 'Podcast recording', 'label on projector')
+      expect(await pp.locator('.mission-timer.calm').count() === 1, 'reduced motion honoured')
+      await pp.screenshot({ path: OUT + 'mission-timer-projector.png' })
+      await t.locator('button:has-text("Pause")').click(); await pp.locator('.mt-status:has-text("Paused")').waitFor({ timeout: 6000 })
+      await t.screenshot({ path: OUT + 'mission-timer-control.png' })
+      await t.locator('button:has-text("Reset")').click(); await t.locator('.mt-status:has-text("Ready")').waitFor()
+      await pc.close()
+      expect(sql('select count(*)||max(deadline)::text from bell_sessions') === bells, 'Bell Work sessions unchanged')
+      return `refresh-safe (${c1} after reload); projector within 1 s; pause synced; Bell Work unchanged`
+    })
     await step('iPad (emulated): pacing and projector', async () => {
       const ic = await b.newContext({ ...devices['iPad Pro 11'] }); const ip = await ic.newPage(); wire(ip)
       await ip.goto(B); await ip.locator('button:has-text("Enter as Teacher")').click(); await ip.waitForURL('**/teacher**')

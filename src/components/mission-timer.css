@@ -1,0 +1,27 @@
+.mission-timer{display:flex;flex-direction:column;align-items:center;gap:.75rem;text-align:center}
+.mission-timer .mt-label{font-size:1.6rem;font-weight:700}
+.mission-timer .mt-clock{font-variant-numeric:tabular-nums;font-weight:800;line-height:1;font-size:clamp(4rem,12vw,8rem);letter-spacing:.02em}
+.mission-timer.mode-projector .mt-clock{font-size:clamp(7rem,24vw,22rem)}
+.mission-timer.mode-projector .mt-label{font-size:clamp(1.8rem,4vw,3.5rem)}
+.mission-timer .mt-bar{width:min(900px,90%);height:14px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden}
+.mission-timer .mt-bar span{display:block;height:100%;background:var(--accent,#f5b942);transition:width .25s linear}
+.mission-timer.calm .mt-bar span{transition:none}
+.mission-timer .mt-status{font-size:1.3rem;text-transform:uppercase;letter-spacing:.12em}
+.mission-timer.state-finished .mt-clock{color:#ff8a65}
+.mission-timer.state-finished:not(.calm) .mt-clock{animation:mt-pulse 1s ease-in-out 3}
+.mission-timer.state-paused .mt-clock{opacity:.7}
+.mission-timer .mt-hall{display:flex;align-items:center;gap:1rem;max-width:900px;text-align:left}
+.mission-timer .mt-hall p{font-size:1.2rem;margin:0}
+.mission-timer.mode-projector .mt-hall p{font-size:clamp(1.3rem,2.6vw,2.2rem)}
+.mission-timer .mt-controls{width:100%;max-width:900px;text-align:left}
+.mission-timer .mt-controls .btn{min-height:48px;min-width:72px;font-size:1.05rem}
+.mission-timer .mt-controls input[type=number]{width:6rem}
+.mission-timer .wrap{flex-wrap:wrap}
+.mission-timer .grow{flex:1}
+@keyframes mt-pulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.mission-timer .mt-bar span{transition:none}.mission-timer .mt-clock{animation:none!important}}
+html[data-motion=reduce] .mission-timer .mt-clock{animation:none!important}
+.timer-projector{min-height:100vh;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;padding:5rem 2rem 2rem;position:relative}
+.timer-projector nav{position:absolute;top:1rem;left:1rem;right:1rem}
+.timer-projector .mission-timer{width:100%}
+.mission-timer.mode-projector .mt-bar{height:22px;border-radius:11px}

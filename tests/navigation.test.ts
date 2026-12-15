@@ -13,13 +13,11 @@ test('teacher navigation keeps disabled future tools distinct from working route
       .filter(([, href]) => !href)
       .map(([label]) => label)
       .sort(),
-    [
-      'Classroom Display Tools',
-      'Mission Timer',
-    ],
+    ['Classroom Display Tools'],
   )
   for (const [, href] of items)
     if (href) assert.match(href, /^\/(teacher|display)([/?#]|$)/)
+  assert.deepEqual(items.find(([label]) => label === 'Mission Timer'), ['Mission Timer', '/teacher/timer'])
 })
 test('crawler navigation exposes every group and only crawler destinations or sign out', () => {
   assert.deepEqual(
