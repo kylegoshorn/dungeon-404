@@ -110,6 +110,8 @@ These are proposals only. **Nothing is deleted automatically.** Confirm each wit
 **Re-enrolling a deleted student.** The tombstone blocks the ID permanently. Removing it is a manual, approval-only database step: delete the matching `tombstone:student:…` row in `app_secrets`. There is deliberately no button. The student then starts with no history.
 
 ## 7. Limitations
+- East Time (migration 014): deleting a student account removes their East Time memberships and reports. East Time-only accounts (no `students` row) are not yet found by `students:retention`; see `docs/EAST_TIME.md`.
+
 
 - Information already copied **outside** Dungeon 404 is not reached. That includes Canvas, downloaded spreadsheets or PDFs, e-mails, screenshots and off-site backup copies. Delete those separately.
 - Backups taken before a deletion still contain the student until they expire (§6). They are encrypted, kept in the image, and never restored without `reapply`.

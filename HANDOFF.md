@@ -3,6 +3,16 @@
 Running log for whoever picks this up next (Claude Code, ChatGPT Work, or the teacher).
 Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is read-only reference material and is never modified.**
 
+## East Time Team Portal (`feature/east-time`, preview only)
+
+From `feature/gemini-csv-integration` @ `34055c0`. Full guide: `docs/EAST_TIME.md`; Apps Script: `apps-script/EastTimeMailer.gs`.
+- Teams with four core teachers assigned at the team level; instructional weekdays, holidays/cancelled days, report deadline, email time, copy-to-me.
+- New restricted role `team_teacher`: individual accounts, temporary password + forced change, disable/reset; read-only portal limited to assigned teams (server-checked everywhere; redirected away from all staff pages and APIs).
+- Students: East Time-only accounts (no classroom/character) sign in with a sign-in name and land on the form; CS students switch workspaces. Seven-question form, review step, one final report per instructional date, server timestamp.
+- Daily notification: one per team per day, counts + sign-in link only, via the teacher's own Apps Script MailApp (daily trigger, signed HMAC requests, nonce replay protection, approved domain only, pending/claimed/sent/failed/uncertain, retry only confirmed failures). **Off** until district approval + configuration; demo accounts can only Simulate.
+- **Migration 014** (`014_east_time.sql`, additive; widens the `app_users.role` check). Not part of Phase 2; not applied anywhere hosted. Rehearsed on PGlite and PostgreSQL 16 (fresh and upgrade from the current level; existing data unchanged).
+- Remaining: the student-records deletion CLI does not yet find East Time-only accounts (they have no `students` row); East Time is not in the Quarterly Setup rollover (teams are managed by hand each quarter).
+
 ## School Gemini CSV + identity minimization (`feature/gemini-csv-integration`, preview only)
 
 From ChatGPT Work's `48f6357` (which kept 49d2fbb). Claude kept ChatGPT's formatter, button and 8 tests and finished Part 1:
@@ -18,6 +28,7 @@ From ChatGPT Work's `48f6357` (which kept 49d2fbb). Claude kept ChatGPT's format
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **At `096ced2`** (Sprint 19, fast-forwarded with the teacher's approval, 15 Dec 2026). **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/east-time` | East Time Team Portal (form, read-only team portal, Apps Script notifications), migration 014 (additive, not applied). From `feature/gemini-csv-integration`. Preview only. |
 | `feature/gemini-csv-integration` | Weekly school-Gemini CSV (7th/8th), migration 013 (structured names, additive, not applied), minimized intake, local Canvas mapping. From ChatGPT's `48f6357`. Preview only. |
 | `feature/final-launch-readiness` | Final launch safety review, from `feature/character-customization` @ `49a5975`. Backup helper, student-deletion procedure, capacity update, final acceptance §19. Preview only, not merged. No migration. |
 | `feature/character-customization` | Boy / girl character appearance, from `881af6b`. Preview only, not merged. No migration. |

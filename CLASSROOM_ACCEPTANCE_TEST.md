@@ -273,6 +273,22 @@ Complete these after Phase 2. Most rows can be done on the **demo** database thr
 | 20.8 | Pasted Gemini table → approve grades (a 10, an 8.5 and an EX) → downloaded CSV has the five Canvas columns, the exact *Bell Work Week X (id)* header, the Points Possible row of 10, and only approved students; Canvas accepts the import in a sandbox course. | ☐ |
 | 20.9 | After 013: roster template is `first_name,last_initial,grade,period,dungeon_id`; a file with a `last_name` or `email` column is refused; Add student accepts "Ana R." only. | ☐ |
 
+## 21. East Time Team Portal (needs migration 014; fictional data only)
+| # | Check | ✓ |
+|---|---|---|
+| 21.1 | Create a team, add four fictional core teachers on the approved domain, assign them to the four subjects. A non-school address is refused. | ☐ |
+| 21.2 | Create an East Time-only student: they sign in on the main page and see the form immediately (no character creation). | ☐ |
+| 21.3 | Add a Computer Science student: the crawler bar shows **East Time**, the form shows **Computer Science**. | ☐ |
+| 21.4 | On an iPad: fill the form, Review, Edit, Review, Submit. Reload: "submitted … It is final"; a second submission is impossible. | ☐ |
+| 21.5 | Add today as a holiday: the form says there is no East Time today. After the deadline the form is closed. | ☐ |
+| 21.6 | Create a core teacher account: first sign-in forces a password change; the portal shows only their team; `/teacher` sends them back to the portal; another team's link shows "not assigned". | ☐ |
+| 21.7 | Portal: change the date, search, filter by subject and progress, open a report, open "previous reports". The self-reported notice is visible. | ☐ |
+| 21.8 | Disable the account: the teacher is signed out and cannot sign in; Reset issues a new temporary password. | ☐ |
+| 21.9 | Simulate the notification: four recipients, counts and the link, no student names or answers. | ☐ |
+| 21.10 | Signed out, open the emailed link: sign-in, then the team's report for that date. | ☐ |
+| 21.11 | (After district approval only) Apps Script run: status *sent*; a second run sends nothing; a forced failure shows *failed* and Retry works. | ☐ |
+| 21.12 | XP, level and inventory of a dual-enrolled student are unchanged after submitting. | ☐ |
+
 ## 15. Sign-off
 | | |
 |---|---|
