@@ -8,7 +8,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
-| `feature/classroom-readiness` | Sprint 19, from `6f27475`. First deliverable: the two-phase hosted activation (`scripts/activate.sh`, [ACTIVATION.md](ACTIVATION.md)). Not merged; staging not advanced. |
+| `feature/classroom-readiness` | Sprint 19, from `6f27475`: two-phase activation (Phase 1 applied by the teacher 15 Dec 2026), reconciliation, Today's Classroom, projector. Not merged; staging not advanced. |
 | `feature/curriculum-engine` | Sprint 18, The Quarterly Curriculum Engine, from `181190b`. **`staging` fast-forwarded to `576a381`** (teacher-approved, 15 Dec 2026). Not merged into `main`. Adds migrations 011 and 012 (not applied anywhere hosted). |
 | `feature/launch-candidate` | Sprint 16, The Launch Candidate: reliability, defects, security and deployment readiness on top of `feature/convergence` @ `0c7641c`. Feature freeze. Preview only, not merged. **Integration point for new work.** |
 | `feature/convergence` | The Convergence: `feature/crawler-intake` (Claude, Sprints 5–13) + `feature/intelligent-classroom` (ChatGPT Work, Sprint 11 A–C) in one application, then the remaining Bell Work operations, grading, exports and reports. Preview only, not merged. |
@@ -23,22 +23,55 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 ---
 
 
-## Sprint 19 · Classroom readiness (in progress, `feature/classroom-readiness`)
+## Sprint 19 · Classroom readiness (`feature/classroom-readiness`, preview only)
 
-**First priority, done: a safe, straightforward two-phase database activation.** Nothing was applied to the hosted database.
-- `scripts/activate.sh status | phase1 prepare|migrate | phase2 prepare|migrate`.
-- **Phase 1** checks out `181190b` into `~/dungeon404-activation/` and hands over to that commit's unchanged `scripts/hosted-upgrade.sh`. So the Sprint 17 upgrade always runs from `181190b`, whatever branch is open.
-- **Phase 2** (011 and 012) runs from `576a381` (the staging release). It refuses to start unless hosted holds exactly the 13 Sprint 17 migrations. It checks 011/012 against their full SHA-256 and accepts no other file. Then:
-  - backup, local restore and fingerprint match;
-  - rehearsal;
-  - rollback rehearsal;
-  - typed confirmation `ACTIVATE jlcadmjgqupqjjjfajma`;
-  - apply and post-check.
-- The Phase 2 fingerprint adds the Bell Work checksum, published lessons, enrollments and quarter plans to the Sprint 17 one.
-- `db/ops/rollback-curriculum-011-012.sql` drops only the 8 new tables and their 2 `schema_migrations` rows. It refuses if any of those tables holds a row.
-- `scripts/rehearse-activation.sh` runs both phases end to end against a throwaway local PostgreSQL 17 stand-in (001–004 + demo seed): **22/22 PASS**.
-- Unchanged: `hosted-upgrade.sh`, the 9 Sprint 17 migrations, 011/012, `AUTO_MIGRATE=false`.
-- The other Sprint 19 requirements are not yet started.
+Built from `6f27475`. Not merged; staging not advanced (`576a381`); production unchanged (`bfc6ff4`).
+
+**Hosted database: Phase 1 complete (15 Dec 2026, by the teacher).**
+- The teacher ran `activate.sh phase1 prepare` and `phase1 migrate` on their Mac. They reported:
+  - backup and restore verified;
+  - 9 migrations applied, 13 recorded, 29 new tables;
+  - RLS on, 0 Data API grants;
+  - 75/75 enrollment backfill;
+  - records and sign-ins unchanged;
+  - a repeat run applies nothing;
+  - `AUTO_MIGRATE` unchanged; no content sync.
+- Claude re-checked read-only (one read-only transaction plus the security advisor):
+  - exactly 001–010, 050, 060, 070;
+  - 68 tables, all RLS; 0 anon/authenticated grants;
+  - 75 students / 75 with enrollment history / 77 accounts / 3 classrooms;
+  - Phase 2 tables absent;
+  - advisor: only "RLS enabled, no policy".
+- **Phase 2 (011 + 012) is ready and awaits approval.**
+
+| Milestone | Commit | What |
+|---|---|---|
+| Activation helper | `8eea58d` and earlier | `scripts/activate.sh` two-phase activation; Phase 1 runs `181190b`'s unchanged `hosted-upgrade.sh`; Phase 2 runs from `576a381` with SHA-256-pinned 011/012; `db/ops/rollback-curriculum-011-012.sql` |
+| A · rehearsal gap closed | `7d16094`, `c4e7db5` | Fictional classroom fixture before Phase 2 (`scripts/activation-fixture.ts`, using the app's own functions): published curriculum lesson and Bell Work; on-time, late and revised answers; attendance; approved daily ×3 and weekly grades; XP +25/−5; a transfer. Per-table **content** fingerprint (md5 of every row) instead of counts. A content-only Bell Work edit is caught. History identical after Phase 2 and after rollback. **26/26 on PG17**, re-run from a fresh GitHub clone of `b2e5763`. Mac instructions: clone into `~/dungeon404-activate`, update with `git pull --ff-only`. |
+| B · curriculum reconciliation | `115b61c` | Revised workbook → change summary (new, updated and retired lessons; Bell Work; durations; locations; capacity) → per-class proposals with checkboxes → preview → "Confirm: apply N changes to <class> only". Completed, published, frozen entries, responses, grades and deadlines are never changed. Idempotent; stale selections refused. `/teacher/curriculum/reconcile`. |
+| C · Today's Classroom + seating | `552ab71` | `/teacher` (also `/teacher/today`) opens on **Today's Classroom** for the remembered period: workflow steps; shared `TodayLesson` card (preview → publish display + Bell Work → mark complete with date preview, also used by Class Pacing); previous/next; live Bell Work counts and attendance; classroom phase; Mission Timer; quiet mode; tools. Seating chart student tools: XP, today's Bell Work, attendance, project help (3 free, then 1-point private deduction; exempt; undo), student info. |
+| D · projector + transitions | `b2e5763` | `/display/lesson` follows the teacher's phase (Before class … Cleanup). It shows a large Bell Work question or Typing.com, a server-time countdown (waiting / open / late window / closed), the objective, Success Looks Like, the plan, reminders and the location. It also has the Mission Timer, an OASIS-style clock, text size and full screen. Long text steps down in size; public fields only. Phases are stored as audited events, so no new migration. |
+| E/F · docs and verification | this commit | Hosted acceptance plan with an R/M split and a separate approval request (CLASSROOM_ACCEPTANCE_TEST.md §18); `docs/PRODUCTION_DATABASE_PLAN.md`; final launch checklist (LAUNCH_READINESS.md); district/IT status; Jan 5, 2027 target. |
+
+**Verification (this branch):**
+- 192/192 tests (188 earlier + reconcile ×2 + classroom phase + Bell Work clock);
+- `tsc` clean; production build OK;
+- PG17 activation rehearsal 26/26;
+- Playwright (local Postgres, fictional data):
+  - Today's Classroom publish → monitor → phase, and seating actions;
+  - period memory;
+  - iPad Pro 11 emulation (no horizontal overflow);
+  - projector 1920×1080 in every phase for 8th and 6th, including long content (no overflow, no private text).
+- Screenshots are kept outside the repository.
+
+**No new migrations.** 011/012 and every approved file are unchanged. `AUTO_MIGRATE=false`. The scheduler is inactive. The 6 Bell Work achievements are still unpublished at 0 XP.
+
+**Known limitations:**
+- Classroom phase and Bell Work counts refresh by polling: the projector every 5 s, Today's Classroom every 20 s.
+- The phase resets to "Before class" each school day.
+- Help deductions remain suggestions for Canvas.
+- Not tested on physical devices.
+- The Mac activation steps were reviewed for bash 3.2 / BSD tools but not run on a Mac by Claude. The teacher's successful Phase 1 run is the evidence.
 
 ## Sprint 18 — The Quarterly Curriculum Engine (`feature/curriculum-engine`, preview only)
 

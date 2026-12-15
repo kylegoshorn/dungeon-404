@@ -1,6 +1,25 @@
 # Activating the hosted demo database: two phases
 
-The hosted demo database (Supabase project `jlcadmjgqupqjjjfajma`) still has migrations 001–004 only. The features from Sprints 17 and 18 show "Unavailable · migration … requires approval" there until it is activated.
+**Status (15 Dec 2026): Phase 1 is complete.** The teacher ran `phase1 prepare` and `phase1 migrate`. A read-only check by Claude confirms the hosted demo database (Supabase project `jlcadmjgqupqjjjfajma`) holds exactly the 13 Sprint 17 migrations: 68 tables, RLS everywhere, no Data API grants, 75/75 enrollment history.
+
+**Phase 2 is ready and waiting for its own approval.** The Sprint 18 features (curriculum engine, Mission Timer) show "Unavailable · migration … requires approval" until then. In the rehearsal, Phase 2 runs over real-looking classroom history:
+- a published lesson and Bell Work;
+- on-time, late and revised answers;
+- attendance;
+- approved daily and weekly grades;
+- XP and enrollment history.
+
+That history is fingerprinted row by row and stays identical: **26/26 on PostgreSQL 17, from a fresh clone of `b2e5763`.**
+
+To run Phase 2 on your Mac, update the activation folder first. Do this even though it already exists: `git fetch` alone does not change the files.
+
+```
+cd ~/dungeon404-activate && git pull --ff-only
+bash scripts/activate.sh status
+bash scripts/activate.sh phase2 prepare
+```
+
+Run `phase2 migrate` only after `prepare` reports success and you approve.
 
 Activation happens in **two separate phases**. Each phase has its own approval, backup, restore check and rehearsal.
 

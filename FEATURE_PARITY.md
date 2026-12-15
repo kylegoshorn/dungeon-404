@@ -16,7 +16,7 @@ The review was strictly read-only. Nothing was committed, deployed or changed in
 
 ---
 
-## Status as of Sprint 16 (`feature/launch-candidate`)
+## Status as of Sprint 19 (`feature/classroom-readiness`)
 
 The summary table below is the original audit (Assignment 2) and is kept as history. Since then:
 
@@ -31,7 +31,12 @@ The summary table below is the original audit (Assignment 2) and is kept as hist
 | Mission Timer | ✅ Sprint 18 (`feature/curriculum-engine`): presets, custom time, pause/resume/extend/reset, server-stored timing, full-screen projector, H.A.L.L. lines, quiet mode and reduced motion. Needs migration 012 |
 | Pacing guide / quarterly curriculum | ✅ Beyond OASIS, Sprint 18: workbook import with review, stable IDs, separate pacing for each class, Publish Display + Bell Work from the plan, quarterly dashboard, Boss alignment preview. Needs migration 011. See CURRICULUM_WORKFLOW.md |
 
-On hosted, everything after migration 004 still needs the approved upgrade (docs/HOSTED_UPGRADE_RUNBOOK.md). No original OASIS, Miller Bell Work, Miller Derby or Miller Compass code was modified.
+| Daily teacher workspace | ✅ Sprint 19: **Today's Classroom** at `/teacher`. One screen for the remembered period: today's lesson → publish display + Bell Work → live completion and attendance → classroom phase → Mission Timer → quiet mode → mark complete; previous/next lessons. Replaces OASIS's separate board editor + teacher page. |
+| Seating chart as a classroom tool | ✅ Sprint 19: from a seat, award XP, see today's Bell Work, set attendance, record project help (OASIS policy: 3 free, then a private 1-point deduction for Canvas; exempt; undo), open student info. OASIS's tap-to-award is kept as "quick XP". |
+| Classroom display vs OASIS board | ✅ Sprint 19: `/display/lesson` keeps what made the OASIS board readable: a big title, a live school-time clock and date, coloured cards (Bell Work, today's plan, Success Looks Like, objective), text size control, full screen. It adds the Bell Work countdown, location announcements, reminders, the Mission Timer and teacher-controlled phases (Before class … Cleanup). OASIS's standards card appears only when the lesson has standards text. |
+| Curriculum re-import | ✅ Sprint 19: reconcile a revised workbook into chosen class plans only, with preview and confirmation. |
+
+On hosted, Phase 1 (migrations 005–070) was applied on 15 Dec 2026. Phase 2 (011, 012: curriculum engine and Mission Timer) awaits approval (ACTIVATION.md). No original OASIS, Miller Bell Work, Miller Derby or Miller Compass code was modified.
 
 ## Summary
 

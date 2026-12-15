@@ -123,6 +123,8 @@ Checked against your real workbook, in a throwaway database (the file is not in 
 
 ## 2. Daily use: today's lesson
 
+**Sprint 19: start in Today's Classroom (`/teacher`).** It shows the same lesson card as Class Pacing, with the same Preview → Publish → Mark complete actions. Next to it you get the live Bell Work counts, attendance, the classroom phase buttons, the Mission Timer and quiet mode. Every confirmation names the class it applied to. Class Pacing below is still where you change the plan (postpone, skip, insert, move).
+
 1. Open **Class Pacing & Today** and choose the class tab. The class you pick is remembered. The first time, select **Create this class’s pacing plan**.
 2. **Today** shows the suggested lesson: day label, location badge, opening type, Bell Work question, objective and assessment. **Previous** and **Next** sit beside it.
 3. Choose **Preview display** to see exactly what students will see, or **Customize first (temporary edits)** to change today's display only. The curriculum is not changed.
@@ -131,7 +133,12 @@ Checked against your real workbook, in a throwaway database (the file is not in 
    - Bell Work opens 15 minutes before the bell. The on-time deadline is bell + 3 minutes, and late work is accepted until class ends.
    - Times use the school clock (America/Indiana/Indianapolis). The standard, Wednesday and two-hour-delay schedules for periods 8.1, 8.2, 7.3 and 7.4 are built in.
    - **6th-grade bell times have not been provided. Set them in the Bell Work schedule before publishing sixth-grade Bell Work.**
-5. After class, choose **Mark complete**. **Nothing is ever completed automatically by date.**
+5. After class, choose **Mark complete…**. It previews any date changes and asks you to confirm. **Nothing is ever completed automatically by date.**
+6. **Classroom phases (Sprint 19).** Before class → Bell Work → Instruction → Independent work → Check for understanding → Project work → Cleanup.
+   - The projector changes its layout when you press a phase, and only then.
+   - Phases never change Bell Work deadlines or the Mission Timer.
+   - Each change is audited.
+   - A new school day starts at "Before class".
 
 Display modes:
 - **Automatic:** the lesson as written.

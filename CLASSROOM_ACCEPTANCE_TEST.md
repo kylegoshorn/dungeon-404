@@ -13,7 +13,7 @@ A printable checklist for testing Dungeon 404 at school **before any real studen
 | Tester(s) | |
 | Address tested | `https://dungeon-404.vercel.app` or the approved testing address (docs/RELEASE_DOMAINS.md) |
 | Release | commit shown in HANDOFF.md |
-| Database state | `/api/health` → migrations listed: 001–004 only ☐ · all 13 ☐ · all 15 (Sprint 18: + 011, 012) ☐ |
+| Database state | `/api/health` → migrations listed: 001–004 only ☐ · all 13 (Phase 1, hosted since 15 Dec 2026) ☐ · all 15 (Phase 2: + 011, 012) ☐ |
 
 If only 001–004 are listed, the Bell Work, grading and report checks show "Unavailable · migration … requires approval". Record them as **n/a (pending migration)**, not as failures.
 
@@ -82,7 +82,7 @@ Use a real classroom iPad in Safari. The automated runs used Chromium with an iP
 ## 9. Projector 📱
 | # | Check | Result |
 |---|---|---|
-| 9.1 | `/display` on the projector is readable from the **back row**. | ☐ |
+| 9.1 | `/display` and `/display/lesson` on the projector are readable from the **back row** (see also §17.7). | ☐ |
 | 9.2 | Colors are distinguishable on the projector (status chips, rarity colors). | ☐ |
 | 9.3 | No private data on screen (no grades, codes or real names). | ☐ |
 
@@ -134,6 +134,65 @@ Use a real classroom iPad in Safari. The automated runs used Chromium with an iP
 | 16.6 | Postpone a lesson in one class. Another class of the same grade is unchanged. 🖥 | ☐ |
 | 16.7 | Mission Timer: start 3 min on the teacher laptop, then refresh. The projector shows the same time (±1 s) in full screen and is readable from the back row. 📱 | ☐ |
 | 16.8 | Mission Timer chime: it plays on the projector speakers only when it is enabled and quiet mode is off. In quiet mode it is silent. 📱 | ☐ |
+
+## 17. Today's Classroom, seating chart and projector (Sprint 19; full use needs 011 + 012)
+| # | Check | Result |
+|---|---|---|
+| 17.1 | Open `/teacher`. **Today's Classroom** shows the period you last used. Switch period; open Seating, then come back. The same period is still selected. 🖥 | ☐ |
+| 17.2 | *Preview display* → *Publish Display + Bell Work to <class>*. The confirmation names the class and the on-time deadline in school time. 🖥 | ☐ |
+| 17.3 | While 3 iPads submit, the Bell Work panel counts rise within 20 s (submitted / awaiting / late / absent). 📱 | ☐ |
+| 17.4 | Classroom phase buttons: Before class → Bell Work → Instruction → Independent work → CFU → Project work → Cleanup. The projector follows within about 5 s each time; the Bell Work deadline and the Mission Timer do not change. 📱 | ☐ |
+| 17.5 | *Mark complete…* shows which later dates move before you confirm. 🖥 | ☐ |
+| 17.6 | Seating chart ▸ *Seat action: student tools* ▸ tap a student: award XP, set attendance, record help. On the 4th counted help, the private deduction shows 1 point; *Record exempt help* adds none; *Undo last help* reverts. Canvas and XP are not changed by help. 🖥 | ☐ |
+| 17.7 | Projector from the **back row**: the Bell Work question, the countdown, the title, the objective and the location are readable. Try A+ / A− and full screen. 📱 | ☐ |
+| 17.8 | Projector never shows names, grades, attendance, notes or accommodations, in any phase. 🖥 + 📱 | ☐ |
+| 17.9 | 6th grade (Typing.com) shows "Typing.com" as the opening and no Bell Work countdown. 🖥 | ☐ |
+| 17.10 | iPad (teacher): Today's Classroom fits the screen with no sideways scrolling, and the buttons are easy to tap. 📱 | ☐ |
+
+## 18. Hosted acceptance plan (after **both** activation phases; fictional data only)
+
+Run on `https://dungeon-404-staging.vercel.app` (demo database) with the demo teacher and fictional crawlers only. **None of these steps has been run on the hosted database.** Each row says whether it only reads (R) or creates or changes fictional records (M). The M rows need the separate approval below.
+
+### 18A. One fictional classroom day (8th Grade · Period 1, plus one 6th-grade class)
+| # | Step | R/M | Records touched |
+|---|---|---|---|
+| A1 | Upload the real pacing workbook; review; apply | M | curriculum_imports, curriculum_items, curriculum_quarters |
+| A2 | Create a pacing plan for each of the 3 classes | M | pacing_plans, pacing_entries |
+| A3 | Re-upload a revised copy (one added 6th-grade makeup day); reconcile into **one** 6th-grade class only | M | curriculum_items, pacing_entries (planned rows only), audit_log |
+| A4 | Today's Classroom: preview → publish display + Bell Work (8th); publish display only (6th) | M | classroom_lessons, bell_sessions, bell_roster |
+| A5 | Three demo crawlers submit on time, one late, one revises | M | bell_responses, bell_response_revisions |
+| A6 | Attendance from the seating chart (absent, late arrival) | M | bell_attendance, audit_log |
+| A7 | Phase changes through Cleanup; projector checked at each | M | audit_log only |
+| A8 | Mission Timer start / pause / reset | M | mission_timers |
+| A9 | Start a CFU; two crawlers answer; close it | M | live_questions, live_responses, xp (if awarded) |
+| A10 | Project help: 4 requests for one crawler (one exempt), one undo | M | project_help |
+| A11 | Award XP (+5 and −2) and undo one; a keycard unlock if reached | M | xp_events, inventory, loot_boxes |
+| A12 | Mark the lesson complete | M | pacing_entries |
+| A13 | Student orientation on a fresh demo crawler; shared-device sign-out | M | students (orientation flags), sessions |
+| A14 | Teacher resets one crawler's sign-in code (account recovery) | M | students (code hash), audit_log |
+| A15 | Cross-classroom authorization: teacher of class A tries a class-B URL; a crawler opens another crawler's page | R | none (expect refusal) |
+| A16 | `/api/health`, projector privacy scan, Supabase advisor | R | none |
+
+### 18B. One fictional instructional week
+| # | Step | R/M | Records touched |
+|---|---|---|---|
+| B1 | Repeat A4–A12 on four more days, including one Wednesday and one two-hour-delay override | M | as A4–A12, classroom_schedules |
+| B2 | Postpone one lesson in one class; insert a flex day; confirm the other class is unchanged | M | pacing_entries |
+| B3 | Approve daily grades for each day; approve the week | M | bell_evaluations, bell_week_grades, grading_batches |
+| B4 | Gemini workflow: export the Excel workbook; import the returned CSV (fictional) | M | grading_batches, bell_suggestions |
+| B5 | Canvas CSV export; import it into a **test** Canvas course | M (Dungeon 404: canvas_exports) | canvas_exports; Canvas test course only |
+| B6 | Parent PDF and ZIP reports for two crawlers; open them | R (downloads) | none |
+| B7 | Achievements: award one teacher-confirmed achievement; confirm the 6 Bell Work achievements are still unpublished at 0 XP | M | achievements_earned |
+| B8 | Weekly XP import (CSV) on a fictional file | M | weekly_xp_import_* , xp_events |
+| B9 | End of week: dashboard pace for each class; reconciliation shows no pending proposals | R | none |
+
+### 18C. Approval request (separate; not yet granted)
+
+> I approve running the **M** steps of CLASSROOM_ACCEPTANCE_TEST.md §18A and §18B on the Dungeon 404 **demo** database (`jlcadmjgqupqjjjfajma`), through the staging site, with the demo teacher and fictional crawlers only. These steps add and change fictional records only. No migrations, no environment-variable changes, no production deployment. Before starting, take a `pg_dump` backup (runbook §4) so the demo data can be restored.
+>
+> Signed / date: __________________
+
+The R steps may be run at any time.
 
 ## 15. Sign-off
 | | |
