@@ -14,7 +14,7 @@ import { instructionalDates } from './workbook.ts'
 import { previewOp, standing, frozen, type Entry, type Op, type Preview } from './pacing-model.ts'
 import { staffOnly } from './import.ts'
 
-const toEntry = (r: any): Entry => ({
+export const toEntry = (r: any): Entry => ({
   id: r.id, itemId: r.item_id, kind: r.kind, origin: r.origin, label: r.label, position: r.position,
   plannedDate: r.planned_date ? String(r.planned_date).slice(0, 10) : null, sameDay: r.same_day, status: r.status,
   completedOn: r.completed_on ? String(r.completed_on).slice(0, 10) : null, publishedAt: r.published_at ? new Date(r.published_at).toISOString() : null,

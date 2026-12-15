@@ -90,6 +90,37 @@ Sixth-grade pacing preserved:
 
 Seventh-grade podcast: Day 26 (listen and plan); Day 27 on Feb 12 and Day 28 on Feb 16 are in the **LGI room**.
 
+### Revised workbook → update class plans (Sprint 19)
+
+When you upload a revised pacing guide, the review page first shows **What this revised workbook changes**, per grade:
+- new lessons and updated lessons (with the changed fields);
+- lessons no longer in the guide, which you may retire;
+- changed Bell Work questions and changed classroom locations;
+- changed project lengths, for example *App Creation: 4 → 3 days*;
+- whether the guide uses more dates than the quarter has;
+- which class plans are affected.
+
+**Applying updates the curriculum only.** Class plans change afterwards, class by class, on **Pacing Guide & Curriculum → Update class plans** (`/teacher/curriculum/reconcile`). The pacing page also shows a notice when a class has changes waiting.
+
+For each class period you see the suggested changes:
+- **New lesson**, placed in guide order;
+- **Retired from guide**, which becomes *skipped* and stays in the history;
+- **Renamed / changed**;
+- **Guide order**, for upcoming lessons the guide has moved.
+
+Tick the changes you want for that class and press **Preview**. The preview shows every future date that moves, the open instructional days and planned flex days left, and any lessons that no longer fit before the quarter ends. Then press **Confirm** to apply.
+
+Each class is separate. For example, a new sixth-grade makeup day can go to Period 5 now and to Period 7 later, or never. Reconciliation follows these rules:
+- **History is fixed.** Completed, skipped and published lessons, published displays, Bell Work questions and snapshots, student responses, grades and deadlines are never changed. A new lesson that belongs before the class's current progress is placed next, never in the past.
+- **Confirmation and version checks.** Applying needs the preview's plan version and your confirmation. If the plan changed in between, it asks you to preview again.
+- **Idempotent.** Re-importing the same workbook proposes nothing. Once a change is applied, it is not proposed again.
+
+Checked against your real workbook, in a throwaway database (the file is not in the repository):
+- Re-importing it unchanged: 123 / 123 rows unchanged, 0 proposals for any class.
+- A simulated revision (one more sixth-grade makeup day and a changed seventh-grade question) was detected.
+- Applying it to one of two sixth-grade classes re-dated 25 upcoming lessons. It warned that 1 lesson no longer fits but could fit by converting the planned flex day. The other class and the completed days were unchanged.
+- Automated test: `tests/curriculum-reconcile.test.ts`.
+
 ## 2. Daily use: today's lesson
 
 1. Open **Class Pacing & Today** and choose the class tab. The class you pick is remembered. The first time, select **Create this class’s pacing plan**.
@@ -202,6 +233,6 @@ Both files are additive: new tables only, RLS on, and Data API (`anon` / `authen
   - 7th: Days 13 and 29 align. Day 38 (Mar 2) falls in week 8, not week 9.
   - 8th: Days 8, 23 and 40 fall in weeks 2, 5 and 8, but the game's encounters are weeks 3, 6 and 9.
   - These are reported, not changed.
-- Re-importing updates curriculum items, but **does not add new items to class plans that already exist**. A plan created after the import includes them. Use *Insert … day after* to add one by hand.
+- Re-importing updates curriculum items. Existing class plans pick up the changes only through **Update class plans** (Sprint 19), class by class, after a preview.
 - 6th-grade bell times must be entered by the teacher.
 - iPad checks used Playwright's *iPad Pro 11* emulation in Chromium, not a physical iPad or Safari.

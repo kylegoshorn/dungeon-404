@@ -7,6 +7,7 @@ import { GameError } from '@/lib/game/engine'
 import { applyImport, curriculumReady, discardImport, type ImportDecisions } from '@/lib/curriculum/import'
 import { createPlan, pacingOp, loadEntryToDisplay, publishEntry, type PacingOpInput } from '@/lib/curriculum/pacing'
 import { saveLinks, type LinkInput } from '@/lib/curriculum/links'
+import { reconcilePreview, reconcileApply } from '@/lib/curriculum/reconcile'
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 async function run<T>(fn: (q: Queryable, user: SessionUser) => Promise<T>, paths: string[] = []): Promise<Result<T>> {
@@ -34,3 +35,7 @@ export async function publishEntryAction(classroomId: string, entryId: string, v
   return run((q, u) => publishEntry(q, u, classroomId, entryId, version, day), ['/teacher/pacing', '/teacher/lessons', '/display/lesson', '/teacher/bell-work'])
 }
 export async function saveLinksAction(itemId: string, links: LinkInput[]) { return run((q, u) => saveLinks(q, u, itemId, links), ['/teacher/pacing']) }
+export async function reconcilePreviewAction(classroomId: string, accept: string[]) { return run((q, u) => reconcilePreview(q, u, classroomId, accept)) }
+export async function reconcileApplyAction(classroomId: string, version: number, accept: string[]) {
+  return run((q, u) => reconcileApply(q, u, { classroomId, version, accept, confirm: true }), ['/teacher/pacing', '/teacher/curriculum/reconcile', '/teacher/curriculum/dashboard', '/teacher/today'])
+}

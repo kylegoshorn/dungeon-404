@@ -36,3 +36,12 @@
 .pacing .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .pacing .row-actions .btn { padding: 4px 10px; font-size: .85rem; min-height: 36px; }
 @media (max-width: 820px) { .pacing .hide-narrow { display: none; } }
+
+/* Sprint 19 · reconciliation */
+.reconcile .proposal { display: flex; gap: .6rem; align-items: flex-start; padding: .45rem .2rem; border-bottom: 1px solid var(--edge2); }
+.reconcile .proposal input { margin-top: .3rem; }
+.badge.add { border-color: var(--term); color: var(--term); }
+.badge.retire { border-color: var(--hazard); color: var(--hazard); }
+.badge.reorder { border-color: var(--sky); color: var(--sky); }
+.change-summary .card small { display: block; line-height: 1.45; }
+.notice.ok { border-color: var(--term); }

@@ -4,6 +4,7 @@ import { getDb } from '@/lib/db'
 import { staffClassrooms, pickClass } from '@/lib/teacher-data'
 import { curriculumReady } from '@/lib/curriculum/import'
 import { loadPlan } from '@/lib/curriculum/pacing'
+import { reconcilePreview } from '@/lib/curriculum/reconcile'
 import { schoolDate } from '@/lib/season/calendar'
 import { PacingClient, CreatePlan } from './client'
 import '../curriculum/curriculum.css'
@@ -27,7 +28,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         : <CreatePlan classroomId={cls.id} quarters={quarters} items={n} grade={cls.campaign_grade} />}</section></div>
   }
   const [display] = await db.query('select version, mode, draft, published_at from classroom_lessons where classroom_id=$1', [cls.id])
+  const pending = (await reconcilePreview(db, user, cls.id, [], today).catch(() => null))?.proposals.length ?? 0
   return <div className="stack pacing">{head}{tabs}
+    {pending > 0 && <p className="notice warn" role="status">The curriculum changed since this plan was made: {pending} suggested {pending === 1 ? 'change' : 'changes'} for {cls.name}. <Link href={`/teacher/curriculum/reconcile?grade=${cls.campaign_grade}`}>Review and choose</Link> (nothing changes until you confirm).</p>}
     <PacingClient key={cls.id + day} classroomId={cls.id} className={cls.name} grade={cls.campaign_grade} day={day} isToday={day === today}
       plan={JSON.parse(JSON.stringify({ version: data.plan.version, quarter: data.plan.quarter_name }))} rows={JSON.parse(JSON.stringify(data.rows))}
       standing={JSON.parse(JSON.stringify(data.standing))} calendar={data.calendar} displayVersion={display?.version ?? 0} />

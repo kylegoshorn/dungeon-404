@@ -81,7 +81,7 @@ The teacher should upload the real file and compare.
 **Preview.** https://dungeon-404-git-feature-curriculum-engine-degenrates.vercel.app (READY at `463fa59`). It uses the hosted demo database (001–004), so the curriculum and timer pages there show the "migration requires approval" notice. A full demonstration needs the approved activation, or a local run.
 
 **Known limitations.**
-- Re-import does not add new items to existing class plans.
+- Re-import does not add new items to existing class plans. *(Fixed in Sprint 19: Update class plans / reconciliation.)*
 - 6th-grade bell times have not been provided.
 - The Boss alignment is a preview only; no progression policy changed.
 

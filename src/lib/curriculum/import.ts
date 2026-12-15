@@ -96,7 +96,8 @@ export function planMatches(rows: CurriculumRow[], existing: ExistingItem[], gra
 }
 
 const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex')
-export type StoredPreview = { workbook: ParsedWorkbook; plans: Partial<Record<Grade, GradePlan>> }
+/** `existing`: titles of the active curriculum at preview time (Sprint 19), so the review can show changed project lengths. */
+export type StoredPreview = { workbook: ParsedWorkbook; plans: Partial<Record<Grade, GradePlan>>; existing?: Partial<Record<Grade, string[]>> }
 
 export async function previewImport(q: Queryable, user: SessionUser, filename: string, bytes: Buffer) {
   staffOnly(user)
@@ -106,15 +107,16 @@ export async function previewImport(q: Queryable, user: SessionUser, filename: s
   if (bytes.length > XLSX_LIMITS.fileBytes) throw Error(`The workbook is larger than ${XLSX_LIMITS.fileBytes / 1024 / 1024} MB.`)
   let workbook: ParsedWorkbook
   try { workbook = parsePacingWorkbook(bytes) } catch (e) { throw Error(e instanceof XlsxError ? e.message : 'The workbook could not be read. Save it again as .xlsx and retry.') }
-  const plans: StoredPreview['plans'] = {}
+  const plans: StoredPreview['plans'] = {}, existingTitles: NonNullable<StoredPreview['existing']> = {}
   for (const grade of GRADES) {
     const g = workbook.grades[grade]
     if (!g) continue
     const existing = await q.query<ExistingItem>('select id, curriculum_key, grade, sequence, content, title, retired_at from curriculum_items where owner_id=$1 and grade=$2', [user.id, grade])
     plans[grade] = planMatches(g.rows, existing, grade)
+    existingTitles[grade] = existing.filter(e => !e.retired_at).sort((a, b) => a.sequence - b.sequence).map(e => e.title)
   }
   const [row] = await q.query(`insert into curriculum_imports(owner_id, filename, byte_size, sha256, original_b64, parsed) values ($1,$2,$3,$4,$5,$6::jsonb) returning id, created_at`,
-    [user.id, name, bytes.length, sha256(bytes), bytes.toString('base64'), JSON.stringify({ workbook, plans } satisfies StoredPreview)])
+    [user.id, name, bytes.length, sha256(bytes), bytes.toString('base64'), JSON.stringify({ workbook, plans, existing: existingTitles } satisfies StoredPreview)])
   await audit(q, user.id, 'curriculum.preview', 'curriculum-import', row.id, { filename: name, bytes: bytes.length })
   return { id: row.id as string }
 }

@@ -63,7 +63,7 @@ export function ImportReview({ preview }: { preview: any }) {
     </div>}
     {message && <p className="notice" role="status">{message}</p>}
     {(receipt ?? preview.receipt) && <div className="stack"><h3>Receipt</h3><ul>{Object.entries((receipt ?? preview.receipt).grades).map(([g, t]: [string, any]) => <li key={g}>{g}: {t.created} created · {t.updated} updated (earlier versions kept) · {t.unchanged} unchanged · {t.skipped} skipped · {t.retired} retired · {t.rescheduled} with new workbook dates</li>)}</ul>
-      <p className="muted">Published displays, Bell Work questions and student responses were not changed. Class pacing plans are changed only from the pacing page.</p></div>}
+      <p className="muted">Published displays, Bell Work questions and student responses were not changed. Class pacing plans are not changed yet: <a href="/teacher/curriculum/reconcile">update class plans</a> class by class, with a preview.</p></div>}
   </section>
 }
 
