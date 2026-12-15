@@ -2,19 +2,32 @@
 
 The hosted demo database (Supabase project `jlcadmjgqupqjjjfajma`) still has migrations 001–004 only. The features from Sprints 17 and 18 show "Unavailable · migration … requires approval" there until it is activated.
 
-Activation happens in **two separate phases**. Each phase has its own approval, backup, restore check and rehearsal. One command runs both phases, from any up-to-date checkout of this repository, on your own computer:
-
-```bash
-git fetch origin
-bash scripts/activate.sh status            # read-only: tells you which phase is next
-```
+Activation happens in **two separate phases**. Each phase has its own approval, backup, restore check and rehearsal.
 
 | Phase | What it applies | Runs from | Approval |
 |---|---|---|---|
 | **1 · Sprint 17** | 005, 006, 007, 008, 009, 010, 050, 060, 070 | commit **`181190b`**, with its unchanged `scripts/hosted-upgrade.sh` | Approved, on condition of a verified backup and restore |
 | **2 · Sprint 18** | 011 (curriculum engine) and 012 (Mission Timer) | commit **`576a381`**, the release now on staging | **Needs its own approval** |
 
-You never need to switch branches. The script checks out each pinned commit into its own folder, `~/dungeon404-activation/`, installs that commit's dependencies there on the first run, and runs the migration from it. The branch you have open does not affect what reaches the database.
+## Get the activation tools (Mac Terminal)
+
+`scripts/activate.sh` is on the `feature/classroom-readiness` branch, not on `main`, which GitHub hands out by default. **Use a fresh clone of that branch.** In an older checkout, `git fetch origin` downloads the new commits but does not change the files you have open, so you would still be running the old scripts.
+
+```bash
+cd ~
+git clone --branch feature/classroom-readiness https://github.com/kylegoshorn/dungeon-404.git dungeon404-activate
+cd ~/dungeon404-activate
+git log --oneline -1                       # shows the commit you are running
+bash scripts/activate.sh status            # read-only: tells you which phase is next
+```
+
+- If `~/dungeon404-activate` already exists from an earlier try, update it: `cd ~/dungeon404-activate && git pull --ff-only`.
+- Or delete it and clone again.
+- You do not need to run `npm ci` in this folder. The script installs dependencies only inside the pinned copies it makes.
+
+You never need to switch branches after that. For each phase, the script checks out the pinned commit into its own folder, `~/dungeon404-activation/`, installs that commit's dependencies there on the first run, and runs the migration from it. The branch you have open does not affect what reaches the database.
+
+The scripts use only features of the bash 3.2 and BSD tools that ship with macOS. Nothing else needs installing besides what is listed below.
 
 ## Before you start
 
@@ -68,6 +81,14 @@ bash scripts/activate.sh phase2 migrate    # writes; asks you to type  ACTIVATE 
 
 `phase2 migrate` repeats the checks, applies 011 and 012 in one transaction and verifies the hosted result. It works only once per `prepare`.
 
+**What "unchanged" means in Phase 2.** The script fingerprints the **contents** of every existing table, not just its row count. Every row of every table is hashed; at the last run that was 67 tables locally. The fingerprint is compared:
+- between hosted and the restored backup;
+- before and after the rehearsal;
+- after the rollback rehearsal;
+- before and after the real migration.
+
+A single edited character in one Bell Work answer is enough to stop it. The fingerprint is taken with a fixed time zone and date format and sorted by row hash, so a copy restored on your Mac compares exactly with the hosted server.
+
 **Rollback, if needed:**
 - While the 8 new tables are still empty, run `psql <connection> -f db/ops/rollback-curriculum-011-012.sql`. It refuses to run if any new table holds a row.
 - Otherwise, restore the Phase 2 backup in `~/dungeon404-backups/phase2-…/backup.dump`.
@@ -81,15 +102,26 @@ bash scripts/activate.sh phase2 migrate    # writes; asks you to type  ACTIVATE 
 
 ## How it was tested
 
-`bash scripts/rehearse-activation.sh` builds a throwaway local PostgreSQL 17 database. It is a stand-in for hosted, with 001–004 and the fictional demo seed. The rehearsal then runs both phases end to end through the real `activate.sh`. Result: **22 / 22 checks passed**. They include:
+`bash scripts/rehearse-activation.sh` builds a throwaway local PostgreSQL 17 database. It is a stand-in for hosted, with 001–004 and the fictional demo seed. It then runs both phases end to end through the real `activate.sh`. Result: **26 / 26 checks passed** (Sprint 19).
 
+Between the two phases, `scripts/activation-fixture.ts` gives one 8th-grade class a realistic fictional history using the app's own functions:
+- a published lesson with a Bell Work question;
+- an on-time, a late and a revised response (4 revisions);
+- attendance: present, absent and late arrival (5 records);
+- 3 approved daily grades and 1 approved weekly grade;
+- XP history (an award and a correction);
+- a classroom transfer (enrollment history).
+
+The rehearsal confirms that the contents of those 13 history tables are identical after Phase 2 and again after the rollback. It also checks the refusals:
 - Phase 2 refused before Phase 1.
 - `migrate` refused without a `prepare`.
-- `migrate` refused after the data changed.
+- `migrate` refused after the data changed. That includes a one-character edit to a Bell Work answer that leaves the row count the same.
 - A used `prepare` refused.
 - Each phase refused once it is complete.
 - Rollback refused when a new table holds rows.
 - Rollback restored the Sprint 17 state when the new tables were empty.
 - A non-local test address refused.
 
-The rehearsal never touches the hosted database.
+The rehearsal was also run from a fresh `git clone --branch feature/classroom-readiness` of GitHub, exactly as in the Mac instructions above. It never touches the hosted database.
+
+**Not verified here:** an actual Mac. The scripts were checked for bash-3.2 and BSD-tool compatibility by review only. The rehearsal ran on Linux with PostgreSQL 17.12.

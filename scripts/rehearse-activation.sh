@@ -31,6 +31,9 @@ check() {   # $1 name, $2 expected exit (0|fail), $3 text the output must contai
 }
 sql() { psql "$D404_TEST_DATABASE_URL" -X -q -At -v ON_ERROR_STOP=1 -c "$1"; }
 A="bash $ROOT/scripts/activate.sh"
+# Content fingerprint of the classroom-history tables, using activate.sh's own fingerprint function.
+HISTORY="bell_sessions|bell_roster|bell_responses|bell_response_revisions|bell_attendance|bell_evaluations|bell_week_grades|classroom_lessons|lesson_templates|enrollment_history|xp_events|students|app_users"
+history() { (eval "$(sed -n '/^PHASE2_TABLES=/p;/^q()/p;/^die()/p;/^fingerprint2() {/,/^}/p' "$ROOT/scripts/activate.sh")"; fingerprint2 "$D404_TEST_DATABASE_URL") | tr ' ' '\n' | grep -E "^($HISTORY)=" | paste -sd' ' -; }
 
 echo "== stand-in 'hosted' database: local PostgreSQL $(pg_ctl --version | grep -oE '[0-9]+' | head -1) on 127.0.0.1:$PORT =="
 initdb -D "$T/standin" -U postgres -A trust >/dev/null
@@ -51,14 +54,25 @@ check "hosted now holds the 13 Sprint 17 files"   0    "13"                     
 check "status says Phase 2 is next"               0    "NEXT: Phase 2"                  $A status
 check "phase1 refused once done"                  fail "expected exactly 001–004"        $A phase1 prepare
 
+echo "== fictional classroom history before Phase 2 (published lesson, Bell Work, grades, attendance, XP, transfer) =="
+check "fictional classroom fixture"               0    "Fictional classroom fixture:"   env FIXTURE_DATABASE_URL="$D404_TEST_DATABASE_URL" node --experimental-strip-types "$ROOT/scripts/activation-fixture.ts"
+[ "$FAIL" = 0 ] || { echo "Fixture failed; stopping."; exit 1; }
+H0=$(history); echo "  history tables: $(echo "$H0" | wc -w | tr -d ' '); $(echo "$H0" | tr ' ' '\n' | grep -E '^(bell_responses|bell_response_revisions|bell_evaluations|bell_week_grades|bell_attendance)=' | sed 's/:.*//' | paste -sd' ' -)"
+
 echo "== Phase 2 (Sprint 18, pinned 576a381: 011 + 012) =="
 check "phase2 migrate refused without a prepare"  fail "no successful 'phase2 prepare'" $A phase2 migrate
 check "phase2 prepare (backup, restore, rehearse, rollback rehearsal)" 0 "PHASE 2 PREPARE PASSED" $A phase2 prepare
 check "prepare left hosted untouched"             0    "13"                             sql "select count(*) from schema_migrations"
+sql "update bell_responses set response = response || '.' where id = (select id from bell_responses order by id limit 1)"
+check "phase2 migrate refused after a content-only Bell Work edit (same row count)" fail "hosted data changed since the verified backup" $A phase2 migrate
+sql "update bell_responses set response = left(response, length(response) - 1) where id = (select id from bell_responses order by id limit 1)"
 sql "update students set xp = xp + 1 where user_id = (select user_id from students order by user_id limit 1)"
 check "phase2 migrate refused after data changed" fail "hosted data changed since the verified backup" $A phase2 migrate
+H0=$(history)   # snapshot again: the check above deliberately changed one student's XP
 check "phase2 prepare again"                      0    "PHASE 2 PREPARE PASSED"         $A phase2 prepare
 check "phase2 migrate"                            0    "PHASE 2 APPLIED AND VERIFIED"   $A phase2 migrate
+H1=$(history)
+check "classroom history identical after Phase 2 (contents, not counts)" 0 "same" bash -c "[ \"\$1\" = \"\$2\" ] && [ -n \"\$1\" ] && echo same" _ "$H0" "$H1"
 check "hosted now holds all 15 files"             0    "15"                             sql "select count(*) from schema_migrations"
 check "phase2 migrate refused on a used prepare"  fail "already used"                   $A phase2 migrate
 check "phase2 prepare refused once done"          fail "Phase 2 is already complete"    $A phase2 prepare
@@ -68,9 +82,14 @@ echo "== rollback SQL =="
 check "rollback refused when a new table has rows" fail "rollback refused"              bash -c "psql '$D404_TEST_DATABASE_URL' -X -q -v ON_ERROR_STOP=1 -c \"insert into mission_timers(classroom_id,state,duration_ms,remaining_ms) select id,'idle',60000,60000 from classrooms limit 1\" && psql '$D404_TEST_DATABASE_URL' -X -q -v ON_ERROR_STOP=1 -f '$ROOT/db/ops/rollback-curriculum-011-012.sql'"
 sql "delete from mission_timers"
 check "rollback of empty tables returns to Sprint 17" 0 "NEXT: Phase 2"                 bash -c "psql '$D404_TEST_DATABASE_URL' -X -q -v ON_ERROR_STOP=1 -f '$ROOT/db/ops/rollback-curriculum-011-012.sql' >/dev/null && $A status"
+H2=$(history)
+check "classroom history identical after rollback" 0 "same"                             bash -c "[ \"\$1\" = \"\$2\" ] && echo same" _ "$H0" "$H2"
 
 echo "== guard rails =="
 check "non-local test URL refused"                fail "must point at localhost"        env D404_TEST_DATABASE_URL=postgresql://postgres@db.example.com:5432/x $A status
 
+echo ""; echo "== report of the final phase2 migrate (as the teacher would see it) =="
+R=$(ls -1d "$D404_BACKUP_DIR"/phase2-* | while read -r d; do [ -f "$d/MIGRATED" ] && echo "$d"; done | tail -1)
+[ -n "$R" ] && grep -E '✔|Applied|APPLIED' "$R/report.txt" | sed 's/^/  /'
 echo ""; echo "Activation rehearsal: $PASS passed, $FAIL failed."
 [ "$FAIL" = 0 ]

@@ -145,27 +145,28 @@ check_phase2_files() {   # $1 tree
   ok "15 migration files exactly; 011 and 012 match their full SHA-256; the 9 Sprint 17 files are unchanged"
 }
 
-# Existing data that Phase 2 must never change: Sprint 17 counts and checksums (students, XP, accounts and
-# sign-in credentials, Bell Work responses, published lessons, enrollment, quarter plans).
-FINGERPRINT2_SQL="select concat_ws(' ',
-  'users=' || (select count(*) from app_users),
-  'students=' || (select count(*) from students),
-  'classrooms=' || (select count(*) from classrooms),
-  'xp_events=' || (select count(*) from xp_events),
-  'inventory=' || (select count(*) from inventory),
-  'achievements=' || (select count(*) from achievements_earned),
-  'content=' || (select count(*) from content),
-  'bell_sessions=' || (select count(*) from bell_sessions),
-  'bell_responses=' || (select count(*) from bell_responses),
-  'lessons=' || (select count(*) from lesson_templates),
-  'enrollments=' || (select count(*) from enrollment_history),
-  'quarter_plans=' || (select count(*) from quarter_plans),
-  'students_md5=' || (select md5(coalesce(string_agg(concat_ws('|', user_id, real_name, crawler_name, classroom_id, xp, lifetime_xp, level, student_code), ',' order by user_id), '')) from students),
-  'xp_md5=' || (select md5(coalesce(string_agg(concat_ws('|', id, student_id, delta, resulting_xp), ',' order by id), '')) from xp_events),
-  'accounts_md5=' || (select md5(coalesce(string_agg(concat_ws('|', id, role, username, password_hash, is_demo, active, must_change_password), ',' order by id), '')) from app_users),
-  'bellwork_md5=' || (select md5(coalesce(string_agg(concat_ws('|', session_id, student_id, original_response, response, submitted_at, revision, status, deadline), ',' order by session_id, student_id), '')) from bell_responses),
-  'published_md5=' || (select md5(coalesce(string_agg(concat_ws('|', classroom_id, published::text), ',' order by classroom_id), '')) from classroom_lessons))"
-fingerprint2() { q "$1" "$FINGERPRINT2_SQL"; }
+# Existing data that Phase 2 must never change: the CONTENTS of every existing table (students, XP history, accounts
+# and sign-in credentials, Bell Work questions, responses and revisions, attendance, daily and weekly grades, published
+# lessons, enrollment history, …), not just row counts. One token per table: name=rows:digest, where the digest is the
+# md5 of the sorted md5s of each whole row. Sorting by row hash (not text) and fixing the session's time zone and date
+# style make the result independent of the server's collation and settings, so a local restore compares exactly.
+fingerprint2() {
+  local sel; sel=$(q "$1" "select string_agg(format('select %L || ''='' || count(*) || '':'' || coalesce(md5(string_agg(md5(t::text), '''' order by md5(t::text))), ''-'') from public.%I t', tablename, tablename), ' union all ' order by tablename)
+    from pg_tables where schemaname='public' and tablename <> 'schema_migrations' and tablename not in ($PHASE2_TABLES)")
+  [ -n "$sel" ] || die "could not list the existing tables."
+  q "$1" "set timezone to 'UTC'; set datestyle to 'ISO, YMD'; set intervalstyle to 'postgres'; set extra_float_digits to 3; select string_agg(x, ' ' order by x) from ($sel) f(x)"
+}
+fp_summary() {   # "<n> tables, <m> rows, digest <md5>"
+  local n=0 r=0 tok
+  for tok in $1; do n=$((n+1)); tok=${tok#*=}; r=$((r+${tok%%:*})); done
+  printf '%s tables, %s rows, digest %s' "$n" "$r" "$(printf '%s' "$1" | (md5sum 2>/dev/null || md5 -q) | cut -c1-12)"
+}
+fp_diff() {   # names of the tables whose token differs
+  local a b; a=$(mktemp) b=$(mktemp)
+  printf '%s\n' $1 | sort > "$a"; printf '%s\n' $2 | sort > "$b"
+  comm -3 "$a" "$b" | sed -E 's/^[[:space:]]+//; s/=.*//' | sort -u | paste -sd, -
+  rm -f "$a" "$b"
+}
 
 security_state() {   # tables without RLS | Data API grants | policies
   q "$1" "select concat_ws('|',
@@ -188,8 +189,8 @@ phase2_verify() {   # $1 url, $2 expected fingerprint, $3 label
   [ "$norls" = 0 ] && [ "$grants" = 0 ] && [ "$pols" = 0 ] || die "$3: security check failed (tables without RLS=$norls, Data API grants=$grants, policies=$pols)."
   ok "$3: RLS on every table, 0 Data API grants, 0 policies"
   local f; f=$(fingerprint2 "$1")
-  [ "$f" = "$2" ] || die "$3: existing records changed. before: $2  after: $f"
-  ok "$3: existing records, sign-in credentials, Bell Work and published lessons identical (counts and checksums)"
+  [ "$f" = "$2" ] || die "$3: existing records changed in: $(fp_diff "$2" "$f")."
+  ok "$3: every existing table identical, row by row ($(fp_summary "$f"))"
 }
 
 run_migrate2() {   # $1 url → the runner's "Applied migrations:" line, using the pinned checkout's runner
@@ -230,7 +231,7 @@ phase2_prepare() {
   phase2_precheck
 
   local f1 f1b; f1=$(fingerprint2 "$DB")
-  say "  hosted fingerprint: $f1"
+  say "  hosted fingerprint: $(fp_summary "$f1")"
   pg_dump "$DB" -Fc --no-owner --no-privileges --schema=public -f "$RUN/backup.dump" || die "pg_dump failed."
   chmod 600 "$RUN/backup.dump"
   f1b=$(fingerprint2 "$DB")
@@ -249,9 +250,10 @@ phase2_prepare() {
   psql "$L" -X -q -c "drop schema public cascade" >/dev/null
   pg_restore --no-owner --no-privileges -d "$L" "$RUN/backup.dump" 2>"$RUN/restore-errors.txt" || die "pg_restore reported errors (see $RUN/restore-errors.txt)."
   ok "backup restored into an isolated local PostgreSQL"
-  [ "$(fingerprint2 "$L")" = "$f1" ] || die "restored copy does not match hosted. hosted: $f1  restored: $(fingerprint2 "$L")"
+  local f2; f2=$(fingerprint2 "$L")
+  [ "$f2" = "$f1" ] || die "restored copy does not match hosted in: $(fp_diff "$f1" "$f2")."
   [ "$(applied "$L")" = "$SPRINT17_MIGRATIONS" ] || die "restored copy has a different migration history."
-  ok "restored copy matches hosted exactly (counts, checksums and migration history)"
+  ok "restored copy matches hosted exactly, row by row, plus migration history ($(fp_summary "$f2"))"
 
   say "  rehearsal on the restored copy:"
   local a; a=$(run_migrate2 "$L") || die "rehearsal migration failed on the restored copy."
