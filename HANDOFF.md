@@ -8,7 +8,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
-| `feature/curriculum-engine` | Sprint 18, The Quarterly Curriculum Engine, from `181190b`. Preview only. Not merged, and **staging has not been advanced** (waiting for review). Adds migrations 011 and 012 (not applied anywhere hosted). |
+| `feature/curriculum-engine` | Sprint 18, The Quarterly Curriculum Engine, from `181190b`. **`staging` fast-forwarded to `576a381`** (teacher-approved, 15 Dec 2026). Not merged into `main`. Adds migrations 011 and 012 (not applied anywhere hosted). |
 | `feature/launch-candidate` | Sprint 16, The Launch Candidate: reliability, defects, security and deployment readiness on top of `feature/convergence` @ `0c7641c`. Feature freeze. Preview only, not merged. **Integration point for new work.** |
 | `feature/convergence` | The Convergence: `feature/crawler-intake` (Claude, Sprints 5–13) + `feature/intelligent-classroom` (ChatGPT Work, Sprint 11 A–C) in one application, then the remaining Bell Work operations, grading, exports and reports. Preview only, not merged. |
 | `feature/crawler-intake` | Sprint 13: roster import, Quarterly Setup Wizard, student management, student orientation, security audit, migration rehearsal, launch readiness. Preview only, not merged. Based on `feature/hall-of-legends` @ `29c2b4d`. |
@@ -23,7 +23,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ## Sprint 18 — The Quarterly Curriculum Engine (`feature/curriculum-engine`, preview only)
 
-Built from `181190b`. `staging` and `main` were not touched. **Read CURRICULUM_WORKFLOW.md first.**
+Built from `181190b`. With the teacher's approval, `staging` was fast-forwarded from `181190b` to `576a381`, so `dungeon-404-staging.vercel.app` now serves Sprint 18. `main` and production are untouched. Staging uses the demo database, which only has migrations 001–004, so the curriculum and timer pages show the "migration requires approval" notice until activation. **Read CURRICULUM_WORKFLOW.md first.**
 
 | Milestone | Commit | What |
 |---|---|---|
@@ -49,7 +49,7 @@ The teacher should upload the real file and compare.
 **Migrations.**
 - New, additive: `011_curriculum_engine.sql` (7 tables) and `012_mission_timer.sql` (1 table). Both have RLS on and Data API grants revoked.
 - **Not applied to any hosted database.**
-- The nine Sprint 17 files and `scripts/hosted-upgrade.sh` are byte-identical to `181190b`. That script refuses this branch on purpose. Run the Sprint 17 upgrade from `181190b`/`staging`, then the separately approved 011/012 activation (CURRICULUM_WORKFLOW.md §6).
+- The nine Sprint 17 files and `scripts/hosted-upgrade.sh` are byte-identical to `181190b`. That script refuses this branch on purpose. Run the Sprint 17 upgrade from commit **`181190b`**. `staging` now contains 011 and 012, so the script refuses it. then the separately approved 011/012 activation (CURRICULUM_WORKFLOW.md §6).
 - Next free migration numbers: **013** and **071**.
 
 **Verification.**

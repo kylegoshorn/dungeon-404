@@ -1,5 +1,7 @@
 # Hosted database upgrade runbook (005 → 070)
 
+> **Sprint 18 note:** `staging` now includes migrations 011 and 012, which `hosted-upgrade.sh` does not approve. Run this runbook from commit `181190b`, for example with `git fetch origin && git checkout 181190b`, not from `staging` or `feature/curriculum-engine`. The script refuses those on purpose.
+
 **Status: prepared, not applied.** Nothing in this document has been run against the hosted database. Every step that writes to it waits for the teacher's explicit approval. `AUTO_MIGRATE` stays `false`.
 
 Applies to: Dungeon 404 Supabase project `jlcadmjgqupqjjjfajma` (us-east-1). It never applies to the OASIS project; `scripts/db.ts` refuses that project's connection string.

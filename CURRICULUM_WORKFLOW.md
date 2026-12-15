@@ -161,7 +161,7 @@ Each class period has its own plan. Moving one class never moves another. In the
 
 `scripts/hosted-upgrade.sh` is the approved Sprint 17 procedure. It accepts **exactly** the nine approved migration files and refuses any other file, so it refuses this branch. That is intended. Activation is two separate steps:
 
-**Step A: Sprint 17 (already approved).** Run it from a `staging` / `181190b` checkout, **not** this branch:
+**Step A: Sprint 17 (already approved).** Run it from commit **`181190b`**. `staging` now includes 011 and 012, so the script refuses it, just as it refuses this branch:
 `git checkout 181190b && bash scripts/hosted-upgrade.sh prepare`, then `… migrate`.
 
 **Step B: Sprint 18 (needs its own approval).** Only after Step A has succeeded and the teacher approves 011 and 012:
