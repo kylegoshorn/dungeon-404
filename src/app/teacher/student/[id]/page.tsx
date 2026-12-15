@@ -1,3 +1,4 @@
+import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
@@ -45,7 +46,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     <div className="stack">
       <Link href={`/teacher?c=${s.classroom_id}`} className="dim">← {s.classroom_name}</Link>
       <div className="panel row" style={{ alignItems: 'flex-start', gap: '1.2rem' }}>
-        <Avatar raceArt={(s.race_data?.art as string) ?? 'human'} palette={s.palette} frameArt={eqBy.frame?.data?.art} backgroundArt={eqBy.background?.data?.art} headwear={eqBy.headwear as never} accessory={eqBy.accessory as never} size={140} />
+        <Avatar raceArt={(s.race_data?.art as string) ?? null} appearance={appearanceFromPrefs(s.prefs)} palette={s.palette} frameArt={eqBy.frame?.data?.art} backgroundArt={eqBy.background?.data?.art} headwear={eqBy.headwear as never} accessory={eqBy.accessory as never} size={140} />
         <div style={{ flex: 1, minWidth: 260 }}>
           <div className="kicker mono dim">CRAWLER FILE {s.active ? '' : '· DEACTIVATED'}</div>
           <h1 style={{ marginBottom: '.1em' }}>{s.real_name}</h1>

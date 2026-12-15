@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Portrait } from '@/components/art'
 import { awardXpAction, undoRequestAction, undoXpAction, keycardAction } from '@/app/actions/teacher'
 
-type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; copper_key: boolean; jade_key: boolean; crystal_key: boolean; race_art: string | null; palette: string; race_name: string | null; class_name: string | null; unopened: number; xp_today: number }
+type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; copper_key: boolean; jade_key: boolean; crystal_key: boolean; race_art: string | null; appearance?: string | null; palette: string; race_name: string | null; class_name: string | null; unopened: number; xp_today: number }
 type Recent = { id: string; delta: number; reason: string | null; created_at: string; undone_at: string | null; reverses_id: string | null; crawler_name: string; real_name: string }
 type Last = { requestId: string; ids: string[]; label: string }
 
@@ -87,7 +87,7 @@ export function Deck({ view, classroomId, roster, recent, quick, bulk, maxCustom
         {list.map(s => (
           <div key={s.user_id} className={`rcard ${sel.has(s.user_id) ? 'sel' : ''}`}>
             <button className="btn ghost" style={{ padding: 0, minHeight: 0, border: 0 }} onClick={() => toggle(s.user_id)} aria-pressed={sel.has(s.user_id)} aria-label={`Select ${s.real_name}`}>
-              <Portrait raceArt={s.race_art ?? 'human'} palette={s.palette} size={52} />
+              <Portrait raceArt={s.race_art} appearance={s.appearance} palette={s.palette} size={52} />
             </button>
             <div>
               <Link href={`/teacher/student/${s.user_id}`} className="nm" style={{ color: 'inherit', textDecoration: 'none' }}>{nm(s)}</Link>

@@ -5,10 +5,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { HallAvatar } from '@/components/hall-avatar'
 import { chooseTagAction, finishOnboardingAction } from '@/app/actions/onboarding'
+import { AppearancePicker } from '@/components/appearance-picker'
+import type { Appearance } from '@/lib/art/appearance'
 
 const STEPS = ['Welcome', 'Crawler name', 'Your look', 'How it works', 'Where to go']
 
-export function Welcome({ crawlerName, classroom, teacher, tags, identityOpen, hasRace }: { crawlerName: string; classroom: string; teacher: string; tags: string[]; identityOpen: boolean; hasRace: boolean }) {
+export function Welcome({ crawlerName, classroom, teacher, tags, identityOpen, hasRace, appearance, palette, raceArt, raceName }: { crawlerName: string; classroom: string; teacher: string; tags: string[]; identityOpen: boolean; hasRace: boolean; appearance: Appearance | null; palette: string; raceArt: string | null; raceName: string | null }) {
   const router = useRouter()
   const [step, setStep] = useState(0), [busy, setBusy] = useState(false), [err, setErr] = useState('')
   const [name, setName] = useState(crawlerName), [renamed, setRenamed] = useState(false)
@@ -53,6 +55,8 @@ export function Welcome({ crawlerName, classroom, teacher, tags, identityOpen, h
       </div>}
 
       {step === 2 && <div className="stack">
+        <p><strong>Choose your character.</strong> Pick the boy or girl character art for your crawler.</p>
+        <AppearancePicker current={appearance} palette={palette} raceArt={raceArt} raceName={raceName} compact />
         <p>Your race, class and cosmetics are how your crawler looks. Nothing here costs anything, and none of it affects grades.</p>
         {identityOpen ? <p><Link className="btn primary" href="/crawler/character">Choose your {hasRace ? 'class' : 'race and class'}</Link> <span className="muted">You can come back to the orientation from your dashboard.</span></p>
           : <p className="muted">Races and classes unlock as you level up. Frames, backdrops and titles come from loot and achievements; equip them in <Link href="/crawler/inventory">Inventory</Link>.</p>}

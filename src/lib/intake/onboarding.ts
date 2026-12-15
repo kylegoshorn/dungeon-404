@@ -4,6 +4,7 @@
 import { randomInt } from 'node:crypto'
 import type { Queryable } from '../db.ts'
 import { GameError, audit } from '../game/engine.ts'
+import { isAppearance, PREF_KEY } from '../art/appearance.ts'
 
 export const TAG_ADJECTIVES = ['Brave', 'Swift', 'Quiet', 'Clever', 'Lucky', 'Bold', 'Bright', 'Calm', 'Rapid', 'Steady', 'Cosmic', 'Silver', 'Crimson', 'Azure', 'Golden', 'Nimble', 'Mighty', 'Patient', 'Curious', 'Hidden'] as const
 export const TAG_NOUNS = ['Falcon', 'Lantern', 'Comet', 'Golem', 'Otter', 'Pixel', 'Rune', 'Beacon', 'Badger', 'Kestrel', 'Glyph', 'Ember', 'Circuit', 'Wisp', 'Raven', 'Turtle', 'Fox', 'Cipher', 'Sprocket', 'Nova'] as const
@@ -48,4 +49,15 @@ export async function finishOnboarding(q: Queryable, studentId: string, state: '
 
 export async function restartOnboarding(q: Queryable, studentId: string) {
   await q.query(`update students set prefs = prefs || '{"onboarding":"pending"}'::jsonb where user_id = $1`, [studentId])
+}
+
+/**
+ * Saves the signed-in student's avatar appearance (art only). Free and repeatable at any time; touches only
+ * students.prefs, never XP, level, currency, keycards, race, class, inventory or achievements.
+ */
+export async function chooseAppearance(q: Queryable, studentId: string, appearance: unknown) {
+  if (!isAppearance(appearance)) throw new GameError('Choose one of the two character appearances.')
+  const rows = await q.query('update students set prefs = prefs || jsonb_build_object($2::text, $3::text) where user_id = $1 returning user_id', [studentId, PREF_KEY, appearance])
+  if (!rows.length) throw new GameError('Not found', 404)
+  return { appearance }
 }

@@ -34,6 +34,24 @@ for (const r of RACES) {
     prompt: `${STYLE.character} Full-body heroic portrait of an original "${r.name}" crawler, ${r.blurb} ${r.lore} Standing on an invisible ground plane, facing three-quarters toward the viewer, ${RARITY_LIGHT[r.rarity]}. Transparent background, character fills 85% of the frame height, centered.`,
     negative: STYLE.avoid })
 }
+// Character appearance (boy / girl character art). One portrait per race per appearance plus two recruit
+// portraits: 62 slots. Class emblems, frames and equipment are layered on top by the app, so the
+// 1,800 race × class × appearance combinations are never painted. Wired through APPEARANCE_PAINTED.
+const APPEARANCE_WORDS = { boy: 'boy', girl: 'girl' } as const
+for (const r of RACES) for (const [a, word] of Object.entries(APPEARANCE_WORDS)) {
+  const path = `/art/crawl/${r.id}-${a}.webp`
+  out.push({ id: `${r.id}-${a}`, group: 'Appearance portraits', name: `${r.name} (${word} character)`, path, status: has(path) ? 'bundled' : 'needed', size: [0, 0], target: [768, 768], format: 'WebP, transparent (RGBA)',
+    usage: `Crawler portrait when a student picks the ${word} character art (falls back to ${r.id}.webp until added).`,
+    prompt: `${STYLE.character} Full-body heroic portrait of an original "${r.name}" crawler drawn as a ${word} character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared ${r.name} portrait so the two appearances match as a pair. ${r.blurb} Standing on an invisible ground plane, facing three-quarters toward the viewer, ${RARITY_LIGHT[r.rarity]}. Transparent background, character fills 85% of the frame height, centered.`,
+    negative: STYLE.avoid })
+}
+for (const [a, word] of Object.entries(APPEARANCE_WORDS)) {
+  const path = `/art/crawl/crawler-recruit-${a}.webp`
+  out.push({ id: `crawler-recruit-${a}`, group: 'Appearance portraits', name: `New recruit (${word} character)`, path, status: has(path) ? 'bundled' : 'needed', size: [0, 0], target: [768, 768], format: 'WebP, transparent (RGBA)',
+    usage: 'Portrait for a crawler with this appearance before a race is chosen (vector recruit art until added).',
+    prompt: `${STYLE.character} Full-body portrait of an original new dungeon recruit drawn as a ${word} character, age-appropriate for middle school, wearing a charcoal standard-issue jumpsuit with hazard-yellow stripes and a friendly silver helmet with a dark visor, cheerful and ready. Facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.`,
+    negative: STYLE.avoid })
+}
 for (const c of CLASSES) {
   const path = `/art/crawl/${c.id}.webp`
   out.push({ id: c.id, group: 'Class emblems', name: c.name, path, status: has(path) ? 'bundled' : 'needed', size: [140, 140], target: [512, 512], format: 'WebP (square, opaque dark backdrop allowed)',

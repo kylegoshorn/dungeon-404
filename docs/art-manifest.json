@@ -570,6 +570,1184 @@
     "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
   },
   {
+    "id": "race-human-boy",
+    "group": "Appearance portraits",
+    "name": "Standard-Issue Human (boy character)",
+    "path": "/art/crawl/race-human-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-human.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Standard-Issue Human\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Standard-Issue Human portrait so the two appearances match as a pair. Factory settings. No mods installed. Comes with a complimentary helmet because the corporation does not trust you near ceilings. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-human-girl",
+    "group": "Appearance portraits",
+    "name": "Standard-Issue Human (girl character)",
+    "path": "/art/crawl/race-human-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-human.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Standard-Issue Human\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Standard-Issue Human portrait so the two appearances match as a pair. Factory settings. No mods installed. Comes with a complimentary helmet because the corporation does not trust you near ceilings. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-robot-boy",
+    "group": "Appearance portraits",
+    "name": "Robot (boy character)",
+    "path": "/art/crawl/race-robot-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-robot.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Robot\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Robot portrait so the two appearances match as a pair. Runs on caffeine-free logic and the occasional software update it did not ask for. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-robot-girl",
+    "group": "Appearance portraits",
+    "name": "Robot (girl character)",
+    "path": "/art/crawl/race-robot-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-robot.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Robot\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Robot portrait so the two appearances match as a pair. Runs on caffeine-free logic and the occasional software update it did not ask for. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-slime-boy",
+    "group": "Appearance portraits",
+    "name": "Slime (boy character)",
+    "path": "/art/crawl/race-slime-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-slime.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Slime\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Slime portrait so the two appearances match as a pair. Gooey, cheerful, and legally classified as a beverage in three star systems. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-slime-girl",
+    "group": "Appearance portraits",
+    "name": "Slime (girl character)",
+    "path": "/art/crawl/race-slime-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-slime.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Slime\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Slime portrait so the two appearances match as a pair. Gooey, cheerful, and legally classified as a beverage in three star systems. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-goosefolk-boy",
+    "group": "Appearance portraits",
+    "name": "Goosefolk (boy character)",
+    "path": "/art/crawl/race-goosefolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-goosefolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Goosefolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Goosefolk portrait so the two appearances match as a pair. An exceptionally confident species that has never allowed a lack of qualifications to interfere with its ambitions. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-goosefolk-girl",
+    "group": "Appearance portraits",
+    "name": "Goosefolk (girl character)",
+    "path": "/art/crawl/race-goosefolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-goosefolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Goosefolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Goosefolk portrait so the two appearances match as a pair. An exceptionally confident species that has never allowed a lack of qualifications to interfere with its ambitions. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-catfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Catfolk (boy character)",
+    "path": "/art/crawl/race-catfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-catfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Catfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Catfolk portrait so the two appearances match as a pair. Will knock your semicolon off the table while maintaining eye contact. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-catfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Catfolk (girl character)",
+    "path": "/art/crawl/race-catfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-catfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Catfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Catfolk portrait so the two appearances match as a pair. Will knock your semicolon off the table while maintaining eye contact. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-skeleton-boy",
+    "group": "Appearance portraits",
+    "name": "Skeleton (boy character)",
+    "path": "/art/crawl/race-skeleton-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-skeleton.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Skeleton\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Skeleton portrait so the two appearances match as a pair. Calcium-forward. Extremely chill. Has not felt cold since the 1800s. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-skeleton-girl",
+    "group": "Appearance portraits",
+    "name": "Skeleton (girl character)",
+    "path": "/art/crawl/race-skeleton-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-skeleton.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Skeleton\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Skeleton portrait so the two appearances match as a pair. Calcium-forward. Extremely chill. Has not felt cold since the 1800s. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-goblin-boy",
+    "group": "Appearance portraits",
+    "name": "Goblin (boy character)",
+    "path": "/art/crawl/race-goblin-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-goblin.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Goblin\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Goblin portrait so the two appearances match as a pair. Small, scrappy, and convinced every vending machine owes it money. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-goblin-girl",
+    "group": "Appearance portraits",
+    "name": "Goblin (girl character)",
+    "path": "/art/crawl/race-goblin-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-goblin.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Goblin\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Goblin portrait so the two appearances match as a pair. Small, scrappy, and convinced every vending machine owes it money. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-raccoonfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Raccoonfolk (boy character)",
+    "path": "/art/crawl/race-raccoonfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-raccoonfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Raccoonfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Raccoonfolk portrait so the two appearances match as a pair. Professional rummager. Will find the one useful item in any lost-and-found bin. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-raccoonfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Raccoonfolk (girl character)",
+    "path": "/art/crawl/race-raccoonfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-raccoonfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Raccoonfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Raccoonfolk portrait so the two appearances match as a pair. Professional rummager. Will find the one useful item in any lost-and-found bin. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-alien-boy",
+    "group": "Appearance portraits",
+    "name": "Alien (boy character)",
+    "path": "/art/crawl/race-alien-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-alien.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Alien\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Alien portrait so the two appearances match as a pair. Came in peace. Stayed for the free Wi-Fi. Still not sure what a \"homework\" is. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-alien-girl",
+    "group": "Appearance portraits",
+    "name": "Alien (girl character)",
+    "path": "/art/crawl/race-alien-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-alien.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Alien\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Alien portrait so the two appearances match as a pair. Came in peace. Stayed for the free Wi-Fi. Still not sure what a \"homework\" is. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-sentient-potato-boy",
+    "group": "Appearance portraits",
+    "name": "Sentient Potato (boy character)",
+    "path": "/art/crawl/race-sentient-potato-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-sentient-potato.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Sentient Potato\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Sentient Potato portrait so the two appearances match as a pair. Scientists are still investigating how this species passed the entrance examination. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-sentient-potato-girl",
+    "group": "Appearance portraits",
+    "name": "Sentient Potato (girl character)",
+    "path": "/art/crawl/race-sentient-potato-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-sentient-potato.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Sentient Potato\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Sentient Potato portrait so the two appearances match as a pair. Scientists are still investigating how this species passed the entrance examination. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-capybara-boy",
+    "group": "Appearance portraits",
+    "name": "Capybara (boy character)",
+    "path": "/art/crawl/race-capybara-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-capybara.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Capybara\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Capybara portrait so the two appearances match as a pair. Remains remarkably calm while everyone else experiences a catastrophic technical failure. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-capybara-girl",
+    "group": "Appearance portraits",
+    "name": "Capybara (girl character)",
+    "path": "/art/crawl/race-capybara-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-capybara.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Capybara\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Capybara portrait so the two appearances match as a pair. Remains remarkably calm while everyone else experiences a catastrophic technical failure. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-duckfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Duckfolk (boy character)",
+    "path": "/art/crawl/race-duckfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-duckfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Duckfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Duckfolk portrait so the two appearances match as a pair. Smooth on the surface. Paddling furiously underneath. Relatable. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-duckfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Duckfolk (girl character)",
+    "path": "/art/crawl/race-duckfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-duckfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Duckfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Duckfolk portrait so the two appearances match as a pair. Smooth on the surface. Paddling furiously underneath. Relatable. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-mushroomfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Mushroomfolk (boy character)",
+    "path": "/art/crawl/race-mushroomfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-mushroomfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Mushroomfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Mushroomfolk portrait so the two appearances match as a pair. Fun-guy. Grows on you. Has heard every one of these jokes. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-mushroomfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Mushroomfolk (girl character)",
+    "path": "/art/crawl/race-mushroomfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-mushroomfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Mushroomfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Mushroomfolk portrait so the two appearances match as a pair. Fun-guy. Grows on you. Has heard every one of these jokes. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-lizardfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Lizardfolk (boy character)",
+    "path": "/art/crawl/race-lizardfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-lizardfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Lizardfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Lizardfolk portrait so the two appearances match as a pair. Cold-blooded, warm-hearted, and very particular about the classroom thermostat. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-lizardfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Lizardfolk (girl character)",
+    "path": "/art/crawl/race-lizardfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-lizardfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Lizardfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Lizardfolk portrait so the two appearances match as a pair. Cold-blooded, warm-hearted, and very particular about the classroom thermostat. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-frogfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Frogfolk (boy character)",
+    "path": "/art/crawl/race-frogfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-frogfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Frogfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Frogfolk portrait so the two appearances match as a pair. Excellent at jumping to conclusions. Also good at jumping. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-frogfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Frogfolk (girl character)",
+    "path": "/art/crawl/race-frogfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-frogfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Frogfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Frogfolk portrait so the two appearances match as a pair. Excellent at jumping to conclusions. Also good at jumping. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-rock-golem-boy",
+    "group": "Appearance portraits",
+    "name": "Rock Golem (boy character)",
+    "path": "/art/crawl/race-rock-golem-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-rock-golem.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Rock Golem\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Rock Golem portrait so the two appearances match as a pair. Solid. Dependable. Has never once been knocked over by a strong breeze or a pop quiz. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-rock-golem-girl",
+    "group": "Appearance portraits",
+    "name": "Rock Golem (girl character)",
+    "path": "/art/crawl/race-rock-golem-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-rock-golem.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Rock Golem\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Rock Golem portrait so the two appearances match as a pair. Solid. Dependable. Has never once been knocked over by a strong breeze or a pop quiz. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-land-shark-boy",
+    "group": "Appearance portraits",
+    "name": "Land Shark (boy character)",
+    "path": "/art/crawl/race-land-shark-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-land-shark.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Land Shark\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Land Shark portrait so the two appearances match as a pair. Evolved legs specifically to attend middle school. Bold choice. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-land-shark-girl",
+    "group": "Appearance portraits",
+    "name": "Land Shark (girl character)",
+    "path": "/art/crawl/race-land-shark-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-land-shark.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Land Shark\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Land Shark portrait so the two appearances match as a pair. Evolved legs specifically to attend middle school. Bold choice. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-tiny-dinosaur-boy",
+    "group": "Appearance portraits",
+    "name": "Tiny Dinosaur (boy character)",
+    "path": "/art/crawl/race-tiny-dinosaur-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-tiny-dinosaur.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Tiny Dinosaur\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Tiny Dinosaur portrait so the two appearances match as a pair. Survived the extinction event by being too small for the asteroid to notice. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-tiny-dinosaur-girl",
+    "group": "Appearance portraits",
+    "name": "Tiny Dinosaur (girl character)",
+    "path": "/art/crawl/race-tiny-dinosaur-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-tiny-dinosaur.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Tiny Dinosaur\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Tiny Dinosaur portrait so the two appearances match as a pair. Survived the extinction event by being too small for the asteroid to notice. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-penguinfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Penguinfolk (boy character)",
+    "path": "/art/crawl/race-penguinfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-penguinfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Penguinfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Penguinfolk portrait so the two appearances match as a pair. Always dressed for a formal event. Usually the formal event is lunch. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-penguinfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Penguinfolk (girl character)",
+    "path": "/art/crawl/race-penguinfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-penguinfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Penguinfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Penguinfolk portrait so the two appearances match as a pair. Always dressed for a formal event. Usually the formal event is lunch. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-ghost-boy",
+    "group": "Appearance portraits",
+    "name": "Ghost (boy character)",
+    "path": "/art/crawl/race-ghost-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-ghost.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Ghost\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Ghost portrait so the two appearances match as a pair. Floats through walls, homework excuses, and the occasional group project. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-ghost-girl",
+    "group": "Appearance portraits",
+    "name": "Ghost (girl character)",
+    "path": "/art/crawl/race-ghost-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-ghost.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Ghost\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Ghost portrait so the two appearances match as a pair. Floats through walls, homework excuses, and the occasional group project. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-octopusfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Octopusfolk (boy character)",
+    "path": "/art/crawl/race-octopusfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-octopusfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Octopusfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Octopusfolk portrait so the two appearances match as a pair. Types 160 words per minute using eight keyboards at once. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-octopusfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Octopusfolk (girl character)",
+    "path": "/art/crawl/race-octopusfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-octopusfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Octopusfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Octopusfolk portrait so the two appearances match as a pair. Types 160 words per minute using eight keyboards at once. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-snailfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Snailfolk (boy character)",
+    "path": "/art/crawl/race-snailfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-snailfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Snailfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Snailfolk portrait so the two appearances match as a pair. Slow and steady. Carries its entire house everywhere just in case. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-snailfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Snailfolk (girl character)",
+    "path": "/art/crawl/race-snailfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-snailfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Snailfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Snailfolk portrait so the two appearances match as a pair. Slow and steady. Carries its entire house everywhere just in case. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-sentient-cardboard-box-boy",
+    "group": "Appearance portraits",
+    "name": "Sentient Cardboard Box (boy character)",
+    "path": "/art/crawl/race-sentient-cardboard-box-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-sentient-cardboard-box.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Sentient Cardboard Box\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Sentient Cardboard Box portrait so the two appearances match as a pair. Contains: one (1) personality. This side up. Handle with mild care. Standing on an invisible ground plane, facing three-quarters toward the viewer, violet rim light with faint sparkles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-sentient-cardboard-box-girl",
+    "group": "Appearance portraits",
+    "name": "Sentient Cardboard Box (girl character)",
+    "path": "/art/crawl/race-sentient-cardboard-box-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-sentient-cardboard-box.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Sentient Cardboard Box\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Sentient Cardboard Box portrait so the two appearances match as a pair. Contains: one (1) personality. This side up. Handle with mild care. Standing on an invisible ground plane, facing three-quarters toward the viewer, violet rim light with faint sparkles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-living-toast-boy",
+    "group": "Appearance portraits",
+    "name": "Living Toast (boy character)",
+    "path": "/art/crawl/race-living-toast-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-living-toast.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Living Toast\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Living Toast portrait so the two appearances match as a pair. Golden brown. Lightly buttered. Emotionally warm and slightly crunchy. Standing on an invisible ground plane, facing three-quarters toward the viewer, violet rim light with faint sparkles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-living-toast-girl",
+    "group": "Appearance portraits",
+    "name": "Living Toast (girl character)",
+    "path": "/art/crawl/race-living-toast-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-living-toast.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Living Toast\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Living Toast portrait so the two appearances match as a pair. Golden brown. Lightly buttered. Emotionally warm and slightly crunchy. Standing on an invisible ground plane, facing three-quarters toward the viewer, violet rim light with faint sparkles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-animated-sock-boy",
+    "group": "Appearance portraits",
+    "name": "Animated Sock (boy character)",
+    "path": "/art/crawl/race-animated-sock-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-animated-sock.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Animated Sock\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Animated Sock portrait so the two appearances match as a pair. Escaped the laundry. Searching for its other half. Doing fine, honestly. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-animated-sock-girl",
+    "group": "Appearance portraits",
+    "name": "Animated Sock (girl character)",
+    "path": "/art/crawl/race-animated-sock-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-animated-sock.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Animated Sock\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Animated Sock portrait so the two appearances match as a pair. Escaped the laundry. Searching for its other half. Doing fine, honestly. Standing on an invisible ground plane, facing three-quarters toward the viewer, cool blue rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-crabfolk-boy",
+    "group": "Appearance portraits",
+    "name": "Crabfolk (boy character)",
+    "path": "/art/crawl/race-crabfolk-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-crabfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Crabfolk\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Crabfolk portrait so the two appearances match as a pair. Walks sideways into every problem and somehow arrives at the answer. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-crabfolk-girl",
+    "group": "Appearance portraits",
+    "name": "Crabfolk (girl character)",
+    "path": "/art/crawl/race-crabfolk-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-crabfolk.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Crabfolk\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Crabfolk portrait so the two appearances match as a pair. Walks sideways into every problem and somehow arrives at the answer. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-miniature-dragon-boy",
+    "group": "Appearance portraits",
+    "name": "Miniature Dragon (boy character)",
+    "path": "/art/crawl/race-miniature-dragon-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-miniature-dragon.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Miniature Dragon\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Miniature Dragon portrait so the two appearances match as a pair. Breathes fire roughly the size of a birthday candle. Extremely proud of this. Standing on an invisible ground plane, facing three-quarters toward the viewer, violet rim light with faint sparkles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-miniature-dragon-girl",
+    "group": "Appearance portraits",
+    "name": "Miniature Dragon (girl character)",
+    "path": "/art/crawl/race-miniature-dragon-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-miniature-dragon.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Miniature Dragon\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Miniature Dragon portrait so the two appearances match as a pair. Breathes fire roughly the size of a birthday candle. Extremely proud of this. Standing on an invisible ground plane, facing three-quarters toward the viewer, violet rim light with faint sparkles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-cosmic-blob-boy",
+    "group": "Appearance portraits",
+    "name": "Cosmic Blob (boy character)",
+    "path": "/art/crawl/race-cosmic-blob-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-cosmic-blob.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Cosmic Blob\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Cosmic Blob portrait so the two appearances match as a pair. Made of stardust, dark matter, and an alarming amount of glitter. Standing on an invisible ground plane, facing three-quarters toward the viewer, golden amber rim light with radiant god-rays. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-cosmic-blob-girl",
+    "group": "Appearance portraits",
+    "name": "Cosmic Blob (girl character)",
+    "path": "/art/crawl/race-cosmic-blob-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-cosmic-blob.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Cosmic Blob\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Cosmic Blob portrait so the two appearances match as a pair. Made of stardust, dark matter, and an alarming amount of glitter. Standing on an invisible ground plane, facing three-quarters toward the viewer, golden amber rim light with radiant god-rays. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-enchanted-teddy-bear-boy",
+    "group": "Appearance portraits",
+    "name": "Enchanted Teddy Bear (boy character)",
+    "path": "/art/crawl/race-enchanted-teddy-bear-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-enchanted-teddy-bear.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Enchanted Teddy Bear\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Enchanted Teddy Bear portrait so the two appearances match as a pair. Stuffed with courage. Stitched with determination. Smells faintly of fabric softener. Standing on an invisible ground plane, facing three-quarters toward the viewer, golden amber rim light with radiant god-rays. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-enchanted-teddy-bear-girl",
+    "group": "Appearance portraits",
+    "name": "Enchanted Teddy Bear (girl character)",
+    "path": "/art/crawl/race-enchanted-teddy-bear-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-enchanted-teddy-bear.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Enchanted Teddy Bear\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Enchanted Teddy Bear portrait so the two appearances match as a pair. Stuffed with courage. Stitched with determination. Smells faintly of fabric softener. Standing on an invisible ground plane, facing three-quarters toward the viewer, golden amber rim light with radiant god-rays. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-sentient-trash-can-boy",
+    "group": "Appearance portraits",
+    "name": "Sentient Trash Can (boy character)",
+    "path": "/art/crawl/race-sentient-trash-can-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the boy character art (falls back to race-sentient-trash-can.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Sentient Trash Can\" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Sentient Trash Can portrait so the two appearances match as a pair. One crawler's trash is another crawler's home. This is that home. Standing on an invisible ground plane, facing three-quarters toward the viewer, iridescent pink-gold rim light with floating particles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "race-sentient-trash-can-girl",
+    "group": "Appearance portraits",
+    "name": "Sentient Trash Can (girl character)",
+    "path": "/art/crawl/race-sentient-trash-can-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Crawler portrait when a student picks the girl character art (falls back to race-sentient-trash-can.webp until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original \"Sentient Trash Can\" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Sentient Trash Can portrait so the two appearances match as a pair. One crawler's trash is another crawler's home. This is that home. Standing on an invisible ground plane, facing three-quarters toward the viewer, iridescent pink-gold rim light with floating particles. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "crawler-recruit-boy",
+    "group": "Appearance portraits",
+    "name": "New recruit (boy character)",
+    "path": "/art/crawl/crawler-recruit-boy.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Portrait for a crawler with this appearance before a race is chosen (vector recruit art until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body portrait of an original new dungeon recruit drawn as a boy character, age-appropriate for middle school, wearing a charcoal standard-issue jumpsuit with hazard-yellow stripes and a friendly silver helmet with a dark visor, cheerful and ready. Facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
+    "id": "crawler-recruit-girl",
+    "group": "Appearance portraits",
+    "name": "New recruit (girl character)",
+    "path": "/art/crawl/crawler-recruit-girl.webp",
+    "status": "needed",
+    "size": [
+      0,
+      0
+    ],
+    "target": [
+      768,
+      768
+    ],
+    "format": "WebP, transparent (RGBA)",
+    "usage": "Portrait for a crawler with this appearance before a race is chosen (vector recruit art until added).",
+    "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body portrait of an original new dungeon recruit drawn as a girl character, age-appropriate for middle school, wearing a charcoal standard-issue jumpsuit with hazard-yellow stripes and a friendly silver helmet with a dark visor, cheerful and ready. Facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.",
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+  },
+  {
     "id": "class-monster-truck-driver",
     "group": "Class emblems",
     "name": "Monster Truck Driver",

@@ -8,6 +8,7 @@ import {
   type ContentLike,
 } from '@/components/art'
 import { CompanionQuip } from '@/components/ticker'
+import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { weekForFloor, worldForFloor } from '@/lib/worlds'
 
 export function CrawlerIdentity({
@@ -26,7 +27,8 @@ export function CrawlerIdentity({
         <div style={{ position: 'relative' }}>
           <Avatar
             size={170}
-            raceArt={(c.race?.data?.art as string) ?? 'human'}
+            raceArt={(c.race?.data?.art as string) ?? null}
+            appearance={appearanceFromPrefs(s.prefs)}
             palette={s.palette}
             frameArt={c.equipped.frame?.data?.art as string}
             backgroundArt={c.equipped.background?.data?.art as string}

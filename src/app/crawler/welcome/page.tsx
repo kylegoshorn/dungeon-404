@@ -2,6 +2,7 @@ import { requireStudent } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { getCrawler } from '@/lib/crawler-data'
 import { onboardingState, tagOptions } from '@/lib/intake/onboarding'
+import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { Welcome } from './client'
 
 export const metadata = { title: 'New Crawler Orientation' }
@@ -22,6 +23,10 @@ export default async function WelcomePage() {
       tags={canRename ? await tagOptions(db) : []}
       identityOpen={!!((c.canChooseRace && !c.s.race_id) || (c.canChooseClass && !c.s.class_id))}
       hasRace={!!c.s.race_id}
+      appearance={appearanceFromPrefs(prefs)}
+      palette={c.s.palette}
+      raceArt={(c.race?.data?.art as string) ?? null}
+      raceName={(c.race?.name as string) ?? null}
     />
   )
 }

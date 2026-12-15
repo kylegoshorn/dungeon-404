@@ -315,3 +315,5 @@ main.display .floor-scene img { max-height: 30vh; }
 
 /* ---------- three-world presentation (Sprint 6) ---------- */
 .world-heading { list-style: none; padding: .4rem 0 .2rem; border-bottom: 1px solid #ffffff14; }
+/* Character appearance picker */
+.appearance-card[aria-checked='true'] { box-shadow: 0 0 0 3px var(--hazard), 0 12px 30px -8px var(--rg, #000); transform: translateY(-3px); }

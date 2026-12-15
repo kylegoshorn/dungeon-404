@@ -19,7 +19,7 @@ const SLOTS: { key: string; label: string; match: (i: It) => boolean }[] = [
   { key: 'background', label: 'Backgrounds', match: i => i.kind === 'background' },
 ]
 
-export function InventoryBoard({ items, colors, equipped: initial, palette: initialPalette, raceArt, salvage }: { items: It[]; colors: It[]; equipped: Record<string, string>; palette: string; raceArt: string; salvage: number }) {
+export function InventoryBoard({ items, colors, equipped: initial, palette: initialPalette, raceArt, appearance, salvage }: { items: It[]; colors: It[]; equipped: Record<string, string>; palette: string; raceArt: string | null; appearance?: string | null; salvage: number }) {
   const router = useRouter()
   const [slot, setSlot] = useState('companion')
   const [equipped, setEquipped] = useState(initial)
@@ -47,7 +47,7 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
       <div className="page-head"><div><div className="kicker">Personal Storage Unit</div><h1>Inventory & Equipment</h1></div><span className="chip">{items.length} collectibles · {salvage} salvage</span></div>
       <div className="select-stage">
         <aside id="equipment" className="panel preview">
-          <div className="spotlight"><Avatar size={220} raceArt={raceArt} palette={palette} frameArt={eq('frame')?.data?.art as string} backgroundArt={eq('background')?.data?.art as string} headwear={eq('headwear')} accessory={eq('accessory')} label="Your crawler" /></div>
+          <div className="spotlight"><Avatar size={220} raceArt={raceArt} appearance={appearance} palette={palette} frameArt={eq('frame')?.data?.art as string} backgroundArt={eq('background')?.data?.art as string} headwear={eq('headwear')} accessory={eq('accessory')} label="Your crawler" /></div>
           <div className="mono" style={{ color: 'var(--gold)' }}>« {eq('title')?.name ?? 'No title equipped'} »</div>
           <fieldset style={{ marginTop: '.8rem' }}><legend>UNIFORM COLOR</legend>
             <div className="row" style={{ gap: '.35rem', justifyContent: 'center' }}>{colors.map(c => (

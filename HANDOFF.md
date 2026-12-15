@@ -8,6 +8,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **At `096ced2`** (Sprint 19, fast-forwarded with the teacher's approval, 15 Dec 2026). **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/character-customization` | Boy / girl character appearance, from `881af6b`. Preview only, not merged. No migration. |
 | `feature/classroom-readiness` | Sprint 19, from `6f27475`: two-phase activation (Phase 1 applied by the teacher 15 Dec 2026), reconciliation, Today's Classroom, projector; then the zero-cost production-readiness work. `staging` = `096ced2`. Not merged. |
 | `feature/curriculum-engine` | Sprint 18, The Quarterly Curriculum Engine, from `181190b`. **`staging` fast-forwarded to `576a381`** (teacher-approved, 15 Dec 2026). Not merged into `main`. Adds migrations 011 and 012 (not applied anywhere hosted). |
 | `feature/launch-candidate` | Sprint 16, The Launch Candidate: reliability, defects, security and deployment readiness on top of `feature/convergence` @ `0c7641c`. Feature freeze. Preview only, not merged. **Integration point for new work.** |
@@ -19,6 +20,45 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Character customization (`feature/character-customization`, preview only)
+
+Branched from `881af6b` (Sprint 19 finalization). Not merged. Staging (`096ced2`) and production (`bfc6ff4`) are unchanged. **No migration. No hosted change. No environment-variable change.**
+
+**What students see.**
+- New Crawler Orientation, step 3 "Your look": a Boy / Girl choice with two static previews. Nothing is preselected, and orientation can still be skipped.
+- The Character page has an "Appearance" panel at the top. It works at any level, including before races unlock, and changes are unlimited, free and have no cooldown.
+
+**How it is stored.**
+- `students.prefs.avatarAppearance` = `'boy' | 'girl'` (absent = not chosen). This uses the existing `prefs jsonb` column, so **no migration is needed**. Phase 2 still applies only 011 and 012.
+- It is an avatar art preference. Nothing infers it from names or rosters, and seed, roster import and student creation never set it.
+
+**Server side.**
+- `chooseAppearance` (`src/lib/intake/onboarding.ts`) accepts only the two values and writes only `prefs`.
+- `chooseAppearanceAction` (`src/app/actions/onboarding.ts`) is student-only, takes the id from the session, and is rate-limited.
+
+**Fairness.**
+- Game, loot, content, grading, XP-import, season and recognition code never reads the appearance; a test enforces this.
+- Both appearances get identical race and class availability, identity rules and progression.
+
+**Art.**
+- `src/lib/art/appearance.ts` holds the vector recruit portraits for both appearances.
+- `crawlerPortraitPath` and `APPEARANCE_PAINTED` in `src/lib/art/painted.ts` resolve the portrait. Fallback order: appearance race art → existing shared race art → recruit art → vector.
+- `Avatar`, `Portrait` and `ContentArt` take an optional `appearance`. They are used on the dashboard hero, top bar, identity card, inventory, character select, and the teacher roster and student page.
+- The manifest adds 62 "Appearance portraits" slots with prompts for ChatGPT Work. See ART_MANIFEST.md.
+
+**Free tier.**
+- No new polling.
+- Previews are inline SVG; premium files would be static CDN assets.
+- One server action and one refresh per change.
+- Storage is about 25 bytes per student.
+
+**Verification.**
+- 208/208 tests: the 200 existing plus 8 in `tests/character-appearance.test.ts`. They cover orientation, both appearances, later changes, rejected values and authorization, race and class parity, unchanged XP, items, keycards and achievements, fallbacks, and the manifest.
+- TypeScript clean; `next build` OK.
+- Browser runs on a local production build, desktop 1440×900 and iPad (gen 7): 22/22 checks. Screenshots are in `docs/character-customization/`.
 
 ---
 

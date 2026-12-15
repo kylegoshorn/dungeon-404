@@ -11,9 +11,9 @@ import { play, reducedMotion } from '@/lib/client/sfx'
 import { nudge } from '@/lib/client/hall'
 
 type Opt = ContentLike & { rarity: string; description: string; available: boolean; requirement: string; data: Record<string, unknown> }
-type Props = { crawler: { name: string; level: number; palette: string; raceId: string | null; classId: string | null }; races: Opt[]; classes: Opt[]; raceUnlock: number; classUnlock: number; cooldownUntil: string | null; cooldownDays: number }
+type Props = { appearance?: string | null; crawler: { name: string; level: number; palette: string; raceId: string | null; classId: string | null }; races: Opt[]; classes: Opt[]; raceUnlock: number; classUnlock: number; cooldownUntil: string | null; cooldownDays: number }
 
-export function CharacterSelect({ crawler, races, classes, raceUnlock, classUnlock, cooldownUntil, cooldownDays }: Props) {
+export function CharacterSelect({ appearance, crawler, races, classes, raceUnlock, classUnlock, cooldownUntil, cooldownDays }: Props) {
   const router = useRouter()
   const firstTime = (!crawler.raceId && crawler.level >= raceUnlock) || (!crawler.classId && crawler.level >= classUnlock)
   const [intro, setIntro] = useState(firstTime)
@@ -71,7 +71,7 @@ export function CharacterSelect({ crawler, races, classes, raceUnlock, classUnlo
         <div className="overlay" role="dialog" aria-modal="true" aria-label="Selection confirmed">
           <div className="reveal panel">
             <SystemFace expression="excited" size={110} />
-            <div className="spotlight pop"><Avatar raceArt={(race?.data.art as string) ?? 'human'} palette={crawler.palette} size={200} /></div>
+            <div className="spotlight pop"><Avatar raceArt={(race?.data.art as string) ?? null} appearance={appearance} palette={crawler.palette} size={200} /></div>
             <div className="headline mono" style={{ color: 'var(--term)', fontWeight: 800 }}>IDENTITY CONFIRMED</div>
             <h2 style={{ margin: 0 }}>{crawler.name}: {race?.name ?? 'Crawler'} {klass?.name ?? ''}</h2>
             {done.klass && <p className="muted">{String(done.klass.data.intro)}</p>}
@@ -84,7 +84,7 @@ export function CharacterSelect({ crawler, races, classes, raceUnlock, classUnlo
       {cooldownUntil && <p className="notice warn">You changed your identity recently. You can preview anything, and changes unlock again on {new Date(cooldownUntil).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}. No cost — ever.</p>}
       <div className="select-stage">
         <aside className="panel preview" aria-label="Preview">
-          <div className="spotlight"><Avatar raceArt={(race?.data.art as string) ?? 'human'} palette={crawler.palette} size={210} label="Preview portrait" /></div>
+          <div className="spotlight"><Avatar raceArt={(race?.data.art as string) ?? null} appearance={appearance} palette={crawler.palette} size={210} label="Preview portrait" /></div>
           <div className="row" style={{ justifyContent: 'center' }}><ClassEmblem klass={klass} size={64} /><div style={{ textAlign: 'left' }}><div className="display-font" style={{ fontSize: '1.1rem' }}>{race?.name ?? 'No race yet'}</div><div className="mono" style={{ color: 'var(--gold)' }}>{klass?.name ?? (crawler.level >= classUnlock ? 'Choose a class' : `Class unlocks at level ${classUnlock}`)}</div></div></div>
           {race && <p className="muted" style={{ marginTop: '.6rem' }}><strong>{String(race.data.ability)}:</strong> {String(race.data.abilityText)}</p>}
           {klass && <p className="muted"><strong>{String(klass.data.ability)}:</strong> {String(klass.data.abilityText)}</p>}
@@ -110,7 +110,7 @@ export function CharacterSelect({ crawler, races, classes, raceUnlock, classUnlo
                 <button key={o.id} className={`ccard ${o.available ? '' : 'locked'}`} aria-pressed={selected} disabled={!o.available} style={{ ['--rc' as string]: r.color, ['--rg' as string]: r.glow }}
                   onClick={() => { if (tab === 'race') setRaceId(o.id); else setClassId(o.id); play('select') }}>
                   {(tab === 'race' ? o.id === crawler.raceId : o.id === crawler.classId) && <span className="flag">CURRENT</span>}
-                  <ContentArt item={o} size={92} />
+                  <ContentArt item={o} size={92} appearance={appearance} />
                   <span className="nm">{o.name}</span>
                   <RarityBadge rarity={o.rarity} />
                   <span className="sub">{o.available ? String(o.data.ability) : `Unlocks: ${o.requirement}`}</span>

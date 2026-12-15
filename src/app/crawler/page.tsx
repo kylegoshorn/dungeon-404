@@ -11,7 +11,8 @@ import { CompanionQuip } from '@/components/ticker'
 import { LiveCheckpoint } from '@/components/live-checkpoint'
 import { BroadcastPanel } from '@/components/broadcast/panel'
 import { ReplayButton } from '@/components/announcer'
-import { paintedArt } from '@/lib/art/painted'
+import { paintedArt, crawlerPortraitPath } from '@/lib/art/painted'
+import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { BRAND, isMajorBossWeek, sceneForFloor, weekForFloor, weekInWorld, worldForFloor } from '@/lib/worlds'
 
 export const metadata = { title: 'Crawler Interface' }
@@ -38,8 +39,9 @@ export default async function CrawlerInterface() {
   const openObjectives = openReq.length
   const nextObjective = openReq[0]
   const latest = d.announcements[0]
-  const raceArt = (c.race?.data?.art as string) ?? 'human'
-  const portrait = paintedArt('race-' + raceArt) ?? (c.race ? paintedArt(c.race.id as string) : undefined)
+  const raceArt = (c.race?.data?.art as string) ?? null
+  const appearance = appearanceFromPrefs(s.prefs)
+  const portrait = crawlerPortraitPath(raceArt, appearance) ?? (c.race ? paintedArt(c.race.id as string) : undefined)
   const companion = c.equipped.companion
   const keys = KEYS.filter(([k]) => s[k]).length
   const pct = c.progress.pct
@@ -87,7 +89,7 @@ export default async function CrawlerInterface() {
           <div className="cx-pedestal" aria-hidden="true"><i /><i /><i /></div>
           {portrait
             ? <img className="cx-portrait" src={portrait} alt="" width={208} height={208} />
-            : <span className="cx-portrait"><Avatar size={260} raceArt={raceArt} palette={s.palette} label="" /></span>}
+            : <span className="cx-portrait"><Avatar size={260} raceArt={raceArt} appearance={appearance} palette={s.palette} label="" /></span>}
           {c.klass ? <span className="cx-emblem"><ContentArt item={c.klass as ContentLike} size={64} /></span> : null}
           {companion ? (
             <div className="cx-companion">

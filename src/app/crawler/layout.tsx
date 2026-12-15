@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler } from '@/lib/crawler-data'
 import { Avatar } from '@/components/art'
@@ -34,7 +35,8 @@ export default async function CrawlerLayout({
           </Link>
           <Link href="/crawler" aria-label="Your crawler">
             <Avatar
-              raceArt={(c.race?.data?.art as string) ?? 'human'}
+              raceArt={(c.race?.data?.art as string) ?? null}
+              appearance={appearanceFromPrefs(c.s.prefs)}
               palette={c.s.palette}
               frameArt={c.equipped.frame?.data?.art as string}
               backgroundArt={c.equipped.background?.data?.art as string}
