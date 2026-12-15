@@ -19,15 +19,15 @@ export async function GET(request: Request) {
   if (!user.isDemo) return fail('School Gemini CSV is awaiting the approved student-data minimization release.', 403)
   const p = new URL(request.url).searchParams
   const season = p.get('season') ?? '', c = p.get('c') ?? '', student = p.get('student') ?? ''
-  const week = p.get('week') ?? '', grade = p.get('grade') ?? '', period = p.get('period') ?? ''
+  const week = p.get('week') ?? '', world = p.get('world') ?? '', grade = p.get('grade') ?? '', period = p.get('period') ?? ''
   const from = p.get('from') ?? '', to = p.get('to') ?? ''
   if (!validId(season) || (c && !validId(c)) || (student && !validId(student)) ||
-      (week && !/^[1-9]$/.test(week)) || (grade && !/^[678]th$/.test(grade)) ||
+      (week && !/^[1-9]$/.test(week)) || (world && !/^[1-3]$/.test(world)) || (grade && !/^[678]th$/.test(grade)) ||
       (period && !/^\d+$/.test(period)) || Boolean(from) !== Boolean(to) ||
       (from && (!validDate(from) || !validDate(to) || from > to || Date.parse(to) - Date.parse(from) > 31 * 86400000)) ||
       (!week && !from)) return fail('Select a season and week or a bounded date range; review grade and period filters.', 400)
   const f: LedgerFilter = { seasonId: season, classroomIds: c ? [c] : undefined, studentId: student || undefined,
-    week: week ? Number(week) : undefined, grade: grade || undefined, period: period || undefined,
+    week: week ? Number(week) : undefined, world: world ? Number(world) : undefined, grade: grade || undefined, period: period || undefined,
     from: from || undefined, to: to || undefined }
   try {
     const db = await getDb()
