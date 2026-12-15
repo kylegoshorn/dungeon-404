@@ -21,6 +21,8 @@ bash scripts/activate.sh phase2 prepare
 
 Run `phase2 migrate` only after `prepare` reports success and you approve.
 
+**Phase 3 (013 + 014)** is a separate, later activation with its own approval, pinned to `b38c650`: see `docs/ACTIVATION_PHASE3.md`. Phase 2 below is unchanged and still applies only 011 and 012.
+
 Activation happens in **two separate phases**. Each phase has its own approval, backup, restore check and rehearsal.
 
 | Phase | What it applies | Runs from | Approval |

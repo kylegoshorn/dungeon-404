@@ -39,7 +39,7 @@ Keep the Canvas gradebook and mapping on a district-approved, teacher-controlled
 
 ## Migration 013 and the cleanup plan — for teacher review
 
-**013 (additive, ready, not applied):** adds `students.first_name`, `students.last_initial` and `identity_policy`. Nothing is dropped or rewritten. Phase 2 remains exactly 011 + 012; 013 is a separate later activation with its own backup. Production conversion refuses while any migration is pending, so 013 must be applied (with approval) before conversion.
+**013 (additive, ready, not applied):** adds `students.first_name`, `students.last_initial` and `identity_policy`. Nothing is dropped or rewritten. Phase 2 remains exactly 011 + 012; 013 is a separate later activation with its own backup. Production conversion refuses while any migration is pending, so 013 must be applied (with approval, as Phase 3 with 014: `docs/ACTIVATION_PHASE3.md`) before conversion. Verified in `tests/production-minimization.test.ts`: conversion of a legacy-mode demo leaves the database minimized (no `identity_policy` row), keeps the structured-name columns, and the minimized roster then refuses prohibited columns; a fresh production database applies 013 + 014 and is minimized from the start.
 
 **Destructive cleanup (NOT built, needs separate written approval):** only relevant if legacy (pre-013) real students ever exist. After a verified backup and local rehearsal:
 1. Fill `first_name`/`last_initial` for each legacy student from a teacher-reviewed list (no automatic splitting of compound names).

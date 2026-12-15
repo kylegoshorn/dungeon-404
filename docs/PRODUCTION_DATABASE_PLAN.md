@@ -68,7 +68,7 @@ If Vercel says no, these are the free alternatives to evaluate. **No accounts ar
 
 | # | Step | Who | How |
 |---|---|---|---|
-| 0 | Phase 2 applied by the activation helper (15 migrations); hosted acceptance complete; release commit chosen | Teacher | ACTIVATION.md; CLASSROOM_ACCEPTANCE_TEST.md §18. The conversion **refuses while any migration is pending**. It never applies schema changes to an existing database itself. |
+| 0 | Phase 2 (011 + 012) and then, with its own approval, Phase 3 (013 + 014, `docs/ACTIVATION_PHASE3.md`) applied by the activation helper (17 migrations, so the conversion produces a minimized database); hosted acceptance complete; release commit chosen | Teacher | ACTIVATION.md; CLASSROOM_ACCEPTANCE_TEST.md §18. The conversion **refuses while any migration is pending**. It never applies schema changes to an existing database itself. |
 | 1 | **Verified demo backup** | Teacher (Mac) | BACKUP_AND_RECOVERY.md §1–§2, label `pre-release`. Keep it for 30 days. |
 | 2 ⛔ | **Remove database access from every non-production deployment** | Teacher (Vercel) | Settings ▸ Environment Variables: delete the **Preview** `DATABASE_URL`, `DEMO_PASSCODE` and `ADMIN_PASSCODE`, and untick *Preview* on `DEMO_MODE`. Staging and previews show "Database not connected" after their next build. Older builds still hold the old password, which step 3 invalidates. |
 | 3 ⛔ | **Rotate the database password** | Teacher (Supabase) | Project Settings ▸ Database ▸ **Reset database password**. Generate a password and store it only in a password manager. Every old connection string stops working at once, including those in historical preview builds. |
@@ -82,6 +82,7 @@ If Vercel says no, these are the free alternatives to evaluate. **No accounts ar
 
 **Session secrets:**
 - Sign-in sessions are random tokens stored only as SHA-256 hashes. The conversion deletes them all.
+- With 013 + 014 applied, conversion also removes the legacy-identity opt-out (`identity_policy`), all East Time teams, teachers, members, reports and notifications, disables East Time mail and rotates its HMAC key. The structured-name columns and the `team_teacher` role remain for real use (`tests/production-minimization.test.ts`).
 - The administrator cookie is bound to `ADMIN_PASSCODE`, so a new passcode ends every admin session.
 - The Weekly XP preview signing key (`app_secrets`) is regenerated.
 - The app has no other secret.

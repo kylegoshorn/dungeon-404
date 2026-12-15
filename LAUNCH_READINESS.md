@@ -212,9 +212,11 @@ Automated evidence (HANDOFF.md):
 - desktop and iPad-emulation browser runs of Today's Classroom, the seating chart and the projector.
 
 ## Before the first real class: the short list
-1. ✅ Phase 1 applied (15 Dec 2026). Approve and run Phase 2 (011 + 012) with `scripts/activate.sh` (ACTIVATION.md).
+1. ✅ Phase 1 applied (15 Dec 2026). Approve and run Phase 2 (011 + 012 only) with `scripts/activate.sh` (ACTIVATION.md).
+1a. Then, with its own separate approval, Phase 3 (013 identity minimization + 014 East Time) with `scripts/activate.sh phase3 …` (docs/ACTIVATION_PHASE3.md). Required before production conversion, which refuses while a migration is pending.
 2. Run the hosted demonstration (`docs/DEMO_SCENARIO.md`) and the school-day acceptance test (`CLASSROOM_ACCEPTANCE_TEST.md`) with fictional accounts.
 3. District decisions 1–10 in `docs/IT_TECHNICAL_SUMMARY.md`, including the IT allow-list request (docs/RELEASE_DOMAINS.md).
 4. The production database per docs/PRODUCTION_DATABASE_PLAN.md (Option A conversion, previews without a database, credentials rotated, `DEMO_MODE` off, real staff accounts). Real data is never committed. The repository stays public for code only.
-5. Real quarter dates and holidays through the wizard. Leave automation paused until you have reviewed it.
+5. Real quarter dates and holidays through the wizard. Leave automation paused until you have reviewed it. East Time teams and their instructional days/holidays are set by hand each quarter (rollover stays manual by decision).
+5a. East Time email: district approval of the Apps Script mailer and the approved domain before turning it on (docs/EAST_TIME.md). Until then it stays off; Simulate only.
 6. Teacher training and the first-day run sheet.
