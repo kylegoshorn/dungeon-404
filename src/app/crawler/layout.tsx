@@ -7,6 +7,8 @@ import { WorkspaceShell } from '@/components/navigation/shell'
 import { Announcer, HallButton, SignOutButton } from '@/components/announcer'
 import { getDb } from '@/lib/db'
 import { activeSeasonId } from '@/lib/game/engine'
+import { redirect } from 'next/navigation'
+import { eastTimeReady, studentMembership } from '@/lib/east-time/core'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +19,11 @@ export default async function CrawlerLayout({
 }) {
   const user = await requireStudent()
   const c = await getCrawler(user.id)
-  const season = await activeSeasonId(await getDb())
+  const db = await getDb()
+  const eastTime = (await eastTimeReady(db)) && !!(await studentMembership(db, user.id))
+  // East Time-only students have no crawler: they go straight to their daily form.
+  if (!c && eastTime) redirect('/east-time')
+  const season = await activeSeasonId(db)
   if (!c)
     return (
       <main className="main">
@@ -30,6 +36,7 @@ export default async function CrawlerLayout({
       controls={
         <>
           <HallButton crawlerName={c.s.crawler_name} />
+          {eastTime && <Link href="/east-time" className="btn sm ghost">East Time</Link>}
           <Link href="/crawler/loot" className="btn sm ghost">
             Loot · {c.unopened}
           </Link>
