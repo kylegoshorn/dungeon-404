@@ -89,7 +89,7 @@ echo "== guard rails =="
 check "non-local test URL refused"                fail "must point at localhost"        env D404_TEST_DATABASE_URL=postgresql://postgres@db.example.com:5432/x $A status
 
 echo ""; echo "== report of the final phase2 migrate (as the teacher would see it) =="
-R=$(ls -1d "$D404_BACKUP_DIR"/phase2-* | while read -r d; do [ -f "$d/MIGRATED" ] && echo "$d"; done | tail -1)
-[ -n "$R" ] && grep -E '✔|Applied|APPLIED' "$R/report.txt" | sed 's/^/  /'
+R=$(for d in "$D404_BACKUP_DIR"/phase2-*; do if [ -f "$d/MIGRATED" ]; then echo "$d"; fi; done | tail -1)
+if [ -n "$R" ]; then grep -E '✔|Applied|APPLIED' "$R/report.txt" | sed 's/^/  /' || true; fi
 echo ""; echo "Activation rehearsal: $PASS passed, $FAIL failed."
 [ "$FAIL" = 0 ]
