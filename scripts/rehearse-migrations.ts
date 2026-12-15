@@ -176,6 +176,34 @@ await withDb('bell_history', async db => {
   return `at 009: ${before.resp} responses (${before.rev} revisions), ${before.roster} roster rows, ${before.att} attendance, 1 moved + 1 deactivated student → applied ${got.join(', ')}; Bell Work checksum unchanged; grading works on history; repeat 0; ${sec}; pg_dump backup restored to pre-upgrade state (009, identical checksum)`
 })
 
+// 8. Sprint 18 curriculum activation: from the Sprint 17 target state (every migration except 011/012) with Bell Work
+// history, apply ONLY 011_curriculum_engine + 012_mission_timer. Existing records and Bell Work must be unchanged.
+await withDb('curriculum_activation', async db => {
+  const sprint17 = ALL.filter(f => !['011_curriculum_engine.sql', '012_mission_timer.sql'].includes(f))
+  await migrate(db, dirWith(sprint17))
+  await db.tx(q => seedAll(q))
+  const [cls] = await db.query("select * from classrooms where campaign_grade='7th' and period='3'")
+  const teacher = { id: cls.teacher_id, role: 'teacher' } as SessionUser
+  const l = lessonInput.parse({ grade: '7th', course: 'Computer Science', week: 6, lessonNumber: 27, instructionalDay: 27, title: 'Rehearsal podcast day', body: { bellWork: 'Rehearsal question' } })
+  const t = await saveLesson(db, teacher, l)
+  const d = await db.tx(q => saveDisplay(q, teacher, cls.id, 'automatic', l, t.id, 0))
+  const sid = (await db.tx(q => publishWithBell(q, teacher, cls.id, d.version, '2026-12-15'))).sessionId
+  await db.query("update bell_sessions set opens_at=now()-interval '1 hour',deadline=now()+interval '1 hour',closes_at=now()+interval '2 hours' where id=$1", [sid])
+  await db.query("update bell_roster set deadline=now()+interval '1 hour',closes_at=now()+interval '2 hours' where session_id=$1", [sid])
+  const [st] = await db.query('select student_id from bell_roster where session_id=$1 limit 1', [sid])
+  await db.tx(q => submitBell(q, { id: st.student_id, role: 'student' } as SessionUser, sid, 'Fictional rehearsal answer', 0))
+  const snap = async () => JSON.stringify({ h: await bellChecksum(db), s: await count(db, 'students'), x: await count(db, 'xp_events'), b: await count(db, 'bell_sessions'),
+    lt: await count(db, 'lesson_templates'), cl: (await db.query('select md5(published::text) m from classroom_lessons where classroom_id=$1', [cls.id]))[0].m })
+  const before = await snap()
+  const got = await migrate(db, dirWith(ALL))
+  assert(JSON.stringify(got) === JSON.stringify(['011_curriculum_engine.sql', '012_mission_timer.sql']), `applied ${got.join(', ')}`)
+  assert(await snap() === before, 'existing records or Bell Work changed')
+  for (const tbl of ['curriculum_imports', 'curriculum_items', 'pacing_plans', 'pacing_entries', 'curriculum_links', 'mission_timers'])
+    assert(await count(db, tbl) === 0, `${tbl} not empty after activation`)
+  const again = await migrate(db, dirWith(ALL)); assert(again.length === 0, 'repeat run applied something')
+  return `Sprint 17 state (${sprint17.length} migrations) + 1 published lesson and answered Bell Work → applied ${got.join(', ')}; records, Bell Work checksum and published snapshot unchanged; new tables empty; repeat 0; ${await security(db)}`
+})
+
 // 6. Concurrent runs: the advisory lock serializes them; each file is applied once.
 await withDb('concurrent', async db => {
   const dir = dirWith(ALL)

@@ -120,3 +120,12 @@ Selection is round-robin across evidence types, one suggestion per crawler, max 
 Bell Work uses server clock timestamps and the actual enrolled classroom. Schedule defaults are only those supplied (8.1, 8.2, 7.3, 7.4); Wednesday is automatic, delays are explicit date overrides, and sixth-grade times require configuration. Saved Season Control holidays and active-season bounds apply; no competing academic calendar is created. Each class can select a different lesson. Preparation/publication are explicit teacher actions, with frozen question/guidance/roster evidence.
 
 Post-cutoff check-ins are private silent H.A.L.L. panels, not public announcements or reward events. Attendance is never inferred from missing work. Teacher-confirmed absence survives later submissions, with a private discrepancy alert. Finalizing recap does not freeze responses. Makeup windows preserve the original session/date and teacher absence. No new achievements or XP are granted in A–C; future eligibility needs verified evidence and import dedupe. Polling, not a new external scheduler, refreshes pages. No hosted migrations or scheduler activation.
+
+## Sprint 18 · Curriculum engine: what is deliberately not automated
+
+- **No lesson is ever completed automatically by date.** The teacher selects *Mark complete*. "Behind" on the dashboard is information only.
+- **No pacing change is applied without a preview.** Postpone, repeat, insert, move and closure all show a *Preview shift* listing every changed date first. Skip also requires confirmation.
+- **Nothing is published on a schedule.** Publish Display + Bell Work is always a teacher action. The scheduler stays disabled, and no cron or external job was added.
+- **Boss checkpoint alignment is a preview.** It reports how curriculum Boss days (6th 13/24/43, 7th 13/29/38, 8th 8/23/40) compare with the game's week 3/6/9 encounters. It activates no policy, and changes no XP, eligibility, loot, keycards or achievements. Any future change to Boss timing needs the same approval as the Sprint 10 Boss criteria proposal.
+- The Mission Timer runs on the server clock only while a teacher has started it. Nothing starts it automatically.
+

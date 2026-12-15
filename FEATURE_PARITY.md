@@ -28,7 +28,8 @@ The summary table below is the original audit (Assignment 2) and is kept as hist
 | Student account management | ✅ Roster import, Student Management, orientation (Sprint 13); account security (Convergence H) |
 | Class display (Bell Work, today's plan) | ✅ Lesson Library and classroom display (Sprint 11, integrated in the Convergence) |
 | Bell Work, attendance, weekly grading, Canvas, family reports | ✅ Beyond OASIS (Convergence; Sprint 16: multilingual PDFs, stale-grade protection) |
-| Mission Timer | ❌ Still missing: listed in navigation without a page (feature freeze in Sprint 16) |
+| Mission Timer | ✅ Sprint 18 (`feature/curriculum-engine`): presets, custom time, pause/resume/extend/reset, server-stored timing, full-screen projector, H.A.L.L. lines, quiet mode and reduced motion. Needs migration 012 |
+| Pacing guide / quarterly curriculum | ✅ Beyond OASIS, Sprint 18: workbook import with review, stable IDs, separate pacing for each class, Publish Display + Bell Work from the plan, quarterly dashboard, Boss alignment preview. Needs migration 011. See CURRICULUM_WORKFLOW.md |
 
 On hosted, everything after migration 004 still needs the approved upgrade (docs/HOSTED_UPGRADE_RUNBOOK.md). No original OASIS, Miller Bell Work, Miller Derby or Miller Compass code was modified.
 

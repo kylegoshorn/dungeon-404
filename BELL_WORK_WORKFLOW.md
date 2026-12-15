@@ -4,6 +4,20 @@
 
 Sprint 11 delivers Milestones A–C: Lesson Library / classroom display, school schedules / Bell Work, and live attendance / recap. Milestones D–G are **not implemented**: weekly grading and XLSX, Gemini import, Canvas matching/export, permanent profile histories and parent PDFs, and Bell Work achievements. No placeholder grading/report buttons are enabled. This release must not be represented as a replacement for the complete Google Forms/Sheets/Gemini/Canvas workflow yet.
 
+## Sprint 18: driven by the pacing guide
+
+On `feature/curriculum-engine` the day usually starts from **Class Pacing & Today** (`/teacher/pacing`), not the Lesson Library. See CURRICULUM_WORKFLOW.md.
+1. Choose the class. Today's suggested lesson shows its location, its opening type and the actual Bell Work question.
+2. Choose **Preview display** or **Customize first**, then **Publish Display + Bell Work**. This calls `publishLesson`, which uses the same snapshot, roster and deadline rules as below.
+3. Opening types:
+   - **required written**: normal Bell Work.
+   - **optional written**: students may answer. They are rostered `not required`, and the day never counts in a denominator.
+   - **Typing.com / other / none**: the display is published and no Bell Work session is created.
+4. The location (for example, LGI Room) appears on the student Bell Work card and on the projector.
+5. Schedules are unchanged. 8.1, 8.2, 7.3 and 7.4 use the standard, Wednesday and two-hour-delay defaults. **6th-grade times have not been provided and must be configured.**
+6. The Mission Timer is separate and never changes a Bell Work deadline.
+7. Gemini export still reads the published snapshot's question and approved guidance only.
+
 ## Daily teacher workflow
 
 1. Choose the classroom using the persistent selector. Open **Today’s lesson** from the Command Center.
@@ -136,6 +150,9 @@ Development and screenshots use fictional data only. School approval for Gemini 
 Before real enrollment, set an approved retention period and a process for access, correction and deletion. This release has no production deletion or retention job. Define who may approve grades and export reports. Confirm the manual pseudonymous Gemini workflow and handling on school accounts separately. Never send real records to ChatGPT, Claude or any unapproved provider. A checklist is in docs/SECURITY_AUDIT.md.
 
 ## Remaining limitations
+
+- Sprint 18: the curriculum engine and Mission Timer need migrations 011 and 012 (separate approval; activation procedure in CURRICULUM_WORKFLOW.md §6). The real pacing workbook has not been imported yet; verification used a synthetic fixture.
+
 
 - Bell Work uses five-second polling, and preparing a session is an explicit teacher step.
 - Sixth-grade schedules require setup.

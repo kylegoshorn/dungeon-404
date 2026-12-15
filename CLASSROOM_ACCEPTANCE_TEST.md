@@ -13,7 +13,7 @@ A printable checklist for testing Dungeon 404 at school **before any real studen
 | Tester(s) | |
 | Address tested | `https://dungeon-404.vercel.app` or the approved testing address (docs/RELEASE_DOMAINS.md) |
 | Release | commit shown in HANDOFF.md |
-| Database state | `/api/health` → migrations listed: 001–004 only ☐ · all 13 ☐ |
+| Database state | `/api/health` → migrations listed: 001–004 only ☐ · all 13 ☐ · all 15 (Sprint 18: + 011, 012) ☐ |
 
 If only 001–004 are listed, the Bell Work, grading and report checks show "Unavailable · migration … requires approval". Record them as **n/a (pending migration)**, not as failures.
 
@@ -122,6 +122,18 @@ Use a real classroom iPad in Safari. The automated runs used Chromium with an iP
 | 14.1 | A student forgets their code. The teacher resets it on the student's page, and the new card prints. The old code no longer works. | ☐ |
 | 14.2 | Eight wrong codes within 10 minutes lock the account. The teacher clears the lockout with a reason, and it appears in Audit History. | ☐ |
 | 14.3 | A student can't open teacher pages (they are sent back to `/crawler`). 🖥 | ☐ |
+
+## 16. Curriculum engine and Mission Timer (Sprint 18; needs migrations 011 + 012)
+| # | Check | Result |
+|---|---|---|
+| 16.1 | Upload the real pacing workbook. The preview counts match the workbook: 6th 43 numbered, 7th 38, 8th 40, 121 in total; 44 instructional days. Write down any warnings. 🖥 (fixture only) | ☐ |
+| 16.2 | Re-upload the same file. The preview shows all rows unchanged and 0 new. 🖥 | ☐ |
+| 16.3 | 7th grade, Feb 12: **LGI Room** is shown in large type on Today, the Command Center, the projector and the student iPad. 📱 | ☐ |
+| 16.4 | Publish Display + Bell Work. The projector question matches the question on a student iPad. Teacher notes do not appear anywhere students can see. 📱 | ☐ |
+| 16.5 | 6th grade, a Typing.com day: the display is published with no Bell Work, and no student shows as missing. 🖥 | ☐ |
+| 16.6 | Postpone a lesson in one class. Another class of the same grade is unchanged. 🖥 | ☐ |
+| 16.7 | Mission Timer: start 3 min on the teacher laptop, then refresh. The projector shows the same time (±1 s) in full screen and is readable from the back row. 📱 | ☐ |
+| 16.8 | Mission Timer chime: it plays on the projector speakers only when it is enabled and quiet mode is off. In quiet mode it is silent. 📱 | ☐ |
 
 ## 15. Sign-off
 | | |

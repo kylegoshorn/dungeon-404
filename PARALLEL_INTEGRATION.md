@@ -2,6 +2,13 @@
 
 `feature/crawler-intake` (Claude) and `feature/intelligent-classroom` (ChatGPT Work) are merged into one branch. Any further parallel work should branch from `feature/convergence`.
 
+**Sprint 18 (`feature/curriculum-engine`, from `181190b`):** adds two additive migrations: **`011_curriculum_engine.sql`** (7 tables: curriculum imports, quarters, items, item versions, pacing plans, pacing entries, curriculum links) and **`012_mission_timer.sql`** (`mission_timers`). No existing migration file was changed. The **next free numbers are now 013** (Bell Work / classroom block) **and 071** (security block). Shared pieces other work must respect:
+- `lessonBody` gains the optional fields `openingMode`, `opening`, `location`, `standards`, `assessments`, `curriculumWorld`, `curriculumKey` and `dayLabel`. `publicLesson` allowlists all of them except `curriculumKey`. Notes and guidance are still excluded.
+- `publishLesson()` in `src/lib/bell-work/server.ts` is the new entry point for publishing. A non-written opening (Typing.com, other, none) publishes the display only. Written lessons still go through `publishWithBell`, which is unchanged.
+- An optional written lesson rosters students as `not required`.
+- `saveDisplay()` accepts an optional `{ week }` override.
+- The Mission Timer is independent of Bell Work tables.
+
 **Sprint 16:** `feature/launch-candidate` continues from `feature/convergence` @ `0c7641c`. It is now the integration point for new work. No new migrations were added, so the next free numbers are still 011 and 071. New shared pieces: `src/lib/sheets/pdf-write.ts` (Unicode PDF writer, bundled fonts in `assets/fonts/`, `fontkit` as a server-external package), and staleness fields on `weekGrade` (`stale`, `staleReason`), which Canvas export and reports read. Any new grade consumer must respect `stale`.
 
 ## Migrations (filename order)
@@ -9,12 +16,12 @@
 |---|---|---|---|
 | 001–004 | core, CFU, broadcast, weekly XP | hosted | — |
 | 005–006 | season automation, classroom quiet | Claude | 001 |
-| 007–049 | 007 lessons, 008 Bell Work, 009 attendance, **010 grading** | Work (007–009), Convergence (010) | 010 needs 008 + 009 |
+| 007–049 | 007 lessons, 008 Bell Work, 009 attendance, **010 grading**, **011 curriculum engine**, **012 Mission Timer** | Work (007–009), Convergence (010), Sprint 18 (011–012) | 010 needs 008 + 009; 011 needs 007; 012 needs 001 |
 | 050–059 | 050 Hall of Legends | Claude | 001 |
 | 060–069 | 060 crawler intake | Claude | 001, 004 |
 | 070–079 | **070 account security** | Convergence | 001 |
 
-The next free numbers are 011 in the Bell Work block and 071 in the security block. Never rename an applied file.
+The next free numbers are **013** in the Bell Work block and 071 in the security block (Sprint 18 took 011 and 012). Never rename an applied file.
 
 ## Shared contracts
 - **Identity:** `students.user_id` is the key everywhere. Bell Work freezes `bell_roster.classroom_id` at preparation. Intake owns `student_code`, `enrollment_history` and `student_contacts.canvas_user_id`, which Canvas export uses as its verified ID.

@@ -1,0 +1,184 @@
+# CURRICULUM_WORKFLOW — the quarterly curriculum engine (Sprint 18)
+
+The pacing guide drives the school day. Choose a class period, see today's suggested lesson, review it, make temporary edits if needed, then **Publish Display + Bell Work**. Each class period moves at its own pace.
+
+> **Status: preview only** (branch `feature/curriculum-engine`). This needs two migrations, `011_curriculum_engine.sql` and `012_mission_timer.sql`, which are **not applied** to the hosted database. Until they are, every page in this guide shows an "Unavailable · migration … requires approval" notice. Nothing else changes.
+
+> **The real workbook has not been tested yet.** `Computer_Science_Pacing_Guide_Final.xlsx` was not in the repository, on this machine or in the connected Google Drive. All the counts below come from a **synthetic fixture** with the same structure as the brief (`tests/fixtures/pacing-workbook.ts`). Upload the real file to the preview and compare the preview counts with the table in §1.
+
+| Where | What |
+|---|---|
+| Learning → **Pacing Guide & Curriculum** `/teacher/curriculum` | Upload the workbook, review, apply, see import history, download the original |
+| Learning → **Class Pacing & Today** `/teacher/pacing` | One class at a time: today's lesson, publish, and pacing changes |
+| `/teacher/curriculum/dashboard` | Quarterly Pacing Dashboard: every class side by side, plus the Boss alignment preview |
+| `/teacher/curriculum/item?id=…` | One curriculum item: content, version history and linked resources (CFU, Code.org, slides, and so on) |
+| Administration → **Mission Timer** `/teacher/timer`, projector `/display/timer` | Classroom countdown timer (separate from Bell Work) |
+
+---
+
+## 1. Upload or update the pacing guide
+
+1. Open **Pacing Guide & Curriculum** and choose the `.xlsx` file. The app reads the file **as data only**:
+   - Formulas, macros, scripts and external links are never run. A formula cell uses its saved value, and you get a warning.
+   - Limits: 4 MB file, 24 worksheets, 3,000 rows, 80 columns, plus ZIP-size and compression limits. Encrypted workbooks are refused.
+   - The original file is kept unchanged. **Original file** downloads it again.
+2. **Review** (nothing is saved yet). The review screen shows:
+   - Quarter: start, end, days off, the instructional-day count, and the count the workbook states.
+   - Each grade: numbered days, flex, makeup, optional project, wrap-up, and Bell Work counts by opening type.
+   - Warnings: duplicates; weekend, day-off or out-of-quarter dates; dates out of order; Bell Work with no question; missing content; calendar conflicts.
+   - Every row marked **New**, **Unchanged** or **Updated**, with a field-by-field comparison for updates.
+   - Existing items that are not in this workbook. These are never deleted. You choose whether to retire them.
+3. Choose the grades to apply. For each row, you can:
+   - Change the **opening type**: required written Bell Work, optional written, Typing.com, other activity, or none.
+   - Choose a decision: *Create*, *Update the matched item (keeps its history)*, *Keep the existing version*, *Treat as a new item*, or *Skip this row*.
+4. **Apply**. You get a receipt, and an entry is written to the audit history.
+
+**Stable IDs and re-importing.** Each item gets a curriculum ID that does not depend on its date, day number, title or row. On re-import, rows are matched in this order:
+1. Same ID
+2. Identical content
+3. Same title
+4. Nearest same title
+5. Similar title within one position
+
+Weaker matches are flagged for review. Re-uploading the same workbook gives *all unchanged, 0 new*. An update creates a new item version; **published snapshots, Bell Work questions and student responses are never changed**.
+
+**Columns read:** Done, Date, Day #, World, Lesson / Activity, Opening Routine, Bell Work, Success Looks Like, Learning Objective, Main Lesson, Assessment / Assignment, Standards — What This Means for Me, and Teacher Notes (private).
+- Optional columns are accepted when present: Location / Room, Materials, Slides, Vocabulary and similar.
+- Blank cells stay blank; nothing is made up.
+- **Teacher Notes never reach the projector or student devices.**
+- A location can come from a Location/Room column or from "Location:" / "LGI" in the notes. It appears in large type on Today's Lesson, the Command Center and the projector.
+
+**Opening types**
+- **6th grade:** Typing.com. Never counted as missing Bell Work.
+- **7th grade:** 35 written Bell Work days. Orientation, midterm and final are "other" (no required response). The wrap-up is optional.
+- **8th grade:** 40 written days.
+- Non-response days create no required records and never increase the grading denominator.
+
+**Synthetic fixture results** (the real file may differ; compare after uploading)
+
+| | Numbered days | Flex / other | Written Bell Work |
+|---|---|---|---|
+| Quarter | Jan 5 – Mar 10, 2027; days off Jan 18, Feb 3, Feb 15; **44 instructional days** | | |
+| 6th | 43 | 1 flex activity + optional project day | Typing.com (0 required) |
+| 7th | 38 | 6 flex + unnumbered wrap-up | 35 required, 3 other, wrap-up optional |
+| 8th | 40 | 4 flex | 40 required |
+| Total | **121** | 133 items saved | |
+
+Sixth-grade pacing preserved:
+- Makeup days: 18, 25, 32, 33.
+- Feb 24: Day 34, Design Process L14. Feb 25: Day 35, L16.
+- Feb 26 and Mar 1: Days 36–37, Intro App Lab. Mar 2: Day 38, App Planning.
+- Mar 3–5: Days 39–41, App Creation. Mar 8: Day 42, App Creation Day 4 (if needed).
+- Mar 9: flex. Mar 10: Day 43, Boss Battle 3 + wrap-up.
+
+Seventh-grade podcast: Day 26 (listen and plan); Day 27 on Feb 12 and Day 28 on Feb 16 are in the **LGI room**.
+
+## 2. Daily use: today's lesson
+
+1. Open **Class Pacing & Today** and choose the class tab. The class you pick is remembered. The first time, select **Create this class’s pacing plan**.
+2. **Today** shows the suggested lesson: day label, location badge, opening type, Bell Work question, objective and assessment. **Previous** and **Next** sit beside it.
+3. Choose **Preview display** to see exactly what students will see, or **Customize first (temporary edits)** to change today's display only. The curriculum is not changed.
+4. Choose **Publish Display + Bell Work**. For Typing.com or other non-written days, the button reads **Publish display (no written Bell Work)**.
+   - The projector and student devices show the **same snapshot**.
+   - Bell Work opens 15 minutes before the bell. The on-time deadline is bell + 3 minutes, and late work is accepted until class ends.
+   - Times use the school clock (America/Indiana/Indianapolis). The standard, Wednesday and two-hour-delay schedules for periods 8.1, 8.2, 7.3 and 7.4 are built in.
+   - **6th-grade bell times have not been provided. Set them in the Bell Work schedule before publishing sixth-grade Bell Work.**
+5. After class, choose **Mark complete**. **Nothing is ever completed automatically by date.**
+
+Display modes:
+- **Automatic:** the lesson as written.
+- **Customized:** your temporary edits for today.
+- **Manual:** inserted days, such as flex or review, that have no curriculum lesson.
+
+## 3. Independent pacing and flex days
+
+Each class period has its own plan. Moving one class never moves another. In the plan table, pick an action for a row, then **Preview**.
+
+| Action | What it does |
+|---|---|
+| Mark complete | Records the completion date |
+| Repeat next day | Teaches the lesson again tomorrow; later lessons shift |
+| Postpone one day | Later lessons shift by one instructional day |
+| Skip… | Requires confirmation; history keeps a record of the skip |
+| Insert makeup / review / flex day after | Adds a day; later lessons shift |
+| Move to a date… | Moves the lesson to a date and re-flows the rest |
+| Not needed → flex day | For example, the optional project day or App Creation Day 4. Becomes flex time; **no dates move** |
+| Closure / snow day | Adds a day off for this class and shifts the plan |
+
+**Preview shift** lists every date that would change before you choose **Apply**.
+- If lessons run past the end of the quarter, they keep their order with no date, and a warning says *no longer fits*.
+- Completed, skipped and published days are frozen, so history is never rewritten.
+- If two screens change the same plan, the second change is refused and asks you to refresh.
+
+## 4. Dashboard, Boss checkpoints and connections
+
+**Quarterly Pacing Dashboard**
+- One card per class period: lessons, flexible time, pace (days behind or ahead of the plan), conflicts, upcoming assignments and Boss Battles.
+- "Behind" counts past planned days not yet marked complete.
+
+**Boss checkpoint alignment** (preview only)
+- Curriculum days: 6th 13/24/43, 7th 13/29/38, 8th 8/23/40.
+- These are compared with the game's encounters in weeks 3, 6 and 9, and differences are listed.
+- **Nothing changes:** XP, levels, Boss eligibility, loot, keycards and achievements stay the same. Boss completion still requires verified academic evidence.
+
+**Connections** (curriculum item page)
+- Link an existing CFU lesson for the same grade, or an `https://` resource: project, mini-challenge, quiz, Boss, Canvas, Code.org, slides or other.
+- The CFU bank is not copied, and no IDs are invented.
+
+**Grading**
+- Gemini exports still use the published snapshot's lesson, week, actual question and approved guidance only.
+
+## 5. Mission Timer
+
+- Presets: 1, 2, 3, 5, 10, 15, 20 and 30 minutes, or a custom time up to 180 minutes.
+- Controls: Start, Pause, Resume, +1 min, +5 min, Reset. An optional label appears on the projector.
+- The server stores the timer:
+  - Refreshing the page, a second device and `/display/timer` all show the same countdown.
+  - If two screens give different instructions at once, the second is refused.
+- **Full screen** on the projector shows H.A.L.L. lines that change with the timer's state.
+- The optional end-of-timer chime plays only on the projector, and is silent when the class is in quiet mode. Reduced motion turns off the animations.
+- The timer is **separate from Bell Work**: it never reads or changes a Bell Work deadline.
+- The lesson projector has a **Mission Timer** button.
+
+## 6. Activating on the hosted database (separate approval required)
+
+`scripts/hosted-upgrade.sh` is the approved Sprint 17 procedure. It accepts **exactly** the nine approved migration files and refuses any other file, so it refuses this branch. That is intended. Activation is two separate steps:
+
+**Step A: Sprint 17 (already approved).** Run it from a `staging` / `181190b` checkout, **not** this branch:
+`git checkout 181190b && bash scripts/hosted-upgrade.sh prepare`, then `… migrate`.
+
+**Step B: Sprint 18 (needs its own approval).** Only after Step A has succeeded and the teacher approves 011 and 012:
+
+| File | SHA-256 |
+|---|---|
+| `011_curriculum_engine.sql` | `750fe6685e9aede9240e491c3ce3f33b81c586b4eb3b9b02b4b09c24755f6cc4` |
+| `012_mission_timer.sql` | `6c7610173f761bc8bcc1b5180346dabfe4f08424f327510cf53bf38d9b9f3c60` |
+
+Both files are additive: new tables only, RLS on, and Data API (`anon` / `authenticated`) access revoked. They change no existing table.
+
+1. **Read-only pre-check.** `schema_migrations` must list exactly the 13 files of the Sprint 17 state, and the tables `curriculum_items` and `mission_timers` must not exist.
+2. **Backup and restore check (teacher's computer, PostgreSQL 17).**
+   - `pg_dump -Fc` the project using the Session pooler connection string.
+   - `pg_restore` it into a local PostgreSQL 17 database.
+   - Confirm that row counts and `schema_migrations` match the hosted database.
+3. **Rehearse on the restored copy.** From a checkout of the approved commit, run:
+   `DATABASE_URL=<local restored copy> AUTO_MIGRATE=false npm run db:migrate`
+   It must print `Applied migrations: 011_curriculum_engine.sql, 012_mission_timer.sql` and nothing else.
+4. **Apply to hosted.** Run the same command with the hosted URL. The runner applies both files in one transaction, under an advisory lock.
+5. **Post-check.**
+   - RLS is on for the 8 new tables.
+   - There are 0 `anon` / `authenticated` grants.
+   - The new tables are empty.
+   - Existing record counts and the Bell Work checksum are unchanged.
+6. **Rollback.** Restore the backup. If the tables are still empty, an alternative is to drop the 8 new tables and delete the two `schema_migrations` rows.
+
+`AUTO_MIGRATE` stays `false`. Step B has been rehearsed locally in the scenario `curriculum_activation` of `scripts/rehearse-migrations.ts`:
+- Starting point: the Sprint 17 state with a published lesson and an answered Bell Work.
+- Result: only 011 and 012 were applied, and records, the Bell Work checksum and the published snapshot are unchanged.
+
+## 7. Known limitations
+
+- **The real workbook has not been verified.** See the note at the top.
+- Re-importing updates curriculum items, but **does not add new items to class plans that already exist**. A plan created after the import includes them. Use *Insert … day after* to add one by hand.
+- 6th-grade bell times must be entered by the teacher.
+- iPad checks used Playwright's *iPad Pro 11* emulation in Chromium, not a physical iPad or Safari.

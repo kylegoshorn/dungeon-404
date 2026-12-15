@@ -8,6 +8,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/curriculum-engine` | Sprint 18, The Quarterly Curriculum Engine, from `181190b`. Preview only. Not merged, and **staging has not been advanced** (waiting for review). Adds migrations 011 and 012 (not applied anywhere hosted). |
 | `feature/launch-candidate` | Sprint 16, The Launch Candidate: reliability, defects, security and deployment readiness on top of `feature/convergence` @ `0c7641c`. Feature freeze. Preview only, not merged. **Integration point for new work.** |
 | `feature/convergence` | The Convergence: `feature/crawler-intake` (Claude, Sprints 5–13) + `feature/intelligent-classroom` (ChatGPT Work, Sprint 11 A–C) in one application, then the remaining Bell Work operations, grading, exports and reports. Preview only, not merged. |
 | `feature/crawler-intake` | Sprint 13: roster import, Quarterly Setup Wizard, student management, student orientation, security audit, migration rehearsal, launch readiness. Preview only, not merged. Based on `feature/hall-of-legends` @ `29c2b4d`. |
@@ -17,6 +18,49 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | `feature/professional-navigation` | Sprint 4 interface foundation and navigation. Preview only. Based on `bfc6ff41846128600dbcdb4a8356a8b4d7911488`. |
 | `feature/recovered-crawler-art` | ChatGPT Work's painted-art integration (4 commits). Preserved unchanged. |
 | `feature/backend-stability` | Built on top of the art branch: backend stability → feature-parity audit → CFU → Sprint 3 (Broadcast Room, weekly XP import). Identical to `main` after finalization. Every push gets a Vercel *preview* deployment. |
+
+---
+
+## Sprint 18 — The Quarterly Curriculum Engine (`feature/curriculum-engine`, preview only)
+
+Built from `181190b`. `staging` and `main` were not touched. **Read CURRICULUM_WORKFLOW.md first.**
+
+| Milestone | Commit | What |
+|---|---|---|
+| A+B | `8a58347` | Safe read-only XLSX reader; workbook validation and review; stable curriculum IDs; reviewed re-import; receipts and audit; original file kept |
+| C+D | `85e0690` | Separate pacing plan for each class (complete, repeat, postpone, skip, insert, move, to-flex, closure, all previewed first); Publish Display + Bell Work from the plan; opening types; location |
+| E | `a8e00b1` | Quarterly Pacing Dashboard; Boss checkpoint alignment preview; links to CFU and resources reviewed by the teacher |
+| F | `463fa59` | Mission Timer (`/teacher/timer`, `/display/timer`), migration 012 |
+| G | this commit | Activation rehearsal scenario, docs |
+
+**The real workbook was not available.** `Computer_Science_Pacing_Guide_Final.xlsx` was not in the repository, on this machine or in the connected Google Drive. Every count was verified on the synthetic fixture `tests/fixtures/pacing-workbook.ts`, which mirrors the brief:
+- 6th 43 numbered days, 7th 38, 8th 40; 121 in total.
+- 44 instructional days; 133 items in total, including flex and wrap-up days.
+- 7th grade: 35 written Bell Work days plus 3 other; LGI on Days 27 and 28.
+
+The teacher should upload the real file and compare.
+
+**Migrations.**
+- New, additive: `011_curriculum_engine.sql` (7 tables) and `012_mission_timer.sql` (1 table). Both have RLS on and Data API grants revoked.
+- **Not applied to any hosted database.**
+- The nine Sprint 17 files and `scripts/hosted-upgrade.sh` are byte-identical to `181190b`. That script refuses this branch on purpose. Run the Sprint 17 upgrade from `181190b`/`staging`, then the separately approved 011/012 activation (CURRICULUM_WORKFLOW.md §6).
+- Next free migration numbers: **013** and **071**.
+
+**Verification.**
+- Tests: full suite (PGlite) **186/186 pass**: the original 176, plus 10 new for curriculum import, pacing, Boss alignment and the Mission Timer. The navigation test now expects Mission Timer to be a working route.
+- tsc: OK. `next build`: OK.
+- `scripts/rehearse-migrations.ts` on local PostgreSQL 16: **6/6 PASS**, including the new `curriculum_activation` scenario. It starts from the Sprint 17 state with Bell Work history and applies only 011+012; records, the Bell Work checksum and the published snapshot are unchanged.
+- Browser: `scripts/curriculum-e2e.cjs` on a local production build in Chromium, **12/12 steps PASS, 0 console errors**. Screenshots are in `docs/curriculum-engine/`.
+- iPad checks used Playwright *iPad Pro 11* emulation, **not a physical device**.
+
+**Preview.** https://dungeon-404-git-feature-curriculum-engine-degenrates.vercel.app (READY at `463fa59`). It uses the hosted demo database (001–004), so the curriculum and timer pages there show the "migration requires approval" notice. A full demonstration needs the approved activation, or a local run.
+
+**Known limitations.**
+- Re-import does not add new items to existing class plans.
+- 6th-grade bell times have not been provided.
+- The Boss alignment is a preview only; no progression policy changed.
+
+Unchanged: Bell Work achievements are unpublished (0 XP), the scheduler is disabled, no environment variable or protection setting changed, the repository stays public, and no OASIS or Miller code was touched.
 
 ---
 
