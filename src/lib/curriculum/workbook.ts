@@ -49,6 +49,8 @@ export type CurriculumRow = {
 
 export type GradeSheet = {
   grade: Grade
+  /** Instructional dates with no row for this grade (flex time the workbook leaves open). */
+  openDates?: string[]
   sheet: string
   headerRow: number
   columns: Record<string, string>
@@ -167,7 +169,8 @@ function tagsFor(title: string, dayText: string): string[] {
   if (/mid[\s-]?term|final exam|\bfinal\b|\bexam\b/i.test(t)) tags.push('exam')
   if (/orientation|syllabus|welcome/i.test(t)) tags.push('orientation')
   if (/\breview\b/i.test(t)) tags.push('review')
-  return tags
+  // A flex day that lists "makeup, review or extension" as its uses is a flex day, not a makeup or review day.
+  return tags.includes('flex') ? tags.filter(t => t !== 'makeup' && t !== 'review') : tags
 }
 function kindFor(numbered: boolean, tags: string[]): ItemKind {
   if (!numbered) return tags.includes('flex') ? 'flex' : 'activity'
@@ -187,6 +190,14 @@ export function classifyOpening(grade: Grade, opening: string, bellWork: string,
     if (hit) return { mode: hit[1], reason: `Opening Mode column: “${explicit}”`, question: hit[1].startsWith('written') ? question : '' }
   }
   if (question && /^typing(\.com)?\b/i.test(question)) question = ''
+  // "N/A" means no response is expected. "N/A — exam day" / "N/A — orientation" names the activity instead.
+  const na = /^n\/?a\b\s*[-–—:]?\s*(.*)$/i
+  const bellNa = na.exec(bellWork.trim()), openNa = na.exec(opening.trim())
+  if (bellNa || (!question && openNa)) {
+    const m = (bellNa ?? openNa)!, src = bellNa ? 'Bell Work' : 'Opening Routine'
+    return m[1] ? { mode: 'other' as OpeningMode, reason: `${src} column: “${(bellNa ? bellWork : opening).trim().slice(0, 60)}” (no written response)`, question: '' }
+      : { mode: 'none' as OpeningMode, reason: `${src} column: N/A`, question: '' }
+  }
   if (!question && (/typing/i.test(opening) || (grade === '6th' && !opening)))
     return { mode: 'typing' as OpeningMode, reason: opening ? 'Opening routine mentions Typing.com' : 'Sixth grade with no written question', question: '' }
   if (question) {
@@ -208,7 +219,7 @@ export function detectLocation(explicit: string, fields: [string, string][]): { 
   if (explicit) return { location: explicit.slice(0, 80), source: 'Location column' }
   for (const [label, value] of fields) {
     const m = LOCATION_LABEL.exec(value)
-    if (m) return { location: m[1].split(/\s*[([]/)[0].trim().replace(/[.,]+$/, ''), source: label }
+    if (m) return { location: m[1].split(/\s*[([]|\s+[-–—]\s+/)[0].trim().replace(/[.,]+$/, ''), source: label }
   }
   for (const [label, value] of fields) {
     const m = KNOWN_ROOMS.exec(value)
@@ -254,11 +265,35 @@ function parseQuarterSheet(sheet: ReadSheet | undefined, date1904: boolean, issu
     else if (!q.end && /\b(end|last)\b/i.test(label) && !/weekend/i.test(label)) q.end = dates[0]
   }
   const hint = q.start ? { year: +q.start.slice(0, 4), month: +q.start.slice(5, 7) } : null
+  const OFF_LABEL = /(days?\s*off|no\s*school|holiday|closed|non[-\s]?instructional|break)/i
+  // Column layout: a "Days off" heading with the dates listed in the cells below it (one date per row).
+  // Those cells are read as one list, and any "January 18 | MLK Day — no school" note elsewhere names the date.
+  const offCells = new Set<string>()
+  const notes = new Map<string, string>()
+  for (const { cells } of firstPass) for (let c = 0; c + 1 < cells.length; c++) {
+    const a = cells[c], b = cells[c + 1]
+    if (typeof a === 'string' && typeof b === 'string' && b.trim() && !parseDateCell(b, date1904, hint)) {
+      const d = parseDateCell(a, date1904, hint); if (d) notes.set(d, `${a.trim()}: ${b.trim()}`.slice(0, 120))
+    }
+  }
+  firstPass.forEach(({ cells }, r) => cells.forEach((v, c) => {
+    if (typeof v !== 'string' || !OFF_LABEL.test(v)) return
+    let blanks = 0
+    for (let k = r + 1; k < firstPass.length && blanks < 40; k++) {
+      const cell = firstPass[k].cells[c] ?? null
+      const d = parseDateCell(cell, date1904, hint)
+      if (d) { blanks = 0; offCells.add(`${k}:${c}`); if (d !== q.start && d !== q.end) q.labelled.set(d, notes.get(d) ?? `Days off list (Quarter Setup cell ${String.fromCharCode(65 + c)}${k + 1})`) }
+      else if (typeof cell === 'string' && cell.trim()) break
+      else blanks++
+    }
+  }))
   let inOffList = false
-  for (const { label, cells } of firstPass) {
+  for (const [r, { label: rawLabel, cells: allCells }] of firstPass.entries()) {
+    const cells = allCells.map((v, c) => offCells.has(`${r}:${c}`) ? null : v)
+    const label = rawLabel
     const dates = cells.map(v => parseDateCell(v, date1904, hint)).filter(Boolean) as string[]
-    const isOffLabel = /(days?\s*off|no\s*school|holiday|closed|non[-\s]?instructional|break)/i.test(label)
-    if (/instructional\s*days/i.test(label) && !/non/i.test(label)) {
+    const isOffLabel = OFF_LABEL.test(label) && !offCells.size
+    if (/(instructional|school)\s*days/i.test(label) && !/non|target|planned/i.test(label)) {
       const n = cells.find(v => typeof v === 'number' && v > 0 && v < 200)
       if (typeof n === 'number') q.stated = n
     }
@@ -296,13 +331,15 @@ function parseGradeSheet(grade: Grade, sheet: ReadSheet, date1904: boolean, hint
   const get = (r: ReadSheet['rows'][number], key: string) => (colOf[key] == null ? '' : text(r[colOf[key]]?.value))
   for (let i = header.row + 1; i < sheet.rows.length; i++) {
     const r = sheet.rows[i] ?? [], rowNo = i + 1
-    const cells = r.map(c => text(c?.value))
+    // The Done checkbox column (an unchecked FALSE) is not content.
+    const cells = r.map((c, k) => k === colOf.done && typeof c?.value === 'boolean' ? '' : text(c?.value))
     if (!cells.some(Boolean)) continue
     if (cells.map(norm).filter(Boolean).every((v, k) => headerNorm.includes(v)) && cells.filter(Boolean).length >= 3) continue // repeated header
     const title = get(r, 'title'), dayText = get(r, 'day')
     const dateCell = colOf.date == null ? undefined : r[colOf.date]?.value
     const date = parseDateCell(dateCell ?? null, date1904, hint)
-    const dayNumber = /^\d{1,3}$/.test(dayText) ? Number(dayText) : typeof r[colOf.day]?.value === 'number' && Number.isInteger(r[colOf.day]!.value) ? (r[colOf.day]!.value as number) : null
+    const dayMatch = /^(?:day\s*#?\s*)?(\d{1,3})$/i.exec(dayText.trim())
+    const dayNumber = dayMatch ? Number(dayMatch[1]) : typeof r[colOf.day]?.value === 'number' && Number.isInteger(r[colOf.day]!.value) ? (r[colOf.day]!.value as number) : null
     const content = ['opening', 'bellWork', 'success', 'objective', 'agenda', 'assessment', 'standards', 'notes'].some(k => get(r, k))
     if (!title && !date && dayNumber == null) {
       const only = cells.filter(Boolean)
@@ -322,8 +359,9 @@ function parseGradeSheet(grade: Grade, sheet: ReadSheet, date1904: boolean, hint
     let world = get(r, 'world'), worldCarried = false
     if (world) lastWorld = world
     else if (lastWorld) { world = lastWorld; worldCarried = true }
-    const tags = tagsFor(title, dayText)
     const numbered = dayNumber != null
+    // An unnumbered row's World column often names its role ("Quarter Flex / Wrap-Up"); a numbered row's World is just its world.
+    const tags = tagsFor(numbered ? title : `${title} ${get(r, 'world')}`, dayText)
     const opening = get(r, 'opening'), rawBell = get(r, 'bellWork')
     const cls = classifyOpening(grade, opening, rawBell, tags, numbered, get(r, 'openingMode'))
     const notes = get(r, 'notes')
@@ -402,6 +440,12 @@ function validate(wb: ParsedWorkbook, unlabelled: Map<string, string>) {
     for (const [d, rs] of byDate) if (rs.filter(r => r.numbered).length > 1) issues.push({ level: 'warning', grade, row: rs[1].row, message: `${d}: ${rs.filter(r => r.numbered).length} numbered lessons share one date (calendar conflict).` })
     const days = [...byDay.keys()].sort((a, b) => a - b)
     for (let i = 1; i <= (days.at(-1) ?? 0); i++) if (!byDay.has(i)) issues.push({ level: 'warning', grade, message: `${g!.sheet}: Day ${i} is missing from the sequence.` })
+    // School days with no row at all: the workbook leaves them open (e.g. "38 planned · +6 flex days").
+    if (quarter.start && quarter.end) {
+      const open = instructionalDates(quarter.start, quarter.end, off).filter(d => !byDate.has(d))
+      g!.openDates = open
+      if (open.length) issues.push({ level: 'info', grade, message: `${open.length} school day${open.length === 1 ? '' : 's'} with no lesson in the workbook (${open.join(', ')}): open flex time. Undated flex or wrap-up rows are suggested for the first of these; nothing else is added.` })
+    }
     const carried = g!.rows.filter(r => r.worldCarried).length
     if (carried) issues.push({ level: 'info', grade, message: `${carried} rows had a blank World cell (usually a merged cell) and use the World above.` })
   }

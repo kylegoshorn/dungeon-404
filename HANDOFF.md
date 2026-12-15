@@ -33,10 +33,16 @@ Built from `181190b`. `staging` and `main` were not touched. **Read CURRICULUM_W
 | F | `463fa59` | Mission Timer (`/teacher/timer`, `/display/timer`), migration 012 |
 | G | this commit | Activation rehearsal scenario, docs |
 
-**The real workbook was not available.** `Computer_Science_Pacing_Guide_Final.xlsx` was not in the repository, on this machine or in the connected Google Drive. Every count was verified on the synthetic fixture `tests/fixtures/pacing-workbook.ts`, which mirrors the brief:
-- 6th 43 numbered days, 7th 38, 8th 40; 121 in total.
-- 44 instructional days; 133 items in total, including flex and wrap-up days.
-- 7th grade: 35 written Bell Work days plus 3 other; LGI on Days 27 and 28.
+**Real workbook: verified (follow-up commit).** The teacher uploaded `Computer_Science_Pacing_Guide_Final.xlsx` after the sprint. The workbook is not committed, because the repository is public.
+- The first attempt failed. The file uses prefixed XML, "Day N" text, "N/A —" openings, a column-based days-off list, and open-date flex days.
+- All of those are fixed and covered by `tests/curriculum-real-format.test.ts`, which uses fictional content.
+- Real results:
+  - 6th 43, 7th 38, 8th 40; 121 numbered; 44 instructional days; 123 items.
+  - 7th: 35 written, 3 no-response, optional wrap-up (suggested for Mar 3), LGI on Feb 12 and Feb 16.
+  - Open flex days: 7th 6, 8th 4.
+  - 0 warnings.
+- Browser flow on the real file: 12/12 steps, 0 errors (screenshots kept outside the repository).
+- Details are in CURRICULUM_WORKFLOW.md §1.
 
 The teacher should upload the real file and compare.
 
@@ -47,7 +53,7 @@ The teacher should upload the real file and compare.
 - Next free migration numbers: **013** and **071**.
 
 **Verification.**
-- Tests: full suite (PGlite) **186/186 pass**: the original 176, plus 10 new for curriculum import, pacing, Boss alignment and the Mission Timer. The navigation test now expects Mission Timer to be a working route.
+- Tests: full suite (PGlite) **188/188 pass** (after the real-workbook follow-up): the original 176, plus 10 new for curriculum import, pacing, Boss alignment and the Mission Timer. The navigation test now expects Mission Timer to be a working route.
 - tsc: OK. `next build`: OK.
 - `scripts/rehearse-migrations.ts` on local PostgreSQL 16: **6/6 PASS**, including the new `curriculum_activation` scenario. It starts from the Sprint 17 state with Bell Work history and applies only 011+012; records, the Bell Work checksum and the published snapshot are unchanged.
 - Browser: `scripts/curriculum-e2e.cjs` on a local production build in Chromium, **12/12 steps PASS, 0 console errors**. Screenshots are in `docs/curriculum-engine/`.

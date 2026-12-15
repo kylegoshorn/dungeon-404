@@ -32,6 +32,17 @@ export async function createPlan(q: Queryable, user: SessionUser, classroomId: s
     where owner_id=$1 and grade=$2 and retired_at is null order by sequence`, [user.id, cls.campaign_grade])
   if (!items.length) throw Error(`Import a ${cls.campaign_grade} grade pacing guide first.`)
   await q.query('insert into pacing_plans(classroom_id, quarter_id, created_by) values ($1,$2,$3)', [classroomId, quarterId, user.id])
+  // An undated, unnumbered row (a flex or wrap-up activity) is suggested for the next school day that the workbook
+  // leaves open after the row above it. Numbered lessons without a date stay unscheduled and are flagged as before.
+  const cal = await planDates(q, classroomId)
+  const used = new Set(items.map(it => it.planned_date).filter(Boolean))
+  let after: string | null = null
+  for (const it of items) {
+    if (it.planned_date) { after = it.planned_date; continue }
+    if (it.day_number != null || !cal) continue
+    const open = cal.dates.find(d => (!after || d > after) && !used.has(d))
+    if (open) { it.planned_date = open; used.add(open); after = open }
+  }
   let prev: string | null = null
   for (const [i, it] of items.entries()) {
     await q.query(`insert into pacing_entries(classroom_id, item_id, kind, origin, label, position, planned_date, same_day) values ($1,$2,$3,'curriculum',$4,$5,$6,$7)`,

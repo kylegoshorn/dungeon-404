@@ -151,7 +151,7 @@ Before real enrollment, set an approved retention period and a process for acces
 
 ## Remaining limitations
 
-- Sprint 18: the curriculum engine and Mission Timer need migrations 011 and 012 (separate approval; activation procedure in CURRICULUM_WORKFLOW.md §6). The real pacing workbook has not been imported yet; verification used a synthetic fixture.
+- Sprint 18: the curriculum engine and Mission Timer need migrations 011 and 012 (separate approval; activation procedure in CURRICULUM_WORKFLOW.md §6). The real pacing workbook was verified locally (CURRICULUM_WORKFLOW.md §1).
 
 
 - Bell Work uses five-second polling, and preparing a session is an explicit teacher step.

@@ -4,7 +4,7 @@ The pacing guide drives the school day. Choose a class period, see today's sugge
 
 > **Status: preview only** (branch `feature/curriculum-engine`). This needs two migrations, `011_curriculum_engine.sql` and `012_mission_timer.sql`, which are **not applied** to the hosted database. Until they are, every page in this guide shows an "Unavailable · migration … requires approval" notice. Nothing else changes.
 
-> **The real workbook has not been tested yet.** `Computer_Science_Pacing_Guide_Final.xlsx` was not in the repository, on this machine or in the connected Google Drive. All the counts below come from a **synthetic fixture** with the same structure as the brief (`tests/fixtures/pacing-workbook.ts`). Upload the real file to the preview and compare the preview counts with the table in §1.
+> **Verified on the teacher's real workbook** (`Computer_Science_Pacing_Guide_Final.xlsx`, SHA-256 `f5e1b19e…0e430`), on a local throwaway database. The workbook itself is not in this repository, which is public. The first attempt found format differences that the synthetic fixture did not have; see §1, "What the real workbook needed". Those are fixed and covered by `tests/curriculum-real-format.test.ts`, which uses fictional content.
 
 | Where | What |
 |---|---|
@@ -54,15 +54,32 @@ Weaker matches are flagged for review. Re-uploading the same workbook gives *all
 - **8th grade:** 40 written days.
 - Non-response days create no required records and never increase the grading denominator.
 
-**Synthetic fixture results** (the real file may differ; compare after uploading)
+**Real workbook results** (preview, then apply, on a local database)
 
-| | Numbered days | Flex / other | Written Bell Work |
+| | Numbered days | Flex | Opening |
 |---|---|---|---|
-| Quarter | Jan 5 – Mar 10, 2027; days off Jan 18, Feb 3, Feb 15; **44 instructional days** | | |
-| 6th | 43 | 1 flex activity + optional project day | Typing.com (0 required) |
-| 7th | 38 | 6 flex + unnumbered wrap-up | 35 required, 3 other, wrap-up optional |
-| 8th | 40 | 4 flex | 40 required |
-| Total | **121** | 133 items saved | |
+| Quarter | Jan 5 – Mar 10, 2027; days off Jan 18 (MLK Day), Feb 3, Feb 15; **44 instructional days** (the workbook states 44) | | |
+| 6th | 43 (makeups 18, 25, 32, 33; Day 42 "if needed"; Day 43 on Mar 10) | Mar 9 flex row | Typing.com 41, N/A 3 (Days 1–3) |
+| 7th | 38 (Day 38 Final Exam + Boss Battle 3 on Mar 2) | 6 open days (Mar 3–10); the undated wrap-up row is suggested for Mar 3 | 35 written, 3 no-response (orientation, midterm, final), wrap-up optional |
+| 8th | 40 (Day 40 Boss Battle 3 on Mar 4) | 4 open days (Mar 5–10) | 40 written |
+| Total | **121** | 123 items saved | 246 formula cells read as stored values; none evaluated |
+
+Warnings on the real file: none. Notes only:
+- the formula cells were read as stored values;
+- the empty "Additional Flex / Schedule Buffer" label row was skipped;
+- each grade's open flex days are listed.
+
+LGI room is detected from Teacher Notes on 7th Days 27 (Feb 12) and 28 (Feb 16).
+
+**What the real workbook needed.** These are fixed in the importer:
+- Its XML uses namespace prefixes (`<x:sheet>`), a byte-order mark and absolute part paths. Excel Online and the Open XML SDK save files this way. The first upload was refused with "no worksheets".
+- Day # is text: `Day 1`.
+- No-response openings are written `N/A`, `N/A — orientation` or `N/A — exam day`.
+- Days off are a column under "DAYS OFF THIS QUARTER", and "January 18 · MLK Day" is noted elsewhere on the sheet.
+- 7th and 8th flex days are open dates, not rows. The pacing plan and dashboard now count them, and the pacing page labels them **Open flex day**.
+- Location notes read `LOCATION: LGI room — Podcast Day 2…`; the badge shows just "LGI room".
+- A flex row listing "Makeup, Review or Extension" is a flex day, not a makeup day.
+- An unchecked Done box no longer counts as row content.
 
 Sixth-grade pacing preserved:
 - Makeup days: 18, 25, 32, 33.
@@ -178,7 +195,11 @@ Both files are additive: new tables only, RLS on, and Data API (`anon` / `authen
 
 ## 7. Known limitations
 
-- **The real workbook has not been verified.** See the note at the top.
+- Boss alignment on the real dates (preview only):
+  - 6th: Days 13 and 43 align with weeks 3 and 9. Day 24 falls in week 5, but the game's encounter is week 6.
+  - 7th: Days 13 and 29 align. Day 38 (Mar 2) falls in week 8, not week 9.
+  - 8th: Days 8, 23 and 40 fall in weeks 2, 5 and 8, but the game's encounters are weeks 3, 6 and 9.
+  - These are reported, not changed.
 - Re-importing updates curriculum items, but **does not add new items to class plans that already exist**. A plan created after the import includes them. Use *Insert … day after* to add one by hand.
 - 6th-grade bell times must be entered by the teacher.
 - iPad checks used Playwright's *iPad Pro 11* emulation in Chromium, not a physical iPad or Safari.

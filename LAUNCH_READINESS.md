@@ -7,7 +7,7 @@ This is the checklist to finish before real students use Dungeon 404. Last updat
 **Sprint 18 (`feature/curriculum-engine`, preview only; not on staging).**
 - What it adds: the quarterly curriculum engine and the Mission Timer, with two new additive migrations (011, 012) that are **not applied** anywhere hosted.
 - Before using it with real classes:
-  1. Upload the real `Computer_Science_Pacing_Guide_Final.xlsx` to a preview and compare its counts. It was unavailable during the sprint, so only a synthetic fixture was tested.
+  1. ✅ Real `Computer_Science_Pacing_Guide_Final.xlsx` verified locally: 43/38/40, 121 numbered, 44 days, 0 warnings. Re-upload it once the migrations are active.
   2. Configure 6th-grade bell times.
   3. Approve and run the separate 011/012 activation (CURRICULUM_WORKFLOW.md §6) **after** the Sprint 17 upgrade.
   4. Complete the new acceptance checks 16.1–16.8.

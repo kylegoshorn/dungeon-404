@@ -126,7 +126,7 @@ Use a real classroom iPad in Safari. The automated runs used Chromium with an iP
 ## 16. Curriculum engine and Mission Timer (Sprint 18; needs migrations 011 + 012)
 | # | Check | Result |
 |---|---|---|
-| 16.1 | Upload the real pacing workbook. The preview counts match the workbook: 6th 43 numbered, 7th 38, 8th 40, 121 in total; 44 instructional days. Write down any warnings. 🖥 (fixture only) | ☐ |
+| 16.1 | Upload the real pacing workbook. The preview counts match the workbook: 6th 43 numbered, 7th 38, 8th 40, 121 in total; 44 instructional days. Write down any warnings. 🖥 (verified locally on the real file: 0 warnings) | ☐ |
 | 16.2 | Re-upload the same file. The preview shows all rows unchanged and 0 new. 🖥 | ☐ |
 | 16.3 | 7th grade, Feb 12: **LGI Room** is shown in large type on Today, the Command Center, the projector and the student iPad. 📱 | ☐ |
 | 16.4 | Publish Display + Bell Work. The projector question matches the question on a student iPad. Teacher notes do not appear anywhere students can see. 📱 | ☐ |

@@ -95,7 +95,7 @@ export function PacingClient({ classroomId, className, grade, day, isToday, plan
     <section className="panel today stack" aria-label="Today’s lesson">
       <div className="row spread"><h2 style={{ fontSize: '1.1rem', textTransform: 'uppercase' }}>{isToday ? 'Today' : 'Viewing'} · {fmt(day)}</h2>
         <form className="row" action="/teacher/pacing"><input type="hidden" name="c" value={classroomId} /><label>Date<input type="date" name="d" defaultValue={day} /></label><button className="btn ghost">View</button></form></div>
-      {today.length ? today.map(r => <Today key={r.id} r={r} />) : <p>No lesson is planned for this date{calendar.dates.includes(day) ? '' : ' (not an instructional day)'}.</p>}
+      {today.length ? today.map(r => <Today key={r.id} r={r} />) : <p>{calendar.dates.includes(day) ? <><strong>Open flex day.</strong> No lesson is planned for this date, so it is free for makeup, review or extension. To schedule something, use <em>Insert … day after</em> on the day before.</> : 'No lesson is planned for this date (not an instructional day).'}</p>}
       {prepared && <div className="stack panel"><h3>Preview: exactly what the projector and student devices will show</h3>
         <LessonDisplay lesson={publicLesson(prepared.draft)} />
         <div className="row"><button className="btn primary" disabled={busy} onClick={publish}>{isWritten((prepared.draft.body.openingMode ?? 'written-required') as OpeningMode) ? 'Publish Display + Bell Work' : 'Publish display (no written Bell Work)'}</button>

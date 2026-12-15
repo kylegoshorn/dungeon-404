@@ -16,7 +16,8 @@ const { execFileSync } = require('child_process')
 const B = process.env.E2E_BASE ?? 'http://localhost:3418', DB = process.env.E2E_DB ?? 'd404cur', WB = process.env.E2E_WORKBOOK
 if (!/^d404[a-z0-9_]+$/.test(DB)) throw new Error('E2E_DB must be a local d404* database')
 if (!WB || !fs.existsSync(WB)) throw new Error('E2E_WORKBOOK must point at the synthetic fixture workbook')
-const OUT = path.resolve(__dirname, '../docs/curriculum-engine') + '/'
+// E2E_OUT keeps screenshots of a teacher's real workbook out of the repository; E2E_ITEMS is the expected item count.
+const OUT = path.resolve(process.env.E2E_OUT ?? path.join(__dirname, '../docs/curriculum-engine')) + '/', ITEMS = process.env.E2E_ITEMS ?? '133'
 fs.mkdirSync(OUT, { recursive: true })
 const sql = q => execFileSync('psql', ['-h', '127.0.0.1', '-p', '5499', '-U', 'postgres', DB, '-tAc', q]).toString().trim()
 const log = [], errs = []
@@ -41,16 +42,16 @@ const cls = g => sql(`select id from classrooms where campaign_grade='${g}' orde
       expect(sql('select count(*) from curriculum_items') === '0', 'preview writes nothing')
       await t.screenshot({ path: OUT + 'import-preview-desktop.png', fullPage: false })
       await t.locator('button[role=tab]:has-text("7th grade rows")').click()
-      await t.locator('tr:has-text("Podcast Project Day 2")').scrollIntoViewIfNeeded()
+      await t.locator('tr', { hasText: /Podcast\W+(Project )?Day 2/ }).first().scrollIntoViewIfNeeded()
       await t.screenshot({ path: OUT + 'import-rows-7th-lgi.png' })
       return '43 / 38 / 40 = 121 shown; nothing written'
     })
     await step('apply → receipt', async () => {
       await t.locator('button:has-text("Apply 6th, 7th, 8th grade curriculum")').click()
       await t.locator('text=Applied. The receipt').waitFor()
-      expect(sql('select count(*) from curriculum_items') === '133' && sql('select count(day_number) from curriculum_items') === '121', '133 items, 121 numbered')
+      expect(sql('select count(*) from curriculum_items') === ITEMS && sql('select count(day_number) from curriculum_items') === '121', `${ITEMS} items, 121 numbered`)
       await t.locator('h3:has-text("Receipt")').scrollIntoViewIfNeeded(); await t.screenshot({ path: OUT + 'import-receipt.png' })
-      return '133 items (121 numbered) + templates'
+      return `${ITEMS} items (121 numbered) + templates`
     })
     await step('re-upload same workbook → all unchanged', async () => {
       await t.goto(B + '/teacher/curriculum')
@@ -68,7 +69,7 @@ const cls = g => sql(`select id from classrooms where campaign_grade='${g}' orde
       await t.locator('text=Pacing plan ·').waitFor()
       await t.goto(B + `/teacher/pacing?c=${c7}&d=2027-02-12`)
       const today = await t.locator('section.today').innerText()
-      expect(/Record and Edit/.test(today) && /LGI Room/.test(today), 'today shows the LGI day')
+      expect(/Record (and|\+) Edit/.test(today) && /LGI room/i.test(today), 'today shows the LGI day')
       await t.locator('button:has-text("Preview display")').click()
       await t.locator('text=exactly what the projector').waitFor()
       await t.screenshot({ path: OUT + 'pacing-today-7th-preview-desktop.png' })
@@ -81,35 +82,39 @@ const cls = g => sql(`select id from classrooms where campaign_grade='${g}' orde
       await t.goto(B + `/display/lesson?c=${c7}`)
       const txt = await t.locator('main').innerText()
       const q = sql(`select snapshot->'body'->>'bellWork' from bell_sessions where classroom_id='${c7}'`)
-      expect(txt.includes(q) && /LGI Room/.test(txt) && !/reserved/.test(txt), 'projector content')
+      expect(txt.includes(q) && /LGI room/i.test(txt) && !/reserved|Teacher Notes|LOCATION:/i.test(txt), 'projector content')
       await t.screenshot({ path: OUT + 'projector-7th-lgi.png' })
       return 'question matches student snapshot; LGI Room shown; notes absent'
     })
     await step('6th grade: Typing.com publishes no Bell Work; Day 4 → flex preview', async () => {
       await t.goto(B + `/teacher/pacing?c=${c6}`)
       await t.locator('button:has-text("Create this class’s pacing plan")').click(); await t.locator('text=Pacing plan ·').waitFor()
-      await t.goto(B + `/teacher/pacing?c=${c6}&d=2027-01-06`)
+      await t.goto(B + `/teacher/pacing?c=${c6}&d=2027-01-11`)
       await t.locator('button:has-text("Preview display")').click()
       await t.locator('button:has-text("Publish display (no written Bell Work)")').click()
       await t.locator('text=no Bell Work session was created').waitFor()
       expect(sql(`select count(*) from bell_sessions where classroom_id='${c6}'`) === '0', 'no session for Typing.com')
       await t.goto(B + `/teacher/pacing?c=${c6}&d=2027-03-08`)
-      const row = t.locator('tr:has-text("App Creation Day 4")')
+      const row = t.locator('tr', { hasText: /App Creation\W+Day 4/ })
       await row.locator('select').first().selectOption('to-flex'); await row.locator('button:has-text("Preview")').click()
       await t.locator('text=No dates change.').waitFor()
       await t.screenshot({ path: OUT + 'pacing-6th-day4-to-flex-preview.png' })
       await t.locator('section.panel button:has-text("Apply")').click(); await t.locator('text=applied').waitFor()
       return 'no session; Day 4 now flex, no dates moved'
     })
-    await step('8th grade: insert review day → preview shows shift and overfill warning', async () => {
+    await step('8th grade: insert review day → preview shows the shift (and overfill when no days are open)', async () => {
       await t.goto(B + `/teacher/pacing?c=${c8}`)
       await t.locator('button:has-text("Create this class’s pacing plan")').click(); await t.locator('text=Pacing plan ·').waitFor()
       const row = t.locator('tbody tr').nth(4)
       await row.locator('select').first().selectOption('insert-review'); await row.locator('button:has-text("Preview")').click()
-      await t.locator('text=no longer fits').waitFor()
+      await t.locator('text=/date changes?:/').waitFor()
+      // With no open days left the last lesson no longer fits (synthetic fixture); with open flex days it moves into one.
+      const over = await t.locator('text=no longer fits').count()
+      const changes = await t.locator('ul.changes li').count()
       await t.screenshot({ path: OUT + 'pacing-8th-insert-review-preview.png' })
       await t.locator('section.panel button:has-text("Cancel")').first().click()
-      return 'shift preview with overfill warning; cancelled'
+      expect(sql(`select count(*) from pacing_entries where classroom_id='${c8}' and origin='inserted'`) === '0', 'preview wrote nothing')
+      return `shift preview: ${changes} date changes; ${over ? 'overfill warning shown' : 'absorbed by open flex days, no overfill'}; cancelled`
     })
     await step('Command Center and Lesson Library still load', async () => {
       for (const u of [`/teacher?c=${c7}`, `/teacher/lessons?c=${c7}`, `/teacher/bell-work?c=${c7}`]) { const r = await t.goto(B + u); expect(r.ok(), u) }

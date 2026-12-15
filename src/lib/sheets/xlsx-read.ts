@@ -87,9 +87,11 @@ const attr = (attrs: string, name: string) => {
   return m ? decodeXml(m[1]) : null
 }
 function xmlText(buf: Buffer, name: string): string {
-  const s = buf.toString('utf8')
+  const s = buf.toString('utf8').replace(/^\uFEFF/, '')
   if (/<!DOCTYPE/i.test(s)) fail(`Workbook part ${name} contains a DOCTYPE and was refused.`)
-  return s
+  // Some writers (Excel Online, the Open XML SDK) prefix every element: <x:sheet>, <x:c>, </x:t>. Element names are
+  // normalized to their local name so one reader handles both forms. Text is escaped XML, so a raw "<" only starts a tag.
+  return s.replace(/<(\/?)[A-Za-z_][\w.-]*:(?=[A-Za-z_])/g, '<$1')
 }
 /** Text of <t> runs, ignoring phonetic (<rPh>) runs. */
 function runText(xml: string): string {
@@ -141,7 +143,7 @@ export function readXlsx(input: Buffer | Uint8Array): ReadWorkbook {
     shared.push(runText(m[1] ?? ''))
   }
 
-  const sheetDefs = [...wb.matchAll(/<sheet\b([^>]*)\/?>/g)].map(m => ({ name: attr(m[1], 'name') ?? 'Sheet', rid: attr(m[1], 'r:id'), state: attr(m[1], 'state') }))
+  const sheetDefs = [...wb.matchAll(/<sheet\b([^>]*)\/?>/g)].map(m => ({ name: attr(m[1], 'name') ?? 'Sheet', rid: attr(m[1], 'r:id') ?? /(?:^|\s)[A-Za-z_][\w.-]*:id="([^"]*)"/.exec(m[1])?.[1] ?? null, state: attr(m[1], 'state') }))
   if (sheetDefs.length > XLSX_LIMITS.sheets) fail(`The workbook has too many worksheets (${sheetDefs.length}).`)
   const sheets: ReadSheet[] = []
   for (const def of sheetDefs) {
