@@ -11,3 +11,16 @@ export function bellClock(now: number, deadline: number, opensAt?: number | null
   if (now < closesAt) { const s = Math.ceil((closesAt - now) / 1000); return { state: 'late', seconds: s, text: 'On-time cutoff passed', detail: `Late answers accepted until ${hm(closesAt)}` } }
   return { state: 'closed', seconds: 0, text: 'Bell Work is closed for today', detail: '' }
 }
+
+/**
+ * Free tier: when should the student's Bell Work panel refresh next? The countdown runs locally, so only the
+ * moments when the server's answer can change matter: 2 s after the next opens/deadline/closes boundary if it
+ * falls within the minute, otherwise 60 s (teacher-side changes). `now`/`clientAt` measure server-clock skew.
+ */
+export function nextBellPoll(data: { now?: string; clientAt?: number; sessions?: { opensAt: string; deadline: string; closesAt: string }[] } | null, clientNow: number) {
+  const skew = data?.now && data.clientAt ? Date.parse(data.now) - data.clientAt : 0
+  const serverNow = clientNow + skew
+  const next = (data?.sessions ?? []).flatMap(s => [s.opensAt, s.deadline, s.closesAt]).map(t => Date.parse(t))
+    .filter(t => Number.isFinite(t) && t > serverNow).sort((a, b) => a - b)[0]
+  return next !== undefined && next - serverNow < 60_000 ? Math.max(1000, next - serverNow + 2000) : 60_000
+}

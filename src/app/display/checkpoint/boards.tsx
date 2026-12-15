@@ -1,5 +1,6 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { usePoll } from '@/lib/client/use-poll'
 import { Countdown } from '@/app/teacher/cfu/countdown'
 
 type Board = { id: string; mode: string; kind: string; question: string; choices: string[]; status: string; expiresAt: string | null; serverNow: number; responded: number; expected: number; revealed: boolean; counts: number[] | null; cards: string[]; correctChoice: number | null; classPercent: number | null; understanding: string | null; setOrder: number | null; lesson: { title: string; objective: string } | null }
@@ -11,7 +12,8 @@ export function ProjectorBoards({ classroomId }: { classroomId: string }) {
     const r = await fetch(`/api/checkpoint?c=${classroomId}`, { cache: 'no-store' }).catch(() => null)
     if (r?.ok) setData(await r.json())
   }, [classroomId])
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t) }, [load])
+  // 3 s while a checkpoint is live, 10 s while standing by; paused if the tab is hidden.
+  usePoll(load, () => data?.boards.length ? 3000 : 10000)
   if (!data) return <p className="muted">Loading…</p>
   if (!data.boards.length) return <p className="big">Stand by, crawlers. No checkpoint is live.</p>
   return (

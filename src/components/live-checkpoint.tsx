@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, useTransition } from 'react'
 import { submitCheckpointAction } from '@/app/actions/cfu'
 import { Countdown } from '@/app/teacher/cfu/countdown'
 import * as hall from '@/lib/client/hall'
+import { usePoll, CHECKPOINT_WAKE } from '@/lib/client/use-poll'
 
 type Board = { id: string; mode: string; kind: string; question: string; choices: string[]; status: string; expiresAt: string | null; serverNow: number; round: number; attempt: number; responded: number; expected: number; revealed: boolean; counts: number[] | null; cards: string[]; correctChoice: number | null; classPercent: number | null; understanding: string | null; xp: number; reflectionBonusXp: number; setOrder: number | null; lesson: { title: string; objective: string } | null }
 type Item = { board: Board; own: { choice: number | null; text: string | null; attempt: number; answer: string | null } | null }
@@ -21,7 +22,8 @@ export function LiveCheckpoint({standalone=false}:{standalone?:boolean}={}) {
     const body = await r.json() as { items: Item[] }
     setItems(body.items)
   }, [])
-  useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t) }, [load])
+  // Active checkpoint: 4 s. None: 2-minute safety poll only; the H.A.L.L. feed wakes this panel when one opens.
+  usePoll(load, () => items.length ? 4000 : 120000, { wake: CHECKPOINT_WAKE })
   // Pause H.A.L.L. while a timed question is open and still unanswered; queued announcements resume after.
   const timedOpen = items.some(it => it.board.status === 'open' && it.board.expiresAt && Date.parse(it.board.expiresAt) > Date.now() && !(it.own && it.own.attempt === it.board.attempt))
   useEffect(() => { hall.hold('cfu-answering', timedOpen); return () => hall.hold('cfu-answering', false) }, [timedOpen])

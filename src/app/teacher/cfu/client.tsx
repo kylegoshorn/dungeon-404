@@ -1,5 +1,6 @@
 'use client'
 // Functional teacher UI for Check for Understanding. Visual design intentionally minimal (redesign pending).
+import { usePoll } from '@/lib/client/use-poll'
 import { useCallback, useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -146,7 +147,8 @@ export function LivePanel({ id }: { id: string }) {
     const body = await r.json().catch(() => ({ error: 'Bad response' }))
     if (!r.ok) setErr(body.error ?? 'Unavailable'); else { setErr(null); setView(body) }
   }, [current, round])
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t) }, [load])
+  useEffect(() => { void load() }, [load])
+  usePoll(load, 3000, { immediate: false }) // paused while the tab is hidden
   if (err) return <p className="notice err">{err}</p>
   if (!view) return <p className="muted">Loading…</p>
   const q = view.question, p = view.preview, b = view.board

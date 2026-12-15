@@ -13,6 +13,10 @@
     "db:seed": "node --experimental-strip-types scripts/db.ts seed",
     "db:content": "node --experimental-strip-types scripts/db.ts content",
     "db:setup": "node --experimental-strip-types scripts/db.ts setup",
+    "prod:check": "node --experimental-strip-types scripts/production-db.ts check",
+    "prod:plan": "node --experimental-strip-types scripts/production-db.ts plan",
+    "prod:init": "node --experimental-strip-types scripts/production-db.ts init",
+    "prod:convert": "node --experimental-strip-types scripts/production-db.ts convert",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "art:library": "node --experimental-strip-types scripts/art-library.ts"
   },

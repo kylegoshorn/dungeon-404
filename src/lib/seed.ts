@@ -9,6 +9,7 @@ import { ensureBellAchievements } from './bell-work/recognition.ts'
 import { DEFAULT_CONFIG, levelFromXp } from './game/config.ts'
 import { FLOORS } from './content/world.ts'
 import { DEFAULT_OWNED } from './game/engine.ts'
+import { assertDemoDatabase } from './production.ts'
 
 export function hashSecret(secret: string) {
   const salt = randomBytes(16)
@@ -97,7 +98,9 @@ export async function syncContent(db: Db) {
 /** Tables added by later migrations; a hosted database may not have them yet. Truncated only if present. */
 const OPTIONAL_TABLES = ['broadcast_ratings', 'broadcast_songs', 'broadcast_suggestions', 'weekly_xp_import_awards', 'weekly_xp_import_batches']
 
+/** Fictional-only: refused on a production-marked database or one holding real accounts (production.ts). */
 export async function wipeAll(q: Queryable) {
+  await assertDemoDatabase(q, 'Wiping the database')
   const present = (await q.query<{ t: string | null }>('select to_regclass(x)::text as t from unnest($1::text[]) x', [OPTIONAL_TABLES])).map(r => r.t).filter(Boolean)
   if (present.length) await q.query(`truncate table ${present.join(', ')} restart identity cascade`)
   await q.query(`truncate table live_board_cards, live_responses, live_roster, live_xp_awards, live_correct_awards, live_questions,
@@ -105,7 +108,9 @@ export async function wipeAll(q: Queryable) {
     event_participants, classroom_events, floor_states, objectives, seating_charts, students, classrooms, seasons, sessions, login_attempts, audit_log, ai_usage, content, app_users, settings restart identity cascade`)
 }
 
+/** Fictional-only: refused on a production-marked database or one holding real accounts (production.ts). */
 export async function seedAll(q: Queryable) {
+  await assertDemoDatabase(q, 'Seeding the fictional demonstration environment')
   await q.query('insert into settings(id, config) values (1, $1::jsonb) on conflict (id) do update set config = excluded.config, updated_at = now()', [j(DEFAULT_CONFIG)])
   await seedContent(q)
   await seedCurriculum(q)

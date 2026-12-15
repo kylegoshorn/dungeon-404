@@ -7,8 +7,8 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
-| `staging` | **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
-| `feature/classroom-readiness` | Sprint 19, from `6f27475`: two-phase activation (Phase 1 applied by the teacher 15 Dec 2026), reconciliation, Today's Classroom, projector. Not merged; staging not advanced. |
+| `staging` | **At `096ced2`** (Sprint 19, fast-forwarded with the teacher's approval, 15 Dec 2026). **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/classroom-readiness` | Sprint 19, from `6f27475`: two-phase activation (Phase 1 applied by the teacher 15 Dec 2026), reconciliation, Today's Classroom, projector; then the zero-cost production-readiness work. `staging` = `096ced2`. Not merged. |
 | `feature/curriculum-engine` | Sprint 18, The Quarterly Curriculum Engine, from `181190b`. **`staging` fast-forwarded to `576a381`** (teacher-approved, 15 Dec 2026). Not merged into `main`. Adds migrations 011 and 012 (not applied anywhere hosted). |
 | `feature/launch-candidate` | Sprint 16, The Launch Candidate: reliability, defects, security and deployment readiness on top of `feature/convergence` @ `0c7641c`. Feature freeze. Preview only, not merged. **Integration point for new work.** |
 | `feature/convergence` | The Convergence: `feature/crawler-intake` (Claude, Sprints 5–13) + `feature/intelligent-classroom` (ChatGPT Work, Sprint 11 A–C) in one application, then the remaining Bell Work operations, grading, exports and reports. Preview only, not merged. |
@@ -22,6 +22,63 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ---
 
+## Sprint 19 finalization · Zero-cost production readiness (`feature/classroom-readiness`)
+
+**Budget rule: $0 recurring.** Nothing was upgraded, purchased, created or enabled. No account was created. No hosted migration, conversion or environment-variable change was made. `main` and production remain `bfc6ff4`.
+
+**Staging.**
+- `staging` was fast-forwarded `576a381..096ced2`: a true fast-forward, no force, with the teacher's approval.
+- The Vercel deployment is READY at `dungeon-404-staging.vercel.app`.
+- `/api/health` reports connected with 13 migrations.
+- Signed-out `/teacher/today` redirects to `/`.
+
+**Hosting decision** (docs/PRODUCTION_DATABASE_PLAN.md):
+- **Option A:** the existing free Supabase project becomes production.
+- **Option C:** previews and staging run with *no* database; development uses local PostgreSQL 17.
+- Option B (Neon, for fictional staging) is optional and needs approval before any account is made.
+- Vercel Hobby is for non-commercial personal use. Ask Vercel Support in writing whether teacher-funded classroom use qualifies; free alternatives are listed in the plan.
+
+**New tools.**
+
+`src/lib/production.ts` and `scripts/production-db.ts` add `npm run prod:check | prod:plan | prod:init | prod:convert`:
+- A production marker is stored as a comment on `settings`. It survives `TRUNCATE` and dump/restore.
+- Demonstration seeding and wiping refuse any marked database, and any database with a real account.
+- `init` works on an empty database only. It runs all 15 migrations and creates settings and the content library, the admin and the teacher (temporary passwords, password change on first sign-in). It hardens RLS and Data API grants and rotates app secrets.
+- `convert` (Option A):
+  - needs `DEMO_MODE=false`, no `AUTO_MIGRATE`, and `CONFIRM="CONVERT <name>"`;
+  - **refuses while any migration is pending** (Phase 2 first) and refuses any database holding a real account;
+  - removes all fictional records, then runs `init`.
+- OASIS's database is refused outright.
+
+**Previews without a database.** On Vercel with no `DATABASE_URL`, pages show "Database not connected" and `/api/health` returns 503. Nothing ever falls back to another database.
+
+**Polling, for free-tier capacity** (docs/FREE_TIER_CAPACITY.md):
+- A shared `usePoll` hook pauses in hidden tabs and refreshes immediately on return.
+- The student feed is 15 s, or 5 s during a CFU phase until the checkpoint appears.
+- Bell Work polls at its next deadline boundary instead of every few seconds.
+- Measured: student 5 requests/min (0 when hidden), teacher 7/min, projector 7/min.
+- Estimated about 0.4–1.2M function invocations/month for 150 students, versus about 4.5M before. That is near the Hobby 1M limit, so monitor every Friday.
+
+**Backups** (docs/BACKUP_AND_RECOVERY.md): encrypted `pg_dump` on the Mac with PostgreSQL 17, verified by a test restore, on a schedule (weekly, pre-release, quarter-end, holiday). It covers paused-project recovery and the retention rules.
+
+**Verification.**
+- 200/200 tests; TypeScript clean; `next build` OK.
+- **PG17 production rehearsal 35/35** (`scripts/rehearse-production.sh`):
+  - encrypted backup and verified restore;
+  - conversion and every refusal;
+  - empty init;
+  - a restored production dump stays protected.
+
+**Hosted read-only check (15 Dec 2026):**
+- 18 MB, 13 migrations;
+- 77 accounts, all demo, 0 real;
+- no production marker.
+
+**Next steps, all the teacher's:**
+1. Phase 2.
+2. Hosted acceptance §18, with its own approval.
+3. The Vercel Support question.
+4. The Option A conversion, with approval, a verified backup, and the steps in the plan §5.
 
 ## Sprint 19 · Classroom readiness (`feature/classroom-readiness`, preview only)
 

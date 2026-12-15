@@ -1,4 +1,5 @@
 'use client'
+import { wakePollers, CHECKPOINT_WAKE } from '@/lib/client/use-poll'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -43,6 +44,11 @@ const orientedKey = (u: string) => {
  * H.A.L.L. Monitor, live: polls the System feed, turns each announcement into a spoken, captioned segment
  * and plays them one at a time in priority order. Also runs first-time orientation and the daily greeting.
  */
+// Free tier: the feed is each student's one steady poll (15 s). While the teacher has the class in the
+// "Check for understanding" phase and no checkpoint is open yet, it speeds up to 5 s so a new Live Checkpoint
+// appears within seconds; once one is open, the checkpoint panel polls it directly.
+const FEED_MS = 15000, FEED_CFU_MS = 5000
+
 export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: string; userKey: string; seasonKey: string | null }) {
   const s = useHall()
   const prefs = usePrefs()
@@ -70,14 +76,18 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
   }, [s.history, crawlerName, userKey])
 
   useEffect(() => {
-    let alive = true, timer: ReturnType<typeof setTimeout>, busy = false
+    let alive = true, timer: ReturnType<typeof setTimeout>, busy = false, checkpointSeen = false, fast = false
     const tick = async () => {
       if (busy) return
+      if (document.hidden) return // free tier: no requests from background tabs; resumes on visibilitychange
       busy = true; clearTimeout(timer)
       try {
         const r = await fetch(`/api/feed?after=${cursor.current}`, { cache: 'no-store' })
         if (r.ok) {
-          const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean; classroomQuiet?: boolean }
+          const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean; checkpoint?: boolean; phase?: string; classroomQuiet?: boolean }
+          if (data.checkpoint && !checkpointSeen) wakePollers(CHECKPOINT_WAKE)
+          checkpointSeen = Boolean(data.checkpoint)
+          fast = data.phase === 'cfu' && !data.checkpoint
           setClassQuiet(Boolean(data.classroomQuiet))
           if(data.classroomQuiet) hall.archiveQuiet([])
           // A timed Live Checkpoint is open for this class: hold narration until it closes.
@@ -93,11 +103,13 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
         }
       } catch { /* offline: try again later */ }
       busy = false
-      if (alive) timer = setTimeout(tick, document.hidden ? 30000 : 8000)
+      if (alive && !document.hidden) timer = setTimeout(tick, fast ? FEED_CFU_MS : FEED_MS)
     }
     void tick()
+    const onVisible = () => { if (!document.hidden) void tick() }
+    document.addEventListener('visibilitychange', onVisible)
     const off = hall.onNudge(() => { setTimeout(() => void tick(), 250) })
-    return () => { alive = false; clearTimeout(timer); off(); setClassQuiet(true); hall.hold('cfu-feed', false) }
+    return () => { alive = false; clearTimeout(timer); off(); document.removeEventListener('visibilitychange', onVisible); setClassQuiet(true); hall.hold('cfu-feed', false) }
   }, [router])
 
   const cur = s.current

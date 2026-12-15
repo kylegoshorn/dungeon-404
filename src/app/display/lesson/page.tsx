@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const l = row?.published as Record<string, any> | undefined
   const phase: Phase = phaseNow.phase
   const nav = <nav className="lp-nav"><strong>{cls.name}</strong><Link href={'/display?c=' + cls.id}>Dungeon display</Link><Link href={'/display/checkpoint?c=' + cls.id}>CFU projector</Link><Link href={'/display/timer?c=' + cls.id}>Mission Timer</Link></nav>
-  if (!l) return <main className="lesson-projector lp"><AutoRefresh seconds={5} />{nav}<div className="lp-empty"><h1>Welcome to class</h1><p>Today’s lesson will appear here.</p></div><footer className="lp-foot"><span /><ProjectorOptions /></footer></main>
+  if (!l) return <main className="lesson-projector lp"><AutoRefresh seconds={8} />{nav}<div className="lp-empty"><h1>Welcome to class</h1><p>Today’s lesson will appear here.</p></div><footer className="lp-foot"><span /><ProjectorOptions /></footer></main>
 
   const mode = (l.openingMode ?? 'written-required') as OpeningMode
   const written = mode === 'written-required' || mode === 'written-optional'
@@ -70,7 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     {phase === 'independent' && <Card title="Mini-Challenges" text={l.miniChallenges} tone="purple" />}
     {reminders}</div>
 
-  return <main className={`lesson-projector lp phase-${phase}`}><AutoRefresh seconds={5} />{nav}
+  return <main className={`lesson-projector lp phase-${phase}`}><AutoRefresh seconds={8} />{nav}
     <header className="lp-top"><div><div className="lp-eyebrow">OASIS · Grade {l.grade} · {world} · Week {l.week}{l.curriculumWorld && !String(l.curriculumWorld).includes(world ?? '\u0000') ? ` · ${l.curriculumWorld}` : ''}</div>
       <h1>{l.dayLabel || `Lesson ${l.lessonNumber}`}: {l.title}</h1></div>
       <div className="lp-status"><span className="lp-phase" aria-live="polite">{PHASE_LABEL[phase]}</span><ProjectorClock /></div></header>

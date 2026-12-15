@@ -1,9 +1,11 @@
 import { getDb } from '@/lib/db'
+import { databaseConfigured } from '@/lib/access-policy'
 
 export const dynamic = 'force-dynamic'
 
 /** Liveness + database readiness. Reports counts only: no connection details, no secrets. */
 export async function GET() {
+  if (!databaseConfigured()) return Response.json({ ok: false, database: 'not configured (by design on this deployment)' }, { status: 503, headers: { 'cache-control': 'no-store' } })
   try {
     const db = await getDb()
     const [r] = await db.query<{ migrations: string[]; seeded: boolean }>(

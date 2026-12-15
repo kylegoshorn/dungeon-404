@@ -22,3 +22,15 @@ test('Bell Work clock: waiting, open, late window, closed — for standard, Wedn
   // Sixth grade has no invented class times: there is no default schedule to open written Bell Work.
   assert.equal(defaultSchedule('6th', 5), null)
 })
+
+test('Bell Work panel refreshes just after the next boundary within a minute, else every 60 s (skew-corrected)', async () => {
+  const { nextBellPoll } = await import('../src/lib/bell-work/clock.ts')
+  const t0 = Date.parse('2026-12-14T13:00:00Z')
+  const sessions = [{ opensAt: '2026-12-14T12:55:00Z', deadline: '2026-12-14T13:00:30Z', closesAt: '2026-12-14T13:20:00Z' }]
+  assert.equal(nextBellPoll(null, t0), 60_000)
+  assert.equal(nextBellPoll({ sessions }, t0), 32_000, 'deadline in 30 s: refresh 2 s after it')
+  assert.equal(nextBellPoll({ sessions }, t0 + 31_000), 60_000, 'closes in ~19 min: regular 60 s')
+  // Client clock 10 s behind the server: the deadline is really 20 s away.
+  assert.equal(nextBellPoll({ sessions, now: new Date(t0).toISOString(), clientAt: t0 - 10_000 }, t0 - 10_000), 32_000)
+  assert.equal(nextBellPoll({ sessions, now: new Date(t0 + 10_000).toISOString(), clientAt: t0 }, t0), 22_000)
+})

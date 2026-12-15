@@ -8,3 +8,11 @@ node_modules
 .DS_Store
 tsconfig.tsbuildinfo
 test-results
+# Never commit real data: database backups, exports, rosters or the real pacing workbook
+*.dump
+*.dump.enc
+*.dump.enc.sha256
+*.xlsx
+*.xls
+backups/
+exports/

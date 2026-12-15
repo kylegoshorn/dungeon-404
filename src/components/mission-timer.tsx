@@ -7,6 +7,7 @@ import { HallAvatar } from '@/components/hall-avatar'
 import { play, reducedMotion, setClassQuiet, unlockAudio } from '@/lib/client/sfx'
 import { formatClock, hallTimerLine, TIMER_PRESETS, type TimerOp, type TimerView } from '@/lib/classroom/timer-model'
 import { timerAction } from '@/app/actions/timer'
+import { usePoll } from '@/lib/client/use-poll'
 
 type Timer = TimerView & { serverNow: string }
 export function MissionTimer({ classroomId, mode }: { classroomId: string; mode: 'control' | 'projector' }) {
@@ -25,7 +26,9 @@ export function MissionTimer({ classroomId, mode }: { classroomId: string; mode:
       if (j.timer) { accept(j.timer); setQuiet(Boolean(j.quiet)); setClassQuiet(Boolean(j.quiet)) }
     } catch { /* keep the last known state; the next poll retries */ }
   }, [classroomId, accept])
-  useEffect(() => { void poll(); const p = setInterval(poll, mode === 'projector' ? 2000 : 3000); return () => { clearInterval(p); setClassQuiet(true) } }, [poll, mode])
+  // Running: projector 3 s, control 5 s. Idle/paused: 6 s / 15 s. The teacher's own actions update instantly.
+  usePoll(poll, () => { const run = t?.state === 'running'; return mode === 'projector' ? (run ? 3000 : 6000) : (run ? 5000 : 15000) })
+  useEffect(() => () => setClassQuiet(true), [])
   useEffect(() => { const k = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(k) }, [])
   useEffect(() => { if (t) setLabel(l => l || t.label) }, [t])
 

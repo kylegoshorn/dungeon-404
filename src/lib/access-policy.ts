@@ -10,6 +10,15 @@ export function isDeployed(env: Env = process.env) {
 }
 
 /**
+ * Whether this deployment has a database. A hosted deployment with no DATABASE_URL (e.g. preview and staging
+ * once the only hosted database is production) shows an explicit "not connected" page instead of falling back
+ * to anything else. Local development without a URL uses the embedded database, so it is always "configured".
+ */
+export function databaseConfigured(env: Env = process.env) {
+  return !env.VERCEL || !!env.DATABASE_URL
+}
+
+/**
  * Demo one-click logins. Hosted deployments must opt in with DEMO_MODE=true; local development
  * defaults to on so `npm run dev` works out of the box.
  */

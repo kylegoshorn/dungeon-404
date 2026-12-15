@@ -2,7 +2,9 @@
 
 This is the checklist to finish before real students use Dungeon 404. Last updated in Sprint 19, Classroom readiness (`feature/classroom-readiness`). Companion documents: `CLASSROOM_ACCEPTANCE_TEST.md` (school-day device checks), `docs/HOSTED_UPGRADE_RUNBOOK.md` (database upgrade), `docs/IT_TECHNICAL_SUMMARY.md` (district review), `docs/DEMO_SCENARIO.md` (hosted demonstration).
 
-**Production has not changed.** `main` and production (`bfc6ff4`) are as they were. Staging is `576a381`. Nothing from Sprints 5–19 is merged.
+**Production has not changed.** `main` and production (`bfc6ff4`) are as they were. Staging is `096ced2` (Sprint 19, fast-forwarded with approval on 15 Dec 2026).
+
+**Hosting is $0 recurring.** Dungeon 404 is not owned or funded by the district: the teacher runs it on free tiers (Vercel Hobby, Supabase Free) and pays nothing. The district is comfortable with it being used the same way as OASIS. The free-tier limits, the capacity estimates and the production-database plan are in `docs/FREE_TIER_CAPACITY.md`, `docs/PRODUCTION_DATABASE_PLAN.md` and `docs/BACKUP_AND_RECOVERY.md`. Nothing from Sprints 5–19 is merged.
 
 **Hosted database: Phase 1 complete (Sprint 17 schema).** The teacher ran `scripts/activate.sh phase1 prepare` and `phase1 migrate` on 15 Dec 2026. The teacher reported:
 - backup and restore verified;
@@ -187,23 +189,27 @@ All physical-device checks are in **`CLASSROOM_ACCEPTANCE_TEST.md`** (marked �
 | 14 | Canvas CSV imported into a **test** Canvas course | Teacher 📱 | ☐ |
 | 15 | Parent PDF checked (languages, layout) | Teacher 📱 | ☐ (Unicode PDF tests 🤖) |
 | 16 | Hosted acceptance §18 (fictional day and week), after its separate approval | Teacher + Claude | ☐ approval request in acceptance §18C |
-| 17 | Production database separated from the demo database (docs/PRODUCTION_DATABASE_PLAN.md) | Teacher + district | ☐ approval and ownership questions open |
+| 17 | Production database: approve Option A + C (docs/PRODUCTION_DATABASE_PLAN.md). Remove `DATABASE_URL` from Preview, rotate the database password, then `npm run prod:convert` after a verified encrypted backup | Teacher | ☐ tools rehearsed 35/35 on PG17 🤖; the conversion refuses until Phase 2 is applied |
+| 17a | Ask Vercel Support in writing whether teacher-funded classroom use fits Hobby ("non-commercial personal use") | Teacher | ☐ free alternatives are in the plan §2 |
+| 17b | Weekly encrypted backup on the Mac, restore verified once (docs/BACKUP_AND_RECOVERY.md) | Teacher | ☐ |
+| 17c | Friday usage check on Vercel and Supabase (docs/FREE_TIER_CAPACITY.md) | Teacher | ☐ |
 | 18 | District student-data approval for the workflows actually used (rosters, Gemini, family reports, retention) | District | ☐ |
 | 19 | Real rosters exported; sign-in cards printed | Teacher | ☐ after #17 and #18 |
 | 20 | Quarterly curriculum import (real workbook) into production; plans created per class | Teacher | ☐ (real file verified locally 🤖) |
 | 21 | Production release approval: the commit, environment variables (`DEMO_MODE` off), and the merge into `main` | Teacher | ☐ |
 
 Automated evidence for Sprint 19 (HANDOFF.md):
-- 192/192 tests;
+- 200/200 tests;
 - TypeScript clean;
 - production build;
 - PG17 activation rehearsal 26/26;
+- PG17 production rehearsal 35/35 (backup, restore, conversion, empty init, seeding guards);
 - desktop and iPad-emulation browser runs of Today's Classroom, the seating chart and the projector.
 
 ## Before the first real class: the short list
 1. ✅ Phase 1 applied (15 Dec 2026). Approve and run Phase 2 (011 + 012) with `scripts/activate.sh` (ACTIVATION.md).
 2. Run the hosted demonstration (`docs/DEMO_SCENARIO.md`) and the school-day acceptance test (`CLASSROOM_ACCEPTANCE_TEST.md`) with fictional accounts.
 3. District decisions 1–10 in `docs/IT_TECHNICAL_SUMMARY.md`, including the IT allow-list request (docs/RELEASE_DOMAINS.md).
-4. A separate real-student database and deployment with `DEMO_MODE` off; real teacher accounts; the repository made private.
+4. The production database per docs/PRODUCTION_DATABASE_PLAN.md (Option A conversion, previews without a database, credentials rotated, `DEMO_MODE` off, real staff accounts). Real data is never committed. The repository stays public for code only.
 5. Real quarter dates and holidays through the wizard. Leave automation paused until you have reviewed it.
 6. Teacher training and the first-day run sheet.
