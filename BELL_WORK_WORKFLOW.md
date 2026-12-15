@@ -106,6 +106,12 @@ All mutations authenticate the role and recheck session/class scope. The student
   - Re-approving clears all of these.
 - **Weekly maximum guidance.** An excused day lowers that student's maximum (e.g. 4 instead of 6). If the Canvas assignment has a fixed point value, the Canvas export reports **points mismatch** rather than rescaling. Either set the policy's weekly maximum to the Canvas value, or enter excused weeks in Canvas by hand (or use the `EX` option).
 
+## Weekly school-Gemini CSV (7th and 8th grade) — implemented, no AI API
+
+Sixth grade uses **Typing.com** (3 minutes a day, 15 minutes in a full week; the reminder stays on the classroom display). Dungeon 404 does not track, import or grade typing, and creates no written Bell Work records for it. The weekly CSV is for **7th and 8th grade** only.
+
+Weekly Grading Center → *Download Gemini CSV*: choose grade, any configured numeric periods, and a week or date range (≤ 31 days). The file has exactly `Date,Timestamp,First_Name,Last_Initial,Grade,Period,Status,Prompt,Response`: one row per student per date (the latest saved revision, its own timestamp in America/Indiana/Indianapolis, On Time or Late), never missing or excused days. All revisions stay in Dungeon 404. Then use *Canvas mapping (local only)* to turn Gemini's suggested grades into a Canvas import file on your own computer. Full steps and rules: `docs/SCHOOL_GEMINI_CSV_PLAN.md`.
+
 ## Gemini workflow (Convergence D) — implemented, no AI API
 
 **Gemini Grading Workflow** (`/teacher/grading/export`):

@@ -260,6 +260,19 @@ Complete these after Phase 2. Most rows can be done on the **demo** database thr
 | 19F.6 | Shared-device sign-out (§5) on the iPads used by different periods. | ☐ |
 | 19F.7 | Teacher iPad: Today's Classroom and the seating chart are usable (§17.10). | ☐ |
 
+## 20. Weekly Gemini CSV, local Canvas mapping, minimized names (fictional data only)
+| # | Check | ✓ |
+|---|---|---|
+| 20.1 | Gemini CSV for 7th grade, two periods, one week: header is exactly the nine columns; one row per student per day; a revised answer shows only the latest text and time. | ☐ |
+| 20.2 | Timestamps match the times shown in the app (Indianapolis time), including a week that crosses a daylight-saving change. | ☐ |
+| 20.3 | An answer with a comma, quotes, an emoji and a line break opens correctly in a plain-text editor; Gemini reads it. | ☐ |
+| 20.4 | A make-up turned in before its make-up deadline is On Time; after it, Late. Missing and excused days have no row. | ☐ |
+| 20.5 | Choosing 6th grade explains that Typing.com is graded outside Dungeon 404. | ☐ |
+| 20.6 | Two fictional students "Ana R." in the same period: the download is blocked and names them. | ☐ |
+| 20.7 | Canvas mapping with a fictional Canvas gradebook: the page works with the Wi-Fi turned off after it loads (no network use); suggestions only for unique names; mapping JSON saves and reloads. | ☐ |
+| 20.8 | Pasted Gemini table → approve grades (a 10, an 8.5 and an EX) → downloaded CSV has the five Canvas columns, the exact *Bell Work Week X (id)* header, the Points Possible row of 10, and only approved students; Canvas accepts the import in a sandbox course. | ☐ |
+| 20.9 | After 013: roster template is `first_name,last_initial,grade,period,dungeon_id`; a file with a `last_name` or `email` column is refused; Add student accepts "Ana R." only. | ☐ |
+
 ## 15. Sign-off
 | | |
 |---|---|

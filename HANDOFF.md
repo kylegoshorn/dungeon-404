@@ -3,15 +3,22 @@
 Running log for whoever picks this up next (Claude Code, ChatGPT Work, or the teacher).
 Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is read-only reference material and is never modified.**
 
-## School Gemini CSV (feature/gemini-csv-integration, fictional prototype)
+## School Gemini CSV + identity minimization (`feature/gemini-csv-integration`, preview only)
 
-Branched from 49d2fbb. See `docs/SCHOOL_GEMINI_CSV_PLAN.md` for the confirmed nine-column contract, local-only Canvas mapping design, and review-only identity-minimization migration plan. The Weekly Grading Center exposes a fictional-demo-only CSV download; no production use until structured identity and district approval. Eight new formatter tests passed independently on Node 22.16.0, using files verified against their Git blob hashes; full application test/build and browser verification pending. No new migration or hosted database mutation; staging and main untouched. Do not treat the local Canvas mapping design as implemented.
+From ChatGPT Work's `48f6357` (which kept 49d2fbb). Claude kept ChatGPT's formatter, button and 8 tests and finished Part 1:
+- **CSV**: 7th/8th only (6th = Typing.com, outside Dungeon 404); any configured periods; week or date range; latest revision; make-up On Time/Late from the revision's own deadline; collision 409; demo staff cannot export real students.
+- **Migration 013** (`013_student_identity_minimization.sql`, additive, **not applied anywhere hosted**): `students.first_name`, `students.last_initial`, `identity_policy`. New databases are minimized; old tests opt into legacy mode via `legacyIdentity(db)`. Phase 2 is still exactly 011 + 012. 013 needs its own approval; conversion refuses while it is pending.
+- **Minimized intake**: roster template `first_name,last_initial,grade,period,dungeon_id`, prohibited columns refused before storage, matching by Dungeon 404 ID only, no contacts written; legacy Canvas export disabled.
+- **Local Canvas mapping** `/teacher/grading/canvas-mapping`: browser-only, mapping JSON on the teacher's device, Gemini Markdown paste, approve each grade, Canvas CSV with Points Possible 10.
+- **Deletion CLI** accepts internal IDs.
+- Destructive cleanup of legacy identity data is documented for review in `docs/SCHOOL_GEMINI_CSV_PLAN.md` and **not built**.
 
 ## Branches
 | Branch | Purpose |
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **At `096ced2`** (Sprint 19, fast-forwarded with the teacher's approval, 15 Dec 2026). **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/gemini-csv-integration` | Weekly school-Gemini CSV (7th/8th), migration 013 (structured names, additive, not applied), minimized intake, local Canvas mapping. From ChatGPT's `48f6357`. Preview only. |
 | `feature/final-launch-readiness` | Final launch safety review, from `feature/character-customization` @ `49a5975`. Backup helper, student-deletion procedure, capacity update, final acceptance §19. Preview only, not merged. No migration. |
 | `feature/character-customization` | Boy / girl character appearance, from `881af6b`. Preview only, not merged. No migration. |
 | `feature/classroom-readiness` | Sprint 19, from `6f27475`: two-phase activation (Phase 1 applied by the teacher 15 Dec 2026), reconciliation, Today's Classroom, projector; then the zero-cost production-readiness work. `staging` = `096ced2`. Not merged. |

@@ -1,6 +1,18 @@
-# School Gemini CSV and student-data minimization — approval draft
+# School Gemini CSV and student-data minimization
 
-Status: **fictional-demo CSV prototype; production identity changes not approved or implemented**. Base 49d2fbb. No migration or hosted database change.
+Status (15 Dec 2026, `feature/gemini-csv-integration`): **implemented on fictional data; the hosted migration is not applied.** ChatGPT Work's formatter, download button and 8 tests are kept (now 11 tests). Claude added grade/period selection, sixth-grade exclusion, deadline-based make-up status, structured names (migration 013, additive), minimized roster intake and the local-only Canvas mapping page. The original approval draft is kept below; sections marked *Implemented* describe what now exists.
+
+## Implemented (summary)
+| Piece | Where | Notes |
+|---|---|---|
+| Nine-column CSV | `src/lib/grading/school-gemini-csv.ts`, route `/teacher/grading/gemini-csv` | Staff only. `grade=7th|8th`, one or more `period=` (any configured numeric period), `week=` **or** `from=&to=` (≤ 31 days). 6th grade is refused with a Typing.com note. Name collisions in one grade+period return 409. Demo staff cannot export real students. |
+| Status | `timingStatus()` | On Time / Late. A make-up is On Time when the revision was saved before the **make-up deadline stored on that revision** (falls back to the day's deadline); otherwise Late. |
+| Names | `src/lib/identity.ts` `exportName()` | Uses `students.first_name` / `last_initial`. Fictional demo accounts without them use the old adapter. A real student without structured names stops the export with a clear message (no guessing). |
+| Migration 013 | `db/migrations/013_student_identity_minimization.sql` | Additive: two nullable, validated columns + `identity_policy` table. **Not part of Phase 2.** Needs its own approval, backup and activation. |
+| Minimized intake | `src/lib/intake/roster.ts`, `/teacher/roster-import`, Add student | When 013 is present: template `first_name,last_initial,grade,period,dungeon_id`; files with `student_id`, `last_name`, `email` or `canvas_id` columns, or a last-initial longer than one letter, are refused before anything is stored. Re-imports match **only** by Dungeon 404 ID; same name + initial in a class is "ambiguous" (teacher chooses). No student contacts are written. |
+| Legacy Canvas export | `src/lib/grading/canvas.ts` | Disabled (409) once minimized — it needs SIS/Canvas IDs. |
+| Local Canvas mapping | `/teacher/grading/canvas-mapping`, `src/lib/grading/canvas-local.ts` | Runs entirely in the browser (FileReader + download). No fetch, server action, cookie or storage. See below. |
+| Deletion | `scripts/student-records.ts` | `STUDENT_IDS` accepts Dungeon 404 internal IDs as well as legacy school IDs. |
 
 ## Confirmed workflow
 - Exact UTF-8 header: Date,Timestamp,First_Name,Last_Initial,Grade,Period,Status,Prompt,Response
@@ -10,7 +22,7 @@ Status: **fictional-demo CSV prototype; production identity changes not approved
 - Weekly Grading Center uses the selected season, class, grade, week or bounded date range. The new download route requires staff access and a fictional demo account and rejects non-demo student records. Existing pseudonymous workbook stays available.
 - Temporary demo adapter derives first token and last initial from legacy fictional names. This is not suitable for production (compound names, unusual spellings). Production requires explicit structured names and removal of the demo-only gate following review.
 
-## Local Canvas mapping design (not yet implemented)
+## Local Canvas mapping design (*Implemented* as the four-step page; the original design text follows)
 Keep the Canvas gradebook and mapping on a district-approved, teacher-controlled local device. Prefer an encrypted local file and in-memory browser processing, not persistent browser storage on shared computers. No upload to Dungeon 404 server, no server actions accepting the mapping, no hosted database persistence, no logs, analytics, telemetry, or automatic AI calls. Offer a clear mapping button and local download, and require teacher re-confirmation on changes in roster or section. If browser storage is explicitly selected and approved, scope to teacher/course, provide clear/delete and explain that origin scripts can access it. Do not claim ordinary browser storage is encrypted.
 
 1. Obtain a Canvas gradebook CSV from the teacher's own course. Process with a strict CSV parser in the browser (no network). Preserve all five original identity columns and section values exactly: Student,ID,SIS User ID,SIS Login ID,Section. Maintain local associations with a randomly generated Dungeon 404 UUID, explicit first name, last initial, grade, period and the exact Canvas row. Confirm the course, period/section and each new mapping.
@@ -19,7 +31,25 @@ Keep the Canvas gradebook and mapping on a district-approved, teacher-controlled
 4. Review the Markdown flags as prompts for teacher review, never evidence of misconduct. Compare Days Completed against the app's actual required/submitted/missing/excused counts; a student with no submissions is absent from this Gemini CSV, not automatically EX or zero. Review revised answers and reject stale grading snapshots. Require teacher approval of each grade or a reviewed batch. Preserve approved-grade semantics. Design a safe UUID-only server payload for the approved suggestions if teacher chooses to save in Dungeon 404; only score/status and approved internal references, with current revision/classroom authorization checks. Do not accept or persist external identity columns.
 5. Generate one CSV per grade using the exact five Canvas identity columns, followed by the existing selected assignment header (including Canvas's actual assignment ID suffix if the gradebook requires it; teacher verifies), and preserve the original Canvas Points Possible row with 10. Values: teacher-approved number 0–10 or EX, not inferred. Alphabetic last-name ordering is local from the source Canvas roster. Never generate fake IDs or alter unrelated columns. Export to local Downloads; teacher manually imports into Canvas. Confirm with a fictional Canvas template before release. Keep the existing legacy Canvas export untouched until the replacement is validated; disable it for minimized production accounts if it requires prohibited stored data.
 
-## Proposed database migration — requires explicit review
+## Teacher workflow (weekly)
+1. Weekly Grading Center → *Download Gemini CSV · 7th and 8th grade*: pick grade, periods and week (or dates). One file per grade.
+2. Upload the CSV to the school Gemini with your grading prompt. Ask for (A) Markdown tables: Student, Period, Days completed, suggested Canvas grade /10 or EX, effort/integrity flags — flags are prompts for review, never proof; (B) nothing that needs names Gemini does not have.
+3. Open *Canvas mapping (local only)*: load the Canvas gradebook CSV you exported from your own course, choose the *Bell Work Week X* column (its `(assignment id)` is kept), map each Canvas student to a Dungeon 404 student (unique suggestions only; save the mapping JSON to your own device for next week), paste Gemini's Markdown table, compare with Dungeon 404's submitted/required/excused counts, edit and **approve** each grade, then download the Canvas CSV (identity columns + one assignment column + `Points Possible` = 10, sorted by Canvas name).
+4. Import into Canvas yourself. Nothing is published automatically.
+
+## Migration 013 and the cleanup plan — for teacher review
+
+**013 (additive, ready, not applied):** adds `students.first_name`, `students.last_initial` and `identity_policy`. Nothing is dropped or rewritten. Phase 2 remains exactly 011 + 012; 013 is a separate later activation with its own backup. Production conversion refuses while any migration is pending, so 013 must be applied (with approval) before conversion.
+
+**Destructive cleanup (NOT built, needs separate written approval):** only relevant if legacy (pre-013) real students ever exist. After a verified backup and local rehearsal:
+1. Fill `first_name`/`last_initial` for each legacy student from a teacher-reviewed list (no automatic splitting of compound names).
+2. Replace `students.real_name` with "First L."; replace imported school IDs in `students.student_code` with generated internal codes.
+3. Delete `student_contacts` rows (school email, Canvas user ID).
+4. Scrub school IDs and surnames from `roster_imports.rows`/receipts JSON and audit metadata; re-hash or drop school-ID tombstones.
+5. Re-take a backup and destroy pre-cleanup backups per district policy.
+Today's demo/staging data is fictional and production has no students, so the recommended path is: apply 013 before enrolling anyone, and the cleanup never needs to run.
+
+## Original proposed database migration (approval draft, kept for reference)
 The existing schema supports students.real_name, students.student_code and student_contacts.school_email / canvas_user_id. Current roster import requires school ID and full name; legacy Canvas export cross-checks SIS ID and Canvas ID; the deletion tool uses school-ID tombstones. These conflict with the newly confirmed storage restriction. Do not merely hide columns from the UI.
 
 A. Inventory all code and persistent storage, including student/account creation, roster uploads, app_users.display_name, students, contacts, enrollment history, usernames, receipts, snapshots, audit records, reports, exports, XP imports, deletions, search and backup/recovery. Inspect schema constraints and every read/write of these fields. Separate staff account data from student identity. Document every dependency and storage location. Free text in student responses is a separate risk: warn/review without silently altering raw answers. No real data in fixtures, screenshots or logs.
@@ -32,5 +62,5 @@ D. Separately approve destructive removal only after a verified backup and local
 
 ## Release gates
 - Run the full 213 baseline tests plus new CSV tests, typecheck, build, route authorization and real browser checks against fictional local data; check exact headers, DST, Unicode, commas, quotes, newlines, latest revisions, duplicate names, missing/excused, arbitrary numeric periods and no IDs in structured export columns.
-- Add integration tests for local-only mapping network isolation, same-name collision block, missing/EX distinctions, stale revision rejection, exact Canvas headers and points row, staff scoping, backup and deletion. These are planned, not completed.
+- Integration tests now cover: local-only mapping (static network/storage isolation), same-name collision block, missing/EX distinctions, exact Canvas headers and points row, 10-point and EX grades, staff/demo scoping, minimized intake, deletion by internal ID (see `tests/school-gemini-csv.test.ts`, `tests/canvas-local.test.ts`, `tests/identity-minimization.test.ts`). Browser checks with a fictional Canvas template remain a teacher acceptance step.
 - No changes to staging/main, environment variables, migrations, hosted data, paid services or other applications. Never import a real roster or use real Gemini/Canvas data for development.

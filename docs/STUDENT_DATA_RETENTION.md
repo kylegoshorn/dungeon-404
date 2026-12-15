@@ -42,7 +42,7 @@ It is a command-line procedure for an **administrator** on the administrator's M
 
 ## 3. Procedure
 
-**Before you start:** obtain the district's written request; mount the encrypted backup image; have the student IDs (for example `NEMS-1234`). Run this outside class time.
+**Before you start:** obtain the district's written request; mount the encrypted backup image; have the student IDs (for example `NEMS-1234`). After migration 013 students have no school ID: use the **Dungeon 404 ID** (the UUID shown in the roster export / mapping file) instead; both kinds can be mixed in `STUDENT_IDS`. Run this outside class time.
 
 ```bash
 cd ~/dungeon-404 && git pull -q
