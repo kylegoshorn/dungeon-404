@@ -76,7 +76,7 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
           : !session ? <p>No Bell Work session today. {cls.campaign_grade === '6th' ? '6th grade opens with Typing.com — no written Bell Work is expected.' : 'Publishing a lesson with written Bell Work opens it automatically.'}</p>
           : <>
             <p className="bell-q">{session.snapshot?.body?.bellWork || 'No written question in this lesson.'}</p>
-            <BellCountdown deadline={String(session.deadline)} serverNow={new Date().toISOString()} />
+            <BellCountdown deadline={new Date(session.deadline).toISOString()} opensAt={new Date(session.opens_at).toISOString()} closesAt={new Date(session.closes_at).toISOString()} serverNow={new Date().toISOString()} />
             <div className="today-counts" role="status">
               <span><strong>{counts.submitted}</strong> of {counts.enrolled - counts.excused} submitted</span>
               <span><strong>{counts.enrolled - counts.excused - counts.submitted}</strong> awaiting</span>
