@@ -159,6 +159,8 @@ Each class period has its own plan. Moving one class never moves another. In the
 
 ## 6. Activating on the hosted database (separate approval required)
 
+> **Sprint 19:** both steps below are now one guarded command: `bash scripts/activate.sh status`, then `phase1 prepare|migrate` (pinned to `181190b`) and, after its own approval, `phase2 prepare|migrate` (pinned to `576a381`). See [ACTIVATION.md](ACTIVATION.md). The manual steps below describe what Phase 2 automates.
+
 `scripts/hosted-upgrade.sh` is the approved Sprint 17 procedure. It accepts **exactly** the nine approved migration files and refuses any other file, so it refuses this branch. That is intended. Activation is two separate steps:
 
 **Step A: Sprint 17 (already approved).** Run it from commit **`181190b`**. `staging` now includes 011 and 012, so the script refuses it, just as it refuses this branch:

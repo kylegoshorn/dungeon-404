@@ -9,7 +9,7 @@ This is the checklist to finish before real students use Dungeon 404. Last updat
 - Before using it with real classes:
   1. ✅ Real `Computer_Science_Pacing_Guide_Final.xlsx` verified locally: 43/38/40, 121 numbered, 44 days, 0 warnings. Re-upload it once the migrations are active.
   2. Configure 6th-grade bell times.
-  3. Approve and run the separate 011/012 activation (CURRICULUM_WORKFLOW.md §6) **after** the Sprint 17 upgrade.
+  3. Approve and run the separate 011/012 activation **after** the Sprint 17 upgrade: `bash scripts/activate.sh phase2 prepare`, then `phase2 migrate` ([ACTIVATION.md](ACTIVATION.md)).
   4. Complete the new acceptance checks 16.1–16.8.
 
 ## Status key

@@ -1,5 +1,7 @@
 # Hosted database upgrade runbook (005 → 070)
 
+> **Sprint 19 note:** the simplest way to run this runbook is `bash scripts/activate.sh phase1 prepare`, then `phase1 migrate`, from any checkout. It checks out `181190b` into its own folder and runs this unchanged script from there. See [ACTIVATION.md](../ACTIVATION.md).
+>
 > **Sprint 18 note:** `staging` now includes migrations 011 and 012, which `hosted-upgrade.sh` does not approve. Run this runbook from commit `181190b`, for example with `git fetch origin && git checkout 181190b`, not from `staging` or `feature/curriculum-engine`. The script refuses those on purpose.
 
 **Status: prepared, not applied.** Nothing in this document has been run against the hosted database. Every step that writes to it waits for the teacher's explicit approval. `AUTO_MIGRATE` stays `false`.
