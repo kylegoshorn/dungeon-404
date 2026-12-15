@@ -1,0 +1,18 @@
+.today-classroom h1{font-size:1.9rem;margin-bottom:6px}
+.today-classroom .panel>h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0}
+.today-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
+.today-steps li{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid #ffffff25;border-radius:999px;font-size:.88rem}
+.today-steps li span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffffff15;font-size:.78rem}
+.today-steps li.done{border-color:#bd9853}.today-steps li.done span{background:#bd9853;color:#111}
+.today-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+.today-main{grid-row:span 2}
+.today-grid>.panel{border-top:2px solid #bd9853;padding:16px}
+.today-classroom .bell-q{font-size:1.1rem;white-space:pre-wrap}
+.today-counts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem}
+.today-counts strong{font-size:1.25rem}
+.today-classroom meter{width:100%;height:12px}
+.today-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.phase-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.phase-buttons .btn{min-height:44px}
+@media(max-width:1100px){.today-grid{grid-template-columns:1fr}.today-main{grid-row:auto}}
+@media(max-width:550px){.today-tools{grid-template-columns:1fr}}

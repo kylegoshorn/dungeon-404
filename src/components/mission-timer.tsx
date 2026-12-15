@@ -15,6 +15,8 @@ export function MissionTimer({ classroomId, mode }: { classroomId: string; mode:
   const [msg, setMsg] = useState(''), [busy, setBusy] = useState(false)
   const [mins, setMins] = useState(5), [secs, setSecs] = useState(0), [label, setLabel] = useState('')
   const rang = useRef<string>('')
+  const [calm, setCalm] = useState(false) // read after mount so server and client markup match
+  useEffect(() => setCalm(reducedMotion()), [])
   const accept = useCallback((x: Timer) => { setT(x); setOffset(Date.parse(x.serverNow) - Date.now()) }, [])
   const poll = useCallback(async () => {
     try {
@@ -48,7 +50,6 @@ export function MissionTimer({ classroomId, mode }: { classroomId: string; mode:
   if (unavailable) return <p className="notice warn">Mission Timer unavailable · migration 012_mission_timer.sql requires approval and application.</p>
   const pct = view && view.durationMs ? Math.min(100, Math.max(0, (remaining / view.durationMs) * 100)) : 0
   const line = view ? hallTimerLine(view) : null
-  const calm = typeof window !== 'undefined' && reducedMotion()
   return (
     <div className={`mission-timer mode-${mode} state-${state}${calm ? ' calm' : ''}`}>
       {view?.label && <div className="mt-label">{view.label}</div>}

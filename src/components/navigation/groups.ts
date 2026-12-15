@@ -10,7 +10,7 @@ export const teacherGroups: Group[] = [
     name: 'Command Center',
     icon: 'command',
     items: [
-      ['Overview', '/teacher'],
+      ['Today’s Classroom', '/teacher'],
       ['Quick Actions', '/teacher/quick-actions'],
       ['Recent Activity', '/teacher/activity'],
     ],

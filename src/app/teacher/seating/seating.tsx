@@ -1,14 +1,19 @@
 'use client'
 import { Modal } from '@/components/ui/dialog'
 import Link from 'next/link'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { awardXpAction, undoRequestAction, saveSeatingAction } from '@/app/actions/teacher'
+import { awardXpAction, undoRequestAction, saveSeatingAction, helpRecordAction, helpUndoAction } from '@/app/actions/teacher'
+import { bellAction } from '@/app/actions/bell-work'
+
+/** Private, teacher-only context for one student (never rendered on projector or student screens). */
+export type SeatInfo = { bell: string | null; attendance: string | null; help: { counted: number; freeLeft: number; deduction: number; overridden: boolean; lastId: string | null } | null }
 
 type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; xp_today: number }
 
-export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons }: {
+export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, project = null, freeHelps = 3 }: {
   classroomId: string; roster: Student[]; cells: (string | null)[]; version: number; layout: { rows: number; cols: number; seats: number[] }; quick: number[]; maxCustom: number; reasons: string[]
+  info?: Record<string, SeatInfo>; sessionId?: string | null; project?: { id: string; title: string } | null; freeHelps?: number
 }) {
   const router = useRouter()
   const [inspect,setInspect]=useState(false)
@@ -68,11 +73,48 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
     if (r.ok) { setVersion(r.data.version); setDirty(false); setArrange(false); setMsg({ t: 'Seating chart saved.' }) } else setMsg({ t: r.error, err: true })
   })
 
+  const helpRequest = useRef<{ key: string; id: string } | null>(null)
+  const markAttendance = (sid: string, value: string) => sessionId && start(async () => {
+    const name = byId.get(sid)?.real_name
+    const r = await bellAction('attendance', { sessionId, ids: [sid], kind: 'attendance', value, note: '' })
+    setMsg(r.ok ? { t: `${name}: attendance “${value}” saved for today. Official school attendance is unchanged.` } : { t: r.error, err: true })
+    if (r.ok) router.refresh()
+  })
+  const recordHelp = (sid: string, exempt: boolean) => project && start(async () => {
+    const name = byId.get(sid)?.real_name, key = sid + ':' + exempt
+    const request = helpRequest.current?.key === key ? helpRequest.current.id : crypto.randomUUID() // retry-safe: one request id per intent
+    helpRequest.current = { key, id: request }
+    const r = await helpRecordAction(sid, project.id, request, exempt)
+    if (!r.ok) { setMsg({ t: r.error, err: true }); return }
+    helpRequest.current = null
+    setMsg({ t: `${exempt ? 'Exempt help' : 'Project help'} recorded for ${name} on ${project.title}.` }); router.refresh()
+  })
+  const undoHelp = (sid: string, helpId: string) => start(async () => {
+    const r = await helpUndoAction(helpId)
+    setMsg(r.ok ? { t: `Last help entry undone for ${byId.get(sid)?.real_name}.` } : { t: r.error, err: true })
+    if (r.ok) router.refresh()
+  })
+  const seatStudent = studentSeat !== null ? cells[studentSeat] : null
+  const seatInfo = seatStudent ? info[seatStudent] : undefined
+
   return (
     <div className="stack">
-      <div className="row"><button className="btn" aria-pressed={inspect} onClick={()=>setInspect(!inspect)}>{inspect?'Seat action: student tools':'Seat action: quick XP'}</button><span className="muted">Student tools opens private actions. Quick XP awards immediately.</span></div>
+      <div className="row"><button className="btn" aria-pressed={inspect} onClick={()=>setInspect(!inspect)}>{inspect?'Seat action: student tools':'Seat action: quick XP'}</button><span className="muted">Student tools: XP, Bell Work, attendance, project help and student info. Quick XP awards immediately.</span></div>
       <Modal open={studentSeat!==null} onClose={()=>setStudentSeat(null)} title="Private student tools">
-        {studentSeat!==null && cells[studentSeat] && <div className="stack"><strong>{byId.get(cells[studentSeat]!)?.real_name}</strong><button className="btn" onClick={()=>tap(studentSeat)}>Award selected XP</button><Link className="btn" href={'/teacher/student/'+cells[studentSeat]+'?c='+classroomId}>Profile and keycards</Link><Link className="btn" href={'/teacher/seating?mode=help&c='+classroomId}>Project assistance and undo</Link><Link className="btn" href={'/teacher/objectives?c='+classroomId}>Academic verification</Link></div>}
+        {studentSeat!==null && seatStudent && <div className="stack seat-tools">
+          <strong>{byId.get(seatStudent)?.real_name}</strong><span className="small muted">{byId.get(seatStudent)?.crawler_name} · {xp[seatStudent]} XP</span>
+          <section className="stack"><h3>Award XP</h3><div className="row"><button className="btn primary" onClick={()=>tap(studentSeat)}>Award {custom || amount} XP{reason ? ` · ${reason}` : ''}</button><span className="small muted">Change the amount in the bar above the chart.</span></div></section>
+          <section className="stack"><h3>Today’s Bell Work</h3>{sessionId ? <p>{seatInfo?.bell ?? 'Not on today’s roster'}</p> : <p className="small muted">No Bell Work session today.</p>}</section>
+          {sessionId && seatInfo?.attendance != null && <section className="stack"><h3>Attendance (classroom record)</h3><p>Now: <strong>{seatInfo.attendance}</strong></p>
+            <div className="row">{['present','absent','late arrival'].map(v => <button key={v} className="btn sm" aria-pressed={seatInfo.attendance === v} disabled={seatInfo.attendance === v} onClick={()=>markAttendance(seatStudent, v)}>{v === 'late arrival' ? 'Late arrival' : v[0].toUpperCase() + v.slice(1)}</button>)}</div></section>}
+          {project && seatInfo?.help && <section className="stack"><h3>Project help · {project.title}</h3>
+            <p>{seatInfo.help.counted} counted · {seatInfo.help.freeLeft} of {freeHelps} free left · private deduction <strong>{seatInfo.help.deduction}</strong> point{seatInfo.help.deduction === 1 ? '' : 's'}{seatInfo.help.overridden ? ' (teacher override)' : ''}</p>
+            {seatInfo.help.freeLeft === 0 && <p className="small notice warn">The next counted request adds a 1-point project deduction (for you to apply in Canvas). Use “Exempt” for a teacher exception.</p>}
+            <div className="row"><button className="btn sm" onClick={()=>recordHelp(seatStudent, false)}>Record help</button><button className="btn sm ghost" onClick={()=>recordHelp(seatStudent, true)}>Record exempt help</button>
+              {seatInfo.help.lastId && <button className="btn sm danger" onClick={()=>undoHelp(seatStudent, seatInfo.help!.lastId!)}>Undo last help</button>}</div></section>}
+          <section className="row"><Link className="btn" href={'/teacher/student/'+seatStudent+'?c='+classroomId}>Student info &amp; keycards</Link><Link className="btn ghost" href={'/teacher/help?c='+classroomId+(project ? '&p='+project.id : '')}>Help overrides &amp; history</Link><Link className="btn ghost" href={'/teacher/bell-work?c='+classroomId}>Bell Work responses</Link></section>
+          {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
+        </div>}
       </Modal>
       <div className="bulkbar">
         {!arrange ? <>
