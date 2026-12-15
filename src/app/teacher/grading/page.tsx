@@ -35,6 +35,10 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
   const totals = rows.reduce((t, r) => ({ req: t.req + r.required, sub: t.sub + r.submitted, late: t.late + r.late, miss: t.miss + r.missing, flags: t.flags + r.flags }), { req: 0, sub: 0, late: 0, miss: 0, flags: 0 })
   const exportHref = `/teacher/grading/export?${new URLSearchParams(Object.entries({ c: sp.c, season: f.seasonId, week: f.week ? String(f.week) : undefined, policy: policy?.id }).filter(([, v]) => v) as [string, string][])}`
 
+  const csvParams = new URLSearchParams(Object.entries({ c: f.classroomIds?.[0], season: f.seasonId, week: f.week ? String(f.week) : undefined, grade: f.grade, period: f.period, student: f.studentId, from: f.from, to: f.to }).filter(([, v]) => v) as [string, string][])
+  const csvHref = `/teacher/grading/gemini-csv?${csvParams}`
+  const csvAvailable = user.isDemo && f.seasonId && (f.week || (f.from && f.to)) && Boolean(f.from) === Boolean(f.to)
+
   return <div className="stack grading">
     <header className="page-head"><div><div className="kicker">Private teacher workspace · Bell Work</div><h1>Weekly Grading Center</h1>
       <p className="muted">Completion counts on-time and late work; quality is graded separately. Suggestions are never grades until you approve them. Nothing is sent anywhere.</p></div></header>
@@ -61,6 +65,7 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
         <div><strong>{totals.flags}</strong><span>review flags</span></div>
         {f.week && policy && <div><Link className="btn" href={exportHref}>Gemini workbook ▸</Link></div>}
       </section>
+      {csvAvailable && <section className="panel stack"><h2>School Gemini CSV (fictional demo)</h2><p className="muted">One latest written submission per student and school date. Missing and excused work stay in the Grading Center. Raw prompts and responses may contain private information or spreadsheet formulas; review them before uploading to the approved Gemini account. Do not open this raw CSV as a spreadsheet. The production export is blocked until the data-minimization review is approved.</p><div><a className="btn primary" href={csvHref}>Download Gemini CSV</a></div></section>}
       <GradingClient rows={JSON.parse(JSON.stringify(rows))} policy={policy ? { id: policy.id, name: policy.name, version: policy.version, dailyPoints: policyConfig.parse(policy.config).dailyPoints } : null} />
     </>}
 
