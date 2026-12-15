@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SCHOOL_GEMINI_HEADER, schoolGeminiCsv, schoolTimestamp, demoNameParts } from '../src/lib/grading/school-gemini-csv.ts'
+import { SCHOOL_GEMINI_HEADER, schoolGeminiCsv, schoolTimestamp, demoNameParts, nameCollisions, timingStatus } from '../src/lib/grading/school-gemini-csv.ts'
 
 type Week = Parameters<typeof schoolGeminiCsv>[0][number]
 type Day = Week['days'][number]
@@ -10,7 +10,7 @@ const day = (overrides: Partial<Day> = {}): Day => ({
   submittedAt: '2026-12-14T13:12:04Z', revisedAt: null, revisions: [], ...overrides,
 })
 const week = (overrides: Partial<Week> = {}): Week => ({
-  studentId: 'internal-uuid-a', name: 'Hadley Brown', grade: '8th', period: '2',
+  studentId: 'internal-uuid-a', name: 'Hadley Brown', grade: '8th', period: '2', isDemo: true,
   days: [day()], ...overrides,
 })
 
@@ -41,13 +41,33 @@ test('missing, excused, not required and open days are excluded', () => {
   const days = (['missing', 'excused', 'not required', 'open'] as const).map(status => day({ status }))
   assert.equal(schoolGeminiCsv([week({ days })]), SCHOOL_GEMINI_HEADER + '\r\n')
 })
-test('supports all three grades and arbitrary numeric periods; makeup is Late', () => {
-  const csv = schoolGeminiCsv([week({ grade: '6th', period: '17', days: [day({ status: 'makeup submitted' })] }),
+test('7th and 8th grade with arbitrary numeric periods; sixth grade (Typing.com) is never exported', () => {
+  const csv = schoolGeminiCsv([week({ grade: '6th', period: '17' }),
     week({ studentId: 'b', grade: '7th', period: '12' }), week({ studentId: 'c', grade: '8th', period: '9' })])
-  assert.ok(csv.includes(',6,17,Late,'))
+  assert.ok(!csv.includes(',6,17,'))
   assert.ok(csv.includes(',7,12,On Time,'))
   assert.ok(csv.includes(',8,9,On Time,'))
+  assert.equal(csv.split('\r\n').length, 4)
   assert.throws(() => schoolGeminiCsv([week({ period: 'A' })]), /period/)
+})
+test('make-up status follows the make-up deadline the teacher set', () => {
+  const mk = (at: string) => day({ status: 'makeup submitted', submittedAt: at,
+    revisions: [{ revision: 1, response: 'Isn’t it unfair?', submitted_at: at, status: 'makeup submitted', deadline: '2026-12-16T21:00:00Z' }] })
+  assert.ok(schoolGeminiCsv([week({ days: [mk('2026-12-16T20:00:00Z')] })]).includes(',On Time,'))
+  assert.ok(schoolGeminiCsv([week({ days: [mk('2026-12-16T22:00:00Z')] })]).includes(',Late,'))
+  assert.equal(timingStatus('late', '2026-12-16T20:00:00Z', '2026-12-17T00:00:00Z'), 'Late')
+  assert.throws(() => timingStatus('makeup submitted', '2026-12-16T20:00:00Z', null), /deadline/)
+})
+test('real students need structured names; the demo adapter is never used for them', () => {
+  const real = week({ isDemo: false, name: 'Ana Ruiz' })
+  assert.throws(() => schoolGeminiCsv([real]), /structured first name/)
+  const csv = schoolGeminiCsv([week({ isDemo: false, name: 'Ana R.', firstName: 'Ana', lastInitial: 'R' })])
+  assert.ok(csv.includes(',Ana,R,8,2,On Time,'))
+})
+test('same first name + last initial + grade + period is reported as a collision, never merged', () => {
+  const ws = [week(), week({ studentId: 'b', name: 'Hadley Baker' }), week({ studentId: 'c', name: 'Hadley Baker', period: '3' })]
+  assert.deepEqual(nameCollisions(ws), [{ firstName: 'hadley', lastInitial: 'B', grade: '8', period: '2' }])
+  assert.deepEqual(nameCollisions([week(), week()]), [])
 })
 test('same visible name does not merge distinct internal students; duplicate sessions do deduplicate', () => {
   const csv = schoolGeminiCsv([week(), week(), week({ studentId: 'b', name: 'Hadley Baker' })])

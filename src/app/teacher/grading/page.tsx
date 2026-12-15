@@ -35,9 +35,9 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
   const totals = rows.reduce((t, r) => ({ req: t.req + r.required, sub: t.sub + r.submitted, late: t.late + r.late, miss: t.miss + r.missing, flags: t.flags + r.flags }), { req: 0, sub: 0, late: 0, miss: 0, flags: 0 })
   const exportHref = `/teacher/grading/export?${new URLSearchParams(Object.entries({ c: sp.c, season: f.seasonId, week: f.week ? String(f.week) : undefined, policy: policy?.id }).filter(([, v]) => v) as [string, string][])}`
 
-  const csvParams = new URLSearchParams(Object.entries({ c: f.classroomIds?.[0], season: f.seasonId, week: f.week ? String(f.week) : undefined, world: f.world ? String(f.world) : undefined, grade: f.grade, period: f.period, student: f.studentId, from: f.from, to: f.to }).filter(([, v]) => v) as [string, string][])
-  const csvHref = `/teacher/grading/gemini-csv?${csvParams}`
-  const csvAvailable = user.isDemo && f.seasonId && (f.week || (f.from && f.to)) && Boolean(f.from) === Boolean(f.to)
+  // School Gemini CSV (7th and 8th grade written Bell Work; sixth grade uses Typing.com outside Dungeon 404).
+  const csvGrade = ['7th', '8th'].includes(sp.grade ?? '') ? sp.grade! : '8th'
+  const csvPeriods = (g: string) => [...new Set(classes.filter(c => c.campaign_grade === g || c.grade === g).map(c => String(c.period)).filter(v => /^\d{1,3}$/.test(v)))].sort((x, y) => Number(x) - Number(y))
 
   return <div className="stack grading">
     <header className="page-head"><div><div className="kicker">Private teacher workspace · Bell Work</div><h1>Weekly Grading Center</h1>
@@ -65,9 +65,26 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
         <div><strong>{totals.flags}</strong><span>review flags</span></div>
         {f.week && policy && <div><Link className="btn" href={exportHref}>Gemini workbook ▸</Link></div>}
       </section>
-      {csvAvailable && <section className="panel stack"><h2>School Gemini CSV (fictional demo)</h2><p className="muted">One latest written submission per student and school date. Missing and excused work stay in the Grading Center. Raw prompts and responses may contain private information or spreadsheet formulas; review them before uploading to the approved Gemini account. Do not open this raw CSV as a spreadsheet. The production export is blocked until the data-minimization review is approved.</p><div><a className="btn primary" href={csvHref}>Download Gemini CSV</a></div></section>}
       <GradingClient rows={JSON.parse(JSON.stringify(rows))} policy={policy ? { id: policy.id, name: policy.name, version: policy.version, dailyPoints: policyConfig.parse(policy.config).dailyPoints } : null} />
     </>}
+
+    {f.seasonId && <section className="panel stack" aria-labelledby="gemini-csv-h">
+      <h2 id="gemini-csv-h">Download Gemini CSV · 7th and 8th grade</h2>
+      <p className="muted">One row per student and school date: the latest on-time or late written submission (a make-up counts as On Time when it was turned in by its make-up deadline). Missing and excused work are not in the file; they stay here in the Grading Center. Columns: Date, Timestamp, First_Name, Last_Initial, Grade, Period, Status, Prompt, Response. Upload it yourself to the school-approved Gemini account. Responses are raw student text: review it before uploading, and do not open the raw CSV in a spreadsheet. Sixth grade is graded from Typing.com reports, outside Dungeon 404.</p>
+      <form method="get" action="/teacher/grading/gemini-csv" className="row" style={{ flexWrap: 'wrap', gap: '.8rem', alignItems: 'flex-end' }}>
+        <input type="hidden" name="season" value={f.seasonId} />
+        <label>Grade <select name="grade" defaultValue={csvGrade}><option value="7th">7th grade</option><option value="8th">8th grade</option></select></label>
+        <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend className="muted">Periods (none ticked = all of that grade)</legend>
+          {[...new Set([...csvPeriods('7th'), ...csvPeriods('8th')])].sort((x, y) => Number(x) - Number(y)).map(v => <label key={v} style={{ marginRight: '.6rem' }}><input type="checkbox" name="period" value={v} /> {v}</label>)}
+        </fieldset>
+        <label>Week <input name="week" type="number" min={1} max={9} defaultValue={f.week ?? ''} style={{ width: '5rem' }} /></label>
+        <span className="muted">or</span>
+        <label>From <input name="from" type="date" defaultValue={f.from ?? ''} /></label>
+        <label>To <input name="to" type="date" defaultValue={f.to ?? ''} /></label>
+        <button className="btn primary" type="submit">Download Gemini CSV</button>
+      </form>
+      <p className="muted"><Link href="/teacher/grading/canvas-mapping">Canvas mapping and grade file (local only) ▸</Link></p>
+    </section>}
 
     <PolicyEditor policies={JSON.parse(JSON.stringify(policies))} />
   </div>
