@@ -9,6 +9,9 @@ import { calendarState, type Calendar } from '@/lib/season/calendar'
 import { WORLDS } from '@/lib/worlds'
 import { ClassroomDeck } from './classroom-deck'
 import './command-center.css'
+import './lessons/lessons.css'
+import { curriculumReady } from '@/lib/curriculum/import'
+import { schoolDate } from '@/lib/season/calendar'
 
 export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:string}>}) {
   const user=await requireStaff(), db=await getDb()
@@ -27,10 +30,13 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
   const ready=await calendarReady(db)
   const [cal]=ready&&season?await db.query<{config:Calendar}>('select config from season_calendars where season_id=$1 and grade=$2',[season.id,cls.campaign_grade]):[]
   const state=cal?calendarState(cal.config,new Date()):null
+  // Sprint 18: today's paced lesson and its classroom location, when the curriculum engine is installed.
+  const paced=await curriculumReady(db)?await db.query(`select e.label,e.status,e.published_at,i.content->>'location' as location from pacing_entries e left join curriculum_items i on i.id=e.item_id where e.classroom_id=$1 and e.planned_date=$2 and e.status<>'skipped' order by e.position`,[cls.id,schoolDate(new Date())]):[]
   const href=(path:string)=>path+(path.includes('?')?'&':'?')+'c='+cls.id
-  const actions=[['Live Bell Work & recap','/teacher/bell-work'],['Today’s lesson','/teacher/lessons'],['Lesson projector','/display/lesson'],['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
+  const actions=[['Live Bell Work & recap','/teacher/bell-work'],['Today’s lesson','/teacher/pacing'],['Lesson Library','/teacher/lessons'],['Lesson projector','/display/lesson'],['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
   return <div className="command-center stack">
     <header className="page-head"><div><div className="kicker">OASIS · CLASSROOM OPERATIONS</div><h1>Command Center</h1><p className="muted">{cls.name} · Grade {cls.campaign_grade} · Period {cls.period}</p></div><Link className="btn primary" href={href('/teacher/seating')}>Open seating workspace</Link></header>
+    {paced.length>0&&<section className="panel" aria-label="Today’s paced lesson"><h2>Today’s lesson</h2>{paced.map((p,i)=><p key={i}><strong>{p.label}</strong>{p.location&&<span className="lesson-location" style={{marginLeft:12,fontSize:'1.1rem'}}>📍 {p.location}</span>} <span className="muted">· {p.published_at?'published':p.status}</span></p>)}<Link href={href('/teacher/pacing')}>Open class pacing</Link></section>}
     <div className="command-metrics">
       <section className="panel"><h2>Instruction</h2><strong>{state?.week?`Week ${state.week} · ${WORLDS[state.world-1].name}`:'Calendar not configured'}</strong><p>Upcoming encounter: {state&&!state.finished?`Week ${[3,6,9].find(w=>w>=state.week)??9}`:'View Season Control'}</p></section>
       <section className="panel"><h2>Live classroom</h2><strong>{cls.student_count} active students</strong><p>{cfu.length?`${cfu.length} active CFU question(s)`:'No active CFU'}</p><Link href={href('/teacher/cfu')}>Open CFU controls</Link></section>

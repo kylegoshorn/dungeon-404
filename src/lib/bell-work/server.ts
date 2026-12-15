@@ -6,6 +6,7 @@ import {staff,publishDisplay} from '../classroom/lessons.ts'
 import {audit} from '../game/engine.ts'
 import {defaultSchedule,scheduleInput,sessionWindow} from './schedule.ts'
 import {calendarReady} from '../season/server.ts'
+import {isWritten,openingModeOf} from '../curriculum/opening.ts'
 export async function bellReady(q:Queryable){const [r]=await q.query("select to_regclass('public.bell_sessions') is not null as ok");return Boolean(r.ok)}
 export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown){staff(user);await assertClassroom(q,user,classroomId);const c=scheduleInput.parse(raw);await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id]);await audit(q,user.id,'bell.schedule','classroom',classroomId)}
 export async function openBell(q:Queryable,user:SessionUser,classroomId:string,day:string){
@@ -13,19 +14,22 @@ export async function openBell(q:Queryable,user:SessionUser,classroomId:string,d
  const [season]=await q.query("select id,starts_on::text,ends_on::text from seasons where status='active'");if(!season)throw Error('An active season is required')
  if(day<season.starts_on||day>season.ends_on)throw Error('Instructional date is outside the active season')
  const [display]=await q.query('select * from classroom_lessons where classroom_id=$1',[classroomId]);if(!display?.published_source?.body?.bellWork?.trim())throw Error('Publish a lesson with a Bell Work question first')
+ // Sprint 18: optional written Bell Work is offered to everyone but required of no one, so it never counts as missing.
+ const optional=openingModeOf(display.published_source.body)==='written-optional'
  const [saved]=await q.query('select config from classroom_schedules where classroom_id=$1',[classroomId]);const config=saved?.config??defaultSchedule(cls.campaign_grade,cls.period);if(!config)throw Error('This classroom needs a configured schedule; sixth-grade times are not supplied')
  const [cal]=await calendarReady(q)?await q.query('select config from season_calendars where season_id=$1 and grade=$2',[season.id,cls.campaign_grade]):[]
  const w=sessionWindow(config,day,cal?.config.holidays??[])
  const [s]=await q.query(`insert into bell_sessions(classroom_id,season_id,instructional_date,template_id,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) on conflict(classroom_id,instructional_date) do nothing returning *`,[classroomId,season.id,day,display.template_id,JSON.stringify(display.published_source),w.opensAt,w.deadline,w.closesAt,user.id]);if(!s)throw Error('A Bell Work session already exists on this date. Its question snapshot is preserved.')
- await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at) select $1,s.user_id,s.classroom_id,$2,$3 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId]);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type});return s
+ await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at,disposition,exception_note) select $1,s.user_id,s.classroom_id,$2,$3,$5,$6 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId,optional?'not required':'required',optional?'Optional Bell Work':'']);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type,optional});return s
 }
 export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,response:string,expectedRevision:number){
  if(user.role!=='student')throw Error('Student authorization required')
  if(typeof response!=='string'||!response.trim()||response.length>10000)throw Error('Enter a response of 1–10,000 characters')
- const [r]=await q.query(`select r.*,s.opens_at from bell_roster r join bell_sessions s on s.id=r.session_id join students st on st.user_id=r.student_id and st.classroom_id=r.classroom_id join app_users u on u.id=st.user_id and u.active where r.session_id=$1 and r.student_id=$2 for update of r`,[sessionId,user.id]);if(!r)throw Error('Bell Work unavailable for your enrolled classroom')
+ const [r]=await q.query(`select r.*,s.opens_at,s.snapshot from bell_roster r join bell_sessions s on s.id=r.session_id join students st on st.user_id=r.student_id and st.classroom_id=r.classroom_id join app_users u on u.id=st.user_id and u.active where r.session_id=$1 and r.student_id=$2 for update of r`,[sessionId,user.id]);if(!r)throw Error('Bell Work unavailable for your enrolled classroom')
  const [{now}]=await q.query('select clock_timestamp() as now');const instant=new Date(now)
  if(instant<new Date(r.opens_at)||instant>new Date(r.closes_at))throw Error('Submission window is closed')
- if(r.disposition!=='required')throw Error('This activity is excused or not required')
+ const optional=r.disposition==='not required'&&openingModeOf(r.snapshot?.body??{})==='written-optional'
+ if(r.disposition!=='required'&&!optional)throw Error('This activity is excused or not required')
  const [old]=await q.query('select * from bell_responses where session_id=$1 and student_id=$2',[sessionId,user.id]);if((old?.revision??0)!==expectedRevision)throw Error('A newer response exists. Reload before revising.')
  const isMakeup=await attendanceReady(q)&&Boolean(r.makeup_id)
  const status=isMakeup?'makeup submitted':instant<=new Date(r.deadline)?'on time':'late'
@@ -37,5 +41,15 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
 export async function publishWithBell(q:Queryable,user:SessionUser,classroomId:string,version:number,day:string){
  await publishDisplay(q,user,classroomId,version)
  const session=await openBell(q,user,classroomId,day)
- return {sessionId:session.id,deadline:session.deadline}
+ return {sessionId:session.id as string,deadline:session.deadline}
+}
+/** Sprint 18 · “Publish Display + Bell Work” for any opening activity. An activity explicitly classified as having no
+ *  written Bell Work (Typing.com, orientation, exams, flex) publishes the display only and creates no session, so it
+ *  can never be missing. Lessons saved before Sprint 18 carry no classification and keep the original rule. */
+export async function publishLesson(q:Queryable,user:SessionUser,classroomId:string,version:number,day:string):Promise<{sessionId:string|null;deadline:unknown;openingMode:string}>{
+ const [draft]=await q.query('select draft from classroom_lessons where classroom_id=$1',[classroomId])
+ const explicit=draft?.draft?.body?.openingMode
+ if(explicit&&!isWritten(explicit)){await publishDisplay(q,user,classroomId,version);return {sessionId:null,deadline:null,openingMode:explicit}}
+ const r=await publishWithBell(q,user,classroomId,version,day)
+ return {...r,openingMode:openingModeOf(draft?.draft?.body??{})}
 }

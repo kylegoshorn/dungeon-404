@@ -15,13 +15,15 @@ export async function saveLesson(q:Queryable,user:SessionUser,raw:unknown,id?:st
  if(!row)throw Error('Template changed or is not yours. Reload before saving.')
  await audit(q,user.id,'lesson.save','lesson',row.id,{version:row.version});return row
 }
-export async function saveDisplay(q:Queryable,user:SessionUser,classroomId:string,mode:string,raw:unknown,templateId:string|null,version:number){
+/** `schedule` (Sprint 18): the week a paced lesson actually falls in for this class, which may differ from the template's. */
+export async function saveDisplay(q:Queryable,user:SessionUser,classroomId:string,mode:string,raw:unknown,templateId:string|null,version:number,schedule?:{week?:number}){
  staff(user);const cls=await assertClassroom(q,user,classroomId)
  if(!['automatic','customized','manual'].includes(mode))throw Error('Invalid display mode')
  let l=lessonInput.parse(raw)
  if(mode!=='manual'){
   const [t]=await q.query('select * from lesson_templates where id=$1 and owner_id=$2',[templateId,user.id]);if(!t)throw Error('Template unavailable')
   if(mode==='automatic')l=rowLesson(t)
+  if(schedule?.week&&schedule.week>=1&&schedule.week<=9)l={...l,week:schedule.week}
  }
  if(l.grade!==cls.campaign_grade)throw Error('Lesson grade must match the enrolled classroom')
  await q.query("select pg_advisory_xact_lock(hashtextextended('lesson-display:'||$1,0))",[classroomId])
