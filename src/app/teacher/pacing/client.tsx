@@ -144,7 +144,7 @@ function PlanRow({ r, day, busy, preview, dates }: { r: Row; day: string; busy: 
   }
   return <tr className={(r.planned_date === day ? 'is-today ' : '') + (locked ? 'is-done' : '')}>
     <td>{fmt(r.planned_date)}</td>
-    <td><strong>{r.label}</strong>{r.location && <div className="small"><span className="badge">📍 {r.location}</span></div>}{r.origin !== 'curriculum' && <div className="muted small">{r.origin === 'repeat' ? 'Repeat' : 'Inserted'}</div>}</td>
+    <td>{r.item_id ? <a href={`/teacher/curriculum/item?id=${r.item_id}`}><strong>{r.label}</strong></a> : <strong>{r.label}</strong>}{r.location && <div className="small"><span className="badge">📍 {r.location}</span></div>}{r.origin !== 'curriculum' && <div className="muted small">{r.origin === 'repeat' ? 'Repeat' : 'Inserted'}</div>}</td>
     <td className="hide-narrow small">{r.opening_mode ? OPENING_LABEL[r.opening_mode as OpeningMode] : '—'}</td>
     <td><span className={'badge ' + st}>{st}</span></td>
     <td><div className="row-actions"><select aria-label={`Change ${r.label}`} value={op} onChange={e => setOp(e.target.value)} disabled={busy}>

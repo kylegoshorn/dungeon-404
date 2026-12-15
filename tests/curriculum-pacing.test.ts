@@ -133,3 +133,19 @@ test('display sync: Typing.com and exams create no Bell Work; optional stays opt
     await assert.rejects(() => db.tx(q => publishEntry(q, teacher, cls['7th'], other!.id, cur.version, String(other!.planned_date).slice(0, 10))), /different lesson/)
   } finally { await db.close() }
 })
+
+test('Boss checkpoint alignment is a preview: reports week conflicts and missing Boss days without changing anything', async () => {
+  const { bossAlignment, BOSS_CHECKPOINTS } = await import('../src/lib/curriculum/boss.ts')
+  assert.deepEqual(BOSS_CHECKPOINTS, { '6th': [13, 24, 43], '7th': [13, 29, 38], '8th': [8, 23, 40] })
+  const dates = quarterDates()
+  const items = [
+    { day_number: 8, title: 'Boss Battle 1', world: 'World 1 · Boot Sector' },
+    { day_number: 23, title: 'Review game', world: 'World 2 · Code Caverns' },
+  ]
+  const rows = bossAlignment('8th', items, d => d === 40 ? dates[dates.length - 1] : dates[d - 1], dates)
+  assert.equal(rows.length, 3)
+  assert.equal(rows[0].week, 2); assert.match(rows[0].conflicts.join(), /week 2; the game's encounter is week 3/)
+  assert.match(rows[1].conflicts.join(), /not titled as a Boss Battle/)
+  assert.match(rows[2].conflicts.join(), /No Day 40/)
+  assert.equal(rows[2].week, 9)
+})

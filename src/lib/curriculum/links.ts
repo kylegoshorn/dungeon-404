@@ -7,11 +7,8 @@ import type { SessionUser } from '../auth.ts'
 import { audit } from '../game/engine.ts'
 import { staffOnly } from './import.ts'
 
-export const LINK_KINDS = ['cfu', 'project', 'mini-challenge', 'quiz', 'boss', 'canvas', 'code-org', 'slides', 'resource'] as const
-export const LINK_LABEL: Record<(typeof LINK_KINDS)[number], string> = {
-  cfu: 'CFU lesson', project: 'Project', 'mini-challenge': 'Mini-challenge', quiz: 'Quiz', boss: 'Boss assessment',
-  canvas: 'Canvas', 'code-org': 'Code.org', slides: 'Slides', resource: 'Resource',
-}
+import { LINK_KINDS } from './link-kinds.ts'
+export { LINK_KINDS, LINK_LABEL } from './link-kinds.ts'
 const link = z.object({
   kind: z.enum(LINK_KINDS), label: z.string().trim().min(1).max(120),
   cfuLessonId: z.uuid().nullable().default(null),
