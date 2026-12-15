@@ -35,7 +35,7 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
   const totals = rows.reduce((t, r) => ({ req: t.req + r.required, sub: t.sub + r.submitted, late: t.late + r.late, miss: t.miss + r.missing, flags: t.flags + r.flags }), { req: 0, sub: 0, late: 0, miss: 0, flags: 0 })
   const exportHref = `/teacher/grading/export?${new URLSearchParams(Object.entries({ c: sp.c, season: f.seasonId, week: f.week ? String(f.week) : undefined, policy: policy?.id }).filter(([, v]) => v) as [string, string][])}`
 
-  const csvParams = new URLSearchParams(Object.entries({ c: f.classroomIds?.[0], season: f.seasonId, week: f.week ? String(f.week) : undefined, grade: f.grade, period: f.period, student: f.studentId, from: f.from, to: f.to }).filter(([, v]) => v) as [string, string][])
+  const csvParams = new URLSearchParams(Object.entries({ c: f.classroomIds?.[0], season: f.seasonId, week: f.week ? String(f.week) : undefined, world: f.world ? String(f.world) : undefined, grade: f.grade, period: f.period, student: f.studentId, from: f.from, to: f.to }).filter(([, v]) => v) as [string, string][])
   const csvHref = `/teacher/grading/gemini-csv?${csvParams}`
   const csvAvailable = user.isDemo && f.seasonId && (f.week || (f.from && f.to)) && Boolean(f.from) === Boolean(f.to)
 
