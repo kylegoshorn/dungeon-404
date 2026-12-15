@@ -5,7 +5,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ## School Gemini CSV (feature/gemini-csv-integration, fictional prototype)
 
-Branched from 49d2fbb. See `docs/SCHOOL_GEMINI_CSV_PLAN.md` for the confirmed nine-column contract, local-only Canvas mapping design, and review-only identity-minimization migration plan. The Weekly Grading Center exposes a fictional-demo-only CSV download; no production use until structured identity and district approval. Eight new formatter tests added; full test/build and browser verification pending. No new migration or hosted database mutation; staging and main untouched. Do not treat the local Canvas mapping design as implemented.
+Branched from 49d2fbb. See `docs/SCHOOL_GEMINI_CSV_PLAN.md` for the confirmed nine-column contract, local-only Canvas mapping design, and review-only identity-minimization migration plan. The Weekly Grading Center exposes a fictional-demo-only CSV download; no production use until structured identity and district approval. Eight new formatter tests passed independently on Node 22.16.0, using files verified against their Git blob hashes; full application test/build and browser verification pending. No new migration or hosted database mutation; staging and main untouched. Do not treat the local Canvas mapping design as implemented.
 
 ## Branches
 | Branch | Purpose |
