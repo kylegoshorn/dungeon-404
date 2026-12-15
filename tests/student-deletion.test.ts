@@ -2,7 +2,7 @@
 // unrelated records untouched, history redacted, tombstones block re-import and survive restores.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { freshDb } from './helpers.ts'
+import { freshDb, legacyIdentity } from './helpers.ts'
 import type { Db } from '../src/lib/db.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 import { previewStudentDeletion, deleteStudentRecords, reapplyDeletions, ledgerMatches, tombstonedCodes, tombstoneHash, DELETED_LABEL, type BackupProof } from '../src/lib/retention.ts'
@@ -119,6 +119,7 @@ test('deletion: removes the student and dependents, keeps unrelated records iden
 
 test('deletion: a deleted school ID cannot be re-imported, and restoring an older backup is caught and undone', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // school-ID tombstones apply to legacy rosters
   try {
     const { admin } = await users(db)
     const [s] = await pickTwo(db)

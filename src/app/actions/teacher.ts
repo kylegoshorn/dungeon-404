@@ -1,6 +1,7 @@
 'use server'
 // Teacher/admin actions. Every action: (1) requires a staff session, (2) checks that each classroom,
 // student, objective or event belongs to that staff member, (3) runs in one transaction, (4) writes audit.
+import { identityMinimized, cleanFirstName, cleanLastInitial, minimalName } from '@/lib/identity'
 import { createHash, randomInt } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { getDb, j, LOCKS, type Queryable, type Row } from '@/lib/db'
@@ -142,7 +143,15 @@ const CRAWLER = /^[A-Za-z0-9_-]{3,20}$/
 export async function createStudentAction(input: { classroomId: string; realName: string; crawlerName: string; code: string }) {
   return run(async (q, user) => {
     await assertClassroom(q, user, input.classroomId)
-    const real = input.realName.trim().replace(/\s+/g, ' ')
+    let real = input.realName.trim().replace(/\s+/g, ' ')
+    let minimal: { first: string; initial: string } | null = null
+    if (await identityMinimized(q)) {
+      // Only a first name and a last initial are stored (never a full surname).
+      const m = /^(.+?)\s+(\S)\.?$/u.exec(real)
+      if (!m) throw new GameError('Enter the first name and last initial only, for example "Ana R."')
+      minimal = { first: cleanFirstName(m[1]), initial: cleanLastInitial(m[2]) }
+      real = minimalName(minimal.first, minimal.initial)
+    }
     if (real.length < 2 || real.length > 80) throw new GameError('Name must be 2–80 characters')
     if (!CRAWLER.test(input.crawlerName)) throw new GameError('Crawler name: 3–20 letters, numbers, - or _')
     if (!NEW_CODE.test(input.code) || weakCode(input.code)) throw new GameError('New login codes are 6–10 digits and not a simple pattern like 123456')
@@ -150,7 +159,8 @@ export async function createStudentAction(input: { classroomId: string; realName
     if (dup) throw new GameError('That crawler name is taken')
     const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,$3) returning id`, [input.crawlerName, hashSecret(input.code), demoModeEnabled()])
     // S13-1: real accounts on a deployment with demo mode off must not be flagged is_demo (demo accounts cannot sign in there).
-    await q.query(`insert into students(user_id, classroom_id, real_name, crawler_name, prefs) values ($1,$2,$3,$4,'{"onboarding":"pending"}'::jsonb)`, [u.id, input.classroomId, real, input.crawlerName])
+    if (minimal) await q.query(`insert into students(user_id, classroom_id, real_name, first_name, last_initial, crawler_name, prefs) values ($1,$2,$3,$4,$5,$6,'{"onboarding":"pending"}'::jsonb)`, [u.id, input.classroomId, real, minimal.first, minimal.initial, input.crawlerName])
+    else await q.query(`insert into students(user_id, classroom_id, real_name, crawler_name, prefs) values ($1,$2,$3,$4,'{"onboarding":"pending"}'::jsonb)`, [u.id, input.classroomId, real, input.crawlerName])
     await openEnrollment(q, u.id, input.classroomId, 'manual', user.id)
     for (const d of ['frame-standard-issue', 'bg-holding-cell', 'title-the-unproven', 'title-freshly-spawned']) await q.query(`insert into inventory(student_id, content_id, source) values ($1,$2,'starter') on conflict do nothing`, [u.id, d])
     await q.query(`insert into announcements(student_id, kind, headline, body, expression) values ($1,'welcome','WELCOME, CRAWLER','Welcome to Dungeon 404. Education is mandatory. Escape not found.','excited')`, [u.id])

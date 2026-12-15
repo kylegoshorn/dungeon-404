@@ -43,3 +43,11 @@ export async function newStudent(db: Db) {
   await db.query('insert into students(user_id, classroom_id, real_name, crawler_name) values ($1,$2,$3,$4)', [u.id, c.id, 'Test Student', tag])
   return { user_id: u.id, classroom_id: c.id, xp: 0 }
 }
+
+/**
+ * Opt this test database out of student-identity minimization (migration 013) to exercise the LEGACY
+ * school-ID / Canvas-contact workflows. Production never has this row: conversion truncates the table.
+ */
+export async function legacyIdentity(db: { query: (sql: string, params?: unknown[]) => Promise<unknown> }) {
+  await db.query('insert into identity_policy(id, legacy_identity) values (true, true) on conflict (id) do update set legacy_identity = true')
+}

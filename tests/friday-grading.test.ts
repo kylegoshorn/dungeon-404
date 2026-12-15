@@ -1,6 +1,7 @@
 // Sprint 16: Friday grading edge cases. A response that changes after export, import, daily
 // approval or weekly approval can never carry a stale grade into Canvas or a family report.
 // Fictional data only; no AI service is called (Gemini results are simulated CSV text).
+import { legacyIdentity } from './helpers.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { bellWeek, openWindow, closeWindow, submit } from './helpers-bell.ts'
@@ -15,6 +16,7 @@ const config = { dailyPoints: 2, weeklyMax: null, late: { mode: 'percent of dail
 
 async function friday() {
   const ctx = await bellWeek()
+  await legacyIdentity(ctx.db) // these flows include the legacy server-side Canvas export
   const { db, sessions, students: [a, b] } = ctx
   for (const s of sessions) { await openWindow(db, s); await submit(db, s, a, `Avery answer for ${s.slice(0, 4)}`); await submit(db, s, b, `Blake answer for ${s.slice(0, 4)}`); await closeWindow(db, s) }
   const policy = await savePolicy(db, ctx.teacher, { name: 'Fictional', config })

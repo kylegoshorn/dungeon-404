@@ -24,7 +24,7 @@ export type Day = {
   flags: { id: string; category: string; explanation: string; source: string }[]
 }
 export type StudentWeek = {
-  studentId: string; name: string; classroomId: string; classroom: string; grade: string; period: string; seasonId: string; week: number; world: number
+  studentId: string; name: string; firstName: string | null; lastInitial: string | null; isDemo: boolean; classroomId: string; classroom: string; grade: string; period: string; seasonId: string; week: number; world: number
   required: number; submitted: number; onTime: number; late: number; makeup: number; missing: number; open: number; excused: number
   completionPct: number | null; summary: string; attendanceExceptions: number; flags: number
   days: Day[]
@@ -53,7 +53,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
   const rows = await q.query(
     `select r.session_id, r.student_id, r.classroom_id, r.deadline, r.closes_at, r.disposition, r.exception_note, r.technical_problem, r.makeup_id,
             s.season_id, s.instructional_date::text as date, s.opens_at, s.snapshot, (s.snapshot->>'week')::int as week,
-            st.real_name, c.name as classroom, c.campaign_grade as grade, c.period,
+            st.real_name, to_jsonb(st)->>'first_name' as first_name, to_jsonb(st)->>'last_initial' as last_initial, su.is_demo, c.name as classroom, c.campaign_grade as grade, c.period,
             a.id as response_id, a.original_response, a.response, a.revision, a.submitted_at, a.revised_at, a.status,
             (select jsonb_agg(jsonb_build_object('revision',v.revision,'response',v.response,'submitted_at',v.submitted_at,'status',v.status,'deadline',v.deadline) order by v.revision)
                from bell_response_revisions v where v.response_id = a.id) as revisions,
@@ -65,6 +65,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
        from bell_roster r
        join bell_sessions s on s.id = r.session_id
        join students st on st.user_id = r.student_id
+       join app_users su on su.id = r.student_id
        join classrooms c on c.id = r.classroom_id
        left join bell_responses a on a.session_id = r.session_id and a.student_id = r.student_id
        left join bell_attendance at on at.session_id = r.session_id and at.student_id = r.student_id
@@ -94,7 +95,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
     let g = groups.get(key)
     if (!g) {
       const wg = grades.get(key)
-      g = { studentId: r.student_id, name: r.real_name, classroomId: r.classroom_id, classroom: r.classroom, grade: r.grade, period: r.period,
+      g = { studentId: r.student_id, name: r.real_name, firstName: r.first_name ?? null, lastInitial: r.last_initial ?? null, isDemo: Boolean(r.is_demo), classroomId: r.classroom_id, classroom: r.classroom, grade: r.grade, period: r.period,
         seasonId: r.season_id, week: r.week, world: Math.ceil(r.week / 3), required: 0, submitted: 0, onTime: 0, late: 0, makeup: 0, missing: 0, open: 0, excused: 0,
         completionPct: null, summary: '', attendanceExceptions: 0, flags: 0, days: [], approvedDailyPoints: 0, approvedDailyCount: 0,
         weekGrade: wg ? { points: Number(wg.points), maxPoints: Number(wg.max_points), completion: wg.completion, comment: wg.comment, policyId: wg.policy_id, approvedAt: new Date(wg.approved_at).toISOString(), stale: false, staleReason: '' } : null }

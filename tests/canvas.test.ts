@@ -1,6 +1,7 @@
 // Convergence Milestone E: Canvas gradebook export from the teacher's own template.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { legacyIdentity } from './helpers.ts'
 import { bellWeek, openWindow, closeWindow, submit } from './helpers-bell.ts'
 import { savePolicy } from '../src/lib/grading/policy.ts'
 import { approveWeek } from '../src/lib/grading/ledger.ts'
@@ -12,6 +13,7 @@ const config = { dailyPoints: 2, weeklyMax: null, late: { mode: 'full credit', v
 
 test('Canvas export: verified IDs only, one column changed, unrelated grades preserved, preview required', async () => {
   const { db, cls, season, teacher, sessions, students } = await bellWeek()
+  await legacyIdentity(db) // legacy server-side Canvas export (school IDs + Canvas IDs)
   try {
     const [a, b, c, d] = students
     for (const s of sessions) { await openWindow(db, s); await submit(db, s, a, 'fictional'); await closeWindow(db, s) }

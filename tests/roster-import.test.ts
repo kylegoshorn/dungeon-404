@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
-import { freshDb, uuid } from './helpers.ts'
+import { freshDb, uuid, legacyIdentity } from './helpers.ts'
 import { parseRoster, previewRoster, commitRoster, normalizeId, normalizeGrade, normalizePeriod, TEMPLATE_CSV } from '../src/lib/intake/roster.ts'
 import { readXlsx } from '../src/lib/intake/xlsx.ts'
 import { enrollmentHistory, transferStudent, setStudentActive } from '../src/lib/intake/enrollment.ts'
@@ -76,6 +76,7 @@ test('roster: minimal XLSX reader handles shared and inline strings', () => {
 
 test('roster: preview classifies new / errors / duplicates, commit creates once, re-import is a no-op', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // legacy school-ID roster layout (pre-013 behaviour)
   try {
     const { teacher, c1, p1 } = await setup(db)
     const file = csv([
@@ -127,6 +128,7 @@ test('roster: preview classifies new / errors / duplicates, commit creates once,
 
 test('roster: request replay returns the receipt without codes; stale previews are refused', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // legacy school-ID roster layout (pre-013 behaviour)
   try {
     const { teacher, other, p1 } = await setup(db)
     const { importId } = await preview(db, teacher, csv([`62001,Gale,Replay,6,${p1},,`]))
@@ -148,6 +150,7 @@ test('roster: request replay returns the receipt without codes; stale previews a
 
 test('roster: transfers and returning students keep their collection and record history', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // legacy school-ID roster layout (pre-013 behaviour)
   try {
     const { teacher, c1, c2, p1, p2 } = await setup(db)
     const { importId } = await preview(db, teacher, csv([`63001,Jo,Mover,6,${p1},,`, `63002,Kai,Return,6,${p1},,`]))
@@ -180,6 +183,7 @@ test('roster: transfers and returning students keep their collection and record 
 
 test('roster: never matches by name; ambiguous rows need an explicit decision', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // legacy school-ID roster layout (pre-013 behaviour)
   try {
     const { teacher, p1 } = await setup(db)
     await commit(db, teacher, (await preview(db, teacher, csv([`64001,Lee,Samename,6,${p1},,`, `64002,Max,Original,6,${p1},max@example.edu,`]))).importId)
@@ -214,6 +218,7 @@ test('roster: never matches by name; ambiguous rows need an explicit decision', 
 
 test('roster: teacher isolation — another teacher\'s students and classes are off limits', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // legacy school-ID roster layout (pre-013 behaviour)
   try {
     const { teacher, other, p1, p3 } = await setup(db)
     await commit(db, other, (await preview(db, other, csv([`65001,Oli,Elsewhere,6,${p3},,`]))).importId)
@@ -239,6 +244,7 @@ test('roster: teacher isolation — another teacher\'s students and classes are 
 
 test('roster: students missing from the file are only deactivated on explicit request, never deleted', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // legacy school-ID roster layout (pre-013 behaviour)
   try {
     const { teacher, p1 } = await setup(db)
     await commit(db, teacher, (await preview(db, teacher, csv([`66001,Rae,Stays,6,${p1},,`, `66002,Sol,Leaves,6,${p1},,`]))).importId)
@@ -258,6 +264,7 @@ test('roster: students missing from the file are only deactivated on explicit re
 
 test('enrollment: transfer frees the seat and is a no-op for the same class', async () => {
   const db = await freshDb()
+  await legacyIdentity(db) // legacy school-ID roster layout (pre-013 behaviour)
   try {
     const { teacher, c1, c2, p1 } = await setup(db)
     await commit(db, teacher, (await preview(db, teacher, csv([`67001,Tam,Seated,6,${p1},,`]))).importId)

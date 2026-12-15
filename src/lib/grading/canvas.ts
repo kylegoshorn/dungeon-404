@@ -2,6 +2,7 @@
 // into ONE chosen assignment column, keep every other row, column and grade exactly as it was.
 // Students are matched by Canvas user ID (student_contacts.canvas_user_id) and, as a cross-check, SIS User ID
 // (students.student_code). Never by name. Unmatched, ambiguous and out-of-scope rows are left unchanged.
+import { identityMinimized } from '../identity.ts'
 import { createHash } from 'node:crypto'
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
@@ -37,6 +38,9 @@ const fmt = (n: number) => String(Math.round(n * 100) / 100)
 
 export async function canvasPreview(q: Queryable, user: SessionUser, input: { csv: string; assignment: string; seasonId: string; week: number; excusedAsEX?: boolean }) {
   if (!['teacher', 'admin'].includes(user.role)) throw new GameError('Staff authorization required', 403)
+  // Minimized identity (migration 013): Canvas IDs are not stored, so the gradebook is matched locally in the
+  // teacher's browser instead (Weekly Grading Center ▸ Canvas mapping). The gradebook never reaches the server.
+  if (await identityMinimized(q)) throw new GameError('Use Canvas mapping (local only) in the Weekly Grading Center: Canvas IDs are no longer stored in Dungeon 404.', 409)
   const week = Number(input.week)
   if (!Number.isInteger(week) || week < 1 || week > 9) throw new GameError('Choose an instructional week 1–9')
   const { rows, header, col, assignments } = parseCanvas(String(input.csv ?? ''))

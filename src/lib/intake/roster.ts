@@ -3,6 +3,7 @@
 // a name that collides with a different/missing ID is flagged "ambiguous" and skipped unless the teacher decides.
 // Nothing is merged automatically. Re-importing the same roster is a no-op. Sign-in codes are shown once, never stored.
 import { tombstonedCodes } from '../retention.ts'
+import { identityMinimized, cleanFirstName, cleanLastInitial, minimalName } from '../identity.ts'
 import { createHash, randomInt } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
@@ -34,10 +35,22 @@ const ALIASES: Record<string, keyof RosterRow> = {
   period: 'period', class_period: 'period',
   email: 'email', school_email: 'email',
   canvas_id: 'canvas_id', canvas_user_id: 'canvas_id',
+  last_initial: 'last_initial', initial: 'last_initial',
+  dungeon_id: 'dungeon_id', dungeon_404_id: 'dungeon_id', internal_id: 'dungeon_id',
 }
 const REQUIRED: (keyof RosterRow)[] = ['student_id', 'first_name', 'last_name', 'grade', 'period']
 
-export type RosterRow = { line: number; student_id: string; first_name: string; last_name: string; grade: string; period: string; email: string; canvas_id: string }
+export type RosterRow = { line: number; student_id: string; first_name: string; last_name: string; grade: string; period: string; email: string; canvas_id: string; last_initial?: string; dungeon_id?: string }
+
+/**
+ * Minimized roster (migration 013): First_Name, Last_Initial, Grade, Period, plus an optional Dungeon 404
+ * internal ID (the random account UUID, for re-imports). School IDs, surnames, e-mail addresses and Canvas
+ * IDs are refused, so they are never stored, not even in the import preview.
+ */
+export const MINIMAL_TEMPLATE_HEADER = 'first_name,last_initial,grade,period,dungeon_id'
+export const MINIMAL_TEMPLATE_CSV = [MINIMAL_TEMPLATE_HEADER, 'Avery,Q,7,3,', 'Jordan,P,7,3,', 'María José,M,8,12,'].join('\r\n') + '\r\n'
+const MINIMAL_REQUIRED: (keyof RosterRow)[] = ['first_name', 'last_initial', 'grade', 'period']
+const PROHIBITED: [keyof RosterRow, string][] = [['student_id', 'school student ID'], ['last_name', 'full last name'], ['email', 'student e-mail'], ['canvas_id', 'Canvas ID']]
 
 // ------------------------------------------------------------------ parsing (pure)
 export function csvRows(text: string, maxRows = MAX_ROSTER_ROWS): string[][] {
@@ -68,7 +81,7 @@ export function csvRows(text: string, maxRows = MAX_ROSTER_ROWS): string[][] {
 }
 
 /** Parses a roster file. `bytes` is the raw upload; XLSX is detected by its zip signature. */
-export function parseRoster(bytes: Buffer): RosterRow[] {
+export function parseRoster(bytes: Buffer, minimized = false): RosterRow[] {
   if (!bytes.length) throw new GameError('The file is empty.')
   let records: string[][]
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
@@ -82,13 +95,26 @@ export function parseRoster(bytes: Buffer): RosterRow[] {
   const headers = records[0].map(h => ALIASES[h.trim().toLowerCase().replace(/[\s-]+/g, '_')] ?? null)
   const seen = new Set<string>()
   for (const h of headers) if (h) { if (seen.has(h)) throw new GameError(`The column for ${h} appears twice.`); seen.add(h) }
-  const missing = REQUIRED.filter(r => !seen.has(r))
+  if (minimized) {
+    const found = PROHIBITED.filter(([k]) => seen.has(k)).map(([, label]) => label)
+    if (found.length) throw new GameError(`This file contains ${found.join(', ')} columns. Dungeon 404 stores only first name and last initial: remove those columns (keep them in your own local Canvas mapping) and upload again.`)
+  } else if (seen.has('last_initial') || seen.has('dungeon_id')) {
+    throw new GameError('This is the minimized roster layout, which needs migration 013 (student identity minimization) to be approved and applied first.')
+  }
+  const missing = (minimized ? MINIMAL_REQUIRED : REQUIRED).filter(r => !seen.has(r))
   if (missing.length) throw new GameError(`Missing column${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}. Download the template for the expected layout.`)
-  return records.slice(1).map((cells, i) => {
-    const row: RosterRow = { line: i + 2, student_id: '', first_name: '', last_name: '', grade: '', period: '', email: '', canvas_id: '' }
+  const parsed = records.slice(1).map((cells, i) => {
+    const row: RosterRow = minimized ? { line: i + 2, student_id: '', first_name: '', last_name: '', grade: '', period: '', email: '', canvas_id: '', last_initial: '', dungeon_id: '' }
+      : { line: i + 2, student_id: '', first_name: '', last_name: '', grade: '', period: '', email: '', canvas_id: '' }
     headers.forEach((h, n) => { if (h && h !== 'line') (row as Record<string, unknown>)[h] = String(cells[n] ?? '').trim().slice(0, 200) })
     return row
   })
+  if (minimized) {
+    // A surname typed into the initial column must never be stored, not even in the import preview.
+    const long = parsed.filter(r => [...(r.last_initial ?? '').replace(/\.$/, '')].length > 1).map(r => r.line)
+    if (long.length) throw new GameError(`Line${long.length > 1 ? 's' : ''} ${long.slice(0, 10).join(', ')}: the last_initial column must hold one letter only, not a last name. Fix the file and upload it again.`)
+  }
+  return parsed
 }
 
 // ------------------------------------------------------------------ normalization (pure)
@@ -118,6 +144,8 @@ export type PlanRow = {
   classroomId: string | null; classroomName: string | null
   existingId: string | null; existingName: string | null; existingClass: string | null; crawlerName: string | null
   contactChanges: ('email' | 'canvas')[]; options: Decision[]
+  /** Minimized rosters only: the structured name that will be stored. */
+  firstName?: string; lastInitial?: string
 }
 export type MissingRow = { userId: string; studentId: string | null; name: string; crawlerName: string; classroomName: string }
 export type Plan = { rows: PlanRow[]; notInFile: MissingRow[]; counts: Record<RowStatus, number>; hash: string }
@@ -136,6 +164,7 @@ async function hasContacts(q: Queryable) {
 
 export async function buildPlan(q: Queryable, user: SessionUser, rows: RosterRow[]): Promise<Plan> {
   if (rows.length > MAX_ROSTER_ROWS) throw new GameError(`Use at most ${MAX_ROSTER_ROWS} student rows.`)
+  if (await identityMinimized(q)) return buildMinimizedPlan(q, user, rows)
   const classes = await staffClassrooms(q, user)
   const mine = new Set(classes.map(c => c.id as string))
   const byKey = new Map<string, Row[]>()
@@ -245,9 +274,92 @@ export async function buildPlan(q: Queryable, user: SessionUser, rows: RosterRow
   return { rows: planRows, notInFile, counts, hash }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Minimized plan: an existing student is matched ONLY by the Dungeon 404 internal ID in the file. A row
+ * without one whose first name + last initial matches a student in your classes is "ambiguous" (skip or
+ * create a separate account): names are never used to match. Deleted accounts cannot come back: their
+ * internal ID no longer exists, so the row is refused.
+ */
+async function buildMinimizedPlan(q: Queryable, user: SessionUser, rows: RosterRow[]): Promise<Plan> {
+  const classes = await staffClassrooms(q, user)
+  const mine = new Set(classes.map(c => c.id as string))
+  const byKey = new Map<string, Row[]>()
+  for (const c of classes) { const k = `${c.grade}|${String(c.period).toUpperCase()}`; byKey.set(k, [...(byKey.get(k) ?? []), c]) }
+  const ids = [...new Set(rows.map(r => (r.dungeon_id ?? '').toLowerCase()).filter(v => UUID_RE.test(v)))]
+  const select = `select s.user_id, s.real_name, s.crawler_name, s.classroom_id, s.first_name, s.last_initial, c.name as class_name, u.active
+    from students s join app_users u on u.id = s.user_id join classrooms c on c.id = s.classroom_id`
+  const byId = new Map((await q.query<Row>(`${select} where s.user_id = any($1::uuid[])`, [ids])).map(e => [e.user_id as string, e]))
+  const sameName = new Map<string, Row[]>()
+  for (const e of await q.query<Row>(`${select} where s.first_name is not null and u.active`)) {
+    const k = `${String(e.first_name).toLocaleLowerCase()}|${e.last_initial}`; sameName.set(k, [...(sameName.get(k) ?? []), e])
+  }
+  const idCount = rows.reduce((m, r) => { const v = (r.dungeon_id ?? '').toLowerCase(); return v ? m.set(v, (m.get(v) ?? 0) + 1) : m }, new Map<string, number>())
+  const fileNames = rows.reduce((m, r) => { const k = `${r.first_name.trim().toLocaleLowerCase()}|${(r.last_initial ?? '').trim().toUpperCase().replace(/\.$/, '')}|${r.grade}|${r.period}`; return m.set(k, (m.get(k) ?? 0) + 1) }, new Map<string, number>())
+
+  const planRows: PlanRow[] = rows.map(r => {
+    const grade = normalizeGrade(r.grade), period = normalizePeriod(r.period), did = (r.dungeon_id ?? '').toLowerCase()
+    let first = '', initial = ''
+    const p: PlanRow = { line: r.line, studentId: did, name: `${r.first_name} ${r.last_initial ?? ''}`.trim(), grade: grade ?? r.grade, period: period ?? r.period, status: 'error', issues: [], message: '',
+      classroomId: null, classroomName: null, existingId: null, existingName: null, existingClass: null, crawlerName: null, contactChanges: [], options: [] }
+    const issue = (s: string) => p.issues.push(s)
+    for (const f of MINIMAL_REQUIRED) if (!r[f]) issue(`Missing ${f.replace('_', ' ')}`)
+    try { first = cleanFirstName(r.first_name) } catch (e) { if (r.first_name) issue((e as Error).message) }
+    try { initial = cleanLastInitial(r.last_initial ?? '') } catch (e) { if (r.last_initial) issue((e as Error).message) }
+    if (r.grade && !grade) issue('Invalid grade (use 6, 7 or 8)')
+    if (r.period && !period) issue('Invalid period')
+    if (did && !UUID_RE.test(did)) issue('Invalid Dungeon 404 ID (leave it empty for a new student)')
+    if (did && (idCount.get(did) ?? 0) > 1) issue('Duplicate Dungeon 404 ID in this file')
+    if (grade && period) {
+      const matches = byKey.get(`${grade}|${period}`) ?? []
+      if (matches.length === 1) { p.classroomId = matches[0].id; p.classroomName = matches[0].name }
+      else if (!matches.length) issue(`No class you manage for ${grade} grade, period ${period}`)
+      else issue(`More than one class matches ${grade} grade, period ${period}`)
+    }
+    if (first && initial) { p.firstName = first; p.lastInitial = initial; p.name = minimalName(first, initial) }
+    if (did && UUID_RE.test(did) && !byId.has(did)) issue('No student has this Dungeon 404 ID (it may have been deleted at the district\'s request). Leave it empty only if this is a new student')
+    if (p.issues.length) { p.message = p.issues.join('; '); return p }
+
+    const e = did ? byId.get(did) : undefined
+    if (e) {
+      if (user.role !== 'admin' && !mine.has(e.classroom_id)) { p.status = 'outside'; p.message = 'This student is in a class you do not manage. Ask an administrator to transfer them.'; return p }
+      p.existingId = e.user_id; p.existingName = e.real_name; p.existingClass = e.class_name; p.crawlerName = e.crawler_name
+      if (e.first_name && (String(e.first_name).toLocaleLowerCase() !== first.toLocaleLowerCase() || e.last_initial !== initial)) {
+        p.status = 'ambiguous'; p.options = ['skip', 'accept']
+        p.message = 'This Dungeon 404 ID is on file with a different first name or initial. Confirm it is the same student (the name on file is kept) or skip.'
+      } else if (!e.active) { p.status = 'returning'; p.message = e.classroom_id === p.classroomId ? 'Returning student: sign-in restored, collection kept.' : `Returning student: restored and moved from ${e.class_name}.` }
+      else if (e.classroom_id !== p.classroomId) { p.status = 'transfer'; p.message = `Transfer from ${e.class_name}.` }
+      else { p.status = 'unchanged'; p.message = 'Already enrolled. No change.' }
+      return p
+    }
+    const dupInFile = (fileNames.get(`${r.first_name.trim().toLocaleLowerCase()}|${initial}|${r.grade}|${r.period}`) ?? 0) > 1
+    const existing = (sameName.get(`${first.toLocaleLowerCase()}|${initial}`) ?? []).filter(x => user.role === 'admin' || mine.has(x.classroom_id))
+    if (existing.length || dupInFile) {
+      p.status = 'ambiguous'; p.options = ['skip', 'create']
+      p.message = existing.length
+        ? `A student named ${p.name} is already enrolled (${existing.map(x => x.class_name).join(', ')}). Names are never matched: add their Dungeon 404 ID to re-import them, skip, or create a separate account.`
+        : `${p.name} appears more than once for this class in the file. Create a separate account only if these are different students.`
+      return p
+    }
+    p.status = 'new'; p.message = 'New account: a crawler name and one-time sign-in code will be generated.'
+    return p
+  })
+  const targetClasses = [...new Set(planRows.map(p => p.classroomId).filter(Boolean))] as string[]
+  const inFile = new Set(ids)
+  const notInFile = targetClasses.length ? (await q.query<Row>(`select s.user_id, s.real_name, s.crawler_name, c.name as class_name
+      from students s join app_users u on u.id = s.user_id and u.active join classrooms c on c.id = s.classroom_id
+      where s.classroom_id = any($1::uuid[]) order by c.name, s.real_name`, [targetClasses]))
+    .filter(s => !inFile.has(s.user_id)).map(s => ({ userId: s.user_id, studentId: null, name: s.real_name, crawlerName: s.crawler_name, classroomName: s.class_name })) : []
+  const counts = { new: 0, unchanged: 0, transfer: 0, returning: 0, ambiguous: 0, outside: 0, error: 0 } as Record<RowStatus, number>
+  for (const p of planRows) counts[p.status]++
+  const hash = createHash('sha256').update(JSON.stringify(['minimal', planRows.map(p => [p.line, p.studentId, p.name, p.status, p.classroomId, p.existingId]), notInFile.map(m => m.userId)])).digest('hex')
+  return { rows: planRows, notInFile, counts, hash }
+}
+
 // ------------------------------------------------------------------ preview + commit
 export async function previewRoster(q: Queryable, user: SessionUser, input: { fileName: string; bytes: Buffer }) {
-  const rows = parseRoster(input.bytes)
+  const rows = parseRoster(input.bytes, await identityMinimized(q))
   const plan = await buildPlan(q, user, rows)
   const sha = createHash('sha256').update(input.bytes).digest('hex')
   const fileName = input.fileName.replace(/[^\w .()-]/g, '').slice(0, 120)
@@ -303,7 +415,7 @@ export async function commitRoster(q: Queryable, user: SessionUser, input: { imp
   const decisions = input.decisions ?? {}
   const rowsByLine = new Map(imp.rows.map(r => [r.line, r]))
   const isDemo = demoModeEnabled()
-  const contacts = await hasContacts(q)
+  const contacts = (await hasContacts(q)) && !(await identityMinimized(q))
   const cards: SignInCard[] = []
   const receipt: Receipt = { importId: imp.id, requestId: input.requestId, committedAt: new Date().toISOString(), fileName: imp.file_name,
     created: 0, transferred: 0, returned: 0, unchanged: 0, contactsUpdated: 0, skipped: 0, deactivated: 0, lines: [] }
@@ -328,14 +440,18 @@ export async function commitRoster(q: Queryable, user: SessionUser, input: { imp
     if (p.status === 'new' || (p.status === 'ambiguous' && decision === 'create')) {
       const tag = await uniqueTag(q), code = String(randomInt(100000, 1000000))
       const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,$3) returning id`, [tag, hashSecret(code), isDemo])
-      await q.query(`insert into students(user_id, classroom_id, real_name, crawler_name, student_code, prefs) values ($1,$2,$3,$4,$5,$6::jsonb)`,
+      if (p.firstName && p.lastInitial) {
+        // Minimized: no school ID (student_code keeps its internal generated default), no surname, no contacts.
+        await q.query(`insert into students(user_id, classroom_id, real_name, first_name, last_initial, crawler_name, prefs) values ($1,$2,$3,$4,$5,$6,$7::jsonb)`,
+          [u.id, p.classroomId, p.name, p.firstName, p.lastInitial, tag, j({ onboarding: 'pending' })])
+      } else await q.query(`insert into students(user_id, classroom_id, real_name, crawler_name, student_code, prefs) values ($1,$2,$3,$4,$5,$6::jsonb)`,
         [u.id, p.classroomId, p.name, tag, p.studentId, j({ onboarding: 'pending' })])
       for (const d of ['frame-standard-issue', 'bg-holding-cell', 'title-the-unproven', 'title-freshly-spawned']) await q.query(`insert into inventory(student_id, content_id, source) values ($1,$2,'starter') on conflict do nothing`, [u.id, d])
       await q.query(`insert into announcements(student_id, kind, headline, body, expression) values ($1,'welcome','WELCOME, CRAWLER','Welcome to Dungeon 404. Education is mandatory. Escape not found.','excited')`, [u.id])
       const c = await free(null); if (contacts) await saveContacts(q, u.id, c.email, c.canvas)
       await openEnrollment(q, u.id, p.classroomId!, 'import', user.id, imp.id)
       await audit(q, user.id, 'student.create', 'student', u.id, { classroomId: p.classroomId, importId: imp.id })
-      cards.push({ name: p.name, crawlerName: tag, code, classroom: p.classroomName!, studentId: p.studentId })
+      cards.push({ name: p.name, crawlerName: tag, code, classroom: p.classroomName!, studentId: p.firstName ? u.id : p.studentId })
       receipt.created++; note(p, `created ${tag}`)
       continue
     }

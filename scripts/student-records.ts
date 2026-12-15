@@ -26,7 +26,10 @@ if (cmd === 'target') { console.log(target); process.exit(0) }
 
 const vault = process.env.D404_VAULT || '/Volumes/D404-Backups'
 const ledgerDir = path.join(vault, 'deletions')
-const codes = (process.env.STUDENT_IDS ?? '').split(/[\s,;]+/).filter(Boolean)
+// STUDENT_IDS may list school-format codes (legacy rosters) or Dungeon 404 internal IDs (the UUID on the
+// sign-in card; minimized rosters have no school ID). Internal IDs are resolved to the stored code below.
+let codes = (process.env.STUDENT_IDS ?? '').split(/[\s,;]+/).filter(Boolean)
+const INTERNAL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function readLedger(): DeletionReceipt[] {
   if (!existsSync(ledgerDir)) return []
@@ -68,6 +71,12 @@ function saveReceipt(r: DeletionReceipt, pendingName: string) {
 console.log(`Target: ${target}`)
 const db = await openDb({ url })
 try {
+  if (codes.some(c => INTERNAL.test(c))) {
+    const ids = codes.filter(c => INTERNAL.test(c))
+    const found = new Map((await db.query<{ user_id: string; student_code: string }>('select user_id::text, student_code from students where user_id = any($1::uuid[])', [ids])).map(r => [r.user_id, r.student_code]))
+    // An unknown internal ID stays as typed, so the preview reports it as "not found" and deletion refuses.
+    codes = codes.map(c => (INTERNAL.test(c) ? found.get(c.toLowerCase()) ?? c : c))
+  }
   if (cmd === 'ledger-check') {
     const ledger = readLedger()
     const present = await db.tx(q => ledgerMatches(q, ledger))
