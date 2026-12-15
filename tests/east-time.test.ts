@@ -245,3 +245,36 @@ test('East Time code has no PDFs, XP, grades or game calls; the migration is add
   assert.ok(!/drop table|drop column|delete from|truncate|update /.test(sql), 'no destructive statements')
   assert.ok(!/email.*student|surname|school_id|canvas/.test(sql.replace(/--.*$/gm, '')), 'no student identifiers')
 })
+
+test('retention: East Time-only and dual-enrolled students are fully deleted by internal ID; others untouched', async () => {
+  const { previewStudentDeletion, deleteStudentRecords, ledgerMatches, tombstoneHash } = await import('../src/lib/retention.ts')
+  const db = await freshDb()
+  const { owner, team } = await setup(db)
+  const [adm] = await db.query<{ id: string }>("select id from app_users where role = 'admin' limit 1")
+  const admin = asUser(adm.id, 'admin')
+  const only = await db.tx(q => et.addNewMember(q, owner, team, 'Ana', 'R'))
+  const keep = await db.tx(q => et.addNewMember(q, owner, team, 'Ben', 'T'))
+  const [cs] = await db.query<{ user_id: string }>('select user_id from students order by crawler_name limit 1')
+  await db.tx(q => et.addExistingMember(q, owner, team, cs.user_id))
+  for (const id of [only.userId, keep.userId, cs.user_id]) await db.tx(q => et.submitReport(q, asUser(id, 'student'), ANSWERS, MIDDAY))
+  await db.query("insert into sessions(token_hash, user_id, expires_at) values ('etdel', $1, now() + interval '1 hour')", [only.userId])
+  const codes = [only.userId, cs.user_id.toUpperCase()]
+  const p = await db.tx(q => previewStudentDeletion(q, admin, codes))
+  assert.deepEqual(p.notFound, [])
+  assert.equal(p.targets.find(t => t.classroom === 'East Time only')?.name, 'Ana R.')
+  assert.equal(p.deleteCounts.east_time_reports, 2); assert.equal(p.deleteCounts.east_time_members, 2)
+  assert.equal(p.deleteCounts.app_users, 2); assert.equal(p.deleteCounts.students, 1); assert.equal(p.deleteCounts.sessions, 1)
+  assert.equal((await db.query('select 1 from east_time_reports')).length, 3, 'preview changes nothing')
+  const proof = { sha256: 'a'.repeat(64), verifiedAt: new Date(Date.now() - 3_600_000).toISOString(), target: 'local-test' }
+  const receipt = await db.tx(q => deleteStudentRecords(q, admin, { codes, confirm: p.confirmation, backup: proof, target: 'local-test' }))
+  assert.equal(receipt.students, 2)
+  for (const id of [only.userId, cs.user_id]) {
+    for (const [t, c] of [['app_users', 'id'], ['students', 'user_id'], ['east_time_members', 'user_id'], ['east_time_reports', 'user_id'], ['sessions', 'user_id']])
+      assert.equal((await db.query(`select 1 from ${t} where ${c} = $1`, [id])).length, 0, `${t} for ${id}`)
+  }
+  assert.ok(receipt.codeHashes.includes(tombstoneHash(only.userId)), 'East Time-only tombstone uses the internal ID')
+  assert.equal((await db.query('select 1 from east_time_reports where user_id = $1', [keep.userId])).length, 1, 'other students keep their reports')
+  assert.equal((await ledgerMatches(db, [receipt])).length, 0)
+  assert.ok(!JSON.stringify(receipt).includes('Ana'), 'receipt has no names')
+  await db.close()
+})

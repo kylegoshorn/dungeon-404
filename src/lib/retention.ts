@@ -42,6 +42,12 @@ export async function tombstonedCodes(q: Queryable, codes: string[]): Promise<Se
 type Target = { user_id: string; student_code: string; real_name: string; crawler_name: string; classroom: string }
 type Column = { table: string; column: string; type: 'jsonb' | 'text' }
 
+/** Student-owned East Time rows (keyed by user_id), reports first. Empty before migration 014. */
+async function eastTimeTables(q: Queryable) {
+  const have = new Set((await q.query<{ t: string }>(`select table_name as t from information_schema.tables where table_schema = 'public' and table_name in ('east_time_reports','east_time_members')`)).map(r => r.t))
+  return ['east_time_reports', 'east_time_members'].filter(t => have.has(t))
+}
+
 async function studentIdTables(q: Queryable) {
   return (await q.query<{ t: string }>(`select table_name as t from information_schema.columns
     where table_schema = 'public' and column_name = 'student_id' and data_type = 'uuid' order by 1`)).map(r => r.t).filter(t => !SKIP_TABLES.has(t))
@@ -107,10 +113,17 @@ async function resolve(q: Queryable, codes: string[]) {
   const wanted = [...new Set(codes.map(c => c.trim().toUpperCase()).filter(Boolean))]
   if (!wanted.length) throw new GameError('List at least one school ID.')
   if (wanted.length > 200) throw new GameError('Delete at most 200 students at a time.')
-  const targets = await q.query<Target>(`select s.user_id, s.student_code, s.real_name, s.crawler_name, c.name as classroom
-    from students s join classrooms c on c.id = s.classroom_id where upper(s.student_code) = any($1::text[]) order by s.student_code`, [wanted])
-  const found = new Set(targets.map(t => t.student_code.toUpperCase()))
-  return { targets, notFound: wanted.filter(c => !found.has(c)) }
+  // A school ID (legacy), a Dungeon 404 internal ID, or — for East Time-only accounts, which have no
+  // students row — the internal account ID. Those accounts use their ID as their "code" (tombstone included).
+  const targets = await q.query<Target & { matched: string }>(`select s.user_id, s.student_code, s.real_name, s.crawler_name, c.name as classroom,
+      case when upper(s.student_code) = any($1::text[]) then upper(s.student_code) else upper(s.user_id::text) end as matched
+    from students s join classrooms c on c.id = s.classroom_id where upper(s.student_code) = any($1::text[]) or upper(s.user_id::text) = any($1::text[])
+    union all
+    select u.id, u.id::text, u.display_name, u.username, 'East Time only', upper(u.id::text)
+    from app_users u where u.role = 'student' and upper(u.id::text) = any($1::text[]) and not exists (select 1 from students s where s.user_id = u.id)
+    order by 2`, [wanted])
+  const found = new Set(targets.map(t => t.matched))
+  return { targets: targets.map(({ matched: _, ...t }) => t), notFound: wanted.filter(c => !found.has(c)) }
 }
 
 async function buildPreview(q: Queryable, codes: string[], lock = false) {
@@ -122,9 +135,14 @@ async function buildPreview(q: Queryable, codes: string[], lock = false) {
       const [{ n }] = await q.query<{ n: number }>(`select count(*)::int as n from public.${ident(t)} where student_id = any($1::uuid[])`, [ids])
       if (n) deleteCounts[t] = n
     }
+    for (const t of await eastTimeTables(q)) {
+      const [{ n }] = await q.query<{ n: number }>(`select count(*)::int as n from public.${ident(t)} where user_id = any($1::uuid[])`, [ids])
+      if (n) deleteCounts[t] = n
+    }
     const [{ n: sessions }] = await q.query<{ n: number }>('select count(*)::int as n from sessions where user_id = any($1::uuid[])', [ids])
     if (sessions) deleteCounts.sessions = sessions
-    deleteCounts.students = ids.length
+    const [{ n: crawlers }] = await q.query<{ n: number }>('select count(*)::int as n from students where user_id = any($1::uuid[])', [ids])
+    if (crawlers) deleteCounts.students = crawlers
     deleteCounts.app_users = ids.length
   }
   const { refs, m } = ids.length ? await findReferences(q, targets, lock) : { refs: [], m: null }
@@ -185,6 +203,9 @@ export async function deleteStudentRecords(q: Queryable, user: SessionUser, inpu
     const done = await q.query(`update public.${ident(cols[0].table)} set ${sets} where ctid = $1::tid returning 1`, [cols[0].ctid, ...vals])
     if (done.length !== 1) throw new GameError('A record changed during the deletion. Nothing was deleted; try again.')
   }
+  // East Time reports and memberships (migration 014) belong to the student: delete them before the
+  // reference check below, which would otherwise stop on their required user_id.
+  for (const t of await eastTimeTables(q)) await q.query(`delete from public.${ident(t)} where user_id = any($1::uuid[])`, [ids])
   // Other references to the accounts (e.g. "updated by"): cleared where optional; anything required stops the deletion.
   for (const f of await q.query<{ tbl: string; col: string; notnull: boolean }>(`select c.conrelid::regclass::text as tbl, a.attname as col, a.attnotnull as notnull
       from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
@@ -217,7 +238,8 @@ export async function deleteStudentRecords(q: Queryable, user: SessionUser, inpu
 /** Students from deletion receipts that are present in this database (e.g. a restored older backup). */
 export async function ledgerMatches(q: Queryable, receipts: Pick<DeletionReceipt, 'userIds' | 'codeHashes'>[]) {
   const ids = new Set(receipts.flatMap(r => r.userIds)), hashes = new Set(receipts.flatMap(r => r.codeHashes))
-  const rows = await q.query<{ user_id: string; student_code: string }>('select user_id, student_code from students')
+  const rows = await q.query<{ user_id: string; student_code: string }>(`select u.id as user_id, coalesce(s.student_code, u.id::text) as student_code
+    from app_users u left join students s on s.user_id = u.id where u.role = 'student'`)
   return rows.filter(r => ids.has(r.user_id) || hashes.has(tombstoneHash(r.student_code)))
 }
 
