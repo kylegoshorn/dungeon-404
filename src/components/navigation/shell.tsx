@@ -290,22 +290,6 @@ export function WorkspaceShell({
               <small>{identity}</small>
             </div>
           )}
-          {teacher && scope && !path.startsWith('/teacher/east-time') && (
-            <div className="scope-choice" role="group" aria-label="Grade and class period">
-              <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
-                {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
-              </select>
-              <select
-                aria-label="Class period"
-                value={kind === 'grade' ? (scope.all ? 'all' : selected) : kind === 'choose' ? (scope.cls?.id ?? '') : (oneClass?.id ?? '')}
-                onChange={(e) => choose(e.target.value)}
-              >
-                {kind === 'grade' && scope.gradeClasses.length > 1 && <option value="all">All {scope.grade} classes</option>}
-                {kind === 'choose' && !scope.cls && <option value="" disabled>Choose a period</option>}
-                {scope.gradeClasses.map((c) => <option key={c.id} value={c.id}>{periodLabel(c)}</option>)}
-              </select>
-            </div>
-          )}
           <div className="shell-controls">
             {teacher && classes.length > 0 && <SoundControl classes={classes.map((c) => ({ id: c.id, label: `${gradeLabel(c.grade)} · ${periodLabel(c)}` }))} current={scope?.cls?.id ?? null} />}
             {teacher && <small className="shell-identity">{identity}</small>}
@@ -328,6 +312,22 @@ export function WorkspaceShell({
               </>
             )}
           </nav>
+          {teacher && scope && !path.startsWith('/teacher/east-time') && (
+            <div className="scope-choice" role="group" aria-label="Grade and class period">
+              <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
+                {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
+              </select>
+              <select
+                aria-label="Class period"
+                value={kind === 'grade' ? (scope.all ? 'all' : selected) : kind === 'choose' ? (scope.cls?.id ?? '') : (oneClass?.id ?? '')}
+                onChange={(e) => choose(e.target.value)}
+              >
+                {kind === 'grade' && scope.gradeClasses.length > 1 && <option value="all">All {scope.grade} classes</option>}
+                {kind === 'choose' && !scope.cls && <option value="" disabled>Choose a period</option>}
+                {scope.gradeClasses.map((c) => <option key={c.id} value={c.id}>{periodLabel(c)}</option>)}
+              </select>
+            </div>
+          )}
           {children}
         </main>
       </div>
