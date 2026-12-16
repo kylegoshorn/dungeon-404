@@ -33,3 +33,13 @@ test('pacing onboarding stays open until EVERY class period has a plan, and list
   assert.equal(all.planned, classes.length); assert.deepEqual(all.missing, []); assert.equal(all.complete, true)
   await db.close()
 })
+
+test('Today’s Classroom keeps a setup reminder on planned classes until every class period has a plan; Gemini CSV defaults to this week', async () => {
+  const { readFileSync } = await import('node:fs')
+  const today = readFileSync(new URL('../src/app/teacher/today-classroom.tsx', import.meta.url), 'utf8')
+  assert.ok(today.includes('<PacingSetupReminder setup={setup} />') && today.includes('const setup = curriculum ? await pacingSetup(db, user, classes) : null'))
+  const onboarding = readFileSync(new URL('../src/app/teacher/pacing-onboarding.tsx', import.meta.url), 'utf8')
+  assert.match(onboarding, /if \(!setup\.applied \|\| setup\.complete \|\| !setup\.missing\.length\) return null/)
+  const gemini = readFileSync(new URL('../src/app/teacher/grading/gemini/page.tsx', import.meta.url), 'utf8')
+  assert.ok(gemini.includes('from={int(sp.week) ? undefined : thisWeek()[0]}'))
+})

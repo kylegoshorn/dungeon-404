@@ -7,7 +7,7 @@ import type { Queryable } from '@/lib/db'
 import { curriculumReady } from '@/lib/curriculum/import'
 import { loadPlan, weekFor } from '@/lib/curriculum/pacing'
 import { pacingSetup } from '@/lib/curriculum/setup'
-import { PacingOnboarding } from './pacing-onboarding'
+import { PacingOnboarding, PacingSetupReminder } from './pacing-onboarding'
 import { bellReady } from '@/lib/bell-work/server'
 import { attendanceReady } from '@/lib/bell-work/attendance'
 import { schoolDate } from '@/lib/season/calendar'
@@ -48,7 +48,7 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
     where r.session_id=$1`, [session.id]) : []
   const [cfu] = await db.query(`select count(*)::int as n from live_questions where classroom_id=$1 and status='open' and (expires_at is null or expires_at>now())`, [cls.id])
   const quiet = quietReady ? await classroomQuiet(db, cls.id) : false
-  const setup = curriculum && !plan?.plan ? await pacingSetup(db, user, classes) : null
+  const setup = curriculum ? await pacingSetup(db, user, classes) : null
   const week = plan?.plan ? weekFor(plan.calendar.dates, day) : null
   const upcoming: { id: string; label: string; plannedDate: string | null; kind: string }[] = plan?.plan ? JSON.parse(JSON.stringify(plan.standing!.upcoming)) : []
   const sixth = cls.campaign_grade === '6th'
@@ -65,6 +65,7 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
     <header className="page-head"><div><div className="kicker">Today · {fmtDay(day)}{week ? ` · Week ${week}` : ''}</div><h1>Today’s Classroom</h1></div></header>
     <nav className="row class-tabs" aria-label="Class period">{classes.map(c => <Link key={c.id} aria-current={c.id === cls.id ? 'page' : undefined} className={'btn' + (c.id === cls.id ? ' primary' : ' ghost')} href={`${base}?c=${c.id}`}>{c.name}</Link>)}</nav>
     <p className="muted">Everything on this page applies to <strong>{cls.name}</strong> only.</p>
+    {plan?.plan && setup && <PacingSetupReminder setup={setup} />}
     <nav className="today-actions" aria-label="Classroom actions">
       <Link className="btn" href={href('/display/lesson')} target="_blank">Preview classroom display ↗</Link>
       <Link className="btn" href={href('/teacher/seating')}>Open seating chart</Link>

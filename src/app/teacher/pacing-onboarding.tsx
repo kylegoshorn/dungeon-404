@@ -29,3 +29,12 @@ export function PacingOnboarding({ setup, c }: { setup: PacingSetup; c?: string 
     </section>
   )
 }
+
+/** Shown on a class that already has its plan while other class periods still need one: setup is not finished yet. */
+export function PacingSetupReminder({ setup }: { setup: PacingSetup }) {
+  if (!setup.applied || setup.complete || !setup.missing.length) return null
+  return <aside className="notice onboard-reminder" aria-label="Pacing setup not finished">
+    <strong>Pacing setup: {setup.planned} of {setup.classes} class periods configured.</strong>{' '}
+    Still needs a plan: {setup.missing.map((m, i) => <span key={m.id}>{i ? ', ' : ''}<Link href={`/teacher/pacing?c=${m.id}`}>{m.name}</Link></span>)}.
+  </aside>
+}

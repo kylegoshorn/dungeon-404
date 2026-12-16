@@ -6,10 +6,17 @@ import { getDb } from '@/lib/db'
 import { staffClassrooms } from '@/lib/access'
 import { gradingReady } from '@/lib/grading/policy'
 import { SchoolGeminiCsv } from '../school-csv'
+import { schoolDate } from '@/lib/season/calendar'
 import '../grading.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Gemini CSV' }
+/** Monday–Friday of the current school week, so the download works without choosing dates first. */
+function thisWeek(): [string, string] {
+  const t = new Date(schoolDate(new Date()) + 'T12:00:00Z'), dow = (t.getUTCDay() + 6) % 7
+  const at = (n: number) => new Date(t.getTime() + n * 86400000).toISOString().slice(0, 10)
+  return [at(-dow), at(4 - dow)]
+}
 const int = (v?: string) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 9 ? n : undefined }
 
 export default async function GeminiCsvPage({ searchParams }: { searchParams: Promise<{ season?: string; grade?: string; week?: string }> }) {
@@ -23,7 +30,7 @@ export default async function GeminiCsvPage({ searchParams }: { searchParams: Pr
     <header className="page-head"><div><div className="kicker">Grading & Reports · Friday workflow</div><h1>Gemini CSV</h1>
       <p className="muted">Download the week’s written Bell Work for the school-approved Gemini account, then match the results to Canvas on this device.</p></div></header>
     {seasons.length > 1 && <form className="row" method="get"><label>Season<select name="season" defaultValue={season?.id}>{seasons.map(s => <option key={s.id} value={s.id}>{s.name}{s.status === 'active' ? ' (active)' : ''}</option>)}</select></label><button className="btn sm ghost">Change</button></form>}
-    {season ? <SchoolGeminiCsv seasonId={season.id} periods={periods} grade={['7th', '8th'].includes(sp.grade ?? '') ? sp.grade! : '8th'} week={int(sp.week)} />
+    {season ? <SchoolGeminiCsv seasonId={season.id} periods={periods} grade={['7th', '8th'].includes(sp.grade ?? '') ? sp.grade! : '8th'} week={int(sp.week)} from={int(sp.week) ? undefined : thisWeek()[0]} to={int(sp.week) ? undefined : thisWeek()[1]} />
       : <p className="notice">No season yet. Create one in Quarterly Setup.</p>}
     <section className="panel stack">
       <h2>Next steps</h2>
