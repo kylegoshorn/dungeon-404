@@ -138,7 +138,7 @@ The whole Friday workflow (publish → responses → attendance → workbook →
 Six original achievements: First Signal Received, Before the Bell (10 on time), Full Week Uplink, World Log Complete, Quarter Archive Sealed, and Signal Recovered.
 
 - **Earned from teacher-approved records only.** Credit means points > 0. An unresolved review flag holds a response until the teacher resolves it. Makeup recovery needs a recorded absence or technical problem, so a skipped day followed by a makeup earns nothing (no reward for a manufactured failure).
-- **No XP and no reward item.** The weekly XP import remains the only Bell Work XP path, so nothing is counted twice. Announcements are private H.A.L.L. messages, with no public celebration.
+- **Achievement recognition grants no XP or reward item.** First on-time written Bell Work submissions in grades 7 and 8 now earn +5 XP automatically, once per student per school date. Late, excused, makeup and revised submissions do not earn additional XP. Teacher reversal uses the existing XP ledger. Do not include this reward again in the weekly XP import. Gemini and Canvas grading remain independent; existing historical submissions are not backfilled. Announcements are private H.A.L.L. messages, with no public celebration.
 - **Off by default.** The achievements ship in **review** status, so nothing is earned until an administrator publishes them in Content Studio. Teacher revocations are respected.
 
 ## Migration and deployment requirements
