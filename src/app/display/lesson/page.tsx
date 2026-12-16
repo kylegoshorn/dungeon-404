@@ -10,6 +10,7 @@ import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
 import { BellCountdown } from '@/components/bell-countdown'
 import { HallAvatar } from '@/components/hall-avatar'
+import { hallPassOf } from '@/lib/hall/pass-quips'
 import { MissionTimer } from '@/components/mission-timer'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
@@ -56,6 +57,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const savedPeriod = jar.get(`d404_dp_${grade}`)?.value
   const periodId = byId ? String(byId.id) : sp.p === 'all' || sp.grade ? null : savedPeriod && savedPeriod !== 'all' ? savedPeriod : null
   const today = schoolDate(new Date())
+  const hallPass = hallPassOf(today)
   const clean = sp.clean === '1'
   const scale = [.85,1,1.15,1.3,1.5].includes(Number(sp.scale)) ? Number(sp.scale) : 1
   const pacing = await curriculumReady(db)
@@ -128,8 +130,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </section>}
         {gradeClasses.some(c => c.rankings_enabled) && <section className="lp-card tone-cyan gd-hall-pass" aria-label="Hall pass reminder">
           <h2>H.A.L.L. Pass</h2>
-          <div className="gd-hall-art"><HallAvatar mood="amused" size={128} decorative /></div>
-          <p className="gd-hall-quip">Side quests require a hall pass.</p>
+          <div className="gd-hall-art"><HallAvatar mood={hallPass.mood} size={128} decorative /></div>
+          <p className="gd-hall-quip">{hallPass.text}</p>
           <p className="gd-hall-reminder">Ask before you leave.</p>
           <span className="gd-hall-signature">— H.A.L.L. Monitor</span>
         </section>}
