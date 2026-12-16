@@ -13,8 +13,8 @@ export type Group = {
 /** Persistent top toolbar: exactly four everyday workspaces. The left sidebar keeps everything else. */
 // The five permanent daily shortcuts (label, href, icon, follows the grade/class selection, short label for phones).
 export const teacherToolbar: [label: string, href: string, icon: IconName, classScoped: boolean, short: string][] = [
-  ['Timers', '/teacher/timer', 'timer', true, 'Timer'],
-  ['Bell Work & Display', '/teacher/bell-display', 'display', true, 'Display'],
+  ['Display', '/teacher/display', 'display', false, 'Display'],
+  ['Bell Work', '/teacher/bell-display?tab=responses', 'book', true, 'Bell'],
   ['XP', '/teacher/xp', 'star', true, 'XP'],
   ['CFU', '/teacher/cfu', 'check', true, 'CFU'],
   ['East Time', '/teacher/east-time', 'clock', false, 'East'], // East Time teams are independent of the CS class period
@@ -28,6 +28,7 @@ export const teacherGroups: Group[] = [
     hub: '/teacher',
     items: [
       ['Today’s Classroom', '/teacher', 'Lesson, Bell Work, timer and tools for the selected period'],
+      ['Display Control Center', '/teacher/display', 'Prepare all grades and control the extended screen manually'],
       ['Bell Work & Display', '/teacher/bell-display', 'Today’s lesson, display customization and responses'],
       ['Live Bell Work & Attendance', '/teacher/bell-work', 'Live responses, attendance and the recap'],
       ['Timers', '/teacher/timer', 'Start, pause, extend and project a timer'],
