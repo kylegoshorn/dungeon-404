@@ -1,6 +1,7 @@
 import 'server-only'
 import { cookies } from 'next/headers'
 import type { Queryable, Row } from './db'
+import { resolveClass, resolveScope, SCOPE_COOKIES } from './scope'
 export { SEAT_LAYOUT, staffClassrooms, assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent } from './access'
 
 export async function rosterFor(q: Queryable, classroomId: string) {
@@ -13,7 +14,22 @@ export async function rosterFor(q: Queryable, classroomId: string) {
     where s.classroom_id = $1 order by s.real_name`, [classroomId])
 }
 
+const asScope = (c: Row) => ({ id: String(c.id), name: String(c.name), grade: String(c.campaign_grade ?? c.grade ?? ''), period: c.period == null ? '' : String(c.period) })
+async function remembered() {
+  const jar = await cookies()
+  return { cls: jar.get(SCOPE_COOKIES.cls)?.value, grade: jar.get(SCOPE_COOKIES.grade)?.value, scope: jar.get(SCOPE_COOKIES.scope)?.value }
+}
+
+/** One class for the single-class tools: `?c=`, else the remembered class within the selected grade (see lib/scope). */
 export async function pickClass(classes: Row[], wanted?: string | null): Promise<(Row & { id: string }) | null> {
-  const remembered = (await cookies()).get('d404_class')?.value
-  return (classes.find(c => c.id === wanted) ?? classes.find(c => c.id === remembered) ?? classes[0] ?? null) as (Row & { id: string }) | null
+  const r = resolveClass(classes.map(asScope), wanted, await remembered())
+  return (r ? classes.find(c => String(c.id) === r.id) ?? null : null) as (Row & { id: string }) | null
+}
+
+/** Grade-first scope for the daily workspaces: a grade, and either one class or all of that grade's classes. */
+export async function teacherScope<T extends Row>(classes: T[], url: { c?: string | null; grade?: string | null }) {
+  const s = resolveScope(classes.map(asScope), url, await remembered())
+  if (!s) return null
+  const row = (id?: string) => classes.find(c => String(c.id) === id) as (T & { id: string }) | undefined
+  return { ...s, row: s.cls ? row(s.cls.id) ?? null : null, gradeRows: s.gradeClasses.map(c => row(c.id)!).filter(Boolean) }
 }

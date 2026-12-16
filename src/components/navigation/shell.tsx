@@ -8,14 +8,16 @@ import { Corp } from '@/components/art'
 import { Toast, Button } from '@/components/ui/core'
 import { Modal } from '@/components/ui/dialog'
 import { Icon } from './icon'
+import { SoundControl } from './sound-control'
 import { studentGroups, teacherGroups, teacherToolbar } from './groups'
+import { resolveClass, resolveScope, scopeKind, periodLabel, gradeLabel, SCOPE_COOKIES, type Remembered, type ScopeClass } from '@/lib/scope'
 
-type Classroom = { id: string; name: string }
+type Classroom = ScopeClass
 export function WorkspaceShell({
   teacher = false,
   admin = false,
   classes = [],
-  initialClass = '',
+  initialSaved = {},
   identity,
   controls,
   children,
@@ -23,7 +25,7 @@ export function WorkspaceShell({
   teacher?: boolean
   admin?: boolean
   classes?: Classroom[]
-  initialClass?: string
+  initialSaved?: Remembered
   identity: string
   controls: ReactNode
   children: ReactNode
@@ -33,8 +35,12 @@ export function WorkspaceShell({
     router = useRouter()
   const groups = teacher ? teacherGroups : studentGroups
   const home = teacher ? '/teacher' : '/crawler'
-  const [saved, setSaved] = useState(initialClass)
-  const selected = classes.find((c) => c.id === params.get('c'))?.id || saved
+  // Grade-first selection: one grade, then all of its class periods or one (lib/scope.ts; the server resolves the same way).
+  const [saved, setSaved] = useState<Remembered>(initialSaved)
+  const scope = teacher ? resolveScope(classes, { c: params.get('c'), grade: params.get('grade') }, saved) : null
+  const kind = scopeKind(path, params)
+  const oneClass = teacher ? resolveClass(classes, params.get('c'), saved) : null
+  const selected = scope && !scope.all ? scope.cls?.id ?? '' : ''
   const [hash, setHash] = useState(''),
     [drawer, setDrawer] = useState(false),
     [open, setOpen] = useState(''),
@@ -49,13 +55,19 @@ export function WorkspaceShell({
       window.removeEventListener('popstate', sync)
     }
   }, [path, params])
+  const remember = (next: Remembered) => {
+    const set = (k: string, v?: string | null) => { if (v) document.cookie = k + '=' + encodeURIComponent(v) + '; Path=/; SameSite=Lax; Max-Age=31536000' }
+    set(SCOPE_COOKIES.cls, next.cls); set(SCOPE_COOKIES.grade, next.grade); set(SCOPE_COOKIES.scope, next.scope)
+    setSaved(s => ({ ...s, ...next }))
+  }
+  // A class or grade in the address (a link, a bookmark, another device) becomes this device's selection.
+  const urlC = params.get('c'), urlGrade = params.get('grade')
   useEffect(() => {
-    if (selected) {
-      document.cookie =
-        'd404_class=' + encodeURIComponent(selected) + '; Path=/; SameSite=Lax'
-      setSaved(selected)
-    }
-  }, [selected])
+    if (!teacher || !scope) return
+    if (urlC && scope.cls?.id === urlC) remember({ cls: urlC, grade: scope.grade, scope: 'class' })
+    else if (urlGrade && scope.grade === urlGrade) remember({ grade: urlGrade, scope: 'all' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [teacher, urlC, urlGrade])
   useEffect(() => {
     if (notice) {
       const t = setTimeout(() => setNotice(''), 2400)
@@ -65,7 +77,10 @@ export function WorkspaceShell({
   const parsed = (href: string) => new URL(href, 'https://dungeon.invalid')
   const scoped = (href: string) => {
     const url = parsed(href)
-    if (teacher && selected) url.searchParams.set('c', selected)
+    if (teacher && scope) {
+      if (!scope.all && scope.cls) url.searchParams.set('c', scope.cls.id)
+      else url.searchParams.set('grade', scope.grade)
+    }
     return url.pathname + url.search + url.hash
   }
   const matches = (href?: string) => {
@@ -112,18 +127,25 @@ export function WorkspaceShell({
   useEffect(() => {
     if (current?.group) setOpen(current.group)
   }, [current?.group])
-  const choose = (id: string) => {
-    document.cookie =
-      'd404_class=' + encodeURIComponent(id) + '; Path=/; SameSite=Lax'
-    setSaved(id)
-    setNotice(classes.find((c) => c.id === id)?.name ?? '')
-    // Keep the workspace tab (and other view settings) when switching class period.
+  // Keep the workspace tab (and other view settings) when the selection changes.
+  const go = (set: Record<string, string>, drop: string[]) => {
     const query = new URLSearchParams(params.toString())
-    query.set('c', id)
-    for (const k of ['day', 'student', 'p']) query.delete(k)
-    router.push(
-      (path.startsWith('/teacher/student/') ? home : path) + '?' + query,
-    )
+    for (const k of [...drop, 'day', 'student', 'p']) query.delete(k)
+    for (const [k, v] of Object.entries(set)) query.set(k, v)
+    router.push((path.startsWith('/teacher/student/') ? home : path) + '?' + query)
+  }
+  const chooseGrade = (grade: string) => {
+    remember({ grade, scope: 'all' })
+    setNotice(gradeLabel(grade) + ' · all class periods')
+    go({ grade }, ['c'])
+  }
+  const choose = (id: string) => {
+    if (id === 'all' && scope) return chooseGrade(scope.grade)
+    const c = classes.find((x) => x.id === id)
+    if (!c) return
+    remember({ cls: id, grade: c.grade, scope: 'class' })
+    setNotice(c.name)
+    go({ c: id }, ['grade'])
   }
   const menu = (mobile: boolean) => (
     <nav aria-label={teacher ? 'Teacher navigation' : 'Crawler navigation'}>
@@ -223,10 +245,11 @@ export function WorkspaceShell({
         <header className="workspace-bar">
           <Button
             className="drawer-trigger"
+            aria-label="Menu"
             aria-expanded={drawer}
             onClick={() => setDrawer(true)}
           >
-            <Icon name="menu" /> Menu
+            <Icon name="menu" /> <span className="menu-word">Menu</span>
           </Button>
           {teacher && (
             <button
@@ -247,7 +270,7 @@ export function WorkspaceShell({
           )}
           {teacher ? (
             <nav className="daily-tools" aria-label="Daily tools">
-              {teacherToolbar.map(([label, href, icon, classScoped]) => (
+              {teacherToolbar.map(([label, href, icon, classScoped, short]) => (
                 <Link
                   key={href}
                   href={classScoped ? scoped(href) : href}
@@ -256,7 +279,8 @@ export function WorkspaceShell({
                   onClick={() => setDrawer(false)}
                 >
                   <Icon name={icon} />
-                  <span>{label}</span>
+                  <span className="t-long">{label}</span>
+                  <span className="t-short" aria-hidden="true">{short}</span>
                 </Link>
               ))}
             </nav>
@@ -266,23 +290,24 @@ export function WorkspaceShell({
               <small>{identity}</small>
             </div>
           )}
-          {teacher && classes.length > 0 && (
-            <label className="class-choice">
-              <span>Classroom</span>
+          {teacher && scope && !path.startsWith('/teacher/east-time') && (
+            <div className="scope-choice" role="group" aria-label="Grade and class period">
+              <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
+                {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
+              </select>
               <select
-                aria-label="Classroom"
-                value={selected}
+                aria-label="Class period"
+                value={kind === 'grade' ? (scope.all ? 'all' : selected) : kind === 'choose' ? (scope.cls?.id ?? '') : (oneClass?.id ?? '')}
                 onChange={(e) => choose(e.target.value)}
               >
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                {kind === 'grade' && scope.gradeClasses.length > 1 && <option value="all">All {scope.grade} classes</option>}
+                {kind === 'choose' && !scope.cls && <option value="" disabled>Choose a period</option>}
+                {scope.gradeClasses.map((c) => <option key={c.id} value={c.id}>{periodLabel(c)}</option>)}
               </select>
-            </label>
+            </div>
           )}
           <div className="shell-controls">
+            {teacher && classes.length > 0 && <SoundControl classes={classes.map((c) => ({ id: c.id, label: `${gradeLabel(c.grade)} · ${periodLabel(c)}` }))} current={scope?.cls?.id ?? null} />}
             {teacher && <small className="shell-identity">{identity}</small>}
             {controls}
           </div>

@@ -6,14 +6,17 @@ import { staffClassrooms, pickClass } from '@/lib/teacher-data'
 import { calendarReady } from '@/lib/season/server'
 import { calendarState, type Calendar } from '@/lib/season/calendar'
 import { WORLDS } from '@/lib/worlds'
+import { classGate } from './gate'
 import { ClassroomDeck } from './classroom-deck'
 import './command-center.css'
 import './lessons/lessons.css'
 
-export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:string}>}) {
+export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:string;grade?:string}>}) {
+  const gate=await classGate('Today’s Classroom',await searchParams,id=>`/teacher?c=${id}`)
+  if(gate.el)return gate.el
   const user=await requireStaff(), db=await getDb()
   const classes=await staffClassrooms(db,user)
-  const cls=await pickClass(classes,(await searchParams).c)
+  const cls=await pickClass(classes,gate.id)
   if(!cls)return <p className="notice">No authorized classrooms. Ask an administrator to assign your classes.</p>
   const scope=[cls.id]
   const [[weekly],cfu,rewards,achievements,[pending],[season]]=await Promise.all([
@@ -42,7 +45,7 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
     <div className="command-columns"><section className="panel"><h2>Academic review</h2><strong>{pending.n} required student-objective records unverified</strong><p className="muted">Includes missing records; this is a review queue, not a claim that students submitted work. Excused records are excluded.</p><Link href={href('/teacher/objectives')}>Review and verify</Link></section>
     <section className="panel"><h2>Recent loot distribution</h2>{rewards.length?<ul className="command-list">{rewards.map(r=><li key={r.id}><strong>{r.real_name}</strong><span>{r.source}</span></li>)}</ul>:<p>No loot distributed in this classroom.</p>}<Link href={href('/teacher/rewards')}>Reward controls</Link></section>
     <section className="panel"><h2>Recently earned achievements</h2>{achievements.length?<ul className="command-list">{achievements.map(a=><li key={a.achievement_id+a.real_name}><strong>{a.real_name}</strong><span>{a.name}</span></li>)}</ul>:<p>No achievements earned yet.</p>}</section></div>
-    <details><summary>Roster, bulk XP, keycards and recent activity</summary><ClassroomDeck searchParams={Promise.resolve({c:cls.id})} view="Command Deck"/></details>
+    <details><summary>Roster, bulk XP, keycards and recent activity</summary><ClassroomDeck searchParams={Promise.resolve({c:cls.id})} view="Command Deck" embedded addStudent/></details>
     </div></details>
   </div>
 }

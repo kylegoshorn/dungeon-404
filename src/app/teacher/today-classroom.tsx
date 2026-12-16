@@ -62,9 +62,8 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
 
   return <div className="today-classroom stack">
     <AutoRefresh seconds={20} />
-    <header className="page-head"><div><div className="kicker">Today · {fmtDay(day)}{week ? ` · Week ${week}` : ''}</div><h1>Today’s Classroom</h1></div></header>
-    <nav className="row class-tabs" aria-label="Class period">{classes.map(c => <Link key={c.id} aria-current={c.id === cls.id ? 'page' : undefined} className={'btn' + (c.id === cls.id ? ' primary' : ' ghost')} href={`${base}?c=${c.id}`}>{c.name}</Link>)}</nav>
-    <p className="muted">Everything on this page applies to <strong>{cls.name}</strong> only.</p>
+    {/* The class period is chosen once, in the toolbar; this page names it in its single heading line. */}
+    <header className="ws-head"><h1>Today’s Classroom<span className="ws-scope"> · {cls.name} · {fmtDay(day)}{week ? ` · Week ${week}` : ''}</span></h1></header>
     {plan?.plan && setup && <PacingSetupReminder setup={setup} />}
     <nav className="today-actions" aria-label="Classroom actions">
       <Link className="btn" href={href('/display/lesson')} target="_blank">Preview classroom display ↗</Link>

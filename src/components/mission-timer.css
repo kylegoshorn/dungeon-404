@@ -25,3 +25,14 @@ html[data-motion=reduce] .mission-timer .mt-clock{animation:none!important}
 .timer-projector nav{position:absolute;top:1rem;left:1rem;right:1rem}
 .timer-projector .mission-timer{width:100%}
 .mission-timer.mode-projector .mt-bar{height:22px;border-radius:11px}
+/* Classroom practicality: one timer surface, two ways to set it. */
+.mission-timer .mt-ends{font-size:1.15rem;font-weight:650;margin:0}
+.mission-timer .mt-run{justify-content:center}
+.mission-timer .seg{display:inline-flex;border:1px solid var(--edge,#444);border-radius:999px;padding:3px;gap:3px;align-self:center}
+.mission-timer .seg button{min-height:44px;padding:0 1.1rem;border-radius:999px;border:0;background:transparent;color:inherit;font-weight:650;cursor:pointer}
+.mission-timer .seg button[aria-pressed=true],.mission-timer .seg button[aria-selected=true]{background:var(--panel2,#333);box-shadow:inset 0 0 0 1px var(--hazard,#f5b942)}
+.mission-timer .mt-presets .btn{flex:1 1 4.5rem}
+.mission-timer .mt-custom input{min-height:48px;font-size:1.1rem}
+.mission-timer .mt-custom input:not([type=number]){width:7rem}
+.mission-timer .mt-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+@media (max-width:640px){.mission-timer .mt-clock{font-size:clamp(3.5rem,22vw,6rem)}.mission-timer .mt-run .btn{flex:1 1 30%}.mission-timer .mt-controls .btn{min-width:0}}

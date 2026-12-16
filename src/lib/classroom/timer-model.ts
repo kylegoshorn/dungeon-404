@@ -6,9 +6,38 @@ export type TimerRow = { state: 'idle' | 'running' | 'paused'; duration_ms: numb
 export type TimerView = { state: 'idle' | 'running' | 'paused' | 'finished'; durationMs: number; remainingMs: number; endsAt: string | null; label: string; sound: boolean; version: number }
 export type TimerOp =
   | { op: 'start'; ms: number; label?: string; sound?: boolean }
+  // End at an exact school-clock time today (America/Indiana/Indianapolis), e.g. 1:30 PM. The server computes the end
+  // from its own clock; a time that has already passed is refused (never silently moved to tomorrow).
+  | { op: 'until'; at: string; label?: string; sound?: boolean }
   | { op: 'pause' } | { op: 'resume' } | { op: 'reset' }
   | { op: 'extend'; ms: number }
   | { op: 'settings'; label?: string; sound?: boolean }
+
+export const SCHOOL_ZONE = 'America/Indiana/Indianapolis'
+/** "1:30 PM", "1:30pm", "13:30" or "1:30" + an explicit AM/PM → "13:30". Null when it is not a clear time. */
+export function parseClockTime(text: string, ampm: 'AM' | 'PM' | '' = ''): string | null {
+  const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m?\.?|p\.?m?\.?)?\s*$/i.exec(text ?? '')
+  if (!m) return null
+  const h = Number(m[1]), min = m[2] == null ? 0 : Number(m[2])
+  if (min > 59) return null
+  const half = m[3] ? (m[3][0].toUpperCase() === 'P' ? 'PM' : 'AM') : ampm
+  let hour: number
+  if (half) { if (h < 1 || h > 12) return null; hour = (h % 12) + (half === 'PM' ? 12 : 0) }
+  else if (m[2] != null && (h === 0 || (h >= 13 && h <= 23))) hour = h // unambiguous 24-hour time
+  else return null // "1:30" or "1" with no AM/PM could mean either; ask instead of guessing
+  return `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`
+}
+/** The instant a school-clock time ("HH:MM") falls on, on the given school date. */
+export function schoolClockInstant(day: string, hhmm: string): Date {
+  const target = Date.parse(`${day}T${hhmm}:00Z`); let guess = target
+  for (let i = 0; i < 3; i++) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: SCHOOL_ZONE, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(guess)).map(x => [x.type, x.value]))
+    guess += target - Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`)
+  }
+  return new Date(guess)
+}
+export const schoolDay = (now: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: SCHOOL_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+export const schoolClock = (d: Date | string) => new Date(d).toLocaleTimeString('en-US', { timeZone: SCHOOL_ZONE, hour: 'numeric', minute: '2-digit' })
 
 export const IDLE: TimerRow = { state: 'idle', duration_ms: 0, ends_at: null, remaining_ms: 0, label: '', sound: false, version: 0 }
 const ms = (d: string | Date | null) => d == null ? 0 : new Date(d).getTime()
@@ -36,6 +65,15 @@ export function applyTimer(r: TimerRow, op: TimerOp, now: Date): TimerRow {
     case 'start': {
       const d = validMs(op.ms)
       return { ...next, state: 'running', duration_ms: d, remaining_ms: 0, ends_at: new Date(t + d).toISOString(), label: cleanLabel(op.label) ?? r.label, sound: typeof op.sound === 'boolean' ? op.sound : r.sound }
+    }
+    case 'until': {
+      const hhmm = typeof op.at === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(op.at) ? op.at : null
+      if (!hhmm) throw new Error('Enter a time such as 1:30 PM.')
+      const end = schoolClockInstant(schoolDay(now), hhmm), left = end.getTime() - t
+      if (left < 1000) throw new Error(`${schoolClock(end)} has already passed today (it is ${schoolClock(now)}). Choose a later time.`)
+      if (left > TIMER_MAX_MS) throw new Error(`${schoolClock(end)} is more than ${TIMER_MAX_MS / 60_000} minutes away. Choose an earlier time.`)
+      // The exact intended end is stored as-is (not rounded); duration is what was left when it was set.
+      return { ...next, state: 'running', duration_ms: Math.ceil(left / 1000) * 1000 > TIMER_MAX_MS ? TIMER_MAX_MS : Math.ceil(left / 1000) * 1000, remaining_ms: 0, ends_at: end.toISOString(), label: cleanLabel(op.label) ?? r.label, sound: typeof op.sound === 'boolean' ? op.sound : r.sound }
     }
     case 'pause':
       if (v.state !== 'running') throw new Error('The timer is not running.')

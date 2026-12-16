@@ -4,11 +4,13 @@ import {assertRole} from '@/lib/auth'
 import {getDb} from '@/lib/db'
 import {openBell,saveSchedule,submitBell} from '@/lib/bell-work/server'
 import {revalidatePath} from 'next/cache'
+import {setSchoolDay} from '@/lib/bell-work/school-day'
 import {applyEnrollmentReview} from '@/lib/bell-work/enrollment-review'
 export async function bellAction(action:string,payload:any){try{
  const user=await assertRole(['submit','checkin'].includes(action)?'student':'teacher',...(['submit','checkin'].includes(action)?[]:['admin'] as ('admin')[])),db=await getDb()
  const result=await db.tx(async q=>{
  if(action==='open')return openBell(q,user,payload.classroomId,payload.day)
+ if(action==='school-day')return setSchoolDay(q,user,payload.classroomIds,payload.day,payload.kind)
  if(action==='schedule')return saveSchedule(q,user,payload.classroomId,payload.config)
  if(action==='attendance')return attendanceAction(q,user,payload)
  if(action==='enrollment')return applyEnrollmentReview(q,user,payload)

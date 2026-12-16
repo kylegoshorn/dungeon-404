@@ -2,7 +2,7 @@
 import { getSessionUser } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { loadTimer, timerReady } from '@/lib/classroom/timer'
-import { classroomQuiet } from '@/lib/classroom-presentation'
+import { classroomAudio, projectorQuiet } from '@/lib/classroom/audio'
 export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
   const user = await getSessionUser()
@@ -13,6 +13,8 @@ export async function GET(req: Request) {
   if (!(await timerReady(db))) return Response.json({ unavailable: true }, { headers: { 'Cache-Control': 'no-store' } })
   try {
     const timer = await loadTimer(db, user, c)
-    return Response.json({ timer, quiet: await classroomQuiet(db, c) }, { headers: { 'Cache-Control': 'no-store' } })
+    const audio = await classroomAudio(db, c)
+    // `quiet` is for this (teacher/projector) device: silent only when the teacher muted everybody.
+    return Response.json({ timer, quiet: projectorQuiet(audio), audio }, { headers: { 'Cache-Control': 'no-store' } })
   } catch { return Response.json({ error: 'Not authorized' }, { status: 403 }) }
 }

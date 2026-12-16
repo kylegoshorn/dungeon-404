@@ -11,11 +11,13 @@ export type Group = {
   items: [label: string, href?: string, hint?: string][]
 }
 /** Persistent top toolbar: exactly four everyday workspaces. The left sidebar keeps everything else. */
-export const teacherToolbar: [label: string, href: string, icon: IconName, classScoped: boolean][] = [
-  ['Timers', '/teacher/timer', 'timer', true],
-  ['Bell Work & Display', '/teacher/bell-display', 'display', true],
-  ['XP', '/teacher/xp', 'star', true],
-  ['East Time', '/teacher/east-time', 'clock', false], // East Time teams are independent of the CS class period
+// The five permanent daily shortcuts (label, href, icon, follows the grade/class selection, short label for phones).
+export const teacherToolbar: [label: string, href: string, icon: IconName, classScoped: boolean, short: string][] = [
+  ['Timers', '/teacher/timer', 'timer', true, 'Timer'],
+  ['Bell Work & Display', '/teacher/bell-display', 'display', true, 'Display'],
+  ['XP', '/teacher/xp', 'star', true, 'XP'],
+  ['CFU', '/teacher/cfu', 'check', true, 'CFU'],
+  ['East Time', '/teacher/east-time', 'clock', false, 'East'], // East Time teams are independent of the CS class period
 ]
 // Simplified teacher experience: six daily workspaces + a quieter Settings & Administration area.
 // Every functional destination of the previous menu is still listed exactly once (tests/navigation.test.ts).

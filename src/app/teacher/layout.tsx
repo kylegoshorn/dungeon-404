@@ -3,7 +3,9 @@ import { requireStaff } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { mustChangePassword } from '@/lib/security/accounts'
 import { getDb } from '@/lib/db'
-import { staffClassrooms, pickClass } from '@/lib/teacher-data'
+import { cookies } from 'next/headers'
+import { staffClassrooms } from '@/lib/teacher-data'
+import { SCOPE_COOKIES } from '@/lib/scope'
 import { logout } from '@/app/actions/auth'
 import { PrefsMenu } from '@/components/prefs'
 import { WorkspaceShell } from '@/components/navigation/shell'
@@ -26,14 +28,17 @@ export default async function TeacherLayout({
   const classes = (await staffClassrooms(db, user)).map((c) => ({
     id: String(c.id),
     name: String(c.name),
+    grade: String(c.campaign_grade),
+    period: String(c.period ?? ''),
   }))
-  const selected = await pickClass(classes)
+  const jar = await cookies()
+  const saved = { cls: jar.get(SCOPE_COOKIES.cls)?.value ?? null, grade: jar.get(SCOPE_COOKIES.grade)?.value ?? null, scope: jar.get(SCOPE_COOKIES.scope)?.value ?? null }
   return (
     <WorkspaceShell
       teacher
       admin={user.role === 'admin'}
       classes={classes}
-      initialClass={selected?.id}
+      initialSaved={saved}
       identity={user.displayName}
       controls={
         <>

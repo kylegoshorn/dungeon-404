@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Portrait } from '@/components/art'
 import { awardXpAction, undoRequestAction, undoXpAction, keycardAction } from '@/app/actions/teacher'
 
-type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; copper_key: boolean; jade_key: boolean; crystal_key: boolean; race_art: string | null; appearance?: string | null; palette: string; race_name: string | null; class_name: string | null; unopened: number; xp_today: number }
+type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; copper_key: boolean; jade_key: boolean; crystal_key: boolean; race_art: string | null; appearance?: string | null; palette: string; race_name: string | null; class_name: string | null; unopened: number; xp_today: number; period?: string }
 type Recent = { id: string; delta: number; reason: string | null; created_at: string; undone_at: string | null; reverses_id: string | null; crawler_name: string; real_name: string }
 type Last = { requestId: string; ids: string[]; label: string }
 
@@ -31,6 +31,9 @@ export function Deck({ view, classroomId, roster, recent, quick, bulk, maxCustom
 
   const give = (ids: string[], delta: number, why = reason) => {
     if (!ids.length || !delta) return
+    // A grade-wide roster: XP that reaches more than one class period is confirmed, naming each period.
+    const periods = [...new Set(rows.filter(r => ids.includes(r.user_id)).map(r => r.period).filter(Boolean))]
+    if (periods.length > 1 && !confirm(`${delta > 0 ? '+' : ''}${delta} XP to ${ids.length} students in ${periods.length} class periods (${periods.join(', ')}). Continue?`)) return
     const requestId = crypto.randomUUID()
     // Optimistic update so taps feel instant on an iPad; server result replaces it.
     setRows(rs => rs.map(r => ids.includes(r.user_id) ? { ...r, xp: Math.max(0, r.xp + delta), xp_today: r.xp_today + delta } : r))
@@ -92,7 +95,7 @@ export function Deck({ view, classroomId, roster, recent, quick, bulk, maxCustom
             <div>
               <Link href={`/teacher/student/${s.user_id}`} className="nm" style={{ color: 'inherit', textDecoration: 'none' }}>{nm(s)}</Link>
               {names === 'both' && <div className="meta mono">{s.crawler_name}</div>}
-              <div className="meta">Lv {s.level} · <strong>{s.xp}</strong> XP{s.xp_today ? <span style={{ color: s.xp_today > 0 ? 'var(--term)' : 'var(--danger)' }}> · {s.xp_today > 0 ? '+' : ''}{s.xp_today} today</span> : null}</div>
+              <div className="meta">{s.period && <span className="chip xs">{s.period}</span>} Lv {s.level} · <strong>{s.xp}</strong> XP{s.xp_today ? <span style={{ color: s.xp_today > 0 ? 'var(--term)' : 'var(--danger)' }}> · {s.xp_today > 0 ? '+' : ''}{s.xp_today} today</span> : null}</div>
             </div>
             <div className="acts">
               {quick.map(n => <button key={n} className="btn xs term" disabled={pending} onClick={() => give([s.user_id], n)} aria-label={`Give ${n} XP to ${s.real_name}`}>+{n}</button>)}

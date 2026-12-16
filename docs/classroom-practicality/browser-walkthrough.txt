@@ -1,0 +1,220 @@
+PASS desktop: fictional fixture imported and a pacing plan created for all 5 classes
+PASS desktop: Today’s Classroom (8th P1) loads, no horizontal scroll — status 200
+PASS desktop: five daily shortcuts — Timers|Bell Work & Display|XP|CFU|East Time
+PASS desktop: short labels shown on phones only
+PASS desktop: toolbar is one row — 8,8,8,8,8
+PASS desktop: toolbar targets ≥ 44px — 44,44,44,44,44
+PASS desktop: one page heading naming the class once — Today’s Classroom · 8th Grade · Period 1 · Tue, Dec 15 · Week 1
+PASS desktop: no class tab row on Today’s Classroom
+PASS desktop: one grade + period selector
+PASS desktop: grade workflows offer “All 8th classes” — All 8th classes|Period 1|Period 2
+PASS desktop: switching grade keeps the workspace — http://localhost:3100/teacher/bell-display?grade=7th&tab=customize
+PASS desktop: whole grade selected → timer asks which period (never guesses)
+PASS desktop: timer page has no tabs or class bar
+PASS desktop: End at 11:21 PM runs to exactly that time — Ends at 11:21 PM
+PASS desktop: paused deadline: Resume shows the new end time
+PASS desktop: timer state survives navigation
+PASS desktop: a past time is refused (not moved to tomorrow)
+PASS desktop: Customize Display (all 8th) loads, no horizontal scroll — status 200
+PASS desktop: editor lists both periods
+PASS desktop: “Fill from today’s plan” offered per period — 2
+PASS desktop: grade-wide save confirmed listing every period — Update the projector display for Period 1, Period 2?
+
+Bell Work sessions, submissions, templates and pacing plans are not changed.
+PASS desktop: Period 2 projector shows the new title
+PASS desktop: Bell Work section previews bell + deadline
+PASS desktop: XP Students (all 8th) loads, no horizontal scroll — status 200
+PASS desktop: combined 8th-grade roster
+PASS desktop: seating asks for a period
+PASS desktop: CFU library (all 8th) loads, no horizontal scroll — status 200
+PASS desktop: CFU opens to the question library
+PASS desktop: launch disabled until a period is chosen
+PASS desktop: with a period, launch is enabled
+PASS desktop: one action sets Projector only for all classes
+PASS desktop: sound popover fits the screen
+PASS desktop: delay preview shows each class’s bell and deadline — School day: Automatic on 2026-12-17 Date Schedule Automatic (Wednesday late start on Wednesdays, normal otherwise) Normal schedule Wednesday late start Two-hour delay No school Apply to all classes 8th Grade · Period 1 Bell 10:40 AM · on time until 10:43 AM · late until 11:10 AM 8th Grade · Period 2
+PASS desktop: applied to all 4 classes with bell times after confirmation — Set 2026-12-17 to "Two-hour delay" for all 4 classes with bell times?
+PASS desktop: back to Automatic
+PASS desktop: East Time loads, no horizontal scroll — status 200
+PASS desktop: East Time hides the CS grade/period selector
+PASS desktop: no client errors
+PASS iphone-375: Today’s Classroom (8th P1) loads, no horizontal scroll — status 200
+PASS iphone-375: five daily shortcuts — Timers|Bell Work & Display|XP|CFU|East Time
+PASS iphone-375: short labels shown on phones only
+PASS iphone-375: toolbar is one row — 58,58,58,58,58
+PASS iphone-375: toolbar targets ≥ 44px — 44,44,44,44,44
+PASS iphone-375: one page heading naming the class once — Today’s Classroom · 8th Grade · Period 1 · Tue, Dec 15 · Week 1
+PASS iphone-375: no class tab row on Today’s Classroom
+PASS iphone-375: one grade + period selector
+PASS iphone-375: grade workflows offer “All 8th classes” — All 8th classes|Period 1|Period 2
+PASS iphone-375: switching grade keeps the workspace — http://localhost:3100/teacher/bell-display?grade=7th&tab=customize
+PASS iphone-375: whole grade selected → timer asks which period (never guesses)
+PASS iphone-375: timer page has no tabs or class bar
+PASS iphone-375: End at 11:21 PM runs to exactly that time — Ends at 11:21 PM
+PASS iphone-375: paused deadline: Resume shows the new end time
+PASS iphone-375: timer state survives navigation
+PASS iphone-375: a past time is refused (not moved to tomorrow)
+PASS iphone-375: Customize Display (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-375: editor lists both periods
+PASS iphone-375: “Fill from today’s plan” offered per period — 2
+PASS iphone-375: grade-wide save confirmed listing every period — Update the projector display for Period 1, Period 2?
+
+Bell Work sessions, submissions, templates and pacing plans are not changed.
+PASS iphone-375: Period 2 projector shows the new title
+PASS iphone-375: Bell Work section previews bell + deadline
+PASS iphone-375: XP Students (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-375: combined 8th-grade roster
+PASS iphone-375: seating asks for a period
+PASS iphone-375: CFU library (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-375: CFU opens to the question library
+PASS iphone-375: launch disabled until a period is chosen
+PASS iphone-375: with a period, launch is enabled
+PASS iphone-375: one action sets Projector only for all classes
+PASS iphone-375: sound popover fits the screen
+PASS iphone-375: East Time loads, no horizontal scroll — status 200
+PASS iphone-375: East Time hides the CS grade/period selector
+PASS iphone-375: no client errors
+PASS iphone-390: Today’s Classroom (8th P1) loads, no horizontal scroll — status 200
+PASS iphone-390: five daily shortcuts — Timers|Bell Work & Display|XP|CFU|East Time
+PASS iphone-390: short labels shown on phones only
+PASS iphone-390: toolbar is one row — 58,58,58,58,58
+PASS iphone-390: toolbar targets ≥ 44px — 44,44,44,44,44
+PASS iphone-390: one page heading naming the class once — Today’s Classroom · 8th Grade · Period 1 · Tue, Dec 15 · Week 1
+PASS iphone-390: no class tab row on Today’s Classroom
+PASS iphone-390: one grade + period selector
+PASS iphone-390: grade workflows offer “All 8th classes” — All 8th classes|Period 1|Period 2
+PASS iphone-390: switching grade keeps the workspace — http://localhost:3100/teacher/bell-display?grade=7th&tab=customize
+PASS iphone-390: whole grade selected → timer asks which period (never guesses)
+PASS iphone-390: timer page has no tabs or class bar
+PASS iphone-390: End at 11:21 PM runs to exactly that time — Ends at 11:21 PM
+PASS iphone-390: paused deadline: Resume shows the new end time
+PASS iphone-390: timer state survives navigation
+PASS iphone-390: a past time is refused (not moved to tomorrow)
+PASS iphone-390: Customize Display (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-390: editor lists both periods
+PASS iphone-390: “Fill from today’s plan” offered per period — 2
+PASS iphone-390: grade-wide save confirmed listing every period — Update the projector display for Period 1, Period 2?
+
+Bell Work sessions, submissions, templates and pacing plans are not changed.
+PASS iphone-390: Period 2 projector shows the new title
+PASS iphone-390: Bell Work section previews bell + deadline
+PASS iphone-390: XP Students (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-390: combined 8th-grade roster
+PASS iphone-390: seating asks for a period
+PASS iphone-390: CFU library (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-390: CFU opens to the question library
+PASS iphone-390: launch disabled until a period is chosen
+PASS iphone-390: with a period, launch is enabled
+PASS iphone-390: one action sets Projector only for all classes
+PASS iphone-390: sound popover fits the screen
+PASS iphone-390: East Time loads, no horizontal scroll — status 200
+PASS iphone-390: East Time hides the CS grade/period selector
+PASS iphone-390: no client errors
+PASS iphone-430: Today’s Classroom (8th P1) loads, no horizontal scroll — status 200
+PASS iphone-430: five daily shortcuts — Timers|Bell Work & Display|XP|CFU|East Time
+PASS iphone-430: short labels shown on phones only
+PASS iphone-430: toolbar is one row — 58,58,58,58,58
+PASS iphone-430: toolbar targets ≥ 44px — 44,44,44,44,44
+PASS iphone-430: one page heading naming the class once — Today’s Classroom · 8th Grade · Period 1 · Tue, Dec 15 · Week 1
+PASS iphone-430: no class tab row on Today’s Classroom
+PASS iphone-430: one grade + period selector
+PASS iphone-430: grade workflows offer “All 8th classes” — All 8th classes|Period 1|Period 2
+PASS iphone-430: switching grade keeps the workspace — http://localhost:3100/teacher/bell-display?grade=7th&tab=customize
+PASS iphone-430: whole grade selected → timer asks which period (never guesses)
+PASS iphone-430: timer page has no tabs or class bar
+PASS iphone-430: End at 11:22 PM runs to exactly that time — Ends at 11:22 PM
+PASS iphone-430: paused deadline: Resume shows the new end time
+PASS iphone-430: timer state survives navigation
+PASS iphone-430: a past time is refused (not moved to tomorrow)
+PASS iphone-430: Customize Display (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-430: editor lists both periods
+PASS iphone-430: “Fill from today’s plan” offered per period — 2
+PASS iphone-430: grade-wide save confirmed listing every period — Update the projector display for Period 1, Period 2?
+
+Bell Work sessions, submissions, templates and pacing plans are not changed.
+PASS iphone-430: Period 2 projector shows the new title
+PASS iphone-430: Bell Work section previews bell + deadline
+PASS iphone-430: XP Students (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-430: combined 8th-grade roster
+PASS iphone-430: seating asks for a period
+PASS iphone-430: CFU library (all 8th) loads, no horizontal scroll — status 200
+PASS iphone-430: CFU opens to the question library
+PASS iphone-430: launch disabled until a period is chosen
+PASS iphone-430: with a period, launch is enabled
+PASS iphone-430: one action sets Projector only for all classes
+PASS iphone-430: sound popover fits the screen
+PASS iphone-430: East Time loads, no horizontal scroll — status 200
+PASS iphone-430: East Time hides the CS grade/period selector
+PASS iphone-430: no client errors
+PASS ipad: Today’s Classroom (8th P1) loads, no horizontal scroll — status 200
+PASS ipad: five daily shortcuts — Timers|Bell Work & Display|XP|CFU|East Time
+PASS ipad: short labels shown on phones only
+PASS ipad: toolbar is one row — 61,61,61,61,61
+PASS ipad: toolbar targets ≥ 44px — 44,44,44,44,44
+PASS ipad: one page heading naming the class once — Today’s Classroom · 8th Grade · Period 1 · Tue, Dec 15 · Week 1
+PASS ipad: no class tab row on Today’s Classroom
+PASS ipad: one grade + period selector
+PASS ipad: grade workflows offer “All 8th classes” — All 8th classes|Period 1|Period 2
+PASS ipad: switching grade keeps the workspace — http://localhost:3100/teacher/bell-display?grade=7th&tab=customize
+PASS ipad: whole grade selected → timer asks which period (never guesses)
+PASS ipad: timer page has no tabs or class bar
+PASS ipad: End at 11:22 PM runs to exactly that time — Ends at 11:22 PM
+PASS ipad: paused deadline: Resume shows the new end time
+PASS ipad: timer state survives navigation
+PASS ipad: a past time is refused (not moved to tomorrow)
+PASS ipad: Customize Display (all 8th) loads, no horizontal scroll — status 200
+PASS ipad: editor lists both periods
+PASS ipad: “Fill from today’s plan” offered per period — 2
+PASS ipad: grade-wide save confirmed listing every period — Update the projector display for Period 1, Period 2?
+
+Bell Work sessions, submissions, templates and pacing plans are not changed.
+PASS ipad: Period 2 projector shows the new title
+PASS ipad: Bell Work section previews bell + deadline
+PASS ipad: XP Students (all 8th) loads, no horizontal scroll — status 200
+PASS ipad: combined 8th-grade roster
+PASS ipad: seating asks for a period
+PASS ipad: CFU library (all 8th) loads, no horizontal scroll — status 200
+PASS ipad: CFU opens to the question library
+PASS ipad: launch disabled until a period is chosen
+PASS ipad: with a period, launch is enabled
+PASS ipad: one action sets Projector only for all classes
+PASS ipad: sound popover fits the screen
+PASS ipad: East Time loads, no horizontal scroll — status 200
+PASS ipad: East Time hides the CS grade/period selector
+PASS ipad: no client errors
+PASS ipad-landscape: Today’s Classroom (8th P1) loads, no horizontal scroll — status 200
+PASS ipad-landscape: five daily shortcuts — Timers|Bell Work & Display|XP|CFU|East Time
+PASS ipad-landscape: short labels shown on phones only
+PASS ipad-landscape: toolbar is one row — 61,61,61,61,61
+PASS ipad-landscape: toolbar targets ≥ 44px — 44,44,44,44,44
+PASS ipad-landscape: one page heading naming the class once — Today’s Classroom · 8th Grade · Period 1 · Tue, Dec 15 · Week 1
+PASS ipad-landscape: no class tab row on Today’s Classroom
+PASS ipad-landscape: one grade + period selector
+PASS ipad-landscape: grade workflows offer “All 8th classes” — All 8th classes|Period 1|Period 2
+PASS ipad-landscape: switching grade keeps the workspace — http://localhost:3100/teacher/bell-display?grade=7th&tab=customize
+PASS ipad-landscape: whole grade selected → timer asks which period (never guesses)
+PASS ipad-landscape: timer page has no tabs or class bar
+PASS ipad-landscape: End at 11:22 PM runs to exactly that time — Ends at 11:22 PM
+PASS ipad-landscape: paused deadline: Resume shows the new end time
+PASS ipad-landscape: timer state survives navigation
+PASS ipad-landscape: a past time is refused (not moved to tomorrow)
+PASS ipad-landscape: Customize Display (all 8th) loads, no horizontal scroll — status 200
+PASS ipad-landscape: editor lists both periods
+PASS ipad-landscape: “Fill from today’s plan” offered per period — 2
+PASS ipad-landscape: grade-wide save confirmed listing every period — Update the projector display for Period 1, Period 2?
+
+Bell Work sessions, submissions, templates and pacing plans are not changed.
+PASS ipad-landscape: Period 2 projector shows the new title
+PASS ipad-landscape: Bell Work section previews bell + deadline
+PASS ipad-landscape: XP Students (all 8th) loads, no horizontal scroll — status 200
+PASS ipad-landscape: combined 8th-grade roster
+PASS ipad-landscape: seating asks for a period
+PASS ipad-landscape: CFU library (all 8th) loads, no horizontal scroll — status 200
+PASS ipad-landscape: CFU opens to the question library
+PASS ipad-landscape: launch disabled until a period is chosen
+PASS ipad-landscape: with a period, launch is enabled
+PASS ipad-landscape: one action sets Projector only for all classes
+PASS ipad-landscape: sound popover fits the screen
+PASS ipad-landscape: East Time loads, no horizontal scroll — status 200
+PASS ipad-landscape: East Time hides the CS grade/period selector
+PASS ipad-landscape: no client errors

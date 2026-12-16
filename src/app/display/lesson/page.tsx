@@ -57,6 +57,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     {written && l.typingReminder && <Card title="Typing.com" text={l.typingReminder} tone="cyan" />}
     <Card title="Assessments & assignments" text={l.assessments} tone="red" />
     <Card title="Announcements" text={l.announcements} tone="purple" />
+    <Card title="Resources" text={l.resources} tone="green" />
+    <Card title="Standards" text={l.standards} tone="gold" />
   </div>
 
   let body

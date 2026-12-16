@@ -38,7 +38,7 @@ export function LaunchSet({ classroomId, lessonId, lessonArchived }: { classroom
   return (
     <div className="stack">
       <div className="row">
-        <button className="btn primary" disabled={pending || lessonArchived} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.')}>Launch objective set Q1–Q3</button>
+        <button className="btn primary" disabled={pending || lessonArchived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.')}>Launch objective set Q1–Q3</button>
         <Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} />
         <span className="spacer" />
         <button className="btn sm ghost" disabled={pending} onClick={() => act(() => archiveAction({ kind: 'lesson', id: lessonId, archived: !lessonArchived }), lessonArchived ? 'Lesson restored.' : 'Lesson archived.')}>{lessonArchived ? 'Restore lesson' : 'Archive lesson'}</button>
@@ -75,7 +75,7 @@ export function BankQuestion({ classroomId, lessonId, row, label, point }: { cla
         {(row.teacher_notes?.students_need_first || row.teacher_notes?.purpose) ? <details><summary>Private teaching notes</summary>
           {NOTE_FIELDS.map(([k, l]) => row.teacher_notes?.[k] ? <p key={k}><strong>{l}:</strong> {String(row.teacher_notes[k])}</p> : null)}</details> : null}
         <div className="row">
-          <button className="btn sm primary" disabled={pending || row.archived} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`)}>Launch {label}</button>
+          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`)}>Launch {label}</button>
           {row.kind !== 'short' && <Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} />}
           <span className="spacer" />
           <button className="btn xs ghost" onClick={() => setMode('edit')}>Edit</button>

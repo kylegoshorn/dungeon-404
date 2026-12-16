@@ -16,6 +16,9 @@ const paths = {
   display: 'M3 4h18v12H3z M8 20h8 M12 16v4',
   star: 'm12 3 2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z',
   sidebar: 'M3 4h18v16H3z M9 4v16',
+  check: 'M4 4h16v12H8l-4 4z M8 10l3 3 5-6',
+  sound: 'M3 9h4l5-4v14l-5-4H3z M16 9q2 3 0 6 M19 6q4 6 0 12',
+  mute: 'M3 9h4l5-4v14l-5-4H3z M16 9l5 6 M21 9l-5 6',
   exit: 'M10 3H4v18h6 M9 12h12 M16 7l5 5-5 5',
 }
 export type IconName = keyof typeof paths

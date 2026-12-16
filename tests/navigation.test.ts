@@ -95,19 +95,23 @@ test('each destination has one canonical navigation entry per role', () => {
   }
 })
 
-test('top toolbar: exactly four daily workspaces; East Time ignores the CS class period; Gemini CSV is the school file', () => {
-  assert.deepEqual(teacherToolbar.map(([l]) => l), ['Timers', 'Bell Work & Display', 'XP', 'East Time'])
+test('top toolbar: exactly five daily workspaces (CFU added); East Time ignores the CS class period; Gemini CSV is the school file', () => {
+  assert.deepEqual(teacherToolbar.map(([l]) => l), ['Timers', 'Bell Work & Display', 'XP', 'CFU', 'East Time'])
   for (const [, href] of teacherToolbar) assert.ok(routeExists(href), href)
-  assert.deepEqual(teacherToolbar.map(([, , , scoped]) => scoped), [true, true, true, false])
+  assert.deepEqual(teacherToolbar.map(([, , , scoped]) => scoped), [true, true, true, true, false])
+  assert.deepEqual(teacherToolbar.map(t => t[4]), ['Timer', 'Display', 'XP', 'CFU', 'East'], 'short labels for narrow phones')
+  assert.equal(teacherToolbar[3][1], '/teacher/cfu')
   const gem = teacherGroups.flatMap(g => g.items).find(([l]) => l === 'Gemini CSV')!
   assert.equal(gem[1], '/teacher/grading/gemini', 'primary Gemini entry is the nine-column school CSV, not the pseudonymous workbook')
   const page = readFileSync(path.join(root, 'src/app/teacher/grading/gemini/page.tsx'), 'utf8')
   assert.ok(page.includes('SchoolGeminiCsv') && page.includes('/teacher/grading/canvas-mapping') && page.includes('/teacher/grading/export'))
   assert.ok(readFileSync(path.join(root, 'src/app/teacher/grading/school-csv.tsx'), 'utf8').includes('action="/teacher/grading/gemini-csv"'))
   const tabs = (f: string) => readFileSync(path.join(root, f), 'utf8')
-  assert.match(tabs('src/app/teacher/timer/page.tsx'), /'Classroom Timer'[\s\S]*'Projector'/)
+  // Timers: no tabs, no class bar; the timer itself is the page, with one projector link.
+  const timer = tabs('src/app/teacher/timer/page.tsx')
+  assert.ok(!timer.includes('WorkspaceTabs') && !timer.includes('ClassBar') && timer.includes('projectorHref') && timer.includes('ChooseClass'))
   assert.match(tabs('src/app/teacher/bell-display/page.tsx'), /'Today’s Lesson'\], \['customize', 'Customize Display'\], \['responses', 'Responses'\]/)
-  assert.match(tabs('src/app/teacher/xp/page.tsx'), /\['upload', 'Weekly Upload'\], \['classes', 'Classes'\], \['seating', 'Seating Chart'\]/)
+  assert.match(tabs('src/app/teacher/xp/page.tsx'), /\['upload', 'Weekly Upload'\], \['classes', 'Students'\], \['seating', 'Seating Chart'\]/)
   assert.match(tabs('src/app/teacher/east-time/page.tsx'), /\['today', 'Today'\], \['history', 'History'\], \['manage', 'Manage'\]/)
   const shell = tabs('src/components/navigation/shell.tsx')
   assert.ok(shell.includes("localStorage.setItem('d404.sidebar'") && shell.includes('aria-label="Daily tools"'))
