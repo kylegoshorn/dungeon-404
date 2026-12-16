@@ -8,9 +8,21 @@ import { play, reducedMotion, setClassQuiet, unlockAudio } from '@/lib/client/sf
 import { formatClock, hallTimerLine, parseClockTime, schoolClock, TIMER_PRESETS, type TimerOp, type TimerView } from '@/lib/classroom/timer-model'
 import { timerAction } from '@/app/actions/timer'
 import { usePoll } from '@/lib/client/use-poll'
+import { RoomNoise } from '@/components/room-noise'
+import { applyTimer, viewTimer, IDLE, TIMER_MAX_MS, type TimerRow } from '@/lib/classroom/timer-model'
+import { audioStatusAction } from '@/app/actions/presentation'
 
 type Timer = TimerView & { serverNow: string }
-export function MissionTimer({ classroomId, mode, projectorHref }: { classroomId: string; mode: 'control' | 'projector'; projectorHref?: string }) {
+function readRoomTimer(key:string):TimerRow {
+  const raw=localStorage.getItem(key)
+  if(!raw)return {...IDLE}
+  try{
+    const r=JSON.parse(raw) as TimerRow
+    if(!['idle','running','paused'].includes(r.state)||!Number.isFinite(r.duration_ms)||r.duration_ms<0||r.duration_ms>TIMER_MAX_MS||!Number.isFinite(r.remaining_ms)||r.remaining_ms<0||r.remaining_ms>TIMER_MAX_MS||!Number.isSafeInteger(r.version)||typeof r.label!=='string'||r.label.length>80||typeof r.sound!=='boolean'||(r.state==='running'&&(!r.ends_at||!Number.isFinite(Date.parse(String(r.ends_at))))))return {...IDLE}
+    return r
+  }catch{return {...IDLE}}
+}
+export function MissionTimer({ classroomId, roomKey, noiseAllowed=false, mode, projectorHref }: { classroomId?: string; roomKey?: string; noiseAllowed?:boolean; mode: 'control' | 'projector'; projectorHref?: string }) {
   const [t, setT] = useState<Timer | null>(null), [quiet, setQuiet] = useState(true), [unavailable, setUnavailable] = useState(false)
   const [offset, setOffset] = useState(0), [now, setNow] = useState(() => Date.now())
   const [msg, setMsg] = useState(''), [busy, setBusy] = useState(false)
@@ -20,15 +32,21 @@ export function MissionTimer({ classroomId, mode, projectorHref }: { classroomId
   const [calm, setCalm] = useState(false) // read after mount so server and client markup match
   useEffect(() => setCalm(reducedMotion()), [])
   const accept = useCallback((x: Timer) => { setT(x); setOffset(Date.parse(x.serverNow) - Date.now()) }, [])
+  useEffect(()=>{
+    if(!roomKey)return
+    const read=()=>{try{const n=new Date();accept({...viewTimer(readRoomTimer(roomKey),n),serverNow:n.toISOString()})}catch{setMsg('Browser storage is unavailable. Use the same browser for timer and projector.')}}
+    read();const sync=(e:StorageEvent)=>{if(e.key===roomKey||e.key===null)read()};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync)
+  },[roomKey,accept])
   const poll = useCallback(async () => {
+    if(!classroomId||roomKey)return
     try {
       const r = await fetch(`/api/timer?c=${classroomId}`, { cache: 'no-store' }); const j = await r.json()
       if (j.unavailable) { setUnavailable(true); return }
       if (j.timer) { accept(j.timer); setQuiet(Boolean(j.quiet)); setClassQuiet(Boolean(j.quiet)) }
     } catch { /* keep the last known state; the next poll retries */ }
-  }, [classroomId, accept])
+  }, [classroomId, roomKey, accept])
   // Running: projector 3 s, control 5 s. Idle/paused: 6 s / 15 s. The teacher's own actions update instantly.
-  usePoll(poll, () => { const run = t?.state === 'running'; return mode === 'projector' ? (run ? 3000 : 6000) : (run ? 5000 : 15000) })
+  usePoll(poll, () => { const run = t?.state === 'running'; return mode === 'projector' ? (run ? 3000 : 6000) : (run ? 5000 : 15000) },{enabled:!roomKey&&!!classroomId})
   useEffect(() => () => setClassQuiet(true), [])
   useEffect(() => { const k = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(k) }, [])
   useEffect(() => { if (t) setLabel(l => l || t.label) }, [t])
@@ -36,17 +54,30 @@ export function MissionTimer({ classroomId, mode, projectorHref }: { classroomId
   const remaining = !t ? 0 : t.state === 'running' || t.state === 'finished' ? Math.max(0, Date.parse(t.endsAt ?? '') - (now + offset)) : t.remainingMs
   const state = !t ? 'idle' : t.state === 'running' && remaining <= 0 ? 'finished' : t.state
   const view: TimerView | null = t && { ...t, state, remainingMs: remaining }
+  const seenRun=useRef('')
+  useEffect(()=>{if(state==='running'&&t?.endsAt)seenRun.current=t.endsAt},[state,t?.endsAt])
   // End-of-timer chime: once per run, only on the projector, only if the teacher enabled sound and the class is not quiet.
   useEffect(() => {
     if (!t || state !== 'finished' || mode !== 'projector') return
     const key = `${t.version}:${t.endsAt}`
     if (rang.current === key) return
     rang.current = key
-    if (t.sound && !quiet) play('chime')
-  }, [state, t, quiet, mode])
+    if(roomKey){
+      // No period selector: fail silent if any authorized classroom is muted or policy is unavailable.
+      if(!t.sound||seenRun.current!==t.endsAt)return
+      void audioStatusAction().then(r=>{if(r.ok&&r.classes.length&&r.classes.every(c=>c.mode!=='mute')){setClassQuiet(false);play('chime')}}).catch(()=>{})
+    } else if (t.sound && !quiet) play('chime')
+  }, [state, t, quiet, mode, roomKey])
 
   const act = async (op: TimerOp) => {
     unlockAudio(); setBusy(true); setMsg('')
+    if(roomKey){
+      try{const n=new Date(),row=applyTimer(readRoomTimer(roomKey),op,n);localStorage.setItem(roomKey,JSON.stringify(row));accept({...viewTimer(row,n),serverNow:n.toISOString()})}
+      catch(e){setMsg(e instanceof Error?e.message:'Unable to save the room timer.')}
+      finally{setBusy(false)}
+      return
+    }
+    if(!classroomId){setMsg('Timer unavailable.');setBusy(false);return}
     const r = await timerAction(classroomId, op, t?.version)
     setBusy(false)
     if (r.ok) accept(r.data as Timer); else { setMsg(r.error); void poll() }
@@ -61,6 +92,7 @@ export function MissionTimer({ classroomId, mode, projectorHref }: { classroomId
       <div className="mt-bar" aria-hidden><span style={{ width: `${pct}%` }} /></div>
       <div className="mt-status" aria-live="polite">{state === 'finished' ? 'Time!' : state === 'paused' ? 'Paused' : state === 'running' ? 'Running' : 'Ready'}</div>
       {line && <div className="mt-hall"><HallAvatar size={mode === 'projector' ? 96 : 56} mood={line.mood} /><p>{line.text}</p></div>}
+      {roomKey && mode==='projector' && <RoomNoise channelKey={roomKey} projector/>}
       {mode === 'control' && t?.endsAt && state === 'running' && <div className="mt-ends">Ends at {schoolClock(t.endsAt)}</div>}
       {mode === 'control' && <div className="mt-controls stack">
         <div className="row wrap mt-run">
@@ -100,8 +132,9 @@ export function MissionTimer({ classroomId, mode, projectorHref }: { classroomId
             <button className="btn ghost" disabled={busy} onClick={() => act({ op: 'settings', label })}>Save label</button>
             <label className="row"><input type="checkbox" checked={Boolean(t?.sound)} disabled={busy} onChange={e => act({ op: 'settings', sound: e.target.checked })} /> End-of-timer chime on the projector</label>
           </div>
-          <p className="muted small">{quiet ? 'Sound is set to Mute everybody: the chime stays silent.' : 'The chime plays only on the projector.'} The timer never changes Bell Work deadlines.</p>
+          <p className="muted small">{roomKey?'The room chime respects the master mute setting; the browser may require an audio-unlocking click on the projector.':quiet ? 'Sound is set to Mute everybody: the chime stays silent.' : 'The chime plays only on the projector.'} The timer never changes Bell Work deadlines.</p>
         </details>
+        {roomKey&&<RoomNoise channelKey={roomKey} projector={false} liveAllowed={noiseAllowed}/>}
         {msg && <p className="notice warn" role="alert">{msg}</p>}
       </div>}
     </div>
