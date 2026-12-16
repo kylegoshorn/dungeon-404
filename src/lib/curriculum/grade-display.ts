@@ -260,6 +260,6 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
     if(it)await q.query("update pacing_entries set published_at=coalesce(published_at,now()),bell_session_id=coalesce(bell_session_id,$3),updated_at=now() where classroom_id=$1 and item_id=$2 and planned_date=$4 and status <> 'skipped'",[c.id,it.id,r.sessionId,day])
     result.push({label:label(c),sessionId:r.sessionId,deadline:r.deadline?new Date(String(r.deadline)).toISOString():null})
   }
-  await audit(q,user.id,'curriculum.lock-grade','grade',input.grade,{day,periods:result.length,custom:!!input.custom})
+  await audit(q,user.id,'curriculum.lock-grade','grade',input.grade,{day,periods:result.length,custom:!!input.custom,itemId:input.custom?null:it?.id??null})
   return result
 }
