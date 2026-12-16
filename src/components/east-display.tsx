@@ -9,13 +9,23 @@ function read(key:string):DisplayState {
     return raw&&typeof raw.slides==='string'&&Array.isArray(raw.resources)&&raw.days&&typeof raw.days==='object'?raw:EMPTY_DISPLAY
   } catch {return EMPTY_DISPLAY}
 }
-function Screen({teamName,date,day,instructional}:{teamName:string;date:string;day?:Published;instructional:boolean}) {
+function Screen({teamName,date,day,instructional,projector=false}:{teamName:string;date:string;day?:Published;instructional:boolean;projector?:boolean}) {
+  const [full,setFull]=useState(false),[fullError,setFullError]=useState('')
+  useEffect(()=>{const sync=()=>setFull(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[])
+  async function fullscreen(target:Element=document.documentElement){
+    setFullError('')
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen()
+      else if(target.requestFullscreen)await target.requestFullscreen()
+      else setFullError('Use your browser’s full-screen command.')
+    }catch{setFullError('Full screen is blocked. Use your browser’s full-screen command.')}
+  }
   const slide=day?slideLinks(day.slides):null
   const mathUrl=day?.math?worksheetLink(day.math.url):null
   return <section className="et-projection" aria-label="East Time classroom display">
-    <header><strong>{teamName}</strong><span>East Time · {new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</span></header>
+    <header><strong>{teamName}</strong><span>East Time · {new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</span>{projector&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>{fullError&&<p className="et-full-error" role="status">{fullError}</p>}
     <div className="et-projection-body">
-      {slide?<div className="et-slide"><iframe title="Team announcement slides" src={slide.embed} allowFullScreen referrerPolicy="no-referrer" /><a href={slide.view} target="_blank" rel="noreferrer">Open slides separately if sign-in is required</a></div>:<div className="et-slide-placeholder"><strong>Team announcement slides</strong><span>{day?'No slide link has been set.':'Waiting for today’s display to be published.'}</span></div>}
+      {slide?<div className="et-slide"><iframe title="Team announcement slides" src={slide.embed} allowFullScreen referrerPolicy="no-referrer" /><div className="et-slide-tools"><a href={slide.view} target="_blank" rel="noreferrer">Open slides separately if sign-in is required</a>{projector&&<button type="button" className="et-slide-full" onClick={e=>{const frame=e.currentTarget.closest(".et-slide")?.querySelector("iframe");if(frame)void fullscreen(frame)}}>⛶ Slide only</button>}</div></div>:<div className="et-slide-placeholder"><strong>Team announcement slides</strong><span>{day?'No slide link has been set.':'Waiting for today’s display to be published.'}</span></div>}
       <section className="et-activity">
         {!instructional?<h2>No East Time activity scheduled today.</h2>:!day?<><h2>Complete your required classwork first.</h2><p>Today's supplemental activity has not been published.</p></>:<>
           <small>After all required classwork is complete</small>
@@ -85,7 +95,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 /* Projector only: allocate the remaining vertical space to the actual slide,
    not a fixed 47vh embed. Keep the entire slide and a readable activity below. */
 .et-projector-full{box-sizing:border-box;height:100dvh;min-height:100dvh;padding:0;display:flex;flex-direction:column;overflow:auto}
-.et-projector-full .et-projection{display:flex;flex:1 0 auto;flex-direction:column;min-height:0;height:calc(100dvh - 34px);border:0;border-radius:0;overflow:visible}
+.et-projector-full .et-projection{display:flex;flex:1 0 auto;flex-direction:column;min-height:0;height:100dvh;border:0;border-radius:0;overflow:visible}
 .et-projector-full .et-projection header{flex:none;padding:7px 16px;gap:6px}
 .et-projector-full .et-projection header strong{font-size:clamp(1.15rem,1.8vw,1.8rem)}
 .et-projector-full .et-projection header span{font-size:clamp(.8rem,1.15vw,1rem)}
@@ -99,12 +109,17 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-projector-full .et-activity p{margin:2px 0;font-size:clamp(.95rem,1.25vw,1.35rem);line-height:1.22}
 .et-projector-full .et-activity .et-prompt{font-size:clamp(1.1rem,1.9vw,1.9rem)}
 .et-projector-full .et-finish{padding-top:3px;margin-top:4px!important}
-.et-projector-full > button{align-self:flex-end;flex:none;margin:0 8px 3px!important;min-height:30px;padding:3px 10px;font-size:.75rem}
+.et-full-button,.et-slide-full{font:700 .85rem Arial,sans-serif;cursor:pointer;border-radius:6px;padding:6px 12px;min-height:32px}
+.et-full-button{background:#fff;color:#8c1515;border:1px solid #fff;white-space:nowrap;margin-left:auto}
+.et-slide-tools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.et-slide-full{background:#fff;color:#8c1515;border:1px solid #8c1515;min-height:26px;padding:3px 8px;font-size:.75rem}
+.et-full-error{margin:4px 12px;color:#8c1515;font-size:.85rem}
+.et-slide iframe:fullscreen{width:100%;height:100%;background:#000}
 @media(max-height:450px){.et-projector-full .et-projection{height:auto}.et-projector-full .et-slide iframe{flex:none;height:60dvh}}
 
 @media(prefers-reduced-motion:reduce){.et-projection *{scroll-behavior:auto!important}}
     `}</style>
-    {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]}/><button className="btn sm ghost" style={{marginTop:8}} onClick={()=>{if(!document.fullscreenElement)void document.documentElement.requestFullscreen?.();else void document.exitFullscreen?.()}}>Full screen</button></main>:<div className="stack">
+    {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} projector/></main>:<div className="stack">
       <div className="page-head"><div><div className="kicker">East Time · projector</div><h2>Daily display</h2></div><a className="btn primary" href={projectorHref} target="_blank" rel="noopener">Open projector</a></div>
       <p className="notice">Demo display: settings and published activities stay in this browser. Open the projector on the same computer and browser. Use fictional or approved non-sensitive instructional content only. No student data belongs here.</p>
       <section className="panel stack">
