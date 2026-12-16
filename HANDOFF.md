@@ -3,6 +3,71 @@
 Running log for whoever picks this up next (Claude Code, ChatGPT Work, or the teacher).
 Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is read-only reference material and is never modified.**
 
+## Daily Workflow & Navigation Polish (`feature/daily-workflow-polish`, preview only)
+
+From `feature/simplified-teacher-experience` @ `21a0616`. Code commits `2d8c55d`, `53242f6`, `72c3ae9`; screenshots `e5b4b49`. Preview of `e5b4b49` (Vercel build READY): https://dungeon-404-21ygsew3o-degenrates.vercel.app · branch alias https://dungeon-404-git-feature-daily-workflow-polish-degenrates.vercel.app (deployment protection unchanged). **No migration, nothing hosted touched, no email sent, no environment variable changed, no new polling.** `staging` and `main` untouched.
+- **Three navigation layers.**
+  - **Top toolbar** (`shell.tsx`, `teacherToolbar` in `groups.ts`): exactly four shortcuts (Timers · Bell Work & Display · XP · East Time) on every teacher page.
+    - One row on desktop. On iPad it is a full-width second row; icons are hidden below 640px.
+    - The logo returns to Today’s Classroom.
+    - East Time links never carry the CS class period.
+  - **Left sidebar:** keeps the 7 groups and every destination. It collapses and expands with the panel button; the preference is stored in `localStorage['d404.sidebar']`. On iPad it stays the existing Menu drawer.
+  - **Workspace tabs:** `WorkspaceTabs` / `ClassBar` / `WorkspaceHead` in `src/app/teacher/workspace-ui.tsx`.
+- **Timers** (`/teacher/timer`):
+  - Tabs: Classroom Timer · Projector. Reuses `MissionTimer` unchanged.
+  - Timer state is server-stored per class, so navigating away never resets it (verified in the browser).
+- **Bell Work & Display** (`/teacher/bell-display`), with tabs Today’s Lesson · Customize Display · Responses:
+  - **Today’s Lesson:** the lesson suggested from the class’s own pacing plan (the shared `TodayLesson`: preview → publish → mark complete). Also shows the objective and agenda, a "Move or swap" link into the class pacing plan (existing previewed operations), Live CFU and Coming up.
+  - **Customize Display:** the existing Lesson Library editor (`lessons/view.tsx`), scoped to the class. Templates stay unchanged unless "Save template changes" / "Save as new template" is chosen.
+  - **Responses:** the existing live Bell Work & attendance view (`bell-work/view.tsx`).
+  - 6th grade: Typing.com reminder only. No typing tracking, written Bell Work or 6th-grade Bell Work grading.
+- **XP** (`/teacher/xp`), with tabs Weekly Upload · Classes · Seating Chart:
+  - The tabs reuse `XpImportView`, `ClassroomDeck` (search, awards/deductions, bulk, history) and `SeatingView`.
+  - The Seating Chart tab has two modes: "Award or deduct XP" and "Project help" (3 free, then 1 point each; undo). Picking a project keeps you in the XP workspace.
+  - The old routes (`/teacher/seating`, `/teacher/xp-import`, `/teacher/help`) still work and stay in the sidebar.
+- **East Time** (`/teacher/east-time`), with tabs Today · History · Manage:
+  - **Today:** "What students accomplished" glance table plus full responses.
+  - **History:** new name search and subject filter (`et.teamHistory` `q`/`subject`, validated).
+  - **Manage:** sections Roster / Core teachers & accounts / Team settings / Email settings. Old `?tab=roster|teachers|settings` links redirect to the matching section.
+  - Team selection is independent of the CS class period.
+- **Class context:** the remembered period (`?c` + `d404_class` cookie) carries Bell Work & Display → XP → Seating Chart. Every workspace shows the selected classroom in a highlighted bar.
+- **Fix A · Gemini:**
+  - Primary destination is now `/teacher/grading/gemini`: the school’s nine-column CSV for 7th/8th, which defaults to the current school week.
+  - The pseudonymous Excel workflow (`/teacher/grading/export`) is labelled "Advanced alternative" and stays in the sidebar.
+  - Local Canvas mapping is unchanged. 6th-grade Typing.com grading stays outside Dungeon 404.
+- **Fix B · pacing onboarding:**
+  - `pacingSetup(q, user, classes)` now returns planned/total/missing classes and is `complete` only when **every** class period has a plan.
+  - The onboarding card shows "X of Y class periods configured · N still need a pacing plan" with a link per class.
+  - Planned classes show a slim reminder on Today’s Classroom until all classes are done.
+  - The real workbook was **not** imported anywhere.
+- **Tests: 255/255** (was 252). Additions:
+  - toolbar, tabs and routes;
+  - multi-class onboarding with the fictional fixture: one plan ≠ complete; complete only after all;
+  - East Time search/subject filters;
+  - reminder/Gemini-default checks.
+  - Navigation assertions were updated for the moved items.
+- **Checks:**
+  - `tsc --noEmit`: clean.
+  - `next build`: passes with the existing build cache. A clean `.next` build fails in this container only because its proxy alters Google Fonts responses (same on the unchanged baseline commit). The Vercel build is the authority.
+- **Browser walkthrough:** desktop 1366×900 + iPad gen 7 portrait and landscape, **127/127**, no page errors, no horizontal scrolling. It used a fictional fixture workbook (dates shifted to this week) on a copy of the local demo database, which was restored afterwards. Covered:
+  - import → onboarding 0/3 → 1/3 → 2/3 → done;
+  - the four toolbar workspaces;
+  - sidebar collapse/expand persisting after reload;
+  - class kept across workspaces;
+  - lesson preview + publish; customize; responses;
+  - timer running after navigating away;
+  - fictional XP CSV upload + post;
+  - XP award/deduct from Classes; seating XP + undo; project help + undo;
+  - East Time Today / History filters / Manage sections;
+  - advanced settings via the sidebar;
+  - Gemini CSV 7th + 8th (nine headers).
+  - Screenshots: `docs/daily-workflow-polish/`.
+- **Outstanding limitations:**
+  - The sidebar drawer on iPad is the earlier Menu drawer (no persistent collapse needed there).
+  - Customize Display uses the existing Lesson Library editor as-is (not redesigned).
+  - East Time Manage still holds the full existing forms.
+  - Mission Timer and Bell Work keep their existing polling intervals.
+
 ## Simplified Teacher Experience (`feature/simplified-teacher-experience`, preview only)
 
 From `feature/east-time` @ `261bef7`. Hosted: all three activation phases complete (17 migrations, teacher-run); **no migration in this sprint**, nothing hosted touched, email sending still off.
@@ -41,6 +106,7 @@ From ChatGPT Work's `48f6357` (which kept 49d2fbb). Claude kept ChatGPT's format
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **At `096ced2`** (Sprint 19, fast-forwarded with the teacher's approval, 15 Dec 2026). **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/daily-workflow-polish` | Four-shortcut toolbar, collapsible sidebar, tabbed Timers / Bell Work & Display / XP / East Time workspaces, Gemini CSV primary, multi-class pacing onboarding. From `feature/simplified-teacher-experience` @ `21a0616`. No migration. Preview only. |
 | `feature/simplified-teacher-experience` | Teacher navigation regrouped into six workspaces + Settings & Administration, simplified Today’s Classroom, pacing onboarding, East Time tabs. From `feature/east-time` @ `261bef7`. No migration. Preview only. |
 | `feature/east-time` | East Time Team Portal (form, read-only team portal, Apps Script notifications), migration 014 (additive, not applied). From `feature/gemini-csv-integration`. Preview only. |
 | `feature/gemini-csv-integration` | Weekly school-Gemini CSV (7th/8th), migration 013 (structured names, additive, not applied), minimized intake, local Canvas mapping. From ChatGPT's `48f6357`. Preview only. |
