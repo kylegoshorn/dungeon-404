@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
         { key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY },
         ...NOINDEX,
       ],
-    }, ...(process.env.CLASSROOM_NOISE_METER_ENABLED === 'true' ? ['/teacher/timer','/teacher/display'].map(source => ({ source, headers: [{key:'Permissions-Policy',value:'camera=(), microphone=(self), geolocation=()'}] })) : [])]
+    }]
   },
 }
 
