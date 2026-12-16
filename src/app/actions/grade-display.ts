@@ -3,13 +3,15 @@
 import { assertRole } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
-import { saveLessonPermanently, saveToday, publishGradeLesson, lockGradeDay } from '@/lib/curriculum/grade-display'
+import { saveLessonPermanently, saveToday, publishGradeLesson, lockGradeDay, unlockGradeDay, relockGradeDay } from '@/lib/curriculum/grade-display'
 
-export async function gradeLessonAction(action: 'permanent' | 'today' | 'publish' | 'lock', payload: any) {
+export async function gradeLessonAction(action: 'permanent' | 'today' | 'publish' | 'lock' | 'unlock' | 'relock', payload: any) {
   try {
     const user = await assertRole('teacher', 'admin'), db = await getDb()
     const result = await db.tx(async q => {
       if (action === 'lock') return lockGradeDay(q, user, payload)
+      if (action === 'unlock') return unlockGradeDay(q, user, payload)
+      if (action === 'relock') return relockGradeDay(q, user, payload)
       if (action === 'permanent') return saveLessonPermanently(q, user, payload.itemId, payload.version, payload.fields)
       if (action === 'today') return saveToday(q, user, payload.itemId, payload.targets, payload.fields)
       if (action === 'publish') return publishGradeLesson(q, user, payload.itemId, payload.classIds)
