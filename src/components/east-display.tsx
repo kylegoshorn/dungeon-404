@@ -81,6 +81,27 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-resource-list{list-style:none;padding:0;display:grid;gap:8px}
 .et-resource-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:640px){.et-projection-body{padding:8px}.et-activity{padding:10px}.et-slide iframe{height:240px}}
+
+/* Projector only: allocate the remaining vertical space to the actual slide,
+   not a fixed 47vh embed. Keep the entire slide and a readable activity below. */
+.et-projector-full{box-sizing:border-box;height:100dvh;min-height:100dvh;padding:0;display:flex;flex-direction:column;overflow:auto}
+.et-projector-full .et-projection{display:flex;flex:1 0 auto;flex-direction:column;min-height:0;height:calc(100dvh - 34px);border:0;border-radius:0;overflow:visible}
+.et-projector-full .et-projection header{flex:none;padding:7px 16px;gap:6px}
+.et-projector-full .et-projection header strong{font-size:clamp(1.15rem,1.8vw,1.8rem)}
+.et-projector-full .et-projection header span{font-size:clamp(.8rem,1.15vw,1rem)}
+.et-projector-full .et-projection-body{display:flex;flex-direction:column;flex:1;min-height:0;padding:5px 10px;gap:5px}
+.et-projector-full .et-slide{display:flex;flex-direction:column;align-items:center;flex:1;min-height:200px;gap:2px}
+.et-projector-full .et-slide iframe{flex:1;min-height:180px;width:100%;max-width:none;height:auto;background:#000}
+.et-projector-full .et-slide a{font-size:.72rem;line-height:1.2}
+.et-projector-full .et-activity{flex:none;padding:7px 14px}
+.et-projector-full .et-activity small{font-size:.7rem}
+.et-projector-full .et-activity h2{font-size:clamp(1.05rem,1.55vw,1.65rem);margin:1px 0 3px}
+.et-projector-full .et-activity p{margin:2px 0;font-size:clamp(.95rem,1.25vw,1.35rem);line-height:1.22}
+.et-projector-full .et-activity .et-prompt{font-size:clamp(1.1rem,1.9vw,1.9rem)}
+.et-projector-full .et-finish{padding-top:3px;margin-top:4px!important}
+.et-projector-full > button{align-self:flex-end;flex:none;margin:0 8px 3px!important;min-height:30px;padding:3px 10px;font-size:.75rem}
+@media(max-height:450px){.et-projector-full .et-projection{height:auto}.et-projector-full .et-slide iframe{flex:none;height:60dvh}}
+
 @media(prefers-reduced-motion:reduce){.et-projection *{scroll-behavior:auto!important}}
     `}</style>
     {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]}/><button className="btn sm ghost" style={{marginTop:8}} onClick={()=>{if(!document.fullscreenElement)void document.documentElement.requestFullscreen?.();else void document.exitFullscreen?.()}}>Full screen</button></main>:<div className="stack">
