@@ -49,3 +49,11 @@ html[data-motion=reduce] .mission-timer .mt-clock{animation:none!important}
 .room-projector .mt-hall p{font-size:clamp(1rem,2vw,1.6rem)}
 @media(prefers-reduced-motion:reduce){.room-noise-bars span{transition:none}}
 html[data-motion=reduce] .room-noise-bars span{transition:none}
+
+.music-visualizer{background:linear-gradient(110deg,rgba(20,35,51,.7),rgba(49,27,59,.55));border-color:#655979}
+.music-visualizer .room-noise-head{color:#e1d9f7}
+.music-bars{height:clamp(32px,8vh,85px);display:flex;align-items:flex-end;gap:clamp(2px,.45vw,7px)}
+.music-bars span{flex:1;min-width:0;border-radius:4px 4px 1px 1px;transform-origin:bottom;animation:music-flow ease-in-out infinite alternate;opacity:.9}
+@keyframes music-flow{0%{transform:scaleY(.2);opacity:.65}45%{transform:scaleY(.9);opacity:1}100%{transform:scaleY(.45);opacity:.8}}
+@media(prefers-reduced-motion:reduce){.music-bars span{animation:none}}
+html[data-motion=reduce] .music-bars span{animation:none}
