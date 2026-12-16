@@ -5,7 +5,7 @@ export const lessonBody=z.object({bellWork:text,gradingGuidance:text,objectives:
  // Sprint 18 (curriculum engine). Optional, so lessons saved earlier still parse unchanged.
  openingMode:z.enum(OPENING_MODES).optional(),opening:text,location:z.string().max(120).default(''),standards:text,assessments:text,curriculumWorld:z.string().max(120).default(''),curriculumKey:z.string().max(80).default(''),dayLabel:z.string().max(60).default(''),
  // Pacing & display readiness: separate submission instructions. Blank means the projector's Turn In shows Assessments.
- turnIn:text}).strict()
+ turnIn:text,dailyLockDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()}).strict()
 export const lessonInput=z.object({grade:z.enum(['6th','7th','8th']),course:z.string().trim().min(1).max(120),week:z.number().int().min(1).max(9),lessonNumber:z.number().int().min(1).max(999),instructionalDay:z.number().int().min(1).max(99),title:z.string().trim().min(1).max(300),cfuLessonId:z.uuid().nullable().default(null),body:lessonBody}).strict()
 export type LessonInput=z.infer<typeof lessonInput>
 // An explicit allowlist. Never serialize a whole template to the projector.
