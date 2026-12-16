@@ -6,29 +6,12 @@ import { logout } from '@/app/actions/auth'
 import { mustChangePassword } from '@/lib/security/accounts'
 import { schoolDate, validDate } from '@/lib/season/calendar'
 import { eastTimeReady, viewableTeams, teamDay, studentHistory, longDate, formatSchoolTime, safeNext, SUBJECTS, PROGRESS, type ReportRow } from '@/lib/east-time/core'
+import { Report } from '../report'
 import '../east-time.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'East Time Team Portal', robots: { index: false } }
 type SP = { team?: string; date?: string; q?: string; subject?: string; progress?: string; student?: string; password?: string }
-
-function Report({ r, open }: { r: ReportRow; open?: boolean }) {
-  return (
-    <details className="et-report panel" open={open}>
-      <summary><strong>{r.first_name} {r.last_initial}.</strong> · {r.subjects.join(', ')} · <em>{r.progress}</em> · <span className="dim">submitted {formatSchoolTime(r.submitted_at)}</span></summary>
-      <dl className="et-review">
-        <dt>Subjects</dt><dd>{r.subjects.join(', ')}</dd>
-        <dt>Assignments</dt><dd className="et-pre">{r.assignments}</dd>
-        <dt>Accomplishments</dt><dd className="et-pre">{r.accomplishments}</dd>
-        <dt>Progress</dt><dd>{r.progress}</dd>
-        <dt>Needed assistance?</dt><dd>{r.needed_assistance ? 'Yes' : 'No'}</dd>
-        <dt>Requested and received?</dt><dd>{r.assistance}</dd>
-        <dt>Work remaining</dt><dd className="et-pre">{r.remaining}</dd>
-        <dt>Server timestamp</dt><dd>{formatSchoolTime(r.submitted_at)} (Indianapolis time)</dd>
-      </dl>
-    </details>
-  )
-}
 
 export default async function Portal({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams

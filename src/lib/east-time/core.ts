@@ -252,6 +252,19 @@ export async function addNewMember(q: Queryable, user: SessionUser, teamId: stri
   return { userId: u.id, signInName: username, accessCode: code }
 }
 
+/** New access code for an East Time-only student on this team (Computer Science students keep using Student Accounts). Signs them out. */
+export async function resetMemberCode(q: Queryable, user: SessionUser, teamId: string, studentId: string) {
+  const t = await managedTeam(q, user, teamId)
+  const [m] = await q.query<{ username: string }>(`select u.username from east_time_members m join app_users u on u.id = m.user_id and u.role = 'student'
+    where m.team_id = $1 and m.user_id = $2 and m.active and not exists (select 1 from students s where s.user_id = m.user_id)`, [t.id, studentId])
+  if (!m) throw new GameError('Only East Time-only students on this team can be reset here', 404)
+  const code = newAccessCode()
+  await q.query('update app_users set password_hash = $2 where id = $1', [studentId, hashSecret(code)])
+  await q.query('delete from sessions where user_id = $1', [studentId])
+  await audit(q, user.id, 'east_time.member.code', 'east_time_team', t.id, { studentId })
+  return { signInName: m.username, accessCode: code }
+}
+
 /** Removing keeps past reports; an East Time-only account is deactivated when it is on no active team. */
 export async function removeMember(q: Queryable, user: SessionUser, teamId: string, studentId: string) {
   const t = await managedTeam(q, user, teamId)
@@ -345,6 +358,20 @@ export async function studentHistory(q: Queryable, user: SessionUser, teamId: st
     `select r.id, r.user_id, m.first_name, m.last_initial, r.subjects, r.assignments, r.accomplishments, r.progress, r.needed_assistance, r.assistance, r.remaining, r.submitted_at::text, r.report_date::text
      from east_time_reports r join east_time_members m on m.team_id = r.team_id and m.user_id = r.user_id
      where r.team_id = $1 and r.user_id = $2 order by r.report_date desc limit 200`, [team.id, studentId])
+}
+
+/** Team reports over a date range (newest first), optionally for one student and/or one progress answer. Staff-scoped via viewableTeam. */
+export async function teamHistory(q: Queryable, user: SessionUser, teamId: string, from: string, to: string, filter: { student?: string; progress?: string } = {}) {
+  if (!validDate(from) || !validDate(to)) throw new GameError('Choose valid dates')
+  const team = await viewableTeam(q, user, teamId)
+  const student = filter.student && /^[0-9a-f-]{36}$/i.test(filter.student) ? filter.student : null
+  const progress = filter.progress && (PROGRESS as readonly string[]).includes(filter.progress) ? filter.progress : null
+  return q.query<ReportRow & { report_date: string }>(
+    `select r.id, r.user_id, m.first_name, m.last_initial, r.subjects, r.assignments, r.accomplishments, r.progress, r.needed_assistance, r.assistance, r.remaining, r.submitted_at::text, r.report_date::text
+     from east_time_reports r join east_time_members m on m.team_id = r.team_id and m.user_id = r.user_id
+     where r.team_id = $1 and r.report_date between least($2::date, $3::date) and greatest($2::date, $3::date)
+       and ($4::uuid is null or r.user_id = $4) and ($5::text is null or r.progress = $5)
+     order by r.report_date desc, lower(m.first_name), m.last_initial limit 300`, [team.id, from, to, student, progress])
 }
 
 // ── Daily notification ────────────────────────────────────────────────────────────────────────────
