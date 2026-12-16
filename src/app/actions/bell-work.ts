@@ -16,7 +16,7 @@ export async function bellAction(action:string,payload:any){try{
  if(action==='enrollment')return applyEnrollmentReview(q,user,payload)
  if(action==='recap')return finalizeRecap(q,user,payload.sessionId,payload.finalize)
  if(action==='checkin')return checkIn(q,user,payload.sessionId,payload.reason)
- if(action==='submit')return submitBell(q,user,payload.sessionId,payload.response,payload.revision)
+ if(action==='submit'){if(typeof payload.question!=='string')throw Error('Refresh the page before submitting Bell Work.');return submitBell(q,user,payload.sessionId,payload.response,payload.revision,payload.question)}
  throw Error('Unknown Bell Work action')})
  revalidatePath('/teacher/bell-work');return {ok:true as const,result:JSON.parse(JSON.stringify(result??null))}
  }catch(e){return {ok:false as const,error:e instanceof Error?e.message:'Unable to save'}}}
