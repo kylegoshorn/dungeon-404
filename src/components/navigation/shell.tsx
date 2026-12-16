@@ -312,7 +312,7 @@ export function WorkspaceShell({
               </>
             )}
           </nav>
-          {teacher && scope && !path.startsWith('/teacher/east-time') && (
+          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/display' && (
             <div className="scope-choice" role="group" aria-label="Grade and class period">
               <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
                 {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
