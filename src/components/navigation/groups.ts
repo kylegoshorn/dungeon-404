@@ -91,6 +91,7 @@ export const teacherGroups: Group[] = [
     hub: '/teacher/east-time',
     items: [
       ['Today', '/teacher/east-time', 'Today’s reports for the selected team'],
+      ['Display', '/teacher/east-time?tab=display', 'Team slides and daily study-hall activity'],
       ['History', '/teacher/east-time?tab=history', 'Past reports with search and filters'],
       ['Roster', '/teacher/east-time?tab=manage&section=roster', 'Students and sign-in information'],
       ['Core Teachers & Accounts', '/teacher/east-time?tab=manage&section=teachers', 'Core teachers and portal accounts'],

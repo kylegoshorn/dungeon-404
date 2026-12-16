@@ -140,3 +140,12 @@ details.more > summary { cursor: pointer; font-weight: 600; padding: .6rem 0; mi
 .le-small label{flex:1 1 220px}.le-publish{border-top:1px solid #ffffff22;padding-top:12px}
 .le .qd-targets{display:grid;gap:4px}.le-period{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px}.le-period input{width:22px;height:22px}
 @media (max-width:640px){.le-nav .le-pick{order:-1;flex-basis:100%}.le-nav>.btn{flex:1}}
+
+/* Larger daily shortcuts, separate class selection. */
+.workspace.staff .daily-tools { gap: .4rem; flex-wrap: wrap; flex: 1 1 auto; }
+.workspace.staff .daily-tools a { min-height: 56px; padding: .6rem 1rem; font-size: 1.06rem; font-weight: 700; border-color: var(--edge2); background: var(--panel); border-radius: var(--r); }
+.workspace.staff .daily-tools a[aria-current='page'] { border-color: var(--hazard); background: var(--panel2); }
+.workspace.staff .daily-tools svg { width: 1.25em; height: 1.25em; }
+.workspace.staff .main > .scope-choice { margin: 0 0 1rem; padding: .5rem 0; flex-wrap: wrap; }
+@media(max-width:1080px) { .workspace.staff .daily-tools { flex: 1 1 100%; } .workspace.staff .daily-tools a { padding: .5rem .65rem; } }
+@media(max-width:640px) { .workspace.staff .daily-tools { gap: .25rem; flex-wrap: nowrap; } .workspace.staff .daily-tools a { min-width: 0; min-height: 50px; padding: .35rem .2rem; } .workspace.staff .daily-tools a span { font-size: .85rem; } }

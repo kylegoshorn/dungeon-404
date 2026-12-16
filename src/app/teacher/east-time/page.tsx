@@ -4,6 +4,7 @@ import { getDb } from '@/lib/db'
 import { schoolDate, validDate } from '@/lib/season/calendar'
 import * as et from '@/lib/east-time/core'
 import { EtForm } from './et-form'
+import { EastDisplay } from '@/components/east-display'
 import { Report } from '../../east-time/report'
 import '../../east-time/east-time.css'
 
@@ -15,7 +16,7 @@ const STATUS: Record<string, string> = {
   failed: 'Failed — not sent', uncertain: 'Uncertain — check your Gmail Sent folder', simulated: 'Simulated — nothing sent',
 }
 
-const TABS = [['today', 'Today'], ['history', 'History'], ['manage', 'Manage']] as const
+const TABS = [['today', 'Today'], ['display', 'Display'], ['history', 'History'], ['manage', 'Manage']] as const
 const SECTIONS = [['roster', 'Roster'], ['teachers', 'Core teachers & accounts'], ['team', 'Team settings'], ['email', 'Email settings']] as const
 type Tab = (typeof TABS)[number][0]
 type Section = (typeof SECTIONS)[number][0]
@@ -35,11 +36,16 @@ export default async function EastTimeAdmin({ searchParams }: { searchParams: Pr
   const tab: Tab = sp.tab && LEGACY[sp.tab] ? 'manage' : TABS.some(([k]) => k === sp.tab) ? sp.tab as Tab : 'today'
   const section: Section = sp.tab && LEGACY[sp.tab] ? LEGACY[sp.tab] : SECTIONS.some(([k]) => k === sp.section) ? sp.section as Section : 'roster'
 
+  if (tab === 'display' && !team) {
+    const date = schoolDate(new Date())
+    return <main className="stack et-workspace"><nav className="subnav"><Link href="/teacher/east-time">Today</Link><Link href="/teacher/east-time?tab=display" aria-current="page">Display</Link></nav><EastDisplay storageKey={`d404.east-display.v1:${user.id}:preview`} teamName="Team Stanford" date={date} instructional={et.isoWeekday(date) <= 5} projectorHref="/display/east-time" /></main>
+  }
   // No team yet: one simple onboarding step instead of every setting at once.
   if (!team) return (
     <main className="stack et-workspace">
       <header className="page-head"><div><div className="kicker">East Time</div><h1>Create your first team</h1>
         <p className="muted">East Time is a short daily study-hall report. Students say what they worked on; the team’s core teachers read the reports in a read-only portal. It is separate from Bell Work, attendance, grades and XP.</p></div></header>
+      <Link className="btn ghost" href="/teacher/east-time?tab=display">Preview East Time projector</Link>
       <section className="panel stack et-onboard">
         <ol className="onboard-steps"><li><strong>Name the team</strong> (for example, Team Stanford).</li><li>Add students to the roster.</li><li>Add the four core teachers and create their portal accounts.</li></ol>
         <EtForm kind="team.create" className="row"><label>Team name<input name="name" required maxLength={60} placeholder="Team Stanford" /></label><button className="btn primary">Create team</button></EtForm>
@@ -58,6 +64,7 @@ export default async function EastTimeAdmin({ searchParams }: { searchParams: Pr
       </header>
       <nav className="subnav" aria-label="East Time sections">{TABS.map(([k, l]) => <Link key={k} href={link(k)} aria-current={k === tab ? 'page' : undefined}>{l}</Link>)}</nav>
       {tab === 'today' && <TodayTab user={user} team={team} date={date} link={link} />}
+      {tab === 'display' && <EastDisplay storageKey={`d404.east-display.v1:${user.id}:${team.id}`} teamName={team.name} date={date} instructional={team.active && et.isInstructional(team, date)} projectorHref={`/display/east-time?team=${team.id}&date=${date}`} />}
       {tab === 'history' && <HistoryTab user={user} team={team} sp={sp} today={today} />}
       {tab === 'manage' && <>
         <nav className="subnav sub2" aria-label="Manage East Time">{SECTIONS.map(([k, l]) => <Link key={k} href={link(k)} aria-current={k === section ? 'page' : undefined}>{l}</Link>)}</nav>
