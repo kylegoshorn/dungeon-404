@@ -3,6 +3,16 @@
 Running log for whoever picks this up next (Claude Code, ChatGPT Work, or the teacher).
 Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is read-only reference material and is never modified.**
 
+## Simplified Teacher Experience (`feature/simplified-teacher-experience`, preview only)
+
+From `feature/east-time` @ `261bef7`. Hosted: all three activation phases complete (17 migrations, teacher-run); **no migration in this sprint**, nothing hosted touched, email sending still off.
+- **Navigation** (`src/components/navigation/groups.ts`): six workspaces — Today’s Classroom (landing), My Classes, Curriculum & Pacing, Grading & Reports, East Time, Dungeon Management — plus a smaller **Settings & Administration**. Only the current workspace is expanded. Each workspace has a hub (`/teacher/workspace/{classes,curriculum,grading,dungeon,admin}`): the 3 most-used tools as large links, the rest as a short described list. Every previous destination is still listed (test enforces it); added Local Canvas Mapping and the Pacing Dashboard to the menu; removed only the old "Classroom Display Tools · Planned" placeholder.
+- **Today’s Classroom** (`today-classroom.tsx`): date and week, prominent class-period tabs, one action row (Preview classroom display, Open seating chart, Start timer, Launch CFU, Attendance), lesson card now shows the objective (publish and Mark complete stay in the lesson card), "Coming up" list from the class’s own plan, Typing.com panel for 6th grade, Mission Timer, phase; Quick XP, project help, objectives, Broadcast and quiet mode under "More classroom tools". The old class overview/metrics/shortcuts are kept, collapsed, at the bottom.
+- **Pacing onboarding** (`pacing-onboarding.tsx`, `src/lib/curriculum/setup.ts`, read-only): "Upload your pacing guide to get started" → upload → review → apply grades → class pacing plans → Today’s Classroom; shown on Today’s Classroom and the Curriculum & Pacing hub until set up. The real workbook has **not** been imported anywhere hosted.
+- **East Time** (`teacher/east-time/page.tsx`): five tabs (Today / Roster / Teachers / History / Settings); "Create your first team" when none exists; email connection, district approval, key and notification history are collapsed in Settings, never on Today. New: History tab with date range + student + progress filters (`et.teamHistory`, staff-scoped), and "New access code" for East Time-only students (`et.resetMemberCode`, signs them out; CS students stay in Student Accounts). Shared report view `src/app/east-time/report.tsx`.
+- Tests: 252/252 (navigation structure + route existence, East Time history/reset/authorization, pacing onboarding). Browser walkthrough desktop 1366×900 + iPad gen 7 portrait/landscape: 119/119, no page errors, no horizontal scrolling. Screenshots: `docs/simplified-teacher-experience/`.
+- Not exercised in the browser: publishing a paced lesson (the local demo database has no applied pacing guide; the publish path is unchanged and covered by the curriculum tests).
+
 ## East Time Team Portal (`feature/east-time`, preview only)
 
 From `feature/gemini-csv-integration` @ `34055c0`. Full guide: `docs/EAST_TIME.md`; Apps Script: `apps-script/EastTimeMailer.gs`.
@@ -31,6 +41,7 @@ From ChatGPT Work's `48f6357` (which kept 49d2fbb). Claude kept ChatGPT's format
 |---|---|
 | `main` | Deployed to production (`dungeon-404.vercel.app`). Fast-forwarded to the verified `feature/backend-stability` in Sprint 3 finalization (teacher-approved). Do not merge into it without the teacher's approval. |
 | `staging` | **At `096ced2`** (Sprint 19, fast-forwarded with the teacher's approval, 15 Dec 2026). **Permanent testing address** `https://dungeon-404-staging.vercel.app` (Vercel project domain assigned to this branch, Preview scope: demo database, `DEMO_MODE=true`, `AUTO_MIGRATE=false`, `noindex`). Moves forward only by fast-forwarding to a reviewed `feature/launch-candidate` commit. Never merged into `main`. |
+| `feature/simplified-teacher-experience` | Teacher navigation regrouped into six workspaces + Settings & Administration, simplified Today’s Classroom, pacing onboarding, East Time tabs. From `feature/east-time` @ `261bef7`. No migration. Preview only. |
 | `feature/east-time` | East Time Team Portal (form, read-only team portal, Apps Script notifications), migration 014 (additive, not applied). From `feature/gemini-csv-integration`. Preview only. |
 | `feature/gemini-csv-integration` | Weekly school-Gemini CSV (7th/8th), migration 013 (structured names, additive, not applied), minimized intake, local Canvas mapping. From ChatGPT's `48f6357`. Preview only. |
 | `feature/final-launch-readiness` | Final launch safety review, from `feature/character-customization` @ `49a5975`. Backup helper, student-deletion procedure, capacity update, final acceptance §19. Preview only, not merged. No migration. |
