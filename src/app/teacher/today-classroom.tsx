@@ -5,7 +5,9 @@ import Link from 'next/link'
 import type { SessionUser } from '@/lib/auth'
 import type { Queryable } from '@/lib/db'
 import { curriculumReady } from '@/lib/curriculum/import'
-import { loadPlan } from '@/lib/curriculum/pacing'
+import { loadPlan, weekFor } from '@/lib/curriculum/pacing'
+import { pacingSetup } from '@/lib/curriculum/setup'
+import { PacingOnboarding } from './pacing-onboarding'
 import { bellReady } from '@/lib/bell-work/server'
 import { attendanceReady } from '@/lib/bell-work/attendance'
 import { schoolDate } from '@/lib/season/calendar'
@@ -21,6 +23,8 @@ import { currentPhase } from '@/lib/classroom/phase'
 import './today-classroom.css'
 import '@/components/mission-timer.css'
 import './curriculum/curriculum.css'
+
+const fmtDay = (d: string | null) => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'No date'
 
 type Cls = { id: string; name: string; period: string | number; campaign_grade: string; student_count?: number }
 
@@ -44,6 +48,10 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
     where r.session_id=$1`, [session.id]) : []
   const [cfu] = await db.query(`select count(*)::int as n from live_questions where classroom_id=$1 and status='open' and (expires_at is null or expires_at>now())`, [cls.id])
   const quiet = quietReady ? await classroomQuiet(db, cls.id) : false
+  const setup = curriculum && !plan?.plan ? await pacingSetup(db, user, classes.map(c => String(c.id))) : null
+  const week = plan?.plan ? weekFor(plan.calendar.dates, day) : null
+  const upcoming: { id: string; label: string; plannedDate: string | null; kind: string }[] = plan?.plan ? JSON.parse(JSON.stringify(plan.standing!.upcoming)) : []
+  const sixth = cls.campaign_grade === '6th'
   const phase = await currentPhase(db, cls.id)
 
   const published = todayRows.some((r: any) => statusOf(r) !== 'planned')
@@ -54,26 +62,36 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
 
   return <div className="today-classroom stack">
     <AutoRefresh seconds={20} />
-    <header className="page-head"><div><div className="kicker">Private teacher workspace · {day}</div><h1>Today’s Classroom</h1>
-      <p className="muted">Every action on this page applies to <strong>{cls.name}</strong> only.</p></div>
-      <Link className="btn ghost" href={href('/display/lesson')} target="_blank">Open projector ↗</Link></header>
+    <header className="page-head"><div><div className="kicker">Today · {fmtDay(day)}{week ? ` · Week ${week}` : ''}</div><h1>Today’s Classroom</h1></div></header>
     <nav className="row class-tabs" aria-label="Class period">{classes.map(c => <Link key={c.id} aria-current={c.id === cls.id ? 'page' : undefined} className={'btn' + (c.id === cls.id ? ' primary' : ' ghost')} href={`${base}?c=${c.id}`}>{c.name}</Link>)}</nav>
+    <p className="muted">Everything on this page applies to <strong>{cls.name}</strong> only.</p>
+    <nav className="today-actions" aria-label="Classroom actions">
+      <Link className="btn" href={href('/display/lesson')} target="_blank">Preview classroom display ↗</Link>
+      <Link className="btn" href={href('/teacher/seating')}>Open seating chart</Link>
+      <a className="btn" href="#mission-timer">Start timer</a>
+      <Link className="btn" href={href('/teacher/cfu')}>{cfu.n ? `CFU · ${cfu.n} open` : 'Launch CFU'}</Link>
+      <Link className="btn" href={href('/teacher/bell-work#attendance')}>Attendance</Link>
+    </nav>
     <ol className="today-steps" aria-label="Daily workflow">{steps.map(([label, done], i) => <li key={label} className={done ? 'done' : ''}><span>{done ? '✓' : i + 1}</span>{label}</li>)}</ol>
 
     <div className="today-grid">
       <section className="panel stack today-main" aria-label="Today’s lesson">
         <h2>Today’s lesson</h2>
-        {!curriculum ? <p className="notice warn">Class pacing needs migration 011 (pending approval). Use the <Link href={href('/teacher/lessons')}>Lesson Library</Link> to publish today’s display.</p>
-          : !plan?.plan ? <p>No pacing plan for {cls.name} yet. <Link href={href('/teacher/pacing')}>Create one in Class Pacing</Link>, or publish from the <Link href={href('/teacher/lessons')}>Lesson Library</Link>.</p>
+        {!curriculum ? <p className="notice warn">Class pacing needs migration 011. Use the <Link href={href('/teacher/lessons')}>Lesson Library</Link> to publish today’s display.</p>
+          : !plan?.plan ? (setup && !setup.applied ? <PacingOnboarding setup={setup} c={cls.id} />
+            : <p>No pacing plan for {cls.name} yet. <Link className="btn primary" href={href('/teacher/pacing')}>Create {cls.name}’s pacing plan</Link> <span className="muted">or publish from the <Link href={href('/teacher/lessons')}>Lesson Library</Link>.</span></p>)
           : <TodayLesson key={cls.id + day} classroomId={cls.id} className={cls.name} day={day} today={todayRows} compact
               standing={JSON.parse(JSON.stringify(plan.standing))} displayVersion={display?.version ?? 0} />}
-        <p className="small muted">Projector shows: {display?.published_at ? <strong>{display.title || 'published lesson'}</strong> : 'nothing published yet'} · <Link href={href('/teacher/pacing')}>Full pacing plan</Link> · <Link href={href('/teacher/lessons')}>Lesson Library</Link></p>
+        <p className="small muted">Projector shows: {display?.published_at ? <strong>{display.title || 'published lesson'}</strong> : 'nothing published yet'} · <Link href={href('/teacher/pacing')}>{cls.name}’s full pacing plan</Link></p>
+        {upcoming.length > 0 && <details className="more"><summary>Coming up for {cls.name}</summary>
+          <ul className="coming-up">{upcoming.map(e => <li key={e.id}><time>{fmtDay(e.plannedDate)}</time><span>{e.label}{['project', 'boss', 'makeup'].includes(e.kind) ? ` · ${e.kind === 'boss' ? 'Boss encounter' : e.kind === 'project' ? 'Project' : 'Make-up day'}` : ''}</span></li>)}</ul></details>}
       </section>
 
-      <section className="panel stack" aria-label="Bell Work">
-        <h2>Bell Work</h2>
-        {!bell ? <p className="notice warn">Live Bell Work needs migration 008.</p>
-          : !session ? <p>No Bell Work session today. {cls.campaign_grade === '6th' ? '6th grade opens with Typing.com — no written Bell Work is expected.' : 'Publishing a lesson with written Bell Work opens it automatically.'}</p>
+      <section className="panel stack" aria-label={sixth ? 'Typing.com' : 'Bell Work'}>
+        <h2>{sixth ? 'Opening: Typing.com' : 'Bell Work'}</h2>
+        {sixth ? <p className="typing-reminder">6th grade opens with <strong>Typing.com</strong>. There is no written Bell Work, and Typing.com grading stays outside Dungeon 404.</p>
+          : !bell ? <p className="notice warn">Live Bell Work needs migration 008.</p>
+          : !session ? <p>No Bell Work yet today. Publishing today’s lesson opens it automatically.</p>
           : <>
             <p className="bell-q">{session.snapshot?.body?.bellWork || 'No written question in this lesson.'}</p>
             <BellCountdown deadline={new Date(session.deadline).toISOString()} opensAt={new Date(session.opens_at).toISOString()} closesAt={new Date(session.closes_at).toISOString()} serverNow={new Date().toISOString()} />
@@ -85,25 +103,25 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
             </div>
             <meter min={0} max={Math.max(1, counts.enrolled - counts.excused)} value={counts.submitted} aria-label="Bell Work completion" />
           </>}
-        <div className="row"><Link className="btn" href={href('/teacher/bell-work')}>Live responses &amp; attendance</Link></div>
+        <div className="row"><Link className="btn ghost" href={href('/teacher/bell-work')}>{sixth ? 'Attendance' : 'Live responses & attendance'}</Link></div>
       </section>
 
       <section className="panel stack" aria-label="Classroom phase"><h2>Classroom phase</h2><ClassroomPhase key={cls.id} classroomId={cls.id} className={cls.name} phase={phase.phase} /></section>
-      <section className="panel stack" aria-label="Mission Timer"><h2>Mission Timer</h2><MissionTimer classroomId={cls.id} mode="control" /></section>
+      <section className="panel stack" aria-label="Mission Timer" id="mission-timer"><h2>Mission Timer</h2><MissionTimer classroomId={cls.id} mode="control" /></section>
 
-      <section className="panel stack" aria-label="Classroom tools"><h2>Classroom tools</h2>
-        <nav className="today-tools">
-          <Link className="btn" href={href('/teacher/seating')}>Seating chart · award XP</Link>
-          <Link className="btn" href={href('/teacher/seating?mode=help')}>Project help</Link>
-          <Link className="btn" href={href('/teacher/bell-work#attendance')}>Attendance</Link>
-          <Link className="btn" href={href('/teacher/cfu')}>{cfu.n ? `CFU · ${cfu.n} open` : 'Start a CFU'}</Link>
-          <Link className="btn" href={href('/teacher/objectives')}>Verify objectives</Link>
-          <Link className="btn" href={href('/teacher/broadcast')}>Broadcast Room</Link>
-        </nav>
-        {quietReady ? <form action={quietAction} className="row"><input type="hidden" name="classroom" value={cls.id} /><input type="hidden" name="quiet" value={String(!quiet)} />
-          <button className="btn" aria-pressed={quiet}>{quiet ? 'End quiet mode' : 'Quiet mode'}</button><span className="small muted">{quiet ? 'Quiet mode is on for this class.' : 'Mutes narration, sound and celebrations; rewards continue.'}</span></form>
-          : <p className="small muted">Quiet mode needs its migration.</p>}
-      </section>
+      <details className="panel more" aria-label="More classroom tools"><summary>More classroom tools</summary>
+        <div className="stack">
+          <nav className="today-tools">
+            <Link className="btn ghost" href={href('/teacher/seating?mode=xp')}>Quick XP</Link>
+            <Link className="btn ghost" href={href('/teacher/seating?mode=help')}>Project help</Link>
+            <Link className="btn ghost" href={href('/teacher/objectives')}>Verify objectives</Link>
+            <Link className="btn ghost" href={href('/teacher/broadcast')}>Broadcast Room</Link>
+          </nav>
+          {quietReady ? <form action={quietAction} className="row"><input type="hidden" name="classroom" value={cls.id} /><input type="hidden" name="quiet" value={String(!quiet)} />
+            <button className="btn" aria-pressed={quiet}>{quiet ? 'End quiet mode' : 'Quiet mode'}</button><span className="small muted">{quiet ? 'Quiet mode is on for this class.' : 'Mutes narration, sound and celebrations; rewards continue.'}</span></form>
+            : <p className="small muted">Quiet mode needs its migration.</p>}
+        </div>
+      </details>
     </div>
   </div>
 }

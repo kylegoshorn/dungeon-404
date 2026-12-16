@@ -31,7 +31,7 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
   const actions=[['Live Bell Work & recap','/teacher/bell-work'],['Today’s lesson','/teacher/pacing'],['Lesson Library','/teacher/lessons'],['Lesson projector','/display/lesson'],['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
   return <div className="command-center stack">
     <TodayClassroom db={db} user={user} classes={classes as never} cls={cls as never}/>
-    <h2 className="overview-title">Class overview · {cls.name}</h2>
+    <details className="more"><summary>Class overview, recent rewards and all shortcuts · {cls.name}</summary><div className="stack">
     <div className="command-metrics">
       <section className="panel"><h2>Instruction</h2><strong>{state?.week?`Week ${state.week} · ${WORLDS[state.world-1].name}`:'Calendar not configured'}</strong><p>Upcoming encounter: {state&&!state.finished?`Week ${[3,6,9].find(w=>w>=state.week)??9}`:'View Season Control'}</p></section>
       <section className="panel"><h2>Live classroom</h2><strong>{cls.student_count} active students</strong><p>{cfu.length?`${cfu.length} active CFU question(s)`:'No active CFU'}</p><Link href={href('/teacher/cfu')}>Open CFU controls</Link></section>
@@ -43,5 +43,6 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
     <section className="panel"><h2>Recent loot distribution</h2>{rewards.length?<ul className="command-list">{rewards.map(r=><li key={r.id}><strong>{r.real_name}</strong><span>{r.source}</span></li>)}</ul>:<p>No loot distributed in this classroom.</p>}<Link href={href('/teacher/rewards')}>Reward controls</Link></section>
     <section className="panel"><h2>Recently earned achievements</h2>{achievements.length?<ul className="command-list">{achievements.map(a=><li key={a.achievement_id+a.real_name}><strong>{a.real_name}</strong><span>{a.name}</span></li>)}</ul>:<p>No achievements earned yet.</p>}</section></div>
     <details><summary>Roster, bulk XP, keycards and recent activity</summary><ClassroomDeck searchParams={Promise.resolve({c:cls.id})} view="Command Deck"/></details>
+    </div></details>
   </div>
 }

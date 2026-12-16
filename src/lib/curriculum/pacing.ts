@@ -135,7 +135,7 @@ export async function pacingOp(q: Queryable, user: SessionUser, classroomId: str
 }
 
 /** Week number (1–9) a date falls in for this class, counting five instructional days per week. */
-function weekFor(dates: string[], day: string | null) {
+export function weekFor(dates: string[], day: string | null) {
   const i = day ? dates.indexOf(day) : -1
   return i < 0 ? null : Math.min(9, Math.floor(i / 5) + 1)
 }

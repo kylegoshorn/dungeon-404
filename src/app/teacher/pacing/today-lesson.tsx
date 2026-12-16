@@ -61,7 +61,7 @@ export function TodayLesson({ classroomId, className, day, today, standing, disp
         {r.location && <p><span className="location">📍 Today: {r.location}</span></p>}
         <p><strong>{OPENING_LABEL[mode]}</strong>{mode === 'typing' && ' · 3 minutes today'}{r.opening_routine && mode !== 'typing' ? ` · ${r.opening_routine}` : ''}</p>
         {isWritten(mode) && <p className="small">Q: {r.bell_work || <span className="warn-text">The question is blank. Add it in the Lesson Library before publishing.</span>}</p>}
-        {r.objective && !compact && <p className="small muted">Objective: {r.objective}</p>}
+        {r.objective && <p className={compact ? '' : 'small muted'}><strong>Objective:</strong> {r.objective}</p>}
         {r.assessment && <p className="small">Assignment: {r.assessment}</p>}
         <div className="row">
           {st === 'planned' && <><button className="btn primary" disabled={busy} onClick={() => prepare(r, 'automatic')}>Preview display</button>
