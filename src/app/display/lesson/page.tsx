@@ -17,6 +17,7 @@ import { lessonsReady } from '@/lib/classroom/lessons'
 import { timerReady } from '@/lib/classroom/timer'
 import { currentPhase } from '@/lib/classroom/phase'
 import { curriculumReady } from '@/lib/curriculum/import'
+import { lessonInput, publicLesson } from '@/lib/classroom/lesson-model'
 import { gradeDisplay, gradeTopThree } from '@/lib/curriculum/grade-display'
 import { sectionsOf, neighbors, rememberedKey, type Section } from '@/lib/curriculum/lesson-edit-model'
 import { AutoRefresh } from '../refresh'
@@ -66,14 +67,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   // Bell Work clock and Mission Timer: the shown period's, or in whole-grade view the grade period whose window is open now.
   const now = new Date()
   const ids = scope.map(c => String(c.id))
-  const sessions = (await bellReady(db)) ? await db.query(`select classroom_id, opens_at, deadline, closes_at, snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and instructional_date=$2 order by opens_at`, [JSON.stringify(ids), today]) : []
+  const sessions = (await bellReady(db)) ? await db.query(`select classroom_id, opens_at, deadline, closes_at, snapshot, snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and instructional_date=$2 order by opens_at`, [JSON.stringify(ids), today]) : []
   const bell = g?.period ? sessions[0] : sessions.find(s => new Date(s.opens_at) <= now && now <= new Date(s.closes_at))
-  const timers = (await timerReady(db)) ? await db.query("select classroom_id from mission_timers where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and state<>'idle'", [JSON.stringify(ids)]) : []
+  const timers = !clean && (await timerReady(db)) ? await db.query("select classroom_id from mission_timers where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and state<>'idle'", [JSON.stringify(ids)]) : []
   if (clean) {
     // Present only today's saved lesson; never silently preview a different workbook day.
     const chosen = bell?.classroom_id ?? scope.find(c => g?.classes.some(p => p.id === String(c.id) && p.publishedToday))?.id ?? scope[0]?.id
     const [saved] = chosen ? await db.query("select published from classroom_lessons where classroom_id=$1 and published_at >= ($2::date::timestamp at time zone 'America/Indiana/Indianapolis')",[chosen,today]) : []
-    lesson = saved?.published ?? null
+    const frozen = bell ?? sessions.find(s => String(s.classroom_id) === String(chosen)) ?? sessions[0]
+    const parsed = frozen ? lessonInput.safeParse(frozen.snapshot) : null
+    lesson = parsed?.success ? publicLesson(parsed.data) : saved?.published ?? null
   }
   const phase = scope.length === 1 ? (await currentPhase(db, String(scope[0].id))).phase : null
   const top = await gradeTopThree(db, gradeClasses.filter(c => c.rankings_enabled).map(c => String(c.id)))
