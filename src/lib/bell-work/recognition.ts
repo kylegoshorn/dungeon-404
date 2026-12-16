@@ -1,5 +1,5 @@
 // Convergence G: Bell Work recognition. Achievements only: no XP and no reward item, so nothing here
-// overlaps the weekly XP import (the only path by which Bell Work affects XP). Every criterion rests on
+// overlaps the automatic on-time submission XP reward. Every criterion rests on
 // teacher-approved grading, so nothing is awarded before grading is reliable, and an unresolved review
 // flag holds a response out until the teacher resolves it (a flag is a prompt to look, not proof).
 // The achievements ship in 'review' status: none can be earned until an administrator publishes them.
