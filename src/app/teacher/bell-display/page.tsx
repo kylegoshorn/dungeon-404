@@ -10,7 +10,7 @@ import { gradeLabel, periodLabel, type ScopeClass } from '@/lib/scope'
 import { curriculumReady } from '@/lib/curriculum/import'
 import { loadPlan, weekFor } from '@/lib/curriculum/pacing'
 import { pacingSetup } from '@/lib/curriculum/setup'
-import { schoolDate } from '@/lib/season/calendar'
+import { schoolDate, validDate } from '@/lib/season/calendar'
 import { calendarReady } from '@/lib/season/server'
 import { bellReady } from '@/lib/bell-work/server'
 import { bellPreview, classSchedule } from '@/lib/bell-work/school-day'
@@ -18,7 +18,6 @@ import { quickOf } from '@/lib/classroom/quick-display'
 import { rowLesson } from '@/lib/classroom/lesson-model'
 import { TodayLesson } from '../pacing/today-lesson'
 import { PacingOnboarding } from '../pacing-onboarding'
-import { BellWorkView } from '../bell-work/view'
 import { WorkspaceTabs, WorkspaceHead, ChooseClass, Help } from '../workspace-ui'
 import { DisplayEditor, type EditorClass, type Planned } from './display-editor'
 import { SchoolDay, type DayClass } from './school-day'
@@ -47,6 +46,10 @@ export default async function BellDisplay({ searchParams }: { searchParams: Prom
   const classes = await staffClassrooms(db, user), scope = await teacherScope(classes, sp)
   if (!scope) return <p className="notice">No authorized classrooms. Ask an administrator to assign your classes.</p>
   const tab = TABS.some(([k]) => k === sp.tab) ? sp.tab! : 'lesson'
+  if (tab === 'responses') {
+    const today = schoolDate(new Date()), day = sp.day && validDate(sp.day) ? sp.day : today
+    return <div className="stack ws"><WorkspaceHead title="Bell Work" scope={gradeLabel(scope.grade)} /><div className="row wrap"><form className="row"><input type="hidden" name="grade" value={scope.grade}/><input type="hidden" name="tab" value="responses"/><label>Instructional date <input type="date" name="day" defaultValue={day}/></label><button className="btn">View date</button></form><span className="spacer"/><Link className="btn ghost" href="/teacher/display">Prepare today's Bell Work</Link><Link className="btn ghost" href={`/teacher/grading/gemini?grade=${scope.grade}`}>Weekly export</Link></div><GradeResponses db={db} targets={scope.gradeClasses} day={day} sixth={scope.grade === '6th'} /></div>
+  }
   const cls = scope.all && scope.gradeClasses.length > 1 ? null : scope.cls
   const where = cls ? `c=${cls.id}` : `grade=${scope.grade}`
   const at = (t: string) => `/teacher/bell-display?${where}${t === 'lesson' ? '' : '&tab=' + t}`
@@ -60,10 +63,7 @@ export default async function BellDisplay({ searchParams }: { searchParams: Prom
       ? <LessonTab user={user} classes={classes as never} cls={classes.find(c => String(c.id) === cls.id) as never} sixth={sixth} />
       : <GradeToday db={db} targets={targets} today={today} />)}
     {tab === 'customize' && <GradeLesson db={db} user={user} grade={scope.grade} cls={cls} day={sp.day} today={today} fallback={<Customize db={db} user={user} targets={targets} sixth={sixth} today={today} scopeText={cls ? periodLabel(cls) : `all ${gradeLabel(scope.grade)} classes`} />} />}
-    {tab === 'responses' && (cls
-      ? <>{sixth && <Help label="6th grade: Typing.com"><p>There is no written Bell Work for 6th grade, and Typing.com grading stays outside Dungeon 404. Attendance is still taken here.</p></Help>}
-        <BellWorkView searchParams={Promise.resolve({ c: cls.id, day: sp.day })} embedded /></>
-      : <GradeResponses db={db} targets={targets} day={today} sixth={sixth} />)}
+
     {tab !== 'customize' && <SchoolDayPanel db={db} classes={classes} today={today} />}
   </div>
 }
@@ -162,10 +162,10 @@ async function GradeResponses({ db, targets, day, sixth }: { db: Queryable; targ
   }))
   const time = (d: unknown) => new Date(String(d)).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Indiana/Indianapolis' })
   return <section className="panel stack" aria-label="Bell Work by class period">
-    {sixth && <p className="small muted">6th grade opens with Typing.com; open a period to take attendance.</p>}
-    <div className="table-wrap"><table className="tbl"><thead><tr><th>Period</th><th>Today’s Bell Work</th><th>Submitted</th><th>Late</th><th>On time until</th><th></th></tr></thead>
+    {sixth && <p className="small muted">6th grade uses Typing.com. No written Bell Work or participation submission is expected here.</p>}
+    <div className="table-wrap"><table className="tbl"><thead><tr><th>Period</th><th>Bell Work</th><th>Submitted</th><th>Late</th><th>On time until</th><th></th></tr></thead>
       <tbody>{rows.map(({ t, s }) => <tr key={t.id}><td>{periodLabel(t)}</td><td>{s ? s.title : <span className="dim">not opened</span>}</td><td>{s ? `${s.submitted} / ${s.required}` : '—'}</td><td>{s ? s.late : '—'}</td><td>{s ? time(s.deadline) : '—'}</td>
-        <td><Link className="btn xs" href={`/teacher/bell-display?c=${t.id}&tab=responses`}>Responses &amp; attendance</Link></td></tr>)}</tbody></table></div>
+        <td><Link className="btn xs" href={`/teacher/bell-work?c=${t.id}&day=${day}`}>Review responses</Link></td></tr>)}</tbody></table></div>
   </section>
 }
 
