@@ -53,3 +53,45 @@ test('Bell Work snapshots, enrolled roster, server time, original evidence, revi
  await db.query("update bell_roster set closes_at=now()-interval '1 second' where session_id=$1",[session.id]);await assert.rejects(()=>db.tx(q=>submitBell(q,user,session.id,'closed',3)))
  }finally{await db.close()}
 })
+
+test('daily unlock corrects unopened questions and preserves opened evidence',async()=>{
+ const {unlockGradeDay,relockGradeDay}=await import('../src/lib/curriculum/grade-display.ts')
+ const {schoolDate}=await import('../src/lib/season/calendar.ts')
+ const db=await freshDb();try{
+ const [cls]=await db.query("select * from classrooms where campaign_grade='8th' and period='1'")
+ const teacher={id:cls.teacher_id,role:'teacher'} as SessionUser
+ const day=schoolDate(new Date())
+ await db.query("update seasons set starts_on='2026-11-01',ends_on='2027-02-01' where status='active'")
+ const l=lessonInput.parse({grade:'8th',course:'CS',week:1,lessonNumber:1,instructionalDay:1,title:'Today',body:{bellWork:'Old question',gradingGuidance:'Private guidance',dailyLockDate:day}})
+ const tpl=await saveLesson(db,teacher,l)
+ const classes=await db.query("select id from classrooms where campaign_grade='8th' and teacher_id=$1",[teacher.id])
+ const sessions=[]
+ for(const cl of classes){
+ const [old]=await db.query('select version from classroom_lessons where classroom_id=$1',[cl.id])
+ const d=await db.tx(q=>saveDisplay(q,teacher,cl.id,'automatic',l,tpl.id,old?.version??0))
+ await db.tx(q=>publishDisplay(q,teacher,cl.id,d.version))
+ const s=await db.tx(q=>openBell(q,teacher,cl.id,'2026-12-14'))
+ await db.query("update bell_sessions set instructional_date=$2,opens_at=now()+interval '1 hour',deadline=now()+interval '2 hours',closes_at=now()+interval '3 hours' where id=$1",[s.id,day])
+ await db.query("update bell_roster set deadline=now()+interval '2 hours',closes_at=now()+interval '3 hours' where session_id=$1",[s.id])
+ sessions.push(s.id)
+ }
+ const p={grade:'8th',date:day}
+ const draft=await db.tx(q=>unlockGradeDay(q,teacher,p));assert.equal(draft.canEditOpening,true)
+ const sessionId=sessions[0]
+ const [before]=await db.query('select deadline,closes_at from bell_sessions where id=$1',[sessionId])
+ await db.tx(q=>relockGradeDay(q,teacher,{...p,versions:draft.versions,fields:{...draft.fields,opening:'Corrected question',agenda:'New plan'}}))
+ const [corrected]=await db.query('select * from bell_sessions where id=$1',[sessionId])
+ assert.equal(corrected.snapshot.body.bellWork,'Corrected question');assert.equal(corrected.snapshot.body.gradingGuidance,'Private guidance');assert.equal(String(corrected.deadline),String(before.deadline));assert.equal(String(corrected.closes_at),String(before.closes_at))
+ await db.query("update bell_sessions set opens_at=now()-interval '1 minute' where id=$1",[sessionId])
+ const [student]=await db.query('select student_id from bell_roster where session_id=$1 limit 1',[sessionId])
+ const user={id:student.student_id,role:'student'} as SessionUser
+ await assert.rejects(()=>db.tx(q=>submitBell(q,user,sessionId,'Stale answer',0,'Old question')),/question changed/)
+ const answer=await db.tx(q=>submitBell(q,user,sessionId,'Answer',0,'Corrected question'))
+ const locked=await db.tx(q=>unlockGradeDay(q,teacher,p));assert.equal(locked.canEditOpening,false)
+ await assert.rejects(()=>db.tx(q=>relockGradeDay(q,teacher,{...p,versions:locked.versions,fields:{...locked.fields,opening:'Do not replace'}})))
+ await db.tx(q=>relockGradeDay(q,teacher,{...p,versions:locked.versions,fields:{...locked.fields,agenda:'Updated plan'}}))
+ const [after]=await db.query('select snapshot,deadline from bell_sessions where id=$1',[sessionId])
+ assert.equal(after.snapshot.body.bellWork,'Corrected question');assert.equal(String(after.deadline),String(before.deadline))
+ const [response]=await db.query('select response,revision from bell_responses where id=$1',[answer.id]);assert.equal(response.response,'Answer');assert.equal(response.revision,1)
+ }finally{await db.close()}
+})
