@@ -72,3 +72,8 @@
 .gd-rank{grid-area:rank;font-weight:900;font-size:1.6em;color:#e6c26f}.gd-tag{grid-area:tag;font-weight:750;overflow-wrap:anywhere}.gd-xp{grid-area:xp;opacity:.8;font-variant-numeric:tabular-nums;font-size:.85em}
 .gd-links{display:flex;gap:16px;opacity:.7}.gd-links a{color:inherit}
 @media (max-width:900px){.gd-main{grid-template-columns:1fr}.gd-sections{grid-template-columns:1fr;grid-template-areas:"opening" "plan" "success" "standards" "turn"}.gd-tabs a{padding:8px 12px}}
+
+/* Fill the usable projector viewport; do not reserve a column for a disabled leaderboard. */
+.lesson-projector.lp.gd { box-sizing:border-box; width:100%; max-width:none; min-height:100dvh; margin:0; padding:clamp(8px,1vw,20px); gap:clamp(10px,1vw,18px); }
+.gd-main.no-side { grid-template-columns:minmax(0,1fr); }
+@media(min-width:901px) { .gd-main { align-items:stretch; grid-template-columns:minmax(0,1fr) minmax(200px,19%); } .gd-main.no-side { grid-template-columns:minmax(0,1fr); } .gd-sections { align-content:stretch; grid-template-rows:minmax(min-content,1fr) minmax(min-content,1fr) auto; } .gd-side { align-content:start; } }
