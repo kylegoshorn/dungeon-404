@@ -77,3 +77,14 @@
 .lesson-projector.lp.gd { box-sizing:border-box; width:100%; max-width:none; min-height:100dvh; margin:0; padding:clamp(8px,1vw,20px); gap:clamp(10px,1vw,18px); }
 .gd-main.no-side { grid-template-columns:minmax(0,1fr); }
 @media(min-width:901px) { .gd-main { align-items:stretch; grid-template-columns:minmax(0,1fr) minmax(200px,19%); } .gd-main.no-side { grid-template-columns:minmax(0,1fr); } .gd-sections { align-content:stretch; grid-template-rows:minmax(min-content,1fr) minmax(min-content,1fr) auto; } .gd-side { align-content:start; } }
+
+/* H.A.L.L. pass: decorative reminder, not a student tracking or permission system. */
+.gd-hall-pass{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(5px,.7vw,12px);background:radial-gradient(ellipse at 50% 38%,#203043 0,#121b27 72%);padding:clamp(12px,1.4vw,22px)}
+.gd-hall-pass h2{align-self:stretch;margin:0;text-align:left}
+.gd-hall-art{display:grid;place-items:center;width:100%;min-width:0}
+.gd-hall-art .hall-avatar{width:min(100%,clamp(80px,10vw,160px));height:auto;display:block}
+.gd-hall-pass .gd-hall-quip{font-size:calc(clamp(1.15rem,1.55vw,1.7rem)*var(--s));font-weight:750;line-height:1.2}
+.gd-hall-pass .gd-hall-reminder{font-size:calc(clamp(.95rem,1.15vw,1.3rem)*var(--s));line-height:1.25;color:#d3e0ee}
+.gd-hall-signature{font-size:calc(.8rem*var(--s));color:#9bb3c8}
+@media(min-width:901px){.gd-side{display:flex;flex-direction:column;min-width:0}.gd-hall-pass{flex:1 0 auto;min-height:0}}
+@media(max-height:680px) and (min-width:901px){.gd-hall-art .hall-avatar{width:min(100%,80px)}.gd-hall-pass{gap:4px;padding:10px}}
