@@ -23,7 +23,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const [xp, setXp] = useState<Record<string, number>>(Object.fromEntries(roster.map(r => [r.user_id, r.xp])))
   const [amount, setAmount] = useState(quick[0] ?? 1)
   const [custom, setCustom] = useState('')
-  const [reason, setReason] = useState(reasons[0] ?? '')
+  const [reason, setReason] = useState('')
   const [arrange, setArrange] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
   const [dirty, setDirty] = useState(false)
@@ -121,7 +121,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
           <span className="mono">TAP AMOUNT</span>
           {quick.map(n => <button key={n} className="btn sm" aria-pressed={!custom && amount === n} onClick={() => { setAmount(n); setCustom('') }}>+{n}</button>)}
           <input aria-label="Custom amount" inputMode="numeric" placeholder="Custom" value={custom} onChange={e => setCustom(e.target.value.replace(/[^\d-]/g, ''))} style={{ width: 90 }} />
-          <label>Reason <select value={reason} onChange={e => setReason(e.target.value)}>{reasons.map(r => <option key={r}>{r}</option>)}<option value="">(none)</option></select></label>
+          <label>Reason <select value={reason} onChange={e => setReason(e.target.value)}><option value="">(none)</option>{reasons.map(r => <option key={r}>{r}</option>)}</select></label>
           <span className="spacer" />
           <button className="btn sm danger" disabled={!history.length} onClick={undo}>Undo last tap</button>
         </> : <><strong>Arrange mode:</strong><span>Tap one seat, then another, to swap. Tap an unseated student to place them.</span><span className="spacer" /></>}
