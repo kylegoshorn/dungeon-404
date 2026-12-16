@@ -11,6 +11,7 @@ const paths = {
   box: 'm3 7 9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10',
   menu: 'M3 5h18 M3 12h18 M3 19h18',
   down: 'm6 9 6 6 6-6',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2',
   exit: 'M10 3H4v18h6 M9 12h12 M16 7l5 5-5 5',
 }
 export type IconName = keyof typeof paths

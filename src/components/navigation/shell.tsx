@@ -81,17 +81,26 @@ export function WorkspaceShell({
       if (params.get(key) !== value) return -1
     return url.pathname.length + url.search.length + url.hash.length
   }
+  const overview = (g: (typeof groups)[number]) =>
+    g.hub && !g.items.some(([, href]) => href === g.hub) ? g.hub : undefined
   const current = groups
-    .flatMap((g) =>
-      g.items.map(([label, href]) => ({
+    .flatMap((g) => [
+      ...g.items.map(([label, href]) => ({
         label,
         href,
         group: g.name,
         score: matches(href),
       })),
-    )
+      ...(overview(g)
+        ? [{ label: 'Overview', href: g.hub, group: g.name, score: matches(g.hub) }]
+        : []),
+    ])
     .filter((i) => i.score >= 0)
     .sort((a, b) => b.score - a.score)[0]
+  // Progressive disclosure: only the workspace you are in starts expanded.
+  useEffect(() => {
+    if (current?.group) setOpen(current.group)
+  }, [current?.group])
   const choose = (id: string) => {
     document.cookie =
       'd404_class=' + encodeURIComponent(id) + '; Path=/; SameSite=Lax'
@@ -123,13 +132,12 @@ export function WorkspaceShell({
             }}
           >
             <button
-              className="group-trigger"
+              className={'group-trigger' + (group.secondary ? ' secondary' : '')}
               data-active={
                 current?.group === group.name ||
-                (path === '/teacher/admin' &&
-                  group.name === 'Administration') ||
+                (path === '/teacher/admin' && group.secondary) ||
                 (path.startsWith('/teacher/student/') &&
-                  group.name === 'Classroom') ||
+                  group.name === 'My Classes') ||
                 undefined
               }
               aria-expanded={expanded}
@@ -141,6 +149,16 @@ export function WorkspaceShell({
               <Icon name="down" />
             </button>
             <div className="group-items" hidden={!expanded} id={id}>
+              {overview(group) && (
+                <Link
+                  href={scoped(group.hub!)}
+                  prefetch={false}
+                  aria-current={current?.href === group.hub ? 'page' : undefined}
+                  onClick={() => setDrawer(false)}
+                >
+                  Overview
+                </Link>
+              )}
               {group.items.map(([label, href]) =>
                 href === 'logout' ? (
                   <form key={label} action={logout} onSubmit={() => hall.signOut()}>
@@ -166,7 +184,7 @@ export function WorkspaceShell({
                   </span>
                 ),
               )}
-              {admin && group.name === 'Administration' && (
+              {admin && group.secondary && (
                 <Link
                   href={scoped('/teacher/admin')}
                   aria-current={path === '/teacher/admin' ? 'page' : undefined}
@@ -225,12 +243,16 @@ export function WorkspaceShell({
             <Link href={scoped(home)}>{teacher ? 'Teacher' : 'Crawler'}</Link> /{' '}
             {current?.group ??
               (path.startsWith('/teacher/student/')
-                ? 'Classroom'
-                : 'Administration')}{' '}
-            /{' '}
-            {path.startsWith('/teacher/student/')
-              ? 'Student details'
-              : (current?.label ?? 'Demo Controls')}
+                ? 'My Classes'
+                : 'Settings & Administration')}
+            {(!current || current.label !== current.group) && (
+              <>
+                {' '}/{' '}
+                {path.startsWith('/teacher/student/')
+                  ? 'Student details'
+                  : (current?.label ?? 'Demo Controls')}
+              </>
+            )}
           </nav>
           {children}
         </main>

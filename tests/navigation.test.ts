@@ -1,24 +1,73 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import {
   teacherGroups,
   studentGroups,
 } from '../src/components/navigation/groups.ts'
 
-test('teacher navigation keeps disabled future tools distinct from working routes', () => {
-  const items = teacherGroups.flatMap((g) => g.items)
-  assert.equal(teacherGroups.length, 7)
-  assert.deepEqual(
-    items
-      .filter(([, href]) => !href)
-      .map(([label]) => label)
-      .sort(),
-    ['Classroom Display Tools'],
-  )
-  for (const [, href] of items)
-    if (href) assert.match(href, /^\/(teacher|display)([/?#]|$)/)
-  assert.deepEqual(items.find(([label]) => label === 'Mission Timer'), ['Mission Timer', '/teacher/timer'])
+// Every functional destination of the pre-simplification teacher menu (the planned placeholder
+// "Classroom Display Tools" was not a destination). Each must still be reachable from the menu.
+const PREVIOUS_TEACHER_DESTINATIONS = [
+  '/teacher', '/teacher/quick-actions', '/teacher/activity', '/teacher/rosters', '/teacher/seating', '/teacher/seating?mode=xp',
+  '/teacher/roster-import', '/teacher/xp-import', '/teacher/help', '/teacher/students', '/teacher/accounts', '/teacher/cfu',
+  '/teacher/cfu#curriculum', '/teacher/cfu#question-bank', '/teacher/objectives', '/teacher/curriculum', '/teacher/pacing',
+  '/teacher/lessons', '/teacher/bell-work', '/teacher/grading', '/teacher/grading/export', '/teacher/grading/canvas',
+  '/teacher/reports', '/teacher/east-time', '/teacher/projects', '/teacher/broadcast', '/teacher/showcase', '/teacher/awards',
+  '/teacher/legends', '/teacher/campaign', '/teacher/campaign#floors', '/teacher/studio?kind=boss', '/teacher/events',
+  '/teacher/rewards', '/teacher/studio?kind=achievement', '/teacher/studio?kind=companion', '/teacher/progress',
+  '/teacher/cfu#history', '/teacher/activity#recent-xp', '/teacher/rankings', '/teacher/leaderboards', '/teacher/studio',
+  '/teacher/quarter-setup', '/teacher/campaign#seasons', '/teacher/season-control', '/teacher/artwork', '/teacher/audit',
+  '/teacher/settings', '/teacher/security', '/display', '/display/checkpoint', '/teacher/timer',
+]
+const root = path.join(import.meta.dirname, '..')
+const SECTIONS = ['quick-actions', 'projects', 'progress', 'rankings', 'accounts', 'artwork'] // served by teacher/[section]
+const routeExists = (href: string) => {
+  const p = new URL(href, 'https://x.invalid').pathname
+  if (existsSync(path.join(root, 'src/app', p, 'page.tsx'))) return true
+  const m = p.match(/^\/teacher\/([^/]+)$/)
+  if (m && SECTIONS.includes(m[1])) return true
+  const w = p.match(/^\/teacher\/workspace\/([^/]+)$/)
+  return Boolean(w && new RegExp(`\\b${w[1]}: \\{`).test(readFileSync(path.join(root, 'src/app/teacher/workspace/[slug]/page.tsx'), 'utf8')))
+}
+
+test('teacher navigation: six daily workspaces, then a quieter Settings & Administration area', () => {
+  assert.deepEqual(teacherGroups.map(g => g.name), ['Today’s Classroom', 'My Classes', 'Curriculum & Pacing', 'Grading & Reports', 'East Time', 'Dungeon Management', 'Settings & Administration'])
+  assert.deepEqual(teacherGroups.map(g => Boolean(g.secondary)), [false, false, false, false, false, false, true])
+  assert.equal(teacherGroups[0].hub, '/teacher', 'Today’s Classroom is the landing page')
+  for (const g of teacherGroups) {
+    assert.ok(g.hub && routeExists(g.hub), `${g.name} has a working hub`)
+    assert.ok(g.items.length > 0 && g.items.every(([, href]) => href), `${g.name}: no placeholder entries`)
+  }
+  assert.deepEqual(new Set(teacherGroups.map(g => g.icon)).size, teacherGroups.length)
+  assert.deepEqual(teacherGroups.find(g => g.name === 'East Time')!.items.map(([l]) => l), ['Today', 'Roster', 'Teachers', 'History', 'Settings'])
+  assert.deepEqual(teacherGroups.flatMap(g => g.items).find(([label]) => label === 'Mission Timer')?.slice(0, 2), ['Mission Timer', '/teacher/timer'])
 })
+
+test('every previous teacher destination is still in the menu, and every menu entry is a real route', () => {
+  const hrefs = teacherGroups.flatMap(g => g.items.map(([, href]) => href!))
+  for (const old of PREVIOUS_TEACHER_DESTINATIONS) assert.ok(hrefs.includes(old), `missing ${old}`)
+  for (const href of hrefs) {
+    assert.match(href, /^\/(teacher|display)([/?#]|$)/)
+    assert.ok(routeExists(href), `no route for ${href}`)
+  }
+  for (const added of ['/teacher/grading/canvas-mapping', '/teacher/curriculum/dashboard']) assert.ok(hrefs.includes(added))
+})
+
+test('daily tasks are one click from their workspace; email settings stay off the East Time Today tab', () => {
+  const within = (label: string, group: string) => assert.ok(teacherGroups.find(g => g.name === group)!.items.some(([l]) => l === label), `${label} in ${group}`)
+  within('Seating Chart', 'Today’s Classroom'); within('Mission Timer', 'Today’s Classroom'); within('Live CFU', 'Today’s Classroom')
+  within('Project Help', 'My Classes'); within('Import or Update Pacing Guide', 'Curriculum & Pacing'); within('Class Pacing', 'Curriculum & Pacing')
+  within('Gemini CSV Export', 'Grading & Reports'); within('Local Canvas Mapping', 'Grading & Reports')
+  const today = readFileSync(path.join(root, 'src/app/teacher/today-classroom.tsx'), 'utf8')
+  for (const action of ['Preview classroom display', 'Open seating chart', 'Start timer', 'Launch CFU', 'Typing.com']) assert.ok(today.includes(action), action)
+  const page = readFileSync(path.join(root, 'src/app/teacher/east-time/page.tsx'), 'utf8')
+  const todayTab = page.slice(page.indexOf('async function TodayTab'), page.indexOf('async function RosterTab'))
+  assert.ok(!/mail\.settings|mail\.key|notify\.queue|allowed_domain/.test(todayTab), 'advanced email settings are not on the Today tab')
+  assert.ok(page.includes('Create your first team'))
+})
+
 test('crawler navigation exposes every group and only crawler destinations or sign out', () => {
   assert.deepEqual(
     studentGroups.map((g) => g.name),

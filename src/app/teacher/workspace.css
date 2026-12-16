@@ -1,0 +1,34 @@
+/* Teacher workspaces (simplified teacher experience): secondary tabs, workspace hubs and onboarding.
+   Plain, readable, one primary action per screen. No decorative effects. */
+.subnav { display: flex; gap: .25rem; flex-wrap: wrap; border-bottom: 1px solid var(--edge); margin: 0 0 1rem; }
+.subnav a { padding: .65rem 1rem; min-height: 44px; display: inline-flex; align-items: center; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.subnav a:hover { color: var(--text); }
+.subnav a[aria-current='page'] { color: var(--text); border-bottom-color: var(--hazard); }
+
+.hub-start { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.hub-start a { display: block; padding: 1.1rem 1.2rem; border: 1px solid var(--edge2); border-radius: var(--r); background: var(--panel2); color: var(--text); text-decoration: none; }
+.hub-start a:hover, .hub-start a:focus-visible { border-color: var(--hazard); }
+.hub-start strong { display: block; font-size: 1.15rem; margin-bottom: .25rem; }
+.hub-start span, .hub-list span { color: var(--muted); font-size: .95rem; }
+.hub-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.hub-list a { display: block; padding: .7rem .8rem; border-radius: var(--r-sm); color: var(--text); text-decoration: none; }
+.hub-list a:hover, .hub-list a:focus-visible { background: var(--panel2); }
+.hub-list strong { display: block; }
+
+.onboard-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: .5rem; font-size: 1.05rem; }
+.onboard-steps li::marker { color: var(--hazard); font-weight: 700; }
+.onboard { border-color: var(--hazard); }
+
+.today-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.today-actions .btn { min-height: 44px; }
+.typing-reminder { font-size: 1.1rem; }
+.coming-up { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.coming-up li { display: flex; gap: .75rem; }
+.coming-up time { color: var(--muted); min-width: 6.5rem; }
+details.more > summary { cursor: pointer; font-weight: 600; padding: .6rem 0; min-height: 44px; }
+.et-assign { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.workspace.staff .group-trigger.secondary { opacity: .8; font-size: .92em; }
+/* One-time credentials shown after an account action need room to be read aloud or copied. */
+.et-workspace .et-table td:last-child { min-width: 15rem; }
+.et-workspace .et-table td:last-child .notice { min-width: 15rem; }
+.et-workspace .et-secret { word-break: break-all; font-size: 1.05rem; }
