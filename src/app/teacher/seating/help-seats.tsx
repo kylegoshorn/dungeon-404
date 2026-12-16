@@ -60,7 +60,7 @@ export function HelpSeats({ classroomId, projectId, projects, roster, cells, lay
   return <section className="stack" aria-label="Private project assistance">
     <div className="bulkbar">
       <label>Project <select value={projectId} disabled={pending} onChange={event =>
-        router.push('/teacher/seating?' + new URLSearchParams({ c: classroomId, mode: 'help', p: event.target.value }))}>
+        router.push((location.pathname === '/teacher/xp' ? '/teacher/xp?tab=seating&' : '/teacher/seating?') + new URLSearchParams({ c: classroomId, mode: 'help', p: event.target.value }))}>
         {projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}
       </select></label>
       <label><input type="checkbox" checked={exempt} disabled={pending} onChange={event => setExempt(event.target.checked)} /> Exempt requests</label>

@@ -8,7 +8,7 @@ export function PacingOnboarding({ setup, c }: { setup: PacingSetup; c?: string 
     ['Upload your pacing workbook', '/teacher/curriculum', setup.uploaded],
     ['Review the detected curriculum', '/teacher/curriculum', setup.applied],
     ['Apply the grades you teach', '/teacher/curriculum', setup.applied],
-    ['Create a pacing plan for each class period', '/teacher/pacing' + q, setup.planned > 0],
+    ['Create a pacing plan for each class period', '/teacher/pacing' + (setup.missing[0] ? `?c=${setup.missing[0].id}` : q.slice(0)), setup.applied && setup.missing.length === 0],
     ['Open Today’s Classroom', '/teacher' + q, setup.complete],
   ]
   const next = steps.findIndex(([, , done]) => !done)
@@ -22,7 +22,10 @@ export function PacingOnboarding({ setup, c }: { setup: PacingSetup; c?: string 
         ))}
       </ol>
       {next >= 0 && <div className="row"><Link className="btn primary" href={steps[next][1]}>{steps[next][0]}</Link></div>}
-      {setup.planned > 0 && setup.planned < setup.classes && <p className="small muted">{setup.planned} of {setup.classes} class periods have a pacing plan.</p>}
+      {setup.applied && <div className="stack" aria-label="Class pacing plans">
+        <p><strong>{setup.planned} of {setup.classes}</strong> class periods configured · <strong>{setup.missing.length}</strong> still need a pacing plan.</p>
+        {setup.missing.length > 0 && <ul className="onboard-missing">{setup.missing.map(m => <li key={m.id}><Link href={`/teacher/pacing?c=${m.id}`}>Create {m.name}’s pacing plan →</Link></li>)}</ul>}
+      </div>}
     </section>
   )
 }

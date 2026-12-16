@@ -28,7 +28,7 @@ export function TodayLesson({ classroomId, className, day, today, standing, disp
     const r = await loadEntryAction(classroomId, entry.id, mode, prepared?.version ?? displayVersion)
     if (!r.ok) { setMsg({ t: r.error, err: true }); return }
     const d = r.data as any
-    if (mode === 'customized') { router.push(`/teacher/lessons?c=${classroomId}`); return }
+    if (mode === 'customized') { router.push(`/teacher/bell-display?tab=customize&c=${classroomId}`); return }
     setPrepared({ entry, draft: d.draft, version: d.version })
   })
   const publish = () => prepared && start(async () => {

@@ -1,0 +1,37 @@
+// Primary Gemini grading destination: the school's nine-column Gemini CSV for 7th and 8th grade.
+// The older pseudonymous Excel workflow stays available as an advanced alternative.
+import Link from 'next/link'
+import { requireStaff } from '@/lib/auth'
+import { getDb } from '@/lib/db'
+import { staffClassrooms } from '@/lib/access'
+import { gradingReady } from '@/lib/grading/policy'
+import { SchoolGeminiCsv } from '../school-csv'
+import '../grading.css'
+
+export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Gemini CSV' }
+const int = (v?: string) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 9 ? n : undefined }
+
+export default async function GeminiCsvPage({ searchParams }: { searchParams: Promise<{ season?: string; grade?: string; week?: string }> }) {
+  const user = await requireStaff(), db = await getDb(), sp = await searchParams
+  if (!(await gradingReady(db))) return <div className="stack"><h1>Gemini CSV</h1><p className="notice warn">Unavailable · migrations 008–010 require approval.</p></div>
+  const classes = await staffClassrooms(db, user)
+  const seasons = await db.query<{ id: string; name: string; status: string }>("select id, name, status from seasons order by (status='active') desc, created_at desc limit 12")
+  const season = seasons.find(s => s.id === sp.season) ?? seasons.find(s => s.status === 'active') ?? seasons[0]
+  const periods = [...new Set(classes.filter(c => ['7th', '8th'].includes(String(c.campaign_grade))).map(c => String(c.period)).filter(v => /^\d{1,3}$/.test(v)))].sort((x, y) => Number(x) - Number(y))
+  return <div className="stack grading">
+    <header className="page-head"><div><div className="kicker">Grading & Reports · Friday workflow</div><h1>Gemini CSV</h1>
+      <p className="muted">Download the week’s written Bell Work for the school-approved Gemini account, then match the results to Canvas on this device.</p></div></header>
+    {seasons.length > 1 && <form className="row" method="get"><label>Season<select name="season" defaultValue={season?.id}>{seasons.map(s => <option key={s.id} value={s.id}>{s.name}{s.status === 'active' ? ' (active)' : ''}</option>)}</select></label><button className="btn sm ghost">Change</button></form>}
+    {season ? <SchoolGeminiCsv seasonId={season.id} periods={periods} grade={['7th', '8th'].includes(sp.grade ?? '') ? sp.grade! : '8th'} week={int(sp.week)} />
+      : <p className="notice">No season yet. Create one in Quarterly Setup.</p>}
+    <section className="panel stack">
+      <h2>Next steps</h2>
+      <ol className="onboard-steps">
+        <li>Approve or adjust grades in the <Link href="/teacher/grading">Weekly Bell Work Grading</Link> center.</li>
+        <li>Match Gemini’s results to Canvas with <Link href="/teacher/grading/canvas-mapping">Local Canvas Mapping</Link> (stays on this device).</li>
+      </ol>
+      <p className="small muted">Advanced alternative: the older <Link href="/teacher/grading/export">pseudonymous Excel workflow</Link>. Sixth-grade Typing.com grading stays entirely outside Dungeon 404.</p>
+    </section>
+  </div>
+}

@@ -32,7 +32,7 @@ export default async function Hub({ params, searchParams }: { params: Promise<{ 
   const classes = await staffClassrooms(db, user)
   const cls = await pickClass(classes, (await searchParams).c)
   const href = (h: string) => { const u = new URL(h, 'https://d.invalid'); if (cls && u.pathname.startsWith('/teacher')) u.searchParams.set('c', String(cls.id)); return u.pathname + u.search + u.hash }
-  const setup = slug === 'curriculum' ? await pacingSetup(db, user, classes.map(c => String(c.id))) : null
+  const setup = slug === 'curriculum' ? await pacingSetup(db, user, classes.map(c => ({ id: String(c.id), name: String(c.name) }))) : null
   const items = group.items.filter(([, h]) => h) as [string, string, string?][]
   const start = items.slice(0, cfg.start), rest = items.slice(cfg.start)
   return (

@@ -7,7 +7,7 @@ import { AddStudent } from '@/components/teacher/add-student'
 
 type View = 'Command Deck' | 'Class Rosters' | 'Recent Activity'
 
-export async function ClassroomDeck({ searchParams,view }: { searchParams: Promise<{ c?: string }>; view:View }) {
+export async function ClassroomDeck({ searchParams,view,embedded=false }: { searchParams: Promise<{ c?: string }>; view:View; embedded?: boolean }) {
   const user = await requireStaff()
   const { c } = await searchParams
   const db = await getDb()
@@ -25,12 +25,12 @@ export async function ClassroomDeck({ searchParams,view }: { searchParams: Promi
   return (
     <div className="stack">
       <div className="page-head">
-        <div><div className="kicker">{season?.name ?? 'No active season'}</div><h1>{view}</h1></div>
+        <div><div className="kicker">{season?.name ?? 'No active season'}</div>{embedded ? <h2>{cls.name as string}</h2> : <h1>{view}</h1>}</div>
         <div className="row"><span className="chip">{roster.length} crawlers</span><span className="chip">Avg level {(roster.reduce((a, r) => a + (r.level as number), 0) / Math.max(1, roster.length)).toFixed(1)}</span><span className="chip">{totalXp.toLocaleString()} class XP</span></div>
       </div>
       <Deck view={view} key={cls.id as string} classroomId={cls.id as string} roster={roster as never} recent={recent as never}
         quick={cfg.quickXp} bulk={cfg.bulkXp} maxCustom={cfg.maxCustomXp} reasons={cfg.xpReasons} />
-      {view==='Command Deck' && <AddStudent classroomId={cls.id as string} />}
+      {view==='Command Deck' && !embedded && <AddStudent classroomId={cls.id as string} />}
     </div>
   )
 }

@@ -48,7 +48,7 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
     where r.session_id=$1`, [session.id]) : []
   const [cfu] = await db.query(`select count(*)::int as n from live_questions where classroom_id=$1 and status='open' and (expires_at is null or expires_at>now())`, [cls.id])
   const quiet = quietReady ? await classroomQuiet(db, cls.id) : false
-  const setup = curriculum && !plan?.plan ? await pacingSetup(db, user, classes.map(c => String(c.id))) : null
+  const setup = curriculum && !plan?.plan ? await pacingSetup(db, user, classes) : null
   const week = plan?.plan ? weekFor(plan.calendar.dates, day) : null
   const upcoming: { id: string; label: string; plannedDate: string | null; kind: string }[] = plan?.plan ? JSON.parse(JSON.stringify(plan.standing!.upcoming)) : []
   const sixth = cls.campaign_grade === '6th'
@@ -78,7 +78,7 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
       <section className="panel stack today-main" aria-label="Today’s lesson">
         <h2>Today’s lesson</h2>
         {!curriculum ? <p className="notice warn">Class pacing needs migration 011. Use the <Link href={href('/teacher/lessons')}>Lesson Library</Link> to publish today’s display.</p>
-          : !plan?.plan ? (setup && !setup.applied ? <PacingOnboarding setup={setup} c={cls.id} />
+          : !plan?.plan ? (setup ? <PacingOnboarding setup={setup} c={cls.id} />
             : <p>No pacing plan for {cls.name} yet. <Link className="btn primary" href={href('/teacher/pacing')}>Create {cls.name}’s pacing plan</Link> <span className="muted">or publish from the <Link href={href('/teacher/lessons')}>Lesson Library</Link>.</span></p>)
           : <TodayLesson key={cls.id + day} classroomId={cls.id} className={cls.name} day={day} today={todayRows} compact
               standing={JSON.parse(JSON.stringify(plan.standing))} displayVersion={display?.version ?? 0} />}

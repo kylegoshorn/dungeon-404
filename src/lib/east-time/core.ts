@@ -361,17 +361,20 @@ export async function studentHistory(q: Queryable, user: SessionUser, teamId: st
 }
 
 /** Team reports over a date range (newest first), optionally for one student and/or one progress answer. Staff-scoped via viewableTeam. */
-export async function teamHistory(q: Queryable, user: SessionUser, teamId: string, from: string, to: string, filter: { student?: string; progress?: string } = {}) {
+export async function teamHistory(q: Queryable, user: SessionUser, teamId: string, from: string, to: string, filter: { student?: string; progress?: string; subject?: string; q?: string } = {}) {
   if (!validDate(from) || !validDate(to)) throw new GameError('Choose valid dates')
   const team = await viewableTeam(q, user, teamId)
   const student = filter.student && /^[0-9a-f-]{36}$/i.test(filter.student) ? filter.student : null
   const progress = filter.progress && (PROGRESS as readonly string[]).includes(filter.progress) ? filter.progress : null
+  const subject = filter.subject && (SUBJECTS as readonly string[]).includes(filter.subject) ? filter.subject : null
+  const needle = (filter.q ?? '').trim().toLowerCase().slice(0, 40) || null
   return q.query<ReportRow & { report_date: string }>(
     `select r.id, r.user_id, m.first_name, m.last_initial, r.subjects, r.assignments, r.accomplishments, r.progress, r.needed_assistance, r.assistance, r.remaining, r.submitted_at::text, r.report_date::text
      from east_time_reports r join east_time_members m on m.team_id = r.team_id and m.user_id = r.user_id
      where r.team_id = $1 and r.report_date between least($2::date, $3::date) and greatest($2::date, $3::date)
        and ($4::uuid is null or r.user_id = $4) and ($5::text is null or r.progress = $5)
-     order by r.report_date desc, lower(m.first_name), m.last_initial limit 300`, [team.id, from, to, student, progress])
+       and ($6::text is null or $6 = any(r.subjects)) and ($7::text is null or position($7 in lower(m.first_name || ' ' || m.last_initial)) > 0)
+     order by r.report_date desc, lower(m.first_name), m.last_initial limit 300`, [team.id, from, to, student, progress, subject, needle])
 }
 
 // ── Daily notification ────────────────────────────────────────────────────────────────────────────

@@ -8,7 +8,7 @@ import { Corp } from '@/components/art'
 import { Toast, Button } from '@/components/ui/core'
 import { Modal } from '@/components/ui/dialog'
 import { Icon } from './icon'
-import { studentGroups, teacherGroups } from './groups'
+import { studentGroups, teacherGroups, teacherToolbar } from './groups'
 
 type Classroom = { id: string; name: string }
 export function WorkspaceShell({
@@ -97,6 +97,17 @@ export function WorkspaceShell({
     ])
     .filter((i) => i.score >= 0)
     .sort((a, b) => b.score - a.score)[0]
+  // Collapsible sidebar (desktop); the preference stays on this device only.
+  const [collapsed, setCollapsed] = useState(false)
+  useEffect(() => {
+    if (teacher) setCollapsed(localStorage.getItem('d404.sidebar') === 'collapsed')
+  }, [teacher])
+  const toggleRail = () => {
+    const next = !collapsed
+    setCollapsed(next)
+    try { localStorage.setItem('d404.sidebar', next ? 'collapsed' : 'open') } catch {}
+  }
+  const toolActive = (href: string) => path === href || path.startsWith(href + '/')
   // Progressive disclosure: only the workspace you are in starts expanded.
   useEffect(() => {
     if (current?.group) setOpen(current.group)
@@ -106,9 +117,10 @@ export function WorkspaceShell({
       'd404_class=' + encodeURIComponent(id) + '; Path=/; SameSite=Lax'
     setSaved(id)
     setNotice(classes.find((c) => c.id === id)?.name ?? '')
-    const query = new URLSearchParams({ c: id })
-    if (path === '/teacher/seating' && params.get('mode'))
-      query.set('mode', params.get('mode')!)
+    // Keep the workspace tab (and other view settings) when switching class period.
+    const query = new URLSearchParams(params.toString())
+    query.set('c', id)
+    for (const k of ['day', 'student', 'p']) query.delete(k)
     router.push(
       (path.startsWith('/teacher/student/') ? home : path) + '?' + query,
     )
@@ -199,7 +211,7 @@ export function WorkspaceShell({
     </nav>
   )
   return (
-    <div className={'workspace ' + (teacher ? 'staff' : 'player')}>
+    <div className={'workspace ' + (teacher ? 'staff' : 'player') + (collapsed ? ' rail-collapsed' : '')}>
       <aside className="workspace-rail">
         <Link className="brand" href={scoped(home)}>
           <Corp /> Dungeon <b>404</b>
@@ -216,10 +228,44 @@ export function WorkspaceShell({
           >
             <Icon name="menu" /> Menu
           </Button>
-          <div className="workspace-name">
-            {teacher ? 'Teacher console' : 'Crawler interface'}
-            <small>{identity}</small>
-          </div>
+          {teacher && (
+            <button
+              type="button"
+              className="rail-toggle btn sm ghost"
+              aria-pressed={collapsed}
+              aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+              title={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+              onClick={toggleRail}
+            >
+              <Icon name="sidebar" />
+            </button>
+          )}
+          {teacher && (
+            <Link className="bar-brand" href={scoped(home)} aria-label="Dungeon 404 · Today’s Classroom">
+              <Corp /> <b>404</b>
+            </Link>
+          )}
+          {teacher ? (
+            <nav className="daily-tools" aria-label="Daily tools">
+              {teacherToolbar.map(([label, href, icon, classScoped]) => (
+                <Link
+                  key={href}
+                  href={classScoped ? scoped(href) : href}
+                  prefetch={false}
+                  aria-current={toolActive(href) ? 'page' : undefined}
+                  onClick={() => setDrawer(false)}
+                >
+                  <Icon name={icon} />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </nav>
+          ) : (
+            <div className="workspace-name">
+              Crawler interface
+              <small>{identity}</small>
+            </div>
+          )}
           {teacher && classes.length > 0 && (
             <label className="class-choice">
               <span>Classroom</span>
@@ -236,7 +282,10 @@ export function WorkspaceShell({
               </select>
             </label>
           )}
-          <div className="shell-controls">{controls}</div>
+          <div className="shell-controls">
+            {teacher && <small className="shell-identity">{identity}</small>}
+            {controls}
+          </div>
         </header>
         <main id="main" className="main">
           <nav aria-label="Breadcrumb" className="crumb">

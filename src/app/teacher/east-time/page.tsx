@@ -15,9 +15,13 @@ const STATUS: Record<string, string> = {
   failed: 'Failed — not sent', uncertain: 'Uncertain — check your Gmail Sent folder', simulated: 'Simulated — nothing sent',
 }
 
-const TABS = [['today', 'Today'], ['roster', 'Roster'], ['teachers', 'Teachers'], ['history', 'History'], ['settings', 'Settings']] as const
+const TABS = [['today', 'Today'], ['history', 'History'], ['manage', 'Manage']] as const
+const SECTIONS = [['roster', 'Roster'], ['teachers', 'Core teachers & accounts'], ['team', 'Team settings'], ['email', 'Email settings']] as const
 type Tab = (typeof TABS)[number][0]
-type SP = { team?: string; date?: string; tab?: string; from?: string; to?: string; student?: string; progress?: string }
+type Section = (typeof SECTIONS)[number][0]
+type SP = { team?: string; date?: string; tab?: string; section?: string; from?: string; to?: string; student?: string; progress?: string; subject?: string; q?: string }
+// Earlier links (?tab=roster|teachers|settings) open the matching Manage section.
+const LEGACY: Record<string, Section> = { roster: 'roster', teachers: 'teachers', settings: 'team' }
 const daysBefore = (d: string, n: number) => new Date(Date.parse(d + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10)
 
 export default async function EastTimeAdmin({ searchParams }: { searchParams: Promise<SP> }) {
@@ -28,7 +32,8 @@ export default async function EastTimeAdmin({ searchParams }: { searchParams: Pr
   await et.expireClaims(db)
   const teams = await et.viewableTeams(db, user)
   const team = teams.find(t => t.id === sp.team) ?? teams.find(t => t.active) ?? teams[0]
-  const tab: Tab = TABS.some(([k]) => k === sp.tab) ? sp.tab as Tab : 'today'
+  const tab: Tab = sp.tab && LEGACY[sp.tab] ? 'manage' : TABS.some(([k]) => k === sp.tab) ? sp.tab as Tab : 'today'
+  const section: Section = sp.tab && LEGACY[sp.tab] ? LEGACY[sp.tab] : SECTIONS.some(([k]) => k === sp.section) ? sp.section as Section : 'roster'
 
   // No team yet: one simple onboarding step instead of every setting at once.
   if (!team) return (
@@ -43,7 +48,7 @@ export default async function EastTimeAdmin({ searchParams }: { searchParams: Pr
 
   const today = schoolDate(new Date())
   const date = sp.date && validDate(sp.date) ? sp.date : today
-  const link = (t: Tab, extra = '') => `/teacher/east-time?team=${team.id}${t === 'today' ? '' : `&tab=${t}`}${extra}`
+  const link = (t: Tab | Section, extra = '') => `/teacher/east-time?team=${team.id}${t === 'today' ? '' : SECTIONS.some(([k]) => k === t) ? `&tab=manage&section=${t}` : `&tab=${t}`}${extra}`
   const owner = team.owner_id
 
   return (
@@ -53,17 +58,21 @@ export default async function EastTimeAdmin({ searchParams }: { searchParams: Pr
       </header>
       <nav className="subnav" aria-label="East Time sections">{TABS.map(([k, l]) => <Link key={k} href={link(k)} aria-current={k === tab ? 'page' : undefined}>{l}</Link>)}</nav>
       {tab === 'today' && <TodayTab user={user} team={team} date={date} link={link} />}
-      {tab === 'roster' && <RosterTab user={user} team={team} owner={owner} />}
-      {tab === 'teachers' && <TeachersTab team={team} owner={owner} />}
       {tab === 'history' && <HistoryTab user={user} team={team} sp={sp} today={today} />}
-      {tab === 'settings' && <SettingsTab user={user} team={team} />}
+      {tab === 'manage' && <>
+        <nav className="subnav sub2" aria-label="Manage East Time">{SECTIONS.map(([k, l]) => <Link key={k} href={link(k)} aria-current={k === section ? 'page' : undefined}>{l}</Link>)}</nav>
+        {section === 'roster' && <RosterTab user={user} team={team} owner={owner} />}
+        {section === 'teachers' && <TeachersTab team={team} owner={owner} />}
+        {section === 'team' && <TeamSettings team={team} />}
+        {section === 'email' && <EmailSettings user={user} team={team} />}
+      </>}
     </main>
   )
 }
 
 type U = Awaited<ReturnType<typeof requireStaff>>
 
-async function TodayTab({ user, team, date, link }: { user: U; team: et.Team; date: string; link: (t: Tab, extra?: string) => string }) {
+async function TodayTab({ user, team, date, link }: { user: U; team: et.Team; date: string; link: (t: Tab | Section, extra?: string) => string }) {
   const db = await getDb()
   const day = await et.teamDay(db, user, team.id, date)
   const [note] = await db.query<{ status: string }>('select status from east_time_notifications where team_id = $1 and report_date = $2 order by created_at desc limit 1', [team.id, date])
@@ -78,11 +87,14 @@ async function TodayTab({ user, team, date, link }: { user: U; team: et.Team; da
         <div className="et-stat"><strong>{day.submitted}</strong>Submitted</div>
         <div className="et-stat"><strong>{day.enrolled - day.submitted}</strong>Missing</div>
       </div>
-      {day.enrolled === 0 && <p>No students yet. <Link href={link('roster')}>Add students on the Roster tab →</Link></p>}
+      {day.enrolled === 0 && <p>No students yet. <Link href={link('roster')}>Add students in Manage → Roster →</Link></p>}
     </section>
     <section className="stack" aria-label="Student reports">
-      <h2>Student reports</h2>
-      {day.reports.length ? day.reports.map(r => <Report key={r.id} r={r} />) : <p className="muted">No reports for this date yet.</p>}
+      <h2>What students accomplished</h2>
+      {day.reports.length ? <table className="et-table et-glance"><thead><tr><th>Student</th><th>Accomplished</th><th>Progress</th><th>Help</th></tr></thead><tbody>
+        {day.reports.map(r => <tr key={r.id}><td>{r.first_name} {r.last_initial}.</td><td className="et-pre">{r.accomplishments}</td><td>{r.progress}</td><td>{r.needed_assistance ? r.assistance : '—'}</td></tr>)}
+      </tbody></table> : <p className="muted">No reports for this date yet.</p>}
+      {day.reports.length > 0 && <details className="more"><summary>Full responses ({day.reports.length})</summary><div className="stack">{day.reports.map(r => <Report key={r.id} r={r} />)}</div></details>}
       {day.missing.length > 0 && <p><strong>Missing:</strong> {day.missing.map(m => `${m.first_name} ${m.last_initial}.`).join(', ')}</p>}
     </section>
     <section className="panel stack">
@@ -90,7 +102,7 @@ async function TodayTab({ user, team, date, link }: { user: U; team: et.Team; da
       <p>{note ? STATUS[note.status] ?? note.status : 'Nothing queued for this date.'} · Email sending is <strong>{mail.enabled ? 'on' : 'off'}</strong>.</p>
       <div className="row">
         <EtForm kind="notify.simulate" team={team.id} className="row"><input type="hidden" name="date" value={date} /><button className="btn sm ghost">Simulate today’s email</button></EtForm>
-        <Link className="btn sm ghost" href={link('settings')}>Email settings and history</Link>
+        <Link className="btn sm ghost" href={link('email')}>Email settings and history</Link>
       </div>
     </section>
   </>
@@ -166,11 +178,13 @@ async function HistoryTab({ user, team, sp, today }: { user: U; team: et.Team; s
   const to = sp.to && validDate(sp.to) ? sp.to : today
   const from = sp.from && validDate(sp.from) ? sp.from : daysBefore(to, 13)
   const members = await db.query<{ user_id: string; first_name: string; last_initial: string }>('select user_id, first_name, last_initial from east_time_members where team_id = $1 order by lower(first_name), last_initial', [team.id])
-  const rows = await et.teamHistory(db, user, team.id, from, to, { student: sp.student, progress: sp.progress })
+  const rows = await et.teamHistory(db, user, team.id, from, to, { student: sp.student, progress: sp.progress, subject: sp.subject, q: sp.q })
   return <section className="stack">
     <form className="row panel" method="get"><input type="hidden" name="team" value={team.id} /><input type="hidden" name="tab" value="history" />
       <label>From<input type="date" name="from" defaultValue={from} /></label><label>To<input type="date" name="to" defaultValue={to} /></label>
       <label>Student<select name="student" defaultValue={sp.student ?? ''}><option value="">All students</option>{members.map(m => <option key={m.user_id} value={m.user_id}>{m.first_name} {m.last_initial}.</option>)}</select></label>
+      <label>Search<input type="search" name="q" defaultValue={sp.q ?? ''} maxLength={40} placeholder="Student name" /></label>
+      <label>Subject<select name="subject" defaultValue={sp.subject ?? ''}><option value="">All</option>{et.SUBJECTS.map(x => <option key={x}>{x}</option>)}</select></label>
       <label>Progress<select name="progress" defaultValue={sp.progress ?? ''}><option value="">All</option>{et.PROGRESS.map(p => <option key={p}>{p}</option>)}</select></label>
       <button className="btn sm">Show reports</button></form>
     <p className="muted">{rows.length} report{rows.length === 1 ? '' : 's'}{rows.length === 300 ? ' (first 300; narrow the dates)' : ''}</p>
@@ -178,12 +192,7 @@ async function HistoryTab({ user, team, sp, today }: { user: U; team: et.Team; s
   </section>
 }
 
-async function SettingsTab({ user, team }: { user: U; team: et.Team }) {
-  const db = await getDb()
-  const mail = await et.mailConfig(db)
-  const keyReady = await et.hasMailKey(db)
-  const notes = await db.query<{ id: string; report_date: string; status: string; recipients: string[]; error: string | null; attempts: number; quota_remaining: number | null }>(
-    'select id, report_date::text, status, recipients, error, attempts, quota_remaining from east_time_notifications where team_id = $1 order by report_date desc limit 15', [team.id])
+function TeamSettings({ team }: { team: et.Team }) {
   return <>
     <section className="panel stack">
       <h2>Team</h2>
@@ -204,8 +213,19 @@ async function SettingsTab({ user, team }: { user: U; team: et.Team }) {
         <EtForm kind="team.create" className="row"><label>New team name<input name="name" required maxLength={60} /></label><button className="btn sm">Create team</button></EtForm></details>
     </section>
 
-    <details className="panel">
-      <summary><strong>Email connection</strong> · sending {mail.enabled ? 'ON' : 'OFF'} · district approval {mail.district_approved ? 'recorded' : 'not recorded'} · key {keyReady ? 'set' : 'not set'}</summary>
+  </>
+}
+
+async function EmailSettings({ user, team }: { user: U; team: et.Team }) {
+  const db = await getDb()
+  const mail = await et.mailConfig(db)
+  const keyReady = await et.hasMailKey(db)
+  const notes = await db.query<{ id: string; report_date: string; status: string; recipients: string[]; error: string | null; attempts: number; quota_remaining: number | null }>(
+    'select id, report_date::text, status, recipients, error, attempts, quota_remaining from east_time_notifications where team_id = $1 order by report_date desc limit 15', [team.id])
+  return <>
+    <section className="panel stack">
+      <h2>Email connection</h2>
+      <p>Sending <strong>{mail.enabled ? 'ON' : 'OFF'}</strong> · district approval {mail.district_approved ? 'recorded' : 'not recorded'} · connection key {keyReady ? 'set' : 'not set'}</p>
       <div className="stack">
         <p className="dim">One email per team per instructional day: counts and a sign-in link only — no student names or answers. Sent by MailApp from your own school Google account (<code>docs/EAST_TIME.md</code>, <code>apps-script/EastTimeMailer.gs</code>).</p>
         <EtForm kind="mail.settings">
@@ -217,7 +237,7 @@ async function SettingsTab({ user, team }: { user: U; team: et.Team }) {
         </EtForm>
         <EtForm kind="mail.key" confirm="Create a new connection key? The old key stops working immediately."><button className="btn sm ghost">{keyReady ? 'Replace connection key' : 'Create connection key'}</button></EtForm>
       </div>
-    </details>
+    </section>
 
     <details className="panel">
       <summary><strong>Notification history</strong> ({notes.length})</summary>

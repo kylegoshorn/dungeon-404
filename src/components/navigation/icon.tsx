@@ -12,6 +12,10 @@ const paths = {
   menu: 'M3 5h18 M3 12h18 M3 19h18',
   down: 'm6 9 6 6 6-6',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2',
+  timer: 'M10 2h4 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16 M12 9v4l2 2',
+  display: 'M3 4h18v12H3z M8 20h8 M12 16v4',
+  star: 'm12 3 2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z',
+  sidebar: 'M3 4h18v16H3z M9 4v16',
   exit: 'M10 3H4v18h6 M9 12h12 M16 7l5 5-5 5',
 }
 export type IconName = keyof typeof paths

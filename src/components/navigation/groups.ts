@@ -10,6 +10,13 @@ export type Group = {
   /** [label, href, one-line description shown on the workspace hub] */
   items: [label: string, href?: string, hint?: string][]
 }
+/** Persistent top toolbar: exactly four everyday workspaces. The left sidebar keeps everything else. */
+export const teacherToolbar: [label: string, href: string, icon: IconName, classScoped: boolean][] = [
+  ['Timers', '/teacher/timer', 'timer', true],
+  ['Bell Work & Display', '/teacher/bell-display', 'display', true],
+  ['XP', '/teacher/xp', 'star', true],
+  ['East Time', '/teacher/east-time', 'clock', false], // East Time teams are independent of the CS class period
+]
 // Simplified teacher experience: six daily workspaces + a quieter Settings & Administration area.
 // Every functional destination of the previous menu is still listed exactly once (tests/navigation.test.ts).
 export const teacherGroups: Group[] = [
@@ -19,10 +26,9 @@ export const teacherGroups: Group[] = [
     hub: '/teacher',
     items: [
       ['Today’s Classroom', '/teacher', 'Lesson, Bell Work, timer and tools for the selected period'],
-      ['Bell Work & Attendance', '/teacher/bell-work', 'Live responses, attendance and the recap'],
-      ['Seating Chart', '/teacher/seating', 'Seats, project help and quick XP'],
-      ['Quick XP', '/teacher/seating?mode=xp', 'Award XP from the seating chart'],
-      ['Mission Timer', '/teacher/timer', 'Start, pause and project a timer'],
+      ['Bell Work & Display', '/teacher/bell-display', 'Today’s lesson, display customization and responses'],
+      ['Live Bell Work & Attendance', '/teacher/bell-work', 'Live responses, attendance and the recap'],
+      ['Timers', '/teacher/timer', 'Start, pause, extend and project a timer'],
       ['Live CFU', '/teacher/cfu', 'Launch a check for understanding'],
       ['Classroom Display', '/display', 'Projector view of the published lesson'],
       ['Checkpoint Projector', '/display/checkpoint', 'Projector view of the live CFU'],
@@ -37,8 +43,11 @@ export const teacherGroups: Group[] = [
       ['Student Management', '/teacher/students', 'Add, move, edit or deactivate students'],
       ['Student Accounts', '/teacher/accounts', 'Sign-in names and access codes'],
       ['Roster Import', '/teacher/roster-import', 'Add a class from a CSV file'],
+      ['XP', '/teacher/xp', 'Weekly upload, class lists and the seating chart'],
+      ['Seating Chart', '/teacher/seating', 'Seats, project help and quick XP'],
+      ['Quick XP', '/teacher/seating?mode=xp', 'Award XP from the seating chart'],
       ['Weekly XP Import', '/teacher/xp-import', 'Bulk XP from a spreadsheet'],
-      ['Project Help', '/teacher/help', 'Record and review project assistance'],
+      ['Project Help', '/teacher/help', 'Help overrides and history'],
       ['Recent Activity', '/teacher/activity', 'XP and reward activity for this class'],
     ],
   },
@@ -63,9 +72,10 @@ export const teacherGroups: Group[] = [
     hub: '/teacher/workspace/grading',
     items: [
       ['Weekly Bell Work Grading', '/teacher/grading', 'Review and approve the week (7th and 8th grade)'],
-      ['Gemini CSV Export', '/teacher/grading/export', 'The weekly file for the school Gemini workflow'],
+      ['Gemini CSV', '/teacher/grading/gemini', 'The school’s nine-column Gemini CSV (7th and 8th grade)'],
       ['Local Canvas Mapping', '/teacher/grading/canvas-mapping', 'Match Gemini results to Canvas on this device only'],
       ['Canvas Grade Export', '/teacher/grading/canvas', 'Canvas-ready grade file'],
+      ['Pseudonymous Excel Workflow', '/teacher/grading/export', 'Advanced alternative: the older pseudonymous workbook'],
       ['Bell Work Reports', '/teacher/reports', 'Completion and response reports'],
       ['Student Progress', '/teacher/progress', 'Each student’s progress'],
       ['XP History', '/teacher/activity#recent-xp', 'Every XP change'],
@@ -79,10 +89,11 @@ export const teacherGroups: Group[] = [
     hub: '/teacher/east-time',
     items: [
       ['Today', '/teacher/east-time', 'Today’s reports for the selected team'],
-      ['Roster', '/teacher/east-time?tab=roster', 'Students and sign-in information'],
-      ['Teachers', '/teacher/east-time?tab=teachers', 'Core teachers and portal accounts'],
-      ['History', '/teacher/east-time?tab=history', 'Past reports with filters'],
-      ['Settings', '/teacher/east-time?tab=settings', 'Days, deadline and email connection'],
+      ['History', '/teacher/east-time?tab=history', 'Past reports with search and filters'],
+      ['Roster', '/teacher/east-time?tab=manage&section=roster', 'Students and sign-in information'],
+      ['Core Teachers & Accounts', '/teacher/east-time?tab=manage&section=teachers', 'Core teachers and portal accounts'],
+      ['Team Settings', '/teacher/east-time?tab=manage&section=team', 'Days, holidays, deadline and email time'],
+      ['Email Settings', '/teacher/east-time?tab=manage&section=email', 'Apps Script connection and notification history'],
     ],
   },
   {
