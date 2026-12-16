@@ -109,7 +109,7 @@ test('top toolbar: exactly five daily workspaces (CFU added); East Time ignores 
   const tabs = (f: string) => readFileSync(path.join(root, f), 'utf8')
   // Timers: no tabs, no class bar; the timer itself is the page, with one projector link.
   const timer = tabs('src/app/teacher/timer/page.tsx')
-  assert.ok(!timer.includes('WorkspaceTabs') && !timer.includes('ClassBar') && timer.includes('projectorHref') && timer.includes('ChooseClass'))
+  assert.ok(!timer.includes('WorkspaceTabs') && !timer.includes('ClassBar') && timer.includes('projectorHref') && timer.includes('roomKey') && !timer.includes('ChooseClass'))
   assert.match(tabs('src/app/teacher/bell-display/page.tsx'), /'Today’s Lesson'\], \['customize', 'Customize Display'\], \['responses', 'Responses'\]/)
   assert.match(tabs('src/app/teacher/xp/page.tsx'), /\['upload', 'Weekly Upload'\], \['classes', 'Students'\], \['seating', 'Seating Chart'\]/)
   assert.match(tabs('src/app/teacher/east-time/page.tsx'), /\['today', 'Today'\], \['display', 'Display'\], \['history', 'History'\], \['manage', 'Manage'\]/)
