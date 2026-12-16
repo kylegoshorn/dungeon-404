@@ -3,7 +3,8 @@ import type {Queryable} from '../db.ts'
 import type {SessionUser} from '../auth.ts'
 import {assertClassroom} from '../access.ts'
 import {staff,publishDisplay} from '../classroom/lessons.ts'
-import {audit} from '../game/engine.ts'
+import {audit,awardXp} from '../game/engine.ts'
+import {createHash} from 'node:crypto'
 import {defaultSchedule,scheduleInput,sessionWindow} from './schedule.ts'
 import {calendarReady} from '../season/server.ts'
 import {isWritten,openingModeOf} from '../curriculum/opening.ts'
@@ -25,7 +26,7 @@ export async function openBell(q:Queryable,user:SessionUser,classroomId:string,d
 export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,response:string,expectedRevision:number){
  if(user.role!=='student')throw Error('Student authorization required')
  if(typeof response!=='string'||!response.trim()||response.length>10000)throw Error('Enter a response of 1–10,000 characters')
- const [r]=await q.query(`select r.*,s.opens_at,s.snapshot from bell_roster r join bell_sessions s on s.id=r.session_id join students st on st.user_id=r.student_id and st.classroom_id=r.classroom_id join app_users u on u.id=st.user_id and u.active where r.session_id=$1 and r.student_id=$2 for update of r`,[sessionId,user.id]);if(!r)throw Error('Bell Work unavailable for your enrolled classroom')
+ const [r]=await q.query(`select r.*,s.opens_at,s.snapshot,s.instructional_date::text as reward_day,c.campaign_grade from bell_roster r join bell_sessions s on s.id=r.session_id join students st on st.user_id=r.student_id and st.classroom_id=r.classroom_id join classrooms c on c.id=r.classroom_id join app_users u on u.id=st.user_id and u.active where r.session_id=$1 and r.student_id=$2 for update of r`,[sessionId,user.id]);if(!r)throw Error('Bell Work unavailable for your enrolled classroom')
  const [{now}]=await q.query('select clock_timestamp() as now');const instant=new Date(now)
  if(instant<new Date(r.opens_at)||instant>new Date(r.closes_at))throw Error('Submission window is closed')
  const optional=r.disposition==='not required'&&openingModeOf(r.snapshot?.body??{})==='written-optional'
@@ -34,7 +35,16 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
  const isMakeup=await attendanceReady(q)&&Boolean(r.makeup_id)
  const status=isMakeup?'makeup submitted':instant<=new Date(r.deadline)?'on time':'late'
  const [saved]=old?await q.query(`update bell_responses set response=$2,revised_at=$3,revision=revision+1,status=case when $4='makeup submitted' then $4 when status='late' or $4='late' then 'late' else status end where id=$1 returning *`,[old.id,response,instant,status]):await q.query(`insert into bell_responses(session_id,student_id,original_response,response,submitted_at,deadline,status) values($1,$2,$3,$3,$4,$5,$6) returning *`,[sessionId,user.id,response,instant,r.deadline,status])
- await q.query('insert into bell_response_revisions(response_id,revision,response,submitted_at,status,deadline) values($1,$2,$3,$4,$5,$6)',[saved.id,saved.revision,response,instant,status,r.deadline]);return saved
+ await q.query('insert into bell_response_revisions(response_id,revision,response,submitted_at,status,deadline) values($1,$2,$3,$4,$5,$6)',[saved.id,saved.revision,response,instant,status,r.deadline]);
+ // First on-time written submission only. The roster lock serializes revisions;
+ // a stable per-student/day UUID also prevents double awards after a class transfer.
+ // Award and response commit together. A teacher reversal never makes it earnable again.
+ if(!old&&status==='on time'&&['7th','8th'].includes(r.campaign_grade)){
+  const h=createHash('sha256').update(`d404:bell-work-on-time:v1:${user.id}:${r.reward_day}`).digest('hex')
+  const requestId=`${h.slice(0,8)}-${h.slice(8,12)}-8${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`
+  await awardXp(q,{studentId:user.id,delta:5,reason:'On-Time Bell Work',category:'bell-work',actorId:null,requestId})
+ }
+ return saved
 }
 /** Publish the previewed classroom display and prepare that day's Bell Work from the same snapshot, in one transaction.
  *  If preparation fails (no question, outside the season, no schedule, already prepared) the publish is rolled back too. */
