@@ -62,7 +62,7 @@ export function ImportReview({ preview }: { preview: any }) {
       {errors.length > 0 && <span className="notice err">Fix the errors in the workbook and upload it again.</span>}
     </div>}
     {message && <p className="notice" role="status">{message}</p>}
-    {(receipt ?? preview.receipt) && <div className="stack"><h3>Receipt</h3><ul>{Object.entries((receipt ?? preview.receipt).grades).map(([g, t]: [string, any]) => <li key={g}>{g}: {t.created} created · {t.updated} updated (earlier versions kept) · {t.unchanged} unchanged · {t.skipped} skipped · {t.retired} retired · {t.rescheduled} with new workbook dates</li>)}</ul>
+    {(receipt ?? preview.receipt) && <div className="stack"><h3>Receipt</h3><ul>{Object.entries((receipt ?? preview.receipt).grades).map(([g, t]: [string, any]) => <li key={g}>{g}: {t.created} created · {t.updated} updated (earlier versions kept) · {t.unchanged} unchanged{t.replaced ? ` · ${t.replaced} replaced your edits with the workbook` : ''} · {t.skipped} skipped · {t.retired} retired · {t.rescheduled} with new workbook dates</li>)}</ul>
       <p className="muted">Published displays, Bell Work questions and student responses were not changed. Class pacing plans are not changed yet: <a href="/teacher/curriculum/reconcile">update class plans</a> class by class, with a preview.</p></div>}
   </section>
 }
@@ -82,9 +82,11 @@ function GradeRows({ sheet, plan, rows, setRows, disabled, retire, setRetire }: 
           <td>{r.location ? <><strong>{r.location}</strong><div className="muted small">from {r.locationSource}</div></> : ''}</td>
           <td><span className={'badge ' + p.action}>{ACTION_LABEL[p.action]}</span>{p.matchedBy && <div className="muted small">{p.matchedBy}</div>}
             {p.action !== 'new' && <select disabled={disabled} aria-label={`Decision for row ${r.row}`} value={choice.action ?? defaultAction} onChange={e => setRows({ ...rows, [key]: { ...choice, action: e.target.value } })}>
-              <option value="update">Update the matched item (keeps its history)</option><option value="keep">Keep the existing version</option><option value="new">Treat as a new item</option><option value="skip">Skip this row</option></select>}
+              <option value="update">{p.edited?.length ? 'Update, keep my edits (keeps its history)' : 'Update the matched item (keeps its history)'}</option>{p.edited?.length > 0 && <option value="replace">Use the workbook (replace my edits)</option>}<option value="keep">Keep the existing version</option><option value="new">Treat as a new item</option><option value="skip">Skip this row</option></select>}
             {p.action === 'new' && <select disabled={disabled} aria-label={`Decision for row ${r.row}`} value={choice.action ?? 'new'} onChange={e => setRows({ ...rows, [key]: { ...choice, action: e.target.value } })}><option value="new">Create</option><option value="skip">Skip this row</option></select>}
             {p.changes.length > 0 && <details><summary>{p.changes.length} changed field{p.changes.length > 1 ? 's' : ''}</summary><dl className="diff">{p.changes.map((c: any) => <div key={c.field}><dt>{c.label}</dt><dd><del>{String(c.before) || '(blank)'}</del><ins>{String(c.after) || '(blank)'}</ins></dd></div>)}</dl></details>}
+            {p.edited?.length > 0 && <div className="small le-edited">✎ Has your permanent edits{p.conflicts?.length ? '' : ': kept'}</div>}
+            {p.conflicts?.length > 0 && <details open className="conflicts"><summary className="warn-text">{p.conflicts.length} conflict{p.conflicts.length > 1 ? 's' : ''} with your edits</summary><dl className="diff">{p.conflicts.map((c: any) => <div key={c.field}><dt>{c.label}</dt><dd><div className="small">Yours (kept by default): <ins>{c.mine || '(blank)'}</ins></div><div className="small">Workbook now: <del>{c.workbookNow || '(blank)'}</del></div></dd></div>)}</dl></details>}
             {p.tooLong.length > 0 && <div className="warn-text small">Too long: {p.tooLong.join(', ')}</div>}
           </td></tr> })}
     </tbody></table></div>

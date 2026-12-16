@@ -41,3 +41,34 @@
 .lp-options{display:flex;align-items:center;gap:8px;font-size:.9rem}
 .lp-empty{flex:1;display:grid;place-content:center;text-align:center}.lp-empty h1{font-size:clamp(3rem,6vw,5rem)}.lp-empty p{font-size:1.6rem;opacity:.75}
 @media(max-width:900px){.lp-layout.opening{grid-template-columns:1fr}.lp-top{flex-direction:column}.lp-status{align-items:flex-start}}
+/* Pacing & display readiness · grade display: tabs, day picker, five permanent sections, top three. */
+.gd-nav{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.gd-tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:#121b27;border:1px solid #ffffff1f}
+.gd-tabs a{padding:10px 22px;border-radius:10px;font-weight:800;font-size:calc(1.2rem*var(--s));color:#c9d4e0;text-decoration:none}
+.gd-tabs a.on{background:#bd9853;color:#111}
+.gd-day{display:flex;align-items:center;gap:8px;flex:1;min-width:min(100%,320px)}
+.gd-day select{flex:1;min-width:0;font-size:calc(1.1rem*var(--s));padding:10px 12px;border-radius:10px;background:#121b27;color:inherit;border:1px solid #ffffff33}
+.gd-arrow{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#121b27;border:1px solid #ffffff33;font-size:2rem;line-height:1;color:inherit;text-decoration:none}
+.gd-arrow.off{opacity:.25}
+.gd-count{opacity:.6;font-variant-numeric:tabular-nums;font-size:.95rem}
+.gd-settings{position:relative}.gd-settings summary{cursor:pointer;list-style:none;padding:10px 14px;border-radius:10px;background:#121b27;border:1px solid #ffffff1f;white-space:nowrap}
+.gd-settings-body{position:absolute;right:0;z-index:5;margin-top:6px;display:grid;gap:6px;min-width:280px;padding:14px;border-radius:12px;background:#121b27;border:1px solid #ffffff33;box-shadow:0 12px 30px #0008}
+.gd-settings-body a{padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none;border:1px solid transparent}.gd-settings-body a.on{border-color:#bd9853}
+.gd-settings-body small{opacity:.7;margin-left:4px}.gd-settings-body p{margin:0;font-size:.9rem;opacity:.8}.gd-hint{font-size:.8rem!important}
+.gd-head h1{margin-top:4px}
+.gd-objective{margin:10px 0 0;font-size:calc(clamp(1.25rem,1.7vw,1.7rem)*var(--s));line-height:1.3}.gd-objective strong{color:#e6c26f;margin-right:8px;text-transform:uppercase;letter-spacing:.08em;font-size:.75em}
+.gd-status{padding:6px 14px;border-radius:999px;font-weight:700;font-size:calc(.95rem*var(--s))}.gd-status.live{background:#163a27;color:#7fd8a5;border:1px solid #7fd8a5}.gd-status.preview{background:#2a2410;color:#e6c26f;border:1px dashed #e6c26f}
+.gd-notes{display:flex;flex-wrap:wrap;gap:12px}.gd-notes>p{flex:1 1 320px}
+.gd-announce{margin:0;padding:12px 20px;border-radius:12px;background:#2b1f45;border:2px solid #b9a0f0;font-size:calc(clamp(1.3rem,2vw,1.9rem)*var(--s))}
+.gd-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:clamp(12px,1.4vw,20px);flex:1;align-items:start}
+.gd-sections{display:grid;gap:clamp(12px,1.4vw,20px);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"opening plan" "success standards" "turn turn"}
+.sec-opening{grid-area:opening}.sec-plan{grid-area:plan}.sec-success{grid-area:success}.sec-standards{grid-area:standards}.sec-turnIn{grid-area:turn}
+.gd-sec .lp-question{font-size:calc(clamp(1.7rem,2.6vw,2.6rem)*var(--s));line-height:1.22;font-weight:650;white-space:pre-wrap}
+.gd-sec.len-l .lp-question,.gd-sec.len-xl .lp-question{font-size:calc(clamp(1.3rem,1.8vw,1.8rem)*var(--s))}
+.gd-sec.blank{opacity:.6}.gd-blank{opacity:.5}
+.gd-side{display:grid;gap:clamp(12px,1.4vw,20px)}
+.gd-top3 ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gd-top3 li{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"rank tag" "rank xp";column-gap:12px;align-items:center;font-size:calc(1.25rem*var(--s))}
+.gd-rank{grid-area:rank;font-weight:900;font-size:1.6em;color:#e6c26f}.gd-tag{grid-area:tag;font-weight:750;overflow-wrap:anywhere}.gd-xp{grid-area:xp;opacity:.8;font-variant-numeric:tabular-nums;font-size:.85em}
+.gd-links{display:flex;gap:16px;opacity:.7}.gd-links a{color:inherit}
+@media (max-width:900px){.gd-main{grid-template-columns:1fr}.gd-sections{grid-template-columns:1fr;grid-template-areas:"opening" "plan" "success" "standards" "turn"}.gd-tabs a{padding:8px 12px}}

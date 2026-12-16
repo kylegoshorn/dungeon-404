@@ -1,0 +1,250 @@
+// Pacing Guide & Classroom Display launch readiness. Fictional data only (tests/fixtures/pacing-workbook.ts).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { freshDb } from './helpers.ts'
+import { buildFixtureWorkbook, QUARTER } from './fixtures/pacing-workbook.ts'
+import type { Grade } from '../src/lib/curriculum/workbook.ts'
+import { previewImport, applyImport, loadImport, type ImportDecisions } from '../src/lib/curriculum/import.ts'
+import { createPlan } from '../src/lib/curriculum/pacing.ts'
+import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gradeTopThree } from '../src/lib/curriculum/grade-display.ts'
+import { applyEdit, mergeWithEdits, workbookView, fieldsOf, sectionsOf, dayLabels, defaultDay, neighbors, rememberValue, rememberedKey, SECTION_KEYS, type EditableContent, type DayItem } from '../src/lib/curriculum/lesson-edit-model.ts'
+import { publicLesson, lessonInput } from '../src/lib/classroom/lesson-model.ts'
+import type { SessionUser } from '../src/lib/auth.ts'
+
+const src = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
+const base = (o: Partial<EditableContent> = {}): EditableContent => ({ title: 'Loops', kind: 'lesson', openingMode: 'written-required', openingRoutine: '', bellWork: 'Q1', objective: 'Obj', agenda: 'Plan',
+  successCriteria: 'I can', standards: 'CS.1', assessment: 'Loop worksheet', assessmentRef: '', location: '', teacherNotes: 'private', ...o })
+
+test('five sections: fixed order, blank stays blank, Typing.com for 6th, Turn In from Assessment unless separate instructions', () => {
+  const l = publicLesson(lessonInput.parse({ grade: '7th', course: 'CS', week: 1, lessonNumber: 1, instructionalDay: 1, title: 'T', body: { bellWork: 'Why?', openingMode: 'written-required', agenda: 'A', assessments: 'Quiz 1' } }))
+  const s = sectionsOf(l, '7th')
+  assert.deepEqual(s.map(x => x.key), [...SECTION_KEYS])
+  assert.deepEqual(s.map(x => x.title), ['Bell Work', 'Today’s Plan', 'Success Looks Like', 'Standards', 'Turn In'])
+  assert.equal(s[0].text, 'Why?'); assert.equal(s[2].text, '', 'blank stays blank'); assert.equal(s[4].text, 'Quiz 1')
+  assert.equal(sectionsOf({ ...l, turnIn: 'Submit in Canvas' }, '7th')[4].text, 'Submit in Canvas')
+  const six = sectionsOf({ openingMode: 'typing', typingReminder: 'Typing.com — 3 minutes' }, '6th')
+  assert.equal(six[0].title, 'Typing.com'); assert.equal(six[0].text, 'Typing.com — 3 minutes')
+  assert.equal(sectionsOf({ ...l }, '7th', 'Snapshot question')[0].text, 'Snapshot question', 'an opened session shows its own snapshot')
+  assert.ok(!('teacherNotes' in l), 'private notes are never part of the projector lesson')
+})
+
+test('day list: workbook order with multi-day lessons, makeup and flex days; defaults, arrows and remembered choice', () => {
+  const items: DayItem[] = [
+    { id: '1', key: 'a', sequence: 1, kind: 'lesson', dayNumber: 1, title: 'Intro', plannedDate: '2027-01-05' },
+    { id: '2', key: 'b', sequence: 2, kind: 'project', dayNumber: 2, title: 'App Build', plannedDate: '2027-01-06' },
+    { id: '3', key: 'c', sequence: 3, kind: 'project', dayNumber: 3, title: 'App Build', plannedDate: '2027-01-07' },
+    { id: '4', key: 'd', sequence: 4, kind: 'makeup', dayNumber: 4, title: 'Makeup Day (after L3)', plannedDate: '2027-01-08' },
+    { id: '5', key: 'e', sequence: 5, kind: 'flex', dayNumber: null, title: 'Flex Day', plannedDate: null },
+  ]
+  const L = dayLabels(items)
+  assert.equal(L.get('b'), 'Day 2 · App Build (day 1 of 2)'); assert.equal(L.get('c'), 'Day 3 · App Build (day 2 of 2)')
+  assert.equal(L.get('d'), 'Day 4 · Makeup Day (after L3)'); assert.equal(L.get('e'), 'Flex day · Flex Day')
+  assert.equal(defaultDay(items, '2027-01-07', null, []), 'c', 'workbook date for today')
+  assert.equal(defaultDay(items, '2027-01-07', null, ['b', 'b', 'c']), 'b', 'most periods’ pacing plans win')
+  assert.equal(defaultDay(items, '2027-01-07', 'e', ['b']), 'e', 'a choice made today is remembered')
+  assert.equal(defaultDay(items, '2026-12-20', null, []), 'a', 'before the quarter: the first upcoming day')
+  assert.deepEqual([neighbors(items, 'a').prev, neighbors(items, 'a').next?.key], [null, 'b'])
+  assert.equal(neighbors(items, 'e').next, null)
+  assert.equal(rememberedKey(rememberValue('c', '2027-01-07'), '2027-01-07'), 'c')
+  assert.equal(rememberedKey(rememberValue('c', '2027-01-07'), '2027-01-08'), null, 'a new school day starts on today’s lesson')
+})
+
+test('permanent edits record a workbook baseline; re-imports keep them and surface real conflicts', () => {
+  const c = base()
+  const f = fieldsOf(c)
+  assert.equal(f.opening, 'Q1'); assert.equal(f.turnIn, 'Loop worksheet', 'Assessment is the initial Turn In')
+  const e = applyEdit(c, { ...f, opening: 'Q1 (mine)', turnIn: 'Upload to Canvas by Friday', teacherNotes: 'private v2' }, 'now', 't')
+  assert.deepEqual(e.changed.sort(), ['bellWork', 'teacherNotes', 'turnIn'])
+  assert.deepEqual(e.content.edited!.fields, { bellWork: 'Q1', turnIn: '', teacherNotes: 'private' })
+  assert.equal(workbookView(e.content).bellWork, 'Q1')
+  // Unchanged Turn In text equal to the Assessment stays blank (it follows the workbook).
+  assert.equal(applyEdit(c, f, 'now', 't').changed.length, 0)
+  // Editing back to the workbook value drops the edit.
+  assert.equal(applyEdit(e.content, { ...fieldsOf(e.content), opening: 'Q1' }, 'now', 't').content.edited!.fields.bellWork, undefined)
+  // Same workbook again: nothing to ask, edits kept.
+  const same = mergeWithEdits(e.content, base())
+  assert.equal(same.conflicts.length, 0); assert.equal(same.content.bellWork, 'Q1 (mine)'); assert.equal(same.content.turnIn, 'Upload to Canvas by Friday')
+  // Workbook changes a field the teacher did not edit: it follows the workbook; edits stay.
+  const other = mergeWithEdits(e.content, base({ agenda: 'Plan v2' }))
+  assert.equal(other.conflicts.length, 0); assert.equal(other.content.agenda, 'Plan v2'); assert.equal(other.content.bellWork, 'Q1 (mine)')
+  // Workbook changes the edited question: a conflict. Default keeps mine (baseline moves); "use workbook" replaces.
+  const clash = mergeWithEdits(e.content, base({ bellWork: 'Q1 revised' }))
+  assert.deepEqual(clash.conflicts.map(x => [x.field, x.mine, x.workbookBefore, x.workbookNow]), [['bellWork', 'Q1 (mine)', 'Q1', 'Q1 revised']])
+  assert.equal(clash.content.bellWork, 'Q1 (mine)'); assert.equal(clash.content.edited!.fields.bellWork, 'Q1 revised')
+  assert.equal(mergeWithEdits(clash.content, base({ bellWork: 'Q1 revised' })).conflicts.length, 0, 'resolved once, not asked again')
+  const theirs = mergeWithEdits(e.content, base({ bellWork: 'Q1 revised' }), true)
+  assert.equal(theirs.content.bellWork, 'Q1 revised'); assert.equal(theirs.content.edited, undefined); assert.equal(theirs.content.turnIn ?? '', '')
+})
+
+async function setup() {
+  const db = await freshDb()
+  const [tr] = await db.query("select id from app_users where username='demo.teacher'")
+  const teacher = { id: tr.id, role: 'teacher' } as SessionUser
+  const cls = Object.fromEntries((await db.query('select id, campaign_grade from classrooms')).map(r => [r.campaign_grade, r.id as string])) as Record<Grade, string>
+  const [p2] = await db.query(`insert into classrooms(name, grade, period, campaign_grade, teacher_id) values ('8th Grade · Period 2','8th','2','8th',$1) returning id`, [teacher.id])
+  const dec = (importId: string, extra: Partial<ImportDecisions> = {}): ImportDecisions => ({ importId, quarter: { name: 'Fixture Quarter', ...QUARTER }, grades: ['6th', '7th', '8th'], rows: {}, retire: [], ...extra })
+  const { id } = await db.tx(q => previewImport(q, teacher, 'Fixture.xlsx', buildFixtureWorkbook()))
+  const r = await db.tx(q => applyImport(q, teacher, dec(id)))
+  await db.query("update seasons set starts_on='2027-01-04', ends_on='2027-03-12' where status='active'")
+  return { db, teacher, cls, p2: p2.id as string, dec, quarterId: r.quarterId }
+}
+
+test('browse, edit permanently, reload, re-import with edits (conflict + explicit reconciliation); history untouched', async () => {
+  const { db, teacher, cls, dec } = await setup()
+  try {
+    const count = async () => (await db.query("select (select count(*) from audit_log)::int a, (select count(*) from bell_sessions)::int b, (select count(*) from curriculum_item_versions)::int v, (select count(*) from classroom_lessons)::int d"))[0]
+    const before = await count()
+    const g = await gradeDisplay(db, teacher, '8th', { today: '2027-01-07' })
+    assert.equal(g.items.length, (await db.query("select count(*)::int n from curriculum_items where grade='8th' and retired_at is null"))[0].n); assert.equal(g.items[0].label.startsWith('Day 1 · '), true)
+    assert.equal(g.selected, g.items.find(i => i.plannedDate === '2027-01-07')!.key, 'defaults to today’s workbook day')
+    const g6 = await gradeDisplay(db, teacher, '6th', { today: '2027-01-07', day: g.items[0].key })
+    assert.notEqual(g6.selected, g.items[0].key, 'each grade has its own days')
+    assert.ok(g6.items.some(i => /Makeup Day/.test(i.label)) && g6.items.some(i => /^Flex day/.test(i.label)))
+    assert.deepEqual(await count(), before, 'browsing writes nothing: no audit, Bell Work, versions or displays')
+
+    const day5 = g.items.find(i => i.dayNumber === 5)!
+    const v = await gradeDisplay(db, teacher, '8th', { day: day5.key, today: '2027-01-07' })
+    const item = v.item!
+    assert.ok(item.fields.opening.trim(), 'the fixture day 5 has a written question')
+    const fields = { ...item.fields, opening: 'Fixture question (teacher rewrite)', turnIn: 'Turn in on the class site', agenda: item.fields.agenda + '\nPair share' }
+    await assert.rejects(() => db.tx(q => saveLessonPermanently(q, teacher, item.id, item.version + 3, fields)), /changed on another device/)
+    const saved = await db.tx(q => saveLessonPermanently(q, teacher, item.id, item.version, fields))
+    assert.equal(saved.version, item.version + 1)
+    const [ver] = await db.query('select import_id, content from curriculum_item_versions where item_id=$1 and version=$2', [item.id, saved.version])
+    assert.equal(ver.import_id, null, 'a teacher edit is its own version'); assert.equal(ver.content.bellWork, 'Fixture question (teacher rewrite)')
+    // Reload / revisit (a fresh read, as after sign-out): the edit is there, on the display and in the Lesson Library template.
+    const again = await gradeDisplay(db, teacher, '8th', { day: day5.key, today: '2027-01-07' })
+    assert.equal(again.item!.fields.opening, 'Fixture question (teacher rewrite)'); assert.equal(again.lesson!.bellWork, 'Fixture question (teacher rewrite)')
+    assert.equal(sectionsOf(again.lesson!, '8th')[4].text, 'Turn in on the class site')
+    assert.deepEqual(again.item!.edited.sort(), ['agenda', 'bellWork', 'turnIn'])
+    const [tpl] = await db.query('select body from lesson_templates where id=$1', [item.templateId])
+    assert.equal(tpl.body.bellWork, 'Fixture question (teacher rewrite)'); assert.equal(tpl.body.turnIn, 'Turn in on the class site')
+    assert.equal((await db.query('select count(*)::int n from classroom_lessons'))[0].n, before.d, 'no classroom display or session changed')
+
+    // Re-import the same workbook: unchanged, edits kept, nothing asked.
+    const same = await db.tx(q => previewImport(q, teacher, 'Fixture.xlsx', buildFixtureWorkbook()))
+    const row = (await loadImport(db, teacher, same.id)).parsed.plans['8th']!.rows.find(r => r.itemId === item.id)!
+    assert.equal(row.action, 'unchanged'); assert.deepEqual(row.conflicts, []); assert.deepEqual(row.edited!.sort(), ['agenda', 'bellWork', 'turnIn'])
+    await db.tx(q => applyImport(q, teacher, dec(same.id)))
+    assert.equal((await db.query("select content->>'bellWork' q from curriculum_items where id=$1", [item.id]))[0].q, 'Fixture question (teacher rewrite)')
+
+    // A revised workbook changes the same question and another field: a conflict is shown, never silently applied.
+    const revised = () => buildFixtureWorkbook(s => { s.eighth[4].bell = 'Fixture question 8-5 (workbook v2)'; s.eighth[4].notes = 'New private note v2' })
+    const p2 = await db.tx(q => previewImport(q, teacher, 'Fixture_v2.xlsx', revised()))
+    const r2 = (await loadImport(db, teacher, p2.id)).parsed.plans['8th']!.rows.find(r => r.itemId === item.id)!
+    assert.equal(r2.action, 'update')
+    assert.deepEqual(r2.conflicts!.map(c => [c.field, c.mine, c.workbookNow]), [['bellWork', 'Fixture question (teacher rewrite)', 'Fixture question 8-5 (workbook v2)']])
+    await db.tx(q => applyImport(q, teacher, dec(p2.id)))
+    const [kept] = await db.query("select content from curriculum_items where id=$1", [item.id])
+    assert.equal(kept.content.bellWork, 'Fixture question (teacher rewrite)', 'default: the teacher’s edit is kept')
+    assert.equal(kept.content.teacherNotes, 'New private note v2', 'unedited fields follow the workbook')
+    assert.equal(kept.content.turnIn, 'Turn in on the class site')
+    // Explicit reconciliation: use the workbook for this lesson.
+    const p3 = await db.tx(q => previewImport(q, teacher, 'Fixture_v3.xlsx', buildFixtureWorkbook(s => { s.eighth[4].bell = 'Fixture question 8-5 (workbook v3)' })))
+    const r3 = (await loadImport(db, teacher, p3.id)).parsed.plans['8th']!.rows.find(r => r.itemId === item.id)!
+    assert.equal(r3.conflicts!.length, 1)
+    const rec = await db.tx(q => applyImport(q, teacher, dec(p3.id, { rows: { [r3.key]: { action: 'replace' } } })))
+    assert.equal(rec.grades['8th'].replaced, 1)
+    const [theirs] = await db.query("select content from curriculum_items where id=$1", [item.id])
+    assert.equal(theirs.content.bellWork, 'Fixture question 8-5 (workbook v3)'); assert.equal(theirs.content.edited, undefined)
+    assert.ok((await db.query('select count(*)::int n from curriculum_item_versions where item_id=$1', [item.id]))[0].n >= 4, 'every version is kept')
+  } finally { await db.close() }
+})
+
+test('grade-wide publish: one correctly timed session per period, no duplicates, pacing kept per period; today-only edits stay local', async () => {
+  const { db, teacher, cls, p2, quarterId } = await setup()
+  try {
+    for (const c of [cls['6th'], cls['8th'], p2]) await db.tx(q => createPlan(q, teacher, c, quarterId))
+    const day = '2027-01-06' // a Wednesday: the automatic late-start schedule
+    const g = await gradeDisplay(db, teacher, '8th', { today: day })
+    const it = g.items.find(i => i.key === g.selected)!
+    assert.equal(it.plannedDate, day)
+    // Period 2 is out of sync: it moved on a day (its own pacing); browsing shows each period's plan.
+    await db.query("update pacing_entries set planned_date=null where classroom_id=$1 and planned_date=$2", [p2, day])
+    const gp = await gradeDisplay(db, teacher, '8th', { today: day })
+    assert.equal(gp.classes.find(c => c.id === p2)!.plannedKey, null); assert.equal(gp.classes.find(c => c.id === cls['8th'])!.plannedKey, it.key)
+
+    // Today only, Period 2: only its display changes; the curriculum lesson does not.
+    const itemBefore = (await db.query('select version, content from curriculum_items where curriculum_key=$1', [it.key]))[0]
+    const f = { ...gp.item!.fields, objective: 'Today only objective', announcements: 'Picture day tomorrow' }
+    await db.tx(q => saveToday(q, teacher, gp.item!.id, [{ classroomId: p2, version: 0 }], f))
+    assert.deepEqual((await db.query('select version, content from curriculum_items where curriculum_key=$1', [it.key]))[0], itemBefore)
+    await db.query("update classroom_lessons set published_at='2027-01-06T13:00:00Z' where classroom_id=$1", [p2]) // as if saved that morning
+    const [d2] = await db.query('select published from classroom_lessons where classroom_id=$1', [p2])
+    assert.equal(d2.published.objectives, 'Today only objective'); assert.equal(d2.published.announcements, 'Picture day tomorrow')
+    assert.equal((await db.query('select count(*)::int n from classroom_lessons where classroom_id=$1', [cls['8th']]))[0].n, 0, 'Period 1 untouched')
+    assert.equal((await db.query('select count(*)::int n from bell_sessions'))[0].n, 0, 'saving for today opens no Bell Work')
+
+    const xpBefore = (await db.query('select count(*)::int n, coalesce(sum(xp),0)::int x from students'))[0]
+    const r = await db.tx(q => publishGradeLesson(q, teacher, it.id, [cls['8th'], p2], day))
+    assert.deepEqual(r.map(x => [x.status, x.paced]), [['published', true], ['published', false]], 'P1 entry recorded; P2 keeps its own pacing')
+    const sessions = await db.query(`select classroom_id, to_char(deadline at time zone 'America/Indiana/Indianapolis','HH24:MI') due, to_char(opens_at at time zone 'America/Indiana/Indianapolis','HH24:MI') opens,
+      to_char(closes_at at time zone 'America/Indiana/Indianapolis','HH24:MI') closes, snapshot from bell_sessions where instructional_date=$1`, [day])
+    const by = Object.fromEntries(sessions.map(s => [s.classroom_id, s]))
+    assert.equal(sessions.length, 2, 'separate sessions')
+    assert.deepEqual([by[cls['8th']].opens, by[cls['8th']].due, by[cls['8th']].closes], ['09:40', '09:58', '10:30'], 'Wednesday P1: opens 15 min early, bell + 3, late until class ends')
+    assert.deepEqual([by[p2].opens, by[p2].due, by[p2].closes], ['10:20', '10:38', '11:10'], 'Wednesday P2')
+    assert.equal(by[p2].snapshot.body.objectives, 'Today only objective', 'P2 publishes its today-only version')
+    assert.notEqual(by[cls['8th']].snapshot.body.objectives, 'Today only objective')
+    const [entry] = await db.query('select status, published_at, bell_session_id from pacing_entries where classroom_id=$1 and planned_date=$2', [cls['8th'], day])
+    assert.equal(entry.status, 'planned', 'publishing never marks a lesson complete'); assert.ok(entry.published_at && entry.bell_session_id)
+    // Second publish: no duplicates, sessions and snapshots unchanged.
+    const snap = JSON.stringify(sessions.map(s => s.snapshot).sort())
+    const again = await db.tx(q => publishGradeLesson(q, teacher, it.id, [cls['8th'], p2], day))
+    assert.deepEqual(again.map(x => x.status), ['skipped', 'skipped'])
+    const after = await db.query('select snapshot from bell_sessions where instructional_date=$1', [day])
+    assert.equal(after.length, 2); assert.equal(JSON.stringify(after.map(s => s.snapshot).sort()), snap)
+    // A later permanent edit does not rewrite what was published or opened.
+    await db.tx(q => saveLessonPermanently(q, teacher, it.id, itemBefore.version, { ...gp.item!.fields, opening: 'Rewritten after class' }))
+    assert.equal(JSON.stringify((await db.query('select snapshot from bell_sessions where instructional_date=$1', [day])).map(s => s.snapshot).sort()), snap)
+    await db.query("update classroom_lessons set published_at='2027-01-06T14:00:00Z' where classroom_id=$1", [cls['8th']]) // the test runs before the quarter: date the publish
+    const shown = await gradeDisplay(db, teacher, '8th', { today: day, day: it.key, periodId: cls['8th'] })
+    assert.deepEqual(shown.source, { published: ['Period 1'] }, 'the projector shows what Period 1 was given today')
+    // No XP, rewards or world progress from publishing or browsing.
+    assert.deepEqual((await db.query('select count(*)::int n, coalesce(sum(xp),0)::int x from students'))[0], xpBefore)
+
+    // 6th grade: Typing.com, no written session; a multi-day project day publishes like any other day.
+    const g6 = await gradeDisplay(db, teacher, '6th', { today: day })
+    assert.equal(sectionsOf(g6.lesson!, '6th')[0].title, 'Typing.com')
+    const r6 = await db.tx(q => publishGradeLesson(q, teacher, g6.item!.id, [cls['6th']], day))
+    assert.equal(r6[0].sessionId, null); assert.equal((await db.query('select count(*)::int n from bell_sessions where classroom_id=$1', [cls['6th']]))[0].n, 0)
+    const makeup = g6.items.find(i => /Makeup Day/.test(i.title))!
+    const mk = await gradeDisplay(db, teacher, '6th', { today: day, day: makeup.key })
+    assert.equal(mk.selected, makeup.key); assert.ok(mk.lesson)
+    await assert.rejects(() => db.tx(q => publishGradeLesson(q, teacher, g6.item!.id, [cls['8th']], day)), /not a 6th grade class/)
+  } finally { await db.close() }
+})
+
+test('top three: gamer tag, rank and XP only; hidden students and zero XP excluded; projector source is private-safe', async () => {
+  const { db, cls } = await setup()
+  try {
+    const top = await gradeTopThree(db, [cls['8th']])
+    assert.ok(top.length <= 3)
+    for (const r of top) assert.deepEqual(Object.keys(r).sort(), ['rank', 'tag', 'xp'])
+    const roster = await db.query('select s.user_id, s.real_name, s.crawler_name, s.xp from students s where s.classroom_id=$1 order by s.xp desc', [cls['8th']])
+    if (top.length) {
+      assert.equal(top[0].tag, roster[0].crawler_name)
+      await db.query('insert into recognition_prefs(student_id, hide_from_boards) values ($1, true) on conflict (student_id) do update set hide_from_boards=true', [roster[0].user_id])
+      assert.ok(!(await gradeTopThree(db, [cls['8th']])).some(r => r.tag === roster[0].crawler_name), 'a hidden student is never shown')
+    }
+    assert.deepEqual(await gradeTopThree(db, []), [])
+    const page = src('src/app/display/lesson/page.tsx')
+    assert.ok(!/real_name|teacherNotes|gradingGuidance/.test(page), 'the projector never reads names or private notes')
+    assert.ok(page.includes('gradeTopThree') && !page.includes('setInterval'), 'top three is computed in the existing render; no new polling')
+  } finally { await db.close() }
+})
+
+test('a one-off display typed by hand today still shows on the projector until a curriculum day is picked', async () => {
+  const { db, teacher, cls } = await setup()
+  try {
+    const { saveQuickDisplay } = await import('../src/lib/classroom/quick-display.ts')
+    const { schoolDate } = await import('../src/lib/season/calendar.ts')
+    const today = schoolDate(new Date())
+    await db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: cls['7th'], version: 0 }], { title: 'Assembly schedule today', objectives: '', successCriteria: '', opening: '', agenda: 'Short periods', assessments: '', announcements: '', resources: '', standards: '' }))
+    const g = await gradeDisplay(db, teacher, '7th', { today })
+    assert.equal(g.lesson!.title, 'Assembly schedule today'); assert.equal(g.source!.custom, true)
+    const picked = await gradeDisplay(db, teacher, '7th', { today, day: g.items[3].key })
+    assert.notEqual(picked.lesson!.title, 'Assembly schedule today', 'choosing a day browses the curriculum')
+  } finally { await db.close() }
+})

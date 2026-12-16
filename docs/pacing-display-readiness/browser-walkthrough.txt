@@ -1,0 +1,128 @@
+PASS desktop: setup steps explain the order (upload → review/apply → class plans → display)
+PASS desktop: fictional fixture imported; a pacing plan created for every class
+PASS desktop: grade display (8th, whole grade) loads, no horizontal scroll — status 200
+PASS desktop: three grade tabs
+PASS desktop: 8th tab selected
+PASS desktop: five permanent sections in order — Bell Work|Today’s Plan|Success Looks Like|Standards|Turn In
+PASS desktop: top three card for the grade
+PASS desktop: at most three ranked — 3
+PASS desktop: browsing is labeled as not published
+PASS desktop: day dropdown + Previous/Next
+PASS desktop: Next moves one day
+PASS desktop: 6th shows Typing.com first
+PASS desktop: 6th lists makeup and flex days in order — 44 days
+PASS desktop: dropdown jumps to the makeup day
+PASS desktop: 8th remembered its own day
+PASS desktop: 6th remembered the makeup day
+PASS desktop: settings switch to one period
+PASS desktop: Customize Display (8th grade) loads, no horizontal scroll — status 200
+PASS desktop: five numbered section boxes
+PASS desktop: two distinct save actions
+PASS desktop: publishing is separate
+PASS desktop: permanent save confirmed and asked first
+PASS desktop: edit is there after reload
+PASS desktop: edited fields are flagged
+PASS desktop: projector Turn In shows the permanent edit
+PASS desktop: edit survives sign-out / new session
+PASS desktop: Period 2 display shows the today-only announcement and is published
+PASS desktop: Period 1 unchanged (still a preview)
+PASS desktop: publish confirmation lists each period’s own bell times — Period 1: opens 9:40 AM, on time until 9:58 AM, late until 10:30 AM (Wednesday schedule) / Period 2: opens 10:20 AM, on time until 10:38 AM, late until 11:10 AM (Wednesday schedule)
+PASS desktop: both periods published with their own Bell Work — Period 1: published, Bell Work on time until 9:58 AM · Period 2: published, Bell Work on time until 10:38 AM
+PASS desktop: publishing again skips (no duplicate sessions)
+PASS desktop: grade display now shows “Published to students”
+PASS desktop: one-off display editor kept under a disclosure
+PASS desktop: no page errors
+PASS projector-1080p: grade display (8th, whole grade) loads, no horizontal scroll — status 200
+PASS projector-1080p: three grade tabs
+PASS projector-1080p: 8th tab selected
+PASS projector-1080p: five permanent sections in order — Bell Work|Today’s Plan|Success Looks Like|Standards|Turn In
+PASS projector-1080p: top three card for the grade
+PASS projector-1080p: at most three ranked — 3
+PASS projector-1080p: browsing is labeled as not published
+PASS projector-1080p: day dropdown + Previous/Next
+PASS projector-1080p: Next moves one day
+PASS projector-1080p: 6th shows Typing.com first
+PASS projector-1080p: 6th lists makeup and flex days in order — 44 days
+PASS projector-1080p: dropdown jumps to the makeup day
+PASS projector-1080p: 8th remembered its own day
+PASS projector-1080p: 6th remembered the makeup day
+PASS projector-1080p: settings switch to one period
+PASS projector-1080p: Customize Display (8th grade) loads, no horizontal scroll — status 200
+PASS projector-1080p: five numbered section boxes
+PASS projector-1080p: two distinct save actions
+PASS projector-1080p: publishing is separate
+PASS projector-1080p: no page errors
+PASS iphone-375: grade display (8th, whole grade) loads, no horizontal scroll — status 200
+PASS iphone-375: three grade tabs
+PASS iphone-375: 8th tab selected
+PASS iphone-375: five permanent sections in order — Bell Work|Today’s Plan|Success Looks Like|Standards|Turn In
+PASS iphone-375: top three card for the grade
+PASS iphone-375: at most three ranked — 3
+PASS iphone-375: browsing is labeled as not published
+PASS iphone-375: day dropdown + Previous/Next
+PASS iphone-375: Customize Display (8th grade) loads, no horizontal scroll — status 200
+PASS iphone-375: five numbered section boxes
+PASS iphone-375: two distinct save actions
+PASS iphone-375: publishing is separate
+PASS iphone-375: no page errors
+PASS iphone-390: grade display (8th, whole grade) loads, no horizontal scroll — status 200
+PASS iphone-390: three grade tabs
+PASS iphone-390: 8th tab selected
+PASS iphone-390: five permanent sections in order — Bell Work|Today’s Plan|Success Looks Like|Standards|Turn In
+PASS iphone-390: top three card for the grade
+PASS iphone-390: at most three ranked — 3
+PASS iphone-390: browsing is labeled as not published
+PASS iphone-390: day dropdown + Previous/Next
+PASS iphone-390: Customize Display (8th grade) loads, no horizontal scroll — status 200
+PASS iphone-390: five numbered section boxes
+PASS iphone-390: two distinct save actions
+PASS iphone-390: publishing is separate
+PASS iphone-390: no page errors
+PASS iphone-430: grade display (8th, whole grade) loads, no horizontal scroll — status 200
+PASS iphone-430: three grade tabs
+PASS iphone-430: 8th tab selected
+PASS iphone-430: five permanent sections in order — Bell Work|Today’s Plan|Success Looks Like|Standards|Turn In
+PASS iphone-430: top three card for the grade
+PASS iphone-430: at most three ranked — 3
+PASS iphone-430: browsing is labeled as not published
+PASS iphone-430: day dropdown + Previous/Next
+PASS iphone-430: Customize Display (8th grade) loads, no horizontal scroll — status 200
+PASS iphone-430: five numbered section boxes
+PASS iphone-430: two distinct save actions
+PASS iphone-430: publishing is separate
+PASS iphone-430: no page errors
+PASS ipad: grade display (8th, whole grade) loads, no horizontal scroll — status 200
+PASS ipad: three grade tabs
+PASS ipad: 8th tab selected
+PASS ipad: five permanent sections in order — Bell Work|Today’s Plan|Success Looks Like|Standards|Turn In
+PASS ipad: top three card for the grade
+PASS ipad: at most three ranked — 3
+PASS ipad: browsing is labeled as not published
+PASS ipad: day dropdown + Previous/Next
+PASS ipad: Customize Display (8th grade) loads, no horizontal scroll — status 200
+PASS ipad: five numbered section boxes
+PASS ipad: two distinct save actions
+PASS ipad: publishing is separate
+PASS ipad: no page errors
+PASS ipad-landscape: grade display (8th, whole grade) loads, no horizontal scroll — status 200
+PASS ipad-landscape: three grade tabs
+PASS ipad-landscape: 8th tab selected
+PASS ipad-landscape: five permanent sections in order — Bell Work|Today’s Plan|Success Looks Like|Standards|Turn In
+PASS ipad-landscape: top three card for the grade
+PASS ipad-landscape: at most three ranked — 3
+PASS ipad-landscape: browsing is labeled as not published
+PASS ipad-landscape: day dropdown + Previous/Next
+PASS ipad-landscape: Next moves one day
+PASS ipad-landscape: 6th shows Typing.com first
+PASS ipad-landscape: 6th lists makeup and flex days in order — 44 days
+PASS ipad-landscape: dropdown jumps to the makeup day
+PASS ipad-landscape: 8th remembered its own day
+PASS ipad-landscape: 6th remembered the makeup day
+PASS ipad-landscape: settings switch to one period
+PASS ipad-landscape: Customize Display (8th grade) loads, no horizontal scroll — status 200
+PASS ipad-landscape: five numbered section boxes
+PASS ipad-landscape: two distinct save actions
+PASS ipad-landscape: publishing is separate
+PASS ipad-landscape: no page errors
+
+# Previous sprint walkthrough (regression), re-run on this branch: 208/219 passed

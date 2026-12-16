@@ -1,85 +1,120 @@
-// Sprint 19 · Lesson projector. Built to be read from the back of the room: one focus per classroom phase,
-// large type, and nothing private — only the published lesson's public fields (publicLesson allowlist),
-// the Bell Work clock and the Mission Timer. Never grades, attendance, notes, accommodations or names.
+// Classroom display (projector). Grade-first, like the OASIS display: 6th / 7th / 8th tabs, the imported curriculum's
+// instructional days in order (multi-day projects, makeup and flex days included), Previous / Next, and five
+// permanent sections that never rearrange: Bell Work / Typing.com · Today's Plan · Success Looks Like · Standards ·
+// Turn In. Browsing is read-only. Only public lesson fields (publicLesson allowlist) and the grade's top three by
+// gamer tag are shown: never real names, grades, attendance, accommodations or private notes.
+// `?c=<class>` (Settings → one period) keeps every existing "open projector" link working.
 import Link from 'next/link'
+import { cookies } from 'next/headers'
 import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
 import { BellCountdown } from '@/components/bell-countdown'
 import { MissionTimer } from '@/components/mission-timer'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
-import { staffClassrooms, pickClass } from '@/lib/teacher-data'
+import { staffClassrooms } from '@/lib/teacher-data'
 import { lessonsReady } from '@/lib/classroom/lessons'
 import { timerReady } from '@/lib/classroom/timer'
-import { currentPhase, PHASE_LABEL, type Phase } from '@/lib/classroom/phase'
-import { WORLDS } from '@/lib/worlds'
-import { OPENING_LABEL, type OpeningMode } from '@/lib/curriculum/opening'
+import { currentPhase } from '@/lib/classroom/phase'
+import { curriculumReady } from '@/lib/curriculum/import'
+import { gradeDisplay, gradeTopThree } from '@/lib/curriculum/grade-display'
+import { sectionsOf, neighbors, rememberedKey, type Section } from '@/lib/curriculum/lesson-edit-model'
 import { AutoRefresh } from '../refresh'
 import { ProjectorClock, ProjectorOptions } from './controls'
+import { DayNav } from './day-nav'
 import '@/components/mission-timer.css'
 import './projector.css'
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Lesson projector' }
+export const metadata = { title: 'Classroom display' }
 
+const GRADES = ['6th', '7th', '8th']
 /** Longer text gets a smaller step so it still fits; nothing is cut off. */
 const fit = (t?: string | null) => { const n = (t ?? '').length; return n > 420 ? 'len-xl' : n > 240 ? 'len-l' : n > 120 ? 'len-m' : '' }
 function Lines({ text }: { text?: string | null }) {
   const lines = (text ?? '').split(/\n+/).map(l => l.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean)
   return lines.length > 1 ? <ul>{lines.map((l, i) => <li key={i}>{l}</li>)}</ul> : <p>{lines[0]}</p>
 }
-function Card({ title, text, tone, hero = false }: { title: string; text?: string | null; tone: string; hero?: boolean }) {
-  if (!text?.trim()) return null
-  return <section className={`lp-card tone-${tone} ${fit(text)}${hero ? ' hero' : ''}`}><h2>{title}</h2><Lines text={text} /></section>
+const TONE: Record<Section['key'], string> = { opening: 'cyan', plan: 'green', success: 'gold', standards: 'purple', turnIn: 'red' }
+function SectionCard({ s, extra }: { s: Section; extra?: React.ReactNode }) {
+  const blank = !s.text.trim()
+  return <section className={`lp-card gd-sec sec-${s.key} tone-${TONE[s.key]} ${fit(s.text)}${blank ? ' blank' : ''}`} aria-label={s.title}>
+    <h2>{s.title}</h2>{blank ? <p className="gd-blank" aria-label="Nothing listed">—</p> : s.key === 'opening' ? <p className="lp-question">{s.text}</p> : <Lines text={s.text} />}
+    {s.note && <p className="lp-sub">{s.note}</p>}{extra}
+  </section>
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
-  const user = await requireStaff(), db = await getDb(), cls = await pickClass(await staffClassrooms(db, user), (await searchParams).c)
-  if (!cls) return <p>No authorized classroom.</p>
+export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string; grade?: string; day?: string; p?: string }> }) {
+  const user = await requireStaff(), db = await getDb(), sp = await searchParams, jar = await cookies()
+  const classes = await staffClassrooms(db, user)
+  if (!classes.length) return <p>No authorized classroom.</p>
   if (!await lessonsReady(db)) return <p className="notice">Lesson display unavailable · migration 007 requires approval.</p>
-  const [[row], phaseNow, bells, timers] = await Promise.all([
-    db.query('select published from classroom_lessons where classroom_id=$1', [cls.id]), currentPhase(db, cls.id), bellReady(db), timerReady(db)])
-  const [bell] = bells ? await db.query('select opens_at, deadline, closes_at, snapshot from bell_sessions where classroom_id=$1 and instructional_date=$2', [cls.id, schoolDate(new Date())]) : []
-  const [timer] = timers ? await db.query("select state from mission_timers where classroom_id=$1 and state<>'idle'", [cls.id]) : []
-  const l = row?.published as Record<string, any> | undefined
-  const phase: Phase = phaseNow.phase
-  const nav = <nav className="lp-nav"><strong>{cls.name}</strong><Link href={'/display?c=' + cls.id}>Dungeon display</Link><Link href={'/display/checkpoint?c=' + cls.id}>CFU projector</Link><Link href={'/display/timer?c=' + cls.id}>Mission Timer</Link></nav>
-  if (!l) return <main className="lesson-projector lp"><AutoRefresh seconds={8} />{nav}<div className="lp-empty"><h1>Welcome to class</h1><p>Today’s lesson will appear here.</p></div><footer className="lp-foot"><span /><ProjectorOptions /></footer></main>
+  const byId = classes.find(c => String(c.id) === sp.c)
+  const grades = GRADES.filter(g => classes.some(c => c.campaign_grade === g))
+  const grade = String(byId?.campaign_grade ?? (grades.includes(String(sp.grade)) ? sp.grade : jar.get('d404_grade')?.value && grades.includes(jar.get('d404_grade')!.value) ? jar.get('d404_grade')!.value : grades[0]))
+  const savedPeriod = jar.get(`d404_dp_${grade}`)?.value
+  const periodId = byId ? String(byId.id) : sp.p === 'all' || sp.grade ? null : savedPeriod && savedPeriod !== 'all' ? savedPeriod : null
+  const today = schoolDate(new Date())
+  const pacing = await curriculumReady(db)
+  const g = pacing ? await gradeDisplay(db, user, grade, { day: sp.day, remembered: rememberedKey(jar.get(`d404_day_${grade}`)?.value, today), periodId, today }) : null
+  const gradeClasses = classes.filter(c => c.campaign_grade === grade)
+  const scope = g?.period ? gradeClasses.filter(c => String(c.id) === g.period!.id) : gradeClasses
+  let lesson = g?.lesson as Record<string, any> | null | undefined
+  if (!g) { const [row] = await db.query('select published from classroom_lessons where classroom_id=$1 and published is not null', [scope[0].id]); lesson = row?.published }
 
-  const mode = (l.openingMode ?? 'written-required') as OpeningMode
-  const written = mode === 'written-required' || mode === 'written-optional'
-  const question = bell?.snapshot?.body?.bellWork ?? l.bellWork
-  const world = WORLDS[(l.world ?? 1) - 1]?.name
-  const clock = bell && <BellCountdown big deadline={String(new Date(bell.deadline).toISOString())} opensAt={new Date(bell.opens_at).toISOString()} closesAt={new Date(bell.closes_at).toISOString()} serverNow={new Date().toISOString()} />
-  const opening = written
-    ? <section className={`lp-card tone-cyan hero ${fit(question)}`}><h2>{mode === 'written-optional' ? 'Bell Work · optional' : 'Bell Work'}</h2><p className="lp-question">{question || 'No Bell Work question today.'}</p>{clock}</section>
-    : <section className="lp-card tone-cyan hero"><h2>{mode === 'typing' ? 'Typing.com' : 'Opening'}</h2><p className="lp-question">{mode === 'typing' ? (l.typingReminder || 'Typing.com: three minutes. Log in and start your lesson.') : (l.opening || OPENING_LABEL[mode])}</p>{mode !== 'typing' && <p className="lp-sub">No written Bell Work today.</p>}</section>
-  const reminders = <div className="lp-reminders">
-    {written && l.typingReminder && <Card title="Typing.com" text={l.typingReminder} tone="cyan" />}
-    <Card title="Assessments & assignments" text={l.assessments} tone="red" />
-    <Card title="Announcements" text={l.announcements} tone="purple" />
-    <Card title="Resources" text={l.resources} tone="green" />
-    <Card title="Standards" text={l.standards} tone="gold" />
-  </div>
+  // Bell Work clock and Mission Timer: the shown period's, or in whole-grade view the grade period whose window is open now.
+  const now = new Date()
+  const ids = scope.map(c => String(c.id))
+  const sessions = (await bellReady(db)) ? await db.query(`select classroom_id, opens_at, deadline, closes_at, snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and instructional_date=$2 order by opens_at`, [JSON.stringify(ids), today]) : []
+  const bell = g?.period ? sessions[0] : sessions.find(s => new Date(s.opens_at) <= now && now <= new Date(s.closes_at))
+  const timers = (await timerReady(db)) ? await db.query("select classroom_id from mission_timers where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and state<>'idle'", [JSON.stringify(ids)]) : []
+  const phase = scope.length === 1 ? (await currentPhase(db, String(scope[0].id))).phase : null
+  const top = await gradeTopThree(db, gradeClasses.filter(c => c.rankings_enabled).map(c => String(c.id)))
 
-  let body
-  if (phase === 'before' || phase === 'bell-work') body = <div className="lp-layout opening">{opening}<div className="lp-side"><Card title="Learning objective" text={l.objectives} tone="gold" /><Card title="Today’s plan" text={l.agenda} tone="green" /></div></div>
-  else if (phase === 'cleanup') body = <div className="lp-layout single"><section className="lp-card tone-gold hero"><h2>Cleanup</h2><ul className="lp-steps"><li>Save your work</li><li>Close tabs and log out</li><li>Return materials · push in your chair</li></ul></section>
-    <div className="lp-row"><Card title="Exit ticket" text={l.exitTickets} tone="cyan" /><Card title="Assessments & assignments" text={l.assessments} tone="red" /><Card title="Announcements" text={l.announcements} tone="purple" /></div></div>
-  else body = <div className="lp-layout working">
+  const href = (day?: string | null) => (g?.period ? `/display/lesson?c=${g.period.id}` : `/display/lesson?grade=${grade}`) + (day ? `&day=${encodeURIComponent(day)}` : '')
+  const nb = g ? neighbors(g.items, g.selected) : null
+  const nav = <DayNav grade={grade} grades={grades} today={today} selected={g?.selected ?? null} options={(g?.items ?? []).map(i => ({ key: i.key, label: i.label }))}
+    dayHref={Object.fromEntries((g?.items ?? []).map(i => [i.key, href(i.key)]))} prev={nb?.prev ? href(nb.prev.key) : null} next={nb?.next ? href(nb.next.key) : null}
+    period={g?.period?.id ?? null} wholeHref={`/display/lesson?grade=${grade}&p=all${g?.selected ? '&day=' + encodeURIComponent(g.selected) : ''}`}
+    periods={(g?.classes ?? gradeClasses.map(c => ({ id: String(c.id), label: c.period ? `Period ${c.period}` : String(c.name), plannedKey: null, plannedLabel: null }))).map(c => ({
+      id: c.id, label: c.label, href: `/display/lesson?c=${c.id}`,
+      note: c.plannedKey && g?.selected && c.plannedKey !== g.selected ? ` · today’s plan: ${c.plannedLabel}` : c.plannedLabel ? ' · on pace' : '' }))} />
+  const foot = <footer className="lp-foot"><span className="gd-links"><Link href={'/display?c=' + (scope[0]?.id ?? '')}>Dungeon display</Link><Link href={'/display/checkpoint?c=' + (scope[0]?.id ?? '')}>CFU projector</Link><Link href={'/display/timer?c=' + (scope[0]?.id ?? '')}>Mission Timer</Link></span><ProjectorOptions /></footer>
+
+  if (!lesson) return <main className="lesson-projector lp gd"><AutoRefresh seconds={8} />{nav}
+    <div className="lp-empty"><h1>Welcome to class</h1><p>{pacing ? `Import the ${grade} grade pacing guide (Curriculum) to browse its days here, or type today’s display in Bell Work & Display.` : 'Today’s lesson will appear here.'}</p></div>{foot}</main>
+
+  const sections = sectionsOf(lesson, grade, bell?.q ?? g?.question ?? null)
+  const written = sections[0].title.startsWith('Bell Work') && !sections[0].note
+  const clock = bell && written && <BellCountdown big deadline={new Date(bell.deadline).toISOString()} opensAt={new Date(bell.opens_at).toISOString()} closesAt={new Date(bell.closes_at).toISOString()} serverNow={now.toISOString()} />
+  const status = g?.source ? <span className="gd-status live">Published to students · {g.source.published.join(', ')}</span>
+    : g ? <span className="gd-status preview">Preview · not published to student devices</span> : null
+  const dayName = g?.source?.custom ? 'Today’s custom display' : g?.items.find(i => i.key === g.selected)?.label.split(' · ')[0]
+
+  return <main className={`lesson-projector lp gd${phase ? ' phase-' + phase : ''}`}><AutoRefresh seconds={8} />{nav}
+    <header className="lp-top gd-head"><div>
+      <div className="lp-eyebrow">{grade} Grade{g?.period ? ` · ${g.period.label}` : ''}{dayName ? ` · ${dayName}` : lesson.dayLabel ? ` · ${lesson.dayLabel}` : ''}{lesson.curriculumWorld ? ` · ${lesson.curriculumWorld}` : ''}</div>
+      <h1>{lesson.title}</h1>
+      {lesson.objectives?.trim() && <p className="gd-objective"><strong>Objective</strong> {lesson.objectives}</p>}
+    </div><div className="lp-status">{status}<ProjectorClock /></div></header>
+    {(lesson.location || lesson.announcements?.trim()) && <div className="gd-notes">
+      {lesson.location && <p className="lp-location" role="note">📍 Today we meet in: <strong>{lesson.location}</strong></p>}
+      {lesson.announcements?.trim() && <p className="gd-announce" role="note">📣 {lesson.announcements}</p>}
+    </div>}
     {phase === 'cfu' && <section className="lp-banner">Check for understanding · answer on your device</section>}
-    <div className="lp-row three"><Card title="Learning objective" text={l.objectives} tone="gold" /><Card title="Success looks like" text={l.successCriteria} tone="green" /><Card title="Today’s plan" text={l.agenda} tone="cyan" /></div>
-    {phase === 'project' && <Card title="Project" text={l.projects} tone="purple" hero />}
-    {phase === 'independent' && <Card title="Mini-Challenges" text={l.miniChallenges} tone="purple" />}
-    {reminders}</div>
-
-  return <main className={`lesson-projector lp phase-${phase}`}><AutoRefresh seconds={8} />{nav}
-    <header className="lp-top"><div><div className="lp-eyebrow">OASIS · Grade {l.grade} · {world} · Week {l.week}{l.curriculumWorld && !String(l.curriculumWorld).includes(world ?? '\u0000') ? ` · ${l.curriculumWorld}` : ''}</div>
-      <h1>{l.dayLabel || `Lesson ${l.lessonNumber}`}: {l.title}</h1></div>
-      <div className="lp-status"><span className="lp-phase" aria-live="polite">{PHASE_LABEL[phase]}</span><ProjectorClock /></div></header>
-    {l.location && <p className="lp-location" role="note">📍 Today we meet in: <strong>{l.location}</strong></p>}
-    <div key={phase} className="lp-stage">{body}
-      {timer && <section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={cls.id} mode="projector" /></section>}
-      {phase !== 'before' && phase !== 'bell-work' && bell && written && Date.now() < new Date(bell.closes_at).getTime() && <div className="lp-bell-strip">Bell Work: {clock}</div>}</div>
-    <footer className="lp-foot"><span className="lp-welcome">{phase === 'before' ? `Come in. Get settled. ${written ? 'Bell Work' : mode === 'typing' ? 'Typing.com' : 'The opening'} starts now.` : `Now: ${PHASE_LABEL[phase]}`}</span><ProjectorOptions /></footer>
+    <div className="gd-main">
+      <div className="gd-sections">
+        <SectionCard s={sections[0]} extra={clock} />
+        {sections.slice(1).map(s => <SectionCard key={s.key} s={s} />)}
+      </div>
+      <aside className="gd-side">
+        <section className="lp-card tone-gold gd-top3" aria-label={`${grade} grade top three`}>
+          <h2>{grade} Grade · Top 3</h2>
+          {top.length ? <ol>{top.map(r => <li key={r.rank + r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>
+            : <p className="lp-sub">{gradeClasses.some(c => c.rankings_enabled) ? 'No XP earned yet this season.' : 'Rankings are off for this grade.'}</p>}
+        </section>
+        {timers[0] && <section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector" /></section>}
+      </aside>
+    </div>
+    {foot}
   </main>
 }

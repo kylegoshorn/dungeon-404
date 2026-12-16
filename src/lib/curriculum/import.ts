@@ -12,6 +12,7 @@ import { lessonInput, type LessonInput } from '../classroom/lesson-model.ts'
 import { XlsxError, XLSX_LIMITS } from '../sheets/xlsx-read.ts'
 import { GRADES, OPENING_MODES, instructionalDates, parsePacingWorkbook, type CurriculumRow, type Grade, type ParsedWorkbook } from './workbook.ts'
 import { isWritten, type OpeningMode } from './opening.ts'
+import { workbookView, mergeWithEdits, editedFields, type Conflict, type EditInfo } from './lesson-edit-model.ts'
 
 export async function curriculumReady(q: Queryable) {
   const [r] = await q.query("select to_regclass('public.curriculum_items') is not null and to_regclass('public.pacing_entries') is not null as ok")
@@ -24,17 +25,21 @@ export type ItemContent = {
   title: string; kind: string; tags: string[]; dayNumber: number | null; world: string
   openingRoutine: string; openingMode: OpeningMode; bellWork: string; successCriteria: string; objective: string; agenda: string
   assessment: string; standards: string; teacherNotes: string; gradingGuidance: string; resources: string; assessmentRef: string; location: string
+  /** Separate submission instructions (teacher-entered; the workbook has no such column, so a row gives ''). */
+  turnIn?: string
+  /** Permanent teacher edits and the workbook values they replaced (lesson-edit-model.ts). */
+  edited?: EditInfo
 }
-const CONTENT_FIELDS: (keyof ItemContent)[] = ['title', 'kind', 'dayNumber', 'world', 'openingRoutine', 'openingMode', 'bellWork', 'successCriteria', 'objective', 'agenda', 'assessment', 'standards', 'teacherNotes', 'gradingGuidance', 'resources', 'assessmentRef', 'location']
+const CONTENT_FIELDS: (keyof ItemContent)[] = ['title', 'kind', 'dayNumber', 'world', 'openingRoutine', 'openingMode', 'bellWork', 'successCriteria', 'objective', 'agenda', 'assessment', 'standards', 'teacherNotes', 'gradingGuidance', 'resources', 'assessmentRef', 'location', 'turnIn']
 export const FIELD_LABEL: Record<string, string> = {
   title: 'Lesson / Activity', kind: 'Kind', dayNumber: 'Day #', world: 'World', openingRoutine: 'Opening Routine', openingMode: 'Opening classification', bellWork: 'Bell Work',
   successCriteria: 'Success Looks Like', objective: 'Learning Objective', agenda: 'Main Lesson', assessment: 'Assessment / Assignment', standards: 'Standards — What This Means for Me',
-  teacherNotes: 'Teacher Notes (private)', gradingGuidance: 'Grading guidance (private)', resources: 'Resource links', assessmentRef: 'Assessment reference', location: 'Location',
+  teacherNotes: 'Teacher Notes (private)', gradingGuidance: 'Grading guidance (private)', resources: 'Resource links', assessmentRef: 'Assessment reference', location: 'Location', turnIn: 'Turn In (submission instructions)',
 }
 export function rowContent(r: CurriculumRow): ItemContent {
   return { title: r.title, kind: r.kind, tags: r.tags, dayNumber: r.dayNumber, world: r.world, openingRoutine: r.openingRoutine, openingMode: r.openingMode, bellWork: r.bellWork,
     successCriteria: r.successCriteria, objective: r.objective, agenda: r.agenda, assessment: r.assessment, standards: r.standards, teacherNotes: r.teacherNotes,
-    gradingGuidance: r.gradingGuidance, resources: r.resources, assessmentRef: r.assessmentRef, location: r.location }
+    gradingGuidance: r.gradingGuidance, resources: r.resources, assessmentRef: r.assessmentRef, location: r.location, turnIn: '' }
 }
 const squash = (s: unknown) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
 const fingerprint = (c: ItemContent) => CONTENT_FIELDS.map(f => squash(c[f])).join('\u0001')
@@ -56,11 +61,15 @@ export type RowPlan = {
   action: 'new' | 'unchanged' | 'update' | 'review'
   itemId: string | null; matchedBy: string; confidence: number
   changes: ReturnType<typeof diffContent>; scheduleChanged: boolean; tooLong: string[]
+  /** Fields this item carries permanent teacher edits for, and those the workbook also changed (need a decision). */
+  edited?: string[]; conflicts?: (Conflict & { label: string })[]
 }
 export type GradePlan = { grade: Grade; rows: RowPlan[]; notInWorkbook: { id: string; key: string; title: string; sequence: number }[] }
 
 /** Pure: propose how each workbook row relates to the teacher's existing curriculum for that grade. */
 export function planMatches(rows: CurriculumRow[], existing: ExistingItem[], grade: Grade): GradePlan {
+  // Matching and comparison use what the workbook last said: a teacher's permanent edits are not workbook changes.
+  existing = existing.map(e => e.content?.edited ? { ...e, teacher: e.content, content: workbookView(e.content) } : e)
   const active = existing.filter(e => !e.retired_at)
   const used = new Set<string>()
   const byKey = new Map(existing.map(e => [e.curriculum_key, e]))
@@ -87,9 +96,11 @@ export function planMatches(rows: CurriculumRow[], existing: ExistingItem[], gra
     }
     if (!hit) { plans.push({ ...base, action: 'new', itemId: null, matchedBy: '', confidence: 0, changes: [], scheduleChanged: false }); continue }
     take(hit)
+    const teacher = (hit as ExistingItem & { teacher?: ItemContent }).teacher
     const changes = diffContent(hit.content, c)
+    const conflicts = teacher ? mergeWithEdits(teacher, c).conflicts.map(x => ({ ...x, label: FIELD_LABEL[x.field] ?? x.field })) : []
     const action = !changes.length ? 'unchanged' : confidence >= 0.75 ? 'update' : 'review'
-    plans.push({ ...base, action, itemId: hit.id, matchedBy, confidence, changes, scheduleChanged: hit.sequence !== r.sequence })
+    plans.push({ ...base, action, itemId: hit.id, matchedBy, confidence, changes, scheduleChanged: hit.sequence !== r.sequence, ...(teacher ? { edited: editedFields(teacher), conflicts } : {}) })
   }
   const notInWorkbook = active.filter(e => !used.has(e.id)).map(e => ({ id: e.id, key: e.curriculum_key, title: e.title, sequence: e.sequence }))
   return { grade, rows: plans, notInWorkbook }
@@ -133,7 +144,7 @@ const decisionSchema = z.object({
   importId: z.uuid(),
   quarter: z.object({ name: z.string().trim().min(1).max(80), start: z.iso.date(), end: z.iso.date(), daysOff: z.array(z.iso.date()).max(120) }),
   grades: z.array(z.enum(GRADES)).min(1),
-  rows: z.record(z.string().max(20), z.object({ action: z.enum(['new', 'update', 'keep', 'skip']), openingMode: z.enum(OPENING_MODES).optional() })).default({}),
+  rows: z.record(z.string().max(20), z.object({ action: z.enum(['new', 'update', 'keep', 'skip', 'replace']), openingMode: z.enum(OPENING_MODES).optional() })).default({}),
   retire: z.array(z.uuid()).max(500).default([]),
 }).strict()
 export type ImportDecisions = z.input<typeof decisionSchema>
@@ -149,7 +160,7 @@ export function templateFor(grade: Grade, key: string, c: ItemContent, week: num
       bellWork: isWritten(c.openingMode) ? cap(c.bellWork) : '', gradingGuidance: cap(c.gradingGuidance), objectives: cap(c.objective), successCriteria: cap(c.successCriteria),
       agenda: cap(c.agenda), typingReminder: c.openingMode === 'typing' ? cap(c.openingRoutine || DEFAULT_TYPING) : '', materials: '', miniChallenges: '', projects: '', exitTickets: '',
       announcements: '', resources: cap(c.resources), teacherNotes: cap(c.teacherNotes), openingMode: c.openingMode, opening: c.openingMode === 'typing' ? '' : cap(c.openingRoutine),
-      location: c.location.slice(0, 120), standards: cap(c.standards), assessments: cap([c.assessment, c.assessmentRef].filter(Boolean).join('\n')),
+      location: c.location.slice(0, 120), standards: cap(c.standards), assessments: cap([c.assessment, c.assessmentRef].filter(Boolean).join('\n')), turnIn: cap(c.turnIn ?? ''),
       curriculumWorld: c.world.slice(0, 120), curriculumKey: key, dayLabel: c.dayNumber != null ? `Day ${c.dayNumber}` : c.kind === 'flex' ? 'Flex day' : 'Unnumbered activity',
     },
   })
@@ -170,17 +181,17 @@ export async function applyImport(q: Queryable, user: SessionUser, raw: ImportDe
   const weekOf = (date: string | null, sequence: number) => { const i = date ? dates.indexOf(date) : -1; return i >= 0 ? Math.floor(i / 5) + 1 : Math.ceil(sequence / 5) }
   const [quarter] = await q.query(`insert into curriculum_quarters(owner_id, name, starts_on, ends_on, days_off, standards_key, import_id) values ($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7) returning id`,
     [user.id, d.quarter.name, d.quarter.start, d.quarter.end, JSON.stringify([...new Set(d.quarter.daysOff)].sort()), JSON.stringify(stored.workbook.standardsKey?.rows ?? []), d.importId])
-  const receipt = { quarterId: quarter.id as string, grades: {} as Record<string, { created: number; updated: number; unchanged: number; skipped: number; retired: number; rescheduled: number }> }
+  const receipt = { quarterId: quarter.id as string, grades: {} as Record<string, { created: number; updated: number; unchanged: number; skipped: number; retired: number; rescheduled: number; replaced: number }> }
   for (const grade of d.grades) {
     const sheet = stored.workbook.grades[grade], plan = stored.plans[grade]
     if (!sheet || !plan) throw Error(`The workbook has no ${grade} grade sheet.`)
-    const tally = { created: 0, updated: 0, unchanged: 0, skipped: 0, retired: 0, rescheduled: 0 }
+    const tally = { created: 0, updated: 0, unchanged: 0, skipped: 0, retired: 0, rescheduled: 0, replaced: 0 }
     for (const r of sheet.rows) {
       const p = plan.rows.find(x => x.row === r.row)!
       const choice = d.rows[p.key]
       // Defaults: new rows are created, confident matches are kept/updated, low-confidence matches need a decision.
       let action = choice?.action ?? (p.action === 'new' ? 'new' : p.action === 'unchanged' ? 'keep' : p.action === 'update' ? 'update' : 'skip')
-      if ((action === 'update' || action === 'keep') && !p.itemId) action = 'new'
+      if ((action === 'update' || action === 'keep' || action === 'replace') && !p.itemId) action = 'new'
       if (action === 'skip') { tally.skipped++; continue }
       if (p.tooLong.length) throw Error(`${grade} row ${r.row}: ${p.tooLong.join(', ')} is longer than 6,000 characters. Shorten it or skip the row.`)
       const content = rowContent(r)
@@ -203,8 +214,13 @@ export async function applyImport(q: Queryable, user: SessionUser, raw: ImportDe
       }
       const [item] = await q.query('select * from curriculum_items where id=$1 and owner_id=$2 for update', [p.itemId, user.id])
       if (!item) throw Error(`${grade} row ${r.row}: the matched item no longer exists. Upload the workbook again.`)
-      const changed = action === 'update' && diffContent(item.content, content).length > 0
+      // Teacher edits survive an update (kept fields, conflicts resolved as "keep mine"); only 'replace' takes the
+      // workbook's text instead, and says so in the version history. 'keep' changes no content at all.
+      let next: ItemContent = content
+      if (action === 'update' && item.content?.edited) next = mergeWithEdits(item.content, content).content
+      const changed = (action === 'update' || action === 'replace') && (diffContent(item.content, next).length > 0 || JSON.stringify(item.content?.edited ?? null) !== JSON.stringify(next.edited ?? null))
       if (changed) {
+        const content = next
         const t = templateFor(grade, item.curriculum_key, content, week, r.sequence)
         await q.query('insert into curriculum_item_versions(item_id, version, title, content, import_id) values ($1,$2,$3,$4::jsonb,$5)', [item.id, item.version + 1, content.title, JSON.stringify(content), d.importId])
         await q.query(`update curriculum_items set kind=$2, day_number=$3, title=$4, opening_mode=$5, content=$6::jsonb, version=version+1, retired_at=null, updated_at=now() where id=$1`,
@@ -213,6 +229,7 @@ export async function applyImport(q: Queryable, user: SessionUser, raw: ImportDe
         if (item.template_id) await q.query(`update lesson_templates set week=$2, lesson_number=$3, instructional_day=$4, title=$5, body=$6::jsonb, version=version+1, updated_at=now() where id=$1`,
           [item.template_id, t.week, t.lessonNumber, t.instructionalDay, t.title, JSON.stringify(t.body)])
         tally.updated++
+        if (action === 'replace' && item.content?.edited) tally.replaced++
       } else tally.unchanged++
       if (item.sequence !== r.sequence || String(item.planned_date ?? '') !== String(r.date ?? '')) tally.rescheduled++
       await q.query('update curriculum_items set sequence=$2, planned_date=$3, source=$4::jsonb, updated_at=now() where id=$1', [item.id, r.sequence, r.date, JSON.stringify(source)])

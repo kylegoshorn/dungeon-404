@@ -22,6 +22,11 @@ import { BellWorkView } from '../bell-work/view'
 import { WorkspaceTabs, WorkspaceHead, ChooseClass, Help } from '../workspace-ui'
 import { DisplayEditor, type EditorClass, type Planned } from './display-editor'
 import { SchoolDay, type DayClass } from './school-day'
+import { LessonEditor, type EditorPeriod } from './lesson-editor'
+import { gradeDisplay } from '@/lib/curriculum/grade-display'
+import { neighbors, rememberedKey } from '@/lib/curriculum/lesson-edit-model'
+import { isWritten } from '@/lib/curriculum/opening'
+import { cookies } from 'next/headers'
 import '../lessons/lessons.css'
 import '../curriculum/curriculum.css'
 
@@ -54,7 +59,7 @@ export default async function BellDisplay({ searchParams }: { searchParams: Prom
     {tab === 'lesson' && (cls
       ? <LessonTab user={user} classes={classes as never} cls={classes.find(c => String(c.id) === cls.id) as never} sixth={sixth} />
       : <GradeToday db={db} targets={targets} today={today} />)}
-    {tab === 'customize' && <Customize db={db} user={user} targets={targets} sixth={sixth} today={today} scopeText={cls ? periodLabel(cls) : `all ${gradeLabel(scope.grade)} classes`} />}
+    {tab === 'customize' && <GradeLesson db={db} user={user} grade={scope.grade} cls={cls} day={sp.day} today={today} fallback={<Customize db={db} user={user} targets={targets} sixth={sixth} today={today} scopeText={cls ? periodLabel(cls) : `all ${gradeLabel(scope.grade)} classes`} />} />}
     {tab === 'responses' && (cls
       ? <>{sixth && <Help label="6th grade: Typing.com"><p>There is no written Bell Work for 6th grade, and Typing.com grading stays outside Dungeon 404. Attendance is still taken here.</p></Help>}
         <BellWorkView searchParams={Promise.resolve({ c: cls.id, day: sp.day })} embedded /></>
@@ -91,6 +96,39 @@ async function Customize({ db, user, targets, sixth, today, scopeText }: { db: Q
   return <>
     <DisplayEditor key={targets.map(t => t.id).join()} classes={JSON.parse(JSON.stringify(classes))} planned={JSON.parse(JSON.stringify(planned))} sixth={sixth} scopeText={scopeText} />
     <Help label="Templates, lesson numbers and CFU links"><p>Reusable lesson templates, lesson and day numbering, and CFU links live in the <Link href="/teacher/lessons">Lesson Library</Link> (left menu). This editor only changes today’s projector display; it never edits templates, your pacing plan, opened Bell Work questions or student responses.</p></Help>
+  </>
+}
+
+/** Customize Display with an imported curriculum: browse any day of the grade, edit it, publish it (lesson-editor.tsx).
+ *  Without a curriculum for this grade, the hand-typed editor is shown instead (and stays available below). */
+async function GradeLesson({ db, user, grade, cls, day, today, fallback }: { db: Queryable; user: Awaited<ReturnType<typeof requireStaff>>; grade: string; cls: ScopeClass | null; day?: string; today: string; fallback: React.ReactNode }) {
+  if (!(await curriculumReady(db))) return fallback
+  const jar = await cookies()
+  const g = await gradeDisplay(db, user, grade, { day, remembered: rememberedKey(jar.get(`d404_day_${grade}`)?.value, today), periodId: cls?.id ?? null, today })
+  if (!g.item) return <>{fallback}<p className="small muted">Import your pacing guide in <Link href="/teacher/curriculum">Curriculum</Link> to browse and edit every {grade} grade day here.</p></>
+  const bells = await bellReady(db), hol = await holidays(db, grade)
+  const periods: EditorPeriod[] = await Promise.all((g.period ? [g.period] : g.classes).map(async c => {
+    const [d] = await db.query('select version from classroom_lessons where classroom_id=$1', [c.id])
+    const config = bells ? await classSchedule(db, { id: c.id, name: c.label, campaign_grade: grade, period: c.period }) : null
+    return { id: c.id, label: c.label, version: d?.version ?? 0, plannedLabel: c.plannedLabel, inSync: !c.plannedKey || c.plannedKey === g.selected, sessionToday: c.sessionToday,
+      publishedHere: c.publishedToday && c.publishedKey === g.selected, bell: config ? bellPreview(config, today, hol) : null }
+  }))
+  const where = cls ? `c=${cls.id}` : `grade=${grade}`
+  const at = (k: string) => `/teacher/bell-display?${where}&tab=customize&day=${encodeURIComponent(k)}`
+  const nb = neighbors(g.items, g.selected), label = g.items.find(i => i.key === g.selected)!.label
+  const written = isWritten((g.lesson?.openingMode ?? 'none') as never)
+  return <>
+    <nav className="panel row wrap le-nav" aria-label="Instructional day">
+      {nb.prev ? <Link className="btn ghost" href={at(nb.prev.key)} aria-label="Previous day">‹ Prev</Link> : <span className="btn ghost" aria-disabled>‹ Prev</span>}
+      <form action="/teacher/bell-display" className="le-pick"><input type="hidden" name={cls ? 'c' : 'grade'} value={cls ? cls.id : grade} /><input type="hidden" name="tab" value="customize" />
+        <select name="day" aria-label="Instructional day" defaultValue={g.selected ?? ''}>{g.items.map(i => <option key={i.key} value={i.key}>{i.label}{i.plannedDate === today ? ' (today)' : ''}</option>)}</select>
+        <button className="btn sm">Go</button></form>
+      {nb.next ? <Link className="btn ghost" href={at(nb.next.key)} aria-label="Next day">Next ›</Link> : <span className="btn ghost" aria-disabled>Next ›</span>}
+      <span className={g.source ? 'badge ok' : 'badge'}>{g.source ? `Published today · ${g.source.published.join(', ')}` : 'Browsing · not published'}</span>
+    </nav>
+    <LessonEditor key={g.item.id} grade={grade} itemId={g.item.id} version={g.item.version} dayLabel={label.split(' · ')[0]} fields={g.item.fields} edited={g.item.edited}
+      periods={JSON.parse(JSON.stringify(periods))} projector={`/display/lesson?${cls ? 'c=' + cls.id : 'grade=' + grade + '&p=all'}&day=${encodeURIComponent(g.selected!)}`} written={written} />
+    <details className="more"><summary>Type a one-off display by hand (not from the curriculum)</summary>{fallback}</details>
   </>
 }
 

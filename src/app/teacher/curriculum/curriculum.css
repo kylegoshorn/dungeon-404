@@ -45,3 +45,4 @@
 .badge.reorder { border-color: var(--sky); color: var(--sky); }
 .change-summary .card small { display: block; line-height: 1.45; }
 .notice.ok { border-color: var(--term); }
+.setup-steps .steps{margin:0;padding-left:0;list-style:none;display:grid;gap:8px}.setup-steps li.done strong{color:var(--ok,#7fd8a5)}

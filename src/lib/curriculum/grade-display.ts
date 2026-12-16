@@ -1,0 +1,223 @@
+// Pacing Guide & Classroom Display · server side. Grade-first classroom display built on the imported curriculum:
+// browse any instructional day of a grade (read-only), edit it for today or permanently, and publish it to each
+// eligible class period. Uses existing tables only (curriculum_items + curriculum_item_versions + lesson_templates,
+// classroom_lessons, bell_sessions, pacing_entries). Never touches completed entries, opened Bell Work sessions,
+// published snapshots already taken, student responses or grades.
+import { z } from 'zod'
+import type { Queryable, Row } from '../db.ts'
+import type { SessionUser } from '../auth.ts'
+import { assertClassroom, assertGrade, staffClassrooms } from '../access.ts'
+import { audit } from '../game/engine.ts'
+import { lessonInput, publicLesson, rowLesson, type LessonInput } from '../classroom/lesson-model.ts'
+import { saveDisplay, publishDisplay } from '../classroom/lessons.ts'
+import { publishLesson } from '../bell-work/server.ts'
+import { schoolDate } from '../season/calendar.ts'
+import { staffOnly, templateFor, type ItemContent } from './import.ts'
+import { planDates, weekFor } from './pacing.ts'
+import { applyEdit, dayLabels, defaultDay, fieldsOf, type DayItem, type LessonFields, type EditableContent } from './lesson-edit-model.ts'
+import { rankRows } from '../recognition/leaderboards.ts'
+import { recognitionReady } from '../recognition/awards.ts'
+
+const t = z.string().max(6000).default('')
+export const lessonFieldsInput = z.object({
+  title: z.string().trim().min(1, 'Enter a lesson title').max(300), objective: t, opening: t, agenda: t, successCriteria: t, standards: t, turnIn: t,
+  location: z.string().max(120).default(''), teacherNotes: t,
+}).strict()
+export const todayInput = lessonFieldsInput.extend({ announcements: t }).strict()
+
+export type GradeClass = { id: string; label: string; period: string; plannedKey: string | null; plannedLabel: string | null; publishedKey: string | null; publishedTitle: string | null; publishedToday: boolean; sessionToday: boolean; rankings: boolean }
+type ItemRow = DayItem & { templateId: string | null; version: number; content: ItemContent }
+
+export async function gradeItems(q: Queryable, ownerId: string, grade: string): Promise<ItemRow[]> {
+  const rows = await q.query(`select id, curriculum_key, sequence, kind, day_number, planned_date::text as planned_date, title, template_id, version, content
+    from curriculum_items where owner_id=$1 and grade=$2 and retired_at is null order by sequence, id`, [ownerId, grade])
+  return rows.map(r => ({ id: String(r.id), key: String(r.curriculum_key), sequence: Number(r.sequence), kind: String(r.kind), dayNumber: r.day_number == null ? null : Number(r.day_number),
+    title: String(r.title), plannedDate: r.planned_date ? String(r.planned_date).slice(0, 10) : null, templateId: r.template_id ? String(r.template_id) : null, version: Number(r.version), content: r.content }))
+}
+
+const label = (c: Row) => c.period ? `Period ${c.period}` : String(c.name)
+const startOfDay = `($2::date::timestamp at time zone 'America/Indiana/Indianapolis')`
+
+/** Each class period of the grade: what its pacing plan says today, what its display shows, and whether Bell Work is already open. */
+export async function gradeClasses(q: Queryable, user: SessionUser, grade: string, today: string): Promise<GradeClass[]> {
+  const classes = (await staffClassrooms(q, user)).filter(c => c.campaign_grade === grade)
+  const bells = Boolean((await q.query("select to_regclass('public.bell_sessions') is not null as ok"))[0]?.ok)
+  return Promise.all(classes.map(async c => {
+    const [e] = await q.query(`select e.label, i.curriculum_key from pacing_entries e left join curriculum_items i on i.id=e.item_id
+      where e.classroom_id=$1 and e.planned_date=$2 and e.status <> 'skipped' order by e.position limit 1`, [c.id, today])
+    const [d] = await q.query(`select published_source->'body'->>'curriculumKey' as key, published->>'title' as title, published_at >= ${startOfDay} as today
+      from classroom_lessons where classroom_id=$1 and published is not null`, [c.id, today])
+    const [s] = bells ? await q.query('select 1 from bell_sessions where classroom_id=$1 and instructional_date=$2', [c.id, today]) : []
+    return { id: String(c.id), label: label(c), period: c.period == null ? '' : String(c.period), plannedKey: e?.curriculum_key ?? null, plannedLabel: e?.label ?? null,
+      publishedKey: d?.key || null, publishedTitle: d?.title ?? null, publishedToday: Boolean(d?.today), sessionToday: Boolean(s), rankings: Boolean(c.rankings_enabled) }
+  }))
+}
+
+/** Top three of the displayed grade by season XP: gamer tag, rank and XP only. Same rules as every other board:
+ *  OASIS tie order (rankRows), zero XP is never ranked, students who hid themselves from boards are excluded, and
+ *  only classes whose teacher turned class rankings on are included. Computed during the page render (no polling). */
+export async function gradeTopThree(q: Queryable, classIds: string[]) {
+  if (!classIds.length) return []
+  const hidden = (await recognitionReady(q)) ? 'and not exists (select 1 from recognition_prefs p where p.student_id=s.user_id and p.hide_from_boards)' : ''
+  const rows = await q.query<{ id: string; tag: string; xp: number; level: number }>(`select s.user_id as id, s.crawler_name as tag, s.xp, s.level
+    from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) ${hidden}`, [JSON.stringify(classIds)])
+  return rankRows(rows.map(r => ({ ...r, xp: Number(r.xp) }))).filter(r => r.rank <= 3).slice(0, 3).map(r => ({ rank: r.rank, tag: r.tag, xp: r.xp }))
+}
+
+export type DisplayLesson = ReturnType<typeof publicLesson>
+export type GradeDisplay = {
+  grade: string; today: string; items: (DayItem & { label: string })[]; selected: string | null
+  item: { id: string; key: string; version: number; fields: LessonFields; edited: string[]; templateId: string | null } | null
+  lesson: DisplayLesson | null; source: { published: string[]; custom?: boolean } | null
+  classes: GradeClass[]; period: GradeClass | null; question: string | null
+}
+
+/** Everything the grade display shows. Read-only: browsing never writes. */
+export async function gradeDisplay(q: Queryable, user: SessionUser, grade: string, opts: { day?: string | null; remembered?: string | null; periodId?: string | null; today?: string }): Promise<GradeDisplay> {
+  staffOnly(user)
+  const today = opts.today ?? schoolDate(new Date())
+  const raw = await gradeItems(q, user.id, grade), labels = dayLabels(raw)
+  const items = raw.map(({ templateId: _t, version: _v, content: _c, ...i }) => ({ ...i, label: labels.get(i.key)! }))
+  const classes = await gradeClasses(q, user, grade, today)
+  const period = classes.find(c => c.id === opts.periodId) ?? null
+  const scope = period ? [period] : classes
+  const planned = scope.map(c => c.plannedKey).filter((k): k is string => Boolean(k))
+  const day = opts.day && raw.some(i => i.key === opts.day) ? opts.day : defaultDay(raw, today, opts.remembered ?? null, planned)
+  const it = raw.find(i => i.key === day) ?? null
+  let lesson: DisplayLesson | null = null, source: GradeDisplay['source'] = null, question: string | null = null
+  // A one-off display typed by hand today (Customize Display → "Type a one-off display") is what the room should
+  // see until the teacher picks a curriculum day explicitly.
+  const custom = opts.day ? undefined : scope.find(c => c.publishedToday && (!c.publishedKey || !raw.some(i => i.key === c.publishedKey)))
+  if (custom) {
+    const [d] = await q.query('select published from classroom_lessons where classroom_id=$1', [custom.id])
+    lesson = d.published as DisplayLesson
+    source = { published: scope.filter(c => c.publishedToday && c.publishedKey === custom.publishedKey).map(c => c.label), custom: true }
+  } else if (it) {
+    // Already published today for this day in the shown periods: show exactly what students were given.
+    const shown = scope.filter(c => c.publishedToday && c.publishedKey === it.key)
+    if (shown.length) {
+      const [d] = await q.query('select published from classroom_lessons where classroom_id=$1', [shown[0].id])
+      lesson = d.published as DisplayLesson
+      source = { published: shown.map(c => c.label) }
+    } else if (it.templateId) {
+      const [tpl] = await q.query('select * from lesson_templates where id=$1', [it.templateId])
+      if (tpl) lesson = publicLesson(rowLesson(tpl))
+    }
+    if (!lesson) lesson = publicLesson(templateFor(grade as never, it.key, it.content, 1, it.sequence))
+    const open = scope.filter(c => c.sessionToday).map(c => c.id)
+    if (open.length && source) {
+      const [s] = await q.query(`select snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id=$1 and instructional_date=$2`, [open[0], today])
+      question = s?.q ?? null
+    }
+  } else if (scope.length) {
+    // No curriculum for this grade yet: show what the period's display shows (the hand-typed Customize Display).
+    for (const c of scope) {
+      const [d] = await q.query('select published from classroom_lessons where classroom_id=$1 and published is not null', [c.id])
+      if (d) { lesson = d.published as DisplayLesson; source = { published: [c.label] }; break }
+    }
+  }
+  return { grade, today, items, selected: it?.key ?? null, classes, period, question, lesson, source,
+    item: it ? { id: it.id, key: it.key, version: it.version, fields: fieldsOf(it.content as unknown as EditableContent), edited: Object.keys(it.content.edited?.fields ?? {}), templateId: it.templateId } : null }
+}
+
+/** Bell Work timing for one class on a day (the existing schedule rules: normal, automatic Wednesday, two-hour delay, holidays). */
+export { bellPreview } from '../bell-work/school-day-model.ts'
+
+async function ownItem(q: Queryable, user: SessionUser, itemId: string, lock = false) {
+  if (!/^[0-9a-f-]{36}$/i.test(itemId)) throw Error('Lesson not found')
+  const [it] = await q.query(`select * from curriculum_items where id=$1 and owner_id=$2 ${lock ? 'for update' : ''}`, [itemId, user.id])
+  if (!it) throw Error('Lesson not found')
+  await assertGrade(q, user, it.grade)
+  return it
+}
+
+/** "Save Lesson Permanently": the reusable curriculum lesson changes for every future use. A new version is recorded
+ *  (curriculum_item_versions, import_id null = a teacher edit) and the Lesson Library template follows. Classroom
+ *  displays already published, opened Bell Work sessions, responses and grades keep their own copies. */
+export async function saveLessonPermanently(q: Queryable, user: SessionUser, itemId: string, version: number, raw: unknown) {
+  staffOnly(user)
+  const f = lessonFieldsInput.parse(raw)
+  const it = await ownItem(q, user, itemId, true)
+  if (it.version !== version) throw Error('This lesson changed on another device. Reload before saving.')
+  const { content, changed } = applyEdit(it.content as EditableContent, f, new Date().toISOString(), user.id)
+  if (!changed.length) return { version: it.version as number, changed: [] as string[] }
+  const c = content as unknown as ItemContent
+  await q.query('insert into curriculum_item_versions(item_id, version, title, content, import_id) values ($1,$2,$3,$4::jsonb,null)', [it.id, it.version + 1, c.title, JSON.stringify(c)])
+  await q.query('update curriculum_items set title=$2, content=$3::jsonb, version=version+1, updated_at=now() where id=$1', [it.id, c.title, JSON.stringify(c)])
+  if (it.template_id) {
+    const [tpl] = await q.query('select week from lesson_templates where id=$1', [it.template_id])
+    const next = templateFor(it.grade, it.curriculum_key, c, tpl?.week ?? 1, it.sequence)
+    // Keep any CFU link the teacher set in the Lesson Library.
+    await q.query('update lesson_templates set title=$2, body=$3::jsonb, version=version+1, updated_at=now() where id=$1', [it.template_id, next.title, JSON.stringify(next.body)])
+  }
+  await audit(q, user.id, 'curriculum.edit', 'curriculum-item', it.id, { version: it.version + 1, fields: changed })
+  return { version: it.version + 1 as number, changed: changed as string[] }
+}
+
+/** The display lesson for one class: the curriculum lesson (or the teacher's edits) with this class's week. */
+async function lessonFor(q: Queryable, it: Row, classroomId: string): Promise<LessonInput> {
+  const cal = await planDates(q, classroomId)
+  const week = weekFor(cal?.dates ?? [], schoolDate(new Date())) ?? undefined
+  const [tpl] = it.template_id ? await q.query('select * from lesson_templates where id=$1', [it.template_id]) : []
+  const l = tpl ? rowLesson(tpl) : templateFor(it.grade, it.curriculum_key, it.content, 1, it.sequence)
+  return week ? { ...l, week } : l
+}
+function overlay(l: LessonInput, base: ItemContent, f: z.infer<typeof todayInput>): LessonInput {
+  const { content } = applyEdit(base as unknown as EditableContent, f, '', '')
+  const next = templateFor(l.grade, l.body.curriculumKey, content as unknown as ItemContent, l.week, l.lessonNumber)
+  return lessonInput.parse({ ...l, title: next.title, body: { ...l.body, ...next.body, announcements: f.announcements, curriculumKey: l.body.curriculumKey, dayLabel: l.body.dayLabel } })
+}
+
+export type Target = { classroomId: string; version: number }
+/** "Save for today only": the chosen class displays show this lesson with these changes today. The curriculum
+ *  lesson, its template, pacing plans and Bell Work are not changed. */
+export async function saveToday(q: Queryable, user: SessionUser, itemId: string, targets: Target[], raw: unknown) {
+  staffOnly(user)
+  const f = todayInput.parse(raw)
+  if (!Array.isArray(targets) || !targets.length || targets.length > 40) throw Error('Choose at least one class period')
+  const it = await ownItem(q, user, itemId)
+  const out: { classroomId: string; name: string }[] = []
+  for (const { classroomId, version } of targets) {
+    const cls = await assertClassroom(q, user, classroomId)
+    if (cls.campaign_grade !== it.grade) throw Error(`${cls.name} is not a ${it.grade} grade class.`)
+    const l = overlay(await lessonFor(q, it, classroomId), it.content, f)
+    const saved = await saveDisplay(q, user, classroomId, it.template_id ? 'customized' : 'manual', l, it.template_id, version)
+    await publishDisplay(q, user, classroomId, saved.version)
+    out.push({ classroomId, name: label(cls) })
+  }
+  await audit(q, user.id, 'curriculum.today-only', 'curriculum-item', it.id, { classes: out.map(o => o.classroomId) })
+  return out
+}
+
+export type PublishResult = { classroomId: string; name: string; status: 'published' | 'skipped'; reason?: string; sessionId?: string | null; deadline?: string | null; paced: boolean }
+/** "Publish to students": for each chosen period separately, put this lesson on its display and open that period's own
+ *  Bell Work session (bell schedule rules per class; 6th grade Typing.com and other non-written openings open none).
+ *  A period that already has a session today is skipped and left exactly as it is: no duplicate, no change. When the
+ *  lesson is what the period's pacing plan has for today, that entry is recorded as published (as on the pacing page).
+ *  Lessons are never marked complete, and no XP, rewards or world progress are given. */
+export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId: string, classIds: string[], day = schoolDate(new Date())) {
+  staffOnly(user)
+  if (!Array.isArray(classIds) || !classIds.length || classIds.length > 40) throw Error('Choose at least one class period')
+  const it = await ownItem(q, user, itemId)
+  const results: PublishResult[] = []
+  for (const classroomId of [...new Set(classIds)]) {
+    const cls = await assertClassroom(q, user, classroomId)
+    const name = label(cls)
+    if (cls.campaign_grade !== it.grade) throw Error(`${cls.name} is not a ${it.grade} grade class.`)
+    await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [classroomId])
+    const [open] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [classroomId, day])
+    if (open) { results.push({ classroomId, name, status: 'skipped', reason: 'Bell Work is already open today; that session and its question stay as they are.', paced: false }); continue }
+    const [cur] = await q.query(`select version, mode, published_source, published_at >= ${startOfDay} as today from classroom_lessons where classroom_id=$1`, [classroomId, day])
+    // A "today only" version of this same lesson saved for this period is what gets published.
+    const keepToday = cur?.today && cur?.published_source?.body?.curriculumKey === it.curriculum_key && cur.mode !== 'automatic'
+    const saved = keepToday
+      ? await saveDisplay(q, user, classroomId, cur.mode, cur.published_source, it.template_id, cur.version)
+      : await saveDisplay(q, user, classroomId, it.template_id ? 'customized' : 'manual', await lessonFor(q, it, classroomId), it.template_id, cur?.version ?? 0)
+    const r = await publishLesson(q, user, classroomId, saved.version, day)
+    const [entry] = await q.query(`select e.id from pacing_entries e where e.classroom_id=$1 and e.item_id=$2 and e.planned_date=$3 and e.status <> 'skipped' order by e.position limit 1`, [classroomId, it.id, day])
+    if (entry) await q.query('update pacing_entries set published_at=coalesce(published_at, now()), bell_session_id=coalesce(bell_session_id, $2), updated_at=now() where id=$1', [entry.id, r.sessionId])
+    results.push({ classroomId, name, status: 'published', sessionId: r.sessionId, deadline: r.deadline ? new Date(String(r.deadline)).toISOString() : null, paced: Boolean(entry) })
+  }
+  await audit(q, user.id, 'curriculum.publish-grade', 'curriculum-item', it.id, { day, results: results.map(r => ({ c: r.classroomId, s: r.status, b: r.sessionId ?? null })) })
+  return results
+}

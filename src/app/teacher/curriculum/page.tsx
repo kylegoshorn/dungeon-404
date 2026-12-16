@@ -23,6 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
     <header><div className="kicker">Quarterly curriculum engine</div><h1>Pacing Guide &amp; Curriculum</h1>
       <p className="muted">Upload the pacing-guide workbook, review exactly what it contains, then apply it. Nothing changes until you apply, and nothing is ever deleted.</p></header>
     {sp.error && <p className="notice err" role="alert">{sp.error}</p>}
+    <SetupSteps applied={items.length > 0} grades={items.map(r => String(r.grade))} plans={(await db.query(`select count(*)::int n from pacing_plans p join classrooms c on c.id=p.classroom_id where c.active and (c.teacher_id=$1 or $2)`, [user.id, user.role === 'admin']))[0].n} previewing={Boolean(preview && preview.status === 'previewed')} />
     {!preview && <section className="panel stack">
       <h2>Upload a pacing guide</h2>
       <form method="post" action="/teacher/curriculum/upload" encType="multipart/form-data" className="row">
@@ -72,5 +73,20 @@ function ChangeSummary({ preview, plans }: { preview: any; plans: { grade: strin
         {s.capacity && <small className="warn-text">{s.capacity}</small>}
       </div> })}</div>
     {preview.status === 'applied' && <p><a className="btn primary" href="/teacher/curriculum/reconcile">Next: update class plans</a></p>}
+  </section>
+}
+
+/** The quarter's setup in four plain steps, each with its state, so no technical guide is needed. */
+function SetupSteps({ applied, grades, plans, previewing }: { applied: boolean; grades: string[]; plans: number; previewing: boolean }) {
+  const steps: [string, string, boolean, React.ReactNode][] = [
+    ['Upload the pacing guide', 'The .xlsx workbook with the 6th, 7th and 8th Grade sheets. Nothing changes yet.', applied || previewing, null],
+    ['Review and apply', 'Check each grade’s days, Bell Work, locations and matches; set the quarter dates and days off; then Apply. Your permanent lesson edits are kept, and any conflict is shown for you to decide.', applied, null],
+    ['Create each class’s pacing plan', 'After applying, one plan per class period. Each period then keeps its own pace.', plans > 0, <Link key="p" href="/teacher/pacing">Class pacing</Link>],
+    ['Teach from the classroom display', 'Bell Work & Display → Customize Display: pick a grade and day, edit for today or permanently, and publish to students when class starts.', false, <Link key="b" href="/teacher/bell-display?tab=customize">Customize Display</Link>],
+  ]
+  return <section className="panel stack setup-steps" aria-label="Quarter setup steps">
+    <h2>Quarter setup</h2>
+    <ol className="steps">{steps.map(([t, d, done, link], i) => <li key={t} className={done ? 'done' : ''}><strong>{done ? '✓ ' : `${i + 1}. `}{t}</strong> <span className="muted small">{d}</span> {link}</li>)}</ol>
+    {applied && <p className="small muted">Curriculum on file for: {grades.join(', ')} grade · {plans} class pacing plan{plans === 1 ? '' : 's'}.</p>}
   </section>
 }
