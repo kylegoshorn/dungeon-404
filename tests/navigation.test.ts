@@ -42,7 +42,7 @@ test('teacher navigation: six daily workspaces, then a quieter Settings & Admini
     assert.ok(g.items.length > 0 && g.items.every(([, href]) => href), `${g.name}: no placeholder entries`)
   }
   assert.deepEqual(new Set(teacherGroups.map(g => g.icon)).size, teacherGroups.length)
-  assert.deepEqual(teacherGroups.find(g => g.name === 'East Time')!.items.map(([l]) => l), ['Today', 'History', 'Roster', 'Core Teachers & Accounts', 'Team Settings', 'Email Settings'])
+  assert.deepEqual(teacherGroups.find(g => g.name === 'East Time')!.items.map(([l]) => l), ['Today', 'Display', 'History', 'Roster', 'Core Teachers & Accounts', 'Team Settings', 'Email Settings'])
   assert.deepEqual(teacherGroups.flatMap(g => g.items).find(([label]) => label === 'Timers')?.slice(0, 2), ['Timers', '/teacher/timer'])
 })
 
@@ -96,10 +96,10 @@ test('each destination has one canonical navigation entry per role', () => {
 })
 
 test('top toolbar: exactly five daily workspaces (CFU added); East Time ignores the CS class period; Gemini CSV is the school file', () => {
-  assert.deepEqual(teacherToolbar.map(([l]) => l), ['Timers', 'Bell Work & Display', 'XP', 'CFU', 'East Time'])
+  assert.deepEqual(teacherToolbar.map(([l]) => l), ['Display', 'Bell Work', 'XP', 'CFU', 'East Time'])
   for (const [, href] of teacherToolbar) assert.ok(routeExists(href), href)
-  assert.deepEqual(teacherToolbar.map(([, , , scoped]) => scoped), [true, true, true, true, false])
-  assert.deepEqual(teacherToolbar.map(t => t[4]), ['Timer', 'Display', 'XP', 'CFU', 'East'], 'short labels for narrow phones')
+  assert.deepEqual(teacherToolbar.map(([, , , scoped]) => scoped), [false, true, true, true, false])
+  assert.deepEqual(teacherToolbar.map(t => t[4]), ['Display', 'Bell', 'XP', 'CFU', 'East'], 'short labels for narrow phones')
   assert.equal(teacherToolbar[3][1], '/teacher/cfu')
   const gem = teacherGroups.flatMap(g => g.items).find(([l]) => l === 'Gemini CSV')!
   assert.equal(gem[1], '/teacher/grading/gemini', 'primary Gemini entry is the nine-column school CSV, not the pseudonymous workbook')
