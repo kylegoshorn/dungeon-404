@@ -221,3 +221,45 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
   await audit(q, user.id, 'curriculum.publish-grade', 'curriculum-item', it.id, { day, results: results.map(r => ({ c: r.classroomId, s: r.status, b: r.sessionId ?? null })) })
   return results
 }
+
+
+/** Morning setup: all active periods of one authorized grade, one transaction.
+ * Do not change any period once its daily assignment exists. Custom content is
+ * for today only; curriculum versions are untouched. */
+export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown) {
+  staffOnly(user)
+  const input = z.object({grade:z.enum(['6th','7th','8th']),date:z.string(),itemId:z.uuid().nullable(),version:z.number().int().nullable(),custom:todayInput.nullable(),openingMode:z.enum(['written-required','written-optional','typing','other','none']).optional()}).strict().parse(raw)
+  const day = schoolDate(new Date())
+  if (input.date !== day) throw Error('The school date changed. Reload before locking.')
+  await assertGrade(q,user,input.grade)
+  const classes=(await staffClassrooms(q,user)).filter(c=>c.campaign_grade===input.grade).sort((a,b)=>String(a.id).localeCompare(String(b.id)))
+  if (!classes.length) throw Error('No active classrooms for this grade.')
+  const it=input.itemId?await ownItem(q,user,input.itemId,true):null
+  if(it&&(it.grade!==input.grade||it.retired_at||it.version!==input.version))throw Error('Lesson changed. Reload before locking.')
+  if(!it&&!input.custom)throw Error('Choose a lesson or custom display.')
+  for(const c of classes){
+    await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
+    await q.query("select pg_advisory_xact_lock(hashtextextended('lesson-display:'||$1,0))",[c.id])
+    const [existing]=await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2',[c.id,day])
+    const [cur]=await q.query("select published_source->'body'->>'dailyLockDate' as locked from classroom_lessons where classroom_id=$1",[c.id])
+    if(existing||cur?.locked===day)throw Error(label(c)+' already has today’s locked work. Nothing was changed.')
+  }
+  const result=[]
+  for(const c of classes){
+    const [cur]=await q.query('select version from classroom_lessons where classroom_id=$1',[c.id])
+    let l=it?await lessonFor(q,it,String(c.id)):lessonInput.parse({grade:input.grade,course:'Computer Science',week:1,lessonNumber:1,instructionalDay:1,title:input.custom!.title,body:{}})
+    if(input.custom){
+      const f=input.custom
+      const mode=input.grade==='6th'?'typing':input.openingMode??(f.opening.trim()?'written-required':'none')
+      l=lessonInput.parse({...l,title:f.title,body:{...l.body,objectives:f.objective,agenda:f.agenda,successCriteria:f.successCriteria,standards:f.standards,turnIn:f.turnIn,assessments:f.turnIn,location:f.location,teacherNotes:f.teacherNotes,announcements:f.announcements,openingMode:mode,bellWork:mode.startsWith('written')?f.opening:'',typingReminder:mode==='typing'?f.opening:l.body.typingReminder,opening:mode==='other'?f.opening:''}})
+    }
+    if(input.grade==='6th'&&String(l.body.openingMode??'').startsWith('written'))throw Error('Sixth grade uses Typing.com, not written Bell Work.')
+    l=lessonInput.parse({...l,body:{...l.body,dailyLockDate:day}})
+    const saved=await saveDisplay(q,user,String(c.id),it?.template_id?'customized':'manual',l,it?.template_id??null,cur?.version??0)
+    const r=await publishLesson(q,user,String(c.id),saved.version,day)
+    if(it)await q.query("update pacing_entries set published_at=coalesce(published_at,now()),bell_session_id=coalesce(bell_session_id,$3),updated_at=now() where classroom_id=$1 and item_id=$2 and planned_date=$4 and status <> 'skipped'",[c.id,it.id,r.sessionId,day])
+    result.push({label:label(c),sessionId:r.sessionId,deadline:r.deadline?new Date(String(r.deadline)).toISOString():null})
+  }
+  await audit(q,user.id,'curriculum.lock-grade','grade',input.grade,{day,periods:result.length,custom:!!input.custom})
+  return result
+}
