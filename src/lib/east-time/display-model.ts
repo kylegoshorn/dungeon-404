@@ -74,12 +74,25 @@ export const JOURNAL_PROMPTS = [
 'What is one accomplishment you are proud of this quarter, and what comes next?'
 ] as const
 export type MathResource={id:string;week:string;title:string;url:string}
-export type Published={date:string;slides:string;kind:'ela'|'math'|'friday';prompt?:string;math?:MathResource}
+export const ACTIVITY_OPTIONS=[['auto','Automatic — based on weekday'],['ela','ELA Journal'],['math','Math Practice'],['friday','iPad Free Choice'],['announcements','Announcements only']] as const
+export type ActivityOverride=typeof ACTIVITY_OPTIONS[number][0]
+export type ActivityKind=Exclude<ActivityOverride,'auto'>
+export type Published={date:string;slides:string;kind:ActivityKind;activityOverride?:ActivityOverride;prompt?:string;math?:MathResource}
 export type DisplayState={slides:string;resources:MathResource[];days:Record<string,Published>}
 export const EMPTY_DISPLAY:DisplayState={slides:'',resources:[],days:{}}
 export function kindFor(date:string):Published['kind']|null {
   const n=new Date(date+'T12:00:00Z').getUTCDay()
   return n===1||n===3?'ela':n===2||n===4?'math':n===5?'friday':null
+}
+/** A manual choice applies only to the selected date, and never schedules student work on a non-instructional day. */
+export function resolveActivity(date:string,instructional:boolean,override:ActivityOverride='auto'):ActivityKind|null {
+  if(override==='announcements')return 'announcements'
+  if(!instructional)return null
+  return override==='auto'?kindFor(date):override
+}
+export function savedOverride(day?:Published):ActivityOverride {
+  const value=day?.activityOverride
+  return ACTIVITY_OPTIONS.some(([key])=>key===value)?value!:'auto'
 }
 export function previousWeek(date:string) {
   const d=new Date(date+'T12:00:00Z')
