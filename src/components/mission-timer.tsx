@@ -8,7 +8,7 @@ import { play, reducedMotion, setClassQuiet, unlockAudio } from '@/lib/client/sf
 import { formatClock, hallTimerLine, parseClockTime, schoolClock, TIMER_PRESETS, type TimerOp, type TimerView } from '@/lib/classroom/timer-model'
 import { timerAction } from '@/app/actions/timer'
 import { usePoll } from '@/lib/client/use-poll'
-import { RoomNoise } from '@/components/room-noise'
+import { MusicVisualizer } from '@/components/room-noise'
 import { applyTimer, viewTimer, IDLE, TIMER_MAX_MS, type TimerRow } from '@/lib/classroom/timer-model'
 import { audioStatusAction } from '@/app/actions/presentation'
 
@@ -22,7 +22,7 @@ function readRoomTimer(key:string):TimerRow {
     return r
   }catch{return {...IDLE}}
 }
-export function MissionTimer({ classroomId, roomKey, noiseAllowed=false, mode, projectorHref }: { classroomId?: string; roomKey?: string; noiseAllowed?:boolean; mode: 'control' | 'projector'; projectorHref?: string }) {
+export function MissionTimer({ classroomId, roomKey, mode, projectorHref }: { classroomId?: string; roomKey?: string; mode: 'control' | 'projector'; projectorHref?: string }) {
   const [t, setT] = useState<Timer | null>(null), [quiet, setQuiet] = useState(true), [unavailable, setUnavailable] = useState(false)
   const [offset, setOffset] = useState(0), [now, setNow] = useState(() => Date.now())
   const [msg, setMsg] = useState(''), [busy, setBusy] = useState(false)
@@ -92,7 +92,7 @@ export function MissionTimer({ classroomId, roomKey, noiseAllowed=false, mode, p
       <div className="mt-bar" aria-hidden><span style={{ width: `${pct}%` }} /></div>
       <div className="mt-status" aria-live="polite">{state === 'finished' ? 'Time!' : state === 'paused' ? 'Paused' : state === 'running' ? 'Running' : 'Ready'}</div>
       {line && <div className="mt-hall"><HallAvatar size={mode === 'projector' ? 96 : 56} mood={line.mood} /><p>{line.text}</p></div>}
-      {roomKey && mode==='projector' && <RoomNoise channelKey={roomKey} projector/>}
+      {roomKey && mode==='projector' && <MusicVisualizer channelKey={roomKey} projector/>}
       {mode === 'control' && t?.endsAt && state === 'running' && <div className="mt-ends">Ends at {schoolClock(t.endsAt)}</div>}
       {mode === 'control' && <div className="mt-controls stack">
         <div className="row wrap mt-run">
@@ -134,7 +134,7 @@ export function MissionTimer({ classroomId, roomKey, noiseAllowed=false, mode, p
           </div>
           <p className="muted small">{roomKey?'The room chime respects the master mute setting; the browser may require an audio-unlocking click on the projector.':quiet ? 'Sound is set to Mute everybody: the chime stays silent.' : 'The chime plays only on the projector.'} The timer never changes Bell Work deadlines.</p>
         </details>
-        {roomKey&&<RoomNoise channelKey={roomKey} projector={false} liveAllowed={noiseAllowed}/>}
+        {roomKey&&<MusicVisualizer channelKey={roomKey} projector={false}/>}
         {msg && <p className="notice warn" role="alert">{msg}</p>}
       </div>}
     </div>
