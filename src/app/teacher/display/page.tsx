@@ -35,5 +35,5 @@ export default async function Page(){
   const sessions=await db.query("select instructional_date::text as d from bell_sessions where classroom_id=$1 and instructional_date >= $2::date - 7",[c.id,today])
   return {id:String(c.id),label:String(c.name),config:await classSchedule(db,c as never),holidays:cal?.config?.holidays??[],sessions:sessions.map(s=>String(s.d).slice(0,10))}
  }))
- return <div className="stack"><h1>Display Control Center</h1><p className="muted">Prepare each grade once. Change the projector manually, independent of class schedules.</p><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(groups))}/></div>
+ return <div className="stack"><h1>Display Control Center</h1><p className="muted">Prepare each grade once. Change the projector manually, independent of class schedules.</p><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(groups))} noiseAllowed={process.env.CLASSROOM_NOISE_METER_ENABLED==='true'}/></div>
 }
