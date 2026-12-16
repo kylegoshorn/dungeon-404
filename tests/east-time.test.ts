@@ -310,3 +310,16 @@ test('teacher workspace: history filters, East Time-only access code reset, read
   await assert.rejects(db.tx(q => et.resetMemberCode(q, owner, team, cs.user_id)), /East Time-only/)
   await db.close()
 })
+
+test('history: search by name and filter by subject', async () => {
+  const db = await freshDb()
+  const { owner, team } = await setup(db)
+  const a = await db.tx(q => et.addNewMember(q, owner, team, 'Ana', 'R'))
+  const b = await db.tx(q => et.addNewMember(q, owner, team, 'Ben', 'T'))
+  await db.tx(q => et.submitReport(q, asUser(a.userId, 'student'), ANSWERS, MIDDAY))
+  await db.tx(q => et.submitReport(q, asUser(b.userId, 'student'), { ...ANSWERS, subjects: ['Social Studies'] }, MIDDAY))
+  assert.deepEqual((await et.teamHistory(db, owner, team, DAY, DAY, { q: 'ana' })).map(r => r.first_name), ['Ana'])
+  assert.deepEqual((await et.teamHistory(db, owner, team, DAY, DAY, { subject: 'Social Studies' })).map(r => r.first_name), ['Ben'])
+  assert.equal((await et.teamHistory(db, owner, team, DAY, DAY, { subject: 'Not a subject' })).length, 2)
+  await db.close()
+})

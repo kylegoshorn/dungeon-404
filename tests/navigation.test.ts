@@ -5,6 +5,7 @@ import path from 'node:path'
 import {
   teacherGroups,
   studentGroups,
+  teacherToolbar,
 } from '../src/components/navigation/groups.ts'
 
 // Every functional destination of the pre-simplification teacher menu (the planned placeholder
@@ -41,8 +42,8 @@ test('teacher navigation: six daily workspaces, then a quieter Settings & Admini
     assert.ok(g.items.length > 0 && g.items.every(([, href]) => href), `${g.name}: no placeholder entries`)
   }
   assert.deepEqual(new Set(teacherGroups.map(g => g.icon)).size, teacherGroups.length)
-  assert.deepEqual(teacherGroups.find(g => g.name === 'East Time')!.items.map(([l]) => l), ['Today', 'Roster', 'Teachers', 'History', 'Settings'])
-  assert.deepEqual(teacherGroups.flatMap(g => g.items).find(([label]) => label === 'Mission Timer')?.slice(0, 2), ['Mission Timer', '/teacher/timer'])
+  assert.deepEqual(teacherGroups.find(g => g.name === 'East Time')!.items.map(([l]) => l), ['Today', 'History', 'Roster', 'Core Teachers & Accounts', 'Team Settings', 'Email Settings'])
+  assert.deepEqual(teacherGroups.flatMap(g => g.items).find(([label]) => label === 'Timers')?.slice(0, 2), ['Timers', '/teacher/timer'])
 })
 
 test('every previous teacher destination is still in the menu, and every menu entry is a real route', () => {
@@ -52,14 +53,14 @@ test('every previous teacher destination is still in the menu, and every menu en
     assert.match(href, /^\/(teacher|display)([/?#]|$)/)
     assert.ok(routeExists(href), `no route for ${href}`)
   }
-  for (const added of ['/teacher/grading/canvas-mapping', '/teacher/curriculum/dashboard']) assert.ok(hrefs.includes(added))
+  for (const added of ['/teacher/grading/canvas-mapping', '/teacher/curriculum/dashboard', '/teacher/bell-display', '/teacher/xp', '/teacher/grading/gemini']) assert.ok(hrefs.includes(added))
 })
 
 test('daily tasks are one click from their workspace; email settings stay off the East Time Today tab', () => {
   const within = (label: string, group: string) => assert.ok(teacherGroups.find(g => g.name === group)!.items.some(([l]) => l === label), `${label} in ${group}`)
-  within('Seating Chart', 'Today’s Classroom'); within('Mission Timer', 'Today’s Classroom'); within('Live CFU', 'Today’s Classroom')
+  within('Seating Chart', 'My Classes'); within('Timers', 'Today’s Classroom'); within('Live CFU', 'Today’s Classroom'); within('Bell Work & Display', 'Today’s Classroom'); within('XP', 'My Classes')
   within('Project Help', 'My Classes'); within('Import or Update Pacing Guide', 'Curriculum & Pacing'); within('Class Pacing', 'Curriculum & Pacing')
-  within('Gemini CSV Export', 'Grading & Reports'); within('Local Canvas Mapping', 'Grading & Reports')
+  within('Gemini CSV', 'Grading & Reports'); within('Local Canvas Mapping', 'Grading & Reports')
   const today = readFileSync(path.join(root, 'src/app/teacher/today-classroom.tsx'), 'utf8')
   for (const action of ['Preview classroom display', 'Open seating chart', 'Start timer', 'Launch CFU', 'Typing.com']) assert.ok(today.includes(action), action)
   const page = readFileSync(path.join(root, 'src/app/teacher/east-time/page.tsx'), 'utf8')
@@ -92,4 +93,22 @@ test('each destination has one canonical navigation entry per role', () => {
       .filter(Boolean)
     assert.equal(new Set(urls).size, urls.length)
   }
+})
+
+test('top toolbar: exactly four daily workspaces; East Time ignores the CS class period; Gemini CSV is the school file', () => {
+  assert.deepEqual(teacherToolbar.map(([l]) => l), ['Timers', 'Bell Work & Display', 'XP', 'East Time'])
+  for (const [, href] of teacherToolbar) assert.ok(routeExists(href), href)
+  assert.deepEqual(teacherToolbar.map(([, , , scoped]) => scoped), [true, true, true, false])
+  const gem = teacherGroups.flatMap(g => g.items).find(([l]) => l === 'Gemini CSV')!
+  assert.equal(gem[1], '/teacher/grading/gemini', 'primary Gemini entry is the nine-column school CSV, not the pseudonymous workbook')
+  const page = readFileSync(path.join(root, 'src/app/teacher/grading/gemini/page.tsx'), 'utf8')
+  assert.ok(page.includes('SchoolGeminiCsv') && page.includes('/teacher/grading/canvas-mapping') && page.includes('/teacher/grading/export'))
+  assert.ok(readFileSync(path.join(root, 'src/app/teacher/grading/school-csv.tsx'), 'utf8').includes('action="/teacher/grading/gemini-csv"'))
+  const tabs = (f: string) => readFileSync(path.join(root, f), 'utf8')
+  assert.match(tabs('src/app/teacher/timer/page.tsx'), /'Classroom Timer'[\s\S]*'Projector'/)
+  assert.match(tabs('src/app/teacher/bell-display/page.tsx'), /'Today’s Lesson'\], \['customize', 'Customize Display'\], \['responses', 'Responses'\]/)
+  assert.match(tabs('src/app/teacher/xp/page.tsx'), /\['upload', 'Weekly Upload'\], \['classes', 'Classes'\], \['seating', 'Seating Chart'\]/)
+  assert.match(tabs('src/app/teacher/east-time/page.tsx'), /\['today', 'Today'\], \['history', 'History'\], \['manage', 'Manage'\]/)
+  const shell = tabs('src/components/navigation/shell.tsx')
+  assert.ok(shell.includes("localStorage.setItem('d404.sidebar'") && shell.includes('aria-label="Daily tools"'))
 })
