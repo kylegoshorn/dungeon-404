@@ -9,6 +9,7 @@ import { cookies } from 'next/headers'
 import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
 import { BellCountdown } from '@/components/bell-countdown'
+import { HallAvatar } from '@/components/hall-avatar'
 import { MissionTimer } from '@/components/mission-timer'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
@@ -124,6 +125,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
           <h2>{grade} Grade · Top 3</h2>
           {top.length ? <ol>{top.map(r => <li key={r.rank + r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>
             : <p className="lp-sub">{gradeClasses.some(c => c.rankings_enabled) ? 'No XP earned yet this season.' : 'Rankings are off for this grade.'}</p>}
+        </section>}
+        {gradeClasses.some(c => c.rankings_enabled) && <section className="lp-card tone-cyan gd-hall-pass" aria-label="Hall pass reminder">
+          <h2>H.A.L.L. Pass</h2>
+          <div className="gd-hall-art"><HallAvatar mood="amused" size={128} decorative /></div>
+          <p className="gd-hall-quip">Side quests require a hall pass.</p>
+          <p className="gd-hall-reminder">Ask before you leave.</p>
+          <span className="gd-hall-signature">— H.A.L.L. Monitor</span>
         </section>}
         {timers[0] && <section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector" /></section>}
       </aside>}
