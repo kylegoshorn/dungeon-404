@@ -23,10 +23,13 @@ export async function openBell(q:Queryable,user:SessionUser,classroomId:string,d
  const [s]=await q.query(`insert into bell_sessions(classroom_id,season_id,instructional_date,template_id,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) on conflict(classroom_id,instructional_date) do nothing returning *`,[classroomId,season.id,day,display.template_id,JSON.stringify(display.published_source),w.opensAt,w.deadline,w.closesAt,user.id]);if(!s)throw Error('A Bell Work session already exists on this date. Its question snapshot is preserved.')
  await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at,disposition,exception_note) select $1,s.user_id,s.classroom_id,$2,$3,$5,$6 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId,optional?'not required':'required',optional?'Optional Bell Work':'']);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type,optional});return s
 }
-export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,response:string,expectedRevision:number){
+export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,response:string,expectedRevision:number,expectedQuestion?:string){
  if(user.role!=='student')throw Error('Student authorization required')
  if(typeof response!=='string'||!response.trim()||response.length>10000)throw Error('Enter a response of 1–10,000 characters')
+ // A question correction and a student submission must never interleave.
+ await q.query('select id from bell_sessions where id=$1 for share',[sessionId])
  const [r]=await q.query(`select r.*,s.opens_at,s.snapshot,s.instructional_date::text as reward_day,c.campaign_grade from bell_roster r join bell_sessions s on s.id=r.session_id join students st on st.user_id=r.student_id and st.classroom_id=r.classroom_id join classrooms c on c.id=r.classroom_id join app_users u on u.id=st.user_id and u.active where r.session_id=$1 and r.student_id=$2 for update of r`,[sessionId,user.id]);if(!r)throw Error('Bell Work unavailable for your enrolled classroom')
+ if(expectedQuestion!==undefined&&expectedQuestion!==r.snapshot?.body?.bellWork)throw Error('The Bell Work question changed. Read the updated question before submitting.')
  const [{now}]=await q.query('select clock_timestamp() as now');const instant=new Date(now)
  if(instant<new Date(r.opens_at)||instant>new Date(r.closes_at))throw Error('Submission window is closed')
  const optional=r.disposition==='not required'&&openingModeOf(r.snapshot?.body??{})==='written-optional'
