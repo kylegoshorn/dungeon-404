@@ -76,7 +76,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     const [saved] = chosen ? await db.query("select published from classroom_lessons where classroom_id=$1 and published_at >= ($2::date::timestamp at time zone 'America/Indiana/Indianapolis')",[chosen,today]) : []
     const frozen = bell ?? sessions.find(s => String(s.classroom_id) === String(chosen)) ?? sessions[0]
     const parsed = frozen ? lessonInput.safeParse(frozen.snapshot) : null
-    lesson = parsed?.success ? publicLesson(parsed.data) : saved?.published ?? null
+    // Today's display edits remain visible; the assigned opening is still the session snapshot.
+    const original=parsed?.success?publicLesson(parsed.data):null
+    lesson = saved?.published ? (original ? {...saved.published,bellWork:original.bellWork,openingMode:original.openingMode} : saved.published) : original
   }
   const phase = scope.length === 1 ? (await currentPhase(db, String(scope[0].id))).phase : null
   const top = await gradeTopThree(db, gradeClasses.filter(c => c.rankings_enabled).map(c => String(c.id)))
