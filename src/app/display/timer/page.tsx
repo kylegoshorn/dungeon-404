@@ -7,9 +7,10 @@ import '@/components/mission-timer.css'
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Mission Timer · Projector' }
 // Projector: the countdown, an optional label and H.A.L.L. Nothing private (no names, no notes, no student data).
-export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string; clean?: string }> }) {
-  const user = await requireStaff(), db = await getDb()
-  const sp = await searchParams
+export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string; clean?: string; room?: string }> }) {
+  const user = await requireStaff(), sp = await searchParams
+  if(sp.room==='1'||!sp.c)return <main className="display timer-projector room-projector">{sp.clean!=='1'&&<nav className="row"><strong>Classroom Timer</strong><span className="spacer"/><FullscreenButton/></nav>}<MissionTimer roomKey={'d404.projector.v1:'+user.id+':room-timer'} mode="projector"/></main>
+  const db = await getDb()
   const cls = await pickClass(await staffClassrooms(db, user), sp.c)
   if (!cls) return <p>No authorized classroom.</p>
   return <main className="display timer-projector" style={sp.clean === "1" ? {gridTemplateColumns:"1fr",gridTemplateRows:"1fr"} : undefined}>{sp.clean !== "1" && <nav className="row"><strong>{cls.name}</strong><span className="spacer" /><FullscreenButton /></nav>}
