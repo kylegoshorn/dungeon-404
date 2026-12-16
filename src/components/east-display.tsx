@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, kindFor, previousWeek, slideLinks, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
+import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
 
 type Props={storageKey:string;teamName:string;date:string;instructional:boolean;projectorHref:string;projector?:boolean}
 function read(key:string):DisplayState {
@@ -26,13 +26,13 @@ function Screen({teamName,date,day,instructional,projector=false}:{teamName:stri
     <header><strong>{teamName}</strong><span>East Time · {new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</span>{projector&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>{fullError&&<p className="et-full-error" role="status">{fullError}</p>}
     <div className="et-projection-body">
       {slide?<div className="et-slide"><iframe title="Team announcement slides" src={slide.embed} allowFullScreen referrerPolicy="no-referrer" /><div className="et-slide-tools"><a href={slide.view} target="_blank" rel="noreferrer">Open slides separately if sign-in is required</a>{projector&&<button type="button" className="et-slide-full" onClick={e=>{const frame=e.currentTarget.closest(".et-slide")?.querySelector("iframe");if(frame)void fullscreen(frame)}}>⛶ Slide only</button>}</div></div>:<div className="et-slide-placeholder"><strong>Team announcement slides</strong><span>{day?'No slide link has been set.':'Waiting for today’s display to be published.'}</span></div>}
-      <section className="et-activity">
+      {day?.kind!=='announcements'&&<section className="et-activity">
         {!instructional?<h2>No East Time activity scheduled today.</h2>:!day?<><h2>Complete your required classwork first.</h2><p>Today's supplemental activity has not been published.</p></>:<>
           <small>After all required classwork is complete</small>
-          {day.kind==='ela'?<><h2>ELA Journal</h2><p className="et-prompt">{day.prompt}</p><p>Write your response in your composition book.</p></>:day.kind==='math'?<><h2>Math Practice · 15 questions</h2><p className="et-prompt">{day.math?.title??'Review last week’s math concepts.'}</p><p>Complete the assigned PDF on your iPad.</p>{mathUrl&&<a href={mathUrl} target="_blank" rel="noreferrer">Open assigned worksheet</a>}</>:<><h2>Friday Free Choice</h2><p>Once all required work is finished, you may use your iPad for fun.</p></>}
+          {day.kind==='ela'?<><h2>ELA Journal</h2><p className="et-prompt">{day.prompt}</p><p>Write your response in your composition book.</p></>:day.kind==='math'?<><h2>Math Practice · 15 questions</h2><p className="et-prompt">{day.math?.title??'Review last week’s math concepts.'}</p><p>{mathUrl?'Complete the assigned PDF on your iPad.':'Ask your teacher for today’s 15-question worksheet.'}</p>{mathUrl&&<a href={mathUrl} target="_blank" rel="noreferrer">Open assigned worksheet</a>}</>:<><h2>Friday Free Choice</h2><p>Once all required work is finished, you may use your iPad for fun.</p></>}
           {day.kind!=='friday'&&<p className="et-finish">Finished everything? Read your library book.</p>}
         </>}
-      </section>
+      </section>}
     </div>
   </section>
 }
@@ -40,9 +40,10 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
   const [data,setData]=useState<DisplayState>(EMPTY_DISPLAY),[ready,setReady]=useState(false)
   const [slides,setSlides]=useState(''),[prompt,setPrompt]=useState(''),[mathId,setMathId]=useState('')
   const [title,setTitle]=useState(''),[url,setUrl]=useState(''),[week,setWeek]=useState(previousWeek(date)),[message,setMessage]=useState('')
-  const kind=instructional?kindFor(date):null
+  const [override,setOverride]=useState<ActivityOverride>('auto')
+  const kind=resolveActivity(date,instructional,override)
   useEffect(()=>{
-    function load(){const d=read(storageKey);setData(d);setSlides(d.slides);setPrompt(d.days[date]?.prompt??availablePrompts(d.days,date)[0]??'');setMathId(d.days[date]?.math?.id??d.resources.find(r=>r.week===previousWeek(date))?.id??'');setWeek(previousWeek(date));setReady(true)}
+    function load(){const d=read(storageKey);setData(d);setOverride(savedOverride(d.days[date]));setSlides(d.slides);setPrompt(d.days[date]?.prompt??availablePrompts(d.days,date)[0]??'');setMathId(d.days[date]?.math?.id??d.resources.find(r=>r.week===previousWeek(date))?.id??'');setWeek(previousWeek(date));setReady(true)}
     load()
     const sync=(e:StorageEvent)=>{if(e.key===storageKey){if(projector)setData(read(storageKey));else load()}}
     window.addEventListener('storage',sync)
@@ -57,8 +58,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
     if(!kind)return
     if(slides.trim()&&!slideLinks(slides)){setMessage('Enter a Google Slides sharing link, or leave it blank.');return}
     if(kind==='ela'&&!pool.some(p=>p===prompt)){setMessage('Choose an unused journal prompt.');return}
-    if(kind==='math'&&!chosen){setMessage('Choose a worksheet for last week’s math.');return}
-    const snapshot:Published={date,slides:slides.trim(),kind,...(kind==='ela'?{prompt}:{}),...(kind==='math'&&chosen?{math:chosen}:{})}
+    const snapshot:Published={date,slides:slides.trim(),kind,activityOverride:override,...(kind==='ela'?{prompt}:{}),...(kind==='math'&&chosen?{math:chosen}:{})}
     save({...data,slides:slides.trim(),days:{...data.days,[date]:snapshot}},'Published for today. The projector will update.')
   }
   function addResource(){
@@ -127,7 +127,9 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
         <p className="muted">Keep the existing school sharing permissions. If the slide cannot be embedded, open it in its own tab.</p>
         <div className="row"><button className="btn ghost" onClick={()=>{if(!slides.trim()||slideLinks(slides))save({...data,slides:slides.trim()},'Slide setting saved. Publish the daily display to show it.');else setMessage('Use a Google Slides share link.')}}>Save slide setting</button></div>
         <h3>Today's supplemental activity</h3>
-        {!kind?<p>No supplemental activity on this date.</p>:kind==='ela'?<><label>Journal prompt <select value={prompt} onChange={e=>setPrompt(e.target.value)}><option value="">Choose a prompt</option>{pool.map(p=><option key={p}>{p}</option>)}</select></label><div className="row"><button className="btn ghost" onClick={shuffle} disabled={pool.length<2}>Shuffle unused prompt</button><span className="muted">{pool.length} of {JOURNAL_PROMPTS.length} prompts available</span></div></>:kind==='math'?<label>Worksheet from last week (week of {previousWeek(date)})<select value={mathId} onChange={e=>setMathId(e.target.value)}><option value="">Choose a worksheet</option>{resources.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label>:<p>Friday: iPad free choice only after all required work is complete.</p>}
+        <label>Activity override<select value={override} onChange={e=>{setOverride(e.target.value as ActivityOverride);setMessage('Draft updated. Publish when ready.')}}>{ACTIVITY_OPTIONS.map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label>
+        <p className="small muted">Automatic follows the weekday. An override applies only to this date. The projected screen changes only when you publish.</p>
+        {!kind?<p>No supplemental activity on this non-instructional date. Announcements only is available.</p>:kind==='announcements'?<p>Only the team slides will be displayed.</p>:kind==='ela'?<><label>Journal prompt <select value={prompt} onChange={e=>setPrompt(e.target.value)}><option value="">Choose a prompt</option>{pool.map(p=><option key={p}>{p}</option>)}</select></label><div className="row"><button className="btn ghost" onClick={shuffle} disabled={pool.length<2}>Shuffle unused prompt</button><span className="muted">{pool.length} of {JOURNAL_PROMPTS.length} prompts available</span></div></>:kind==='math'?<label>Worksheet from last week (week of {previousWeek(date)})<select value={mathId} onChange={e=>setMathId(e.target.value)}><option value="">No worksheet linked yet</option>{resources.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label>:<p>Friday: iPad free choice only after all required work is complete.</p>}
         <div className="row"><button className="btn primary" disabled={!kind} onClick={publish}>Publish today’s display</button><span className="muted">{data.days[date]?'Published · changes require republishing':'Not published'}</span></div>
         {message&&<p role="status" className="notice">{message}</p>}
       </section>
@@ -138,7 +140,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
         <ul className="et-resource-list">{data.resources.map(r=><li key={r.id}><span>{r.week} · {r.title}</span><button className="btn sm ghost" onClick={()=>save({...data,resources:data.resources.filter(x=>x.id!==r.id)},'Worksheet removed from the library. Published history remains.')}>Remove</button></li>)}</ul>
       </div></details>
       <h3>Published projector preview</h3><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]}/>
-      <details className="panel more"><summary>Published activity history</summary><ul>{Object.values(data.days).sort((a,b)=>b.date.localeCompare(a.date)).map(d=><li key={d.date}>{d.date} · {d.kind==='ela'?d.prompt:d.kind==='math'?d.math?.title:'Friday free choice'}</li>)}</ul></details>
+      <details className="panel more"><summary>Published activity history</summary><ul>{Object.values(data.days).sort((a,b)=>b.date.localeCompare(a.date)).map(d=><li key={d.date}>{d.date} · {d.kind==='ela'?d.prompt:d.kind==='math'?(d.math?.title??'Math practice'):d.kind==='announcements'?'Announcements only':'iPad free choice'}</li>)}</ul></details>
     </div>}
   </>
 }
