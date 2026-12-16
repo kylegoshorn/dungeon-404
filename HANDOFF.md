@@ -5,7 +5,7 @@ Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is rea
 
 ## Pacing Guide & Classroom Display Launch Readiness (`feature/pacing-display-readiness`, preview only)
 
-From `feature/classroom-practicality` @ `8e68527`. Commit and preview: see the **Final** line below. **No migration (existing tables and JSON lesson content only), no hosted database change, nothing deployed to production, `staging` and `main` untouched, no email sent, no environment variable changed, no paid service, no new polling. The real workbook was NOT imported anywhere hosted and is not committed; OASIS not modified.** All testing used fictional data.
+From `feature/classroom-practicality` @ `8e68527`. Code, tests, screenshots and this section: commit `f94ded2`. Preview of `f94ded2` (Vercel READY): https://dungeon-404-dhviidwz0-degenrates.vercel.app · branch alias https://dungeon-404-git-feature-pacing-display-readiness-degenrates.vercel.app (deployment protection unchanged). **No migration (existing tables and JSON lesson content only), no hosted database change, nothing deployed to production, `staging` and `main` untouched, no email sent, no environment variable changed, no paid service, no new polling. The real workbook was NOT imported anywhere hosted and is not committed; OASIS not modified.** All testing used fictional data.
 
 How the teacher uses it (ready for January 5, 2027):
 1. **Curriculum → Quarter setup** (new four-step checklist on the Curriculum page): upload the workbook → review and apply (quarter dates, days off) → create each class’s pacing plan → teach from the display. The order is enforced by the existing flow (plans are built from applied curriculum).
