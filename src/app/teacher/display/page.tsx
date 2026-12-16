@@ -24,8 +24,11 @@ export default async function Page(){
      return p.sessionToday||r?.day===today
    }))
    const locked=locks.some(Boolean)
-   const selected=periods.find(p=>p.publishedToday&&locked)?.publishedKey??defaultDay(items,today,null,periods.map(p=>p.plannedKey).filter((x):x is string=>!!x))
-   return {grade,options,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(Boolean),periods:periods.map(p=>({id:p.id,label:p.label,title:p.publishedToday?p.publishedTitle:null}))}
+   // Resume the last successfully locked numbered curriculum activity, never advance by date alone.
+   const [prior]=await db.query<{item_id:string;day:string}>("select metadata->>'itemId' as item_id, metadata->>'day' as day from audit_log where actor_id=$1 and action='curriculum.lock-grade' and entity_type='grade' and entity_id=$2 and metadata->>'day'<$3 and coalesce(metadata->>'itemId','')<>'' order by metadata->>'day' desc limit 1",[user.id,grade,today])
+   const last=options.find(o=>o.id===prior?.item_id)
+   const selected=locked ? periods.find(p=>p.publishedToday)?.publishedKey??last?.key??null : last?.key??defaultDay(items,today,null,periods.map(p=>p.plannedKey).filter((x):x is string=>!!x))
+   return {grade,options,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(Boolean),periods:periods.map(p=>({id:p.id,label:p.label,title:p.publishedToday?p.publishedTitle:null}))}
  }))
  const schedules:DayClass[]=await Promise.all(classes.map(async c=>{
   const [cal]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade])
