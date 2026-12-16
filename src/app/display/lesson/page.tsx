@@ -43,7 +43,7 @@ function SectionCard({ s, extra }: { s: Section; extra?: React.ReactNode }) {
   </section>
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string; grade?: string; day?: string; p?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string; grade?: string; day?: string; p?: string; clean?: string; scale?: string }> }) {
   const user = await requireStaff(), db = await getDb(), sp = await searchParams, jar = await cookies()
   const classes = await staffClassrooms(db, user)
   if (!classes.length) return <p>No authorized classroom.</p>
@@ -54,6 +54,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const savedPeriod = jar.get(`d404_dp_${grade}`)?.value
   const periodId = byId ? String(byId.id) : sp.p === 'all' || sp.grade ? null : savedPeriod && savedPeriod !== 'all' ? savedPeriod : null
   const today = schoolDate(new Date())
+  const clean = sp.clean === '1'
+  const scale = [.85,1,1.15,1.3,1.5].includes(Number(sp.scale)) ? Number(sp.scale) : 1
   const pacing = await curriculumReady(db)
   const g = pacing ? await gradeDisplay(db, user, grade, { day: sp.day, remembered: rememberedKey(jar.get(`d404_day_${grade}`)?.value, today), periodId, today }) : null
   const gradeClasses = classes.filter(c => c.campaign_grade === grade)
@@ -67,6 +69,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const sessions = (await bellReady(db)) ? await db.query(`select classroom_id, opens_at, deadline, closes_at, snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and instructional_date=$2 order by opens_at`, [JSON.stringify(ids), today]) : []
   const bell = g?.period ? sessions[0] : sessions.find(s => new Date(s.opens_at) <= now && now <= new Date(s.closes_at))
   const timers = (await timerReady(db)) ? await db.query("select classroom_id from mission_timers where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and state<>'idle'", [JSON.stringify(ids)]) : []
+  if (clean) {
+    // Present only today's saved lesson; never silently preview a different workbook day.
+    const chosen = bell?.classroom_id ?? scope.find(c => g?.classes.some(p => p.id === String(c.id) && p.publishedToday))?.id ?? scope[0]?.id
+    const [saved] = chosen ? await db.query("select published from classroom_lessons where classroom_id=$1 and published_at >= ($2::date::timestamp at time zone 'America/Indiana/Indianapolis')",[chosen,today]) : []
+    lesson = saved?.published ?? null
+  }
   const phase = scope.length === 1 ? (await currentPhase(db, String(scope[0].id))).phase : null
   const top = await gradeTopThree(db, gradeClasses.filter(c => c.rankings_enabled).map(c => String(c.id)))
 
@@ -80,22 +88,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       note: c.plannedKey && g?.selected && c.plannedKey !== g.selected ? ` · today’s plan: ${c.plannedLabel}` : c.plannedLabel ? ' · on pace' : '' }))} />
   const foot = <footer className="lp-foot"><span className="gd-links"><Link href={'/display?c=' + (scope[0]?.id ?? '')}>Dungeon display</Link><Link href={'/display/checkpoint?c=' + (scope[0]?.id ?? '')}>CFU projector</Link><Link href={'/display/timer?c=' + (scope[0]?.id ?? '')}>Mission Timer</Link></span><ProjectorOptions /></footer>
 
-  if (!lesson) return <main className="lesson-projector lp gd"><AutoRefresh seconds={8} />{nav}
-    <div className="lp-empty"><h1>Welcome to class</h1><p>{pacing ? `Import the ${grade} grade pacing guide (Curriculum) to browse its days here, or type today’s display in Bell Work & Display.` : 'Today’s lesson will appear here.'}</p></div>{foot}</main>
+  if (!lesson) return <main className="lesson-projector lp gd"><AutoRefresh seconds={8} />{!clean && nav}
+    <div className="lp-empty"><h1>Welcome to class</h1><p>{clean ? 'Waiting for today’s lesson to be locked in.' : pacing ? `Import the ${grade} grade pacing guide (Curriculum) to browse its days here, or type today’s display in Bell Work & Display.` : 'Today’s lesson will appear here.'}</p></div>{!clean && foot}</main>
 
-  const sections = sectionsOf(lesson, grade, bell?.q ?? g?.question ?? null)
+  const sections = sectionsOf(lesson, grade, bell?.q ?? (clean ? null : g?.question) ?? null)
   const written = sections[0].title.startsWith('Bell Work') && !sections[0].note
   const clock = bell && written && <BellCountdown big deadline={new Date(bell.deadline).toISOString()} opensAt={new Date(bell.opens_at).toISOString()} closesAt={new Date(bell.closes_at).toISOString()} serverNow={now.toISOString()} />
   const status = g?.source ? <span className="gd-status live">Published to students · {g.source.published.join(', ')}</span>
     : g ? <span className="gd-status preview">Preview · not published to student devices</span> : null
-  const dayName = g?.source?.custom ? 'Today’s custom display' : g?.items.find(i => i.key === g.selected)?.label.split(' · ')[0]
+  const dayName = clean ? lesson.dayLabel : g?.source?.custom ? 'Today’s custom display' : g?.items.find(i => i.key === g.selected)?.label.split(' · ')[0]
 
-  return <main className={`lesson-projector lp gd${phase ? ' phase-' + phase : ''}`}><AutoRefresh seconds={8} />{nav}
+  return <main className={`lesson-projector lp gd${phase ? ' phase-' + phase : ''}`} style={clean ? ({'--lp-scale':scale} as React.CSSProperties) : undefined}><AutoRefresh seconds={8} />{!clean && nav}
     <header className="lp-top gd-head"><div>
       <div className="lp-eyebrow">{grade} Grade{g?.period ? ` · ${g.period.label}` : ''}{dayName ? ` · ${dayName}` : lesson.dayLabel ? ` · ${lesson.dayLabel}` : ''}{lesson.curriculumWorld ? ` · ${lesson.curriculumWorld}` : ''}</div>
       <h1>{lesson.title}</h1>
       {lesson.objectives?.trim() && <p className="gd-objective"><strong>Objective</strong> {lesson.objectives}</p>}
-    </div><div className="lp-status">{status}<ProjectorClock /></div></header>
+    </div><div className="lp-status">{!clean && status}<ProjectorClock /></div></header>
     {(lesson.location || lesson.announcements?.trim()) && <div className="gd-notes">
       {lesson.location && <p className="lp-location" role="note">📍 Today we meet in: <strong>{lesson.location}</strong></p>}
       {lesson.announcements?.trim() && <p className="gd-announce" role="note">📣 {lesson.announcements}</p>}
@@ -115,6 +123,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         {timers[0] && <section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector" /></section>}
       </aside>}
     </div>
-    {foot}
+    {!clean && foot}
   </main>
 }
