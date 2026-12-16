@@ -101,19 +101,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       {lesson.announcements?.trim() && <p className="gd-announce" role="note">📣 {lesson.announcements}</p>}
     </div>}
     {phase === 'cfu' && <section className="lp-banner">Check for understanding · answer on your device</section>}
-    <div className="gd-main">
+    <div className={`gd-main${!gradeClasses.some(c => c.rankings_enabled) && !timers.length ? ' no-side' : ''}`}>
       <div className="gd-sections">
         <SectionCard s={sections[0]} extra={clock} />
         {sections.slice(1).map(s => <SectionCard key={s.key} s={s} />)}
       </div>
-      <aside className="gd-side">
-        <section className="lp-card tone-gold gd-top3" aria-label={`${grade} grade top three`}>
+      {(gradeClasses.some(c => c.rankings_enabled) || timers.length > 0) && <aside className="gd-side">
+        {gradeClasses.some(c => c.rankings_enabled) && <section className="lp-card tone-gold gd-top3" aria-label={`${grade} grade top three`}>
           <h2>{grade} Grade · Top 3</h2>
           {top.length ? <ol>{top.map(r => <li key={r.rank + r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>
             : <p className="lp-sub">{gradeClasses.some(c => c.rankings_enabled) ? 'No XP earned yet this season.' : 'Rankings are off for this grade.'}</p>}
-        </section>
+        </section>}
         {timers[0] && <section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector" /></section>}
-      </aside>
+      </aside>}
     </div>
     {foot}
   </main>
