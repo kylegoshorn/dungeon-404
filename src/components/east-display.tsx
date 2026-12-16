@@ -9,7 +9,7 @@ function read(key:string):DisplayState {
     return raw&&typeof raw.slides==='string'&&Array.isArray(raw.resources)&&raw.days&&typeof raw.days==='object'?raw:EMPTY_DISPLAY
   } catch {return EMPTY_DISPLAY}
 }
-function Screen({teamName,date,day,instructional,projector=false}:{teamName:string;date:string;day?:Published;instructional:boolean;projector?:boolean}) {
+function Screen({teamName,date,day,slideUrl,instructional,projector=false}:{teamName:string;date:string;day?:Published;slideUrl:string;instructional:boolean;projector?:boolean}) {
   const [full,setFull]=useState(false),[fullError,setFullError]=useState('')
   useEffect(()=>{const sync=()=>setFull(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[])
   async function fullscreen(target:Element=document.documentElement){
@@ -20,12 +20,12 @@ function Screen({teamName,date,day,instructional,projector=false}:{teamName:stri
       else setFullError('Use your browser’s full-screen command.')
     }catch{setFullError('Full screen is blocked. Use your browser’s full-screen command.')}
   }
-  const slide=day?slideLinks(day.slides):null
+  const slide=slideLinks(slideUrl)
   const mathUrl=day?.math?worksheetLink(day.math.url):null
   return <section className="et-projection" aria-label="East Time classroom display">
     <header><strong>{teamName}</strong><span>East Time · {new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</span>{projector&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>{fullError&&<p className="et-full-error" role="status">{fullError}</p>}
     <div className="et-projection-body">
-      {slide?<div className="et-slide"><iframe title="Team announcement slides" src={slide.embed} allowFullScreen referrerPolicy="no-referrer" /><div className="et-slide-tools"><a href={slide.view} target="_blank" rel="noreferrer">Open slides separately if sign-in is required</a>{projector&&<button type="button" className="et-slide-full" onClick={e=>{const frame=e.currentTarget.closest(".et-slide")?.querySelector("iframe");if(frame)void fullscreen(frame)}}>⛶ Slide only</button>}</div></div>:<div className="et-slide-placeholder"><strong>Team announcement slides</strong><span>{day?'No slide link has been set.':'Waiting for today’s display to be published.'}</span></div>}
+      {slide?<div className="et-slide"><iframe title="Team announcement slides" src={slide.embed} allowFullScreen referrerPolicy="no-referrer" /><div className="et-slide-tools"><a href={slide.view} target="_blank" rel="noreferrer">Open slides separately if sign-in is required</a>{projector&&<button type="button" className="et-slide-full" onClick={e=>{const frame=e.currentTarget.closest(".et-slide")?.querySelector("iframe");if(frame)void fullscreen(frame)}}>⛶ Slide only</button>}</div></div>:<div className="et-slide-placeholder"><strong>Team announcement slides</strong><span>No recurring slide link has been saved.</span></div>}
       {day?.kind!=='announcements'&&<section className="et-activity">
         {!instructional?<h2>No East Time activity scheduled today.</h2>:!day?<><h2>Complete your required classwork first.</h2><p>Today's supplemental activity has not been published.</p></>:<>
           <small>After all required classwork is complete</small>
@@ -56,10 +56,10 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
   function shuffle(){const options=pool.filter(p=>p!==prompt);if(!options.length){setMessage('No unused alternatives remain.');return}setPrompt(options[Math.floor(Math.random()*options.length)]);setMessage('Draft updated. Publish when ready.')}
   function publish(){
     if(!kind)return
-    if(slides.trim()&&!slideLinks(slides)){setMessage('Enter a Google Slides sharing link, or leave it blank.');return}
+    if(slides.trim()!==data.slides){setMessage('Save the recurring slide link first, or cancel the link edit.');return}
     if(kind==='ela'&&!pool.some(p=>p===prompt)){setMessage('Choose an unused journal prompt.');return}
-    const snapshot:Published={date,slides:slides.trim(),kind,activityOverride:override,...(kind==='ela'?{prompt}:{}),...(kind==='math'&&chosen?{math:chosen}:{})}
-    save({...data,slides:slides.trim(),days:{...data.days,[date]:snapshot}},'Published for today. The projector will update.')
+    const snapshot:Published={date,slides:data.slides,kind,activityOverride:override,...(kind==='ela'?{prompt}:{}),...(kind==='math'&&chosen?{math:chosen}:{})}
+    save({...data,days:{...data.days,[date]:snapshot}},'Published for today. The projector will update.')
   }
   function addResource(){
     const valid=worksheetLink(url)
@@ -119,16 +119,16 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 
 @media(prefers-reduced-motion:reduce){.et-projection *{scroll-behavior:auto!important}}
     `}</style>
-    {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} projector/></main>:<div className="stack">
+    {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} projector/></main>:<div className="stack">
       <div className="page-head"><div><div className="kicker">East Time · projector</div><h2>Daily display</h2></div><a className="btn primary" href={projectorHref} target="_blank" rel="noopener">Open projector</a></div>
       <p className="notice">Demo display: settings and published activities stay in this browser. Open the projector on the same computer and browser. Use fictional or approved non-sensitive instructional content only. No student data belongs here.</p>
       <section className="panel stack">
-        <h3>Team slides</h3><label>Existing Google Slides share link<input type="url" value={slides} onChange={e=>setSlides(e.target.value)} placeholder="https://docs.google.com/presentation/d/…/edit" /></label>
-        <p className="muted">Keep the existing school sharing permissions. If the slide cannot be embedded, open it in its own tab.</p>
-        <div className="row"><button className="btn ghost" onClick={()=>{if(!slides.trim()||slideLinks(slides))save({...data,slides:slides.trim()},'Slide setting saved. Publish the daily display to show it.');else setMessage('Use a Google Slides share link.')}}>Save slide setting</button></div>
+        <details className="panel more" open={!data.slides||undefined}><summary>Recurring team slides {data.slides?"· Saved":"· Set up once"}</summary><div className="stack"><label>Google Slides share link<input type="url" value={slides} onChange={e=>setSlides(e.target.value)} placeholder="https://docs.google.com/presentation/d/…/edit" /></label>
+        <p className="muted">Save once. The same presentation appears every day, even before you publish the supplemental activity. Keep existing school sharing permissions. If embedding is blocked, open it separately.</p>
+        <div className="row"><button className="btn ghost" onClick={()=>{if(!slides.trim()||slideLinks(slides))save({...data,slides:slides.trim()},'Recurring slide link saved. It will appear on the projector every day.');else setMessage('Use a Google Slides share link.')}}>Save recurring slide link</button><button className="btn ghost" onClick={()=>setSlides(data.slides)} disabled={slides===data.slides}>Cancel link edit</button></div></div></details>
         <h3>Today's supplemental activity</h3>
         <label>Activity override<select value={override} onChange={e=>{setOverride(e.target.value as ActivityOverride);setMessage('Draft updated. Publish when ready.')}}>{ACTIVITY_OPTIONS.map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label>
-        <p className="small muted">Automatic follows the weekday. An override applies only to this date. The projected screen changes only when you publish.</p>
+        <p className="small muted">Automatic follows the weekday. An override applies only to this date. The supplemental activity changes only when you publish; the saved presentation is always shown.</p>
         {!kind?<p>No supplemental activity on this non-instructional date. Announcements only is available.</p>:kind==='announcements'?<p>Only the team slides will be displayed.</p>:kind==='ela'?<><label>Journal prompt <select value={prompt} onChange={e=>setPrompt(e.target.value)}><option value="">Choose a prompt</option>{pool.map(p=><option key={p}>{p}</option>)}</select></label><div className="row"><button className="btn ghost" onClick={shuffle} disabled={pool.length<2}>Shuffle unused prompt</button><span className="muted">{pool.length} of {JOURNAL_PROMPTS.length} prompts available</span></div></>:kind==='math'?<label>Worksheet from last week (week of {previousWeek(date)})<select value={mathId} onChange={e=>setMathId(e.target.value)}><option value="">No worksheet linked yet</option>{resources.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label>:<p>Friday: iPad free choice only after all required work is complete.</p>}
         <div className="row"><button className="btn primary" disabled={!kind} onClick={publish}>Publish today’s display</button><span className="muted">{data.days[date]?'Published · changes require republishing':'Not published'}</span></div>
         {message&&<p role="status" className="notice">{message}</p>}
@@ -139,7 +139,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
         <button className="btn ghost" onClick={addResource}>Add worksheet link</button>
         <ul className="et-resource-list">{data.resources.map(r=><li key={r.id}><span>{r.week} · {r.title}</span><button className="btn sm ghost" onClick={()=>save({...data,resources:data.resources.filter(x=>x.id!==r.id)},'Worksheet removed from the library. Published history remains.')}>Remove</button></li>)}</ul>
       </div></details>
-      <h3>Published projector preview</h3><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]}/>
+      <h3>Projector preview</h3><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides}/>
       <details className="panel more"><summary>Published activity history</summary><ul>{Object.values(data.days).sort((a,b)=>b.date.localeCompare(a.date)).map(d=><li key={d.date}>{d.date} · {d.kind==='ela'?d.prompt:d.kind==='math'?(d.math?.title??'Math practice'):d.kind==='announcements'?'Announcements only':'iPad free choice'}</li>)}</ul></details>
     </div>}
   </>
