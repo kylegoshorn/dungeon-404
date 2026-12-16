@@ -78,7 +78,8 @@ export function WorkspaceShell({
   const scoped = (href: string) => {
     const url = parsed(href)
     if (teacher && scope) {
-      if (!scope.all && scope.cls) url.searchParams.set('c', scope.cls.id)
+      if (url.pathname === '/teacher/bell-display' && url.searchParams.get('tab') === 'responses') { url.searchParams.delete('c'); url.searchParams.set('grade', scope.grade) }
+      else if (!scope.all && scope.cls) url.searchParams.set('c', scope.cls.id)
       else url.searchParams.set('grade', scope.grade)
     }
     return url.pathname + url.search + url.hash
@@ -122,7 +123,7 @@ export function WorkspaceShell({
     setCollapsed(next)
     try { localStorage.setItem('d404.sidebar', next ? 'collapsed' : 'open') } catch {}
   }
-  const toolActive = (href: string) => path === href || path.startsWith(href + '/')
+  const toolActive = (href: string) => matches(href) >= 0
   // Progressive disclosure: only the workspace you are in starts expanded.
   useEffect(() => {
     if (current?.group) setOpen(current.group)
@@ -313,11 +314,11 @@ export function WorkspaceShell({
             )}
           </nav>
           {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/display' && (
-            <div className="scope-choice" role="group" aria-label="Grade and class period">
+            <div className="scope-choice" role="group" aria-label={path === "/teacher/bell-display" && params.get("tab") === "responses" ? "Grade" : "Grade and class period"}>
               <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
                 {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
               </select>
-              <select
+              {!(path === "/teacher/bell-display" && params.get("tab") === "responses") && <select
                 aria-label="Class period"
                 value={kind === 'grade' ? (scope.all ? 'all' : selected) : kind === 'choose' ? (scope.cls?.id ?? '') : (oneClass?.id ?? '')}
                 onChange={(e) => choose(e.target.value)}
@@ -325,7 +326,7 @@ export function WorkspaceShell({
                 {kind === 'grade' && scope.gradeClasses.length > 1 && <option value="all">All {scope.grade} classes</option>}
                 {kind === 'choose' && !scope.cls && <option value="" disabled>Choose a period</option>}
                 {scope.gradeClasses.map((c) => <option key={c.id} value={c.id}>{periodLabel(c)}</option>)}
-              </select>
+              </select>}
             </div>
           )}
           {children}
