@@ -112,7 +112,7 @@ test('top toolbar: exactly five daily workspaces (CFU added); East Time ignores 
   assert.ok(!timer.includes('WorkspaceTabs') && !timer.includes('ClassBar') && timer.includes('projectorHref') && timer.includes('ChooseClass'))
   assert.match(tabs('src/app/teacher/bell-display/page.tsx'), /'Today’s Lesson'\], \['customize', 'Customize Display'\], \['responses', 'Responses'\]/)
   assert.match(tabs('src/app/teacher/xp/page.tsx'), /\['upload', 'Weekly Upload'\], \['classes', 'Students'\], \['seating', 'Seating Chart'\]/)
-  assert.match(tabs('src/app/teacher/east-time/page.tsx'), /\['today', 'Today'\], \['history', 'History'\], \['manage', 'Manage'\]/)
+  assert.match(tabs('src/app/teacher/east-time/page.tsx'), /\['today', 'Today'\], \['display', 'Display'\], \['history', 'History'\], \['manage', 'Manage'\]/)
   const shell = tabs('src/components/navigation/shell.tsx')
   assert.ok(shell.includes("localStorage.setItem('d404.sidebar'") && shell.includes('aria-label="Daily tools"'))
 })
