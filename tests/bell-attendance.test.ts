@@ -12,6 +12,16 @@ test('live attendance, bulk correction, self-report privacy, accommodations, dis
  const roster=await db.query('select user_id from students where classroom_id=$1 limit 3',[cls.id]);const ids=roster.map(r=>r.user_id)
  await db.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at) select $1,user_id,classroom_id,now()-interval '1 minute',now()+interval '1 hour' from students where classroom_id=$2`,[s.id,cls.id])
  const apply=(kind:string,value:string,list=ids,extra={})=>db.tx(q=>attendanceAction(q,teacher,{sessionId:s.id,ids:list,kind,value,...extra}))
+ // Batch selection preserves notes and changes only explicitly selected students.
+ await apply('attendance','present',[ids[0]],{note:'Existing private note'})
+ await apply('attendance','absent',[ids[0],ids[1]],{preserveNote:true})
+ const batch=await db.query('select student_id,status,note from bell_attendance where session_id=$1',[s.id])
+ assert.equal(batch.length,2)
+ assert.ok(batch.every(r=>r.status==='absent'))
+ assert.equal(batch.find(r=>r.student_id===ids[0])?.note,'Existing private note')
+ assert.ok(!batch.some(r=>r.student_id===ids[2]))
+ const [requirement]=await db.query('select disposition from bell_roster where session_id=$1 and student_id=$2',[s.id,ids[0]])
+ assert.equal(requirement.disposition,'required')
  // Teachers can mark absence before any response; no timer or submission condition.
  await apply('attendance','absent');let rows=await db.query('select * from bell_attendance where session_id=$1',[s.id]);assert.equal(rows.length,3);assert.ok(rows.every(r=>r.status==='absent'))
  const student={id:ids[0],role:'student'} as SessionUser
