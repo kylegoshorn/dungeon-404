@@ -12,7 +12,7 @@ import './command-center.css'
 import './lessons/lessons.css'
 
 export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:string;grade?:string}>}) {
-  const gate=await classGate('Today’s Classroom',await searchParams,id=>`/teacher?c=${id}`)
+  const gate=await classGate('Today’s Classroom',await searchParams,id=>`/teacher/today?c=${id}`)
   if(gate.el)return gate.el
   const user=await requireStaff(), db=await getDb()
   const classes=await staffClassrooms(db,user)
@@ -33,7 +33,7 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
   const href=(path:string)=>path+(path.includes('?')?'&':'?')+'c='+cls.id
   const actions=[['Live Bell Work & recap','/teacher/bell-work'],['Today’s lesson','/teacher/pacing'],['Lesson Library','/teacher/lessons'],['Lesson projector','/display/lesson'],['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
   return <div className="command-center stack">
-    <TodayClassroom db={db} user={user} classes={classes as never} cls={cls as never}/>
+    <TodayClassroom db={db} user={user} classes={classes as never} cls={cls as never} base="/teacher/today"/>
     <details className="more"><summary>Class overview, recent rewards and all shortcuts · {cls.name}</summary><div className="stack">
     <div className="command-metrics">
       <section className="panel"><h2>Instruction</h2><strong>{state?.week?`Week ${state.week} · ${WORLDS[state.world-1].name}`:'Calendar not configured'}</strong><p>Upcoming encounter: {state&&!state.finished?`Week ${[3,6,9].find(w=>w>=state.week)??9}`:'View Season Control'}</p></section>
