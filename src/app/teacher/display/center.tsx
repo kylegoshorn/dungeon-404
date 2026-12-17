@@ -22,7 +22,7 @@ function GradeCard({g,today,show,showing}:{g:Group;today:string;show:()=>void;sh
  }
  const unlock=()=>start(async()=>{setMsg('');const r=await gradeLessonAction('unlock',{grade:g.grade,date:today});if(!r.ok){setMsg(r.error);return}setRevision(r.result as Revision)})
  const relock=()=>{if(!revision)return;start(async()=>{const r=await gradeLessonAction('relock',{grade:g.grade,date:today,fields:revision.fields,versions:revision.versions});if(!r.ok){setMsg(r.error);return}setRevision(null);setMsg('Saved and locked again. The projector will refresh automatically.');router.refresh()})}
- return <section className="panel stack"><div className="row"><h2>{g.grade} Grade</h2><span className="spacer"/><strong>{revision?'Unlocked for editing':locked?'Locked for today':'Not locked'}</strong>{locked&&!revision&&<button className="btn ghost" disabled={busy} onClick={unlock}>Unlock</button>}</div>
+ return <section id={'prepare-'+g.grade} className="panel stack" style={{scrollMarginTop:96}}><div className="row"><h2>{g.grade} Grade</h2><span className="spacer"/><strong>{revision?'Unlocked for editing':locked?'Locked for today':'Not locked'}</strong>{locked&&!revision&&<button className="btn ghost" disabled={busy} onClick={unlock}>Unlock</button>}</div>
  <p className="small muted">{g.periods.map(p=>p.label+(p.title?' · '+p.title:'')).join(' | ')}</p>
  {g.partial&&<p className="notice warn">Some periods were already prepared separately. Review those sessions in Bell Work; this screen will not overwrite them.</p>}
  {g.lastLesson&&<p className="small muted">Last locked curriculum lesson: <strong>{g.lastLesson.label}</strong> · {g.lastLesson.date}</p>}
