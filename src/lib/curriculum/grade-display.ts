@@ -58,15 +58,15 @@ export async function gradeClasses(q: Queryable, user: SessionUser, grade: strin
  *  OASIS tie order (rankRows), zero XP is never ranked, students who hid themselves from boards are excluded, and
  *  only classes whose teacher turned class rankings on are included. Computed during the page render (no polling). */
 export async function gradeProjectorBoard(q: Queryable, classIds: string[]) {
-  if (!classIds.length) return {top:[],tags:[]}
+  if (!classIds.length) return {top:[],crawlers:[]}
   const hidden = (await recognitionReady(q)) ? 'and not exists (select 1 from recognition_prefs p where p.student_id=s.user_id and p.hide_from_boards)' : ''
   const rows = await q.query<{ id: string; tag: string; xp: number; level: number }>(`select s.user_id as id, s.crawler_name as tag, s.xp, s.level
     from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) ${hidden}`, [JSON.stringify(classIds)])
   const top=rankRows(rows.map(r => ({ ...r, xp: Number(r.xp) }))).filter(r => r.rank <= 3).slice(0, 3).map(r => ({ rank: r.rank, tag: r.tag, xp: r.xp }))
-  // A recognition roll, not a bottom-to-top public ranking. Include zero-XP crawlers.
-  // Never return IDs, real names, scores outside Top 3, or private activity.
-  const tags=[...new Set(rows.map(r=>r.tag))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}))
-  return {top,tags}
+  // Alphabetical recognition roll with game XP, including zero-XP crawlers.
+  // Respect class rankings settings and individual opt-outs; never return IDs, real names or private activity.
+  const crawlers=rows.map(r=>({tag:r.tag,xp:Number(r.xp)})).sort((a,b)=>a.tag.localeCompare(b.tag,undefined,{sensitivity:'base'}))
+  return {top,crawlers}
 }
 export async function gradeTopThree(q: Queryable, classIds: string[]) {
   return (await gradeProjectorBoard(q,classIds)).top

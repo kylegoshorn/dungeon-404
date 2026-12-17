@@ -80,3 +80,41 @@
 .lesson-projector.oasis-classic .mission-question h2{border-bottom:0}
 .lesson-projector.oasis-classic .mission-rank li{border:1px solid #7495aa}
 .lesson-projector.oasis-classic .mission-rank li:first-child{border-color:#e0bc70}
+
+/* Dungeon Crawl neon edition: retain the uncluttered layout and projector-safe fit,
+   brighten functional boundaries, and use the already bundled sci-fi display font. */
+.lesson-projector.lp.gd.mission-projector.oasis-classic{--hud-cyan:#43f5ff;--hud-gold:#ffe052;--hud-purple:#e0a0ff;background:radial-gradient(ellipse at 8% 0%,#17365a 0,transparent 48%),#060c19;color:#f8fcff}
+.lesson-projector.oasis-classic .mission-logo,.lesson-projector.oasis-classic .mission-panel h2,.lesson-projector.oasis-classic .mission-details .lp-card h2,.lesson-projector.oasis-classic .mission-hero h1,.lesson-projector.oasis-classic .mission-eyebrow{font-family:var(--f-display),'Trebuchet MS',sans-serif;font-weight:700}
+.lesson-projector.oasis-classic .mission-logo{font-size:calc(clamp(1.45rem,2.8vw,3.2rem)*var(--s));font-style:italic;letter-spacing:-.045em;color:#effbff;text-shadow:0 0 13px #3befff55}
+.lesson-projector.oasis-classic .mission-logo b{color:#ffe052;text-shadow:0 0 12px #ffdb4560}
+.lesson-projector.oasis-classic .mission-brand small{color:#61e8fc;font-family:var(--f-mono),monospace;letter-spacing:.08em}
+.lesson-projector.oasis-classic .mission-hero{border-color:#45e9ff}
+.lesson-projector.oasis-classic .mission-hero-body{border:1px solid #3b91b7;background:#10243e}
+.lesson-projector.oasis-classic .mission-panel,.lesson-projector.oasis-classic .mission-details .lp-card{--neon:#52d7ff;border:2px solid var(--neon);background:#101c31;box-shadow:0 0 7px color-mix(in srgb,var(--neon) 23%,transparent)}
+.lesson-projector.oasis-classic .mission-panel h2,.lesson-projector.oasis-classic .mission-details .lp-card h2{color:var(--neon);border-bottom-color:color-mix(in srgb,var(--neon) 48%,#15263b)}
+.lesson-projector.oasis-classic .mission-opening{--neon:#43f5ff;border-width:3px;background:#09283a;box-shadow:0 0 12px #35efff42}
+.lesson-projector.oasis-classic .mission-agenda{--neon:#ffe052}
+.lesson-projector.oasis-classic .mission-hall{--neon:#cda1ff}
+.lesson-projector.oasis-classic .mission-rank{--neon:#ffe052}
+.lesson-projector.oasis-classic .classic-roll{--neon:#50ffd0}
+.lesson-projector.oasis-classic .mission-announcements{--neon:#ffa76b}
+.lesson-projector.oasis-classic .sec-success{--neon:#77f6a2}
+.lesson-projector.oasis-classic .sec-standards{--neon:#d5a3ff}
+.lesson-projector.oasis-classic .sec-turnIn{--neon:#55dfff}
+.lesson-projector.oasis-classic .mission-rank li:first-child{background:#473919;border-color:#ffe052}
+.lesson-projector.oasis-classic .mission-rank li:nth-child(2){border-color:#d5edff}
+.lesson-projector.oasis-classic .mission-rank li:nth-child(3){border-color:#ffae76}
+.lesson-projector.oasis-classic .gd-rank,.lesson-projector.oasis-classic .gd-xp,.lesson-projector.oasis-classic .mission-dial-face strong{font-family:var(--f-mono),monospace}
+.lesson-projector.oasis-classic .gd-xp{opacity:1;color:#ffe995}
+.lesson-projector.oasis-classic .mission-question p{font-size:calc(clamp(1.9rem,3.5vw,4.25rem)*var(--s))}
+.lesson-projector.oasis-classic .mission-question h2{border-bottom:0}
+.lesson-projector.oasis-classic .mission-dial{box-shadow:0 0 13px #43f5ff35}
+.lesson-projector.oasis-classic .mission-dial-face{background:#071729}
+.lesson-projector.oasis-classic .classic-roll{min-height:0}
+.lesson-projector.oasis-classic .classic-roll-window{--roll-line:calc(clamp(26px,3.8vh,42px)*var(--s));height:calc(5*var(--roll-line));flex:1 0 auto;min-height:calc(5*var(--roll-line))}
+.lesson-projector.oasis-classic .classic-roll-track li{gap:8px;white-space:nowrap;border-bottom-color:#29566a;font-size:calc(clamp(1rem,1.4vw,1.55rem)*var(--s))}
+.lesson-projector.oasis-classic .classic-roll-track .roll-dot{color:#50ffd0;flex:none;font-size:.7em}
+.lesson-projector.oasis-classic .classic-roll-track .roll-tag{color:#f3fcff;font-size:1em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lesson-projector.oasis-classic .classic-roll-track .roll-xp{color:#62ffcd;white-space:nowrap;font-family:var(--f-mono),monospace;font-size:.86em;font-variant-numeric:tabular-nums}
+.lesson-projector.oasis-classic .classic-roll-window.moving{mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent)}
+.lesson-projector.oasis-classic .mission-footer{border-top-color:#3f92b8;color:#c5eaff}

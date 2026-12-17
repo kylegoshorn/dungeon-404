@@ -10,11 +10,10 @@ import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
 import { projectorSession } from '@/lib/bell-work/projector-session'
 import { MissionClock } from './mission-clock'
-import { missionLines, progressPercent, hasWrittenPrompt, showTypingReminder } from './mission-model'
+import { missionLines, hasWrittenPrompt, showTypingReminder } from './mission-model'
 import { ProjectorFit } from './projector-fit'
 import { GradeRoll } from './grade-roll'
 import { worldForWeek } from '@/lib/worlds'
-import { gradeTracking, trackRow, type TrackClass } from '@/lib/curriculum/grade-tracking'
 import { broadcastReady } from '@/lib/broadcast'
 import { ProjectorHallAvatar } from '@/components/projector-hall-avatar'
 import { hallPassOf } from '@/lib/hall/pass-quips'
@@ -93,14 +92,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     lesson = saved?.published ? (original ? {...saved.published,bellWork:original.bellWork,openingMode:original.openingMode} : saved.published) : original
   }
   const phase = scope.length === 1 ? (await currentPhase(db, String(scope[0].id))).phase : null
-  const {top,tags}=await gradeProjectorBoard(db,gradeClasses.filter(c=>c.rankings_enabled).map(c=>String(c.id)))
-  // Real grade-wide progress: identical plans and completion confirmed in every period. No fabricated percentages.
-  const tracking:TrackClass[] = pacing ? await Promise.all(gradeClasses.map(async c=>{
-    const [plan]=await db.query('select version from pacing_plans where classroom_id=$1',[c.id])
-    const rows=plan?await db.query('select *,planned_date::text as planned_date from pacing_entries where classroom_id=$1 order by position',[c.id]):[]
-    return {id:String(c.id),label:String(c.name),grade,version:Number(plan?.version??0),rows:rows.map(trackRow),planned:!!plan,flex:0,overflow:0}
-  })): []
-  const progress=gradeTracking(tracking,today)[0]
+  const {top,crawlers}=await gradeProjectorBoard(db,gradeClasses.filter(c=>c.rankings_enabled).map(c=>String(c.id)))
   const [song]=await broadcastReady(db)?await db.query("select b.song_title,b.artist from broadcast_songs b join seasons s on s.id=b.season_id where s.status='active' and b.status in ('open','published') order by (b.status='open') desc,coalesce(b.opened_at,b.published_at) desc limit 1"):[]
 
 
@@ -127,7 +119,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
 
   const week=Number(lesson.week),hasWeek=Number.isInteger(week)&&week>=1&&week<=9,world=worldForWeek(hasWeek?week:1)
   const mission=missionLines(sections[1].text)
-  const percent=progress?.aligned?progressPercent(progress.completed,progress.total):null
   const todayLabel=dayName||lesson.dayLabel
   const prepared=clean||Boolean(g?.source)
   const hallMessage=hallPass.text
@@ -135,7 +126,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const hasAnnouncements=typing||!!song||!!lesson.announcements?.trim()
   return <ProjectorFit enabled={clean}><main className={`lesson-projector lp gd mission-projector oasis-classic${clean?' mission-compact':''}${phase ? ' phase-' + phase : ''}`} style={{'--lp-scale':clean?scale:undefined,'--world-accent':world.accent,'--world-glow':world.glow,'--world-scene':`url(${world.scene})`} as React.CSSProperties}><AutoRefresh seconds={8} />{!clean && nav}
     <header className="mission-hero">
-      <div className="mission-brand"><div className="mission-logo">THE <b>OASIS</b></div><small>DUNGEON 404 · THE CLASSROOM CRAWL</small></div>
+      <div className="mission-brand"><div className="mission-logo">DUNGEON <b>404</b></div><small>THE CLASSROOM CRAWL</small></div>
       <div className="mission-hero-body">
         <div><div className="mission-eyebrow">{hasWeek?`WORLD ${world.number} · ${world.name}`:'CLASSROOM CRAWL'} <span>／</span> {grade.toUpperCase()} GRADE MISSION BRIEFING {g?.period? ' · '+g.period.label:activePeriod?.period?' · PERIOD '+activePeriod.period:''}</div>
         <h1>{lesson.title}</h1>{todayLabel&&<div className="mission-day">{todayLabel}</div>}</div>
@@ -160,8 +151,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       <aside className="mission-sidebar">
         <section className="mission-panel mission-hall"><h2>H.A.L.L. Monitor</h2><div className="mission-hall-body"><div className="gd-hall-art"><ProjectorHallAvatar mood={hallPass.mood}/></div><div className="mission-bubble"><p>{hallMessage}</p><small>Ask before you leave.</small></div></div></section>
         {gradeClasses.some(c=>c.rankings_enabled)&&<section className="mission-panel mission-rank gd-top3"><h2>{grade} Grade · Top 3</h2>{top.length?<ol>{top.map(r=><li key={r.rank+r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>:<p>No XP earned yet this season.</p>}</section>}
-        {gradeClasses.some(c=>c.rankings_enabled)&&<GradeRoll key={grade} grade={grade} tags={tags}/>}
-        <section className="mission-panel mission-progress"><h2>Quarter Progress {hasWeek&&<span>Week {week} of 9</span>}</h2>{percent!==null&&progress?.total?<><div className="mission-progress-label"><span>Quarter completion</span><strong>{percent}%</strong></div><div className="mission-meter" role="progressbar" aria-label="Quarter curriculum completion" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><div style={{width:percent+'%'}}/></div><p>{progress.completed} of {progress.total} activities taught</p></>:<p>Curriculum progress not available yet.</p>}{hasWeek&&<div className="mission-weeks" aria-label={`Lesson week ${week} of 9`}>{Array.from({length:9},(_,i)=><span key={i} className={i+1===week?'current':''}>{i+1}</span>)}</div>}</section>
+        {gradeClasses.some(c=>c.rankings_enabled)&&<GradeRoll key={grade} grade={grade} crawlers={crawlers}/>}
         {hasAnnouncements&&<section className="mission-panel mission-announcements"><h2>Announcements</h2>{typing&&<p><strong>⌨ Typing.com</strong><br/>3 minutes today · 15 minutes per full week</p>}{song&&<p><strong>♫ Weekly song</strong><br/>{String(song.song_title)} · {String(song.artist)}</p>}{lesson.announcements?.trim()&&<p className={fit(lesson.announcements)}>{lesson.announcements}</p>}</section>}
 
         {timers[0]&&<section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector"/></section>}
