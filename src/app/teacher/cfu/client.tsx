@@ -7,8 +7,49 @@ import {
   launchLessonAction, launchAdhocAction, controlAction, updateQuestionAction, saveNotesAction, archiveAction, addQuestionAction,
 } from '@/app/actions/cfu'
 import { Countdown } from './countdown'
+import { previewKey } from '@/lib/cfu/projector-preview'
 
 function liveUrl(classroomId:string,id:unknown){const params=new URLSearchParams(window.location.search);params.delete('grade');params.set('c',classroomId);params.set('tab','live');if(typeof id==='string')params.set('q',id);else params.delete('q');return '/teacher/cfu?'+params.toString()}
+
+let projectorWindow:Window|null=null
+let projectorClass=''
+function showProjector(classroomId:string,questionId?:string){
+ try{
+  if(questionId)localStorage.setItem(previewKey(classroomId),questionId)
+  else localStorage.removeItem(previewKey(classroomId))
+ }catch{}
+ if(!projectorWindow||projectorWindow.closed||projectorClass!==classroomId){
+  projectorWindow=window.open('/display/checkpoint?c='+encodeURIComponent(classroomId),'d404-checkpoint-projector','popup,width=1200,height=800')
+  projectorClass=classroomId
+ }
+ return Boolean(projectorWindow)
+}
+function clearPreview(classroomId:string){try{localStorage.removeItem(previewKey(classroomId))}catch{}}
+export function OpenProjector({classroomId}:{classroomId:string}){
+ return <button type="button" className="btn sm ghost" onClick={()=>showProjector(classroomId)}>Open projector ↗</button>
+}
+export function CfuScopePicker({grade,grades,period,periods,tab,group,lessonId,showArchived}:{grade:string;grades:string[];period:string;periods:{id:string;label:string}[];tab:string;group:string;lessonId:string;showArchived:boolean}){
+ const router=useRouter(),[pending,start]=useTransition()
+ const go=(g:string,c:string,keep:boolean)=>{
+  const q=new URLSearchParams({tab:keep?tab:'bank',g:group})
+  q.set(c?'c':'grade',c||g)
+  if(keep&&lessonId)q.set('l',lessonId)
+  if(showArchived)q.set('archived','1')
+  start(()=>router.push('/teacher/cfu?'+q))
+ }
+ return <section className="panel cfu-scope" aria-label="Grade and class period">
+  <div className="row wrap"><strong>Grade</strong>{grades.map(g=><button key={g} type="button" className={'btn sm '+(g===grade?'primary':'ghost')} aria-pressed={g===grade} disabled={pending} onClick={()=>go(g,'',false)}>{g} Grade</button>)}
+   <label className="cfu-period">Class period <select value={period} disabled={pending} onChange={e=>go(grade,e.target.value,true)}>{!period&&<option value="">Choose a period</option>}{periods.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+   {pending&&<span role="status" className="dim">Updating…</span>}
+  </div>
+ </section>
+}
+export function LessonPicker({value,options,classroomId,grade,group,showArchived}:{value:string;options:{id:string;label:string}[];classroomId:string;grade:string;group:string;showArchived:boolean}){
+ const router=useRouter(),[pending,start]=useTransition()
+ return <div className="cfu-lesson-picker"><label>Lesson <select value={value} disabled={pending} onChange={e=>{
+  const q=new URLSearchParams({g:group,tab:'bank',l:e.target.value});q.set(classroomId?'c':'grade',classroomId||grade);if(showArchived)q.set('archived','1');start(()=>router.push('/teacher/cfu?'+q))
+ }}>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>{pending&&<span role="status" className="dim">Loading lesson and questions…</span>}</div>
+}
 
 type Res = { ok: boolean; error?: string }
 function useAct() {
@@ -40,7 +81,7 @@ export function LaunchSet({ classroomId, lessonId, lessonArchived }: { classroom
   return (
     <div className="stack">
       <div className="row">
-        <button className="btn primary" disabled={pending || lessonArchived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.',id=>router.push(liveUrl(classroomId,id)))}>Launch Q1–Q3 · 90s</button>
+        <button className="btn primary" disabled={pending || lessonArchived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.',id=>{clearPreview(classroomId);router.push(liveUrl(classroomId,id))})}>Launch Q1–Q3 · 90s</button>
         <span className="spacer" />
         <details className="cfu-options"><summary>Set options</summary><div className="stack"><Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} /><button className="btn sm ghost" disabled={pending} onClick={() => act(() => archiveAction({ kind: 'lesson', id: lessonId, archived: !lessonArchived }), lessonArchived ? 'Lesson restored.' : 'Lesson archived.')}>{lessonArchived ? 'Restore lesson' : 'Archive lesson'}</button></div></details>
       </div>
@@ -58,6 +99,8 @@ const NOTE_FIELDS: [string, string][] = [['use_after', 'When to use'], ['student
 export function BankQuestion({ classroomId, lessonId, row, label, point }: { classroomId: string; lessonId: string; row: BankRow; label: string; point: string }) {
   const { act, pending, note, router } = useAct()
   const [mode, setMode] = useState<'view' | 'edit' | 'notes'>('view')
+  const [expanded,setExpanded]=useState(false)
+  const [previewMessage,setPreviewMessage]=useState('')
   const [t, setT] = useState({ ready: 80, review: 60 })
   const [draft, setDraft] = useState({ kind: row.kind, prompt: row.prompt, choices: row.choices.join('\n'), correct: row.correct_choice ?? 0 })
   const [notes, setNotes] = useState<Record<string, string>>(Object.fromEntries(NOTE_FIELDS.map(([k]) => [k, String(row.teacher_notes?.[k] ?? '')])))
@@ -67,16 +110,17 @@ export function BankQuestion({ classroomId, lessonId, row, label, point }: { cla
   const notePayload = () => ({ ...Object.fromEntries(Object.entries(notes).filter(([, v]) => v.trim() !== '')), ...(Object.keys(diagnostics).length ? { diagnostics } : {}), ...(row.teacher_notes?.bubble_reference !== undefined ? { bubble_reference: row.teacher_notes.bubble_reference } : {}) })
   return (
     <article className="cfu-question-card" style={{ opacity: row.archived ? .6 : 1 }}>
-      <div className="row"><strong>{label}</strong><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
+      <div className="row cfu-question-heading"><button type="button" className="btn sm ghost cfu-question-toggle" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);if(!expanded&&classroomId&&!row.archived)setPreviewMessage(showProjector(classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Allow pop-ups, then click Preview on projector.')}}>{expanded?'▾':'▸'} {label}</button><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
         {row.archived && <span className="chip warn">archived</span>}{needsReview && <span className="chip warn">teaching point needs review</span>}</div>
-      <p className="cfu-teaching-point"><strong>When to use:</strong> {point}</p>
+      {expanded&&<><p className="cfu-teaching-point"><strong>When to use:</strong> {point}</p>
       {mode === 'view' && <>
         <p className="cfu-prompt">{row.prompt}</p>
         {row.choices.length > 0 && <details className="cfu-options"><summary>Answer choices &amp; private key</summary><ol type="A">{row.choices.map((c, i) => <li key={i}>{c}{i === row.correct_choice ? ' ✔ (key — private)' : ''}{diagnostics[c] ? <span className="dim"> — {diagnostics[c]}</span> : null}</li>)}</ol></details>}
         {(row.teacher_notes?.students_need_first || row.teacher_notes?.purpose) ? <details><summary>Private teaching notes</summary>
           {NOTE_FIELDS.map(([k, l]) => row.teacher_notes?.[k] ? <p key={k}><strong>{l}:</strong> {String(row.teacher_notes[k])}</p> : null)}</details> : null}
         <div className="row">
-          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>router.push(liveUrl(classroomId,id)))}>Launch {label} · {row.kind==='short'?'60s':'30s'}</button>
+          <button type="button" className="btn sm ghost" disabled={!classroomId||row.archived} onClick={()=>setPreviewMessage(showProjector(classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Allow pop-ups, then try again.')}>Preview on projector</button>
+          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{clearPreview(classroomId);router.push(liveUrl(classroomId,id))})}>Launch {label} · {row.kind==='short'?'60s':'30s'}</button>
           <span className="spacer" />
           <details className="cfu-options"><summary>Question options</summary><div className="row wrap">{row.kind !== 'short' && <Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} />}
           <button className="btn xs ghost" onClick={() => setMode('edit')}>Edit</button>
@@ -100,7 +144,8 @@ export function BankQuestion({ classroomId, lessonId, row, label, point }: { cla
           {needsReview && <button type="button" className="btn sm" disabled={pending} onClick={() => act(() => saveNotesAction({ id: row.id, notes: notePayload(), acknowledge: true }), 'Teaching point marked reviewed.', () => setMode('view'))}>Save &amp; mark reviewed</button>}
           <button type="button" className="btn sm ghost" onClick={() => setMode('view')}>Cancel</button></div>
       </form>}
-      {note}
+      {previewMessage&&<p role="status" className="dim">{previewMessage}</p>}
+      {note}</>}
     </article>
   )
 }
@@ -111,7 +156,7 @@ export function AdhocForm({ classroomId }: { classroomId: string }) {
   const choices = f.kind === 'boolean' ? ['True', 'False'] : f.choices.split('\n').map(s => s.trim()).filter(Boolean)
   const scored = f.mode === 'check' && (f.kind === 'multiple' || f.kind === 'boolean')
   return (
-    <form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null } }), 'Launched.',id=>router.push(liveUrl(classroomId,id))) }}>
+    <form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null } }), 'Launched.',id=>{clearPreview(classroomId);router.push(liveUrl(classroomId,id))}) }}>
       <div className="row">
         <label>Mode <select value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option value="check">Live Check (scored)</option><option value="poll">Live Poll (unscored)</option></select></label>
         <label>Type <select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="multiple">Multiple choice</option><option value="boolean">True / False</option><option value="short">Short response</option><option value="confidence">Confidence (10 s)</option></select></label>
@@ -150,7 +195,7 @@ export function LivePanel({ id }: { id: string }) {
     if (!r.ok) setErr(body.error ?? 'Unavailable'); else { setErr(null); setView(body) }
   }, [current, round])
   useEffect(() => { void load() }, [load])
-  usePoll(load, 3000, { immediate: false }) // paused while the tab is hidden
+  usePoll(load, () => view?.board.status==='open'?1000:3000, { immediate: false }) // paused while the tab is hidden
   if (err) return <p className="notice err">{err}</p>
   if (!view) return <p className="muted">Loading…</p>
   const q = view.question, p = view.preview, b = view.board

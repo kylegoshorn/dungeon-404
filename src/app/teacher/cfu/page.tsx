@@ -7,7 +7,7 @@ import { WorkspaceHead, Help } from '../workspace-ui'
 import { WORLD_GROUPS, TEACHER_NAME, STUDENT_NAME, teachingPoint, questionLabel, isUuid, type TeacherNotes, type BankKind, type Variant } from '@/lib/cfu/model'
 import { ensureCurriculum } from '@/lib/cfu/curriculum'
 import { lessons as listLessons, lessonQuestions, currentActivity, history } from '@/lib/cfu/server'
-import { BankQuestion, LaunchSet, AdhocForm, LivePanel, type BankRow } from './client'
+import { BankQuestion, LaunchSet, AdhocForm, LivePanel, CfuScopePicker, LessonPicker, OpenProjector, type BankRow } from './client'
 import './cfu.css'
 
 export const metadata = { title: TEACHER_NAME }
@@ -41,12 +41,9 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="stack ws cfu">
-      <WorkspaceHead title="Check for Understanding" scope={cls ? `${gradeLabel(scope.grade)} · ${periodLabel(cls)}` : `${gradeLabel(scope.grade)} question library`}>{cls&&<Link className="btn sm ghost" href={'/display/checkpoint?c='+cls.id} target="_blank" rel="noopener">Open projector ↗</Link>}</WorkspaceHead>
+      <WorkspaceHead title="Check for Understanding" scope={cls ? `${gradeLabel(scope.grade)} · ${periodLabel(cls)}` : `${gradeLabel(scope.grade)} question library`}>{cls&&<OpenProjector classroomId={cls.id}/>}</WorkspaceHead>
       <nav className="cfu-tabs" aria-label="CFU workspace">{tabs.map(([key,label])=><Link key={key} href={href({tab:key})} aria-current={tab===key?'page':undefined}><span>{label}</span>{key==='live'&&active.length>0&&<span className="cfu-live-dot" aria-label="Activity available"/>}</Link>)}</nav>
-      {!cls && <section className="panel row wrap cfu-launch-in" aria-label="Choose a class period to launch">
-        <span>Browse below. To launch a live check, choose a period:</span>
-        {scope.gradeClasses.map(k => <Link key={k.id} className="btn sm primary" href={{ pathname: '/teacher/cfu', query: { c: k.id, g: group, tab, ...(lesson ? { l: lesson.id } : {}) } }}>{periodLabel(k)}</Link>)}
-      </section>}
+      <CfuScopePicker grade={scope.grade} grades={scope.grades} period={cid} periods={scope.gradeClasses.map(k=>({id:k.id,label:periodLabel(k)}))} tab={tab} group={group} lessonId={lesson?.id??''} showArchived={showArchived}/>
       {tab==='live' && (cls ? <section className="panel cfu-live-panel">
         <div className="row wrap"><h2 className="panel-title">Live control</h2><span className="spacer"/>{sp.q&&active.length>0&&<Link className="btn sm ghost" href={href({tab:'live',q:''})}>Return to current check</Link>}<Link className="btn sm ghost" href={href({tab:'bank'})}>Choose another question</Link></div>
         {watching ? <LivePanel key={watching} id={watching} /> : <div className="cfu-empty"><h3>Ready when you are.</h3><p>No check is running for {periodLabel(cls)}.</p><Link className="btn primary" href={href({tab:'bank'})}>Open question bank</Link></div>}
@@ -59,17 +56,12 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
           <Link className="btn sm ghost" href={href({ archived: showArchived ? '' : '1' })}>{showArchived ? 'Hide archived' : 'Show archived'}</Link>
         </nav>
         {!lessons.length ? <p className="muted">No lessons in this world group.</p> : (
-          <form className="row wrap cfu-lesson-picker" action="/teacher/cfu">
-            {Object.entries(where).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}<input type="hidden" name="g" value={group} /><input type="hidden" name="tab" value="bank" />
-            {showArchived && <input type="hidden" name="archived" value="1" />}
-            <label>Lesson <select name="l" defaultValue={lesson?.id}>{lessons.map(l => <option key={l.id} value={l.id}>{`${l.world} · L${l.lesson_number} (Day ${l.pacing_day}) — ${l.lesson_title}${l.archived ? ' [archived]' : ''}`}</option>)}</select></label>
-            <button className="btn sm">Open</button>
-          </form>
+          <LessonPicker key={scope.grade+'-'+group+'-'+(lesson?.id??'')} value={lesson?.id??''} options={lessons.map(l=>({id:l.id,label:`L${l.lesson_number} (${String(l.pacing_day).startsWith('Day')?'':'Day '}${l.pacing_day}) — ${l.lesson_title}${l.archived?' [archived]':''}`}))} classroomId={cid} grade={scope.grade} group={group} showArchived={showArchived}/>
         )}
         <div id="question-bank"/>
         {lesson && (
           <div className="stack">
-            <div className="cfu-lesson-summary"><span className="dim">{lesson.world} · Lesson {lesson.lesson_number} · Day {lesson.pacing_day}</span><h3>{lesson.lesson_title}</h3><p>{lesson.learning_objective}</p><span className="chip">{questions.length} questions</span></div>
+            <div className="cfu-lesson-summary"><span className="dim">{lesson.world} · Lesson {lesson.lesson_number} · {String(lesson.pacing_day).startsWith('Day')?'':'Day '}{lesson.pacing_day}</span><h3>{lesson.lesson_title}</h3><p>{lesson.learning_objective}</p><span className="chip">{questions.length} questions</span></div>
             <LaunchSet classroomId={cid} lessonId={lesson.id} lessonArchived={lesson.archived} />
             {questions.map(q => (
               <BankQuestion key={q.id} classroomId={cid} lessonId={lesson.id} row={q}
@@ -104,7 +96,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
         )}
       </section>}
       {tab==='history'&&!cls&&<p className="panel muted">Choose a class period to view its history.</p>}
-      <Help label="About CFU"><p>Students see this as “{STUDENT_NAME}”. Launch Q1–Q3 together as an objective set (90 s), a single saved question (30 s, reflection 60 s), or an ad-hoc Live Check / Live Poll. Results are private until you end responses and reveal them. Teaching points never leave this page.</p></Help>
+      <Help label="About CFU"><p>Students see this as “{STUDENT_NAME}”. Launch Q1–Q3 together as an objective set (90 s), a single saved question (30 s, reflection 60 s), or an ad-hoc Live Check / Live Poll. Timed saved objective checks automatically reveal when time expires. End early and reveal manually if needed. Reflections and polls retain their existing controls. Teaching points never leave this page.</p></Help>
     </div>
   )
 }

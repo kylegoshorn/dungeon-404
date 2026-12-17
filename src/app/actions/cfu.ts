@@ -92,7 +92,9 @@ export async function submitCheckpointAction(input: { id: string; round: number;
     if (await rateLimited(`act:${user.id}`, 120, 1)) return { ok: false, error: 'Slow down, crawler. The System needs a breather.' }
     if (!isUuid(input.id) || !Number.isInteger(input.round) || !Number.isInteger(input.attempt)) return { ok: false, error: 'Refresh the checkpoint.' }
     const db = await getDb()
-    return { ok: true, data: await db.tx(q => submit(q, user.id, input.id, { round: input.round, attempt: input.attempt, answer: input.answer ?? null, text: input.text ?? null })) }
+    await db.tx(q => submit(q, user.id, input.id, { round: input.round, attempt: input.attempt, answer: input.answer ?? null, text: input.text ?? null }))
+    // A receipt must not leak correctness through a differing XP award.
+    return { ok: true, data: { earned: 0 } }
   } catch (e) {
     return { ok: false, error: e instanceof GameError ? e.message : (e as Error).message === 'Not authorized' ? 'Please sign in again.' : 'Something went wrong. Try again.' }
   }

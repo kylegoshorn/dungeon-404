@@ -313,7 +313,7 @@ export function WorkspaceShell({
               </>
             )}
           </nav>
-          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && (
+          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && path !== '/teacher/cfu' && (
             <div className="scope-choice" role="group" aria-label={path === "/teacher/bell-display" && params.get("tab") === "responses" ? "Grade" : "Grade and class period"}>
               <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
                 {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}

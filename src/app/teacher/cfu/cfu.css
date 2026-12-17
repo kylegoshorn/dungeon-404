@@ -26,3 +26,9 @@
 .cfu-answer-bars>div.correct{border-color:#55df9a}.cfu-answer-bars>div.correct progress{accent-color:#55df9a}.cfu-answer-bars .row{gap:8px}.cfu-answer-bars .row>span:not(.spacer){flex:1;overflow-wrap:anywhere}
 .cfu-roster{border-top:1px solid var(--cfu-line);padding-top:8px}.cfu-empty{padding:28px 12px;text-align:center}.cfu-empty h3{margin:0}.cfu-empty p{margin:10px 0 16px}
 @media(max-width:700px){.cfu-metrics{grid-template-columns:1fr}.cfu-tabs a{padding:9px 10px}.cfu-question-card{padding:12px}}
+
+.cfu-scope .row{gap:10px;align-items:center}.cfu-period{display:flex;gap:9px;align-items:center;margin-left:auto}
+.cfu-question-heading{min-height:32px}.cfu-question-toggle{font-weight:750;min-width:100px;text-align:left}
+.cfu-question-card{padding:10px 14px}.cfu-question-card:has(.cfu-question-toggle[aria-expanded=true]){border-color:#55d9e8}
+.cfu-lesson-picker label{display:flex;flex-direction:column;gap:6px}.cfu-lesson-picker select{width:100%}
+@media(max-width:700px){.cfu-period{margin-left:0;width:100%}}

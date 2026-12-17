@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, useTransition } from 'react'
 import { submitCheckpointAction } from '@/app/actions/cfu'
 import { Countdown } from '@/app/teacher/cfu/countdown'
 import * as hall from '@/lib/client/hall'
+import './live-checkpoint.css'
 import { usePoll, CHECKPOINT_WAKE } from '@/lib/client/use-poll'
 
 type Board = { id: string; mode: string; kind: string; question: string; choices: string[]; status: string; expiresAt: string | null; serverNow: number; round: number; attempt: number; responded: number; expected: number; revealed: boolean; counts: number[] | null; cards: string[]; correctChoice: number | null; classPercent: number | null; understanding: string | null; xp: number; reflectionBonusXp: number; setOrder: number | null; lesson: { title: string; objective: string } | null }
@@ -23,7 +24,7 @@ export function LiveCheckpoint({standalone=false}:{standalone?:boolean}={}) {
     setItems(body.items)
   }, [])
   // Active checkpoint: 4 s. None: 2-minute safety poll only; the H.A.L.L. feed wakes this panel when one opens.
-  usePoll(load, () => items.length ? 4000 : 120000, { wake: CHECKPOINT_WAKE })
+  usePoll(load, () => items.some(it=>it.board.status==='open') ? 1000 : items.length ? 4000 : 120000, { wake: CHECKPOINT_WAKE })
   // Pause H.A.L.L. while a timed question is open and still unanswered; queued announcements resume after.
   const timedOpen = items.some(it => it.board.status === 'open' && it.board.expiresAt && Date.parse(it.board.expiresAt) > Date.now() && !(it.own && it.own.attempt === it.board.attempt))
   useEffect(() => { hall.hold('cfu-answering', timedOpen); return () => hall.hold('cfu-answering', false) }, [timedOpen])
@@ -33,7 +34,7 @@ export function LiveCheckpoint({standalone=false}:{standalone?:boolean}={}) {
   const answered = item.own && item.own.attempt === b.attempt
   const send = (answer: string | null, body: string | null) => start(async () => {
     const r = await submitCheckpointAction({ id: b.id, round: b.round, attempt: b.attempt, answer, text: body })
-    setMsg(r.ok ? { t: `Saved.${r.data.earned ? ` +${r.data.earned} XP` : ''}` } : { t: r.error, err: true })
+    setMsg(r.ok ? { t: 'Answer saved.' } : { t: r.error, err: true })
     if (r.ok) setText('')
     load()
   })
@@ -55,19 +56,20 @@ export function LiveCheckpoint({standalone=false}:{standalone?:boolean}={}) {
           {item.own?.text && <p className="dim">Saved: “{item.own.text}”</p>}
         </form>
       ) : (
-        <div className="row" role="group" aria-label="Answer choices">
+        <div className="lc-choices" role="group" aria-label="Answer choices">
           {b.choices.map((c, i) => {
             const mine = item.own?.answer === c
-            const right = b.correctChoice === i
-            return <button key={i} className={`btn ${mine ? 'primary' : ''}`} aria-pressed={mine} disabled={!open || pending}
-              onClick={() => send(c, null)}>{c}{b.revealed && right ? ' ✔' : ''}{b.counts ? <span className="dim"> ({b.counts[i]})</span> : null}</button>
+            const revealed=b.revealed&&!open&&b.correctChoice!==null
+            const right = revealed&&b.correctChoice === i
+            return <button key={i} className={`btn lc-choice ${right?'lc-right':revealed&&mine?'lc-wrong':mine?'lc-selected':''}`} aria-pressed={mine} disabled={!open || pending || Boolean(answered)}
+              onClick={() => send(c, null)}><span>{c}</span>{right?' ✓ Correct':revealed&&mine?' ✕ Your answer':mine?' · Saved':''}{b.counts ? <span className="dim"> ({b.counts[i]})</span> : null}</button>
           })}
         </div>
       )}
-      {answered && open && b.kind !== 'short' && <p className="muted">Answer saved — you can change it until time runs out.</p>}
+      {answered && open && b.kind !== 'short' && <p className="muted">Answer saved — wait for the timer to end.</p>}
       {b.revealed && b.classPercent !== null && <p>Class result: {b.classPercent}% · {b.understanding}</p>}
       {b.cards.length > 0 && <ul className="list">{b.cards.map((c, i) => <li key={i}>{c}</li>)}</ul>}
-      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
+      {msg && <p className={`notice ${msg.err ? 'err' : 'lc-neutral'}`} role="status">{msg.t}</p>}
     </section>
   )
 }

@@ -7,7 +7,7 @@ import { getSessionUser } from '@/lib/auth'
 import { GameError } from '@/lib/game/engine'
 import { assertClassroom } from '@/lib/access'
 import { isUuid } from '@/lib/cfu/model'
-import { studentView, teacherView, projectorView } from '@/lib/cfu/server'
+import { studentView, teacherView, projectorView, projectorPreview } from '@/lib/cfu/server'
 
 export const dynamic = 'force-dynamic'
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
@@ -17,11 +17,11 @@ export async function GET(req: Request) {
   if (!user) return json({ error: 'Please sign in.' }, 401)
   if (user.role === 'team_teacher') return json({ error: 'Not authorized' }, 403)
   const url = new URL(req.url)
-  const q = url.searchParams.get('q'), c = url.searchParams.get('c'), roundRaw = url.searchParams.get('round')
+  const q = url.searchParams.get('q'), c = url.searchParams.get('c'), roundRaw = url.searchParams.get('round'), preview = url.searchParams.get('preview')
   try {
     const db = await getDb()
     if (user.role === 'student') {
-      if (q || c) return json({ error: 'Not available.' }, 404)
+      if (q || c || preview) return json({ error: 'Not available.' }, 404)
       return json(await db.tx(t => studentView(t, user.id)))
     }
     if (q) {
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
         return teacherView(t, q, roundRaw ? Number(roundRaw) : null)
       }))
     }
-    if (c && isUuid(c)) return json(await db.tx(async t => { await assertClassroom(t, user, c); return projectorView(t, c) }))
+    if (c && isUuid(c)) return json(await db.tx(async t => { await assertClassroom(t, user, c); if(preview){if(!isUuid(preview))throw new GameError('Invalid preview',400);return {preview:await projectorPreview(t,c,preview),boards:[],summary:null}} return projectorView(t, c) }))
     return json({ error: 'Choose a class or question.' }, 400)
   } catch (e) {
     if (e instanceof GameError) return json({ error: e.message }, e.status)

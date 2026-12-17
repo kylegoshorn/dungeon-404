@@ -1,0 +1,6 @@
+.lc-choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.lc-choices .lc-choice{white-space:normal;text-align:left;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;min-height:52px;background:#172535;color:#f0f7ff;border:2px solid #4b6073;opacity:1}
+.lc-choices .lc-choice.lc-selected{background:#15364c;border-color:#58d8ed;color:#effbff}
+.lc-choices .lc-choice.lc-right{background:#153c2a;border-color:#71e6a1;color:#c6ffdc}
+.lc-choices .lc-choice.lc-wrong{background:#482429;border-color:#ff8a9a;color:#ffd5da}
+.lc-neutral{background:#142a3b!important;color:#c7f4ff!important;border-color:#59d8e8!important}

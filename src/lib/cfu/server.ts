@@ -119,7 +119,7 @@ export async function launchFromBank(q: Queryable, teacherId: string, classroomI
 
 /** Persist the deadline. Reflections with a bonus window stay open until the teacher ends them. */
 export async function expire(q: Queryable, id: string) {
-  const changed=await q.query(`update live_questions set status = 'closed', updated_at = clock_timestamp()
+  const changed=await q.query(`update live_questions set status = 'closed', revealed = case when cfu_question_id is not null and mode='check' and kind in ('multiple','boolean') then true else revealed end, updated_at = clock_timestamp()
     where id = $1 and status = 'open' and reflection_bonus_xp = 0 and expires_at <= clock_timestamp() returning id`, [id])
   if(changed.length) {
     const roster=await q.query<{student_id:string}>('select student_id from live_roster where question_id=$1 order by student_id',[id])
@@ -286,6 +286,14 @@ export async function studentView(q: Queryable, studentId: string) {
     items.push({ board: publicBoard(s), own: ownAnswer(s, studentId) })
   }
   return { items, setId: items.length > 1 ? ids[0] : null }
+}
+
+/** Staff-only bank preview: validate classroom grade, and return only the prompt.
+ * Choices are shuffled at launch; never expose the bank's correct answer or teaching notes. */
+export async function projectorPreview(q:Queryable,classroomId:string,questionId:string){
+ const c=await classroom(q,classroomId)
+ const [r]=await q.query<{prompt:string;lesson_title:string;kind:string}>(`select b.prompt,l.lesson_title,b.kind from cfu_questions b join cfu_lessons l on l.id=b.lesson_id where b.id=$1 and l.grade=$2 and not b.archived and not l.archived`,[questionId,GRADE_NUMBER[c.grade]])
+ return r?{question:r.prompt,lesson:r.lesson_title,kind:r.kind}:null
 }
 
 /** Anonymous projector view: public allowlist only, never names. */
