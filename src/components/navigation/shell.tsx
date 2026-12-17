@@ -77,7 +77,7 @@ export function WorkspaceShell({
   const parsed = (href: string) => new URL(href, 'https://dungeon.invalid')
   const scoped = (href: string) => {
     const url = parsed(href)
-    if (teacher && scope && !['/teacher','/teacher/timer','/teacher/display'].includes(url.pathname)) {
+    if (teacher && scope && !['/teacher','/teacher/timer','/teacher/display','/teacher/curriculum/dashboard'].includes(url.pathname)) {
       if (url.pathname === '/teacher/bell-display' && url.searchParams.get('tab') === 'responses') { url.searchParams.delete('c'); url.searchParams.set('grade', scope.grade) }
       else if (!scope.all && scope.cls) url.searchParams.set('c', scope.cls.id)
       else url.searchParams.set('grade', scope.grade)
@@ -313,7 +313,7 @@ export function WorkspaceShell({
               </>
             )}
           </nav>
-          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && (
+          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && (
             <div className="scope-choice" role="group" aria-label={path === "/teacher/bell-display" && params.get("tab") === "responses" ? "Grade" : "Grade and class period"}>
               <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
                 {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
