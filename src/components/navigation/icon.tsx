@@ -1,4 +1,9 @@
 const paths = {
+  calendar: 'M3 5h18v16H3z M3 10h18 M7 2v6 M17 2v6 M8 15h8',
+  snow: 'M12 2v20 M3.34 7l17.32 10 M3.34 17l17.32-10 M9 4l3 3 3-3 M9 20l3-3 3 3',
+  repeat: 'M4 10V7h14l-3-3 M18 7l-3 3 M20 14v3H6l3 3 M6 17l3-3',
+  skip: 'M4 5l12 7-12 7z M20 5v14',
+  makeup: 'M3 5h18v16H3z M3 10h18 M7 2v6 M17 2v6 M12 12v7 M8.5 15.5h7',
   command: 'M3 3h8v8H3z M15 3h6v5h-6z M3 15h8v6H3z M15 12h6v9h-6z',
   people:
     'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-2c0-7 14-7 14 0v2 M16 5c5 0 5 6 1 7 M18 15q4 1 4 6',
