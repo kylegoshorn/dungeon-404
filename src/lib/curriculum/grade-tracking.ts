@@ -15,3 +15,5 @@ export function gradeTracking(classes:TrackClass[],day:string){
   return {grade,classes:cs,aligned,rows:live,todayRows,total:live.length,completed:live.filter(r=>r.status==='completed').length,behind:live.filter(r=>r.status==='planned'&&r.date&&r.date<day).length,ahead:live.filter(r=>r.status==='completed'&&r.date&&r.date>day).length,flex:Math.min(...cs.map(c=>c.flex)),overflow:Math.max(...cs.map(c=>c.overflow))}
  })
 }
+
+export function trackRow(r:any):TrackRow{return {id:String(r.id),itemId:r.item_id?String(r.item_id):null,origin:String(r.origin),kind:String(r.kind),position:Number(r.position),label:String(r.label),date:r.planned_date?String(r.planned_date).slice(0,10):null,status:String(r.status),published:Boolean(r.published_at)}}
