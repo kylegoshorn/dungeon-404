@@ -150,3 +150,42 @@
 .lesson-projector.oasis-classic .mission-rank li:first-child{background:#392b08;border-color:#ffce32}
 .lesson-projector.oasis-classic .mission-rank li:nth-child(2){background:#192b3b;border-color:#d5edff}
 .lesson-projector.oasis-classic .mission-rank li:nth-child(3){background:#392219;border-color:#ffac73}
+
+/* Consistent classroom canvas: preserve the 7th-grade proportions regardless of
+   lesson length. All scrollable content stays inside the relevant panel. */
+.mission-fit-board.fixed-layout>.lesson-projector.lp.gd.mission-compact{height:100%;min-height:0;max-height:100%;overflow:hidden;gap:clamp(6px,1vh,12px);padding:clamp(7px,1vh,13px)}
+.fixed-layout .mission-hero{flex:0 0 12%;min-height:0;max-height:12%;grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);padding-bottom:5px;gap:8px}
+.fixed-layout .mission-brand{min-height:0;overflow:hidden}
+.fixed-layout .mission-hero-body{min-height:0;min-width:0;flex-wrap:nowrap;padding:5px 9px;gap:9px;align-items:center}
+.fixed-layout .mission-hero-body>div:first-child{flex:1 1 0;min-height:0;max-height:100%;overflow:auto;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
+.fixed-layout .mission-header-status{flex:0 0 auto;max-width:none;white-space:nowrap;overflow-wrap:normal}
+.fixed-layout .lp-clock strong,.fixed-layout .lp-clock span{white-space:nowrap}
+.fixed-layout .mission-location,.fixed-layout .lp-banner{flex:0 0 auto;max-height:9%;overflow:auto;padding:5px 9px}
+.fixed-layout .mission-layout{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:stretch;gap:clamp(6px,1vh,12px)}
+.fixed-layout .mission-primary{display:grid;grid-template-rows:minmax(0,40fr) minmax(0,23fr) minmax(0,37fr);min-height:0;gap:clamp(6px,1vh,12px)}
+.fixed-layout .mission-opening{grid-row:1;min-height:0;overflow:hidden;align-items:center;gap:clamp(8px,1vw,18px)}
+.fixed-layout .mission-question{max-height:100%;overflow:auto;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
+.fixed-layout .mission-clock{flex:0 0 min(12vw,17vh,180px)}
+.fixed-layout .mission-dial-face strong{font-size:clamp(1.1rem,2.5vw,3rem)}
+.fixed-layout .mission-dial-face span,.fixed-layout .mission-dial-face small{font-size:clamp(.55rem,.75vw,.92rem)}
+.fixed-layout .mission-agenda{grid-row:2;min-height:0;overflow:auto;justify-content:flex-start;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
+.fixed-layout .mission-details{grid-row:3;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,.7vw,10px)}
+.fixed-layout .mission-details .lp-card{min-height:0;overflow:auto;justify-content:flex-start;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
+.fixed-layout .mission-details .lp-card h2,.fixed-layout .mission-agenda h2{flex-shrink:0}
+.fixed-layout .mission-sidebar{display:flex;min-height:0;gap:clamp(6px,1vh,12px)}
+.fixed-layout .mission-sidebar>.mission-hall{flex:0 0 23%;min-height:0;overflow:auto;justify-content:flex-start;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
+.fixed-layout .mission-sidebar>.mission-rank{flex:0 0 29%;min-height:0;overflow:auto;justify-content:flex-start;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
+.fixed-layout .mission-sidebar>.mission-announcements{flex:0 0 15%;min-height:0;overflow:auto;justify-content:flex-start;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
+.fixed-layout .mission-sidebar>.classic-roll{flex:1 1 0!important;min-height:0;overflow:hidden}
+.fixed-layout .mission-sidebar>.classic-roll h2{flex-shrink:0}
+.lesson-projector.oasis-classic.mission-compact .classic-roll-window.native-roll{height:auto;min-height:0;flex:1 1 0}
+.fixed-layout .mission-footer{flex:0 0 auto;min-height:0;white-space:nowrap;padding:3px}
+.fixed-layout .mission-panel,.fixed-layout .mission-details .lp-card{padding:clamp(6px,.85vh,11px)}
+.fixed-layout .mission-panel h2,.fixed-layout .mission-details .lp-card h2{margin-bottom:5px;padding:3px 6px}
+.fixed-layout .mission-question h2{padding:5px 12px;margin-bottom:9px}
+.fixed-layout .mission-rank.gd-top3 ol{gap:3px}
+.fixed-layout .mission-rank.gd-top3 li{padding:3px 6px}
+.fixed-layout .mission-hall .gd-hall-art .hall-avatar{max-width:clamp(52px,8vh,100px)}
+.fixed-layout .mission-hall .mission-bubble small{margin-top:3px}
+.fixed-layout .mission-announcements p{margin:2px 0}
+.fixed-layout .mission-panel,.fixed-layout .mission-details .lp-card,.fixed-layout .mission-question,.fixed-layout .mission-hero-body>div:first-child{scrollbar-width:thin;scrollbar-color:#5cd9e9 #0a1020}
