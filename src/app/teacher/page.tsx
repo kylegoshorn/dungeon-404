@@ -14,6 +14,7 @@ import {dayKindOf,DAY_LABEL} from '@/lib/bell-work/school-day-model'
 import {HallAvatar} from '@/components/hall-avatar'
 import {Icon,type IconName} from '@/components/navigation/icon'
 import {TodayProjector} from './today-projector'
+import {HomeSchedule,type HomeDayClass} from './home-schedule'
 import './home.css'
 
 export const dynamic='force-dynamic'
@@ -47,17 +48,22 @@ export default async function Page(){
   const title=titles.length?titles.join(' / '):planned.length?'Planned: '+planned.join(' / '):'Select today’s lesson'
   return {grade,ready,partial,title,showable:periods.some(p=>p.publishedToday)}
  }))
- const schedules=bell?await Promise.all(classes.map(async c=>{
+ const dayClasses:HomeDayClass[]=bell?await Promise.all(classes.map(async c=>{
   const config=await classSchedule(db,c as never)
+  const [cal]=calendar?await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade]):[]
+  const [session]=await db.query('select opens_at,deadline,closes_at from bell_sessions where classroom_id=$1 and instructional_date=$2',[c.id,day])
+  return {id:String(c.id),label:String(c.name),config,holidays:cal?.config?.holidays??[],session:session?{opensAt:new Date(session.opens_at).toISOString(),deadline:new Date(session.deadline).toISOString(),closesAt:new Date(session.closes_at).toISOString()}:null}
+ })):[]
+ const schedules=dayClasses.map(c=>{
+  const config=c.config
   if(!config)return null
   try{
    const kind=dayKindOf(config,day)
-   const [cal]=calendar?await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade]):[]
-   if(config.holidays.includes(day)||cal?.config?.holidays?.includes(day))return 'No school'
+   if(c.holidays.includes(day)||(config as {holidays?:string[]}).holidays?.includes(day))return 'No school'
    if(kind!=='automatic')return DAY_LABEL[kind]
    return dow===0||dow===6?'No school':dow===3?'Wednesday late start':'Standard school day'
   }catch{return 'Check schedule'}
- })):[] 
+ })
  const dayTypes=[...new Set(schedules.filter(Boolean))]
  const schedule=dayTypes.length===1?dayTypes[0]:dayTypes.length>1?'Schedule differs by class':'Schedule not configured'
  const schoolOff=schedule==='No school'
@@ -72,7 +78,7 @@ export default async function Page(){
  return <main className="teacher-home" aria-label="Teacher Command Center">
   <header className="home-title"><div><div className="home-kicker">THE OASIS · DUNGEON 404</div><h1>Teacher Command Center</h1><p className="home-greeting">{greeting}, {user.displayName}.</p></div><HallAvatar mood="amused" decorative size={100}/></header>
   <div className="home-hall"><strong>H.A.L.L. MONITOR</strong><p>{hall}</p></div>
-  <div className="home-schedule"><div><strong>Today's schedule</strong> <small>· {dateLabel}</small></div><span>{schedule}</span></div>
+  <HomeSchedule key={day} day={day} dateLabel={dateLabel} schedule={schedule} classes={JSON.parse(JSON.stringify(dayClasses))}/>
   {!classes.length&&<p className="notice">No authorized classrooms. Ask an administrator to assign your classes.</p>}
   {!available&&classes.length>0&&<p className="notice">Lesson readiness is unavailable until the curriculum and Bell Work setup is complete.</p>}
   <TodayProjector storageKey={'d404.projector.v1:'+user.id} grades={groups.map(g=>({grade:g.grade,ready:Boolean(g.ready||g.showable)}))}/>
