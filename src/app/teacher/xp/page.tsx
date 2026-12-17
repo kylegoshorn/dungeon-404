@@ -9,7 +9,7 @@ import { gradeLabel, periodLabel } from '@/lib/scope'
 import { XpImportView } from '../xp-import/view'
 import { ClassroomDeck } from '../classroom-deck'
 import { SeatingView } from '../seating/view'
-import { WorkspaceTabs, WorkspaceHead, ChooseClass, Help } from '../workspace-ui'
+import { WorkspaceTabs, WorkspaceHead, ChooseClass } from '../workspace-ui'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'XP' }
@@ -38,11 +38,6 @@ export default async function XpWorkspace({ searchParams }: { searchParams: Prom
     {tab === 'seating' && (!cls
       ? <ChooseClass what="The seating chart" classes={scope.gradeClasses} href={c => `/teacher/xp?c=${c}&tab=seating`} />
       : <>
-        <nav className="subnav sub2" aria-label="Seating chart mode">
-          <Link href={at('seating')} aria-current={sp.mode !== 'help' ? 'page' : undefined}>Award or deduct XP</Link>
-          <Link href={at('seating', '&mode=help')} aria-current={sp.mode === 'help' ? 'page' : undefined}>Project help</Link>
-        </nav>
-        {sp.mode === 'help' && <Help label="Project help rules"><p>Three free help requests per project; each additional request is a one-point project grade deduction.</p></Help>}
-        <SeatingView searchParams={Promise.resolve({ c: id, mode: sp.mode === 'help' ? 'help' : undefined, p: sp.p })} embedded /></>)}
+        <SeatingView searchParams={Promise.resolve({ c: id, mode: sp.mode === 'help' || sp.mode === 'attendance' ? sp.mode : undefined, p: sp.p })} embedded /></>)}
   </div>
 }
