@@ -11,6 +11,7 @@ import { usePoll } from '@/lib/client/use-poll'
 import { MusicVisualizer } from '@/components/room-noise'
 import { applyTimer, viewTimer, IDLE, TIMER_MAX_MS, type TimerRow } from '@/lib/classroom/timer-model'
 import { audioStatusAction } from '@/app/actions/presentation'
+import {setRoomProjector,timerProjectorIntent} from '@/lib/classroom/timer-projector'
 
 type Timer = TimerView & { serverNow: string }
 function readRoomTimer(key:string):TimerRow {
@@ -65,14 +66,27 @@ export function MissionTimer({ classroomId, roomKey, mode, projectorHref }: { cl
     if(roomKey){
       // No period selector: fail silent if any authorized classroom is muted or policy is unavailable.
       if(!t.sound||seenRun.current!==t.endsAt)return
-      void audioStatusAction().then(r=>{if(r.ok&&r.classes.length&&r.classes.every(c=>c.mode!=='mute')){setClassQuiet(false);play('chime')}}).catch(()=>{})
+      void audioStatusAction().then(async r=>{
+        if(!r.ok||!r.classes.length||!r.classes.every(c=>c.mode!=='mute'))return
+        // Several grade projector windows may show the same timer. Claim its
+        // chime once across same-origin tabs, using Web Locks when supported.
+        const ring=()=>{try{
+          const row=readRoomTimer(roomKey)
+          if(row.version!==t.version||String(row.ends_at)!==t.endsAt)return
+          const chimeKey=roomKey+':last-chime'
+          if(localStorage.getItem(chimeKey)===key)return
+          localStorage.setItem(chimeKey,key);setClassQuiet(false);play('chime')
+        }catch{/* fail silent */}}
+        if(navigator.locks)await navigator.locks.request(roomKey+':chime-lock',ring)
+        else ring()
+      }).catch(()=>{})
     } else if (t.sound && !quiet) play('chime')
   }, [state, t, quiet, mode, roomKey])
 
   const act = async (op: TimerOp) => {
     unlockAudio(); setBusy(true); setMsg('')
     if(roomKey){
-      try{const n=new Date(),row=applyTimer(readRoomTimer(roomKey),op,n);localStorage.setItem(roomKey,JSON.stringify(row));accept({...viewTimer(row,n),serverNow:n.toISOString()})}
+      try{const n=new Date(),row=applyTimer(readRoomTimer(roomKey),op,n);localStorage.setItem(roomKey,JSON.stringify(row));accept({...viewTimer(row,n),serverNow:n.toISOString()});const intent=timerProjectorIntent(op,row.state);if(intent!==null)setRoomProjector(roomKey,intent)}
       catch(e){setMsg(e instanceof Error?e.message:'Unable to save the room timer.')}
       finally{setBusy(false)}
       return
