@@ -7,3 +7,14 @@
 .cfu-projector-choice{background:#122235;border:2px solid #51c8e8;border-radius:7px;padding:12px;font-size:clamp(1.1rem,2vw,2rem);min-width:0}
 .cfu-projector-choice .row>span{flex:1;overflow-wrap:anywhere;min-width:0}.cfu-projector-choice.correct{border-color:#00ff9d;background:#123a2b}.cfu-projector-choice progress{width:100%;height:10px;accent-color:#43d6eb}.cfu-projector-choice.correct progress{accent-color:#00ff9d}
 @media(max-width:700px){.cfu-projector-choices{grid-template-columns:1fr}}
+
+/* H.A.L.L. lives in a compact purple transmission panel below the question.
+   Keep the actual assessment the largest element, even at projector resolution. */
+.cfu-projector-hall{display:flex;align-items:center;gap:clamp(10px,1.5vw,24px);border:2px solid #e58cff;background:#100d21;border-radius:9px;padding:8px clamp(12px,1.5vw,22px);min-width:0;box-shadow:0 0 10px #e58cff30}
+.cfu-hall-avatar{flex:0 0 clamp(58px,7vh,92px);min-width:0}
+.cfu-hall-avatar .hall-avatar{width:100%;height:auto;max-height:92px}
+.cfu-hall-avatar .hall-avatar:not(.projector-hall-motion) *{animation:none!important}
+.cfu-hall-message{flex:1;min-width:0}
+.cfu-hall-message strong{display:inline-block;color:#100d21;background:#e58cff;padding:3px 8px;border-radius:3px;font-family:var(--f-display),sans-serif;font-size:clamp(.8rem,1.2vw,1.05rem);letter-spacing:.05em}
+.cfu-hall-message p{font-size:clamp(1rem,1.6vw,1.45rem);font-weight:600;line-height:1.3;margin:5px 0 0;color:#f7e9ff;overflow-wrap:anywhere}
+@media(max-height:760px){.cfu-projector-hall{padding:5px 12px;gap:10px}.cfu-hall-avatar{flex-basis:55px}.cfu-projector{gap:10px;padding:clamp(10px,1.7vw,24px)}.cfu-projector-question h2{margin:9px 0}}

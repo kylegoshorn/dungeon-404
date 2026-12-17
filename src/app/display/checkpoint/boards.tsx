@@ -3,9 +3,19 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { previewKey } from '@/lib/cfu/projector-preview'
 import { usePoll } from '@/lib/client/use-poll'
 import { Countdown } from '@/app/teacher/cfu/countdown'
+import {ProjectorHallAvatar} from '@/components/projector-hall-avatar'
+import {checkpointPhase,checkpointQuip,type CheckpointPhase} from '@/lib/hall/checkpoint-quips'
 
 type Board = { id: string; mode: string; kind: string; question: string; choices: string[]; status: string; expiresAt: string | null; serverNow: number; responded: number; expected: number; revealed: boolean; counts: number[] | null; cards: string[]; correctChoice: number | null; classPercent: number | null; understanding: string | null; setOrder: number | null; lesson: { title: string; objective: string } | null }
 type Summary = { questions: { order: number; responded: number; expected: number; percent: number | null }[]; percent: number | null; understanding: string | null } | null
+
+function CheckpointHall({phase,seed}:{phase:CheckpointPhase;seed:string}){
+ const quip=checkpointQuip(phase,seed)
+ return <aside className="cfu-projector-hall" aria-label="H.A.L.L. Monitor">
+  <div className="cfu-hall-avatar"><ProjectorHallAvatar mood={quip.mood}/></div>
+  <div className="cfu-hall-message"><strong>H.A.L.L. MONITOR</strong><p>{quip.text}</p></div>
+ </aside>
+}
 
 export function ProjectorBoards({ classroomId }: { classroomId: string }) {
   type Data={boards:Board[];summary:Summary;preview?:{question:string;lesson:string;kind:string}|null}
@@ -22,8 +32,8 @@ export function ProjectorBoards({ classroomId }: { classroomId: string }) {
   useEffect(()=>{const onStorage=(e:StorageEvent)=>{if(e.key===key||e.key===null)void load()};window.addEventListener('storage',onStorage);void load();return()=>{window.removeEventListener('storage',onStorage);request.current++}},[key,load])
   usePoll(load, () => data?.boards.some(b=>b.status==='open') ? 1000 : 3000,{immediate:false})
   if (!data) return <p className="muted">Loading…</p>
-  if(data.preview)return <section className="cfu-projector-question panel"><div className="cfu-projector-kicker">QUESTION PREVIEW · WAIT FOR LAUNCH</div><p className="dim">{data.preview.lesson}</p><h2>{data.preview.question}</h2><p className="cfu-projector-status">Get ready. Answer choices appear when your teacher launches the checkpoint.</p></section>
-  if (!data.boards.length) return <p className="big">Stand by, crawlers. No checkpoint is live.</p>
+  if(data.preview)return <div className="stack cfu-projector-boards"><section className="cfu-projector-question panel"><div className="cfu-projector-kicker">QUESTION PREVIEW · WAIT FOR LAUNCH</div><p className="dim">{data.preview.lesson}</p><h2>{data.preview.question}</h2><p className="cfu-projector-status">Get ready. Answer choices appear when your teacher launches the checkpoint.</p></section><CheckpointHall phase="preview" seed={data.preview.question}/></div>
+  if (!data.boards.length) return <div className="stack"><p className="big">Stand by, crawlers. No checkpoint is live.</p><CheckpointHall phase="standby" seed={classroomId}/></div>
   return (
     <div className="stack cfu-projector-boards">
       {data.boards[0].lesson && <p className="dim">{data.boards[0].lesson.title} — {data.boards[0].lesson.objective}</p>}
@@ -38,6 +48,7 @@ export function ProjectorBoards({ classroomId }: { classroomId: string }) {
         </section>
       ))}
       {data.summary?.percent != null && <p className="big">Objective set: {data.summary.percent}% · {data.summary.understanding}</p>}
+      <CheckpointHall phase={checkpointPhase(false,data.boards)} seed={data.boards.map(b=>b.id+':'+b.expiresAt).join('|')}/>
     </div>
   )
 }
