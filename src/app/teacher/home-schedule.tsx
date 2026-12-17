@@ -1,0 +1,53 @@
+'use client'
+import {useState,useTransition} from 'react'
+import {useRouter} from 'next/navigation'
+import {bellAction} from '@/app/actions/bell-work'
+import {DAY_KINDS,DAY_LABEL,dayKindOf,withDayKind,bellPreview,type DayKind} from '@/lib/bell-work/school-day-model'
+
+export type HomeDayClass={id:string;label:string;config:unknown|null;holidays:string[];session:{opensAt:string;deadline:string;closesAt:string}|null}
+const time=(iso:string)=>new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})
+function currentKind(classes:HomeDayClass[],day:string):DayKind|''{
+ try{const kinds=[...new Set(classes.filter(c=>c.config).map(c=>dayKindOf(c.config,day)))];return kinds.length===1?kinds[0]:''}catch{return ''}
+}
+export function HomeSchedule({day,dateLabel,schedule,classes}:{day:string;dateLabel:string;schedule:string;classes:HomeDayClass[]}){
+ const router=useRouter(),[draft,setDraft]=useState<DayKind|null>(null),[expanded,setExpanded]=useState(false),[pending,start]=useTransition(),[msg,setMsg]=useState<{text:string;error?:boolean}|null>(null)
+ const configured=classes.filter(c=>c.config),current=currentKind(classes,day),chosen=draft??current
+ const rows=classes.map(c=>{
+  if(!c.config)return {id:c.id,label:c.label,text:'No configured written Bell Work times',valid:true,session:c.session}
+  try{
+   const config=chosen?withDayKind(c.config,day,chosen):c.config
+   const p=bellPreview(config,day,c.holidays)
+   return {id:c.id,label:c.label,text:p.ok?'Bell '+time(p.bell)+' · on time until '+time(p.deadline)+' · late until '+time(p.closesAt):p.reason,valid:true,session:c.session}
+  }catch(e){return {id:c.id,label:c.label,text:e instanceof Error?e.message:'Invalid schedule',valid:false,session:c.session}}
+ })
+ const frozen=rows.filter(r=>r.session)
+ const weekday=new Date(day+'T12:00:00Z').getUTCDay()
+ const automaticRows=configured.map(c=>{try{return bellPreview(withDayKind(c.config,day,'automatic'),day,c.holidays)}catch{return null}})
+ const automaticLabel=automaticRows.length&&automaticRows.every(p=>p&&!p.ok&&p.reason==='No instruction scheduled on this date')?'No school':weekday===3?'Wednesday late start':weekday===0||weekday===6?'No school':'Standard school day'
+ const optionLabel=(k:DayKind)=>k==='automatic'?'Automatic · '+automaticLabel:k==='wednesday'?'Late start (Wednesday schedule)':k==='normal'?'Standard school day':DAY_LABEL[k]
+ const dirty=draft!==null&&draft!==current
+ function save(){
+  if(!chosen||!configured.length||rows.some(r=>!r.valid))return
+  if(frozen.length&&!confirm('Existing Bell Work sessions keep their original times. Apply this schedule for sessions not yet prepared today?'))return
+  start(async()=>{try{
+   const r=await bellAction('school-day',{classroomIds:configured.map(c=>c.id),day,kind:chosen,todayOnly:true})
+   if(!r.ok){setMsg({text:r.error,error:true});return}
+   setDraft(null);setMsg({text:'Schedule saved for today. '+(frozen.length?'Existing sessions kept their original deadlines.':'New Bell Work sessions will use the selected times.')});router.refresh()
+  }catch{setMsg({text:'Could not confirm the save. Refresh and check the schedule.',error:true})}})
+ }
+ return <section className="home-schedule home-schedule-editor" aria-label="Today's schedule">
+  <div className="home-schedule-row"><div><strong>Today's schedule</strong> <small>· {dateLabel}</small><p className="home-schedule-status">Current: <span>{schedule}</span></p></div>
+   <div className="home-schedule-actions"><label className="home-schedule-label">School day<select aria-label="Today's school schedule" value={chosen} disabled={pending||!configured.length} onChange={e=>{setDraft(e.target.value as DayKind);setExpanded(true);setMsg(null)}}>
+    {!current&&<option value="" disabled>{configured.length?'Mixed schedules — choose one':'Schedule not configured'}</option>}
+    {DAY_KINDS.map(k=><option key={k} value={k}>{optionLabel(k)}</option>)}
+   </select></label><button type="button" className="btn primary" disabled={pending||!dirty||rows.some(r=>!r.valid)||!configured.length} onClick={save}>{pending?'Saving…':'Apply today'}</button></div>
+  </div>
+  <div className="row wrap"><button type="button" className="btn sm ghost" aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)}>{expanded?'Hide bell times':'Verify bell times'}</button>{dirty&&<><small className="home-schedule-warning">Unsaved selection</small><button type="button" className="btn sm ghost" disabled={pending} onClick={()=>{setDraft(null);setMsg(null)}}>Cancel</button></>}</div>
+  {expanded&&<div className="home-schedule-preview"><p className="small muted">{dirty?'Preview of the selected schedule. Apply today to save.':'Review your configured Bell Work schedule.'} All times are Indiana local time.</p>
+   {rows.map(r=><div className="home-schedule-period" key={r.id}><strong>{r.label}</strong><div>{r.text}{r.session&&<p className="home-schedule-warning">Existing session (unchanged): on time until {time(r.session.deadline)} · late until {time(r.session.closesAt)}</p>}</div></div>)}
+   {frozen.length>0&&<p className="home-schedule-warning">Today's already-prepared sessions keep their original deadlines. Changes affect only sessions prepared after saving.</p>}
+   <p className="small muted">Automatic follows the configured weekday and holiday calendar. Delays must be selected by you; this is not a live district closure feed. Overrides apply only to today.</p>
+  </div>}
+  {msg&&<p className={msg.error?'notice err':'notice ok'} role="status">{msg.text}</p>}
+ </section>
+}
