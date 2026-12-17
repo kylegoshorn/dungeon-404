@@ -122,7 +122,7 @@ export async function pacingOp(q: Queryable, user: SessionUser, classroomId: str
         [e.id, classroomId, e.itemId, e.kind, e.origin, e.label, e.position, e.plannedDate])
       continue
     }
-    if (frozen(was) && (was.plannedDate !== e.plannedDate || was.status !== e.status)) throw Error('A completed, skipped or published entry cannot change.')
+    if (frozen(was) && (was.plannedDate !== e.plannedDate || (was.status !== e.status && !(input.op === 'complete' && was.id === input.id && was.status === 'planned' && e.status === 'completed')))) throw Error('A completed, skipped or published entry cannot change.')
     if (was.position !== e.position || was.plannedDate !== e.plannedDate || was.status !== e.status || was.kind !== e.kind || was.label !== e.label || was.sameDay !== e.sameDay)
       await q.query(`update pacing_entries set position=$2, planned_date=$3, status=$4, kind=$5, label=$6, same_day=$7, completed_on=$8,
           completed_by=case when $4='completed' and status<>'completed' then $9::uuid else completed_by end, updated_at=now() where id=$1`,
