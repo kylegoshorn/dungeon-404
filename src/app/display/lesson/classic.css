@@ -118,3 +118,35 @@
 .lesson-projector.oasis-classic .classic-roll-track .roll-xp{color:#62ffcd;white-space:nowrap;font-family:var(--f-mono),monospace;font-size:.86em;font-variant-numeric:tabular-nums}
 .lesson-projector.oasis-classic .classic-roll-window.moving{mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent)}
 .lesson-projector.oasis-classic .mission-footer{border-top-color:#3f92b8;color:#c5eaff}
+
+/* High contrast classroom edition: dark backgrounds and saturated solid neon headers.
+   Keep the rest of the screen readable in a bright room. */
+.lesson-projector.lp.gd.mission-projector.oasis-classic{background:#050711;color:#fff}
+.lesson-projector.oasis-classic .mission-hero{border-color:#00f5ff;box-shadow:0 3px 12px #00eaff33}
+.lesson-projector.oasis-classic .mission-hero-body{background:#0b1022;border:2px solid #00eaff}
+.lesson-projector.oasis-classic .mission-panel,.lesson-projector.oasis-classic .mission-details .lp-card{border:3px solid var(--neon);background:#0a1020;box-shadow:0 0 10px color-mix(in srgb,var(--neon) 45%,transparent)}
+.lesson-projector.oasis-classic .mission-panel h2,.lesson-projector.oasis-classic .mission-details .lp-card h2{background:var(--neon);color:#07101b;padding:5px 8px;border:0;border-radius:3px;text-shadow:none;letter-spacing:.06em}
+.lesson-projector.oasis-classic .mission-opening{--neon:#00f5ff;background:#061f2c;border-width:3px}
+.lesson-projector.oasis-classic .mission-agenda{--neon:#f8ff00}
+.lesson-projector.oasis-classic .mission-hall{--neon:#e58cff}
+.lesson-projector.oasis-classic .mission-rank{--neon:#ffce32}
+.lesson-projector.oasis-classic .classic-roll{--neon:#00ff9d}
+.lesson-projector.oasis-classic .mission-announcements{--neon:#ff9f43}
+.lesson-projector.oasis-classic .sec-success{--neon:#a5ff35}
+.lesson-projector.oasis-classic .sec-standards{--neon:#ff83e9}
+.lesson-projector.oasis-classic .sec-turnIn{--neon:#43c7ff}
+.lesson-projector.oasis-classic .mission-question h2{display:inline-flex;padding:5px 14px;margin-bottom:12px}
+.lesson-projector.oasis-classic .mission-question p{color:#fff;text-shadow:0 2px 0 #020711}
+.lesson-projector.oasis-classic .mission-logo{color:#fff;text-shadow:0 0 13px #00edff80}
+.lesson-projector.oasis-classic .mission-logo b{color:#faff00;text-shadow:0 0 15px #faff0077}
+.lesson-projector.oasis-classic .classic-pause{background:#062a21;color:#baffdf;border:1px solid #062a21;min-width:54px;padding:2px 6px}
+.lesson-projector.oasis-classic .classic-roll-window.native-roll{mask-image:none;scroll-behavior:auto;overscroll-behavior:contain}
+.lesson-projector.oasis-classic .classic-roll-window.native-roll.running{overflow:hidden}
+.lesson-projector.oasis-classic .classic-roll-window.native-roll.static{overflow:auto}
+.lesson-projector.oasis-classic .native-roll .classic-roll-track{animation:none!important;transform:none!important;will-change:auto}
+.lesson-projector.oasis-classic .classic-roll-track li{background:#0b1722;border-bottom:1px solid #28584b}
+.lesson-projector.oasis-classic .classic-roll-track li:nth-child(even){background:#102838}
+.lesson-projector.oasis-classic .classic-roll-track .roll-xp{color:#00ff9d}
+.lesson-projector.oasis-classic .mission-rank li:first-child{background:#392b08;border-color:#ffce32}
+.lesson-projector.oasis-classic .mission-rank li:nth-child(2){background:#192b3b;border-color:#d5edff}
+.lesson-projector.oasis-classic .mission-rank li:nth-child(3){background:#392219;border-color:#ffac73}
