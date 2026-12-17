@@ -1,6 +1,7 @@
 'use client'
 import {useState,useTransition} from 'react'
 import {useRouter} from 'next/navigation'
+import Link from 'next/link'
 import {bellAction} from '@/app/actions/bell-work'
 import {DAY_KINDS,DAY_LABEL,dayKindOf,withDayKind,bellPreview,type DayKind} from '@/lib/bell-work/school-day-model'
 
@@ -42,11 +43,11 @@ export function HomeSchedule({day,dateLabel,schedule,classes}:{day:string;dateLa
     {DAY_KINDS.map(k=><option key={k} value={k}>{optionLabel(k)}</option>)}
    </select></label><button type="button" className="btn primary" disabled={pending||!dirty||rows.some(r=>!r.valid)||!configured.length} onClick={save}>{pending?'Saving…':'Apply today'}</button></div>
   </div>
-  <div className="row wrap"><button type="button" className="btn sm ghost" aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)}>{expanded?'Hide bell times':'Verify bell times'}</button>{dirty&&<><small className="home-schedule-warning">Unsaved selection</small><button type="button" className="btn sm ghost" disabled={pending} onClick={()=>{setDraft(null);setMsg(null)}}>Cancel</button></>}</div>
+  <div className="row wrap"><button type="button" className="btn sm ghost" aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)}>{expanded?'Hide bell times':'Verify bell times'}</button><Link className="btn sm ghost" href="/teacher/pacing">Closure / pacing changes →</Link>{dirty&&<><small className="home-schedule-warning">Unsaved selection</small><button type="button" className="btn sm ghost" disabled={pending} onClick={()=>{setDraft(null);setMsg(null)}}>Cancel</button></>}</div>
   {expanded&&<div className="home-schedule-preview"><p className="small muted">{dirty?'Preview of the selected schedule. Apply today to save.':'Review your configured Bell Work schedule.'} All times are Indiana local time.</p>
    {rows.map(r=><div className="home-schedule-period" key={r.id}><strong>{r.label}</strong><div>{r.text}{r.session&&<p className="home-schedule-warning">Existing session (unchanged): on time until {time(r.session.deadline)} · late until {time(r.session.closesAt)}</p>}</div></div>)}
    {frozen.length>0&&<p className="home-schedule-warning">Today's already-prepared sessions keep their original deadlines. Changes affect only sessions prepared after saving.</p>}
-   <p className="small muted">Automatic follows the configured weekday and holiday calendar. Delays must be selected by you; this is not a live district closure feed. Overrides apply only to today.</p>
+   <p className="small muted">Automatic follows the configured weekday and holiday calendar. Delays must be selected by you; this is not a live district closure feed. Overrides apply only to today. No school blocks new written Bell Work sessions on this date; use Closure / pacing changes to reschedule planned lessons separately.</p>
   </div>}
   {msg&&<p className={msg.error?'notice err':'notice ok'} role="status">{msg.text}</p>}
  </section>
