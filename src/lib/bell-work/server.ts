@@ -19,7 +19,9 @@ export async function openBell(q:Queryable,user:SessionUser,classroomId:string,d
  const optional=openingModeOf(display.published_source.body)==='written-optional'
  const [saved]=await q.query('select config from classroom_schedules where classroom_id=$1',[classroomId]);const config=saved?.config??defaultSchedule(cls.campaign_grade,cls.period);if(!config)throw Error('This classroom needs a configured schedule; sixth-grade times are not supplied')
  const [cal]=await calendarReady(q)?await q.query('select config from season_calendars where season_id=$1 and grade=$2',[season.id,cls.campaign_grade]):[]
- const w=sessionWindow(config,day,cal?.config.holidays??[])
+ const [hasPacing]=await q.query("select to_regclass('public.pacing_plans') is not null as ok")
+ const [quarter]=hasPacing?.ok?await q.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id=p.quarter_id where p.classroom_id=$1',[classroomId]):[]
+ const w=sessionWindow(config,day,[...(cal?.config.holidays??[]),...(quarter?.days_off??[])])
  const [s]=await q.query(`insert into bell_sessions(classroom_id,season_id,instructional_date,template_id,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) on conflict(classroom_id,instructional_date) do nothing returning *`,[classroomId,season.id,day,display.template_id,JSON.stringify(display.published_source),w.opensAt,w.deadline,w.closesAt,user.id]);if(!s)throw Error('A Bell Work session already exists on this date. Its question snapshot is preserved.')
  await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at,disposition,exception_note) select $1,s.user_id,s.classroom_id,$2,$3,$5,$6 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId,optional?'not required':'required',optional?'Optional Bell Work':'']);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type,optional});return s
 }

@@ -12,6 +12,7 @@ import { staffClassrooms } from '@/lib/access'
 import { schoolDate } from '@/lib/season/calendar'
 import { trackRow,rowKey } from '@/lib/curriculum/grade-tracking'
 import { createPlan, loadPlan, pacingOp, loadEntryToDisplay, publishEntry, type PacingOpInput } from '@/lib/curriculum/pacing'
+import { editQuarterCalendar } from '@/lib/curriculum/quarter-calendar'
 import { saveLinks, type LinkInput } from '@/lib/curriculum/links'
 import { reconcilePreview, reconcileApply } from '@/lib/curriculum/reconcile'
 
@@ -148,3 +149,5 @@ export async function gradePacingAction(raw:unknown){
   return {results}
  },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display'])
 }
+
+export async function quarterCalendarAction(raw:unknown){return run((q,u)=>editQuarterCalendar(q,u,raw),['/teacher/curriculum/quarter-setup','/teacher/curriculum/dashboard','/teacher/pacing','/teacher/display','/teacher/bell-display'])}

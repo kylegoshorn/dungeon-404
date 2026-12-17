@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
+import { projectorSession } from '@/lib/bell-work/projector-session'
 import { BellCountdown } from '@/components/bell-countdown'
 import { ProjectorHallAvatar } from '@/components/projector-hall-avatar'
 import { hallPassOf } from '@/lib/hall/pass-quips'
@@ -71,7 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const now = new Date()
   const ids = scope.map(c => String(c.id))
   const sessions = (await bellReady(db)) ? await db.query(`select classroom_id, opens_at, deadline, closes_at, snapshot, snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and instructional_date=$2 order by opens_at`, [JSON.stringify(ids), today]) : []
-  const bell = g?.period ? sessions[0] : sessions.find(s => new Date(s.opens_at) <= now && now <= new Date(s.closes_at))
+  const bell = g?.period ? sessions[0] : projectorSession(sessions as Array<(typeof sessions)[number] & {opens_at:Date|string;deadline:Date|string;closes_at:Date|string}>,now)
   const timers = !clean && (await timerReady(db)) ? await db.query("select classroom_id from mission_timers where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and state<>'idle'", [JSON.stringify(ids)]) : []
   if (clean) {
     // Present only today's saved lesson; never silently preview a different workbook day.

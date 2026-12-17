@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import {requireStaff} from '@/lib/auth'
 import {getDb} from '@/lib/db'
 import {staffClassrooms} from '@/lib/access'
@@ -24,16 +25,18 @@ export default async function Page(){
      return p.sessionToday||r?.day===today
    }))
    const locked=locks.some(Boolean)
-   // Resume the last successfully locked numbered curriculum activity, never advance by date alone.
+   // Prefer today's actual pacing assignment; remembered lesson is a fallback only when no plan is scheduled.
    const [prior]=await db.query<{item_id:string;day:string}>("select metadata->>'itemId' as item_id, metadata->>'day' as day from audit_log where actor_id=$1 and action='curriculum.lock-grade' and entity_type='grade' and entity_id=$2 and metadata->>'day'<$3 and coalesce(metadata->>'itemId','')<>'' order by metadata->>'day' desc limit 1",[user.id,grade,today])
    const last=options.find(o=>o.id===prior?.item_id)
-   const selected=locked ? periods.find(p=>p.publishedToday)?.publishedKey??last?.key??null : last?.key??defaultDay(items,today,null,periods.map(p=>p.plannedKey).filter((x):x is string=>!!x))
+   const plannedKeys=periods.map(p=>p.plannedKey).filter((x):x is string=>!!x)
+   const selected=locked ? periods.find(p=>p.publishedToday)?.publishedKey??last?.key??null : plannedKeys.length?defaultDay(items,today,null,plannedKeys):last?.key??defaultDay(items,today,null,[])
    return {grade,options,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(Boolean),periods:periods.map(p=>({id:p.id,label:p.label,title:p.publishedToday?p.publishedTitle:null}))}
  }))
  const schedules:DayClass[]=await Promise.all(classes.map(async c=>{
   const [cal]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade])
   const sessions=await db.query("select instructional_date::text as d from bell_sessions where classroom_id=$1 and instructional_date >= $2::date - 7",[c.id,today])
-  return {id:String(c.id),label:String(c.name),config:await classSchedule(db,c as never),holidays:cal?.config?.holidays??[],sessions:sessions.map(s=>String(s.d).slice(0,10))}
+  const [quarter]=await db.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id=p.quarter_id where p.classroom_id=$1',[c.id])
+  return {id:String(c.id),label:String(c.name),config:await classSchedule(db,c as never),holidays:[...new Set<string>([...(cal?.config?.holidays??[]),...(quarter?.days_off??[])])],sessions:sessions.map(s=>String(s.d).slice(0,10))}
  }))
- return <div className="stack"><h1>Display Control Center</h1><p className="muted">Prepare each grade once. Change the projector manually, independent of class schedules.</p><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(groups))}/></div>
+ return <div className="stack"><h1>Display Control Center</h1><p className="muted">Prepare each grade once. Change the projector manually, independent of class schedules.</p><div className="row wrap"><Link className="btn ghost" href="/teacher/curriculum/dashboard">Curriculum checklist / mark taught</Link><Link className="btn ghost" href="/teacher/curriculum/quarter-setup">Quarter Setup</Link></div><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(groups))}/></div>
 }
