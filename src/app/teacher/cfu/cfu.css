@@ -32,3 +32,11 @@
 .cfu-question-card{padding:10px 14px}.cfu-question-card:has(.cfu-question-toggle[aria-expanded=true]){border-color:#55d9e8}
 .cfu-lesson-picker label{display:flex;flex-direction:column;gap:6px}.cfu-lesson-picker select{width:100%}
 @media(max-width:700px){.cfu-period{margin-left:0;width:100%}}
+
+/* Keep all private data in the expanded card, not a separate route. */
+.cfu-inline-results{border:1px solid #365e70;border-left:3px solid #55d9e8;border-radius:8px;padding:14px;background:#0e1926;display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.cfu-inline-results h3{margin:0;font-size:1rem;color:#9ceef5}
+.cfu-inline-results summary{cursor:pointer;font-weight:650;color:#bcecf4}
+.cfu-inline-results .cfu-metrics{margin-top:4px}
+.cfu-data-chip{color:#a6eaf2;border-color:#356878;background:#163440}
+@media(max-width:700px){.cfu-inline-results{padding:10px}}

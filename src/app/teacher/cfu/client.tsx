@@ -9,7 +9,7 @@ import {
 import { Countdown } from './countdown'
 import { previewKey } from '@/lib/cfu/projector-preview'
 
-function liveUrl(classroomId:string,id:unknown){const params=new URLSearchParams(window.location.search);params.delete('grade');params.set('c',classroomId);params.set('tab','live');if(typeof id==='string')params.set('q',id);else params.delete('q');return '/teacher/cfu?'+params.toString()}
+type RecentLaunch={id:string;status:string}
 
 let projectorWindow:Window|null=null
 let projectorClass=''
@@ -75,17 +75,22 @@ function Thresholds({ ready, review, set }: { ready: number; review: number; set
   )
 }
 
-export function LaunchSet({ classroomId, lessonId, lessonArchived }: { classroomId: string; lessonId: string; lessonArchived: boolean }) {
-  const { act, pending, note, router } = useAct()
+export function LaunchSet({ classroomId, lessonId, lessonArchived, latest }: { classroomId: string; lessonId: string; lessonArchived: boolean;latest:RecentLaunch|null }) {
+  const { act, pending, note } = useAct()
   const [t, setT] = useState({ ready: 80, review: 60 })
+  const [launched,setLaunched]=useState<string|null>(null)
+  const [expanded,setExpanded]=useState(false)
+  const liveId=launched??latest?.id
   return (
     <div className="stack">
       <div className="row">
-        <button className="btn primary" disabled={pending || lessonArchived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.',id=>{clearPreview(classroomId);router.push(liveUrl(classroomId,id))})}>Launch Q1–Q3 · 90s</button>
+        <button className="btn primary" disabled={pending || lessonArchived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.',id=>{clearPreview(classroomId);if(typeof id==='string'){setLaunched(id);setExpanded(true)}})}>{liveId?'Launch Q1–Q3 again':'Launch Q1–Q3'} · 90s</button>
+        {liveId&&<button type="button" className="btn sm ghost" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'▾ Hide set results':'▸ View set results'}</button>}
         <span className="spacer" />
         <details className="cfu-options"><summary>Set options</summary><div className="stack"><Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} /><button className="btn sm ghost" disabled={pending} onClick={() => act(() => archiveAction({ kind: 'lesson', id: lessonId, archived: !lessonArchived }), lessonArchived ? 'Lesson restored.' : 'Lesson archived.')}>{lessonArchived ? 'Restore lesson' : 'Archive lesson'}</button></div></details>
       </div>
       {note}
+      {expanded&&liveId&&<div className="cfu-inline-results"><LivePanel key={liveId} id={liveId} embedded/></div>}
     </div>
   )
 }
@@ -96,8 +101,10 @@ export type BankRow = {
 }
 const NOTE_FIELDS: [string, string][] = [['use_after', 'When to use'], ['students_need_first', 'Students need first'], ['purpose', 'Purpose'], ['phase', 'Phase'], ['label', 'Label']]
 
-export function BankQuestion({ classroomId, lessonId, row, label, point }: { classroomId: string; lessonId: string; row: BankRow; label: string; point: string }) {
-  const { act, pending, note, router } = useAct()
+export function BankQuestion({ classroomId, lessonId, row, label, point, latest }: { classroomId: string; lessonId: string; row: BankRow; label: string; point: string;latest:RecentLaunch|null }) {
+  const { act, pending, note } = useAct()
+  const [launched,setLaunched]=useState<string|null>(null)
+  const liveId=launched??latest?.id
   const [mode, setMode] = useState<'view' | 'edit' | 'notes'>('view')
   const [expanded,setExpanded]=useState(false)
   const [previewMessage,setPreviewMessage]=useState('')
@@ -110,8 +117,8 @@ export function BankQuestion({ classroomId, lessonId, row, label, point }: { cla
   const notePayload = () => ({ ...Object.fromEntries(Object.entries(notes).filter(([, v]) => v.trim() !== '')), ...(Object.keys(diagnostics).length ? { diagnostics } : {}), ...(row.teacher_notes?.bubble_reference !== undefined ? { bubble_reference: row.teacher_notes.bubble_reference } : {}) })
   return (
     <article className="cfu-question-card" style={{ opacity: row.archived ? .6 : 1 }}>
-      <div className="row cfu-question-heading"><button type="button" className="btn sm ghost cfu-question-toggle" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);if(!expanded&&classroomId&&!row.archived)setPreviewMessage(showProjector(classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Allow pop-ups, then click Preview on projector.')}}>{expanded?'▾':'▸'} {label}</button><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
-        {row.archived && <span className="chip warn">archived</span>}{needsReview && <span className="chip warn">teaching point needs review</span>}</div>
+      <div className="row cfu-question-heading"><button type="button" className="btn sm ghost cfu-question-toggle" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);if(!expanded&&!liveId&&classroomId&&!row.archived)setPreviewMessage(showProjector(classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Allow pop-ups, then click Preview on projector.')}}>{expanded?'▾':'▸'} {label}</button><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
+        {liveId&&<span className="chip cfu-data-chip">Results available</span>}{row.archived && <span className="chip warn">archived</span>}{needsReview && <span className="chip warn">teaching point needs review</span>}</div>
       {expanded&&<><p className="cfu-teaching-point"><strong>When to use:</strong> {point}</p>
       {mode === 'view' && <>
         <p className="cfu-prompt">{row.prompt}</p>
@@ -120,7 +127,7 @@ export function BankQuestion({ classroomId, lessonId, row, label, point }: { cla
           {NOTE_FIELDS.map(([k, l]) => row.teacher_notes?.[k] ? <p key={k}><strong>{l}:</strong> {String(row.teacher_notes[k])}</p> : null)}</details> : null}
         <div className="row">
           <button type="button" className="btn sm ghost" disabled={!classroomId||row.archived} onClick={()=>setPreviewMessage(showProjector(classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Allow pop-ups, then try again.')}>Preview on projector</button>
-          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{clearPreview(classroomId);router.push(liveUrl(classroomId,id))})}>Launch {label} · {row.kind==='short'?'60s':'30s'}</button>
+          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{clearPreview(classroomId);if(typeof id==='string'){setLaunched(id);setExpanded(true)}setPreviewMessage('')})}>{liveId?'Launch again':'Launch '+label} · {row.kind==='short'?'60s':'30s'}</button>
           <span className="spacer" />
           <details className="cfu-options"><summary>Question options</summary><div className="row wrap">{row.kind !== 'short' && <Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} />}
           <button className="btn xs ghost" onClick={() => setMode('edit')}>Edit</button>
@@ -145,18 +152,24 @@ export function BankQuestion({ classroomId, lessonId, row, label, point }: { cla
           <button type="button" className="btn sm ghost" onClick={() => setMode('view')}>Cancel</button></div>
       </form>}
       {previewMessage&&<p role="status" className="dim">{previewMessage}</p>}
-      {note}</>}
+      {note}
+      {liveId&&mode==='view'&&<section className="cfu-inline-results" aria-label={label+' live results (private)'}>
+        <div className="row"><h3>Live results · private</h3><span className="spacer"/><button type="button" className="btn sm ghost" onClick={()=>setExpanded(false)}>Collapse {label} ↑</button></div>
+        <LivePanel key={liveId} id={liveId} embedded/>
+      </section>}</>}
     </article>
   )
 }
 
 export function AdhocForm({ classroomId }: { classroomId: string }) {
-  const { act, pending, note, router } = useAct()
+  const { act, pending, note } = useAct()
+  const [liveId,setLiveId]=useState<string|null>(null)
+  const [expanded,setExpanded]=useState(false)
   const [f, setF] = useState({ mode: 'check', kind: 'multiple', question: '', choices: 'A\nB\nC\nD', correct: '0', showLive: false, ready: 80, review: 60 })
   const choices = f.kind === 'boolean' ? ['True', 'False'] : f.choices.split('\n').map(s => s.trim()).filter(Boolean)
   const scored = f.mode === 'check' && (f.kind === 'multiple' || f.kind === 'boolean')
   return (
-    <form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null } }), 'Launched.',id=>{clearPreview(classroomId);router.push(liveUrl(classroomId,id))}) }}>
+    <div className="stack"><form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null } }), 'Launched.',id=>{clearPreview(classroomId);if(typeof id==='string'){setLiveId(id);setExpanded(true)}}) }}>
       <div className="row">
         <label>Mode <select value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option value="check">Live Check (scored)</option><option value="poll">Live Poll (unscored)</option></select></label>
         <label>Type <select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="multiple">Multiple choice</option><option value="boolean">True / False</option><option value="short">Short response</option><option value="confidence">Confidence (10 s)</option></select></label>
@@ -169,6 +182,8 @@ export function AdhocForm({ classroomId }: { classroomId: string }) {
       <div className="row"><button className="btn primary" disabled={pending}>Launch {f.mode === 'poll' ? 'Live Poll' : 'Live Check'}</button><span className="dim">Launching archives whatever is currently live for this class.</span></div>
       {note}
     </form>
+    {liveId&&<details className="cfu-inline-results" open={expanded} onToggle={e=>setExpanded(e.currentTarget.open)}><summary>Quick check results · private</summary>{expanded&&<LivePanel key={liveId} id={liveId} embedded/>}</details>}
+    </div>
   )
 }
 
@@ -181,7 +196,7 @@ type View = {
   set: { ids: string[]; summary: { questions: { order: number; responded: number; expected: number; percent: number | null }[]; submitted: number; correct: number | null; percent: number | null; understanding: string | null } } | null
 }
 
-export function LivePanel({ id }: { id: string }) {
+export function LivePanel({ id,embedded=false }: { id: string;embedded?:boolean }) {
   const { act, pending, note } = useAct()
   const [current, setCurrent] = useState(id)
   const [round, setRound] = useState<number | null>(null)
@@ -201,6 +216,7 @@ export function LivePanel({ id }: { id: string }) {
   const q = view.question, p = view.preview, b = view.board
   const ctl = (action: string, extra: { responseId?: string; text?: string } = {}, set = false) => act(() => controlAction({ id: current, action, set, ...extra }), `Done: ${action}.`, () => load())
   const viewingOld = round !== null && round !== q.round
+  const canControl=!viewingOld&&q.status!=='archived'
   const notes = q.teacher_notes_snapshot ?? {}
   const percent=p.expected?Math.min(100,Math.round(100*p.responded/p.expected)):0
   const recommendation=(p.understanding??'').toLowerCase()
@@ -215,7 +231,7 @@ export function LivePanel({ id }: { id: string }) {
       {view.set && <div className="row">
         <strong>Objective set:</strong>{view.set.ids.map((sid, i) => <button key={sid} className={`btn xs ${sid === current ? '' : 'ghost'}`} onClick={() => { setCurrent(sid); setRound(null) }}>Q{i + 1}</button>)}
         <span className="spacer" />
-        {!viewingOld&&<><button className="btn sm primary" disabled={pending} onClick={()=>ctl('close',{},true)}>End all</button><button className="btn sm" disabled={pending} onClick={()=>ctl('reveal',{},true)}>Reveal all</button><details className="cfu-options"><summary>Set options</summary><div className="row wrap">{(['hide','reopen','reset','archive'] as const).map(a=><button key={a} className="btn xs ghost" disabled={pending} onClick={()=>ctl(a,{},true)}>{a[0].toUpperCase()+a.slice(1)} all</button>)}</div></details></>}
+        {canControl&&<><button className="btn sm primary" disabled={pending} onClick={()=>ctl('close',{},true)}>End all</button><button className="btn sm" disabled={pending} onClick={()=>ctl('reveal',{},true)}>Reveal all</button><details className="cfu-options"><summary>Set options</summary><div className="row wrap">{(['hide','reopen','reset','archive'] as const).map(a=><button key={a} className="btn xs ghost" disabled={pending} onClick={()=>ctl(a,{},true)}>{a[0].toUpperCase()+a.slice(1)} all</button>)}</div></details></>}
       </div>}
       {view.set && <p className="private">Set result (private): {view.set.summary.correct ?? '—'} correct of {view.set.summary.submitted} submitted{view.set.summary.percent !== null ? ` · ${view.set.summary.percent}%` : ''} {view.set.summary.understanding ?? ''}
         <span className="dim"> · {view.set.summary.questions.map(x => `Q${x.order}: ${x.responded}/${x.expected}${x.percent !== null ? ` ${x.percent}%` : ''}`).join(' · ')}</span></p>}
@@ -224,16 +240,16 @@ export function LivePanel({ id }: { id: string }) {
         <Countdown expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} />
         <span className="chip">{p.responded}/{p.expected} responded</span>
         {q.round > 1 && <label>Round <select value={round ?? q.round} onChange={e => setRound(Number(e.target.value))}>{Array.from({ length: q.round }, (_, i) => i + 1).map(r => <option key={r} value={r}>{r}{r === q.round ? ' (current)' : ''}</option>)}</select></label>}
-        <span className="dim">Projector: {b.revealed ? 'results shown' : b.counts ? 'live results shown' : 'results hidden'}</span>
+        <span className="dim">{q.status==='archived'?'Archived session · not on projector':'Projector: '+(b.revealed?'results shown':b.counts?'live results shown':'results hidden')}</span>
       </div>
-      {p.lesson && <p className="dim">{p.lesson.title} — {p.lesson.objective}</p>}
-      <p className="cfu-prompt">{p.question}</p>
+      {(!embedded||view.set)&&<>{p.lesson && <p className="dim">{p.lesson.title} — {p.lesson.objective}</p>}
+      <p className="cfu-prompt">{p.question}</p></>}
       {Boolean(notes.use_after || notes.purpose) && <details className="private"><summary>Private teaching point</summary>
         {notes.use_after ? <p><strong>When to use:</strong> {String(notes.use_after)}</p> : null}
         {notes.students_need_first ? <p><strong>Students need first:</strong> {String(notes.students_need_first)}</p> : null}
         {notes.purpose ? <p><strong>Purpose:</strong> {String(notes.purpose)}</p> : null}</details>}
       {p.counts && p.choices.length > 0 && <div className="cfu-answer-bars" aria-label="Private response distribution">{p.choices.map((c,i)=><div key={i} className={i===p.correctChoice?'correct':''}><div className="row"><strong>{String.fromCharCode(65+i)}.</strong><span>{c}{i===p.correctChoice?' ✓':''}</span><span className="spacer"/><strong>{p.counts![i]}</strong></div><progress max={Math.max(1,p.responded)} value={p.counts![i]} aria-label={c}/></div>)}</div>}
-      {!viewingOld && <div className="row">
+      {canControl && <div className="row">
         <button className="btn sm primary" disabled={pending || q.status !== 'open'} onClick={() => ctl('close')}>End responses</button>
         <button className="btn sm" disabled={pending || (q.mode === 'check' && q.status === 'open')} onClick={() => ctl('reveal')}>Reveal results</button>
         <details className="cfu-options"><summary>More controls</summary><div className="row wrap"><button className="btn sm ghost" disabled={pending} onClick={() => ctl('hide')}>Hide results</button>
@@ -242,7 +258,7 @@ export function LivePanel({ id }: { id: string }) {
         <button className="btn sm ghost" disabled={pending} onClick={() => ctl('archive')}>Archive</button>
         {q.kind === 'short' && <button className="btn sm ghost" disabled={pending} onClick={() => ctl('clear_cards')}>Clear board</button>}</div></details>
       </div>}
-      {view.cards.length > 0 && <div><strong>Approved board cards (anonymous):</strong><ul className="list">{view.cards.map(c => <li key={c.response_id}>{c.body} {!viewingOld && <button className="btn xs ghost" disabled={pending} onClick={() => ctl('remove', { responseId: c.response_id })}>Remove</button>}</li>)}</ul></div>}
+      {view.cards.length > 0 && <div><strong>Approved board cards (anonymous):</strong><ul className="list">{view.cards.map(c => <li key={c.response_id}>{c.body} {canControl && <button className="btn xs ghost" disabled={pending} onClick={() => ctl('remove', { responseId: c.response_id })}>Remove</button>}</li>)}</ul></div>}
       <details className="cfu-roster" open={q.kind==='short'?true:undefined}><summary>Individual responses · private ({p.responded}/{p.expected})</summary><div className="table-wrap"><table>
         <thead><tr><th>Student (private)</th><th>Response</th><th>Result</th>{q.kind === 'short' && <th>Moderate</th>}</tr></thead>
         <tbody>{view.roster.map(r => {
@@ -253,7 +269,7 @@ export function LivePanel({ id }: { id: string }) {
               <td>{r.name}{view.bonusStudentIds.includes(r.studentId) ? <span className="chip">+XP bonus</span> : null}</td>
               <td>{answer ?? <span className="dim">—</span>}{resp && resp.attempt > 1 ? <span className="dim"> (attempt {resp.attempt})</span> : null}</td>
               <td>{resp?.correct === true ? '✔' : resp?.correct === false ? '✘' : ''}</td>
-              {q.kind === 'short' && <td>{resp?.response_text && !viewingOld ? <span className="row" style={{ gap: '.3rem' }}>
+              {q.kind === 'short' && <td>{resp?.response_text && canControl ? <span className="row" style={{ gap: '.3rem' }}>
                 <input aria-label={`Board text for ${r.name}`} value={drafts[resp.id] ?? resp.response_text} maxLength={500} onChange={e => setDrafts({ ...drafts, [resp.id]: e.target.value })} />
                 <button className="btn xs" disabled={pending} onClick={() => ctl('approve', { responseId: resp.id, text: drafts[resp.id] ?? resp.response_text! })}>{view.cards.some(c => c.response_id === resp.id) ? 'Update' : 'Approve'}</button>
               </span> : null}</td>}

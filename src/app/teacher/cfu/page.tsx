@@ -33,7 +33,19 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
   const past = cls ? await history(db, cls.id) : []
   const watching = isUuid(sp.q) && (past.some(h => h.id === sp.q)||active.includes(sp.q!)) ? sp.q! : active[0] ?? null
   const tabs=[['bank','Question Bank'],['live','Live Control'],['quick','Quick Check / Poll'],['history','History']] as const
-  const tab=tabs.some(([key])=>key===sp.tab)?sp.tab!:sp.q?'live':active.length?'live':'bank'
+  const tab=tabs.some(([key])=>key===sp.tab)?sp.tab!:sp.q?'live':'bank'
+  // The most recent single launch per saved question, including archived launches.
+  // Recover results after refresh or switching away from a lesson; scope to this period.
+  const recent = cls && lesson && tab==='bank' ? await db.query<{id:string;cfu_question_id:string;status:string}>(`
+    select distinct on (cfu_question_id) id,cfu_question_id,status
+    from live_questions where classroom_id=$1 and cfu_lesson_id=$2
+      and cfu_question_id is not null and objective_set_id is null
+    order by cfu_question_id,created_at desc,id desc`,[cls.id,lesson.id]) : []
+  const [recentSet] = cls && lesson && tab==='bank' ? await db.query<{id:string;status:string}>(`
+    select id,status from live_questions where classroom_id=$1 and cfu_lesson_id=$2
+      and objective_set_id is not null
+    order by created_at desc,coalesce(curriculum_order,0) asc,id desc limit 1`,[cls.id,lesson.id]) : []
+  const latestByQuestion=new Map(recent.map(r=>[r.cfu_question_id,r]))
   const where: Record<string, string> = cls ? { c: cls.id } : { grade: scope.grade }
   const cid = cls?.id ?? ''
   const base = { ...where, g: group, ...(lesson ? { l: lesson.id } : {}), ...(showArchived ? { archived: '1' } : {}) }
@@ -62,9 +74,9 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
         {lesson && (
           <div className="stack">
             <div className="cfu-lesson-summary"><span className="dim">{lesson.world} · Lesson {lesson.lesson_number} · {String(lesson.pacing_day).startsWith('Day')?'':'Day '}{lesson.pacing_day}</span><h3>{lesson.lesson_title}</h3><p>{lesson.learning_objective}</p><span className="chip">{questions.length} questions</span></div>
-            <LaunchSet classroomId={cid} lessonId={lesson.id} lessonArchived={lesson.archived} />
+            <LaunchSet key={cid+':'+lesson.id} classroomId={cid} lessonId={lesson.id} lessonArchived={lesson.archived} latest={recentSet??null} />
             {questions.map(q => (
-              <BankQuestion key={q.id} classroomId={cid} lessonId={lesson.id} row={q}
+              <BankQuestion key={cid+':'+q.id} classroomId={cid} lessonId={lesson.id} row={q} latest={latestByQuestion.get(q.id)??null}
                 label={questionLabel({ kind: q.kind as BankKind, question_order: q.question_order, variant: q.variant as Variant, teacher_notes: q.teacher_notes as TeacherNotes })}
                 point={teachingPoint(q.teacher_notes as TeacherNotes, q.kind as BankKind)} />
             ))}
@@ -74,7 +86,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
 
       {tab==='quick'&&<section className="panel">
         <h2 className="panel-title">Quick Check / Poll</h2>
-        {cls ? <AdhocForm classroomId={cls.id} /> : <p className="muted">Choose a class period above to launch an ad-hoc check.</p>}
+        {cls ? <AdhocForm key={cls.id} classroomId={cls.id} /> : <p className="muted">Choose a class period above to launch an ad-hoc check.</p>}
       </section>}
 
       {tab==='history'&&cls && <section className="panel">
@@ -96,7 +108,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
         )}
       </section>}
       {tab==='history'&&!cls&&<p className="panel muted">Choose a class period to view its history.</p>}
-      <Help label="About CFU"><p>Students see this as “{STUDENT_NAME}”. Launch Q1–Q3 together as an objective set (90 s), a single saved question (30 s, reflection 60 s), or an ad-hoc Live Check / Live Poll. Timed saved objective checks automatically reveal when time expires. End early and reveal manually if needed. Reflections and polls retain their existing controls. Teaching points never leave this page.</p></Help>
+      <Help label="About CFU"><p>Students see this as “{STUDENT_NAME}”. Launch Q1–Q3 together as an objective set (90 s), a single saved question (30 s, reflection 60 s), or an ad-hoc Live Check / Live Poll. Timed saved objective checks automatically reveal when time expires. End early and reveal manually if needed. Reflections and polls retain their existing controls. Expand a launched question to view its private data. Collapsing it does not end the checkpoint. Teaching points never leave this page.</p></Help>
     </div>
   )
 }
