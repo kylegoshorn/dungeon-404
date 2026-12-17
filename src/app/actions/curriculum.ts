@@ -104,3 +104,47 @@ export async function completeGradeAction(raw:unknown){
   return {grade:p.grade}
  },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display'])
 }
+
+/** Create only missing plans, using a single explicitly selected quarter. */
+export async function setupGradePlansAction(raw:unknown){
+ return run(async(q,u)=>{
+  const p=z.object({grade:gradeSchema,quarterId:z.uuid()}).strict().parse(raw)
+  const ids=(await staffClassrooms(q,u)).filter(c=>c.campaign_grade===p.grade).map(c=>String(c.id)).sort()
+  if(!ids.length)throw Error('No authorized classroom for this grade.')
+  for(const id of ids)await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[id])
+  const plans=await Promise.all(ids.map(id=>loadPlan(q,u,id)))
+  if(plans.some(x=>x.plan&&String(x.plan.quarter_id)!==p.quarterId))throw Error('Existing plans belong to another quarter. Review them before creating new plans.')
+  let created=0
+  for(const [i,x] of plans.entries())if(!x.plan){await createPlan(q,u,ids[i],p.quarterId);created++}
+  return {created}
+ },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display'])
+}
+
+/** Grade-wide pacing changes reuse the existing preview engine and preserve history.
+ * All authorized periods are resolved server-side; differing plans fail closed. */
+export async function gradePacingAction(raw:unknown){
+ return run(async(q,u)=>{
+  const p=z.object({grade:gradeSchema,key:z.string().max(1500),kind:z.enum(['repeat','postpone','skip','makeup','review','flex']),apply:z.boolean(),versions:z.array(versionSchema).max(40).default([])}).strict().parse(raw)
+  const ids=(await staffClassrooms(q,u)).filter(c=>c.campaign_grade===p.grade).map(c=>String(c.id)).sort()
+  if(!ids.length)throw Error('No authorized grade.')
+  if(p.apply){
+   if(ids.length!==p.versions.length||ids.some(id=>!p.versions.some(v=>v.id===id)))throw Error('Grade changed. Preview again.')
+   for(const id of ids)await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[id])
+  }
+  const plans=await Promise.all(ids.map(id=>loadPlan(q,u,id)))
+  if(plans.some(x=>!x.plan))throw Error('Set up all grade plans first.')
+  const rows=plans.map(x=>x.rows!.map(trackRow))
+  const signature=JSON.stringify(rows[0].map(rowKey))
+  if(rows.some(rs=>JSON.stringify(rs.map(rowKey))!==signature))throw Error('Grade plans differ. Review the plan setup first.')
+  const results=[]
+  for(const [i,rs] of rows.entries()){
+   const row=rs.find(r=>rowKey(r)===p.key)
+   if(!row)throw Error('Lesson changed. Preview again.')
+   const op:PacingOpInput=p.kind==='makeup'||p.kind==='review'||p.kind==='flex'?{op:'insert',afterId:row.id,kind:p.kind,label:''}:{op:p.kind,id:row.id}
+   const r=await pacingOp(q,u,ids[i],op,{apply:p.apply,version:p.versions.find(v=>v.id===ids[i])?.version,confirm:p.kind==='skip'})
+   results.push({id:ids[i],version:r.version,changes:r.preview.changes,warnings:r.preview.warnings,overflow:r.preview.overflow.length,signature:JSON.stringify(r.preview.entries.map(e=>[e.itemId,e.origin,e.kind,e.position,e.label,e.plannedDate,e.status==='skipped']))})
+  }
+  if(new Set(results.map(r=>r.signature)).size!==1)throw Error('Protected records would make the grade plans differ. Nothing changed.')
+  return {results}
+ },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display'])
+}
