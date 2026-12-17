@@ -12,10 +12,8 @@ type Choice={kind:'lesson'|'timer';grade?:string;period?:string;scale:number}
 const EMPTY:LessonFields={title:'',objective:'',opening:'',agenda:'',successCriteria:'',standards:'',turnIn:'',location:'',teacherNotes:''}
 const scales=[.85,1,1.15,1.3,1.5]
 const fmt=(iso:string)=>new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})
-function GradeCard({g,today,show,scale,returnToLesson}:{g:Group;today:string;show:()=>void;scale:number;returnToLesson:()=>void}){
+function GradeCard({g,today,show,showing}:{g:Group;today:string;show:()=>void;showing:boolean}){
  const router=useRouter(),[id,setId]=useState(g.selected),[custom,setCustom]=useState(!g.options.length),[f,setF]=useState<LessonFields>(g.options.find(x=>x.id===g.selected)?.fields??EMPTY),[mode,setMode]=useState(g.options.find(x=>x.id===g.selected)?.openingMode??(g.grade==='6th'?'typing':'written-required')),[ann,setAnn]=useState(''),[msg,setMsg]=useState(''),[done,setDone]=useState(false),[revision,setRevision]=useState<Revision|null>(null),[busy,start]=useTransition()
- const gradeHref='/display/remote?grade='+encodeURIComponent(g.grade)+'&scale='+scale
- const openGrade=()=>{const w=window.open(gradeHref,'d404-grade-'+g.grade,'popup,width=1200,height=800');if(w){try{w.opener=null;w.focus();returnToLesson()}catch{}setMsg('')}else setMsg('Your browser blocked the new window. Use the grade link below or allow pop-ups for this site.')}
  const opt=g.options.find(x=>x.id===id),locked=g.locked||done,index=g.options.findIndex(x=>x.id===id)
  const pick=(value:string)=>{setId(value);const next=g.options.find(x=>x.id===value);setF(next?.fields??EMPTY);setMode(next?.openingMode??(g.grade==='6th'?'typing':'written-required'))}
  const lock=()=>{if(custom&&!f.title.trim()){setMsg('Enter a lesson title.');return}if(!custom&&!opt){setMsg('Choose a lesson.');return}if(!confirm('Lock today’s '+g.grade+' grade activity for '+g.periods.map(p=>p.label).join(', ')+'? Existing Bell Work cannot be replaced.'))return
@@ -33,17 +31,44 @@ function GradeCard({g,today,show,scale,returnToLesson}:{g:Group;today:string;sho
  {custom&&!locked&&<div className="stack qd-form"><p className="small muted">Custom days do not move the remembered curriculum lesson.</p><label>Title<input value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label>{g.grade!=='6th'&&<label>Opening type<select value={mode} onChange={e=>setMode(e.target.value)}><option value="written-required">Required Bell Work</option><option value="written-optional">Optional Bell Work</option><option value="other">Other opening</option><option value="none">No Bell Work</option></select></label>}
  {([['opening',g.grade==='6th'?'Typing.com / opening':'Bell Work / opening'],['objective','Learning objective'],['agenda','Today’s Plan'],['successCriteria','Success Looks Like'],['standards','Standards'],['turnIn','Turn In'],['location','Location']] as [keyof LessonFields,string][]).map(([k,l])=><label key={k}>{l}<textarea rows={2} value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}
  <label>Announcement<textarea rows={1} value={ann} onChange={e=>setAnn(e.target.value)}/></label></div>}
- <div className="row"><button className="btn primary" disabled={locked||busy} onClick={lock}>{busy?'Saving…':custom?'Save & lock today':'Lock in today'}</button><button className="btn ghost" onClick={openGrade} disabled={!locked&&!g.periods.some(p=>p.title)}>Show {g.grade} Grade ↗</button><button className="btn ghost" onClick={show} disabled={!locked&&!g.periods.some(p=>p.title)}>Send to shared projector</button>{(locked||g.periods.some(p=>p.title))&&<a className="small" href={gradeHref} target="_blank" rel="noopener noreferrer" onClick={returnToLesson}>Open in a new tab instead</a>}</div></>}{msg&&<p role="status">{msg}</p>}</section>
+ <div className="row"><button className="btn primary" disabled={locked||busy} onClick={lock}>{busy?'Saving…':custom?'Save & lock today':'Lock in today'}</button><button type="button" className="btn ghost" aria-pressed={showing} onClick={show} disabled={!locked&&!g.periods.some(p=>p.title)}>{showing?'Showing ':'Show '}{g.grade} Grade on projector</button></div></>}{msg&&<p role="status">{msg}</p>}</section>
 }
 export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:string;storageKey:string}){
  const [tab,setTab]=useState<'lesson'|'timer'>('lesson'),[choice,setChoice]=useState<Choice|null>(null),[scale,setScale]=useState(1),[error,setError]=useState(''),[timerShowing,setTimerShowing]=useState(false)
- useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||'null');if(v){setChoice(v);if(scales.includes(v.scale))setScale(v.scale)}}catch{}},[storageKey])
  const roomKey=storageKey+':room-timer'
+ useEffect(()=>{
+  const read=()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||'null') as Choice|null;setChoice(v);if(v&&scales.includes(v.scale))setScale(v.scale)}catch{setChoice(null)}}
+  const sync=(e:StorageEvent)=>{if(e.key===storageKey||e.key===null)read()}
+  read();window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync)
+ },[storageKey])
  useEffect(()=>{const read=()=>{try{setTimerShowing(localStorage.getItem(roomProjectorKey(roomKey))==='on')}catch{setTimerShowing(false)}};read();window.addEventListener('storage',read);window.addEventListener(ROOM_PROJECTOR_EVENT,read);return()=>{window.removeEventListener('storage',read);window.removeEventListener(ROOM_PROJECTOR_EVENT,read)}},[roomKey])
- const present=(active:boolean)=>{try{setRoomProjector(roomKey,active);setTimerShowing(active);setError('')}catch{setError('Browser storage is blocked.')}}
- const send=(next:Choice)=>{try{localStorage.setItem(storageKey,JSON.stringify(next));setChoice(next);setError('')}catch{setError('Browser storage is blocked. Projector switching requires two windows in the same browser.')}}
- return <div className="stack"><section className="panel stack"><div className="row"><a className="btn primary" href="/display/remote" target="_blank" rel="noreferrer">Open shared projector ↗</a><span>Use a dedicated grade window below, or switch this shared window manually. Move the projector window to your extended screen and select Full screen.</span></div>
- <div className="row"><button className="btn" aria-pressed={tab==='lesson'} onClick={()=>setTab('lesson')}>Bell Work Screen</button><button className="btn" aria-pressed={tab==='timer'} onClick={()=>setTab('timer')}>Timer</button><label>Text size <select value={scale} onChange={e=>{const n=Number(e.target.value);setScale(n);if(choice)send({...choice,scale:n})}}>{scales.map(n=><option key={n} value={n}>{Math.round(n*100)}%</option>)}</select></label></div>
- <p role="status">{timerShowing?'Selected projector: Timer':choice?choice.kind==='lesson'?'Selected projector: '+choice.grade+' Grade':'Selected projector: Timer':'Choose a grade or timer below.'} · Starting a timer switches the open projector windows automatically.</p>{error&&<p role="alert">{error}</p>}</section>
- {tab==='lesson'?groups.map(g=><GradeCard key={g.grade+today} g={g} today={today} scale={scale} returnToLesson={()=>present(false)} show={()=>{send({kind:'lesson',grade:g.grade,scale});present(false)}}/>):<section className="panel stack"><p className="small muted">One classroom timer. Starting it automatically shows the countdown on open projector windows. Reset returns to the previous lesson if one is selected; you can also return without stopping the timer.</p><button className="btn primary" onClick={()=>present(true)}>Show timer on projector</button>{timerShowing&&<button className="btn ghost" onClick={()=>present(false)}>Return to lesson (keep timer running)</button>}<MissionTimer roomKey={roomKey} mode="control"/></section>}</div>
+ const present=(active:boolean)=>{try{setRoomProjector(roomKey,active);setTimerShowing(active);setError('')}catch{setError('Browser storage is blocked. Use the same browser for your projector.')}} 
+ const send=(next:Choice)=>{try{localStorage.setItem(storageKey,JSON.stringify(next));setChoice(next);setError('');return true}catch{setError('Browser storage is blocked. Projector switching requires two windows in the same browser.');return false}}
+ const showGrade=(grade:string)=>{if(send({kind:'lesson',grade,scale}))present(false)}
+ const active=timerShowing||choice?.kind==='timer'?'timer':choice?.grade
+ const ready=(g:Group)=>g.locked||g.periods.some(p=>!!p.title)
+ return <div className="stack">
+ <section className="panel stack" aria-label="Shared projector controls">
+  <div className="row wrap"><h2>Projector controls</h2><span className="spacer"/><a className="btn primary" href="/display/remote" target="_blank" rel="noreferrer">Open shared projector ↗</a></div>
+  <p className="small muted">Open the projector once, move it to your extended screen and select Full screen. All Show buttons control that same window.</p>
+  <div className="row wrap" role="group" aria-label="Quick projector switch">
+   {groups.map(g=><button key={g.grade} type="button" className={'btn '+(active===g.grade?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active===g.grade} disabled={!ready(g)} onClick={()=>showGrade(g.grade)} title={ready(g)?'Show '+g.grade+' grade':'Lock today’s lesson first'}>{g.grade} Grade</button>)}
+   <button type="button" className={'btn '+(active==='timer'?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active==='timer'} onClick={()=>present(true)}>Timer</button>
+  </div>
+  <p role="status"><strong>{active==='timer'?'Selected projector: Timer':active?'Selected projector: '+active+' Grade':'Choose a prepared grade or Timer.'}</strong> <span className="muted">· Switch anytime without closing the projector.</span></p>
+  {error&&<p role="alert" className="notice warn">{error}</p>}
+  <hr/>
+  <div className="row wrap" role="group" aria-label="Display settings">
+   <button type="button" className={'btn '+(tab==='lesson'?'primary':'ghost')} aria-pressed={tab==='lesson'} onClick={()=>setTab('lesson')}>Lesson setup</button>
+   <button type="button" className={'btn '+(tab==='timer'?'primary':'ghost')} aria-pressed={tab==='timer'} onClick={()=>setTab('timer')}>Timer settings</button>
+   <label>Text size <select value={scale} onChange={e=>{const n=Number(e.target.value);setScale(n);if(choice)send({...choice,scale:n})}}>{scales.map(n=><option key={n} value={n}>{Math.round(n*100)}%</option>)}</select></label>
+  </div>
+  <p className="small muted">Prepare or edit lessons and timer settings below. Changing the settings tab does not change what students see. Starting a timer automatically shows it.</p>
+ </section>
+ <div className="stack" hidden={tab!=='lesson'} style={tab!=='lesson'?{display:'none'}:undefined}>{groups.map(g=><GradeCard key={g.grade+today} g={g} today={today} showing={active===g.grade} show={()=>showGrade(g.grade)}/>)}</div>
+ <section className="panel stack" hidden={tab!=='timer'} style={tab!=='timer'?{display:'none'}:undefined}>
+  <p className="small muted">One classroom timer. Starting it automatically shows the countdown on the shared projector. Reset returns to the last selected lesson. You can switch to a grade without stopping the timer.</p>
+  <MissionTimer roomKey={roomKey} mode="control"/>
+ </section>
+ </div>
 }
