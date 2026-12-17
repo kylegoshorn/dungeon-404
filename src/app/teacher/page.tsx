@@ -64,7 +64,7 @@ export default async function Page(){
    return dow===0||dow===6?'No school':dow===3?'Wednesday late start':'Standard school day'
   }catch{return 'Check schedule'}
  })
- const dayTypes=[...new Set(schedules.filter(Boolean))]
+ const dayTypes=[...new Set(schedules.filter((s):s is string=>typeof s==='string'))]
  const schedule=dayTypes.length===1?dayTypes[0]:dayTypes.length>1?'Schedule differs by class':'Schedule not configured'
  const schoolOff=schedule==='No school'
  const ids=classes.map(c=>String(c.id))
