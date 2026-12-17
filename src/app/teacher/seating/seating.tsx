@@ -1,22 +1,29 @@
 'use client'
 import { Modal } from '@/components/ui/dialog'
 import Link from 'next/link'
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { awardXpAction, undoRequestAction, saveSeatingAction, helpRecordAction, helpUndoAction } from '@/app/actions/teacher'
+import { Icon } from '@/components/navigation/icon'
 import { bellAction } from '@/app/actions/bell-work'
 
 /** Private, teacher-only context for one student (never rendered on projector or student screens). */
-export type SeatInfo = { bell: string | null; attendance: string | null; help: { counted: number; freeLeft: number; deduction: number; overridden: boolean; lastId: string | null } | null }
+export type SeatInfo = { bell: string | null; attendance: string | null; attendanceNote?: string; help: { counted: number; freeLeft: number; deduction: number; overridden: boolean; lastId: string | null; exemptAll?: boolean } | null }
 
+type Mode='xp'|'help'|'attendance'
+const shortName=(name:string)=>{const parts=name.trim().split(/\s+/);return parts.length>1?parts[0]+' '+parts[parts.length-1][0]+'.':parts[0]}
 type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; xp_today: number }
 
-export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, project = null, freeHelps = 3 }: {
+export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, project = null, projects = [], freeHelps = 3, initialMode='xp', className='Classroom' }: {
   classroomId: string; roster: Student[]; cells: (string | null)[]; version: number; layout: { rows: number; cols: number; seats: number[] }; quick: number[]; maxCustom: number; reasons: string[]
-  info?: Record<string, SeatInfo>; sessionId?: string | null; project?: { id: string; title: string } | null; freeHelps?: number
+  info?: Record<string, SeatInfo>; sessionId?: string | null; project?: { id: string; title: string } | null; freeHelps?: number; projects?: {id:string;title:string}[]; initialMode?:Mode; className?:string
 }) {
   const router = useRouter()
-  const [inspect,setInspect]=useState(false)
+  const [mode,setMode]=useState<Mode>(initialMode),[inspect,setInspect]=useState(false),[exempt,setExempt]=useState(false)
+  const [lastHelp,setLastHelp]=useState<{id:string;sid:string}|null>(null)
+  const [lastAttendance,setLastAttendance]=useState<{sid:string;status:string;note:string}|null>(null)
+  const actionLock=useRef(false)
+  useEffect(()=>{setMode(initialMode)},[initialMode])
   const [studentSeat,setStudentSeat]=useState<number|null>(null)
   const [cells, setCells] = useState(initial)
   const [version, setVersion] = useState(v0)
@@ -31,7 +38,9 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const [history, setHistory] = useState<{ requestId: string; id: string; label: string }[]>([])
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
   const [names, setNames] = useState<'real' | 'crawler'>('real')
-  const [, start] = useTransition()
+  const [pending, start] = useTransition()
+  useEffect(()=>{setXp(Object.fromEntries(roster.map(r=>[r.user_id,r.xp])))},[roster])
+  useEffect(()=>{setLastHelp(null)},[project?.id])
   const byId = new Map(roster.map(r => [r.user_id, r]))
   const unseated = roster.filter(r => !cells.includes(r.user_id))
 
@@ -74,74 +83,85 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   })
 
   const helpRequest = useRef<{ key: string; id: string } | null>(null)
-  const markAttendance = (sid: string, value: string) => sessionId && start(async () => {
-    const name = byId.get(sid)?.real_name
-    const r = await bellAction('attendance', { sessionId, ids: [sid], kind: 'attendance', value, note: '' })
-    setMsg(r.ok ? { t: `${name}: attendance “${value}” saved for today. Official school attendance is unchanged.` } : { t: r.error, err: true })
-    if (r.ok) router.refresh()
+  const runPrivate=(work:()=>Promise<void>)=>{if(actionLock.current)return;actionLock.current=true;start(async()=>{try{await work()}catch{setMsg({t:'Could not confirm the save. Refresh or retry.',err:true})}finally{actionLock.current=false}})}
+  const markAttendance=(sid:string,value:string)=>{if(!sessionId||!info[sid]?.attendance)return;runPrivate(async()=>{
+    const previous={sid,status:info[sid].attendance!,note:info[sid].attendanceNote??''}
+    const r=await bellAction('attendance',{sessionId,ids:[sid],kind:'attendance',value,note:previous.note})
+    setMsg(r.ok?{t:shortName(byId.get(sid)?.real_name??'Student')+': '+value+' saved.'}:{t:r.error,err:true})
+    if(r.ok){setLastAttendance(previous);router.refresh()}
+  })}
+  const undoAttendance=()=>{if(!sessionId||!lastAttendance)return;const prev=lastAttendance;runPrivate(async()=>{
+   const r=await bellAction('attendance',{sessionId,ids:[prev.sid],kind:'attendance',value:prev.status,note:prev.note})
+   if(r.ok){setLastAttendance(null);router.refresh();setMsg({t:'Attendance restored.'})}else setMsg({t:r.error,err:true})
+  })}
+  const recordHelp=(sid:string,exempt:boolean)=>{if(!project||!info[sid]?.help)return;runPrivate(async()=>{
+    const key=project.id+':'+sid+':'+exempt
+    const request=helpRequest.current?.key===key?helpRequest.current.id:crypto.randomUUID()
+    helpRequest.current={key,id:request}
+    const r=await helpRecordAction(sid,project.id,request,exempt)
+    if(!r.ok){setMsg({t:r.error,err:true});return}
+    helpRequest.current=null;setLastHelp({id:r.data.id,sid})
+    setMsg({t:(exempt?'Exempt help':'Project help')+' recorded for '+shortName(byId.get(sid)?.real_name??'Student')+'.'});router.refresh()
+  })}
+  const undoHelp=(sid:string,helpId:string)=>runPrivate(async()=>{
+    const r=await helpUndoAction(helpId)
+    setMsg(r.ok?{t:'Help entry undone for '+shortName(byId.get(sid)?.real_name??'Student')+'.'}:{t:r.error,err:true})
+    if(r.ok){setLastHelp(null);router.refresh()}
   })
-  const recordHelp = (sid: string, exempt: boolean) => project && start(async () => {
-    const name = byId.get(sid)?.real_name, key = sid + ':' + exempt
-    const request = helpRequest.current?.key === key ? helpRequest.current.id : crypto.randomUUID() // retry-safe: one request id per intent
-    helpRequest.current = { key, id: request }
-    const r = await helpRecordAction(sid, project.id, request, exempt)
-    if (!r.ok) { setMsg({ t: r.error, err: true }); return }
-    helpRequest.current = null
-    setMsg({ t: `${exempt ? 'Exempt help' : 'Project help'} recorded for ${name} on ${project.title}.` }); router.refresh()
-  })
-  const undoHelp = (sid: string, helpId: string) => start(async () => {
-    const r = await helpUndoAction(helpId)
-    setMsg(r.ok ? { t: `Last help entry undone for ${byId.get(sid)?.real_name}.` } : { t: r.error, err: true })
-    if (r.ok) router.refresh()
-  })
+  function changeProject(id:string){if(dirty){setMsg({t:'Save the seating chart before changing projects.',err:true});return}const prefix=location.pathname==='/teacher/xp'?'/teacher/xp?tab=seating&':'/teacher/seating?';router.push(prefix+new URLSearchParams({c:classroomId,mode:'help',p:id}))}
+  const seatAction=(i:number)=>{const sid=cells[i];if(arrange){tap(i);return}if(!sid||pending)return;if(inspect||mode==='attendance'){setStudentSeat(i);return}if(mode==='help'){recordHelp(sid,exempt);return}tap(i)}
   const seatStudent = studentSeat !== null ? cells[studentSeat] : null
   const seatInfo = seatStudent ? info[seatStudent] : undefined
 
   return (
-    <div className="stack">
-      <div className="row"><button className="btn" aria-pressed={inspect} onClick={()=>setInspect(!inspect)}>{inspect?'Seat action: student tools':'Seat action: quick XP'}</button><span className="muted">Student tools: XP, Bell Work, attendance, project help and student info. Quick XP awards immediately.</span></div>
+    <div className="stack oasis-seating">
+      <div className="oasis-modes" role="group" aria-label="Seating chart mode">{([{id:'xp',name:'Award XP',icon:'star'},{id:'help',name:'Project Help',icon:'people'},{id:'attendance',name:'Attendance',icon:'check'}] as const).map(m=><button key={m.id} type="button" className={'oasis-mode'+(mode===m.id?' active':'')} aria-pressed={mode===m.id} disabled={pending||arrange||dirty} onClick={()=>{setMode(m.id);setInspect(false);setMsg(null)}}><Icon name={m.icon}/><strong>{m.name}</strong></button>)}</div>
       <Modal open={studentSeat!==null} onClose={()=>setStudentSeat(null)} title="Private student tools">
         {studentSeat!==null && seatStudent && <div className="stack seat-tools">
           <strong>{byId.get(seatStudent)?.real_name}</strong><span className="small muted">{byId.get(seatStudent)?.crawler_name} · {xp[seatStudent]} XP</span>
-          <section className="stack"><h3>Award XP</h3><div className="row"><button className="btn primary" onClick={()=>tap(studentSeat)}>Award {custom || amount} XP{reason ? ` · ${reason}` : ''}</button><span className="small muted">Change the amount in the bar above the chart.</span></div></section>
+          <section className="stack"><h3>Award XP</h3><div className="row"><button className="btn primary" disabled={pending} onClick={()=>tap(studentSeat)}>Award {custom || amount} XP{reason ? ` · ${reason}` : ''}</button><span className="small muted">Change the amount in the bar above the chart.</span></div></section>
           <section className="stack"><h3>Today’s Bell Work</h3>{sessionId ? <p>{seatInfo?.bell ?? 'Not on today’s roster'}</p> : <p className="small muted">No Bell Work session today.</p>}</section>
           {sessionId && seatInfo?.attendance != null && <section className="stack"><h3>Attendance (classroom record)</h3><p>Now: <strong>{seatInfo.attendance}</strong></p>
-            <div className="row">{['present','absent','late arrival'].map(v => <button key={v} className="btn sm" aria-pressed={seatInfo.attendance === v} disabled={seatInfo.attendance === v} onClick={()=>markAttendance(seatStudent, v)}>{v === 'late arrival' ? 'Late arrival' : v[0].toUpperCase() + v.slice(1)}</button>)}</div></section>}
+            <div className="row">{['present','absent','late arrival','unconfirmed'].map(v => <button key={v} className="btn sm" aria-pressed={seatInfo.attendance === v} disabled={pending||seatInfo.attendance === v} onClick={()=>markAttendance(seatStudent, v)}>{v === 'late arrival' ? 'Late arrival' : v[0].toUpperCase() + v.slice(1)}</button>)}</div></section>}
           {project && seatInfo?.help && <section className="stack"><h3>Project help · {project.title}</h3>
             <p>{seatInfo.help.counted} counted · {seatInfo.help.freeLeft} of {freeHelps} free left · private deduction <strong>{seatInfo.help.deduction}</strong> point{seatInfo.help.deduction === 1 ? '' : 's'}{seatInfo.help.overridden ? ' (teacher override)' : ''}</p>
             {seatInfo.help.freeLeft === 0 && <p className="small notice warn">The next counted request adds a 1-point project deduction (for you to apply in Canvas). Use “Exempt” for a teacher exception.</p>}
-            <div className="row"><button className="btn sm" onClick={()=>recordHelp(seatStudent, false)}>Record help</button><button className="btn sm ghost" onClick={()=>recordHelp(seatStudent, true)}>Record exempt help</button>
-              {seatInfo.help.lastId && <button className="btn sm danger" onClick={()=>undoHelp(seatStudent, seatInfo.help!.lastId!)}>Undo last help</button>}</div></section>}
+            <div className="row"><button className="btn sm" disabled={pending} onClick={()=>recordHelp(seatStudent, false)}>Record help</button><button className="btn sm ghost" disabled={pending} onClick={()=>recordHelp(seatStudent, true)}>Record exempt help</button>
+              {seatInfo.help.lastId && <button className="btn sm danger" disabled={pending} onClick={()=>undoHelp(seatStudent, seatInfo.help!.lastId!)}>Undo last help</button>}</div></section>}
           <section className="row"><Link className="btn" href={'/teacher/student/'+seatStudent+'?c='+classroomId}>Student info &amp; keycards</Link><Link className="btn ghost" href={'/teacher/help?c='+classroomId+(project ? '&p='+project.id : '')}>Help overrides &amp; history</Link><Link className="btn ghost" href={'/teacher/bell-work?c='+classroomId}>Bell Work responses</Link></section>
           {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
         </div>}
       </Modal>
-      <div className="bulkbar">
-        {!arrange ? <>
-          <span className="mono">TAP AMOUNT</span>
-          {quick.map(n => <button key={n} className="btn sm" aria-pressed={!custom && amount === n} onClick={() => { setAmount(n); setCustom('') }}>+{n}</button>)}
-          <input aria-label="Custom amount" inputMode="numeric" placeholder="Custom" value={custom} onChange={e => setCustom(e.target.value.replace(/[^\d-]/g, ''))} style={{ width: 90 }} />
-          <label>Reason <select value={reason} onChange={e => setReason(e.target.value)}><option value="">(none)</option>{reasons.map(r => <option key={r}>{r}</option>)}</select></label>
-          <span className="spacer" />
-          <button className="btn sm danger" disabled={!history.length} onClick={undo}>Undo last tap</button>
-        </> : <><strong>Arrange mode:</strong><span>Tap one seat, then another, to swap. Tap an unseated student to place them.</span><span className="spacer" /></>}
-        <label>Labels <select value={names} onChange={e => setNames(e.target.value as never)}><option value="real">Names</option><option value="crawler">Crawler tags</option></select></label>
-        <button className="btn sm" aria-pressed={arrange} onClick={() => { setArrange(a => !a); setPicked(null) }}>{arrange ? 'Done arranging' : 'Arrange seats'}</button>
-        {dirty && <button className="btn sm primary" onClick={save}>Save chart</button>}
+      <div className="oasis-control-panel">
+        {arrange?<p><strong>Arrange seats:</strong> tap two seats to swap. Tap an unseated student to place them.</p>:mode==='xp'?<><span className="oasis-control-label">XP PER TAP</span><div className="row wrap">{quick.map(n=><button key={n} className={'btn oasis-xp'+(!custom&&amount===n?' active':'')} aria-pressed={!custom&&amount===n} onClick={()=>{setAmount(n);setCustom('')}}>+{n}</button>)}<label>Custom<input aria-label="Custom amount" inputMode="numeric" placeholder={String(amount)} value={custom} onChange={e=>setCustom(e.target.value.replace(/[^\d-]/g,''))} style={{width:90}}/></label><label>Reason<select value={reason} onChange={e=>setReason(e.target.value)}><option value="">(none)</option>{reasons.map(r=><option key={r}>{r}</option>)}</select></label></div></>:mode==='help'?<><div className="row wrap"><label>Project<select value={project?.id??''} disabled={pending||!projects.length} onChange={e=>changeProject(e.target.value)}>{!projects.length&&<option value="">No projects configured</option>}{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label><label className="row"><input type="checkbox" checked={exempt} disabled={pending} onChange={e=>setExempt(e.target.checked)}/> Exempt requests</label></div><p className="small muted">{project?exempt?'Tap a student to record exempt help.':'Tap a student to record help. '+freeHelps+' free requests; additional counted requests create private Canvas deductions.':'Create a project before recording help.'}</p></>:<p className="small muted">{sessionId?'Tap a student to mark present, absent, late arrival or unconfirmed. Bell Work attendance only; official school attendance is unchanged.':'No written Bell Work session today. Attendance is unavailable in this mode (including 6th-grade Typing.com days).'}</p>}
       </div>
-      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status" aria-live="polite">{msg.t}</p>}
-      <div className="seatgrid" style={{ gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))` }}>
-        {cells.map((sid, i) => {
-          const isSeat = layout.seats.includes(i); const s = sid ? byId.get(sid) : null
-          if (!isSeat) return <div key={i} className="seat floor" aria-hidden />
-          return (
-            <button key={i} className={`seat ${s ? '' : 'empty'} ${flash === i ? 'flash' : ''} ${picked === i ? 'picked' : ''}`} onClick={() => !arrange && inspect && s ? setStudentSeat(i) : tap(i)}
-              aria-label={s ? `${s.real_name}, ${xp[s.user_id]} XP. ${arrange ? 'Select to swap' : 'Award XP'}` : `Empty seat ${i + 1}`}>
-              {s ? <span><span className="nm">{names === 'real' ? s.real_name.split(' ')[0] + ' ' + (s.real_name.split(' ')[1]?.[0] ?? '') + '.' : s.crawler_name}</span><br /><span className="xp">{xp[s.user_id]} XP</span></span> : <span>empty</span>}
-            </button>)
+      <div className="row wrap oasis-seat-head"><div><h2>{className} seating chart</h2><p className="muted small">{arrange?'Arrange seats, then save your chart.':mode==='xp'?'Tap a seat to award XP.':mode==='help'?'Tap a seat to record assistance.':'Tap a seat to review attendance.'}</p></div><span className="spacer"/>
+        <button className="btn ghost" disabled={pending||dirty} onClick={()=>router.refresh()}>Refresh</button><button className="btn ghost" disabled={pending} aria-pressed={arrange} onClick={()=>{setArrange(a=>!a);setPicked(null)}}>{arrange?'Done arranging':'Arrange seats'}</button>
+        {dirty&&<button className="btn primary" disabled={pending} onClick={save}>Save chart</button>}
+        <label>Labels<select value={names} onChange={e=>setNames(e.target.value as 'real'|'crawler')}><option value="real">Names</option><option value="crawler">Crawler tags</option></select></label>
+        {!arrange&&<button className="btn ghost" aria-pressed={inspect} onClick={()=>setInspect(!inspect)}>{inspect?'Student tools: on':'Student tools'}</button>}
+      </div>
+      {msg&&<p className={`notice ${msg.err?'err':'ok'}`} role="status" aria-live="polite">{msg.t}</p>}
+      <div className="oasis-room-scroll"><div className="oasis-room">
+        {layout.seats.map(i=>{
+          const sid=cells[i],s=sid?byId.get(sid):undefined,details=sid?info[sid]:undefined
+          const row=Math.floor(i/layout.cols),col=i%layout.cols,visualCol=layout.cols-1-col
+          const style={gridRow:layout.rows-row,gridColumn:visualCol+1+Math.floor(visualCol/2)}
+          const label=s?(names==='real'?shortName(s.real_name):s.crawler_name):'Empty'
+          const attendance=details?.attendance,help=details?.help
+          const value=mode==='xp'?(s?Number(xp[s.user_id]??s.xp).toLocaleString()+' XP':''):mode==='help'?help?(help.exemptAll?'Exempt':help.counted+'/'+freeHelps+' used'):'No project':attendance?attendance[0].toUpperCase()+attendance.slice(1):'Unavailable'
+          return <button key={i} type="button" style={style} className={`oasis-seat ${s?'occupied':'empty'} ${flash===i?'flash':''} ${picked===i?'picked':''} ${mode==='attendance'&&attendance?'attendance-'+attendance.replace(' ','-'):''}`} disabled={pending||(!arrange&&!s)} onClick={()=>seatAction(i)} aria-label={s?label+', '+value+'. '+(arrange?'Select to swap':inspect?'Open student tools':mode==='xp'?'Award XP':mode==='help'?'Record help':'Review attendance'):'Empty seat '+(row+1)+'-'+(col+1)}>
+           <span className="oasis-seat-number">{row+1}·{col+1}</span>{s&&mode==='xp'&&!arrange&&!inspect&&<span className="oasis-seat-award">{Number(custom||amount)>0?'+':''}{custom||amount}</span>}
+           <span className="oasis-seat-name">{label}</span>{s&&<span className="oasis-seat-value">{value}</span>}
+           {s&&mode==='help'&&help&&!help.exemptAll&&help.deduction>0&&<span className="oasis-seat-deduction">Canvas −{help.deduction}</span>}
+          </button>
         })}
-        <div className="teacher-desk">FRONT OF ROOM · TEACHER DESK</div>
-      </div>
+        <div className="oasis-desk" aria-hidden><span>▰</span><small>TEACHER DESK</small></div>
+        <div className="oasis-board">FRONT / BOARD · YOUR VIEW</div>
+        <div className="oasis-door" aria-hidden><span>▯</span><small>DOOR</small></div>
+      </div><p className="oasis-room-caption">Teacher view · Front of room is at the bottom · {layout.seats.length} seats · Swipe sideways on smaller screens.</p></div>
+      <div className="row wrap">{mode==='xp'&&<button className="btn ghost" disabled={pending||!history.length} onClick={undo}>Undo last XP</button>}{mode==='help'&&<><button className="btn ghost" disabled={pending||!lastHelp} onClick={()=>lastHelp&&undoHelp(lastHelp.sid,lastHelp.id)}>Undo last help</button><Link className="btn ghost" href={'/teacher/help?c='+classroomId+(project?'&p='+project.id:'')}>Help overrides & history</Link></>}{mode==='attendance'&&<><button className="btn ghost" disabled={pending||!lastAttendance} onClick={undoAttendance}>Undo last attendance</button><Link className="btn ghost" href={'/teacher/bell-work?c='+classroomId+'#attendance'}>Bell Work recap & exceptions</Link></>}</div>
+      {unseated.length === 0 && <p className="muted">Not seated · 0</p>}
       {unseated.length > 0 && <section className="panel"><div className="panel-title"><h2>Not seated ({unseated.length})</h2></div>
         <div className="row">{unseated.map(s => arrange ? <button key={s.user_id} className="btn sm" onClick={() => place(s.user_id)}>{s.real_name}</button> : <span key={s.user_id} className="chip">{s.real_name}</span>)}</div>
         {!arrange && <p className="dim">Use “Arrange seats” to seat these students.</p>}</section>}
