@@ -138,7 +138,7 @@ export function previewOp(input: Entry[], dates: string[], op: Op): Preview {
     case 'closure': {
       // A closure shifts every planned entry on or after that date by one instructional day.
       const i = after.findIndex(x => x.status === 'planned' && !x.publishedAt && x.plannedDate != null && x.plannedDate >= op.date)
-      if (i >= 0) after = apply(after, i, dates)
+      if (i >= 0) after = apply(after, i, dates, { [after[i].id]: after[i].plannedDate! })
       break
     }
   }
@@ -150,7 +150,7 @@ export function standing(input: Entry[], today: string) {
   const entries = ordered(input).filter(e => e.status !== 'skipped')
   const todays = entries.filter(e => e.plannedDate === today)
   const past = entries.filter(e => e.plannedDate && e.plannedDate < today)
-  const behind = past.filter(e => e.status === 'planned' && !e.publishedAt)
+  const behind = past.filter(e => e.status === 'planned')
   const ahead = entries.filter(e => e.status === 'completed' && e.plannedDate && e.plannedDate > today)
   const nextIdx = entries.findIndex(e => e.plannedDate != null && e.plannedDate > today)
   const prev = [...past].reverse()[0] ?? null
