@@ -10,7 +10,8 @@ import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
 import { projectorSession } from '@/lib/bell-work/projector-session'
 import { MissionClock } from './mission-clock'
-import { missionLines, progressPercent } from './mission-model'
+import { missionLines, progressPercent, hasWrittenPrompt, showTypingReminder } from './mission-model'
+import { ProjectorFit } from './projector-fit'
 import { worldForWeek } from '@/lib/worlds'
 import { gradeTracking, trackRow, type TrackClass } from '@/lib/curriculum/grade-tracking'
 import { broadcastReady } from '@/lib/broadcast'
@@ -115,7 +116,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     <div className="lp-empty"><h1>Welcome to class</h1><p>{clean ? 'Waiting for today’s lesson to be locked in.' : pacing ? `Import the ${grade} grade pacing guide (Curriculum) to browse its days here, or type today’s display in Bell Work & Display.` : 'Today’s lesson will appear here.'}</p></div>{!clean && foot}</main>
 
   const sections = sectionsOf(lesson, grade, bell?.q ?? (clean ? null : g?.question) ?? null)
-  const written = sections[0].title.startsWith('Bell Work') && !sections[0].note
+  const written = sections[0].title.startsWith('Bell Work') && !sections[0].note && hasWrittenPrompt(sections[0].text)
   const activePeriod=bell?gradeClasses.find(c=>String(c.id)===String(bell.classroom_id)):null
   const clock = bell && written && <MissionClock key={String(bell.classroom_id)+String(bell.deadline)} deadline={new Date(bell.deadline).toISOString()} opensAt={new Date(bell.opens_at).toISOString()} closesAt={new Date(bell.closes_at).toISOString()} serverNow={now.toISOString()} period={activePeriod?.period?'Period '+activePeriod.period:undefined} />
   const status = g?.source ? <span className="gd-status live">Published to students · {g.source.published.join(', ')}</span>
@@ -128,7 +129,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const todayLabel=dayName||lesson.dayLabel
   const prepared=clean||Boolean(g?.source)
   const hallMessage=hallPass.text
-  return <main className={`lesson-projector lp gd mission-projector${phase ? ' phase-' + phase : ''}`} style={{'--lp-scale':clean?scale:1,'--world-accent':world.accent,'--world-glow':world.glow,'--world-scene':`url(${world.scene})`} as React.CSSProperties}><AutoRefresh seconds={8} />{!clean && nav}
+  const typing=showTypingReminder(grade)
+  const hasAnnouncements=typing||!!song||!!lesson.announcements?.trim()
+  return <ProjectorFit enabled={clean}><main className={`lesson-projector lp gd mission-projector${clean?' mission-compact':''}${phase ? ' phase-' + phase : ''}`} style={{'--lp-scale':clean?scale:undefined,'--world-accent':world.accent,'--world-glow':world.glow,'--world-scene':`url(${world.scene})`} as React.CSSProperties}><AutoRefresh seconds={8} />{!clean && nav}
     <header className="mission-hero">
       <div className="mission-brand"><span>THE OASIS PRESENTS</span><div className="mission-logo">DUNGEON <b>404</b></div><small>THE CLASSROOM CRAWL</small></div>
       <div className="mission-hero-body">
@@ -155,12 +158,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       <aside className="mission-sidebar">
         <section className="mission-panel mission-hall"><h2><span aria-hidden="true">⌁</span> H.A.L.L. Monitor</h2><div className="mission-hall-body"><div className="gd-hall-art"><ProjectorHallAvatar mood={hallPass.mood}/></div><div className="mission-bubble"><p>{hallMessage}</p><small>Ask before you leave.</small></div></div></section>
         <section className="mission-panel mission-progress"><h2>▥ Progress {hasWeek&&<span>Week {week} of 9</span>}</h2>{percent!==null&&progress?.total?<><div className="mission-progress-label"><span>Quarter completion</span><strong>{percent}%</strong></div><div className="mission-meter" role="progressbar" aria-label="Quarter curriculum completion" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><div style={{width:percent+'%'}}/></div><p>{progress.completed} of {progress.total} activities taught</p></>:<p>Curriculum progress not available yet.</p>}{hasWeek&&<div className="mission-weeks" aria-label={`Lesson week ${week} of 9`}>{Array.from({length:9},(_,i)=><span key={i} className={i+1===week?'current':''}>{i+1}</span>)}</div>}</section>
-        <section className="mission-panel mission-announcements"><h2>◈ Announcements</h2>{grade!=='6th'&&<p><strong>⌨ Typing.com</strong><br/>3 minutes today · 15 minutes per full week</p>}{song&&<p><strong>♫ Weekly song</strong><br/>{String(song.song_title)} · {String(song.artist)}</p>}{lesson.announcements?.trim()&&<p className={fit(lesson.announcements)}>{lesson.announcements}</p>}{grade==='6th'&&!song&&!lesson.announcements?.trim()&&<p>No additional announcements.</p>}</section>
+        {hasAnnouncements&&<section className="mission-panel mission-announcements"><h2>◈ Announcements</h2>{typing&&<p><strong>⌨ Typing.com</strong><br/>3 minutes today · 15 minutes per full week</p>}{song&&<p><strong>♫ Weekly song</strong><br/>{String(song.song_title)} · {String(song.artist)}</p>}{lesson.announcements?.trim()&&<p className={fit(lesson.announcements)}>{lesson.announcements}</p>}</section>}
         {gradeClasses.some(c=>c.rankings_enabled)&&<section className="mission-panel mission-rank gd-top3"><h2>◇ {grade} Grade · Top 3</h2>{top.length?<ol>{top.map(r=><li key={r.rank+r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>:<p>No XP earned yet this season.</p>}</section>}
         {timers[0]&&<section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector"/></section>}
       </aside>
     </div>
     <div className="mission-footer"><span aria-hidden="true">◆</span> BE READY · STAY FOCUSED · ASK FOR HELP AFTER TRYING FIRST <span aria-hidden="true">◆</span></div>
     {!clean&&foot}
-  </main>
+  </main></ProjectorFit>
 }
