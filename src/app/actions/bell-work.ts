@@ -4,13 +4,14 @@ import {assertRole} from '@/lib/auth'
 import {getDb} from '@/lib/db'
 import {openBell,saveSchedule,submitBell} from '@/lib/bell-work/server'
 import {revalidatePath} from 'next/cache'
+import {schoolDate} from '@/lib/season/calendar'
 import {setSchoolDay} from '@/lib/bell-work/school-day'
 import {applyEnrollmentReview} from '@/lib/bell-work/enrollment-review'
 export async function bellAction(action:string,payload:any){try{
  const user=await assertRole(['submit','checkin'].includes(action)?'student':'teacher',...(['submit','checkin'].includes(action)?[]:['admin'] as ('admin')[])),db=await getDb()
  const result=await db.tx(async q=>{
  if(action==='open')return openBell(q,user,payload.classroomId,payload.day)
- if(action==='school-day')return setSchoolDay(q,user,payload.classroomIds,payload.day,payload.kind)
+ if(action==='school-day'){if(payload.todayOnly===true&&payload.day!==schoolDate(new Date()))throw Error('The school date changed. Refresh before saving today’s schedule.');return setSchoolDay(q,user,payload.classroomIds,payload.day,payload.kind)}
  if(action==='schedule')return saveSchedule(q,user,payload.classroomId,payload.config)
  if(action==='attendance')return attendanceAction(q,user,payload)
  if(action==='enrollment')return applyEnrollmentReview(q,user,payload)
@@ -18,5 +19,5 @@ export async function bellAction(action:string,payload:any){try{
  if(action==='checkin')return checkIn(q,user,payload.sessionId,payload.reason)
  if(action==='submit'){if(typeof payload.question!=='string')throw Error('Refresh the page before submitting Bell Work.');return submitBell(q,user,payload.sessionId,payload.response,payload.revision,payload.question)}
  throw Error('Unknown Bell Work action')})
- revalidatePath('/teacher/bell-work');return {ok:true as const,result:JSON.parse(JSON.stringify(result??null))}
+ revalidatePath('/teacher/bell-work');if(action==='school-day'){revalidatePath('/teacher');revalidatePath('/teacher/display');revalidatePath('/teacher/bell-display')}return {ok:true as const,result:JSON.parse(JSON.stringify(result??null))}
  }catch(e){return {ok:false as const,error:e instanceof Error?e.message:'Unable to save'}}}
