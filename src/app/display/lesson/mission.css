@@ -1,0 +1,73 @@
+/* Cinematic classroom HUD. Existing projector navigation, timing, public content and scale remain unchanged. */
+.lesson-projector.lp.gd.mission-projector{--s:var(--lp-scale,1);--hud-cyan:#71f0f4;--hud-gold:#ffd075;--hud-purple:#c0a0ff;--hud-bg:#07111f;position:relative;isolation:isolate;color:#f1f7ff;background:linear-gradient(180deg,#050c15b0 0%,#07111ff2 32%,#07111ffa 88%),var(--world-scene) center top/cover fixed,#07111f;gap:clamp(8px,1vw,16px);padding:clamp(10px,1.3vw,24px)}
+.mission-projector:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 5% 0%,color-mix(in srgb,var(--world-glow) 24%,transparent),transparent 50%),linear-gradient(135deg,#5626a015,transparent 65%);opacity:.8}
+.mission-hero{min-width:0;display:flex;flex-direction:column;gap:7px}
+.mission-brand{position:relative;text-align:center;padding:3px 16px 9px;line-height:1;background:linear-gradient(90deg,transparent,#07111fa8 22%,#07111fa8 78%,transparent);border-bottom:1px solid var(--world-accent)}
+.mission-brand>span,.mission-brand>small{display:block;letter-spacing:.24em;font-size:calc(clamp(.65rem,.85vw,.9rem)*var(--s));font-weight:800;color:#dbe7f3}
+.mission-logo{font-size:calc(clamp(2.3rem,4.6vw,5.1rem)*var(--s));font-weight:950;font-style:italic;letter-spacing:-.05em;line-height:1.03;color:#f4f8ff;text-shadow:0 3px 0 #516a87,0 0 22px #57b9ff60}
+.mission-logo b{color:#ffc16b;text-shadow:0 3px 0 #a94916,0 0 20px #ff8a3655}
+.mission-hero-body{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid color-mix(in srgb,var(--world-accent) 65%,#31455d);border-left:5px solid var(--world-accent);background:linear-gradient(100deg,#081a2cf5,#0a1323da);padding:clamp(9px,1vw,18px) clamp(14px,1.5vw,26px);clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,15px 100%,0 calc(100% - 15px));box-shadow:inset 0 -2px 0 #627d9b55}
+.mission-hero-body>div:first-child{min-width:0}
+.mission-eyebrow{font-size:calc(clamp(.85rem,1.18vw,1.25rem)*var(--s));font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--world-accent)}
+.mission-eyebrow span{color:var(--hud-gold);margin:0 6px}
+.mission-hero h1{margin:5px 0 0;line-height:1.08;font-size:calc(clamp(1.8rem,3vw,3.6rem)*var(--s));font-weight:900;overflow-wrap:anywhere}
+.mission-day{font-size:calc(clamp(.8rem,1vw,1.1rem)*var(--s));color:#b7c9df;margin-top:4px}
+.mission-header-status{display:flex;align-items:flex-end;flex-direction:column;gap:5px;flex-shrink:0}
+.mission-location{margin:0;background:#493210d9;color:#ffe9b0;border:1px solid #ffca66;padding:8px 16px;font-size:calc(clamp(1rem,1.4vw,1.5rem)*var(--s));font-weight:650}
+.mission-layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:clamp(10px,1.2vw,20px);align-items:start;flex:1}
+.mission-primary,.mission-sidebar{min-width:0;display:flex;flex-direction:column;gap:clamp(9px,1vw,17px)}
+.mission-panel,.mission-details .lp-card{--edge:#4f8da8;position:relative;min-width:0;background:linear-gradient(145deg,#101f34f5,#081320f5);border:1px solid var(--edge);border-radius:4px;box-shadow:inset 0 0 24px #25476a22,0 4px 16px #0006;padding:clamp(11px,1.15vw,20px)}
+.mission-panel:before,.mission-details .lp-card:before{content:"";position:absolute;left:-1px;top:-1px;width:45px;height:13px;border-top:3px solid var(--edge);border-left:3px solid var(--edge);pointer-events:none}
+.mission-panel:after,.mission-details .lp-card:after{content:"";position:absolute;right:-1px;bottom:-1px;width:30px;height:12px;border-right:3px solid var(--edge);border-bottom:3px solid var(--edge);pointer-events:none}
+.mission-panel h2,.mission-details .lp-card h2{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-weight:900;letter-spacing:.065em;text-transform:uppercase;font-size:calc(clamp(1rem,1.45vw,1.65rem)*var(--s));color:var(--edge);line-height:1.15}
+.mission-agenda{--edge:var(--hud-gold);background:linear-gradient(130deg,#241a2bf2,#0a1425f5)}
+.mission-stripes{margin-left:auto;letter-spacing:.02em;color:#ffc065}
+.mission-objectives{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;list-style:none;margin:0;padding:0}
+.mission-objectives li{--step:var(--hud-cyan);display:flex;align-items:flex-start;gap:10px;min-width:0;border:1px solid var(--step);border-left:4px solid var(--step);padding:clamp(10px,1.1vw,18px);background:linear-gradient(140deg,color-mix(in srgb,var(--step) 13%,#0a1727),#0a1727);font-size:calc(clamp(1.15rem,1.65vw,1.85rem)*var(--s));font-weight:680;line-height:1.22;overflow-wrap:anywhere}
+.mission-objectives li:nth-child(3n+2){--step:var(--hud-purple)}.mission-objectives li:nth-child(3n){--step:var(--hud-gold)}
+.mission-step{color:var(--step);font-family:monospace;font-size:.9em;flex-shrink:0}
+.mission-objectives.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mission-objectives .len-l,.mission-objectives .len-xl{font-size:calc(clamp(1rem,1.25vw,1.4rem)*var(--s))}
+.mission-objective,.mission-empty{margin:10px 0 0;color:#e4eef9;font-size:calc(clamp(1rem,1.35vw,1.45rem)*var(--s));line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.mission-objective strong{color:#ffce78;margin-right:6px}
+.mission-opening{--edge:var(--hud-cyan);display:flex;align-items:center;gap:clamp(12px,1.6vw,26px);background:linear-gradient(125deg,#062531f5,#0b192bf5)}
+.mission-question{flex:1;min-width:0}
+.mission-question p{margin:0;font-size:calc(clamp(1.6rem,2.45vw,2.9rem)*var(--s));font-weight:700;line-height:1.22;white-space:pre-wrap;overflow-wrap:anywhere}
+.mission-opening.len-l .mission-question p,.mission-opening.len-xl .mission-question p{font-size:calc(clamp(1.15rem,1.65vw,1.9rem)*var(--s))}
+.mission-question small{display:block;color:#bed4e4;margin-top:7px;font-size:calc(clamp(.85rem,1.1vw,1.2rem)*var(--s))}
+.mission-clock{--dial:var(--hud-cyan);flex:0 0 clamp(155px,15vw,265px);text-align:center;min-width:0}
+.mission-clock-late{--dial:var(--hud-gold)}.mission-clock-closed{--dial:#8397b0}.mission-clock-waiting{--dial:#b3a3ff}
+.mission-dial{box-sizing:border-box;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;padding:8px;background:conic-gradient(var(--dial) var(--clock-progress),#274557 var(--clock-progress));box-shadow:0 0 24px color-mix(in srgb,var(--dial) 35%,transparent);border:2px solid var(--dial);position:relative}
+.mission-dial-face{width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:radial-gradient(ellipse at 50% 30%,#17384b,#071521 70%);border:3px double var(--dial);padding:9px;box-sizing:border-box}
+.mission-dial-face span,.mission-dial-face small{font-size:calc(clamp(.7rem,.92vw,1.05rem)*var(--s));font-weight:800;color:var(--dial);text-transform:uppercase;line-height:1.14}
+.mission-dial-face strong{font-size:calc(clamp(2rem,4.1vw,4.7rem)*var(--s));font-variant-numeric:tabular-nums;letter-spacing:-.065em;line-height:1.1;text-shadow:0 0 18px #74e7ff55}
+.mission-period,.mission-clock-detail{margin-top:5px;font-size:calc(clamp(.77rem,.95vw,1rem)*var(--s));color:#e0edf6;line-height:1.15}
+.mission-period{font-weight:850;color:var(--dial)}
+.mission-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mission-details .lp-card{--edge:var(--tone);grid-area:auto;opacity:1}
+.mission-details .sec-turnIn{grid-column:1/-1}
+.mission-details .lp-card p,.mission-details .lp-card li{font-size:calc(clamp(1.1rem,1.35vw,1.5rem)*var(--s));line-height:1.26}
+.mission-details .lp-card.len-l p,.mission-details .lp-card.len-xl p,.mission-details .lp-card.len-l li,.mission-details .lp-card.len-xl li{font-size:calc(clamp(.95rem,1.15vw,1.25rem)*var(--s))}
+.mission-hall{--edge:var(--hud-cyan)}.mission-hall-body{display:grid;grid-template-columns:minmax(70px,.65fr) minmax(0,1.35fr);align-items:center;gap:8px}
+.mission-hall .gd-hall-art .hall-avatar{width:100%;max-width:165px;height:auto}
+.mission-bubble{background:#0d2739;border:1px solid #67c9df;padding:10px;border-radius:5px;font-size:calc(clamp(1rem,1.45vw,1.55rem)*var(--s));font-weight:650;line-height:1.22}
+.mission-bubble p{margin:0;overflow-wrap:anywhere}.mission-bubble small{display:block;margin-top:7px;font-size:.77em;color:#b5d9e5}
+.mission-progress{--edge:var(--hud-cyan)}.mission-progress h2 span{margin-left:auto;font-size:.7em;letter-spacing:0;color:#dce8f5}
+.mission-progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:calc(clamp(1rem,1.15vw,1.35rem)*var(--s))}
+.mission-progress-label strong{font-size:1.45em;color:var(--hud-cyan)}
+.mission-meter{height:13px;background:#1a2d43;border:1px solid #6dc8e0;border-radius:3px;padding:2px;margin:4px 0 7px}
+.mission-meter>div{height:100%;background:repeating-linear-gradient(135deg,#47dfec 0 10px,#9bf5fa 10px 15px);box-shadow:0 0 8px #4ff3ff99}
+.mission-progress p,.mission-announcements p,.mission-rank p{font-size:calc(clamp(.98rem,1.15vw,1.3rem)*var(--s));margin:4px 0;line-height:1.3;overflow-wrap:anywhere;white-space:pre-wrap}
+.mission-weeks{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:10px}
+.mission-weeks span{text-align:center;padding:4px 0;background:#172c40;border:1px solid #425a72;font-size:calc(.8rem*var(--s));color:#c3d3e4}
+.mission-weeks span.current{background:var(--world-accent);color:#07121e;font-weight:900;border-color:var(--world-accent)}
+.mission-announcements{--edge:var(--hud-gold)}.mission-announcements p{border-left:3px solid #af874c;padding:6px 9px;background:#17263a}
+.mission-announcements p strong{color:#ffe0a1}.mission-announcements p.len-xl{font-size:calc(1rem*var(--s))}
+.mission-rank{--edge:var(--hud-purple)}.mission-rank.gd-top3 ol{gap:4px}.mission-rank.gd-top3 li{font-size:calc(clamp(.9rem,1.15vw,1.25rem)*var(--s));grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"rank tag xp";column-gap:8px}
+.mission-rank .gd-rank{color:#c7a5ff;font-size:1.2em}
+.mission-footer{display:flex;justify-content:center;align-items:center;gap:14px;text-align:center;border-block:1px solid var(--world-accent);padding:8px;background:#081727d9;color:#d7e7f2;font-size:calc(clamp(.78rem,1.05vw,1.2rem)*var(--s));font-weight:850;letter-spacing:.12em}
+.mission-footer span{color:var(--world-accent)}
+@media(min-width:1100px) and (max-height:850px){.mission-projector .mission-logo{font-size:calc(clamp(2rem,3.7vw,3.7rem)*var(--s))}.mission-projector .mission-panel,.mission-projector .mission-details .lp-card{padding:10px 12px}.mission-projector .mission-clock{flex-basis:clamp(135px,12vw,205px)}.mission-projector .mission-dial-face strong{font-size:calc(clamp(1.8rem,3.3vw,3.6rem)*var(--s))}.mission-projector .mission-objectives li{padding:9px}.mission-projector .mission-hall .gd-hall-art .hall-avatar{max-width:105px}}
+@media(max-width:850px){.mission-layout{grid-template-columns:1fr}.mission-hero-body{flex-wrap:wrap}.mission-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mission-header-status{align-items:flex-start}.mission-objectives.many{grid-template-columns:1fr}}
+@media(max-width:500px){.mission-sidebar,.mission-details{grid-template-columns:1fr}.mission-opening{flex-direction:column;align-items:stretch}.mission-clock{width:min(70%,220px);align-self:center;flex-basis:auto}.mission-dial-face strong{font-size:3rem}.mission-brand>small{letter-spacing:.12em}}
+@media(prefers-reduced-motion:reduce){.mission-projector *, .mission-projector *:before,.mission-projector *:after{animation:none!important;transition:none!important}}

@@ -9,7 +9,11 @@ import { cookies } from 'next/headers'
 import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
 import { projectorSession } from '@/lib/bell-work/projector-session'
-import { BellCountdown } from '@/components/bell-countdown'
+import { MissionClock } from './mission-clock'
+import { missionLines, progressPercent } from './mission-model'
+import { worldForWeek } from '@/lib/worlds'
+import { gradeTracking, trackRow, type TrackClass } from '@/lib/curriculum/grade-tracking'
+import { broadcastReady } from '@/lib/broadcast'
 import { ProjectorHallAvatar } from '@/components/projector-hall-avatar'
 import { hallPassOf } from '@/lib/hall/pass-quips'
 import { MissionTimer } from '@/components/mission-timer'
@@ -28,6 +32,7 @@ import { ProjectorClock, ProjectorOptions } from './controls'
 import { DayNav } from './day-nav'
 import '@/components/mission-timer.css'
 import './projector.css'
+import './mission.css'
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Classroom display' }
 
@@ -86,6 +91,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   }
   const phase = scope.length === 1 ? (await currentPhase(db, String(scope[0].id))).phase : null
   const top = await gradeTopThree(db, gradeClasses.filter(c => c.rankings_enabled).map(c => String(c.id)))
+  // Real grade-wide progress: identical plans and completion confirmed in every period. No fabricated percentages.
+  const tracking:TrackClass[] = pacing ? await Promise.all(gradeClasses.map(async c=>{
+    const [plan]=await db.query('select version from pacing_plans where classroom_id=$1',[c.id])
+    const rows=plan?await db.query('select *,planned_date::text as planned_date from pacing_entries where classroom_id=$1 order by position',[c.id]):[]
+    return {id:String(c.id),label:String(c.name),grade,version:Number(plan?.version??0),rows:rows.map(trackRow),planned:!!plan,flex:0,overflow:0}
+  })): []
+  const progress=gradeTracking(tracking,today)[0]
+  const [song]=await broadcastReady(db)?await db.query("select b.song_title,b.artist from broadcast_songs b join seasons s on s.id=b.season_id where s.status='active' and b.status in ('open','published') order by (b.status='open') desc,coalesce(b.opened_at,b.published_at) desc limit 1"):[]
+
 
   const href = (day?: string | null) => (g?.period ? `/display/lesson?c=${g.period.id}` : `/display/lesson?grade=${grade}`) + (day ? `&day=${encodeURIComponent(day)}` : '')
   const nb = g ? neighbors(g.items, g.selected) : null
@@ -102,43 +116,51 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
 
   const sections = sectionsOf(lesson, grade, bell?.q ?? (clean ? null : g?.question) ?? null)
   const written = sections[0].title.startsWith('Bell Work') && !sections[0].note
-  const clock = bell && written && <BellCountdown big deadline={new Date(bell.deadline).toISOString()} opensAt={new Date(bell.opens_at).toISOString()} closesAt={new Date(bell.closes_at).toISOString()} serverNow={now.toISOString()} />
+  const activePeriod=bell?gradeClasses.find(c=>String(c.id)===String(bell.classroom_id)):null
+  const clock = bell && written && <MissionClock key={String(bell.classroom_id)+String(bell.deadline)} deadline={new Date(bell.deadline).toISOString()} opensAt={new Date(bell.opens_at).toISOString()} closesAt={new Date(bell.closes_at).toISOString()} serverNow={now.toISOString()} period={activePeriod?.period?'Period '+activePeriod.period:undefined} />
   const status = g?.source ? <span className="gd-status live">Published to students · {g.source.published.join(', ')}</span>
     : g ? <span className="gd-status preview">Preview · not published to student devices</span> : null
   const dayName = clean ? lesson.dayLabel : g?.source?.custom ? 'Today’s custom display' : g?.items.find(i => i.key === g.selected)?.label.split(' · ')[0]
 
-  return <main className={`lesson-projector lp gd${phase ? ' phase-' + phase : ''}`} style={clean ? ({'--lp-scale':scale} as React.CSSProperties) : undefined}><AutoRefresh seconds={8} />{!clean && nav}
-    <header className="lp-top gd-head"><div>
-      <div className="lp-eyebrow">{grade} Grade{g?.period ? ` · ${g.period.label}` : ''}{dayName ? ` · ${dayName}` : lesson.dayLabel ? ` · ${lesson.dayLabel}` : ''}{lesson.curriculumWorld ? ` · ${lesson.curriculumWorld}` : ''}</div>
-      <h1>{lesson.title}</h1>
-      {lesson.objectives?.trim() && <p className="gd-objective"><strong>Objective</strong> {lesson.objectives}</p>}
-    </div><div className="lp-status">{!clean && status}<ProjectorClock /></div></header>
-    {(lesson.location || lesson.announcements?.trim()) && <div className="gd-notes">
-      {lesson.location && <p className="lp-location" role="note">📍 Today we meet in: <strong>{lesson.location}</strong></p>}
-      {lesson.announcements?.trim() && <p className="gd-announce" role="note">📣 {lesson.announcements}</p>}
-    </div>}
-    {phase === 'cfu' && <section className="lp-banner">Check for understanding · answer on your device</section>}
-    <div className={`gd-main${!gradeClasses.some(c => c.rankings_enabled) && !timers.length ? ' no-side' : ''}`}>
-      <div className="gd-sections">
-        <SectionCard s={sections[0]} extra={clock} />
-        {sections.slice(1).map(s => <SectionCard key={s.key} s={s} />)}
+  const week=Number(lesson.week),hasWeek=Number.isInteger(week)&&week>=1&&week<=9,world=worldForWeek(hasWeek?week:1)
+  const mission=missionLines(sections[1].text)
+  const percent=progress?.aligned?progressPercent(progress.completed,progress.total):null
+  const todayLabel=dayName||lesson.dayLabel
+  const prepared=clean||Boolean(g?.source)
+  const hallMessage=hallPass.text
+  return <main className={`lesson-projector lp gd mission-projector${phase ? ' phase-' + phase : ''}`} style={{'--lp-scale':clean?scale:1,'--world-accent':world.accent,'--world-glow':world.glow,'--world-scene':`url(${world.scene})`} as React.CSSProperties}><AutoRefresh seconds={8} />{!clean && nav}
+    <header className="mission-hero">
+      <div className="mission-brand"><span>THE OASIS PRESENTS</span><div className="mission-logo">DUNGEON <b>404</b></div><small>THE CLASSROOM CRAWL</small></div>
+      <div className="mission-hero-body">
+        <div><div className="mission-eyebrow">{hasWeek?`WORLD ${world.number} · ${world.name}`:'CLASSROOM CRAWL'} <span>／</span> {grade.toUpperCase()} GRADE MISSION BRIEFING {g?.period? ' · '+g.period.label:activePeriod?.period?' · PERIOD '+activePeriod.period:''}</div>
+        <h1>{lesson.title}</h1>{todayLabel&&<div className="mission-day">{todayLabel}</div>}</div>
+        <div className="mission-header-status">{!clean&&status}<ProjectorClock/></div>
       </div>
-      {(gradeClasses.some(c => c.rankings_enabled) || timers.length > 0) && <aside className="gd-side">
-        {gradeClasses.some(c => c.rankings_enabled) && <section className="lp-card tone-gold gd-top3" aria-label={`${grade} grade top three`}>
-          <h2>{grade} Grade · Top 3</h2>
-          {top.length ? <ol>{top.map(r => <li key={r.rank + r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>
-            : <p className="lp-sub">{gradeClasses.some(c => c.rankings_enabled) ? 'No XP earned yet this season.' : 'Rankings are off for this grade.'}</p>}
-        </section>}
-        {gradeClasses.some(c => c.rankings_enabled) && <section className="lp-card tone-cyan gd-hall-pass" aria-label="Hall pass reminder">
-          <h2>H.A.L.L. Pass</h2>
-          <div className="gd-hall-art"><ProjectorHallAvatar mood={hallPass.mood} /></div>
-          <p className="gd-hall-quip">{hallPass.text}</p>
-          <p className="gd-hall-reminder">Ask before you leave.</p>
-          <span className="gd-hall-signature">— H.A.L.L. Monitor</span>
-        </section>}
-        {timers[0] && <section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector" /></section>}
-      </aside>}
+    </header>
+    {lesson.location&&<p className="mission-location" role="note">LOCATION UPDATE · Today we meet in <strong>{lesson.location}</strong></p>}
+    {phase==='cfu'&&<section className="lp-banner">Check for understanding · answer on your device</section>}
+    <div className="mission-layout">
+      <div className="mission-primary">
+        <section className="mission-panel mission-agenda">
+          <h2><span aria-hidden="true">◎</span> Today's Mission <span className="mission-stripes" aria-hidden="true">///</span></h2>
+          {mission.length?<ol className={`mission-objectives${mission.length>3?' many':''}`}>{mission.map((line,i)=><li key={i} className={fit(line)}><span className="mission-step" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><span>{line}</span></li>)}</ol>:<p className="mission-empty">Today's plan has not been provided.</p>}
+          {lesson.objectives?.trim()&&<p className="mission-objective"><strong>Learning objective</strong> {lesson.objectives}</p>}
+        </section>
+        <section className={`mission-panel mission-opening ${fit(sections[0].text)}`}>
+          {clock}
+          <div className="mission-question"><h2><span aria-hidden="true">{written?'⌁':'⌨'}</span> {sections[0].title}</h2><p>{sections[0].text||'—'}</p>{sections[0].note&&<small>{sections[0].note}</small>}{written&&!clock&&<small>{prepared?'No active Bell Work countdown for this period.':'Preview only · countdown begins after publication.'}</small>}</div>
+        </section>
+        <div className="mission-details">{sections.slice(2).map(s=><SectionCard key={s.key} s={s}/>)}</div>
+      </div>
+      <aside className="mission-sidebar">
+        <section className="mission-panel mission-hall"><h2><span aria-hidden="true">⌁</span> H.A.L.L. Monitor</h2><div className="mission-hall-body"><div className="gd-hall-art"><ProjectorHallAvatar mood={hallPass.mood}/></div><div className="mission-bubble"><p>{hallMessage}</p><small>Ask before you leave.</small></div></div></section>
+        <section className="mission-panel mission-progress"><h2>▥ Progress {hasWeek&&<span>Week {week} of 9</span>}</h2>{percent!==null&&progress?.total?<><div className="mission-progress-label"><span>Quarter completion</span><strong>{percent}%</strong></div><div className="mission-meter" role="progressbar" aria-label="Quarter curriculum completion" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><div style={{width:percent+'%'}}/></div><p>{progress.completed} of {progress.total} activities taught</p></>:<p>Curriculum progress not available yet.</p>}{hasWeek&&<div className="mission-weeks" aria-label={`Lesson week ${week} of 9`}>{Array.from({length:9},(_,i)=><span key={i} className={i+1===week?'current':''}>{i+1}</span>)}</div>}</section>
+        <section className="mission-panel mission-announcements"><h2>◈ Announcements</h2>{grade!=='6th'&&<p><strong>⌨ Typing.com</strong><br/>3 minutes today · 15 minutes per full week</p>}{song&&<p><strong>♫ Weekly song</strong><br/>{String(song.song_title)} · {String(song.artist)}</p>}{lesson.announcements?.trim()&&<p className={fit(lesson.announcements)}>{lesson.announcements}</p>}{grade==='6th'&&!song&&!lesson.announcements?.trim()&&<p>No additional announcements.</p>}</section>
+        {gradeClasses.some(c=>c.rankings_enabled)&&<section className="mission-panel mission-rank gd-top3"><h2>◇ {grade} Grade · Top 3</h2>{top.length?<ol>{top.map(r=><li key={r.rank+r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>:<p>No XP earned yet this season.</p>}</section>}
+        {timers[0]&&<section className="lp-card tone-gold lp-timer"><h2>Mission Timer</h2><MissionTimer classroomId={String(timers[0].classroom_id)} mode="projector"/></section>}
+      </aside>
     </div>
-    {!clean && foot}
+    <div className="mission-footer"><span aria-hidden="true">◆</span> BE READY · STAY FOCUSED · ASK FOR HELP AFTER TRYING FIRST <span aria-hidden="true">◆</span></div>
+    {!clean&&foot}
   </main>
 }
