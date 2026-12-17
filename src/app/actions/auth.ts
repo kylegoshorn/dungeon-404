@@ -5,6 +5,7 @@ import { getDb } from '@/lib/db'
 import { createSession, destroySession, verifySecret, rateLimited, clientIp, demoModeEnabled, homeFor } from '@/lib/auth'
 import { safeNext } from '@/lib/east-time/core'
 import { noteStudentCode, mustChangePassword, securityReady, STUDENT_LOCK, STAFF_LOCK, studentBucket, staffBucket } from '@/lib/security/accounts'
+import { studentSignInName, uniquePinMatch } from '@/lib/security/student-sign-in'
 import { adminGate, demoPassToken, safeEqual, passwordLoginAllowed } from '@/lib/access-policy'
 
 export type LoginState = { error?: string }
@@ -41,8 +42,9 @@ export async function staffLogin(_: LoginState, form: FormData): Promise<LoginSt
 export async function studentLogin(_: LoginState, form: FormData): Promise<LoginState> {
   const name = String(form.get('crawler') ?? '').trim().toLowerCase().slice(0, 20)
   const code = String(form.get('code') ?? '').trim()
+  if (form.get('method') === 'name') return studentNameLogin(form, code)
   if (!/^\d{4,10}$/.test(code)) return { error: 'Your access code is 4–10 digits.' }
-  if (await rateLimited(`student:${await clientIp()}`, 20, 10) || await rateLimited(studentBucket(name), STUDENT_LOCK.max, STUDENT_LOCK.minutes)) return { error: 'Too many attempts. Wait a few minutes and try again.' }
+  if (await rateLimited(`student:${await clientIp()}`, 120, 10) || await rateLimited(studentBucket(name), STUDENT_LOCK.max, STUDENT_LOCK.minutes)) return { error: 'Too many attempts. Wait a few minutes and try again.' }
   const db = await getDb()
   const [u] = await db.query<{ id: string; password_hash: string; is_demo: boolean }>(`select u.id, u.password_hash, u.is_demo from app_users u left join students s on s.user_id = u.id
     where u.role = 'student' and u.active and (lower(s.crawler_name) = $1 or (s.user_id is null and lower(u.username) = $1))
@@ -51,6 +53,39 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   if (!passwordLoginAllowed(u.is_demo)) return { error: DEMO_ACCOUNT_MESSAGE }
   if (await securityReady(db)) await noteStudentCode(db, u.id, code)
   return finish(u.id, 'student')
+}
+
+// Name sign-in: keep the same per-account lockout as the crawler fallback. No roster is exposed.
+async function studentNameLogin(form:FormData,code:string):Promise<LoginState>{
+ const invalid={error:'First name, last initial or PIN did not match. If needed, use your crawler name or ask your teacher.'}
+ if(!/^\d{4,10}$/.test(code))return {error:'Enter your numeric PIN (normally six digits).'}
+ let name
+ try{name=studentSignInName(String(form.get('first')??'').slice(0,80),String(form.get('initial')??'').slice(0,4))}catch{return invalid}
+ // Shared school Wi-Fi may serve several full classrooms; the account limit is still eight attempts.
+ if(await rateLimited(`student:${await clientIp()}`,120,10))return {error:'Too many attempts. Try again in a few minutes.'}
+ const db=await getDb()
+ const candidates=await db.query<{id:string;password_hash:string;is_demo:boolean;crawler_name:string}>(`select u.id,u.password_hash,u.is_demo,s.crawler_name
+ from students s join app_users u on u.id=s.user_id
+ where u.role='student' and u.active and
+ ((lower(to_jsonb(s)->>'first_name')=$1 and lower(to_jsonb(s)->>'last_initial')=$2)
+ or (u.is_demo and to_jsonb(s)->>'first_name' is null and lower(split_part(trim(s.real_name),' ',1))=$1
+ and lower(left(regexp_replace(trim(s.real_name),'^.*[[:space:]]+',''),1))=$2))
+ order by u.id limit 13`,[name.first,name.initial])
+ // Bounded hashing work; unusually large name collisions use the unique crawler-name fallback.
+ if(!candidates.length||candidates.length>12)return invalid
+ // Use existing student lockout buckets so teachers can see and clear them in Account Security.
+ let blocked=false
+ for(const c of candidates)if(await rateLimited(studentBucket(c.crawler_name),STUDENT_LOCK.max,STUDENT_LOCK.minutes))blocked=true
+ if(blocked)return {error:'Too many attempts. Try again in a few minutes or ask your teacher.'}
+ const u=uniquePinMatch(candidates,code)
+ if(!u)return invalid
+ // The publicly documented demo PIN never grants access without the existing demo gate.
+ if(!passwordLoginAllowed(u.is_demo)){
+  const pass=process.env.DEMO_PASSCODE
+  if(!demoModeEnabled()||!pass||!safeEqual(String(form.get('demoPasscode')??''),pass))return {error:'A fictional demo account also requires the demonstration passcode. You can use the demo cards below.'}
+ }
+ if(await securityReady(db))await noteStudentCode(db,u.id,code)
+ return finish(u.id,'student')
 }
 
 /**

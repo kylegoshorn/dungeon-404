@@ -69,7 +69,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         </div>
         <div className="ld-entrance">
           {error && ERRORS[error] && <p className="notice err" role="alert">{ERRORS[error]}</p>}
-          <EntranceTabs crawler={<StudentLogin />} staff={<StaffLogin />} />
+          <EntranceTabs crawler={<StudentLogin demo={demo && needsPass} />} staff={<StaffLogin />} />
         </div>
       </section>
 
