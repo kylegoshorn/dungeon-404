@@ -121,5 +121,5 @@ test('cross-grade home omits classroom selectors and links to closure settings',
  const shell=readFileSync(path.join(root,'src/components/navigation/shell.tsx'),'utf8')
  assert.ok(shell.includes("path !== '/teacher' && path !== '/teacher/display'"))
  const schedule=readFileSync(path.join(root,'src/app/teacher/home-schedule.tsx'),'utf8')
- assert.ok(schedule.includes('href="/teacher/pacing"'))
+ assert.ok(schedule.includes('href="/teacher/curriculum/dashboard#missed-days"'))
 })
