@@ -178,7 +178,7 @@
 .fixed-layout .mission-sidebar>.mission-announcements{flex:0 0 15%;min-height:0;overflow:auto;justify-content:flex-start;--s:calc(var(--lp-scale,1)*var(--panel-scale,1))}
 .fixed-layout .mission-sidebar>.classic-roll{flex:1 1 0!important;min-height:0;overflow:hidden}
 .fixed-layout .mission-sidebar>.classic-roll h2{flex-shrink:0}
-.lesson-projector.oasis-classic.mission-compact .classic-roll-window.native-roll{height:auto;min-height:0;flex:1 1 0}
+.fixed-layout .lesson-projector.oasis-classic.mission-compact .classic-roll-window.native-roll{height:auto;min-height:0;flex:1 1 0}
 .fixed-layout .mission-footer{flex:0 0 auto;min-height:0;white-space:nowrap;padding:3px}
 .fixed-layout .mission-panel,.fixed-layout .mission-details .lp-card{padding:clamp(6px,.85vh,11px)}
 .fixed-layout .mission-panel h2,.fixed-layout .mission-details .lp-card h2{margin-bottom:5px;padding:3px 6px}
