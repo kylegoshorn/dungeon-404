@@ -9,7 +9,7 @@ import { cookies } from 'next/headers'
 import { bellReady } from '@/lib/bell-work/server'
 import { schoolDate } from '@/lib/bell-work/schedule'
 import { BellCountdown } from '@/components/bell-countdown'
-import { HallAvatar } from '@/components/hall-avatar'
+import { ProjectorHallAvatar } from '@/components/projector-hall-avatar'
 import { hallPassOf } from '@/lib/hall/pass-quips'
 import { MissionTimer } from '@/components/mission-timer'
 import { requireStaff } from '@/lib/auth'
@@ -130,7 +130,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         </section>}
         {gradeClasses.some(c => c.rankings_enabled) && <section className="lp-card tone-cyan gd-hall-pass" aria-label="Hall pass reminder">
           <h2>H.A.L.L. Pass</h2>
-          <div className="gd-hall-art"><HallAvatar mood={hallPass.mood} size={128} decorative /></div>
+          <div className="gd-hall-art"><ProjectorHallAvatar mood={hallPass.mood} /></div>
           <p className="gd-hall-quip">{hallPass.text}</p>
           <p className="gd-hall-reminder">Ask before you leave.</p>
           <span className="gd-hall-signature">— H.A.L.L. Monitor</span>
