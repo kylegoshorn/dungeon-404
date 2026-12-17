@@ -1,25 +1,22 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {roomProjectorKey} from '@/lib/classroom/timer-projector'
+import {cfuProjectorKey,readCfuProjector,sharedProjectorSource} from '@/lib/classroom/shared-projector'
 export function RemoteScreen({storageKey,grades,periods,fixedGrade,fixedScale=1}:{storageKey:string;grades:string[];periods:string[];fixedGrade?:string;fixedScale?:number}){
  const fixedSrc=fixedGrade?'/display/lesson?clean=1&grade='+encodeURIComponent(fixedGrade)+'&scale='+fixedScale:''
  const [src,setSrc]=useState(fixedSrc),[full,setFull]=useState(false),[error,setError]=useState('')
  useEffect(()=>{const sync=()=>{setFull(Boolean(document.fullscreenElement));setError('')};sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[])
  async function fullscreen(){setError('');try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else setError('Use your browser’s full-screen command (Control + Command + F on Mac).')}catch{setError('Full screen is blocked by your browser. Try Control + Command + F on Mac.')}}
  useEffect(()=>{
-  const timerKey=roomProjectorKey(storageKey+':room-timer')
+  const timerKey=roomProjectorKey(storageKey+':room-timer'),cfuKey=cfuProjectorKey(storageKey)
   const read=()=>{try{
-   if(localStorage.getItem(timerKey)==='on'){setSrc('/display/timer?clean=1&room=1');return}
-   if(fixedGrade){setSrc(fixedSrc);return}
-   const v=JSON.parse(localStorage.getItem(storageKey)||'null')
-   const scale=[.85,1,1.15,1.3,1.5].includes(v?.scale)?v.scale:1
-   if(v?.kind==='lesson'&&grades.includes(v.grade))setSrc('/display/lesson?clean=1&grade='+encodeURIComponent(v.grade)+'&scale='+scale)
-   else if(v?.kind==='timer')setSrc('/display/timer?clean=1&room=1')
-   else setSrc('')
+   let choice:unknown=null
+   try{choice=JSON.parse(localStorage.getItem(storageKey)||'null')}catch{}
+   setSrc(sharedProjectorSource({cfu:readCfuProjector(storageKey),periods,timer:localStorage.getItem(timerKey)==='on',choice,grades,fixedGrade,fixedScale}))
   }catch{setSrc(fixedSrc)}}
-  read();const changed=(e:StorageEvent)=>{if(e.key===storageKey||e.key===timerKey||e.key===null)read()}
+  read();const changed=(e:StorageEvent)=>{if(e.key===storageKey||e.key===timerKey||e.key===cfuKey||e.key===null)read()}
   window.addEventListener('storage',changed);return()=>window.removeEventListener('storage',changed)
- },[storageKey,grades,periods,fixedGrade,fixedSrc])
+ },[storageKey,grades,periods,fixedGrade,fixedSrc,fixedScale])
  return <main id="main" className={`remote-projector${full?" is-full":""}`}>
  <style>{`
  .remote-projector{width:100%;height:100dvh;background:#0b1119;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}

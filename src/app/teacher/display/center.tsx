@@ -5,6 +5,7 @@ import {gradeLessonAction} from '@/app/actions/grade-display'
 import type {LessonFields} from '@/lib/curriculum/lesson-edit-model'
 import {MissionTimer} from '@/components/mission-timer'
 import {setRoomProjector,roomProjectorKey,ROOM_PROJECTOR_EVENT} from '@/lib/classroom/timer-projector'
+import {readCfuProjector,clearCfuProjector,CFU_PROJECTOR_EVENT} from '@/lib/classroom/shared-projector'
 type Option={id:string;key:string;version:number;label:string;fields:LessonFields;openingMode:string}
 type Group={grade:string;options:Option[];selected:string;lastLesson:{label:string;date:string}|null;locked:boolean;partial:boolean;periods:{id:string;label:string;title:string|null}[]}
 type Revision={fields:LessonFields&{announcements:string};openingMode:string;canEditOpening:boolean;versions:{id:string;version:number}[]}
@@ -34,7 +35,7 @@ function GradeCard({g,today,show,showing}:{g:Group;today:string;show:()=>void;sh
  <div className="row"><button className="btn primary" disabled={locked||busy} onClick={lock}>{busy?'Saving…':custom?'Save & lock today':'Lock in today'}</button><button type="button" className="btn ghost" aria-pressed={showing} onClick={show} disabled={!locked&&!g.periods.some(p=>p.title)}>{showing?'Showing ':'Show '}{g.grade} Grade on projector</button></div></>}{msg&&<p role="status">{msg}</p>}</section>
 }
 export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:string;storageKey:string}){
- const [tab,setTab]=useState<'lesson'|'timer'>('lesson'),[choice,setChoice]=useState<Choice|null>(null),[scale,setScale]=useState(1),[error,setError]=useState(''),[timerShowing,setTimerShowing]=useState(false)
+ const [tab,setTab]=useState<'lesson'|'timer'>('lesson'),[choice,setChoice]=useState<Choice|null>(null),[scale,setScale]=useState(1),[error,setError]=useState(''),[timerShowing,setTimerShowing]=useState(false),[cfuShowing,setCfuShowing]=useState(false)
  const roomKey=storageKey+':room-timer'
  useEffect(()=>{
   const read=()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||'null') as Choice|null;setChoice(v);if(v&&scales.includes(v.scale))setScale(v.scale)}catch{setChoice(null)}}
@@ -42,10 +43,11 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
   read();window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync)
  },[storageKey])
  useEffect(()=>{const read=()=>{try{setTimerShowing(localStorage.getItem(roomProjectorKey(roomKey))==='on')}catch{setTimerShowing(false)}};read();window.addEventListener('storage',read);window.addEventListener(ROOM_PROJECTOR_EVENT,read);return()=>{window.removeEventListener('storage',read);window.removeEventListener(ROOM_PROJECTOR_EVENT,read)}},[roomKey])
+ useEffect(()=>{const read=()=>{try{setCfuShowing(Boolean(readCfuProjector(storageKey)))}catch{setCfuShowing(false)}};read();window.addEventListener('storage',read);window.addEventListener(CFU_PROJECTOR_EVENT,read);return()=>{window.removeEventListener('storage',read);window.removeEventListener(CFU_PROJECTOR_EVENT,read)}},[storageKey])
  const present=(active:boolean)=>{try{setRoomProjector(roomKey,active);setTimerShowing(active);setError('')}catch{setError('Browser storage is blocked. Use the same browser for your projector.')}} 
  const send=(next:Choice)=>{try{localStorage.setItem(storageKey,JSON.stringify(next));setChoice(next);setError('');return true}catch{setError('Browser storage is blocked. Projector switching requires two windows in the same browser.');return false}}
- const showGrade=(grade:string)=>{if(send({kind:'lesson',grade,scale}))present(false)}
- const active=timerShowing||choice?.kind==='timer'?'timer':choice?.grade
+ const showGrade=(grade:string)=>{if(send({kind:'lesson',grade,scale})){try{clearCfuProjector(storageKey)}catch{}present(false)}}
+ const active=cfuShowing?'cfu':timerShowing||choice?.kind==='timer'?'timer':choice?.grade
  const ready=(g:Group)=>g.locked||g.periods.some(p=>!!p.title)
  return <div className="stack">
  <section className="panel stack" aria-label="Shared projector controls">
@@ -55,7 +57,7 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
    {groups.map(g=><button key={g.grade} type="button" className={'btn '+(active===g.grade?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active===g.grade} disabled={!ready(g)} onClick={()=>showGrade(g.grade)} title={ready(g)?'Show '+g.grade+' grade':'Lock today’s lesson first'}>{g.grade} Grade</button>)}
    <button type="button" className={'btn '+(active==='timer'?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active==='timer'} onClick={()=>present(true)}>Timer</button>
   </div>
-  <p role="status"><strong>{active==='timer'?'Selected projector: Timer':active?'Selected projector: '+active+' Grade':'Choose a prepared grade or Timer.'}</strong> <span className="muted">· Switch anytime without closing the projector.</span></p>
+  <p role="status"><strong>{active==='cfu'?'Selected projector: Live Checkpoint':active==='timer'?'Selected projector: Timer':active?'Selected projector: '+active+' Grade':'Choose a prepared grade or Timer.'}</strong> <span className="muted">· Switch anytime without closing the projector.</span></p>
   {error&&<p role="alert" className="notice warn">{error}</p>}
   <hr/>
   <div className="row wrap" role="group" aria-label="Display settings">

@@ -48,12 +48,13 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
   const latestByQuestion=new Map(recent.map(r=>[r.cfu_question_id,r]))
   const where: Record<string, string> = cls ? { c: cls.id } : { grade: scope.grade }
   const cid = cls?.id ?? ''
+  const storageKey='d404.projector.v1:'+user.id
   const base = { ...where, g: group, ...(lesson ? { l: lesson.id } : {}), ...(showArchived ? { archived: '1' } : {}) }
   const href = (extra: Record<string, string>) => ({ pathname: '/teacher/cfu', query: { ...base, tab, ...extra } })
 
   return (
     <div className="stack ws cfu">
-      <WorkspaceHead title="Check for Understanding" scope={cls ? `${gradeLabel(scope.grade)} · ${periodLabel(cls)}` : `${gradeLabel(scope.grade)} question library`}>{cls&&<OpenProjector classroomId={cls.id}/>}</WorkspaceHead>
+      <WorkspaceHead title="Check for Understanding" scope={cls ? `${gradeLabel(scope.grade)} · ${periodLabel(cls)}` : `${gradeLabel(scope.grade)} question library`}><OpenProjector storageKey={storageKey}/></WorkspaceHead>
       <nav className="cfu-tabs" aria-label="CFU workspace">{tabs.map(([key,label])=><Link key={key} href={href({tab:key})} aria-current={tab===key?'page':undefined}><span>{label}</span>{key==='live'&&active.length>0&&<span className="cfu-live-dot" aria-label="Activity available"/>}</Link>)}</nav>
       <CfuScopePicker grade={scope.grade} grades={scope.grades} period={cid} periods={scope.gradeClasses.map(k=>({id:k.id,label:periodLabel(k)}))} tab={tab} group={group} lessonId={lesson?.id??''} showArchived={showArchived}/>
       {tab==='live' && (cls ? <section className="panel cfu-live-panel">
@@ -74,9 +75,9 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
         {lesson && (
           <div className="stack">
             <div className="cfu-lesson-summary"><span className="dim">{lesson.world} · Lesson {lesson.lesson_number} · {String(lesson.pacing_day).startsWith('Day')?'':'Day '}{lesson.pacing_day}</span><h3>{lesson.lesson_title}</h3><p>{lesson.learning_objective}</p><span className="chip">{questions.length} questions</span></div>
-            <LaunchSet key={cid+':'+lesson.id} classroomId={cid} lessonId={lesson.id} lessonArchived={lesson.archived} latest={recentSet??null} />
+            <LaunchSet storageKey={storageKey} key={cid+':'+lesson.id} classroomId={cid} lessonId={lesson.id} lessonArchived={lesson.archived} latest={recentSet??null} />
             {questions.map(q => (
-              <BankQuestion key={cid+':'+q.id} classroomId={cid} lessonId={lesson.id} row={q} latest={latestByQuestion.get(q.id)??null}
+              <BankQuestion storageKey={storageKey} key={cid+':'+q.id} classroomId={cid} lessonId={lesson.id} row={q} latest={latestByQuestion.get(q.id)??null}
                 label={questionLabel({ kind: q.kind as BankKind, question_order: q.question_order, variant: q.variant as Variant, teacher_notes: q.teacher_notes as TeacherNotes })}
                 point={teachingPoint(q.teacher_notes as TeacherNotes, q.kind as BankKind)} />
             ))}
@@ -86,7 +87,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
 
       {tab==='quick'&&<section className="panel">
         <h2 className="panel-title">Quick Check / Poll</h2>
-        {cls ? <AdhocForm key={cls.id} classroomId={cls.id} /> : <p className="muted">Choose a class period above to launch an ad-hoc check.</p>}
+        {cls ? <AdhocForm storageKey={storageKey} key={cls.id} classroomId={cls.id} /> : <p className="muted">Choose a class period above to launch an ad-hoc check.</p>}
       </section>}
 
       {tab==='history'&&cls && <section className="panel">
@@ -108,7 +109,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
         )}
       </section>}
       {tab==='history'&&!cls&&<p className="panel muted">Choose a class period to view its history.</p>}
-      <Help label="About CFU"><p>Students see this as “{STUDENT_NAME}”. Launch Q1–Q3 together as an objective set (90 s), a single saved question (30 s, reflection 60 s), or an ad-hoc Live Check / Live Poll. Timed saved objective checks automatically reveal when time expires. End early and reveal manually if needed. Reflections and polls retain their existing controls. Expand a launched question to view its private data. Collapsing it does not end the checkpoint. Teaching points never leave this page.</p></Help>
+      <Help label="About CFU"><p>Students see this as “{STUDENT_NAME}”. Launch Q1–Q3 together as an objective set (90 s), a single saved question (30 s, reflection 60 s), or an ad-hoc Live Check / Live Poll. Timed saved objective checks automatically reveal when time expires. End early and reveal manually if needed. Reflections and polls retain their existing controls. Use the shared classroom projector from Display Control Center. Preview or launch switches that same screen to CFU; Return to classroom display restores the previous view. Expand a launched question to view its private data. Collapsing it does not end the checkpoint. Teaching points never leave this page.</p></Help>
     </div>
   )
 }

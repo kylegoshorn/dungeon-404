@@ -7,26 +7,26 @@ import {
   launchLessonAction, launchAdhocAction, controlAction, updateQuestionAction, saveNotesAction, archiveAction, addQuestionAction,
 } from '@/app/actions/cfu'
 import { Countdown } from './countdown'
-import { previewKey } from '@/lib/cfu/projector-preview'
+import {CFU_PROJECTOR_EVENT,cfuProjectorKey,readCfuProjector,setCfuProjector,clearCfuProjector} from '@/lib/classroom/shared-projector'
 
 type RecentLaunch={id:string;status:string}
 
-let projectorWindow:Window|null=null
-let projectorClass=''
-function showProjector(classroomId:string,questionId?:string){
- try{
-  if(questionId)localStorage.setItem(previewKey(classroomId),questionId)
-  else localStorage.removeItem(previewKey(classroomId))
- }catch{}
- if(!projectorWindow||projectorWindow.closed||projectorClass!==classroomId){
-  projectorWindow=window.open('/display/checkpoint?c='+encodeURIComponent(classroomId),'d404-checkpoint-projector','popup,width=1200,height=800')
-  projectorClass=classroomId
- }
- return Boolean(projectorWindow)
+function showProjector(storageKey:string,classroomId:string,questionId?:string){
+ try{setCfuProjector(storageKey,classroomId,questionId);return true}catch{return false}
 }
-function clearPreview(classroomId:string){try{localStorage.removeItem(previewKey(classroomId))}catch{}}
-export function OpenProjector({classroomId}:{classroomId:string}){
- return <button type="button" className="btn sm ghost" onClick={()=>showProjector(classroomId)}>Open projector ↗</button>
+export function OpenProjector({storageKey}:{storageKey:string}){
+ const [active,setActive]=useState(false),[error,setError]=useState('')
+ useEffect(()=>{
+  const read=()=>{try{setActive(Boolean(readCfuProjector(storageKey)))}catch{setActive(false)}}
+  const changed=(e:StorageEvent)=>{if(e.key===cfuProjectorKey(storageKey)||e.key===null)read()}
+  read();window.addEventListener('storage',changed);window.addEventListener(CFU_PROJECTOR_EVENT,read)
+  return()=>{window.removeEventListener('storage',changed);window.removeEventListener(CFU_PROJECTOR_EVENT,read)}
+ },[storageKey])
+ return <div className="row wrap">
+  {active&&<button type="button" className="btn sm primary" onClick={()=>{try{clearCfuProjector(storageKey);setError('')}catch{setError('Browser storage is blocked.')}}}>Return to classroom display</button>}
+  <a className="btn sm ghost" href="/display/remote" target="_blank" rel="noreferrer">Open shared projector ↗</a>
+  {error&&<span role="alert">{error}</span>}
+ </div>
 }
 export function CfuScopePicker({grade,grades,period,periods,tab,group,lessonId,showArchived}:{grade:string;grades:string[];period:string;periods:{id:string;label:string}[];tab:string;group:string;lessonId:string;showArchived:boolean}){
  const router=useRouter(),[pending,start]=useTransition()
@@ -56,10 +56,10 @@ function useAct() {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
-  const act = (fn: () => Promise<Res & { data?: unknown }>, ok: string, after?: (data: unknown) => void) => start(async () => {
+  const act = (fn: () => Promise<Res & { data?: unknown }>, ok: string, after?: (data: unknown) => unknown) => start(async () => {
     const r = await fn()
     setMsg(r.ok ? { t: ok } : { t: r.error ?? 'Error', err: true })
-    if (r.ok) after?.(r.data)
+    if (r.ok && after?.(r.data)===false) setMsg({t:'Launched, but browser storage is blocked. Open the shared projector in this browser.',err:true})
     router.refresh()
   })
   const note = msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>
@@ -75,7 +75,7 @@ function Thresholds({ ready, review, set }: { ready: number; review: number; set
   )
 }
 
-export function LaunchSet({ classroomId, lessonId, lessonArchived, latest }: { classroomId: string; lessonId: string; lessonArchived: boolean;latest:RecentLaunch|null }) {
+export function LaunchSet({ storageKey,classroomId, lessonId, lessonArchived, latest }: { storageKey:string;classroomId: string; lessonId: string; lessonArchived: boolean;latest:RecentLaunch|null }) {
   const { act, pending, note } = useAct()
   const [t, setT] = useState({ ready: 80, review: 60 })
   const [launched,setLaunched]=useState<string|null>(null)
@@ -84,7 +84,7 @@ export function LaunchSet({ classroomId, lessonId, lessonArchived, latest }: { c
   return (
     <div className="stack">
       <div className="row">
-        <button className="btn primary" disabled={pending || lessonArchived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.',id=>{clearPreview(classroomId);if(typeof id==='string'){setLaunched(id);setExpanded(true)}})}>{liveId?'Launch Q1–Q3 again':'Launch Q1–Q3'} · 90s</button>
+        <button className="btn primary" disabled={pending || lessonArchived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: null, ...t }), 'Objective set (Q1–Q3) launched for 90 seconds.',id=>{if(typeof id==='string'){setLaunched(id);setExpanded(true)}return showProjector(storageKey,classroomId)})}>{liveId?'Launch Q1–Q3 again':'Launch Q1–Q3'} · 90s</button>
         {liveId&&<button type="button" className="btn sm ghost" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'▾ Hide set results':'▸ View set results'}</button>}
         <span className="spacer" />
         <details className="cfu-options"><summary>Set options</summary><div className="stack"><Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} /><button className="btn sm ghost" disabled={pending} onClick={() => act(() => archiveAction({ kind: 'lesson', id: lessonId, archived: !lessonArchived }), lessonArchived ? 'Lesson restored.' : 'Lesson archived.')}>{lessonArchived ? 'Restore lesson' : 'Archive lesson'}</button></div></details>
@@ -101,7 +101,7 @@ export type BankRow = {
 }
 const NOTE_FIELDS: [string, string][] = [['use_after', 'When to use'], ['students_need_first', 'Students need first'], ['purpose', 'Purpose'], ['phase', 'Phase'], ['label', 'Label']]
 
-export function BankQuestion({ classroomId, lessonId, row, label, point, latest }: { classroomId: string; lessonId: string; row: BankRow; label: string; point: string;latest:RecentLaunch|null }) {
+export function BankQuestion({ storageKey,classroomId, lessonId, row, label, point, latest }: { storageKey:string;classroomId: string; lessonId: string; row: BankRow; label: string; point: string;latest:RecentLaunch|null }) {
   const { act, pending, note } = useAct()
   const [launched,setLaunched]=useState<string|null>(null)
   const liveId=launched??latest?.id
@@ -117,7 +117,7 @@ export function BankQuestion({ classroomId, lessonId, row, label, point, latest 
   const notePayload = () => ({ ...Object.fromEntries(Object.entries(notes).filter(([, v]) => v.trim() !== '')), ...(Object.keys(diagnostics).length ? { diagnostics } : {}), ...(row.teacher_notes?.bubble_reference !== undefined ? { bubble_reference: row.teacher_notes.bubble_reference } : {}) })
   return (
     <article className="cfu-question-card" style={{ opacity: row.archived ? .6 : 1 }}>
-      <div className="row cfu-question-heading"><button type="button" className="btn sm ghost cfu-question-toggle" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);if(!expanded&&!liveId&&classroomId&&!row.archived)setPreviewMessage(showProjector(classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Allow pop-ups, then click Preview on projector.')}}>{expanded?'▾':'▸'} {label}</button><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
+      <div className="row cfu-question-heading"><button type="button" className="btn sm ghost cfu-question-toggle" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);if(!expanded&&!liveId&&classroomId&&!row.archived)setPreviewMessage(showProjector(storageKey,classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Browser storage is blocked. Use the shared projector in this browser.')}}>{expanded?'▾':'▸'} {label}</button><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
         {liveId&&<span className="chip cfu-data-chip">Results available</span>}{row.archived && <span className="chip warn">archived</span>}{needsReview && <span className="chip warn">teaching point needs review</span>}</div>
       {expanded&&<><p className="cfu-teaching-point"><strong>When to use:</strong> {point}</p>
       {mode === 'view' && <>
@@ -126,8 +126,8 @@ export function BankQuestion({ classroomId, lessonId, row, label, point, latest 
         {(row.teacher_notes?.students_need_first || row.teacher_notes?.purpose) ? <details><summary>Private teaching notes</summary>
           {NOTE_FIELDS.map(([k, l]) => row.teacher_notes?.[k] ? <p key={k}><strong>{l}:</strong> {String(row.teacher_notes[k])}</p> : null)}</details> : null}
         <div className="row">
-          <button type="button" className="btn sm ghost" disabled={!classroomId||row.archived} onClick={()=>setPreviewMessage(showProjector(classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Allow pop-ups, then try again.')}>Preview on projector</button>
-          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{clearPreview(classroomId);if(typeof id==='string'){setLaunched(id);setExpanded(true)}setPreviewMessage('')})}>{liveId?'Launch again':'Launch '+label} · {row.kind==='short'?'60s':'30s'}</button>
+          <button type="button" className="btn sm ghost" disabled={!classroomId||row.archived} onClick={()=>setPreviewMessage(showProjector(storageKey,classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Browser storage is blocked. Use the shared projector in this browser.')}>Preview on projector</button>
+          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{if(typeof id==='string'){setLaunched(id);setExpanded(true)}setPreviewMessage('');return showProjector(storageKey,classroomId)})}>{liveId?'Launch again':'Launch '+label} · {row.kind==='short'?'60s':'30s'}</button>
           <span className="spacer" />
           <details className="cfu-options"><summary>Question options</summary><div className="row wrap">{row.kind !== 'short' && <Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} />}
           <button className="btn xs ghost" onClick={() => setMode('edit')}>Edit</button>
@@ -161,7 +161,7 @@ export function BankQuestion({ classroomId, lessonId, row, label, point, latest 
   )
 }
 
-export function AdhocForm({ classroomId }: { classroomId: string }) {
+export function AdhocForm({ storageKey,classroomId }: { storageKey:string;classroomId: string }) {
   const { act, pending, note } = useAct()
   const [liveId,setLiveId]=useState<string|null>(null)
   const [expanded,setExpanded]=useState(false)
@@ -169,7 +169,7 @@ export function AdhocForm({ classroomId }: { classroomId: string }) {
   const choices = f.kind === 'boolean' ? ['True', 'False'] : f.choices.split('\n').map(s => s.trim()).filter(Boolean)
   const scored = f.mode === 'check' && (f.kind === 'multiple' || f.kind === 'boolean')
   return (
-    <div className="stack"><form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null } }), 'Launched.',id=>{clearPreview(classroomId);if(typeof id==='string'){setLiveId(id);setExpanded(true)}}) }}>
+    <div className="stack"><form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null } }), 'Launched.',id=>{if(typeof id==='string'){setLiveId(id);setExpanded(true)}return showProjector(storageKey,classroomId)}) }}>
       <div className="row">
         <label>Mode <select value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option value="check">Live Check (scored)</option><option value="poll">Live Poll (unscored)</option></select></label>
         <label>Type <select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="multiple">Multiple choice</option><option value="boolean">True / False</option><option value="short">Short response</option><option value="confidence">Confidence (10 s)</option></select></label>
