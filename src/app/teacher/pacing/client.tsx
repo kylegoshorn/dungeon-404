@@ -47,7 +47,7 @@ export function PacingClient({ classroomId, className, grade, day, isToday, plan
       <div className="card"><div className="kicker">Flexible days</div><strong className="big">{count(r => r.kind === 'flex')}</strong><span>flex</span>
         <small>{count(r => r.kind === 'makeup')} makeup · {count(r => r.kind === 'review')} review · {count(r => (r.tags ?? []).includes('optional'))} optional project</small></div>
       <div className="card"><div className="kicker">Pace on {fmt(day)}</div><strong className="big">{standing.behind ? `${standing.behind} behind` : standing.ahead ? `${standing.ahead} ahead` : 'On pace'}</strong>
-        <small>Behind = earlier planned days not yet completed or published. Nothing completes automatically.</small></div>
+        <small>Behind = earlier planned lessons not yet marked complete. Nothing completes automatically.</small></div>
       <div className="card"><div className="kicker">Calendar</div><strong className="big">{calendar.dates.length}</strong><span>instructional days</span><small>{calendar.daysOff.length} days off{calendar.extra.length ? ` (${calendar.extra.length} for this class only)` : ''}</small></div>
     </div>
 
@@ -105,7 +105,7 @@ function PlanRow({ r, day, busy, preview, dates }: { r: Row; day: string; busy: 
     <td><span className={'badge ' + st}>{st}</span></td>
     <td><div className="row-actions"><select aria-label={`Change ${r.label}`} value={op} onChange={e => setOp(e.target.value)} disabled={busy}>
       <option value="">Choose…</option>
-      {!locked && <option value="complete">Mark complete</option>}
+      {r.status === 'planned' && <option value="complete">Mark complete</option>}
       <option value="repeat">Repeat next day</option>
       {!locked && <><option value="postpone">Postpone one day</option><option value="move">Move to a date…</option><option value="skip">Skip…</option></>}
       {!locked && optional && <option value="to-flex">Not needed → flex day</option>}
