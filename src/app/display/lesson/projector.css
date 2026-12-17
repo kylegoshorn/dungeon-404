@@ -88,3 +88,21 @@
 .gd-hall-signature{font-size:calc(.8rem*var(--s));color:#9bb3c8}
 @media(min-width:901px){.gd-side{display:flex;flex-direction:column;min-width:0}.gd-hall-pass{flex:1 0 auto;min-height:0}}
 @media(max-height:680px) and (min-width:901px){.gd-hall-art .hall-avatar{width:min(100%,80px)}.gd-hall-pass{gap:4px;padding:10px}}
+
+/* Projector mascot motion is visual only, not audio. Explicit reduced-motion
+   preference (via component class) and OS reduced-motion always take priority. */
+@keyframes projector-hall-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:no-preference){
+ .gd-hall-art .projector-hall-motion .ha-float{animation:projector-hall-float 5s ease-in-out infinite!important}
+ .gd-hall-art .projector-hall-motion .ha-eyes{animation:ha-blink 5.2s infinite!important}
+ .gd-hall-art .projector-hall-motion .ha-tip{animation:ha-tip 2.4s ease-in-out infinite!important}
+ .gd-hall-art .projector-hall-motion.mood-excited .ha-float{animation:projector-hall-float 2.2s ease-in-out infinite!important}
+ .gd-hall-art .projector-hall-motion.mood-dramatic .ha-spot{animation:ha-spot 3s ease-in-out infinite!important}
+ .gd-hall-art .projector-hall-motion.mood-malfunctioning .ha-face{animation:ha-jitter 1.8s steps(3,end) infinite!important}
+ html[data-motion='reduce'] .gd-hall-art .projector-hall-motion .ha-float{animation:projector-hall-float 5s ease-in-out infinite!important}
+ html[data-motion='reduce'] .gd-hall-art .projector-hall-motion .ha-eyes{animation:ha-blink 5.2s infinite!important}
+ html[data-motion='reduce'] .gd-hall-art .projector-hall-motion .ha-tip{animation:ha-tip 2.4s ease-in-out infinite!important}
+ html[data-motion='reduce'] .gd-hall-art .projector-hall-motion.mood-excited .ha-float{animation:projector-hall-float 2.2s ease-in-out infinite!important}
+ html[data-motion='reduce'] .gd-hall-art .projector-hall-motion.mood-dramatic .ha-spot{animation:ha-spot 3s ease-in-out infinite!important}
+ html[data-motion='reduce'] .gd-hall-art .projector-hall-motion.mood-malfunctioning .ha-face{animation:ha-jitter 1.8s steps(3,end) infinite!important}
+}
