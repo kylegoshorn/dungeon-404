@@ -23,11 +23,12 @@ export const teacherToolbar: [label: string, href: string, icon: IconName, class
 // Every functional destination of the previous menu is still listed exactly once (tests/navigation.test.ts).
 export const teacherGroups: Group[] = [
   {
-    name: 'Today’s Classroom',
+    name: 'Command Center',
     icon: 'command',
     hub: '/teacher',
     items: [
-      ['Today’s Classroom', '/teacher', 'Lesson, Bell Work, timer and tools for the selected period'],
+      ['Command Center', '/teacher', 'Daily preparation, shared projector and classroom tools'],
+      ['Today’s Classroom', '/teacher/today', 'Period-specific lesson, Bell Work, attendance and overview'],
       ['Display Control Center', '/teacher/display', 'Prepare all grades and control the extended screen manually'],
       ['Bell Work & Display', '/teacher/bell-display', 'Today’s lesson, display customization and responses'],
       ['Live Bell Work & Attendance', '/teacher/bell-work', 'Live responses, attendance and the recap'],
