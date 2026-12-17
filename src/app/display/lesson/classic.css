@@ -69,3 +69,14 @@
 @media(max-width:850px){.oasis-classic .mission-hero{grid-template-columns:1fr}.oasis-classic .mission-layout{grid-template-columns:1fr}.oasis-classic .mission-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:500px){.oasis-classic .mission-details,.oasis-classic .mission-sidebar{grid-template-columns:1fr}.oasis-classic .mission-opening{min-height:0}}
 @media(prefers-reduced-motion:reduce){.classic-roll-window.moving{overflow:auto}.classic-roll-window.moving .classic-roll-track{animation:none!important}.classic-roll-window.moving ul[aria-hidden=true]{display:none}}
+
+/* Classroom projector contrast: simple, clearly defined panel boundaries. */
+.lesson-projector.oasis-classic .mission-panel,.lesson-projector.oasis-classic .mission-details .lp-card{border:2px solid #7495aa;border-radius:9px;box-shadow:none}
+.lesson-projector.oasis-classic .mission-opening{border:3px solid #83e4ed}
+.lesson-projector.oasis-classic .mission-rank{border-color:#e0bc70}
+.lesson-projector.oasis-classic .classic-roll{border-color:#83c7d3}
+.lesson-projector.oasis-classic .mission-details .lp-card{border-color:#8299ae}
+.lesson-projector.oasis-classic .mission-panel h2,.lesson-projector.oasis-classic .mission-details .lp-card h2{padding-bottom:5px;border-bottom:1px solid #506c80}
+.lesson-projector.oasis-classic .mission-question h2{border-bottom:0}
+.lesson-projector.oasis-classic .mission-rank li{border:1px solid #7495aa}
+.lesson-projector.oasis-classic .mission-rank li:first-child{border-color:#e0bc70}
