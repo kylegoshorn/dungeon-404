@@ -1,0 +1,71 @@
+/* OASIS Classic Plus: calm, high contrast, one major instructional focal point.
+   ProjectorFit retains the existing four-sided safe area and long-content fitting. */
+.lesson-projector.lp.gd.mission-projector.oasis-classic{--hud-cyan:#83e4ed;--hud-gold:#f4ce76;--hud-purple:#c4b4ee;background:radial-gradient(ellipse at 10% 0%,#183348 0,transparent 48%),#0b1725}
+.oasis-classic:before{display:none}
+.oasis-classic .mission-hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);gap:10px;align-items:stretch;border-bottom:2px solid var(--world-accent);padding-bottom:8px}
+.oasis-classic .mission-brand{display:flex;flex-direction:column;justify-content:center;text-align:left;background:none;border:0;padding:4px 12px 4px 3px}
+.oasis-classic .mission-logo{font-size:calc(clamp(1.65rem,3.25vw,3.65rem)*var(--s));font-style:normal;letter-spacing:-.045em;line-height:1.05;color:#f0f9ff;text-shadow:none;white-space:normal}
+.oasis-classic .mission-logo b{color:var(--hud-cyan);text-shadow:none}
+.oasis-classic .mission-brand small{font-size:calc(clamp(.62rem,.72vw,.82rem)*var(--s));letter-spacing:.09em;color:#b4c8d8;margin-top:5px}
+.oasis-classic .mission-hero-body{border:0;border-radius:8px;background:#132437;padding:8px 14px;clip-path:none;box-shadow:none}
+.oasis-classic .mission-eyebrow{font-size:calc(clamp(.75rem,1vw,1.05rem)*var(--s));letter-spacing:.035em;color:var(--world-accent)}
+.oasis-classic .mission-hero h1{font-size:calc(clamp(1.45rem,2.35vw,2.85rem)*var(--s))}
+.oasis-classic .mission-header-status .lp-clock strong{font-size:calc(clamp(1.3rem,2.1vw,2.7rem)*var(--s))}
+.oasis-classic .mission-header-status .lp-clock span{font-size:calc(clamp(.7rem,.85vw,.95rem)*var(--s))}
+.oasis-classic .mission-layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.oasis-classic .mission-primary,.oasis-classic .mission-sidebar{gap:10px}
+.oasis-classic .mission-panel,.oasis-classic .mission-details .lp-card{border:1px solid #3b586c;border-radius:9px;background:#14273a;box-shadow:none;padding:clamp(10px,1.2vh,16px)}
+.oasis-classic .mission-panel:before,.oasis-classic .mission-panel:after,.oasis-classic .mission-details .lp-card:before,.oasis-classic .mission-details .lp-card:after{display:none}
+.oasis-classic .mission-panel h2,.oasis-classic .mission-details .lp-card h2{font-size:calc(clamp(.93rem,1.25vw,1.45rem)*var(--s));letter-spacing:.045em;color:var(--hud-cyan);margin-bottom:6px}
+.oasis-classic .mission-opening{order:-1;flex:3 0 auto;min-height:clamp(150px,26vh,290px);background:#102b3c;border:2px solid #6dcbd5;gap:clamp(12px,1.6vw,26px);padding:clamp(14px,2vw,28px)}
+.oasis-classic .mission-question h2{font-size:calc(clamp(1.35rem,2vw,2.3rem)*var(--s));margin-bottom:10px}
+.oasis-classic .mission-question p{font-size:calc(clamp(1.8rem,3.3vw,4rem)*var(--s));line-height:1.18;font-weight:750}
+.oasis-classic .mission-opening.len-m .mission-question p{font-size:calc(clamp(1.6rem,2.6vw,3.3rem)*var(--s))}
+.oasis-classic .mission-opening.len-l .mission-question p,.oasis-classic .mission-opening.len-xl .mission-question p{font-size:calc(clamp(1.15rem,1.9vw,2.5rem)*var(--s))}
+.oasis-classic .mission-clock{flex-basis:clamp(115px,12vw,190px)}
+.oasis-classic .mission-dial{box-shadow:none}
+.oasis-classic .mission-dial-face strong{text-shadow:none}
+.oasis-classic .mission-agenda{flex:1 0 auto;justify-content:center}
+.oasis-classic .mission-objectives,.oasis-classic .mission-objectives.many{display:flex;flex-direction:column;gap:4px}
+.oasis-classic .mission-objectives li{display:flex;background:none;border:0;padding:0;font-size:calc(clamp(1.05rem,1.55vw,1.75rem)*var(--s));font-weight:650}
+.oasis-classic .mission-objectives li .mission-step{color:var(--hud-cyan)}
+.oasis-classic .mission-objective{font-size:calc(clamp(.9rem,1.12vw,1.25rem)*var(--s));margin-top:7px}
+.oasis-classic .mission-objective strong{color:#b5cbd8}
+.oasis-classic .mission-details{flex:1 0 auto;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.oasis-classic .mission-details .sec-turnIn{grid-column:auto}
+.oasis-classic .mission-details .lp-card h2{color:#d1ddea}
+.oasis-classic .mission-details .lp-card p,.oasis-classic .mission-details .lp-card li{font-size:calc(clamp(1rem,1.35vw,1.5rem)*var(--s))}
+.oasis-classic .mission-sidebar>.mission-panel{flex:0 0 auto}
+.oasis-classic .mission-hall .gd-hall-art .hall-avatar{max-width:clamp(64px,10vh,115px)}
+.oasis-classic .mission-hall-body{grid-template-columns:minmax(58px,.55fr) minmax(0,1.45fr)}
+.oasis-classic .mission-bubble{background:none;border:0;padding:0;font-size:calc(clamp(1rem,1.35vw,1.5rem)*var(--s));color:#f3f8ff}
+.oasis-classic .mission-rank h2{color:var(--hud-gold)}
+.oasis-classic .mission-rank li{background:#0e1d2c;padding:5px 8px;border-radius:5px;min-width:0}
+.oasis-classic .mission-rank li:first-child{background:#493a20;border:1px solid #b79b56}
+.oasis-classic .mission-rank li:nth-child(2){border:1px solid #708c9f}
+.oasis-classic .mission-rank li:nth-child(3){border:1px solid #a67c61}
+.oasis-classic .mission-rank .gd-rank{color:var(--hud-gold)}
+.oasis-classic .mission-rank.gd-top3 li{font-size:calc(clamp(1rem,1.4vw,1.55rem)*var(--s));column-gap:7px}
+.oasis-classic .gd-xp{white-space:nowrap}
+.oasis-classic .classic-roll{flex:1 0 auto!important;justify-content:flex-start!important}
+.classic-roll h2{display:flex;justify-content:space-between;align-items:center}
+.classic-pause{border:1px solid #496c80;border-radius:4px;background:#102333;color:#c7e8ee;min-width:26px;cursor:pointer;font:inherit;font-size:.7em}
+.classic-roll-window{--roll-line:calc(clamp(24px,3.15vh,36px)*var(--s));height:calc(3.5*var(--roll-line));overflow:hidden;position:relative}
+.classic-roll-window.static{overflow:auto}
+.classic-roll-track ul{margin:0;padding:0;list-style:none}
+.classic-roll-track li{box-sizing:border-box;height:var(--roll-line);display:flex;align-items:center;gap:8px;font-size:calc(clamp(.98rem,1.25vw,1.4rem)*var(--s));font-weight:650;border-bottom:1px solid #31495b;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.classic-roll-track li span{color:#72cbd6;font-size:.65em;flex-shrink:0}
+.classic-roll-window.moving .classic-roll-track{animation:classic-crawler-roll linear infinite;will-change:transform}
+@keyframes classic-crawler-roll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.oasis-classic .mission-progress{padding:8px 12px}
+.oasis-classic .mission-progress h2{margin-bottom:3px}
+.oasis-classic .mission-progress-label{font-size:calc(clamp(.9rem,1vw,1.15rem)*var(--s))}
+.oasis-classic .mission-meter{height:9px;margin:3px 0;background:#233d50;border:0;padding:0;border-radius:3px;overflow:hidden}
+.oasis-classic .mission-meter>div{background:var(--world-accent);box-shadow:none}
+.oasis-classic .mission-progress p{font-size:calc(clamp(.78rem,.93vw,1.05rem)*var(--s));margin:2px 0}
+.oasis-classic .mission-weeks{display:none}
+.oasis-classic .mission-announcements p{background:none;border:0;padding:0;font-size:calc(clamp(.95rem,1.1vw,1.2rem)*var(--s))}
+.oasis-classic .mission-footer{background:none;border:0;border-top:1px solid #345267;color:#b9cbd8;padding:5px;font-size:calc(clamp(.7rem,.9vw,1rem)*var(--s));letter-spacing:.07em}
+@media(max-width:850px){.oasis-classic .mission-hero{grid-template-columns:1fr}.oasis-classic .mission-layout{grid-template-columns:1fr}.oasis-classic .mission-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.oasis-classic .mission-details,.oasis-classic .mission-sidebar{grid-template-columns:1fr}.oasis-classic .mission-opening{min-height:0}}
+@media(prefers-reduced-motion:reduce){.classic-roll-window.moving{overflow:auto}.classic-roll-window.moving .classic-roll-track{animation:none!important}.classic-roll-window.moving ul[aria-hidden=true]{display:none}}
