@@ -6,6 +6,7 @@ import { curriculumReady } from '@/lib/curriculum/import'
 import { loadPlan } from '@/lib/curriculum/pacing'
 import { bossAlignment } from '@/lib/curriculum/boss'
 import { schoolDate } from '@/lib/season/calendar'
+import {CurriculumTracking,type TrackingClass} from './tracking'
 import '../curriculum.css'
 
 export const dynamic = 'force-dynamic'
@@ -13,16 +14,23 @@ const fmt = (d: string | null) => d ? new Date(d + 'T12:00:00Z').toLocaleDateStr
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   const user = await requireStaff(), db = await getDb(), sp = await searchParams
-  if (!(await curriculumReady(db))) return <div className="stack"><h1>Quarterly Pacing Dashboard</h1><p className="notice warn">Unavailable · migration 011_curriculum_engine.sql requires approval and application.</p></div>
-  const day = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : schoolDate(new Date())
+  if (!(await curriculumReady(db))) return <div className="stack"><h1>Curriculum Command Center</h1><p className="notice warn">Unavailable · migration 011_curriculum_engine.sql requires approval and application.</p></div>
+  const today=schoolDate(new Date()), day = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : today
   const classes = await staffClassrooms(db, user)
   const plans = (await Promise.all(classes.map(c => loadPlan(db, user, c.id, day)))).filter(p => p.plan)
   const items = await db.query(`select grade, day_number, title, content->>'world' as world from curriculum_items where owner_id=$1 and retired_at is null and day_number is not null`, [user.id])
+  const tracking:TrackingClass[]=plans.map(p=>{
+    const rows=p.rows!,live=rows.filter(r=>r.status!=='skipped'),cal=p.calendar!,used=new Set(live.map(r=>r.planned_date).filter(Boolean))
+    return {id:String(p.cls.id),label:String(p.cls.name),grade:String(p.cls.campaign_grade),version:Number(p.plan!.version),total:live.length,completed:live.filter(r=>r.status==='completed').length,behind:p.standing!.behind,ahead:p.standing!.ahead,flex:cal.dates.filter(d=>!used.has(d)&&d>=day).length,overflow:live.filter(r=>r.status==='planned'&&!r.planned_date).length,rows:rows.map(r=>({id:String(r.id),label:String(r.label),date:r.planned_date?String(r.planned_date).slice(0,10):null,status:String(r.status),published:Boolean(r.published_at)}))}
+  })
   return <div className="stack curriculum pacing">
     <header><div className="kicker">Quarterly curriculum engine</div><h1>Quarterly Pacing Dashboard</h1>
-      <p className="muted">Every class period, side by side, on {fmt(day)}. Read-only; change a class from its pacing page.</p>
+      <p className="muted">Track instruction across every class period, confirm completed lessons and adjust missed days. Viewing {fmt(day)}.</p>
       <form className="row" action="/teacher/curriculum/dashboard"><label>Date<input type="date" name="d" defaultValue={day} /></label><button className="btn ghost">View</button></form></header>
     {!plans.length && <p className="notice">No class has a pacing plan yet. <Link href="/teacher/pacing">Create one</Link>.</p>}
+    {tracking.length>0&&<CurriculumTracking key={day} classes={tracking} day={day} today={today}/>}
+    {classes.length>plans.length&&<p className="notice warn">{classes.length-plans.length} class periods do not have a pacing plan yet. <Link href="/teacher/pacing">Set up class pacing</Link> before tracking their lessons or declaring closures here.</p>}
+    <h2>Detailed class plans</h2>
     {plans.map(p => {
       const rows: any[] = p.rows!, live = rows.filter(r => r.status !== 'skipped'), cal = p.calendar!
       const count = (f: (r: any) => boolean) => live.filter(f).length
@@ -41,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       return <section key={p.cls.id} className="panel stack">
         <div className="row spread"><h2>{p.cls.name}</h2><Link className="btn" href={`/teacher/pacing?c=${p.cls.id}&d=${day}`}>Open class pacing</Link></div>
         <div className="cards">
-          <div className="card"><div className="kicker">Lessons</div><strong className="big">{count(r => r.day_number != null)}</strong><small>{count(r => r.status === 'completed')} completed · {count(r => r.status === 'planned' && !r.published_at)} remaining · {rows.length - live.length} skipped</small></div>
+          <div className="card"><div className="kicker">Lessons</div><strong className="big">{count(r => r.day_number != null)}</strong><small>{count(r => r.status === 'completed')} completed · {count(r => r.status === 'planned')} remaining · {rows.length - live.length} skipped</small></div>
           <div className="card"><div className="kicker">Flexible time</div><strong className="big">{count(r => r.kind === 'flex') + openDays}</strong><small>{count(r => r.kind === 'flex')} flex activit{count(r => r.kind === 'flex') === 1 ? 'y' : 'ies'} · {openDays} open day{openDays === 1 ? '' : 's'} · {count(r => r.kind === 'makeup')} makeup · {count(r => r.kind === 'review')} review · {count(r => (r.tags ?? []).includes('optional') && r.kind !== 'flex')} optional project</small></div>
           <div className="card"><div className="kicker">Pace</div><strong className="big">{p.standing!.behind ? `${p.standing!.behind} behind` : p.standing!.ahead ? `${p.standing!.ahead} ahead` : 'On pace'}</strong><small>Today: {p.standing!.today.map((e: any) => e.label).join(' + ') || 'nothing planned'}</small></div>
           <div className="card"><div className="kicker">Conflicts</div><strong className="big">{conflicts.length}</strong><small>{conflicts.slice(0, 3).join(' · ') || 'None'}</small></div>
