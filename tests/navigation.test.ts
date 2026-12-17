@@ -34,9 +34,9 @@ const routeExists = (href: string) => {
 }
 
 test('teacher navigation: six daily workspaces, then a quieter Settings & Administration area', () => {
-  assert.deepEqual(teacherGroups.map(g => g.name), ['Today’s Classroom', 'My Classes', 'Curriculum & Pacing', 'Grading & Reports', 'East Time', 'Dungeon Management', 'Settings & Administration'])
+  assert.deepEqual(teacherGroups.map(g => g.name), ['Command Center', 'My Classes', 'Curriculum & Pacing', 'Grading & Reports', 'East Time', 'Dungeon Management', 'Settings & Administration'])
   assert.deepEqual(teacherGroups.map(g => Boolean(g.secondary)), [false, false, false, false, false, false, true])
-  assert.equal(teacherGroups[0].hub, '/teacher', 'Today’s Classroom is the landing page')
+  assert.equal(teacherGroups[0].hub, '/teacher', 'Command Center is the landing page')
   for (const g of teacherGroups) {
     assert.ok(g.hub && routeExists(g.hub), `${g.name} has a working hub`)
     assert.ok(g.items.length > 0 && g.items.every(([, href]) => href), `${g.name}: no placeholder entries`)
@@ -58,7 +58,7 @@ test('every previous teacher destination is still in the menu, and every menu en
 
 test('daily tasks are one click from their workspace; email settings stay off the East Time Today tab', () => {
   const within = (label: string, group: string) => assert.ok(teacherGroups.find(g => g.name === group)!.items.some(([l]) => l === label), `${label} in ${group}`)
-  within('Seating Chart', 'My Classes'); within('Timers', 'Today’s Classroom'); within('Live CFU', 'Today’s Classroom'); within('Bell Work & Display', 'Today’s Classroom'); within('XP', 'My Classes')
+  within('Seating Chart', 'My Classes'); within('Timers', 'Command Center'); within('Live CFU', 'Command Center'); within('Bell Work & Display', 'Command Center'); within('XP', 'My Classes')
   within('Project Help', 'My Classes'); within('Import or Update Pacing Guide', 'Curriculum & Pacing'); within('Class Pacing', 'Curriculum & Pacing')
   within('Gemini CSV', 'Grading & Reports'); within('Local Canvas Mapping', 'Grading & Reports')
   const today = readFileSync(path.join(root, 'src/app/teacher/today-classroom.tsx'), 'utf8')
@@ -115,4 +115,11 @@ test('top toolbar: exactly five daily workspaces (CFU added); East Time ignores 
   assert.match(tabs('src/app/teacher/east-time/page.tsx'), /\['today', 'Today'\], \['display', 'Display'\], \['history', 'History'\], \['manage', 'Manage'\]/)
   const shell = tabs('src/components/navigation/shell.tsx')
   assert.ok(shell.includes("localStorage.setItem('d404.sidebar'") && shell.includes('aria-label="Daily tools"'))
+})
+
+test('cross-grade home omits classroom selectors and links to closure settings',()=>{
+ const shell=readFileSync(path.join(root,'src/components/navigation/shell.tsx'),'utf8')
+ assert.ok(shell.includes("path !== '/teacher' && path !== '/teacher/display'"))
+ const schedule=readFileSync(path.join(root,'src/app/teacher/home-schedule.tsx'),'utf8')
+ assert.ok(schedule.includes('href="/teacher/pacing"'))
 })
