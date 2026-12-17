@@ -41,6 +41,8 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const [pending, start] = useTransition()
   useEffect(()=>{setXp(Object.fromEntries(roster.map(r=>[r.user_id,r.xp])))},[roster])
   useEffect(()=>{setLastHelp(null)},[project?.id])
+  useEffect(()=>{setLastAttendance(null);setStudentSeat(null)},[sessionId])
+  useEffect(()=>{if(!dirty&&v0>version){setCells(initial);setVersion(v0)}},[initial,v0,dirty,version])
   const byId = new Map(roster.map(r => [r.user_id, r]))
   const unseated = roster.filter(r => !cells.includes(r.user_id))
 
@@ -79,7 +81,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   }
   const save = () => start(async () => {
     const r = await saveSeatingAction(classroomId, cells, version)
-    if (r.ok) { setVersion(r.data.version); setDirty(false); setArrange(false); setMsg({ t: 'Seating chart saved.' }) } else setMsg({ t: r.error, err: true })
+    if (r.ok) { setVersion(r.data.version); setDirty(false); setArrange(false); setMsg({ t: 'Seating chart saved.' }); router.refresh() } else setMsg({ t: r.error, err: true })
   })
 
   const helpRequest = useRef<{ key: string; id: string } | null>(null)
@@ -109,7 +111,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
     if(r.ok){setLastHelp(null);router.refresh()}
   })
   function changeProject(id:string){if(dirty){setMsg({t:'Save the seating chart before changing projects.',err:true});return}const prefix=location.pathname==='/teacher/xp'?'/teacher/xp?tab=seating&':'/teacher/seating?';router.push(prefix+new URLSearchParams({c:classroomId,mode:'help',p:id}))}
-  const seatAction=(i:number)=>{const sid=cells[i];if(arrange){tap(i);return}if(!sid||pending)return;if(inspect||mode==='attendance'){setStudentSeat(i);return}if(mode==='help'){recordHelp(sid,exempt);return}tap(i)}
+  const seatAction=(i:number)=>{const sid=cells[i];if(arrange){tap(i);return}if(!sid||pending||dirty)return;if(inspect||mode==='attendance'){setStudentSeat(i);return}if(mode==='help'){recordHelp(sid,exempt);return}tap(i)}
   const seatStudent = studentSeat !== null ? cells[studentSeat] : null
   const seatInfo = seatStudent ? info[seatStudent] : undefined
 
@@ -119,11 +121,11 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
       <Modal open={studentSeat!==null} onClose={()=>setStudentSeat(null)} title="Private student tools">
         {studentSeat!==null && seatStudent && <div className="stack seat-tools">
           <strong>{byId.get(seatStudent)?.real_name}</strong><span className="small muted">{byId.get(seatStudent)?.crawler_name} · {xp[seatStudent]} XP</span>
-          <section className="stack"><h3>Award XP</h3><div className="row"><button className="btn primary" disabled={pending} onClick={()=>tap(studentSeat)}>Award {custom || amount} XP{reason ? ` · ${reason}` : ''}</button><span className="small muted">Change the amount in the bar above the chart.</span></div></section>
+          {(mode==='xp'||inspect)&&<section className="stack"><h3>Award XP</h3><div className="row"><button className="btn primary" disabled={pending} onClick={()=>tap(studentSeat)}>Award {custom || amount} XP{reason ? ` · ${reason}` : ''}</button><span className="small muted">Change the amount in the bar above the chart.</span></div></section>}
           <section className="stack"><h3>Today’s Bell Work</h3>{sessionId ? <p>{seatInfo?.bell ?? 'Not on today’s roster'}</p> : <p className="small muted">No Bell Work session today.</p>}</section>
           {sessionId && seatInfo?.attendance != null && <section className="stack"><h3>Attendance (classroom record)</h3><p>Now: <strong>{seatInfo.attendance}</strong></p>
             <div className="row">{['present','absent','late arrival','unconfirmed'].map(v => <button key={v} className="btn sm" aria-pressed={seatInfo.attendance === v} disabled={pending||seatInfo.attendance === v} onClick={()=>markAttendance(seatStudent, v)}>{v === 'late arrival' ? 'Late arrival' : v[0].toUpperCase() + v.slice(1)}</button>)}</div></section>}
-          {project && seatInfo?.help && <section className="stack"><h3>Project help · {project.title}</h3>
+          {(mode==='help'||inspect)&&project && seatInfo?.help && <section className="stack"><h3>Project help · {project.title}</h3>
             <p>{seatInfo.help.counted} counted · {seatInfo.help.freeLeft} of {freeHelps} free left · private deduction <strong>{seatInfo.help.deduction}</strong> point{seatInfo.help.deduction === 1 ? '' : 's'}{seatInfo.help.overridden ? ' (teacher override)' : ''}</p>
             {seatInfo.help.freeLeft === 0 && <p className="small notice warn">The next counted request adds a 1-point project deduction (for you to apply in Canvas). Use “Exempt” for a teacher exception.</p>}
             <div className="row"><button className="btn sm" disabled={pending} onClick={()=>recordHelp(seatStudent, false)}>Record help</button><button className="btn sm ghost" disabled={pending} onClick={()=>recordHelp(seatStudent, true)}>Record exempt help</button>
@@ -137,7 +139,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
       </div>
       <div className="row wrap oasis-seat-head"><div><h2>{className} seating chart</h2><p className="muted small">{arrange?'Arrange seats, then save your chart.':mode==='xp'?'Tap a seat to award XP.':mode==='help'?'Tap a seat to record assistance.':'Tap a seat to review attendance.'}</p></div><span className="spacer"/>
         <button className="btn ghost" disabled={pending||dirty} onClick={()=>router.refresh()}>Refresh</button><button className="btn ghost" disabled={pending} aria-pressed={arrange} onClick={()=>{setArrange(a=>!a);setPicked(null)}}>{arrange?'Done arranging':'Arrange seats'}</button>
-        {dirty&&<button className="btn primary" disabled={pending} onClick={save}>Save chart</button>}
+        {dirty&&<><button className="btn primary" disabled={pending} onClick={save}>Save chart</button><button className="btn ghost" disabled={pending} onClick={()=>{setCells(initial);setVersion(v0);setDirty(false);setArrange(false);setPicked(null);setMsg({t:"Unsaved seat changes discarded."})}}>Cancel changes</button></>}
         <label>Labels<select value={names} onChange={e=>setNames(e.target.value as 'real'|'crawler')}><option value="real">Names</option><option value="crawler">Crawler tags</option></select></label>
         {!arrange&&<button className="btn ghost" aria-pressed={inspect} onClick={()=>setInspect(!inspect)}>{inspect?'Student tools: on':'Student tools'}</button>}
       </div>
@@ -150,7 +152,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
           const label=s?(names==='real'?shortName(s.real_name):s.crawler_name):'Empty'
           const attendance=details?.attendance,help=details?.help
           const value=mode==='xp'?(s?Number(xp[s.user_id]??s.xp).toLocaleString()+' XP':''):mode==='help'?help?(help.exemptAll?'Exempt':help.counted+'/'+freeHelps+' used'):'No project':attendance?attendance[0].toUpperCase()+attendance.slice(1):'Unavailable'
-          return <button key={i} type="button" style={style} className={`oasis-seat ${s?'occupied':'empty'} ${flash===i?'flash':''} ${picked===i?'picked':''} ${mode==='attendance'&&attendance?'attendance-'+attendance.replace(' ','-'):''}`} disabled={pending||(!arrange&&!s)} onClick={()=>seatAction(i)} aria-label={s?label+', '+value+'. '+(arrange?'Select to swap':inspect?'Open student tools':mode==='xp'?'Award XP':mode==='help'?'Record help':'Review attendance'):'Empty seat '+(row+1)+'-'+(col+1)}>
+          return <button key={i} type="button" style={style} className={`oasis-seat ${s?'occupied':'empty'} ${flash===i?'flash':''} ${picked===i?'picked':''} ${mode==='attendance'&&attendance?'attendance-'+attendance.replace(' ','-'):''}`} disabled={pending||(!arrange&&(!s||dirty))} onClick={()=>seatAction(i)} aria-label={s?label+', '+value+'. '+(arrange?'Select to swap':inspect?'Open student tools':mode==='xp'?'Award XP':mode==='help'?'Record help':'Review attendance'):'Empty seat '+(row+1)+'-'+(col+1)}>
            <span className="oasis-seat-number">{row+1}·{col+1}</span>{s&&mode==='xp'&&!arrange&&!inspect&&<span className="oasis-seat-award">{Number(custom||amount)>0?'+':''}{custom||amount}</span>}
            <span className="oasis-seat-name">{label}</span>{s&&<span className="oasis-seat-value">{value}</span>}
            {s&&mode==='help'&&help&&!help.exemptAll&&help.deduction>0&&<span className="oasis-seat-deduction">Canvas −{help.deduction}</span>}
