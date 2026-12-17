@@ -11,3 +11,9 @@ export function fitProjector(width:number,height:number,contentWidth:number,cont
  const scale=Math.min(1,width/Math.max(1,contentWidth),height/Math.max(1,contentHeight))
  return {scale,left:Math.max(0,(width-contentWidth*scale)/2)}
 }
+
+/** Leave real room for classroom projector overscan on all four sides. */
+export function projectorSafeArea(width:number,height:number){
+ const x=Math.ceil(width*.045),y=Math.ceil(height*.035)
+ return {x,y,width:Math.max(1,width-2*x),height:Math.max(1,height-2*y)}
+}
