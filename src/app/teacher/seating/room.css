@@ -14,3 +14,10 @@
 .oasis-board{grid-row:5;grid-column:4/9;justify-self:stretch;align-self:center;text-align:center;background:#d6e3eb;color:#203a4b;font-size:.8rem;font-weight:800;letter-spacing:.12em;padding:14px 8px;border-radius:4px;border:1px solid #7592a2;border-bottom:5px solid #dba05b}.oasis-door{grid-row:5;grid-column:11;display:flex;flex-direction:column;align-items:center;gap:5px;color:#e3a75f}.oasis-door span{position:relative;width:26px;height:44px;border:3px solid #e3a75f;background:#97612f;font-size:0}.oasis-door span:after{content:'';position:absolute;top:50%;left:4px;background:#f5d2a4;width:4px;height:4px;border-radius:50%}.oasis-room-caption{color:#b4c5d5;font-size:.83rem;margin:16px 0 0;min-width:280px}.oasis-mode:focus-visible,.oasis-seat:focus-visible{outline:3px solid #ffc478;outline-offset:3px}
 @media(min-width:1200px){.oasis-room{grid-template-rows:repeat(4,minmax(104px,auto)) auto}.oasis-seat{min-height:108px}}
 @media(max-width:600px){.oasis-modes{gap:5px;padding:6px}.oasis-mode{font-size:.85rem;min-height:64px}.oasis-control-panel{padding:10px}.oasis-room-scroll{padding:10px}}
+
+.oasis-absence-start.btn{min-height:48px;background:#482a35;color:#ffd4d4;border-color:#d88484;font-weight:750}
+.oasis-absence-panel{padding:12px;border:1px solid #d88484;background:#32222d;border-radius:10px;color:#ffe1e1}
+.oasis-absence-panel .btn{min-height:44px}
+.oasis-seat.absence-selected,.oasis-seat.absence-selected.attendance-present,.oasis-seat.absence-selected.attendance-late-arrival{background:linear-gradient(150deg,#60303b,#39232c);border-color:#f6a0a0;box-shadow:0 0 0 2px #f6a0a0 inset}
+.oasis-seat.absence-selected .oasis-seat-value{color:#ffd2d2;font-weight:750}
+.oasis-seat.attendance-absent{background:linear-gradient(150deg,#442934,#30222c)}
