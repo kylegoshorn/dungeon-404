@@ -16,6 +16,11 @@ function SlideGraphic({image,link,projector}:{image:string;link:ReturnType<typeo
     {image&&!failed?<img className="et-slide-image" src={image} alt="Today's team announcements — first slide" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className="et-slide-placeholder" role="status"><span className="et-placeholder-icon" aria-hidden="true">!</span><strong>{image?'Announcement slide unavailable':'Team announcements'}</strong><span>{image?'The teacher can refresh or add a copy of the first slide.':'No announcement slide has been set up yet.'}</span>{!projector&&link&&<a href={link.view} target="_blank" rel="noreferrer">Open Google Slides to check access</a>}</div>}
   </figure>
 }
+/** The subject mark is decorative; the actual activity name is always visible. */
+function ActivityHeading({kind,title}:{kind:'ela'|'math'|'friday';title:string}){
+ const mark=kind==='ela'?'✎':kind==='math'?'∑':'✦'
+ return <div className="et-activity-heading"><div className="et-activity-mark" aria-hidden="true">{mark}</div><h2>{title}</h2></div>
+}
 function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructional,projector=false,clean=false}:{teamName:string;date:string;day?:Published;slideUrl:string;slideImage?:string;slideVersion?:number;instructional:boolean;projector?:boolean;clean?:boolean}) {
   const [full,setFull]=useState(false),[fullError,setFullError]=useState('')
   useEffect(()=>{const sync=()=>setFull(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[])
@@ -40,7 +45,7 @@ function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructiona
       {!announcementsOnly&&<aside className={`et-activity et-activity-${activityKind}`}>
         {!instructional?<><span className="et-activity-label">Schedule</span><h2>No East Time activity today</h2></>:!day?<><span className="et-activity-label">First priority</span><h2>Complete your required classwork.</h2><p>Today's supplemental activity will appear here when published.</p></>:<>
           <div className="et-activity-label">After required classwork</div>
-          {day.kind==='ela'?<><h2>ELA Journal</h2><div className="et-activity-separator"/><p className="et-prompt">{day.prompt}</p><p className="et-activity-instruction">Write your response in your composition book.</p></>:day.kind==='math'?<><h2>Math Practice</h2><div className="et-math-count">15 questions</div><div className="et-activity-separator"/><p className="et-prompt">{day.math?.title??'Review last week’s math concepts.'}</p><p className="et-activity-instruction">{mathUrl?'Complete the assigned PDF on your iPad.':'Ask your teacher for today’s worksheet.'}</p>{mathUrl&&<a href={mathUrl} target="_blank" rel="noreferrer">Open assigned worksheet</a>}</>:<><h2>Friday Free Choice</h2><div className="et-activity-separator"/><p className="et-prompt">Once all required work is finished, you may use your iPad for fun.</p></>}
+          {day.kind==='ela'?<><ActivityHeading kind="ela" title="ELA Journal"/><div className="et-activity-separator"/><p className="et-prompt">{day.prompt}</p><p className="et-activity-instruction">Write your response in your composition book.</p></>:day.kind==='math'?<><ActivityHeading kind="math" title="Math Practice"/><div className="et-math-count">15 questions</div><div className="et-activity-separator"/><p className="et-prompt">{day.math?.title??'Review last week’s math concepts.'}</p><p className="et-activity-instruction">{mathUrl?'Complete the assigned PDF on your iPad.':'Ask your teacher for today’s worksheet.'}</p>{mathUrl&&<a href={mathUrl} target="_blank" rel="noreferrer">Open assigned worksheet</a>}</>:<><ActivityHeading kind="friday" title="Friday Free Choice"/><div className="et-activity-separator"/><p className="et-prompt">Once all required work is finished, you may use your iPad for fun.</p></>}
           {day.kind!=='friday'&&<div className="et-finish"><strong>Finished everything?</strong><span>Read your library book.</span></div>}
         </>}
       </aside>}
@@ -102,39 +107,46 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
   if(!ready)return <div className="et-local-loading">Loading East Time display…</div>
   return <>
     <style>{`
-.et-projection{--et-red:#8c1515;--et-ink:#251c1d;container-type:inline-size;font-family:Arial,Helvetica,sans-serif;background:#f5f1ed;color:var(--et-ink);border:1px solid #d6c7be;border-radius:14px;overflow:hidden;text-align:left}
-.et-display-head{display:flex;align-items:center;gap:16px;padding:14px 22px;background:linear-gradient(115deg,#5c1018,#8c1515 70%);color:#fff;flex-wrap:wrap;border-bottom:4px solid #c3a36b}
-.et-brand{display:flex;align-items:center;gap:12px}
-.et-brand-mark{display:grid;place-items:center;width:clamp(42px,4cqw,64px);aspect-ratio:1;border:1px solid #e7c88c80;background:#fff1;border-radius:12px;font-size:clamp(1.1rem,2cqw,1.75rem);font-weight:800;letter-spacing:-.07em}
+.et-projection{--et-red:#851b2a;--et-ink:#29232a;--et-gold:#d7b47a;container-type:inline-size;font-family:Arial,Helvetica,sans-serif;background:#eee7df;color:var(--et-ink);border:1px solid #c9b5a8;border-radius:14px;overflow:hidden;text-align:left}
+.et-display-head{display:flex;align-items:center;gap:16px;padding:14px 22px;background:radial-gradient(ellipse at 85% 10%,#bc45514d,transparent 48%),linear-gradient(115deg,#37121c,#6c1929 52%,#8e2332);color:#fff;flex-wrap:wrap;border-bottom:3px solid var(--et-gold);box-shadow:0 2px 10px #43202230}
+.et-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.et-brand-mark{display:grid;place-items:center;flex:none;width:clamp(42px,4cqw,64px);aspect-ratio:1;border:1px solid #e7c88cb3;background:linear-gradient(145deg,#fff3,#fff0);border-radius:12px;box-shadow:inset 0 0 0 3px #ffffff0a;color:#ffedcf;font-size:clamp(1.1rem,2cqw,1.75rem);font-weight:800;letter-spacing:-.07em}
 .et-brand h1{font-size:clamp(1.35rem,2.8cqw,2.4rem);margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.05;color:#fff}
-.et-brand p{margin:3px 0 0;font-size:clamp(.8rem,1.45cqw,1.2rem);color:#ffe8cf;font-weight:600}
-.et-display-date{margin-left:auto;font-size:clamp(.8rem,1.5cqw,1.35rem);font-weight:600;color:#fff}
-.et-projection-body{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:clamp(12px,1.5cqw,24px);padding:clamp(12px,1.5cqw,24px);align-items:stretch;min-width:0}
+.et-brand p{margin:3px 0 0;font-size:clamp(.8rem,1.45cqw,1.2rem);color:#ffe8cf;font-weight:600;overflow-wrap:anywhere}
+.et-display-date{margin-left:auto;font-size:clamp(.8rem,1.5cqw,1.35rem);font-weight:600;color:#fff9ee;border:1px solid #e7c88c66;border-radius:999px;background:#ffffff09;padding:6px 13px;line-height:1.25}
+.et-projection-body{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:clamp(12px,1.5cqw,24px);padding:clamp(12px,1.5cqw,24px);align-items:stretch;min-width:0;background:radial-gradient(ellipse at 0% 0%,#d9c8b56b,transparent 68%),linear-gradient(145deg,#f4f0eb,#e7ded4)}
 .et-projection-body.et-announcements-only{grid-template-columns:minmax(0,1fr)}
-.et-slide{margin:0;aspect-ratio:16/9;min-width:0;min-height:0;display:grid;place-items:center;background:#fff;border:1px solid #e0d6ce;border-radius:12px;box-shadow:0 3px 12px #3e202012;overflow:hidden}
+/* A theater-style mat around the untouched first slide; never crop or overlay the actual image. */
+.et-slide{margin:0;aspect-ratio:16/9;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(155deg,#3d3035,#271e22);border:1px solid #b49a80;border-radius:12px;box-shadow:0 6px 16px #3e202024;overflow:hidden}
 .et-slide-image{display:block;max-width:100%;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
-.et-slide-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;min-height:225px;color:#6b5554;width:100%;box-sizing:border-box}
-.et-placeholder-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #dfc5c1;border-radius:100%;font-weight:bold;color:var(--et-red);font-size:1.35rem;background:#f9eeeb}
-.et-slide-placeholder strong{font-size:clamp(1.15rem,2cqw,1.8rem);color:#432c2c}
+.et-slide-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;min-height:225px;color:#e3d8d0;width:100%;box-sizing:border-box}
+.et-placeholder-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #d7b47a80;border-radius:100%;font-weight:bold;color:#ffdfae;font-size:1.35rem;background:#fff1}
+.et-slide-placeholder strong{font-size:clamp(1.15rem,2cqw,1.8rem);color:#fff3e2}
 .et-slide-placeholder span:not(.et-placeholder-icon){font-size:clamp(.9rem,1.35cqw,1.2rem)}
-.et-slide a,.et-activity a{color:var(--et-red);text-decoration:underline;font-weight:bold}
-.et-activity{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(10px,1.25cqw,20px);padding:clamp(16px,2cqw,32px);background:#fff;border:1px solid #ddc9bf;border-top:6px solid var(--et-red);border-radius:12px;box-shadow:0 3px 12px #3e202012;min-width:0;overflow-wrap:anywhere}
-.et-activity-label{align-self:flex-start;background:#f4e3df;color:#74191b;padding:7px 10px;border-radius:5px;font-size:clamp(.72rem,1.2cqw,1.1rem);line-height:1.2;font-weight:800;text-transform:uppercase;letter-spacing:.045em}
-.et-activity h2{margin:0;color:var(--et-red);font-size:clamp(1.5rem,3.05cqw,3rem);font-weight:800;line-height:1.05;letter-spacing:-.035em}
+.et-slide a{color:#ffdfae;text-decoration:underline;font-weight:bold}
+.et-activity a{color:var(--et-task-dark);text-decoration:underline;font-weight:bold}
+.et-activity{--et-task-accent:#922a39;--et-task-dark:#6c1728;--et-task-soft:#f3dfe1;--et-task-tint:#fff8f7;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(10px,1.25cqw,20px);padding:clamp(16px,2cqw,32px);background:radial-gradient(ellipse at 100% 100%,var(--et-task-soft),transparent 56%),linear-gradient(155deg,#fff,var(--et-task-tint));border:1px solid #c9b8ad;border-top:5px solid var(--et-task-accent);border-radius:12px;box-shadow:0 6px 16px #3e202024;min-width:0;overflow-wrap:anywhere}
+.et-activity-ela{--et-task-accent:#795078;--et-task-dark:#532d57;--et-task-soft:#ebddef;--et-task-tint:#fdf9fe}
+.et-activity-math{--et-task-accent:#307a73;--et-task-dark:#205b53;--et-task-soft:#d8ebe4;--et-task-tint:#f6fbf8}
+.et-activity-friday{--et-task-accent:#b37a28;--et-task-dark:#643d13;--et-task-soft:#f4e6c5;--et-task-tint:#fdfaf4;justify-content:center;background:radial-gradient(ellipse at 100% 100%,#e9c98766,transparent 63%),linear-gradient(150deg,#fffdf8,#f8efdc)}
+.et-activity-label{align-self:flex-start;background:var(--et-task-soft);color:var(--et-task-dark);padding:7px 10px;border-radius:999px;font-size:clamp(.72rem,1.2cqw,1.1rem);line-height:1.2;font-weight:800;text-transform:uppercase;letter-spacing:.035em}
+.et-activity-heading{display:flex;align-items:center;gap:clamp(8px,1cqw,15px);min-width:0}
+.et-activity-mark{display:grid;place-items:center;flex:none;width:clamp(32px,3.6cqw,54px);aspect-ratio:1;background:linear-gradient(150deg,var(--et-task-accent),var(--et-task-dark));color:#fff;border:1px solid #00000011;border-radius:10px;box-shadow:0 3px 8px #0002;font-size:clamp(1.15rem,2.5cqw,2.25rem);line-height:1;font-weight:700}
+.et-activity h2{margin:0;color:var(--et-task-dark);font-size:clamp(1.5rem,3.05cqw,3rem);font-weight:800;line-height:1.05;letter-spacing:-.035em;min-width:0}
 .et-activity p{margin:0;font-size:clamp(1rem,1.7cqw,1.55rem);line-height:1.37}
 .et-activity .et-prompt{font-weight:700;font-size:clamp(1.25rem,2.1cqw,2.1rem);line-height:1.3}
-.et-activity-separator{height:1px;background:#e4d9d2;flex:none}
-.et-math-count{font-size:clamp(1.15rem,1.8cqw,1.7rem);font-weight:700;color:#765046}
-.et-activity .et-activity-instruction{color:#625655}
-.et-finish{display:grid;gap:4px;margin-top:auto;background:#f6f1e9;border-left:4px solid #b39861;padding:clamp(10px,1.2cqw,20px);border-radius:4px;color:#4e3a2c;font-size:clamp(1rem,1.55cqw,1.45rem);line-height:1.25}
-.et-finish strong{color:#3c2b20}.et-finish span{font-weight:500}
-.et-projector-full{box-sizing:border-box;width:100%;height:100dvh;min-height:0;padding:0;background:#21171a;display:grid;place-items:center;overflow:hidden}
+.et-activity-separator{height:2px;background:linear-gradient(90deg,var(--et-task-accent) 0 22%,var(--et-task-soft) 22%);border-radius:2px;flex:none}
+.et-math-count{align-self:flex-start;border:1px solid #307a7333;background:#e2f1ea;border-radius:6px;padding:4px 9px;font-size:clamp(1.15rem,1.8cqw,1.7rem);font-weight:700;color:var(--et-task-dark)}
+.et-activity .et-activity-instruction{color:#565056}
+.et-finish{display:grid;gap:4px;margin-top:auto;background:#fbf5e8;border:1px solid #d9c6a3;border-left:4px solid #ba8b41;padding:clamp(10px,1.2cqw,20px);border-radius:7px;color:#523b22;font-size:clamp(1rem,1.55cqw,1.45rem);line-height:1.25}
+.et-finish strong{color:#42301d}.et-finish span{font-weight:500}
+.et-projector-full{box-sizing:border-box;width:100%;height:100dvh;min-height:0;padding:0;background:radial-gradient(ellipse at 50% 45%,#39242a,#21171a 72%);display:grid;place-items:center;overflow:hidden}
 .et-projector-full .et-projection{box-sizing:border-box;display:flex;flex-direction:column;width:var(--et-safe-size,90%);height:var(--et-safe-size,90%);min-height:0;min-width:0;border:0;border-radius:10px;overflow:hidden}
 .et-projector-full .et-display-head{flex:none;padding:clamp(7px,1.1cqw,15px) clamp(12px,1.5cqw,24px);gap:clamp(8px,1.2cqw,16px);flex-wrap:nowrap}
 .et-projector-full .et-brand-mark{width:clamp(30px,3.5cqw,56px)}
 .et-projector-full .et-brand h1{font-size:clamp(1.05rem,min(2.5cqw,4dvh),2.2rem)}
 .et-projector-full .et-brand p,.et-projector-full .et-display-date{font-size:clamp(.7rem,min(1.35cqw,2.4dvh),1.15rem)}
-.et-projector-full .et-display-date{white-space:nowrap}
+.et-projector-full .et-display-date{white-space:nowrap;padding:clamp(4px,.45cqw,7px) clamp(7px,.9cqw,14px)}
 .et-projector-full .et-projection-body{flex:1 1 0%;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);overflow:hidden;gap:clamp(8px,1.1cqw,20px);padding:clamp(8px,1.1cqw,20px)}
 /* The image never determines the board dimensions: constrain it to the available
    grid cell and preserve its aspect ratio, even for a 4:3 or low-resolution projector. */
@@ -143,6 +155,8 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-projector-full .et-slide-placeholder{min-height:0;max-height:100%;overflow:auto;padding:clamp(5px,1.5cqw,24px)}
 .et-projector-full .et-activity{min-height:0;overflow:auto;gap:clamp(5px,min(1.05cqw,2dvh),18px);padding:clamp(9px,1.6cqw,28px)}
 .et-projector-full .et-activity-label{font-size:clamp(.65rem,min(1.05cqw,1.8dvh),1rem);padding:5px 8px}
+.et-projector-full .et-activity-mark{width:clamp(26px,min(3.3cqw,5.4dvh),48px);font-size:clamp(1rem,min(2.1cqw,3.4dvh),1.9rem);border-radius:8px}
+.et-projector-full .et-activity-heading{gap:clamp(6px,.8cqw,13px)}
 .et-projector-full .et-activity h2{font-size:clamp(1.1rem,min(2.75cqw,4.5dvh),2.8rem)}
 .et-projector-full .et-activity p,.et-projector-full .et-finish,.et-projector-full .et-math-count{font-size:clamp(.85rem,min(1.5cqw,2.8dvh),1.5rem)}
 .et-projector-full .et-activity .et-prompt{font-size:clamp(.95rem,min(1.9cqw,3.3dvh),1.9rem)}
