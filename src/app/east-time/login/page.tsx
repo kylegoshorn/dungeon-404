@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getSessionUser, homeFor } from '@/lib/auth'
 import { StaffLogin } from '@/components/login-forms'
@@ -16,6 +17,7 @@ export default async function EastTimeLogin({ searchParams }: { searchParams: Pr
       <h1>East Time Team Portal</h1>
       <p className="dim">Core team teachers: sign in with the username and password Mr. Goshorn gave you. A temporary password must be changed the first time.</p>
       <StaffLogin next={next} eastTime />
+      <Link href="/east-time/demo" className="btn ghost">Preview with fictional student reports</Link>
     </main>
   )
 }
