@@ -66,7 +66,7 @@ export function StudentOverview({initial}: {initial:Filters}) {
     <div className="etg-header">
       <div className="etg-header-inner">
         <div className="etg-brand"><img src="/images/east-time/team-stanford.webp" alt="" width="46" height="60"/><div><div className="etg-kicker">East Time · Staff portal</div><h1>{DEMO_TEAM}</h1></div></div>
-        <div className="etg-header-right"><span className="etg-demo">Demo · fictional students</span><Link href="/east-time/portal" className="etg-signin">Staff sign-in</Link></div>
+        <div className="etg-header-right"><span className="etg-demo">Demo · fictional students</span><Link href="/east-time/student-demo" className="etg-signin">Student preview</Link><Link href="/east-time/portal" className="etg-signin">Staff sign-in</Link></div>
       </div>
     </div>
     <div className="etg-content">

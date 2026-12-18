@@ -2,17 +2,22 @@
 import { useActionState, useState } from 'react'
 import { submitEastTimeReport, type EtState } from '@/app/actions/east-time'
 
-type Props = { subjects: readonly string[]; progress: readonly string[]; assistance: readonly string[] }
+type Props = { subjects: readonly string[]; progress: readonly string[]; assistance: readonly string[]; demo?: boolean }
 type Draft = { subjects: string[]; assignments: string; accomplishments: string; progress: string; neededAssistance: string; assistance: string; remaining: string }
 const EMPTY: Draft = { subjects: [], assignments: '', accomplishments: '', progress: '', neededAssistance: '', assistance: '', remaining: '' }
 
-export function EastTimeForm({ subjects, progress, assistance }: Props) {
+// Local-only preview: never invokes a server action or writes report data.
+async function previewSubmission(_previous: EtState, _form: FormData): Promise<EtState> {
+  return { ok: 'Demo complete! In the real student portal, your report would now be final. Nothing was saved or sent.' }
+}
+
+export function EastTimeForm({ subjects, progress, assistance, demo = false }: Props) {
   const [d, setD] = useState<Draft>(EMPTY)
   const [review, setReview] = useState(false)
   const [problem, setProblem] = useState('')
-  const [state, action, pending] = useActionState<EtState, FormData>(submitEastTimeReport, {})
+  const [state, action, pending] = useActionState<EtState, FormData>(demo ? previewSubmission : submitEastTimeReport, {})
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD(x => ({ ...x, [k]: v }))
-  if (state.ok) return <p className="notice ok" role="status">{state.ok}</p>
+  if (state.ok) return demo ? <div className="stack"><p className="notice ok" role="status">{state.ok}</p><a href="/east-time/student-demo" className="btn ghost">Restart student preview</a></div> : <p className="notice ok" role="status">{state.ok}</p>
 
   const check = () => {
     const miss = !d.subjects.length ? 'Choose at least one subject.' : !d.assignments.trim() ? 'Write the assignments you worked on.' : !d.accomplishments.trim() ? 'Write what you accomplished.'
