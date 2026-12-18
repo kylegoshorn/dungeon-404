@@ -78,7 +78,7 @@ export const ACTIVITY_OPTIONS=[['auto','Automatic — based on weekday'],['ela',
 export type ActivityOverride=typeof ACTIVITY_OPTIONS[number][0]
 export type ActivityKind=Exclude<ActivityOverride,'auto'>
 export type Published={date:string;slides:string;kind:ActivityKind;activityOverride?:ActivityOverride;prompt?:string;math?:MathResource}
-export type DisplayState={slides:string;resources:MathResource[];days:Record<string,Published>;slideImage?:string;slideVersion?:number;projectorSize?:number}
+export type DisplayState={slides:string;resources:MathResource[];days:Record<string,Published>;slideImage?:string;slideVersion?:number;projectorSize?:number;teamLogo?:string}
 /** The full display (not just text) sits inside this fraction of the projector viewport. */
 export const EAST_PROJECTOR_SIZES=[75,80,85,90,95,100] as const
 export const DEFAULT_EAST_PROJECTOR_SIZE=90
@@ -133,6 +133,11 @@ export function slideLinks(value:string,version?:number) {
 export const MAX_SLIDE_BYTES=2*1024*1024
 export function isSlideImage(value:unknown):value is string {
   return typeof value==='string'&&value.length<=Math.ceil(MAX_SLIDE_BYTES/3)*4+40&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
+}
+/** Team logo images are browser-local and smaller than a full announcement slide. */
+export const MAX_LOGO_BYTES=512*1024
+export function isTeamLogo(value:unknown):value is string {
+ return typeof value==='string'&&value.length<=Math.ceil(MAX_LOGO_BYTES/3)*4+40&&isSlideImage(value)
 }
 export function worksheetLink(value:string) {
   try {

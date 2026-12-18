@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {resolveActivity,savedOverride,availablePrompts,slideLinks,isSlideImage,eastProjectorSize,type Published} from '../src/lib/east-time/display-model.ts'
+import {resolveActivity,savedOverride,availablePrompts,slideLinks,isSlideImage,isTeamLogo,eastProjectorSize,type Published} from '../src/lib/east-time/display-model.ts'
 
 test('East Time automatic activities follow weekdays',()=>{
   assert.deepEqual(['14','15','16','17','18'].map(d=>resolveActivity('2026-12-'+d,true)),['ela','math','ela','math','friday'])
@@ -48,4 +48,14 @@ test('East Time defaults to projector-safe 90% and validates saved sizes',()=>{
  assert.equal(eastProjectorSize(85),85)
  assert.equal(eastProjectorSize(100),100)
  for(const invalid of [-5,101,'80',null,NaN])assert.equal(eastProjectorSize(invalid),90)
+})
+
+test('Team logo accepts only a small local raster image; no external URL or SVG',()=>{
+ assert.equal(isTeamLogo('data:image/png;base64,AAAA'),true)
+ assert.equal(isTeamLogo('data:image/jpeg;base64,AAAA'),true)
+ assert.equal(isTeamLogo('data:image/webp;base64,AAAA'),true)
+ assert.equal(isTeamLogo('data:image/png;base64,'+'A'.repeat(800_000)),false)
+ assert.equal(isTeamLogo('data:image/svg+xml;base64,AAAA'),false)
+ assert.equal(isTeamLogo('https://example.test/logo.png'),false)
+ assert.equal(isTeamLogo(undefined),false)
 })

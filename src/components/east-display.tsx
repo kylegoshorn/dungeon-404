@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { showEastTimeProjector } from '@/lib/classroom/east-time-projector'
-import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, isSlideImage, MAX_SLIDE_BYTES, EAST_PROJECTOR_SIZES, DEFAULT_EAST_PROJECTOR_SIZE, eastProjectorSize, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
+import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, isSlideImage, MAX_SLIDE_BYTES, isTeamLogo, MAX_LOGO_BYTES, EAST_PROJECTOR_SIZES, DEFAULT_EAST_PROJECTOR_SIZE, eastProjectorSize, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
 
 type Props={storageKey:string;teamName:string;date:string;instructional:boolean;projectorHref:string;projector?:boolean;clean?:boolean;projectorStorageKey?:string;projectorTeamId?:string|null}
 function read(key:string):DisplayState {
@@ -16,12 +16,16 @@ function SlideGraphic({image,link,projector}:{image:string;link:ReturnType<typeo
     {image&&!failed?<img className="et-slide-image" src={image} alt="Today's team announcements — first slide" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className="et-slide-placeholder" role="status"><span className="et-placeholder-icon" aria-hidden="true">!</span><strong>{image?'Announcement slide unavailable':'Team announcements'}</strong><span>{image?'The teacher can refresh or add a copy of the first slide.':'No announcement slide has been set up yet.'}</span>{!projector&&link&&<a href={link.view} target="_blank" rel="noreferrer">Open Google Slides to check access</a>}</div>}
   </figure>
 }
+function TeamMark({logo}:{logo?:string}){
+ const [failedLogo,setFailedLogo]=useState<string|null>(null)
+ return isTeamLogo(logo)&&failedLogo!==logo?<div className="et-brand-mark et-brand-logo"><img src={logo} alt="" onError={()=>setFailedLogo(logo)}/></div>:<div className="et-brand-mark" aria-hidden="true">ET</div>
+}
 /** The subject mark is decorative; the actual activity name is always visible. */
 function ActivityHeading({kind,title}:{kind:'ela'|'math'|'friday';title:string}){
  const mark=kind==='ela'?'✎':kind==='math'?'∑':'✦'
  return <div className="et-activity-heading"><div className="et-activity-mark" aria-hidden="true">{mark}</div><h2>{title}</h2></div>
 }
-function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructional,projector=false,clean=false}:{teamName:string;date:string;day?:Published;slideUrl:string;slideImage?:string;slideVersion?:number;instructional:boolean;projector?:boolean;clean?:boolean}) {
+function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,teamLogo,instructional,projector=false,clean=false}:{teamName:string;date:string;day?:Published;slideUrl:string;slideImage?:string;slideVersion?:number;teamLogo?:string;instructional:boolean;projector?:boolean;clean?:boolean}) {
   const [full,setFull]=useState(false),[fullError,setFullError]=useState('')
   useEffect(()=>{const sync=()=>setFull(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[])
   async function fullscreen(){
@@ -38,7 +42,7 @@ function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructiona
   const announcementsOnly=day?.kind==='announcements'
   const activityKind=!instructional?'none':day?.kind??'pending'
   return <section className="et-projection" aria-label="East Time classroom display">
-    <header className="et-display-head"><div className="et-brand"><div className="et-brand-mark" aria-hidden="true">ET</div><div><h1>East Time</h1><p>{teamName}</p></div></div><div className="et-display-date">{new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</div>{projector&&!clean&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>
+    <header className="et-display-head"><div className="et-brand"><TeamMark logo={teamLogo}/><div><h1>East Time</h1><p>{teamName}</p></div></div><div className="et-display-date">{new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</div>{projector&&!clean&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>
     {fullError&&<p className="et-full-error" role="status">{fullError}</p>}
     <div className={'et-projection-body'+(announcementsOnly?' et-announcements-only':'')}>
       <SlideGraphic key={(isSlideImage(slideImage)?'saved-'+(slideVersion??0):slide?.image)??'empty'} image={image} link={slide} projector={projector}/>
@@ -78,6 +82,17 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
       save({...read(storageKey),slideImage:image,slideVersion:Date.now()},'First-slide image saved in this browser. It will appear on the projector.')
     }catch{setMessage('That image could not be opened. Export the first slide again as PNG or JPEG.')}
   }
+  async function uploadTeamLogo(file:File|undefined){
+    if(!file)return
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>MAX_LOGO_BYTES){setMessage('Choose a PNG, JPEG or WebP logo under 512 KB.');return}
+    try{
+      const reader=new FileReader()
+      const image=await new Promise<string>((resolve,reject)=>{reader.onload=()=>resolve(String(reader.result??''));reader.onerror=reject;reader.readAsDataURL(file)})
+      if(!isTeamLogo(image))throw new Error('Invalid logo')
+      const preview=new Image();preview.src=image;await preview.decode()
+      save({...read(storageKey),teamLogo:image},'Team logo saved. The shared projector will update.')
+    }catch{setMessage('That logo could not be opened. Try saving it as a PNG.')}
+  }
   function showShared(){
     if(!projectorStorageKey)return
     try{showEastTimeProjector(projectorStorageKey,projectorTeamId);setMessage('East Time selected on the shared projector.')}
@@ -115,6 +130,8 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-display-head{display:flex;align-items:center;gap:16px;padding:14px 22px;background:radial-gradient(ellipse at 85% 10%,#b83a4b40,transparent 48%),linear-gradient(115deg,#651c32,#8c1515 55%,#820000);color:#fff;flex-wrap:wrap;border-inline:2px solid var(--et-sand);border-bottom:3px double var(--et-gold);box-shadow:0 2px 10px #43202230}
 .et-brand{display:flex;align-items:center;gap:12px;min-width:0}
 .et-brand-mark{display:grid;place-items:center;flex:none;width:clamp(42px,4cqw,64px);aspect-ratio:1;border:1px solid #e7c88cb3;background:linear-gradient(145deg,#fff3,#fff0);border-radius:12px;box-shadow:inset 0 0 0 3px #ffffff0a;color:#ffedcf;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.1rem,2cqw,1.75rem);font-weight:800;letter-spacing:-.07em}
+.et-brand-logo{background:#fff;box-shadow:none;border:1px solid var(--et-sand);box-sizing:border-box;padding:clamp(4px,.5cqw,8px);width:clamp(44px,4.8cqw,72px);overflow:hidden;flex:none}
+.et-brand-logo img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
 .et-brand h1{font-size:clamp(1.35rem,2.8cqw,2.4rem);margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.05;color:#fff}
 .et-brand p{margin:3px 0 0;font-size:clamp(.8rem,1.45cqw,1.2rem);color:#ffe8cf;font-weight:600;overflow-wrap:anywhere}
 .et-display-date{margin-left:auto;font-size:clamp(.8rem,1.5cqw,1.35rem);font-weight:600;color:#fff9ee;border:1px solid #e7c88c66;border-radius:999px;background:#ffffff09;padding:6px 13px;line-height:1.25}
@@ -148,6 +165,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-projector-full .et-projection{box-sizing:border-box;display:flex;flex-direction:column;width:var(--et-safe-size,90%);height:var(--et-safe-size,90%);min-height:0;min-width:0;border-radius:10px;overflow:hidden}
 .et-projector-full .et-display-head{flex:none;padding:clamp(7px,1.1cqw,15px) clamp(12px,1.5cqw,24px);gap:clamp(8px,1.2cqw,16px);flex-wrap:nowrap}
 .et-projector-full .et-brand-mark{width:clamp(30px,3.5cqw,56px)}
+.et-projector-full .et-brand-logo{width:clamp(38px,min(4.5cqw,7dvh),66px);padding:clamp(3px,.4cqw,7px)}
 .et-projector-full .et-brand h1{font-size:clamp(1.05rem,min(2.5cqw,4dvh),2.2rem)}
 .et-projector-full .et-brand p,.et-projector-full .et-display-date{font-size:clamp(.7rem,min(1.35cqw,2.4dvh),1.15rem)}
 .et-projector-full .et-display-date{white-space:nowrap;padding:clamp(4px,.45cqw,7px) clamp(7px,.9cqw,14px)}
@@ -179,11 +197,16 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 @media (orientation:portrait),(max-width:599px){.et-projector-full{display:block;min-height:100dvh;height:auto;padding:12px 0;overflow:visible}.et-projector-full .et-projection{height:auto;min-height:0;margin:0 auto;overflow:visible}.et-projector-full .et-display-head{flex-wrap:wrap}.et-projector-full .et-projection-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;flex:none;overflow:visible}.et-projector-full .et-slide{aspect-ratio:16/9;height:auto}.et-projector-full .et-activity{overflow:visible}}
 @media(prefers-reduced-motion:reduce){.et-projection *{scroll-behavior:auto!important}}
     `}</style>
-    {projector?<main id="main" className="et-projector-full" style={{'--et-safe-size':eastProjectorSize(data.projectorSize)+'%'} as CSSProperties}><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion} projector clean={clean}/></main>:<div className="stack">
+    {projector?<main id="main" className="et-projector-full" style={{'--et-safe-size':eastProjectorSize(data.projectorSize)+'%'} as CSSProperties}><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion} teamLogo={data.teamLogo} projector clean={clean}/></main>:<div className="stack">
       <div className="page-head"><div><div className="kicker">East Time · projector</div><h2>Daily display</h2></div><div className="row wrap">{projectorStorageKey?<><button type="button" className="btn primary" onClick={showShared}>Show on shared projector</button><a className="btn ghost" href="/display/remote" target="_blank" rel="noopener">Open shared projector ↗</a></>:<a className="btn primary" href={projectorHref} target="_blank" rel="noopener">Open projector</a>}</div></div>
       <p className="notice">Demo display: settings and published activities stay in this browser. Open the projector on the same computer and browser. Use fictional or approved non-sensitive instructional content only. No student data belongs here.</p>
       <section className="panel stack">
         <div className="row wrap"><label>Projector size <select value={eastProjectorSize(data.projectorSize)} onChange={e=>save({...data,projectorSize:eastProjectorSize(Number(e.target.value))},'Projector size updated.')}>{EAST_PROJECTOR_SIZES.map(n=><option key={n} value={n}>{n}%{n===DEFAULT_EAST_PROJECTOR_SIZE?' (recommended)':''}</option>)}</select></label><span className="small muted">Adjust the whole board, leaving a safe margin for your projector.</span></div>
+        <details className="panel more" open={!isTeamLogo(data.teamLogo)||undefined}><summary>Team logo {isTeamLogo(data.teamLogo)?'· Custom image':'· ET emblem'}</summary><div className="stack">
+          <p className="small muted">Upload a school-approved team logo to replace the ET emblem above the announcement slide. It stays in this browser and is displayed unchanged on a white background. Use a colored PNG for the best result.</p>
+          <label>Team logo (PNG, JPEG or WebP, up to 512 KB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void uploadTeamLogo(file)}}/></label>
+          {isTeamLogo(data.teamLogo)&&<div className="row"><img src={data.teamLogo} alt="Saved team logo" style={{width:52,height:52,objectFit:'contain',background:'#fff',borderRadius:6,padding:4}}/><button className="btn ghost" type="button" onClick={()=>save({...data,teamLogo:undefined},'Team logo removed. The ET emblem is restored.')}>Remove logo</button></div>}
+        </div></details>
         <details className="panel more" open={(!data.slides&&!data.slideImage)||undefined}><summary>Team announcement slide {data.slideImage?'· Local image':data.slides?'· Link saved':'· Set up once'}</summary><div className="stack">
           <label>Google Slides share link<input type="url" value={slides} onChange={e=>setSlides(e.target.value)} placeholder="https://docs.google.com/presentation/d/…/edit" /></label>
           <p className="muted">Only the first slide is shown, without slideshow controls. Save the existing school-approved link once. Refresh from Google when the announcement changes.</p>
@@ -203,7 +226,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
         <button className="btn ghost" onClick={addResource}>Add worksheet link</button>
         <ul className="et-resource-list">{data.resources.map(r=><li key={r.id}><span>{r.week} · {r.title}</span><button className="btn sm ghost" onClick={()=>save({...data,resources:data.resources.filter(x=>x.id!==r.id)},'Worksheet removed from the library. Published history remains.')}>Remove</button></li>)}</ul>
       </div></details>
-      <h3>Projector preview</h3><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion}/>
+      <h3>Projector preview</h3><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion} teamLogo={data.teamLogo}/>
       <details className="panel more"><summary>Published activity history</summary><ul>{Object.values(data.days).sort((a,b)=>b.date.localeCompare(a.date)).map(d=><li key={d.date}>{d.date} · {d.kind==='ela'?d.prompt:d.kind==='math'?(d.math?.title??'Math practice'):d.kind==='announcements'?'Announcements only':'iPad free choice'}</li>)}</ul></details>
     </div>}
   </>
