@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { showEastTimeProjector } from '@/lib/classroom/east-time-projector'
-import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, isSlideImage, MAX_SLIDE_BYTES, isTeamLogo, MAX_LOGO_BYTES, EAST_PROJECTOR_SIZES, DEFAULT_EAST_PROJECTOR_SIZE, eastProjectorSize, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
+import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, isSlideImage, MAX_SLIDE_BYTES, isTeamLogo, defaultEastLogo, MAX_LOGO_BYTES, EAST_PROJECTOR_SIZES, DEFAULT_EAST_PROJECTOR_SIZE, eastProjectorSize, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
 
 type Props={storageKey:string;teamName:string;date:string;instructional:boolean;projectorHref:string;projector?:boolean;clean?:boolean;projectorStorageKey?:string;projectorTeamId?:string|null}
 function read(key:string):DisplayState {
@@ -16,9 +16,10 @@ function SlideGraphic({image,link,projector}:{image:string;link:ReturnType<typeo
     {image&&!failed?<img className="et-slide-image" src={image} alt="Today's team announcements — first slide" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className="et-slide-placeholder" role="status"><span className="et-placeholder-icon" aria-hidden="true">!</span><strong>{image?'Announcement slide unavailable':'Team announcements'}</strong><span>{image?'The teacher can refresh or add a copy of the first slide.':'No announcement slide has been set up yet.'}</span>{!projector&&link&&<a href={link.view} target="_blank" rel="noreferrer">Open Google Slides to check access</a>}</div>}
   </figure>
 }
-function TeamMark({logo}:{logo?:string}){
+function TeamMark({logo,teamName}:{logo?:string;teamName:string}){
  const [failedLogo,setFailedLogo]=useState<string|null>(null)
- return isTeamLogo(logo)&&failedLogo!==logo?<div className="et-brand-mark et-brand-logo"><img src={logo} alt="" onError={()=>setFailedLogo(logo)}/></div>:<div className="et-brand-mark" aria-hidden="true">ET</div>
+ const image=isTeamLogo(logo)?logo:defaultEastLogo(teamName)
+ return image&&failedLogo!==image?<div className="et-brand-mark et-brand-logo"><img src={image} alt="" onError={()=>setFailedLogo(image)}/></div>:<div className="et-brand-mark" aria-hidden="true">ET</div>
 }
 /** The subject mark is decorative; the actual activity name is always visible. */
 function ActivityHeading({kind,title}:{kind:'ela'|'math'|'friday';title:string}){
@@ -42,7 +43,7 @@ function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,teamLogo,ins
   const announcementsOnly=day?.kind==='announcements'
   const activityKind=!instructional?'none':day?.kind??'pending'
   return <section className="et-projection" aria-label="East Time classroom display">
-    <header className="et-display-head"><div className="et-brand"><TeamMark logo={teamLogo}/><div><h1>East Time</h1><p>{teamName}</p></div></div><div className="et-display-date">{new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</div>{projector&&!clean&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>
+    <header className="et-display-head"><div className="et-brand"><TeamMark logo={teamLogo} teamName={teamName}/><div><h1>East Time</h1><p>{teamName}</p></div></div><div className="et-display-date">{new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</div>{projector&&!clean&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>
     {fullError&&<p className="et-full-error" role="status">{fullError}</p>}
     <div className={'et-projection-body'+(announcementsOnly?' et-announcements-only':'')}>
       <SlideGraphic key={(isSlideImage(slideImage)?'saved-'+(slideVersion??0):slide?.image)??'empty'} image={image} link={slide} projector={projector}/>
@@ -102,6 +103,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
     if(slides.trim()&&!slideLinks(slides)){setMessage('Use a Google Slides share link.');return}
     save({...data,slides:slides.trim(),slideImage:undefined,slideVersion:Date.now()},'First-slide link saved. The projector will update.')
   }
+  const builtInLogo=defaultEastLogo(teamName),customLogo=isTeamLogo(data.teamLogo)?data.teamLogo:undefined,activeLogo=customLogo??builtInLogo
   const pool=availablePrompts(data.days,date)
   const resources=data.resources.filter(r=>r.week===previousWeek(date))
   const chosen=resources.find(r=>r.id===mathId)
@@ -202,10 +204,10 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
       <p className="notice">Demo display: settings and published activities stay in this browser. Open the projector on the same computer and browser. Use fictional or approved non-sensitive instructional content only. No student data belongs here.</p>
       <section className="panel stack">
         <div className="row wrap"><label>Projector size <select value={eastProjectorSize(data.projectorSize)} onChange={e=>save({...data,projectorSize:eastProjectorSize(Number(e.target.value))},'Projector size updated.')}>{EAST_PROJECTOR_SIZES.map(n=><option key={n} value={n}>{n}%{n===DEFAULT_EAST_PROJECTOR_SIZE?' (recommended)':''}</option>)}</select></label><span className="small muted">Adjust the whole board, leaving a safe margin for your projector.</span></div>
-        <details className="panel more" open={!isTeamLogo(data.teamLogo)||undefined}><summary>Team logo {isTeamLogo(data.teamLogo)?'· Custom image':'· ET emblem'}</summary><div className="stack">
-          <p className="small muted">Upload a school-approved team logo to replace the ET emblem above the announcement slide. It stays in this browser and is displayed unchanged on a white background. Use a colored PNG for the best result.</p>
+        <details className="panel more" open={!activeLogo||undefined}><summary>Team logo {customLogo?'· Custom image':builtInLogo?'· Stanford logo':'· ET emblem'}</summary><div className="stack">
+          <p className="small muted">Upload a school-approved image to customize the team logo above the announcement slide. It stays in this browser and is displayed unchanged on a white background. Use a colored PNG for the best result.</p>
           <label>Team logo (PNG, JPEG or WebP, up to 512 KB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void uploadTeamLogo(file)}}/></label>
-          {isTeamLogo(data.teamLogo)&&<div className="row"><img src={data.teamLogo} alt="Saved team logo" style={{width:52,height:52,objectFit:'contain',background:'#fff',borderRadius:6,padding:4}}/><button className="btn ghost" type="button" onClick={()=>save({...data,teamLogo:undefined},'Team logo removed. The ET emblem is restored.')}>Remove logo</button></div>}
+          {activeLogo&&<div className="row"><img src={activeLogo} alt="Current team logo" style={{width:52,height:52,objectFit:'contain',background:'#fff',borderRadius:6,padding:4}}/>{customLogo&&<button className="btn ghost" type="button" onClick={()=>save({...data,teamLogo:undefined},'Custom logo removed. The default team emblem is restored.')}>Restore default logo</button>}</div>}
         </div></details>
         <details className="panel more" open={(!data.slides&&!data.slideImage)||undefined}><summary>Team announcement slide {data.slideImage?'· Local image':data.slides?'· Link saved':'· Set up once'}</summary><div className="stack">
           <label>Google Slides share link<input type="url" value={slides} onChange={e=>setSlides(e.target.value)} placeholder="https://docs.google.com/presentation/d/…/edit" /></label>

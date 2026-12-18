@@ -139,6 +139,12 @@ export const MAX_LOGO_BYTES=512*1024
 export function isTeamLogo(value:unknown):value is string {
  return typeof value==='string'&&value.length<=Math.ceil(MAX_LOGO_BYTES/3)*4+40&&isSlideImage(value)
 }
+/** Only this named school team gets the user's supplied Stanford artwork by default.
+ * Other teams still use their custom upload or the neutral ET mark.
+ */
+export function defaultEastLogo(teamName:unknown):string|undefined{
+ return typeof teamName==='string'&&/^(?:team\s+)?stanford$/i.test(teamName.trim())?'/images/east-time/team-stanford.webp':undefined
+}
 export function worksheetLink(value:string) {
   try {
     const u=new URL(value.trim())

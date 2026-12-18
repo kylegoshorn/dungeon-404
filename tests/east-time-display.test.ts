@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {resolveActivity,savedOverride,availablePrompts,slideLinks,isSlideImage,isTeamLogo,eastProjectorSize,type Published} from '../src/lib/east-time/display-model.ts'
+import {resolveActivity,savedOverride,availablePrompts,slideLinks,isSlideImage,isTeamLogo,defaultEastLogo,eastProjectorSize,type Published} from '../src/lib/east-time/display-model.ts'
 
 test('East Time automatic activities follow weekdays',()=>{
   assert.deepEqual(['14','15','16','17','18'].map(d=>resolveActivity('2026-12-'+d,true)),['ela','math','ela','math','friday'])
@@ -58,4 +58,11 @@ test('Team logo accepts only a small local raster image; no external URL or SVG'
  assert.equal(isTeamLogo('data:image/svg+xml;base64,AAAA'),false)
  assert.equal(isTeamLogo('https://example.test/logo.png'),false)
  assert.equal(isTeamLogo(undefined),false)
+})
+
+test('The supplied Stanford logo is scoped to Team Stanford rather than other school teams',()=>{
+ assert.equal(defaultEastLogo('Team Stanford'),'/images/east-time/team-stanford.webp')
+ assert.equal(defaultEastLogo(' stanford '),'/images/east-time/team-stanford.webp')
+ assert.equal(defaultEastLogo('Team Purdue'),undefined)
+ assert.equal(defaultEastLogo(null),undefined)
 })
