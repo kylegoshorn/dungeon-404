@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
+import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, isSlideImage, MAX_SLIDE_BYTES, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
 
 type Props={storageKey:string;teamName:string;date:string;instructional:boolean;projectorHref:string;projector?:boolean}
 function read(key:string):DisplayState {
@@ -9,30 +9,40 @@ function read(key:string):DisplayState {
     return raw&&typeof raw.slides==='string'&&Array.isArray(raw.resources)&&raw.days&&typeof raw.days==='object'?raw:EMPTY_DISPLAY
   } catch {return EMPTY_DISPLAY}
 }
-function Screen({teamName,date,day,slideUrl,instructional,projector=false}:{teamName:string;date:string;day?:Published;slideUrl:string;instructional:boolean;projector?:boolean}) {
+function SlideGraphic({image,link,projector}:{image:string;link:ReturnType<typeof slideLinks>;projector:boolean}){
+  const [failed,setFailed]=useState(false)
+  return <figure className="et-slide">
+    {image&&!failed?<img className="et-slide-image" src={image} alt="Today's team announcements — first slide" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className="et-slide-placeholder" role="status"><span className="et-placeholder-icon" aria-hidden="true">!</span><strong>{image?'Announcement slide unavailable':'Team announcements'}</strong><span>{image?'The teacher can refresh or add a copy of the first slide.':'No announcement slide has been set up yet.'}</span>{!projector&&link&&<a href={link.view} target="_blank" rel="noreferrer">Open Google Slides to check access</a>}</div>}
+  </figure>
+}
+function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructional,projector=false}:{teamName:string;date:string;day?:Published;slideUrl:string;slideImage?:string;slideVersion?:number;instructional:boolean;projector?:boolean}) {
   const [full,setFull]=useState(false),[fullError,setFullError]=useState('')
   useEffect(()=>{const sync=()=>setFull(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[])
-  async function fullscreen(target:Element=document.documentElement){
+  async function fullscreen(){
     setFullError('')
     try{
       if(document.fullscreenElement)await document.exitFullscreen()
-      else if(target.requestFullscreen)await target.requestFullscreen()
+      else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
       else setFullError('Use your browser’s full-screen command.')
     }catch{setFullError('Full screen is blocked. Use your browser’s full-screen command.')}
   }
-  const slide=slideLinks(slideUrl)
+  const slide=slideLinks(slideUrl,slideVersion)
+  const image=isSlideImage(slideImage)?slideImage:slide?.image??''
   const mathUrl=day?.math?worksheetLink(day.math.url):null
+  const announcementsOnly=day?.kind==='announcements'
+  const activityKind=!instructional?'none':day?.kind??'pending'
   return <section className="et-projection" aria-label="East Time classroom display">
-    <header><strong>{teamName}</strong><span>East Time · {new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</span>{projector&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>{fullError&&<p className="et-full-error" role="status">{fullError}</p>}
-    <div className="et-projection-body">
-      {slide?<div className="et-slide"><iframe title="Team announcement slides" src={slide.embed} allowFullScreen referrerPolicy="no-referrer" /><div className="et-slide-tools"><a href={slide.view} target="_blank" rel="noreferrer">Open slides separately if sign-in is required</a>{projector&&<button type="button" className="et-slide-full" onClick={e=>{const frame=e.currentTarget.closest(".et-slide")?.querySelector("iframe");if(frame)void fullscreen(frame)}}>⛶ Slide only</button>}</div></div>:<div className="et-slide-placeholder"><strong>Team announcement slides</strong><span>No recurring slide link has been saved.</span></div>}
-      {day?.kind!=='announcements'&&<section className="et-activity">
-        {!instructional?<h2>No East Time activity scheduled today.</h2>:!day?<><h2>Complete your required classwork first.</h2><p>Today's supplemental activity has not been published.</p></>:<>
-          <small>After all required classwork is complete</small>
-          {day.kind==='ela'?<><h2>ELA Journal</h2><p className="et-prompt">{day.prompt}</p><p>Write your response in your composition book.</p></>:day.kind==='math'?<><h2>Math Practice · 15 questions</h2><p className="et-prompt">{day.math?.title??'Review last week’s math concepts.'}</p><p>{mathUrl?'Complete the assigned PDF on your iPad.':'Ask your teacher for today’s 15-question worksheet.'}</p>{mathUrl&&<a href={mathUrl} target="_blank" rel="noreferrer">Open assigned worksheet</a>}</>:<><h2>Friday Free Choice</h2><p>Once all required work is finished, you may use your iPad for fun.</p></>}
-          {day.kind!=='friday'&&<p className="et-finish">Finished everything? Read your library book.</p>}
+    <header className="et-display-head"><div className="et-brand"><div className="et-brand-mark" aria-hidden="true">ET</div><div><h1>East Time</h1><p>{teamName}</p></div></div><div className="et-display-date">{new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</div>{projector&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>
+    {fullError&&<p className="et-full-error" role="status">{fullError}</p>}
+    <div className={'et-projection-body'+(announcementsOnly?' et-announcements-only':'')}>
+      <SlideGraphic key={(isSlideImage(slideImage)?'saved-'+(slideVersion??0):slide?.image)??'empty'} image={image} link={slide} projector={projector}/>
+      {!announcementsOnly&&<aside className={`et-activity et-activity-${activityKind}`}>
+        {!instructional?<><span className="et-activity-label">Schedule</span><h2>No East Time activity today</h2></>:!day?<><span className="et-activity-label">First priority</span><h2>Complete your required classwork.</h2><p>Today's supplemental activity will appear here when published.</p></>:<>
+          <div className="et-activity-label">After required classwork</div>
+          {day.kind==='ela'?<><h2>ELA Journal</h2><div className="et-activity-separator"/><p className="et-prompt">{day.prompt}</p><p className="et-activity-instruction">Write your response in your composition book.</p></>:day.kind==='math'?<><h2>Math Practice</h2><div className="et-math-count">15 questions</div><div className="et-activity-separator"/><p className="et-prompt">{day.math?.title??'Review last week’s math concepts.'}</p><p className="et-activity-instruction">{mathUrl?'Complete the assigned PDF on your iPad.':'Ask your teacher for today’s worksheet.'}</p>{mathUrl&&<a href={mathUrl} target="_blank" rel="noreferrer">Open assigned worksheet</a>}</>:<><h2>Friday Free Choice</h2><div className="et-activity-separator"/><p className="et-prompt">Once all required work is finished, you may use your iPad for fun.</p></>}
+          {day.kind!=='friday'&&<div className="et-finish"><strong>Finished everything?</strong><span>Read your library book.</span></div>}
         </>}
-      </section>}
+      </aside>}
     </div>
   </section>
 }
@@ -50,13 +60,29 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
     return()=>window.removeEventListener('storage',sync)
   },[storageKey,date,projector])
   function save(next:DisplayState,msg:string){try{localStorage.setItem(storageKey,JSON.stringify(next));setData(next);setMessage(msg);return true}catch{setMessage('Unable to save in this browser. Check storage permissions.');return false}}
+  async function uploadSlide(file:File|undefined){
+    if(!file)return
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>MAX_SLIDE_BYTES){setMessage('Choose a PNG, JPEG or WebP image under 2 MB.');return}
+    try{
+      const reader=new FileReader()
+      const image=await new Promise<string>((resolve,reject)=>{reader.onload=()=>resolve(String(reader.result??''));reader.onerror=reject;reader.readAsDataURL(file)})
+      if(!isSlideImage(image))throw new Error('Invalid image')
+      // Reject broken image files before replacing an existing working slide.
+      const preview=new Image();preview.src=image;await preview.decode()
+      save({...read(storageKey),slideImage:image,slideVersion:Date.now()},'First-slide image saved in this browser. It will appear on the projector.')
+    }catch{setMessage('That image could not be opened. Export the first slide again as PNG or JPEG.')}
+  }
+  function saveSlide(){
+    if(slides.trim()&&!slideLinks(slides)){setMessage('Use a Google Slides share link.');return}
+    save({...data,slides:slides.trim(),slideImage:undefined,slideVersion:Date.now()},'First-slide link saved. The projector will update.')
+  }
   const pool=availablePrompts(data.days,date)
   const resources=data.resources.filter(r=>r.week===previousWeek(date))
   const chosen=resources.find(r=>r.id===mathId)
   function shuffle(){const options=pool.filter(p=>p!==prompt);if(!options.length){setMessage('No unused alternatives remain.');return}setPrompt(options[Math.floor(Math.random()*options.length)]);setMessage('Draft updated. Publish when ready.')}
   function publish(){
     if(!kind)return
-    if(slides.trim()!==data.slides){setMessage('Save the recurring slide link first, or cancel the link edit.');return}
+    if(slides.trim()!==data.slides){setMessage('Save the first-slide link first, or cancel the link edit.');return}
     if(kind==='ela'&&!pool.some(p=>p===prompt)){setMessage('Choose an unused journal prompt.');return}
     const snapshot:Published={date,slides:data.slides,kind,activityOverride:override,...(kind==='ela'?{prompt}:{}),...(kind==='math'&&chosen?{math:chosen}:{})}
     save({...data,days:{...data.days,[date]:snapshot}},'Published for today. The projector will update.')
@@ -70,66 +96,64 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
   if(!ready)return <div className="et-local-loading">Loading East Time display…</div>
   return <>
     <style>{`
-.et-projection{font-family:Arial,Helvetica,sans-serif;background:#f7f5f1;color:#231f20;border:1px solid #d0c6c6;border-radius:12px;overflow:hidden;text-align:left}
-.et-projection header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;background:#8c1515;color:#fff}
-.et-projection header strong{font-size:clamp(1.3rem,2.4vw,2.25rem);text-transform:uppercase}
-.et-projection-body{padding:12px 20px;display:grid;gap:12px}
-.et-slide{display:grid;gap:4px;justify-items:center}
-.et-slide iframe{display:block;width:min(100%,1000px);height:clamp(220px,47vh,600px);border:0;background:white}
-.et-slide a,.et-activity a{color:#8c1515;text-decoration:underline;font-weight:bold}
-.et-slide-placeholder{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:white;border:1px solid #ddd;border-radius:8px;font-size:1.25rem;text-align:center}
-.et-activity{background:white;border:1px solid #d8c5c5;border-radius:8px;padding:14px 20px;color:#231f20}
-.et-activity h2{margin:4px 0 8px;color:#8c1515;font:700 clamp(1.3rem,2.5vw,2rem) Arial,sans-serif}
-.et-activity p{margin:5px 0;font-size:clamp(1rem,1.6vw,1.45rem);line-height:1.35;overflow-wrap:anywhere}
-.et-activity .et-prompt{font-weight:700;font-size:clamp(1.2rem,2.5vw,2rem)}
-.et-activity small{color:#5a5151;text-transform:uppercase;font-weight:bold}
-.et-finish{border-top:1px solid #ddd;padding-top:8px;margin-top:10px!important}
-.et-projector-full{min-height:100dvh;padding:12px;background:#f7f5f1}
+.et-projection{--et-red:#8c1515;--et-ink:#251c1d;container-type:inline-size;font-family:Arial,Helvetica,sans-serif;background:#f5f1ed;color:var(--et-ink);border:1px solid #d6c7be;border-radius:14px;overflow:hidden;text-align:left}
+.et-display-head{display:flex;align-items:center;gap:16px;padding:14px 22px;background:linear-gradient(115deg,#5c1018,#8c1515 70%);color:#fff;flex-wrap:wrap;border-bottom:4px solid #c3a36b}
+.et-brand{display:flex;align-items:center;gap:12px}
+.et-brand-mark{display:grid;place-items:center;width:clamp(42px,4cqw,64px);aspect-ratio:1;border:1px solid #e7c88c80;background:#fff1;border-radius:12px;font-size:clamp(1.1rem,2cqw,1.75rem);font-weight:800;letter-spacing:-.07em}
+.et-brand h1{font-size:clamp(1.35rem,2.8cqw,2.4rem);margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.05;color:#fff}
+.et-brand p{margin:3px 0 0;font-size:clamp(.8rem,1.45cqw,1.2rem);color:#ffe8cf;font-weight:600}
+.et-display-date{margin-left:auto;font-size:clamp(.8rem,1.5cqw,1.35rem);font-weight:600;color:#fff}
+.et-projection-body{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:clamp(12px,1.5cqw,24px);padding:clamp(12px,1.5cqw,24px);align-items:stretch;min-width:0}
+.et-projection-body.et-announcements-only{grid-template-columns:minmax(0,1fr)}
+.et-slide{margin:0;aspect-ratio:16/9;min-width:0;min-height:0;display:grid;place-items:center;background:#fff;border:1px solid #e0d6ce;border-radius:12px;box-shadow:0 3px 12px #3e202012;overflow:hidden}
+.et-slide-image{display:block;max-width:100%;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
+.et-slide-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;min-height:225px;color:#6b5554;width:100%;box-sizing:border-box}
+.et-placeholder-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #dfc5c1;border-radius:100%;font-weight:bold;color:var(--et-red);font-size:1.35rem;background:#f9eeeb}
+.et-slide-placeholder strong{font-size:clamp(1.15rem,2cqw,1.8rem);color:#432c2c}
+.et-slide-placeholder span:not(.et-placeholder-icon){font-size:clamp(.9rem,1.35cqw,1.2rem)}
+.et-slide a,.et-activity a{color:var(--et-red);text-decoration:underline;font-weight:bold}
+.et-activity{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(10px,1.25cqw,20px);padding:clamp(16px,2cqw,32px);background:#fff;border:1px solid #ddc9bf;border-top:6px solid var(--et-red);border-radius:12px;box-shadow:0 3px 12px #3e202012;min-width:0;overflow-wrap:anywhere}
+.et-activity-label{align-self:flex-start;background:#f4e3df;color:#74191b;padding:7px 10px;border-radius:5px;font-size:clamp(.72rem,1.2cqw,1.1rem);line-height:1.2;font-weight:800;text-transform:uppercase;letter-spacing:.045em}
+.et-activity h2{margin:0;color:var(--et-red);font-size:clamp(1.5rem,3.05cqw,3rem);font-weight:800;line-height:1.05;letter-spacing:-.035em}
+.et-activity p{margin:0;font-size:clamp(1rem,1.7cqw,1.55rem);line-height:1.37}
+.et-activity .et-prompt{font-weight:700;font-size:clamp(1.25rem,2.1cqw,2.1rem);line-height:1.3}
+.et-activity-separator{height:1px;background:#e4d9d2;flex:none}
+.et-math-count{font-size:clamp(1.15rem,1.8cqw,1.7rem);font-weight:700;color:#765046}
+.et-activity .et-activity-instruction{color:#625655}
+.et-finish{display:grid;gap:4px;margin-top:auto;background:#f6f1e9;border-left:4px solid #b39861;padding:clamp(10px,1.2cqw,20px);border-radius:4px;color:#4e3a2c;font-size:clamp(1rem,1.55cqw,1.45rem);line-height:1.25}
+.et-finish strong{color:#3c2b20}.et-finish span{font-weight:500}
+.et-projector-full{box-sizing:border-box;min-height:100dvh;padding:0;background:#f5f1ed;display:flex;flex-direction:column}
+.et-projector-full .et-projection{display:flex;flex:1;flex-direction:column;height:100dvh;min-height:100dvh;border:0;border-radius:0;overflow:auto}
+.et-projector-full .et-display-head{flex:none}
+.et-projector-full .et-projection-body{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+.et-projector-full .et-slide{aspect-ratio:auto;min-height:240px}
+.et-projector-full .et-slide-image{max-height:calc(100dvh - 145px)}
+.et-full-button{background:#fff;color:#72191b;border:1px solid #fff;border-radius:7px;font:700 .9rem Arial,sans-serif;cursor:pointer;padding:8px 12px;min-height:36px;white-space:nowrap}
+.et-full-button:focus-visible{outline:3px solid #edcd95;outline-offset:3px}
+.et-full-error{margin:4px 12px;color:#8c1515;font-size:.85rem}
 .et-edit-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .et-edit-grid label{display:flex;flex-direction:column;gap:5px}
 .et-edit-grid input,.et-edit-grid select{min-width:0;width:100%;min-height:44px}
 .et-resource-list{list-style:none;padding:0;display:grid;gap:8px}
 .et-resource-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:640px){.et-projection-body{padding:8px}.et-activity{padding:10px}.et-slide iframe{height:240px}}
-
-/* Projector only: allocate the remaining vertical space to the actual slide,
-   not a fixed 47vh embed. Keep the entire slide and a readable activity below. */
-.et-projector-full{box-sizing:border-box;height:100dvh;min-height:100dvh;padding:0;display:flex;flex-direction:column;overflow:auto}
-.et-projector-full .et-projection{display:flex;flex:1 0 auto;flex-direction:column;min-height:0;height:100dvh;border:0;border-radius:0;overflow:visible}
-.et-projector-full .et-projection header{flex:none;padding:7px 16px;gap:6px}
-.et-projector-full .et-projection header strong{font-size:clamp(1.15rem,1.8vw,1.8rem)}
-.et-projector-full .et-projection header span{font-size:clamp(.8rem,1.15vw,1rem)}
-.et-projector-full .et-projection-body{display:flex;flex-direction:column;flex:1;min-height:0;padding:5px 10px;gap:5px}
-.et-projector-full .et-slide{display:flex;flex-direction:column;align-items:center;flex:1;min-height:200px;gap:2px}
-.et-projector-full .et-slide iframe{flex:1;min-height:180px;width:100%;max-width:none;height:auto;background:#000}
-.et-projector-full .et-slide a{font-size:.72rem;line-height:1.2}
-.et-projector-full .et-activity{flex:none;padding:7px 14px}
-.et-projector-full .et-activity small{font-size:.7rem}
-.et-projector-full .et-activity h2{font-size:clamp(1.05rem,1.55vw,1.65rem);margin:1px 0 3px}
-.et-projector-full .et-activity p{margin:2px 0;font-size:clamp(.95rem,1.25vw,1.35rem);line-height:1.22}
-.et-projector-full .et-activity .et-prompt{font-size:clamp(1.1rem,1.9vw,1.9rem)}
-.et-projector-full .et-finish{padding-top:3px;margin-top:4px!important}
-.et-full-button,.et-slide-full{font:700 .85rem Arial,sans-serif;cursor:pointer;border-radius:6px;padding:6px 12px;min-height:32px}
-.et-full-button{background:#fff;color:#8c1515;border:1px solid #fff;white-space:nowrap;margin-left:auto}
-.et-slide-tools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
-.et-slide-full{background:#fff;color:#8c1515;border:1px solid #8c1515;min-height:26px;padding:3px 8px;font-size:.75rem}
-.et-full-error{margin:4px 12px;color:#8c1515;font-size:.85rem}
-.et-slide iframe:fullscreen{width:100%;height:100%;background:#000}
-@media(max-height:450px){.et-projector-full .et-projection{height:auto}.et-projector-full .et-slide iframe{flex:none;height:60dvh}}
-
+@container (max-width:700px){.et-projection-body{grid-template-columns:minmax(0,1fr)}.et-display-head{padding:10px 12px;gap:8px}.et-display-date{font-size:.85rem}.et-slide-image{height:auto;max-height:unset}.et-activity{padding:16px}.et-activity h2{font-size:1.55rem}.et-activity .et-prompt{font-size:1.15rem}.et-projector-full .et-projection-body{grid-template-rows:auto auto;flex:none}.et-projector-full .et-projection{height:auto}.et-projector-full .et-slide{aspect-ratio:16/9}}
+@media (max-height:560px){.et-projector-full .et-slide-image{max-height:unset}.et-projector-full .et-projection{height:auto}}
 @media(prefers-reduced-motion:reduce){.et-projection *{scroll-behavior:auto!important}}
     `}</style>
-    {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} projector/></main>:<div className="stack">
+    {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion} projector/></main>:<div className="stack">
       <div className="page-head"><div><div className="kicker">East Time · projector</div><h2>Daily display</h2></div><a className="btn primary" href={projectorHref} target="_blank" rel="noopener">Open projector</a></div>
       <p className="notice">Demo display: settings and published activities stay in this browser. Open the projector on the same computer and browser. Use fictional or approved non-sensitive instructional content only. No student data belongs here.</p>
       <section className="panel stack">
-        <details className="panel more" open={!data.slides||undefined}><summary>Recurring team slides {data.slides?"· Saved":"· Set up once"}</summary><div className="stack"><label>Google Slides share link<input type="url" value={slides} onChange={e=>setSlides(e.target.value)} placeholder="https://docs.google.com/presentation/d/…/edit" /></label>
-        <p className="muted">Save once. The same presentation appears every day, even before you publish the supplemental activity. Keep existing school sharing permissions. If embedding is blocked, open it separately.</p>
-        <div className="row"><button className="btn ghost" onClick={()=>{if(!slides.trim()||slideLinks(slides))save({...data,slides:slides.trim()},'Recurring slide link saved. It will appear on the projector every day.');else setMessage('Use a Google Slides share link.')}}>Save recurring slide link</button><button className="btn ghost" onClick={()=>setSlides(data.slides)} disabled={slides===data.slides}>Cancel link edit</button></div></div></details>
+        <details className="panel more" open={(!data.slides&&!data.slideImage)||undefined}><summary>Team announcement slide {data.slideImage?'· Local image':data.slides?'· Link saved':'· Set up once'}</summary><div className="stack">
+          <label>Google Slides share link<input type="url" value={slides} onChange={e=>setSlides(e.target.value)} placeholder="https://docs.google.com/presentation/d/…/edit" /></label>
+          <p className="muted">Only the first slide is shown, without slideshow controls. Save the existing school-approved link once. Refresh from Google when the announcement changes.</p>
+          <div className="row wrap"><button className="btn ghost" onClick={saveSlide}>Save first-slide link</button><button className="btn ghost" onClick={()=>setSlides(data.slides)} disabled={slides===data.slides}>Cancel link edit</button>{data.slides&&<button className="btn ghost" type="button" onClick={()=>save({...data,slideImage:undefined,slideVersion:Date.now()},'Requested a fresh first slide from Google.')}>Refresh from Google</button>}</div>
+          <details><summary>Can't load the slide? Use a single image instead.</summary><div className="stack"><p className="small muted">Keep your school's sharing settings. In Google Slides, select slide 1 and download it as PNG or JPEG. Save that image here to display it without loading Google. Replace it when announcements change. Only use approved, non-sensitive content.</p><label>Upload first slide (PNG, JPEG or WebP, up to 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void uploadSlide(file)}}/></label>{data.slideImage&&<button className="btn ghost" type="button" onClick={()=>save({...data,slideImage:undefined,slideVersion:Date.now()},'Local slide removed. The projector will use the saved Google link.')}>Remove local image</button>}</div></details>
+        </div></details>
         <h3>Today's supplemental activity</h3>
         <label>Activity override<select value={override} onChange={e=>{setOverride(e.target.value as ActivityOverride);setMessage('Draft updated. Publish when ready.')}}>{ACTIVITY_OPTIONS.map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label>
-        <p className="small muted">Automatic follows the weekday. An override applies only to this date. The supplemental activity changes only when you publish; the saved presentation is always shown.</p>
-        {!kind?<p>No supplemental activity on this non-instructional date. Announcements only is available.</p>:kind==='announcements'?<p>Only the team slides will be displayed.</p>:kind==='ela'?<><label>Journal prompt <select value={prompt} onChange={e=>setPrompt(e.target.value)}><option value="">Choose a prompt</option>{pool.map(p=><option key={p}>{p}</option>)}</select></label><div className="row"><button className="btn ghost" onClick={shuffle} disabled={pool.length<2}>Shuffle unused prompt</button><span className="muted">{pool.length} of {JOURNAL_PROMPTS.length} prompts available</span></div></>:kind==='math'?<label>Worksheet from last week (week of {previousWeek(date)})<select value={mathId} onChange={e=>setMathId(e.target.value)}><option value="">No worksheet linked yet</option>{resources.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label>:<p>Friday: iPad free choice only after all required work is complete.</p>}
+        <p className="small muted">Automatic follows the weekday. An override applies only to this date. The supplemental activity changes only when you publish; the saved first slide is always shown.</p>
+        {!kind?<p>No supplemental activity on this non-instructional date. Announcements only is available.</p>:kind==='announcements'?<p>Only the team announcement slide will be displayed.</p>:kind==='ela'?<><label>Journal prompt <select value={prompt} onChange={e=>setPrompt(e.target.value)}><option value="">Choose a prompt</option>{pool.map(p=><option key={p}>{p}</option>)}</select></label><div className="row"><button className="btn ghost" onClick={shuffle} disabled={pool.length<2}>Shuffle unused prompt</button><span className="muted">{pool.length} of {JOURNAL_PROMPTS.length} prompts available</span></div></>:kind==='math'?<label>Worksheet from last week (week of {previousWeek(date)})<select value={mathId} onChange={e=>setMathId(e.target.value)}><option value="">No worksheet linked yet</option>{resources.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label>:<p>Friday: iPad free choice only after all required work is complete.</p>}
         <div className="row"><button className="btn primary" disabled={!kind} onClick={publish}>Publish today’s display</button><span className="muted">{data.days[date]?'Published · changes require republishing':'Not published'}</span></div>
         {message&&<p role="status" className="notice">{message}</p>}
       </section>
@@ -139,7 +163,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
         <button className="btn ghost" onClick={addResource}>Add worksheet link</button>
         <ul className="et-resource-list">{data.resources.map(r=><li key={r.id}><span>{r.week} · {r.title}</span><button className="btn sm ghost" onClick={()=>save({...data,resources:data.resources.filter(x=>x.id!==r.id)},'Worksheet removed from the library. Published history remains.')}>Remove</button></li>)}</ul>
       </div></details>
-      <h3>Projector preview</h3><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides}/>
+      <h3>Projector preview</h3><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion}/>
       <details className="panel more"><summary>Published activity history</summary><ul>{Object.values(data.days).sort((a,b)=>b.date.localeCompare(a.date)).map(d=><li key={d.date}>{d.date} · {d.kind==='ela'?d.prompt:d.kind==='math'?(d.math?.title??'Math practice'):d.kind==='announcements'?'Announcements only':'iPad free choice'}</li>)}</ul></details>
     </div>}
   </>

@@ -78,7 +78,7 @@ export const ACTIVITY_OPTIONS=[['auto','Automatic — based on weekday'],['ela',
 export type ActivityOverride=typeof ACTIVITY_OPTIONS[number][0]
 export type ActivityKind=Exclude<ActivityOverride,'auto'>
 export type Published={date:string;slides:string;kind:ActivityKind;activityOverride?:ActivityOverride;prompt?:string;math?:MathResource}
-export type DisplayState={slides:string;resources:MathResource[];days:Record<string,Published>}
+export type DisplayState={slides:string;resources:MathResource[];days:Record<string,Published>;slideImage?:string;slideVersion?:number}
 export const EMPTY_DISPLAY:DisplayState={slides:'',resources:[],days:{}}
 export function kindFor(date:string):Published['kind']|null {
   const n=new Date(date+'T12:00:00Z').getUTCDay()
@@ -103,14 +103,30 @@ export function availablePrompts(days:Record<string,Published>,date:string) {
   const used=new Set(Object.values(days).filter(d=>d.date!==date&&d.kind==='ela').map(d=>d.prompt))
   return JOURNAL_PROMPTS.filter(p=>!used.has(p))
 }
-export function slideLinks(value:string) {
+/** Export only the deck's first slide, regardless of any selected slide in the shared URL.
+ * The image is requested directly in the teacher's browser; never proxy a private school deck.
+ */
+export function slideLinks(value:string,version?:number) {
   try {
     const u=new URL(value.trim())
     if(u.protocol!=='https:'||u.hostname!=='docs.google.com'||u.username||u.password||u.port)return null
     const m=/^\/presentation\/d\/([A-Za-z0-9_-]{10,150})(?:\/|$)/.exec(u.pathname)
-    if(!m)return null
-    return {embed:'https://docs.google.com/presentation/d/'+m[1]+'/embed?start=false&loop=false',view:'https://docs.google.com/presentation/d/'+m[1]+'/edit'}
+    if(!m||m[1]==='e')return null
+    const root='https://docs.google.com/presentation/d/'+m[1]
+    const png=new URL(root+'/export/png')
+    const view=new URL(root+'/edit')
+    const resourceKey=u.searchParams.get('resourcekey')
+    if(resourceKey&&/^[A-Za-z0-9_-]{1,200}$/.test(resourceKey)){
+      png.searchParams.set('resourcekey',resourceKey);view.searchParams.set('resourcekey',resourceKey)
+    }
+    if(typeof version==='number'&&Number.isFinite(version)&&version>0)png.searchParams.set('v',String(version))
+    return {image:png.href,view:view.href}
   } catch {return null}
+}
+// Optional local, single-slide PNG/JPEG/WebP backup for school-restricted Google exports.
+export const MAX_SLIDE_BYTES=2*1024*1024
+export function isSlideImage(value:unknown):value is string {
+  return typeof value==='string'&&value.length<=Math.ceil(MAX_SLIDE_BYTES/3)*4+40&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
 }
 export function worksheetLink(value:string) {
   try {
