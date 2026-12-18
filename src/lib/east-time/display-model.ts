@@ -78,7 +78,13 @@ export const ACTIVITY_OPTIONS=[['auto','Automatic — based on weekday'],['ela',
 export type ActivityOverride=typeof ACTIVITY_OPTIONS[number][0]
 export type ActivityKind=Exclude<ActivityOverride,'auto'>
 export type Published={date:string;slides:string;kind:ActivityKind;activityOverride?:ActivityOverride;prompt?:string;math?:MathResource}
-export type DisplayState={slides:string;resources:MathResource[];days:Record<string,Published>;slideImage?:string;slideVersion?:number}
+export type DisplayState={slides:string;resources:MathResource[];days:Record<string,Published>;slideImage?:string;slideVersion?:number;projectorSize?:number}
+/** The full display (not just text) sits inside this fraction of the projector viewport. */
+export const EAST_PROJECTOR_SIZES=[75,80,85,90,95,100] as const
+export const DEFAULT_EAST_PROJECTOR_SIZE=90
+export function eastProjectorSize(value:unknown):number{
+ return EAST_PROJECTOR_SIZES.some(n=>n===value)?Number(value):DEFAULT_EAST_PROJECTOR_SIZE
+}
 export const EMPTY_DISPLAY:DisplayState={slides:'',resources:[],days:{}}
 export function kindFor(date:string):Published['kind']|null {
   const n=new Date(date+'T12:00:00Z').getUTCDay()

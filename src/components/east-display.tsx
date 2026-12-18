@@ -1,8 +1,9 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, isSlideImage, MAX_SLIDE_BYTES, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { showEastTimeProjector } from '@/lib/classroom/east-time-projector'
+import { availablePrompts, EMPTY_DISPLAY, JOURNAL_PROMPTS, ACTIVITY_OPTIONS, resolveActivity, savedOverride, type ActivityOverride, previousWeek, slideLinks, isSlideImage, MAX_SLIDE_BYTES, EAST_PROJECTOR_SIZES, DEFAULT_EAST_PROJECTOR_SIZE, eastProjectorSize, worksheetLink, type DisplayState, type MathResource, type Published } from '@/lib/east-time/display-model'
 
-type Props={storageKey:string;teamName:string;date:string;instructional:boolean;projectorHref:string;projector?:boolean}
+type Props={storageKey:string;teamName:string;date:string;instructional:boolean;projectorHref:string;projector?:boolean;clean?:boolean;projectorStorageKey?:string;projectorTeamId?:string|null}
 function read(key:string):DisplayState {
   try {
     const raw=JSON.parse(localStorage.getItem(key)||'null')
@@ -15,7 +16,7 @@ function SlideGraphic({image,link,projector}:{image:string;link:ReturnType<typeo
     {image&&!failed?<img className="et-slide-image" src={image} alt="Today's team announcements — first slide" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<div className="et-slide-placeholder" role="status"><span className="et-placeholder-icon" aria-hidden="true">!</span><strong>{image?'Announcement slide unavailable':'Team announcements'}</strong><span>{image?'The teacher can refresh or add a copy of the first slide.':'No announcement slide has been set up yet.'}</span>{!projector&&link&&<a href={link.view} target="_blank" rel="noreferrer">Open Google Slides to check access</a>}</div>}
   </figure>
 }
-function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructional,projector=false}:{teamName:string;date:string;day?:Published;slideUrl:string;slideImage?:string;slideVersion?:number;instructional:boolean;projector?:boolean}) {
+function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructional,projector=false,clean=false}:{teamName:string;date:string;day?:Published;slideUrl:string;slideImage?:string;slideVersion?:number;instructional:boolean;projector?:boolean;clean?:boolean}) {
   const [full,setFull]=useState(false),[fullError,setFullError]=useState('')
   useEffect(()=>{const sync=()=>setFull(Boolean(document.fullscreenElement));sync();document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync)},[])
   async function fullscreen(){
@@ -32,7 +33,7 @@ function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructiona
   const announcementsOnly=day?.kind==='announcements'
   const activityKind=!instructional?'none':day?.kind??'pending'
   return <section className="et-projection" aria-label="East Time classroom display">
-    <header className="et-display-head"><div className="et-brand"><div className="et-brand-mark" aria-hidden="true">ET</div><div><h1>East Time</h1><p>{teamName}</p></div></div><div className="et-display-date">{new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</div>{projector&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>
+    <header className="et-display-head"><div className="et-brand"><div className="et-brand-mark" aria-hidden="true">ET</div><div><h1>East Time</h1><p>{teamName}</p></div></div><div className="et-display-date">{new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})}</div>{projector&&!clean&&<button type="button" className="et-full-button" onClick={()=>void fullscreen()}>{full?'Exit full screen':'⛶ Full screen'}</button>}</header>
     {fullError&&<p className="et-full-error" role="status">{fullError}</p>}
     <div className={'et-projection-body'+(announcementsOnly?' et-announcements-only':'')}>
       <SlideGraphic key={(isSlideImage(slideImage)?'saved-'+(slideVersion??0):slide?.image)??'empty'} image={image} link={slide} projector={projector}/>
@@ -46,7 +47,7 @@ function Screen({teamName,date,day,slideUrl,slideImage,slideVersion,instructiona
     </div>
   </section>
 }
-export function EastDisplay({storageKey,teamName,date,instructional,projectorHref,projector=false}:Props) {
+export function EastDisplay({storageKey,teamName,date,instructional,projectorHref,projector=false,clean=false,projectorStorageKey,projectorTeamId}:Props) {
   const [data,setData]=useState<DisplayState>(EMPTY_DISPLAY),[ready,setReady]=useState(false)
   const [slides,setSlides]=useState(''),[prompt,setPrompt]=useState(''),[mathId,setMathId]=useState('')
   const [title,setTitle]=useState(''),[url,setUrl]=useState(''),[week,setWeek]=useState(previousWeek(date)),[message,setMessage]=useState('')
@@ -71,6 +72,11 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
       const preview=new Image();preview.src=image;await preview.decode()
       save({...read(storageKey),slideImage:image,slideVersion:Date.now()},'First-slide image saved in this browser. It will appear on the projector.')
     }catch{setMessage('That image could not be opened. Export the first slide again as PNG or JPEG.')}
+  }
+  function showShared(){
+    if(!projectorStorageKey)return
+    try{showEastTimeProjector(projectorStorageKey,projectorTeamId);setMessage('East Time selected on the shared projector.')}
+    catch{setMessage('Unable to switch projector. Check browser storage permissions.')}
   }
   function saveSlide(){
     if(slides.trim()&&!slideLinks(slides)){setMessage('Use a Google Slides share link.');return}
@@ -122,12 +128,25 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-activity .et-activity-instruction{color:#625655}
 .et-finish{display:grid;gap:4px;margin-top:auto;background:#f6f1e9;border-left:4px solid #b39861;padding:clamp(10px,1.2cqw,20px);border-radius:4px;color:#4e3a2c;font-size:clamp(1rem,1.55cqw,1.45rem);line-height:1.25}
 .et-finish strong{color:#3c2b20}.et-finish span{font-weight:500}
-.et-projector-full{box-sizing:border-box;min-height:100dvh;padding:0;background:#f5f1ed;display:flex;flex-direction:column}
-.et-projector-full .et-projection{display:flex;flex:1;flex-direction:column;height:100dvh;min-height:100dvh;border:0;border-radius:0;overflow:auto}
-.et-projector-full .et-display-head{flex:none}
-.et-projector-full .et-projection-body{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
-.et-projector-full .et-slide{aspect-ratio:auto;min-height:240px}
-.et-projector-full .et-slide-image{max-height:calc(100dvh - 145px)}
+.et-projector-full{box-sizing:border-box;width:100%;height:100dvh;min-height:0;padding:0;background:#21171a;display:grid;place-items:center;overflow:hidden}
+.et-projector-full .et-projection{box-sizing:border-box;display:flex;flex-direction:column;width:var(--et-safe-size,90%);height:var(--et-safe-size,90%);min-height:0;min-width:0;border:0;border-radius:10px;overflow:hidden}
+.et-projector-full .et-display-head{flex:none;padding:clamp(7px,1.1cqw,15px) clamp(12px,1.5cqw,24px);gap:clamp(8px,1.2cqw,16px);flex-wrap:nowrap}
+.et-projector-full .et-brand-mark{width:clamp(30px,3.5cqw,56px)}
+.et-projector-full .et-brand h1{font-size:clamp(1.05rem,min(2.5cqw,4dvh),2.2rem)}
+.et-projector-full .et-brand p,.et-projector-full .et-display-date{font-size:clamp(.7rem,min(1.35cqw,2.4dvh),1.15rem)}
+.et-projector-full .et-display-date{white-space:nowrap}
+.et-projector-full .et-projection-body{flex:1 1 0%;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);overflow:hidden;gap:clamp(8px,1.1cqw,20px);padding:clamp(8px,1.1cqw,20px)}
+/* The image never determines the board dimensions: constrain it to the available
+   grid cell and preserve its aspect ratio, even for a 4:3 or low-resolution projector. */
+.et-projector-full .et-slide{position:relative;aspect-ratio:auto;min-height:0;min-width:0;height:100%;overflow:hidden}
+.et-projector-full .et-slide-image{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.et-projector-full .et-slide-placeholder{min-height:0;max-height:100%;overflow:auto;padding:clamp(5px,1.5cqw,24px)}
+.et-projector-full .et-activity{min-height:0;overflow:auto;gap:clamp(5px,min(1.05cqw,2dvh),18px);padding:clamp(9px,1.6cqw,28px)}
+.et-projector-full .et-activity-label{font-size:clamp(.65rem,min(1.05cqw,1.8dvh),1rem);padding:5px 8px}
+.et-projector-full .et-activity h2{font-size:clamp(1.1rem,min(2.75cqw,4.5dvh),2.8rem)}
+.et-projector-full .et-activity p,.et-projector-full .et-finish,.et-projector-full .et-math-count{font-size:clamp(.85rem,min(1.5cqw,2.8dvh),1.5rem)}
+.et-projector-full .et-activity .et-prompt{font-size:clamp(.95rem,min(1.9cqw,3.3dvh),1.9rem)}
+.et-projector-full .et-finish{padding:clamp(6px,1cqw,16px)}
 .et-full-button{background:#fff;color:#72191b;border:1px solid #fff;border-radius:7px;font:700 .9rem Arial,sans-serif;cursor:pointer;padding:8px 12px;min-height:36px;white-space:nowrap}
 .et-full-button:focus-visible{outline:3px solid #edcd95;outline-offset:3px}
 .et-full-error{margin:4px 12px;color:#8c1515;font-size:.85rem}
@@ -136,14 +155,17 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-edit-grid input,.et-edit-grid select{min-width:0;width:100%;min-height:44px}
 .et-resource-list{list-style:none;padding:0;display:grid;gap:8px}
 .et-resource-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-@container (max-width:700px){.et-projection-body{grid-template-columns:minmax(0,1fr)}.et-display-head{padding:10px 12px;gap:8px}.et-display-date{font-size:.85rem}.et-slide-image{height:auto;max-height:unset}.et-activity{padding:16px}.et-activity h2{font-size:1.55rem}.et-activity .et-prompt{font-size:1.15rem}.et-projector-full .et-projection-body{grid-template-rows:auto auto;flex:none}.et-projector-full .et-projection{height:auto}.et-projector-full .et-slide{aspect-ratio:16/9}}
-@media (max-height:560px){.et-projector-full .et-slide-image{max-height:unset}.et-projector-full .et-projection{height:auto}}
+@container (max-width:700px){.et-projection-body{grid-template-columns:minmax(0,1fr)}.et-display-head{padding:10px 12px;gap:8px}.et-display-date{font-size:.85rem}.et-slide-image{height:auto;max-height:unset}.et-activity{padding:16px}.et-activity h2{font-size:1.55rem}.et-activity .et-prompt{font-size:1.15rem}}
+/* A narrow landscape projector is still a two-column board. Phones stack naturally. */
+@media (orientation:landscape) and (min-width:600px){.et-projector-full .et-projection-body:not(.et-announcements-only){grid-template-columns:minmax(0,1.95fr) minmax(0,1fr)}}
+@media (orientation:portrait),(max-width:599px){.et-projector-full{display:block;min-height:100dvh;height:auto;padding:12px 0;overflow:visible}.et-projector-full .et-projection{height:auto;min-height:0;margin:0 auto;overflow:visible}.et-projector-full .et-display-head{flex-wrap:wrap}.et-projector-full .et-projection-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;flex:none;overflow:visible}.et-projector-full .et-slide{aspect-ratio:16/9;height:auto}.et-projector-full .et-activity{overflow:visible}}
 @media(prefers-reduced-motion:reduce){.et-projection *{scroll-behavior:auto!important}}
     `}</style>
-    {projector?<main id="main" className="et-projector-full"><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion} projector/></main>:<div className="stack">
-      <div className="page-head"><div><div className="kicker">East Time · projector</div><h2>Daily display</h2></div><a className="btn primary" href={projectorHref} target="_blank" rel="noopener">Open projector</a></div>
+    {projector?<main id="main" className="et-projector-full" style={{'--et-safe-size':eastProjectorSize(data.projectorSize)+'%'} as CSSProperties}><Screen teamName={teamName} date={date} instructional={instructional} day={data.days[date]} slideUrl={data.slides} slideImage={data.slideImage} slideVersion={data.slideVersion} projector clean={clean}/></main>:<div className="stack">
+      <div className="page-head"><div><div className="kicker">East Time · projector</div><h2>Daily display</h2></div><div className="row wrap">{projectorStorageKey?<><button type="button" className="btn primary" onClick={showShared}>Show on shared projector</button><a className="btn ghost" href="/display/remote" target="_blank" rel="noopener">Open shared projector ↗</a></>:<a className="btn primary" href={projectorHref} target="_blank" rel="noopener">Open projector</a>}</div></div>
       <p className="notice">Demo display: settings and published activities stay in this browser. Open the projector on the same computer and browser. Use fictional or approved non-sensitive instructional content only. No student data belongs here.</p>
       <section className="panel stack">
+        <div className="row wrap"><label>Projector size <select value={eastProjectorSize(data.projectorSize)} onChange={e=>save({...data,projectorSize:eastProjectorSize(Number(e.target.value))},'Projector size updated.')}>{EAST_PROJECTOR_SIZES.map(n=><option key={n} value={n}>{n}%{n===DEFAULT_EAST_PROJECTOR_SIZE?' (recommended)':''}</option>)}</select></label><span className="small muted">Adjust the whole board, leaving a safe margin for your projector.</span></div>
         <details className="panel more" open={(!data.slides&&!data.slideImage)||undefined}><summary>Team announcement slide {data.slideImage?'· Local image':data.slides?'· Link saved':'· Set up once'}</summary><div className="stack">
           <label>Google Slides share link<input type="url" value={slides} onChange={e=>setSlides(e.target.value)} placeholder="https://docs.google.com/presentation/d/…/edit" /></label>
           <p className="muted">Only the first slide is shown, without slideshow controls. Save the existing school-approved link once. Refresh from Google when the announcement changes.</p>

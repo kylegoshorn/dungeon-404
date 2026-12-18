@@ -5,11 +5,12 @@ import {gradeLessonAction} from '@/app/actions/grade-display'
 import type {LessonFields} from '@/lib/curriculum/lesson-edit-model'
 import {MissionTimer} from '@/components/mission-timer'
 import {setRoomProjector,roomProjectorKey,ROOM_PROJECTOR_EVENT} from '@/lib/classroom/timer-projector'
-import {readCfuProjector,clearCfuProjector,CFU_PROJECTOR_EVENT} from '@/lib/classroom/shared-projector'
+import {readCfuProjector,clearCfuProjector,CFU_PROJECTOR_EVENT,PROJECTOR_CHOICE_EVENT,type ProjectorChoice} from '@/lib/classroom/shared-projector'
+import {showEastTimeProjector} from '@/lib/classroom/east-time-projector'
 type Option={id:string;key:string;version:number;label:string;fields:LessonFields;openingMode:string}
 type Group={grade:string;options:Option[];selected:string;lastLesson:{label:string;date:string}|null;locked:boolean;partial:boolean;periods:{id:string;label:string;title:string|null}[]}
 type Revision={fields:LessonFields&{announcements:string};openingMode:string;canEditOpening:boolean;versions:{id:string;version:number}[]}
-type Choice={kind:'lesson'|'timer';grade?:string;period?:string;scale:number}
+type Choice=ProjectorChoice
 const EMPTY:LessonFields={title:'',objective:'',opening:'',agenda:'',successCriteria:'',standards:'',turnIn:'',location:'',teacherNotes:''}
 const scales=[.85,1,1.15,1.3,1.5]
 const fmt=(iso:string)=>new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})
@@ -40,14 +41,15 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
  useEffect(()=>{
   const read=()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||'null') as Choice|null;setChoice(v);if(v&&scales.includes(v.scale))setScale(v.scale)}catch{setChoice(null)}}
   const sync=(e:StorageEvent)=>{if(e.key===storageKey||e.key===null)read()}
-  read();window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync)
+  read();window.addEventListener('storage',sync);window.addEventListener(PROJECTOR_CHOICE_EVENT,read);return()=>{window.removeEventListener('storage',sync);window.removeEventListener(PROJECTOR_CHOICE_EVENT,read)}
  },[storageKey])
  useEffect(()=>{const read=()=>{try{setTimerShowing(localStorage.getItem(roomProjectorKey(roomKey))==='on')}catch{setTimerShowing(false)}};read();window.addEventListener('storage',read);window.addEventListener(ROOM_PROJECTOR_EVENT,read);return()=>{window.removeEventListener('storage',read);window.removeEventListener(ROOM_PROJECTOR_EVENT,read)}},[roomKey])
  useEffect(()=>{const read=()=>{try{setCfuShowing(Boolean(readCfuProjector(storageKey)))}catch{setCfuShowing(false)}};read();window.addEventListener('storage',read);window.addEventListener(CFU_PROJECTOR_EVENT,read);return()=>{window.removeEventListener('storage',read);window.removeEventListener(CFU_PROJECTOR_EVENT,read)}},[storageKey])
  const present=(active:boolean)=>{try{setRoomProjector(roomKey,active);setTimerShowing(active);setError('')}catch{setError('Browser storage is blocked. Use the same browser for your projector.')}} 
  const send=(next:Choice)=>{try{localStorage.setItem(storageKey,JSON.stringify(next));setChoice(next);setError('');return true}catch{setError('Browser storage is blocked. Projector switching requires two windows in the same browser.');return false}}
  const showGrade=(grade:string)=>{if(send({kind:'lesson',grade,scale})){try{clearCfuProjector(storageKey)}catch{}present(false)}}
- const active=cfuShowing?'cfu':timerShowing||choice?.kind==='timer'?'timer':choice?.grade
+ const showEast=()=>{try{setChoice(showEastTimeProjector(storageKey));setError('')}catch{setError('Browser storage is blocked. Use the same browser for your projector.')}}
+ const active=cfuShowing?'cfu':timerShowing||choice?.kind==='timer'?'timer':choice?.kind==='east-time'?'east-time':choice?.grade
  const ready=(g:Group)=>g.locked||g.periods.some(p=>!!p.title)
  return <div className="stack">
  <section className="panel stack" aria-label="Shared projector controls">
@@ -55,21 +57,23 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
   <p className="small muted">Open the projector once, move it to your extended screen and select Full screen. All Show buttons control that same window.</p>
   <div className="row wrap" role="group" aria-label="Quick projector switch">
    {groups.map(g=><button key={g.grade} type="button" className={'btn '+(active===g.grade?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active===g.grade} disabled={!ready(g)} onClick={()=>showGrade(g.grade)} title={ready(g)?'Show '+g.grade+' grade':'Lock today’s lesson first'}>{g.grade} Grade</button>)}
+   <button type="button" className={'btn '+(active==='east-time'?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active==='east-time'} onClick={showEast}>East Time</button>
    <button type="button" className={'btn '+(active==='timer'?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active==='timer'} onClick={()=>present(true)}>Timer</button>
   </div>
-  <p role="status"><strong>{active==='cfu'?'Selected projector: Live Checkpoint':active==='timer'?'Selected projector: Timer':active?'Selected projector: '+active+' Grade':'Choose a prepared grade or Timer.'}</strong> <span className="muted">· Switch anytime without closing the projector.</span></p>
+  <p role="status"><strong>{active==='cfu'?'Selected projector: Live Checkpoint':active==='timer'?'Selected projector: Timer':active==='east-time'?'Selected projector: East Time':active?'Selected projector: '+active+' Grade':'Choose a grade, East Time or Timer.'}</strong> <span className="muted">· Switch anytime without closing the projector.</span></p>
   {error&&<p role="alert" className="notice warn">{error}</p>}
   <hr/>
   <div className="row wrap" role="group" aria-label="Display settings">
    <button type="button" className={'btn '+(tab==='lesson'?'primary':'ghost')} aria-pressed={tab==='lesson'} onClick={()=>setTab('lesson')}>Lesson setup</button>
    <button type="button" className={'btn '+(tab==='timer'?'primary':'ghost')} aria-pressed={tab==='timer'} onClick={()=>setTab('timer')}>Timer settings</button>
-   <label>Text size <select value={scale} onChange={e=>{const n=Number(e.target.value);setScale(n);if(choice)send({...choice,scale:n})}}>{scales.map(n=><option key={n} value={n}>{Math.round(n*100)}%</option>)}</select></label>
+   <a className="btn ghost" href="/teacher/east-time?tab=display">East Time settings</a>
+   <label>Grade text size <select value={scale} onChange={e=>{const n=Number(e.target.value);setScale(n);if(choice)send({...choice,scale:n})}}>{scales.map(n=><option key={n} value={n}>{Math.round(n*100)}%</option>)}</select></label>
   </div>
   <p className="small muted">Prepare or edit lessons and timer settings below. Changing the settings tab does not change what students see. Starting a timer automatically shows it.</p>
  </section>
  <div className="stack" hidden={tab!=='lesson'} style={tab!=='lesson'?{display:'none'}:undefined}>{groups.map(g=><GradeCard key={g.grade+today} g={g} today={today} showing={active===g.grade} show={()=>showGrade(g.grade)}/>)}</div>
  <section className="panel stack" hidden={tab!=='timer'} style={tab!=='timer'?{display:'none'}:undefined}>
-  <p className="small muted">One classroom timer. Starting it automatically shows the countdown on the shared projector. Reset returns to the last selected lesson. You can switch to a grade without stopping the timer.</p>
+  <p className="small muted">One classroom timer. Starting it automatically shows the countdown on the shared projector. Reset returns to the last selected classroom display. You can switch to a grade or East Time without stopping the timer.</p>
   <MissionTimer roomKey={roomKey} mode="control"/>
  </section>
  </div>

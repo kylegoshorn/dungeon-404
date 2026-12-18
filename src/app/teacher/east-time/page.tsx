@@ -38,7 +38,7 @@ export default async function EastTimeAdmin({ searchParams }: { searchParams: Pr
 
   if (tab === 'display' && !team) {
     const date = schoolDate(new Date())
-    return <main className="stack et-workspace"><nav className="subnav"><Link href="/teacher/east-time">Today</Link><Link href="/teacher/east-time?tab=display" aria-current="page">Display</Link></nav><EastDisplay storageKey={`d404.east-display.v1:${user.id}:preview`} teamName="Team Stanford" date={date} instructional={et.isoWeekday(date) <= 5} projectorHref="/display/east-time" /></main>
+    return <main className="stack et-workspace"><nav className="subnav"><Link href="/teacher/east-time">Today</Link><Link href="/teacher/east-time?tab=display" aria-current="page">Display</Link></nav><EastDisplay storageKey={`d404.east-display.v1:${user.id}:preview`} projectorStorageKey={'d404.projector.v1:'+user.id} projectorTeamId={null} teamName="Team Stanford" date={date} instructional={et.isoWeekday(date) <= 5} projectorHref="/display/east-time" /></main>
   }
   // No team yet: one simple onboarding step instead of every setting at once.
   if (!team) return (
@@ -64,7 +64,7 @@ export default async function EastTimeAdmin({ searchParams }: { searchParams: Pr
       </header>
       <nav className="subnav" aria-label="East Time sections">{TABS.map(([k, l]) => <Link key={k} href={link(k)} aria-current={k === tab ? 'page' : undefined}>{l}</Link>)}</nav>
       {tab === 'today' && <TodayTab user={user} team={team} date={date} link={link} />}
-      {tab === 'display' && <EastDisplay storageKey={`d404.east-display.v1:${user.id}:${team.id}`} teamName={team.name} date={date} instructional={team.active && et.isInstructional(team, date)} projectorHref={`/display/east-time?team=${team.id}&date=${date}`} />}
+      {tab === 'display' && <EastDisplay storageKey={`d404.east-display.v1:${user.id}:${team.id}`} projectorStorageKey={'d404.projector.v1:'+user.id} projectorTeamId={team.id} teamName={team.name} date={date} instructional={team.active && et.isInstructional(team, date)} projectorHref={`/display/east-time?team=${team.id}&date=${date}`} />}
       {tab === 'history' && <HistoryTab user={user} team={team} sp={sp} today={today} />}
       {tab === 'manage' && <>
         <nav className="subnav sub2" aria-label="Manage East Time">{SECTIONS.map(([k, l]) => <Link key={k} href={link(k)} aria-current={k === section ? 'page' : undefined}>{l}</Link>)}</nav>
