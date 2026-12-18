@@ -1,9 +1,8 @@
-// Signed endpoint for the school's Google Apps Script mailer (pull model: the script calls in once a
-// day, so Dungeon 404 holds no Google credentials and needs no scheduler). Every request carries a
+// Signed endpoint for the school's Google Apps Script mailer (pull model: the script checks in periodically, so Dungeon 404 holds no Google credentials and needs no scheduler). Every request carries a
 // timestamp, a single-use nonce and an HMAC-SHA256 signature made with the connection key.
 import { getDb } from '@/lib/db'
 import { GameError } from '@/lib/game/engine'
-import { eastTimeReady, verifySigned, claimNotifications, reportResults } from '@/lib/east-time/core'
+import { eastTimeReady, verifySigned, claimNotifications, reportResults, mailConfig } from '@/lib/east-time/core'
 
 export const dynamic = 'force-dynamic'
 const json = (b: unknown, status = 200) => Response.json(b, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -16,8 +15,20 @@ export async function POST(req: Request) {
   try {
     return json(await db.tx(async q => {
       await verifySigned(q, { ts: req.headers.get('x-d404-timestamp'), nonce: req.headers.get('x-d404-nonce'), sig: req.headers.get('x-d404-signature') }, body)
-      const msg = JSON.parse(body) as { action?: string; results?: unknown; quota?: unknown }
-      if (msg.action === 'claim') return claimNotifications(q, new URL(req.url).origin)
+      const msg = JSON.parse(body) as { action?: string; results?: unknown; quota?: unknown; sender?: unknown }
+      if (msg.action === 'status') {
+        const cfg = await mailConfig(q)
+        return { enabled: cfg.enabled && cfg.district_approved && !!cfg.allowed_domain, allowedDomain: cfg.allowed_domain }
+      }
+      if (msg.action === 'claim') {
+        // New mailers declare the signed effective account. Older installed scripts still work (plain text).
+        if (msg.sender !== undefined) {
+          const cfg = await mailConfig(q)
+          if (!cfg.enabled || !cfg.district_approved || !cfg.allowed_domain) return { enabled: false, messages: [] }
+          if (typeof msg.sender !== 'string' || !msg.sender.toLowerCase().endsWith('@' + cfg.allowed_domain)) throw new GameError('Use the approved school Google account', 403)
+        }
+        return claimNotifications(q, new URL(req.url).origin)
+      }
       if (msg.action === 'report') return { recorded: await reportResults(q, msg.results, msg.quota) }
       throw new GameError('Unknown action')
     }))

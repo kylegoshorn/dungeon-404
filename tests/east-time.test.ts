@@ -166,7 +166,7 @@ test('simulated notification: counts only, no student information, nothing sent'
   await db.tx(q => et.submitReport(q, asUser(a.userId, 'student'), { ...ANSWERS, accomplishments: 'SECRET-ANSWER' }, MIDDAY))
   const m = await db.tx(q => et.queueNotification(q, owner, team, DAY, 'https://d404.example', true))
   assert.deepEqual(m.recipients, ['t1@school.example', 't2@school.example', 't3@school.example', 't4@school.example'])
-  assert.ok(!/Zelda|SECRET-ANSWER|Fractions/.test(m.subject + m.body))
+  assert.ok(!/Zelda|SECRET-ANSWER|Fractions/.test(m.subject + m.body + m.htmlBody))
   const [n] = await db.query<{ status: string }>('select status from east_time_notifications where team_id = $1', [team])
   assert.equal(n.status, 'simulated')
   // Demo account cannot turn on live sending; claims return nothing while sending is off.
@@ -202,6 +202,8 @@ test('signed Apps Script connection: HMAC, expiry, replay; one email per team pe
   assert.equal(c1.messages.length, 1)
   assert.equal(c1.messages[0].to.length, 4); assert.equal(c1.messages[0].copyToSender, true)
   assert.ok(!c1.messages[0].body.includes('Ana'))
+  assert.ok(!c1.messages[0].htmlBody.includes('Ana'))
+  assert.match(c1.messages[0].htmlBody, /View East Time reports/)
   assert.equal((await db.tx(q => et.claimNotifications(q, 'https://d404.example', AFTER))).messages.length, 0, 'no duplicate send')
   await assert.rejects(db.tx(q => et.queueNotification(q, owner, team, DAY, 'https://x', false)), /already exists/)
   // MailApp failure → confirmed failure → teacher retry → claimed again → sent.

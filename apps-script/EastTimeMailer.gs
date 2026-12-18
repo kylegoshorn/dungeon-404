@@ -2,7 +2,7 @@
  * Dungeon 404 · East Time daily notification mailer (Google Apps Script, MailApp).
  *
  * Runs in Mr. Goshorn's own school Google Workspace account, only after district authorization.
- * Once a day a time-based trigger calls Dungeon 404, which hands over that day's team summaries
+ * A recurring time-based trigger checks Dungeon 404 every 15 minutes; the server hands over due daily summaries
  * (counts + a sign-in link, no student information). MailApp sends each one from this account,
  * then the result is reported back. Nothing is retried automatically.
  *
@@ -11,20 +11,43 @@
  *   D404_KEY  the connection key shown once in Dungeon 404 → East Time Teams → Email connection
  */
 function sendEastTimeNotifications() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try { sendDueEastTimeNotifications_(); } finally { lock.releaseLock(); }
+}
+
+function connection_() {
   var props = PropertiesService.getScriptProperties();
   var url = props.getProperty('D404_URL'), key = props.getProperty('D404_KEY');
   if (!url || !key) throw new Error('Set D404_URL and D404_KEY in Script properties');
 
-  var claim = call_(url, key, { action: 'claim' });
-  if (!claim.enabled || !claim.messages || !claim.messages.length) return;
+  url = url.replace(/\/+$/, '');
+  if (!/^https:\/\/[^/?#]+$/.test(url)) throw new Error('D404_URL must be the HTTPS site address without a path');
+  return { url: url, key: key };
+}
 
-  var me = Session.getEffectiveUser().getEmail();
+/** Verify signed access and school account without claiming or sending any message. */
+function testEastTimeConnection() {
+  var c = connection_();
+  var status = call_(c.url, c.key, { action: 'status' });
+  var me = Session.getEffectiveUser().getEmail().toLowerCase();
+  if (!status.allowedDomain || !me.endsWith('@' + status.allowedDomain)) throw new Error('Use your approved school Google account and set the school domain in Dungeon 404 first');
+  console.log('Connection verified. Sending is ' + (status.enabled ? 'ON' : 'OFF') + '. No email sent.');
+}
+
+function sendDueEastTimeNotifications_() {
+  var c = connection_();
+  var url = c.url, key = c.key;
+  var me = Session.getEffectiveUser().getEmail().toLowerCase();
+  var claim = call_(url, key, { action: 'claim', sender: me });
+  if (!claim.enabled || !claim.messages || !claim.messages.length) return;
   var results = [];
   claim.messages.forEach(function (m) {
     try {
       var needed = m.to.length + (m.copyToSender ? 1 : 0);
       if (MailApp.getRemainingDailyQuota() < needed) throw new Error('MailApp daily quota is used up');
       var options = { name: 'Mr. Goshorn (Dungeon 404 East Time)', noReply: false };
+      if (typeof m.htmlBody === 'string' && m.htmlBody) options.htmlBody = m.htmlBody;
       if (m.copyToSender) options.bcc = me;
       MailApp.sendEmail(m.to.join(','), m.subject, m.body, options);
       results.push({ id: m.id, ok: true });
@@ -49,11 +72,18 @@ function call_(url, key, payload) {
   return JSON.parse(res.getContentText());
 }
 
-/** Run once by hand: creates ONE daily trigger at the hour you choose (match the team's email time). */
-function installDailyTrigger() {
+/** Run once by hand: verify the connection, then install ONE recurring trigger.
+ * The server checks each team's actual time, weekdays, and holidays; it sends at most once per day.
+ * Trigger execution can be delayed by Google, so this is an approximate 15-minute window.
+ */
+function installEastTimeTrigger() {
+  testEastTimeConnection();
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'sendEastTimeNotifications') ScriptApp.deleteTrigger(t);
   });
-  ScriptApp.newTrigger('sendEastTimeNotifications').timeBased().everyDays(1).atHour(16).nearMinute(0)
-    .inTimezone('America/Indiana/Indianapolis').create();
+  ScriptApp.newTrigger('sendEastTimeNotifications').timeBased().everyMinutes(15).create();
+  console.log('Automatic East Time check installed. No email sent.');
 }
+
+/** Backward-compatible name for the previous setup instructions. */
+function installDailyTrigger() { installEastTimeTrigger(); }

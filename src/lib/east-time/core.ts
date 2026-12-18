@@ -12,6 +12,8 @@ import { hashSecret } from '../seed.ts'
 import { newAccessCode, tempPassword } from '../secrets.ts'
 import { schoolDate, validDate, SCHOOL_ZONE } from '../season/calendar.ts'
 import { cleanFirstName, cleanLastInitial, demoNameParts } from '../identity.ts'
+import { notificationText } from './email.ts'
+export { notificationText, longDate } from './email.ts'
 
 export const SUBJECTS = ['Math', 'English/Language Arts', 'Science', 'Social Studies', 'Other'] as const
 export const CORE_SUBJECTS = ['Math', 'English/Language Arts', 'Science', 'Social Studies'] as const
@@ -45,7 +47,6 @@ export function isInstructional(team: Pick<Team, 'weekdays' | 'holidays'>, date:
 export function formatSchoolTime(ts: string | Date) {
   return new Date(ts).toLocaleString('en-US', { timeZone: SCHOOL_ZONE, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })
 }
-export const longDate = (date: string) => new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 
 const TEAM_COLS = `t.id, t.owner_id, t.name, t.active, t.weekdays::int[] as weekdays, t.holidays::text[] as holidays,
   to_char(t.report_deadline, 'HH24:MI') as report_deadline, to_char(t.notify_time, 'HH24:MI') as notify_time, t.copy_owner, t.email_enabled`
@@ -378,12 +379,6 @@ export async function teamHistory(q: Queryable, user: SessionUser, teamId: strin
 }
 
 // ── Daily notification ────────────────────────────────────────────────────────────────────────────
-export function notificationText(team: { id: string; name: string }, date: string, counts: { enrolled: number; submitted: number }, origin: string, signer: string) {
-  const link = `${origin.replace(/\/$/, '')}/east-time/portal?team=${team.id}&date=${date}`
-  const subject = `${team.name} — East Time Daily Report — ${longDate(date)}`
-  const body = `Hello ${team.name},\n\nToday’s East Time reports are available for review.\n\nStudents enrolled: ${counts.enrolled}\nReports submitted: ${counts.submitted}\nNo report submitted: ${counts.enrolled - counts.submitted}\n\nView today’s East Time reports (sign-in required):\n\n${link}\n\nYou can also review previous reports through your East Time account.\n\nThank you,\n${signer}\n\nAutomatically generated through Dungeon 404.`
-  return { subject, body, link }
-}
 
 async function teamRecipients(q: Queryable, teamId: string) {
   return (await q.query<{ email: string }>(`select distinct lower(e.email) as email from east_time_team_teachers tt join east_time_teachers e on e.id = tt.teacher_id where tt.team_id = $1 order by 1`, [teamId])).map(r => r.email)
@@ -470,10 +465,10 @@ export async function verifySigned(q: Queryable, h: { ts: string | null; nonce: 
   if (!ok.length) throw new GameError('Replayed request', 401)
 }
 
-export type Outgoing = { id: string; to: string[]; copyToSender: boolean; subject: string; body: string }
+export type Outgoing = { id: string; to: string[]; copyToSender: boolean; subject: string; body: string; htmlBody: string }
 
 /**
- * Called by the school Apps Script (one daily time-based trigger). Creates today's notification for each
+ * Called by the school Apps Script (one recurring time-based trigger). Creates today's notification for each
  * enabled team whose send time has passed on an instructional day, then hands over every pending one.
  * Sending stays off unless the teacher recorded district approval and turned it on.
  */
@@ -496,7 +491,7 @@ export async function claimNotifications(q: Queryable, origin: string, now = new
     if (!to.length) { await q.query(`update east_time_notifications set status = 'failed', error = 'No approved recipient addresses', finished_at = now() where id = $1`, [p.id]); continue }
     const [ok] = await q.query(`update east_time_notifications set status = 'claimed', claim_id = $2, claimed_at = now(), attempts = attempts + 1, recipients = $3::text[], subject = $4, body = $5
       where id = $1 and status = 'pending' returning 1`, [p.id, claim, to, m.subject, m.body])
-    if (ok) messages.push({ id: p.id, to, copyToSender: team.copy_owner, subject: m.subject, body: m.body })
+    if (ok) messages.push({ id: p.id, to, copyToSender: team.copy_owner, subject: m.subject, body: m.body, htmlBody: m.htmlBody })
   }
   return { enabled: true, messages }
 }

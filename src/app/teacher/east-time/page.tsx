@@ -227,14 +227,31 @@ async function EmailSettings({ user, team }: { user: U; team: et.Team }) {
   const db = await getDb()
   const mail = await et.mailConfig(db)
   const keyReady = await et.hasMailKey(db)
+  const [{ count: recipientCount }] = await db.query<{ count: number }>(
+    "select count(distinct lower(e.email))::int as count from east_time_team_teachers tt join east_time_teachers e on e.id = tt.teacher_id where tt.team_id = $1 and right(lower(e.email),length($2)+1) = '@' || $2", [team.id, mail.allowed_domain ?? ''])
+  const preview = et.notificationText(team, schoolDate(new Date()), { enrolled: 25, submitted: 22 }, 'https://dungeon-404.vercel.app', 'Mr. Goshorn')
   const notes = await db.query<{ id: string; report_date: string; status: string; recipients: string[]; error: string | null; attempts: number; quota_remaining: number | null }>(
     'select id, report_date::text, status, recipients, error, attempts, quota_remaining from east_time_notifications where team_id = $1 order by report_date desc limit 15', [team.id])
   return <>
     <section className="panel stack">
-      <h2>Email connection</h2>
-      <p>Sending <strong>{mail.enabled ? 'ON' : 'OFF'}</strong> · district approval {mail.district_approved ? 'recorded' : 'not recorded'} · connection key {keyReady ? 'set' : 'not set'}</p>
+      <h2>Daily email automation</h2>
+      <p>Sending <strong>{mail.enabled ? 'ON' : 'OFF'}</strong> · team email {team.email_enabled ? 'on' : 'off'} · {recipientCount} approved staff recipient{recipientCount === 1 ? '' : 's'}</p>
+      <p className="dim">Scheduled for {team.notify_time.slice(0, 5)} Eastern on the team's instructional days. The school Apps Script checks every 15 minutes after setup; send time is approximate.</p>
+      {user.isDemo && <p className="notice warn">This is a demonstration account. Use the sample preview; live sending requires a real teacher account.</p>}
+      <details open={!mail.enabled || !keyReady || !team.email_enabled || recipientCount === 0}><summary><strong>Setup checklist</strong></summary>
+        <ol className="onboard-steps">
+          <li>Record district approval and the school domain below, and save with live sending off. {mail.district_approved && mail.allowed_domain ? '✓' : ''}</li>
+          <li><Link href={`/teacher/east-time?team=${team.id}&tab=manage&section=teachers`}>Assign the core teachers</Link> who should receive the report. ({recipientCount} approved staff)</li>
+          <li><Link href={`/teacher/east-time?team=${team.id}&tab=manage&section=team`}>Set the daily email time and holidays</Link>, and turn this team's daily email on.</li>
+          <li>Create a connection key below. {keyReady ? '✓ Key exists' : 'Not yet created'}</li>
+          <li><a href="https://script.google.com/" target="_blank" rel="noreferrer">Open Google Apps Script in your school account</a>, create a project, and paste the <a href="/east-time-mailer.txt" target="_blank" rel="noreferrer">updated mailer script</a> into Code.gs.</li>
+          <li>In Project Settings → Script properties, set <code>D404_URL</code> to <code>https://dungeon-404.vercel.app</code> and <code>D404_KEY</code> to the private connection key.</li>
+          <li>Run <code>installEastTimeTrigger</code> once and authorize it. It verifies the connection and installs the automatic check without sending an email.</li>
+          <li>Return here and turn live sending on only when everything is ready. The notification history below shows the first send result.</li>
+        </ol>
+      </details>
       <div className="stack">
-        <p className="dim">One email per team per instructional day: counts and a sign-in link only — no student names or answers. Sent by MailApp from your own school Google account (<code>docs/EAST_TIME.md</code>, <code>apps-script/EastTimeMailer.gs</code>).</p>
+        <p className="dim">One email per team per instructional day. No student names or answers are included; authorized staff access the reports through the secure link. Sent by MailApp from your school Google account.</p>
         <EtForm kind="mail.settings">
           <label>Approved school email domain<input name="domain" defaultValue={mail.allowed_domain ?? ''} placeholder="myschool.org" maxLength={80} /></label>
           <label className="et-choice"><input type="checkbox" name="approved" defaultChecked={mail.district_approved} /> The district authorized this Apps Script MailApp use</label>
@@ -244,6 +261,14 @@ async function EmailSettings({ user, team }: { user: U; team: et.Team }) {
         </EtForm>
         <EtForm kind="mail.key" confirm="Create a new connection key? The old key stops working immediately."><button className="btn sm ghost">{keyReady ? 'Replace connection key' : 'Create connection key'}</button></EtForm>
       </div>
+    </section>
+
+    <section className="panel stack">
+      <h2>Email design preview</h2>
+      <p className="dim">Sample data only · no email will be sent.</p>
+      <div className="dim">Subject: {preview.subject}</div>
+      <iframe title="Sample East Time email" srcDoc={preview.htmlBody} sandbox="" tabIndex={-1} style={{ width: '100%', maxWidth: 660, height: 610, border: '1px solid #7c7067', borderRadius: 8, background: '#f5f2ed', pointerEvents: 'none' }} />
+      <details><summary>Plain text version</summary><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{preview.body}</pre></details>
     </section>
 
     <details className="panel">
