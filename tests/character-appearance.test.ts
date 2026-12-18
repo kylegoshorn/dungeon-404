@@ -119,14 +119,15 @@ test('appearance art: resolver order, fallbacks and the unchanged default', () =
   for (const r of RACES) {
     const art = r.id.replace(/^race-/, '')
     assert.equal(crawlerPortraitPath(art, null), paintedArt(r.id))
-    // Premium appearance art is not added yet → both appearances fall back to the existing shared portrait.
+    // Registered premium art wins; all unpainted appearances keep the shared portrait fallback.
     for (const a of APPEARANCES) {
-      assert.equal(appearanceArt(r.id, a), undefined)
-      assert.equal(crawlerPortraitPath(art, a), paintedArt(r.id), `${art} ${a}`)
+      const expected = APPEARANCE_PAINTED.includes(`${r.id}-${a}`) ? `/art/crawl/${r.id}-${a}.webp` : undefined
+      assert.equal(appearanceArt(r.id, a), expected)
+      assert.equal(crawlerPortraitPath(art, a), expected ?? paintedArt(r.id), `${art} ${a}`)
     }
   }
-  // No race yet + appearance → vector recruit (path undefined), one per appearance, and they differ.
-  for (const a of APPEARANCES) assert.equal(crawlerPortraitPath(null, a), undefined)
+  // No race yet uses the registered recruit painting; the vector fallback remains available.
+  for (const a of APPEARANCES) assert.equal(crawlerPortraitPath(null, a), appearanceArt('crawler-recruit', a))
   const boy = recruitSvg('boy', '#8b5cf6'), girl = recruitSvg('girl', '#8b5cf6')
   assert.ok(boy.length > 200 && girl.length > 200); assert.notEqual(boy, girl)
   assert.doesNotMatch(boy + girl, /<image|https?:|href=/, 'static inline art: no network requests')

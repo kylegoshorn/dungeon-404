@@ -18,7 +18,7 @@
 .wm-leg:nth-child(2) .wm-world { animation-delay: 0.12s; }
 .wm-leg:nth-child(3) .wm-world { animation-delay: 0.24s; }
 .wm-world.is-current { border-color: color-mix(in srgb, var(--acc) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 40%, transparent), 0 18px 50px -20px var(--glow); }
-.wm-scene { position: absolute; inset: -12px; z-index: -2; background-size: cover; background-position: center; filter: blur(2px) saturate(1.1); transform: scale(1.04); }
+.wm-scene { position: absolute; inset: -12px; z-index: -2; background-size: cover; background-position: center; filter: saturate(1.05); transform: scale(1.04); }
 .wm-world::before { content: ''; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgba(12, 8, 20, 0.92) 0%, rgba(12, 8, 20, 0.55) 45%, rgba(12, 8, 20, 0.88) 100%), radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--acc) 30%, transparent), transparent 60%); }
 .wm-world.is-locked .wm-scene { filter: blur(3px) grayscale(1) brightness(0.5); }

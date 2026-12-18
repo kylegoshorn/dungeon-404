@@ -1,7 +1,8 @@
+import { webpInfo } from './webp-info.ts'
 // Generates docs/art-manifest.json and docs/art-prompts.md from the content library.
 // Run: node --experimental-strip-types scripts/art-prompts.ts
 // Nothing here calls an image service. It writes the prompts a person can paste into the image tool they choose.
-import { writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs'
 import { RACES } from '../src/lib/content/races.ts'
 import { CLASSES } from '../src/lib/content/classes.ts'
 import { ITEMS } from '../src/lib/content/items.ts'
@@ -134,6 +135,13 @@ out.push({ id: 'hall-of-legends-banner', group: 'Hall of Legends', name: 'Hall o
   usage: 'Hero backdrop of /crawler/legends, /crawler/leaderboards and /crawler/showcase (CSS gradient until painted).',
   prompt: `${STYLE.scene} A grand underground corporate trophy hall inside a sci-fi dungeon: dark stone arches, rows of empty brass plaques and lit glass display cases, warm amber spotlights, violet ambient haze, a polished floor reflecting the light. Empty of people. 2560×900.`,
   negative: STYLE.avoid })
+
+for (const asset of out) {
+  if (asset.path.startsWith('/art/') && has(asset.path)) {
+    const info = webpInfo(readFileSync('public' + asset.path))
+    asset.size = [info.width, info.height]
+  }
+}
 
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/art-manifest.json', JSON.stringify(out, null, 2) + '\n')

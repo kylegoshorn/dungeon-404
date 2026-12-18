@@ -161,22 +161,22 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 ## Appearance portraits (62)
 
 ### Standard-Issue Human (boy character)
-- id: `race-human-boy` · path: `/art/crawl/race-human-boy.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `race-human-boy` · path: `/art/crawl/race-human-boy.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Standard-Issue Human" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Standard-Issue Human portrait so the two appearances match as a pair. Factory settings. No mods installed. Comes with a complimentary helmet because the corporation does not trust you near ceilings. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.
 
 ### Standard-Issue Human (girl character)
-- id: `race-human-girl` · path: `/art/crawl/race-human-girl.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `race-human-girl` · path: `/art/crawl/race-human-girl.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Standard-Issue Human" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Standard-Issue Human portrait so the two appearances match as a pair. Factory settings. No mods installed. Comes with a complimentary helmet because the corporation does not trust you near ceilings. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.
 
 ### Robot (boy character)
-- id: `race-robot-boy` · path: `/art/crawl/race-robot-boy.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `race-robot-boy` · path: `/art/crawl/race-robot-boy.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Robot" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Robot portrait so the two appearances match as a pair. Runs on caffeine-free logic and the occasional software update it did not ask for. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.
 
 ### Robot (girl character)
-- id: `race-robot-girl` · path: `/art/crawl/race-robot-girl.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `race-robot-girl` · path: `/art/crawl/race-robot-girl.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Robot" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Robot portrait so the two appearances match as a pair. Runs on caffeine-free logic and the occasional software update it did not ask for. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.
 
@@ -191,12 +191,12 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Slime" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Slime portrait so the two appearances match as a pair. Gooey, cheerful, and legally classified as a beverage in three star systems. Standing on an invisible ground plane, facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.
 
 ### Goosefolk (boy character)
-- id: `race-goosefolk-boy` · path: `/art/crawl/race-goosefolk-boy.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `race-goosefolk-boy` · path: `/art/crawl/race-goosefolk-boy.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Goosefolk" crawler drawn as a boy character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Goosefolk portrait so the two appearances match as a pair. An exceptionally confident species that has never allowed a lack of qualifications to interfere with its ambitions. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.
 
 ### Goosefolk (girl character)
-- id: `race-goosefolk-girl` · path: `/art/crawl/race-goosefolk-girl.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `race-goosefolk-girl` · path: `/art/crawl/race-goosefolk-girl.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Goosefolk" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Goosefolk portrait so the two appearances match as a pair. An exceptionally confident species that has never allowed a lack of qualifications to interfere with its ambitions. Standing on an invisible ground plane, facing three-quarters toward the viewer, soft green rim light. Transparent background, character fills 85% of the frame height, centered.
 
@@ -461,12 +461,12 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body heroic portrait of an original "Sentient Trash Can" crawler drawn as a girl character, age-appropriate for middle school, same outfit, pose, proportions, colours and framing as the shared Sentient Trash Can portrait so the two appearances match as a pair. One crawler's trash is another crawler's home. This is that home. Standing on an invisible ground plane, facing three-quarters toward the viewer, iridescent pink-gold rim light with floating particles. Transparent background, character fills 85% of the frame height, centered.
 
 ### New recruit (boy character)
-- id: `crawler-recruit-boy` · path: `/art/crawl/crawler-recruit-boy.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `crawler-recruit-boy` · path: `/art/crawl/crawler-recruit-boy.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body portrait of an original new dungeon recruit drawn as a boy character, age-appropriate for middle school, wearing a charcoal standard-issue jumpsuit with hazard-yellow stripes and a friendly silver helmet with a dark visor, cheerful and ready. Facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.
 
 ### New recruit (girl character)
-- id: `crawler-recruit-girl` · path: `/art/crawl/crawler-recruit-girl.webp` · status: **needed** · target: 768×768 · WebP, transparent (RGBA)
+- id: `crawler-recruit-girl` · path: `/art/crawl/crawler-recruit-girl.webp` · status: **bundled** · target: 768×768 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. Full-body portrait of an original new dungeon recruit drawn as a girl character, age-appropriate for middle school, wearing a charcoal standard-issue jumpsuit with hazard-yellow stripes and a friendly silver helmet with a dark visor, cheerful and ready. Facing three-quarters toward the viewer, neutral silver-grey rim light. Transparent background, character fills 85% of the frame height, centered.
 
@@ -672,17 +672,17 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 ## World panoramas (3)
 
 ### World 1: Boot Sector
-- id: `world-boot-sector` · path: `/art/crawl/world-boot-sector.webp` · status: **needed** · target: 2560×1080 · WebP, 21:9, opaque, ≤ 350 KB
+- id: `world-boot-sector` · path: `/art/crawl/world-boot-sector.webp` · status: **bundled** · target: 2560×1080 · WebP, 21:9, opaque, ≤ 350 KB
 
 > Original cinematic sci-fi environment concept art for a family-friendly classroom video game, wide establishing shot, volumetric light, atmospheric depth, rich but uncluttered composition with a clear dark area on the left third for overlaid UI text, no characters in the foreground, no text, no logos, no watermark. Ultra-wide panorama of World 1, "Boot Sector": Industrial technology and computer infrastructure. Orientation and foundational learning. The dungeon boots up, one humming server rack at a time. An abandoned technology facility: dormant server halls, flickering amber work lights, cable trays, dusty terminals waking up. Dominant accent #f2a93b. 21:9.
 
 ### World 2: Code Caverns
-- id: `world-code-caverns` · path: `/art/crawl/world-code-caverns.webp` · status: **needed** · target: 2560×1080 · WebP, 21:9, opaque, ≤ 350 KB
+- id: `world-code-caverns` · path: `/art/crawl/world-code-caverns.webp` · status: **bundled** · target: 2560×1080 · WebP, 21:9, opaque, ≤ 350 KB
 
 > Original cinematic sci-fi environment concept art for a family-friendly classroom video game, wide establishing shot, volumetric light, atmospheric depth, rich but uncluttered composition with a clear dark area on the left third for overlaid UI text, no characters in the foreground, no text, no logos, no watermark. Ultra-wide panorama of World 2, "Code Caverns": Underground technological environments. Character development and deeper challenges beneath the circuitry. Underground digital caverns: corrupted machinery half-buried in rock, glowing teal circuitry veins in the cave walls, data waterfalls. Dominant accent #3fd6c4. 21:9.
 
 ### World 3: Nexus Heights
-- id: `world-nexus-heights` · path: `/art/crawl/world-nexus-heights.webp` · status: **needed** · target: 2560×1080 · WebP, 21:9, opaque, ≤ 350 KB
+- id: `world-nexus-heights` · path: `/art/crawl/world-nexus-heights.webp` · status: **bundled** · target: 2560×1080 · WebP, 21:9, opaque, ≤ 350 KB
 
 > Original cinematic sci-fi environment concept art for a family-friendly classroom video game, wide establishing shot, volumetric light, atmospheric depth, rich but uncluttered composition with a clear dark area on the left third for overlaid UI text, no characters in the foreground, no text, no logos, no watermark. Ultra-wide panorama of World 3, "Nexus Heights": Monumental futuristic architecture. Advanced challenges and final projects at the top of the OASIS skyline. A monumental futuristic stronghold on a skyline: violet glass towers, floating walkways, a final citadel at the summit under an aurora. Dominant accent #b98cff. 21:9.
 
@@ -699,7 +699,7 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. An original comedic boss monster, "The Password Gremlin": A gremlin that steals weak passwords and giggles about it. It represents the classroom concept "Accounts, logins & digital citizenship". Imposing but silly, more bureaucratic than scary, dramatic low-angle lighting with a coloured backlight. Transparent background, centered.
 
 ### The Conditional Committee
-- id: `boss-conditional-committee` · path: `/art/crawl/boss-conditional-committee.webp` · status: **needed** · target: 1024×1024 · WebP, transparent (RGBA)
+- id: `boss-conditional-committee` · path: `/art/crawl/boss-conditional-committee.webp` · status: **bundled** · target: 1024×1024 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. An original comedic boss monster, "The Conditional Committee": An absurd bureaucratic organization that cannot make a decision without an if statement. It represents the classroom concept "Conditionals (if / else)". Imposing but silly, more bureaucratic than scary, dramatic low-angle lighting with a coloured backlight. Transparent background, centered.
 
@@ -714,7 +714,7 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. An original comedic boss monster, "The Infinite Loop": A giant malfunctioning machine that keeps repeating the same announcement. It represents the classroom concept "Loops & iteration". Imposing but silly, more bureaucratic than scary, dramatic low-angle lighting with a coloured backlight. Transparent background, centered.
 
 ### The Buffering Beast
-- id: `boss-buffering-beast` · path: `/art/crawl/boss-buffering-beast.webp` · status: **needed** · target: 1024×1024 · WebP, transparent (RGBA)
+- id: `boss-buffering-beast` · path: `/art/crawl/boss-buffering-beast.webp` · status: **bundled** · target: 1024×1024 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. An original comedic boss monster, "The Buffering Beast": An enormous loading screen that never finishes loading. It represents the classroom concept "Efficiency, events & program flow". Imposing but silly, more bureaucratic than scary, dramatic low-angle lighting with a coloured backlight. Transparent background, centered.
 
@@ -729,7 +729,7 @@ Every prompt is original and family-friendly. Paste the **Prompt** and add the *
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. An original comedic boss monster, "The Recursion Hydra": Every head it loses grows two smaller heads. Only a base case can stop it. It represents the classroom concept "Functions, decomposition & recursion". Imposing but silly, more bureaucratic than scary, dramatic low-angle lighting with a coloured backlight. Transparent background, centered.
 
 ### The Final Compiler
-- id: `boss-final-compiler` · path: `/art/crawl/boss-final-compiler.webp` · status: **needed** · target: 1024×1024 · WebP, transparent (RGBA)
+- id: `boss-final-compiler` · path: `/art/crawl/boss-final-compiler.webp` · status: **bundled** · target: 1024×1024 · WebP, transparent (RGBA)
 
 > Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. An original comedic boss monster, "The Final Compiler": A dramatic computer system that evaluates the final project. It represents the classroom concept "Final project & synthesis". Imposing but silly, more bureaucratic than scary, dramatic low-angle lighting with a coloured backlight. Transparent background, centered.
 

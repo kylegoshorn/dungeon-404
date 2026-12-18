@@ -1,0 +1,58 @@
+[
+  {
+    "id": "world-boot-sector",
+    "source": "exec-870f8ac2-5902-46ca-afd7-f0c2414c0517.png"
+  },
+  {
+    "id": "world-code-caverns",
+    "source": "exec-ba16f209-a75b-4fcc-970f-9e4257aac021.png"
+  },
+  {
+    "id": "world-nexus-heights",
+    "source": "exec-3dde19ac-2fe1-431b-94cc-a224c02448c2.png"
+  },
+  {
+    "id": "boss-conditional-committee",
+    "source": "exec-4ec026c9-bbec-4a25-99dc-4a04880d74d7.png"
+  },
+  {
+    "id": "boss-buffering-beast",
+    "source": "exec-23ef7af6-3bab-4874-986a-0624af7ec0ff.png"
+  },
+  {
+    "id": "boss-final-compiler",
+    "source": "exec-1515c240-26cc-4427-8b66-302c68043282.png"
+  },
+  {
+    "id": "crawler-recruit-boy",
+    "source": "exec-90472c21-a25e-422c-9630-d60a8ec1ceb2.png"
+  },
+  {
+    "id": "crawler-recruit-girl",
+    "source": "exec-ff132cc0-a282-43e1-aa3f-cba2bb3e8c0d.png"
+  },
+  {
+    "id": "race-human-boy",
+    "source": "exec-ad0eab6c-cd15-4517-8c5b-1f78f4a092cd.png"
+  },
+  {
+    "id": "race-human-girl",
+    "source": "exec-6adf96c0-e4c7-4d1a-bbca-b2848191960e.png"
+  },
+  {
+    "id": "race-robot-boy",
+    "source": "exec-c030f844-13e9-4081-880f-d8b5fdc29356.png"
+  },
+  {
+    "id": "race-robot-girl",
+    "source": "exec-9c52d0df-2b4f-4e28-8aed-5353fcdfcc8b.png"
+  },
+  {
+    "id": "race-goosefolk-boy",
+    "source": "exec-55397fc9-f8ac-493b-9111-a509e3f02b44.png"
+  },
+  {
+    "id": "race-goosefolk-girl",
+    "source": "exec-7eead20b-f1c1-4afc-9b44-29906abe53a8.png"
+  }
+]

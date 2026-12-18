@@ -9,7 +9,10 @@ import { isAppearance } from './appearance.ts'
  * once public/art/crawl/<id>.webp exists; ContentArt then shows the painting in place of the vector glyph.
  * See ART_MANIFEST.md and docs/art-prompts.md.
  */
-export const ADDED_PAINTED: readonly string[] = []
+export const ADDED_PAINTED: readonly string[] = [
+  'world-boot-sector', 'world-code-caverns', 'world-nexus-heights',
+  'boss-conditional-committee', 'boss-buffering-beast', 'boss-final-compiler',
+]
 
 const paths = new Map([...RACES, ...CLASSES, ...FLOORS, ...ADDED_PAINTED.map(id => ({ id }))].map(({ id }) => [id, `/art/crawl/${id}.webp`]))
 
@@ -23,7 +26,16 @@ export function paintedArt(id: string) {
  * and `crawler-recruit-boy` / `crawler-recruit-girl` (no race yet). Classes are separate emblems layered
  * on top, so race × class × appearance combinations are never painted individually.
  */
-export const APPEARANCE_PAINTED: readonly string[] = []
+export const APPEARANCE_PAINTED: readonly string[] = [
+  'crawler-recruit-boy',
+  'crawler-recruit-girl',
+  'race-human-boy',
+  'race-human-girl',
+  'race-robot-boy',
+  'race-robot-girl',
+  'race-goosefolk-boy',
+  'race-goosefolk-girl',
+]
 const appearancePaths = new Set(APPEARANCE_PAINTED)
 const SAFE_ART = /^[a-z0-9-]{1,60}$/
 

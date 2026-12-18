@@ -56,7 +56,7 @@ export default async function CrawlerInterface() {
       <BellWork/>
       {/* ------------------------------------------------------------ stage */}
       <section className="cx-stage" aria-labelledby="cx-name">
-        <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${sceneForFloor(c.floor)})` }} />
+        <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${paintedArt('world-'+world.id) ?? sceneForFloor(c.floor)})` }} />
         <div className="cx-haze" aria-hidden="true" />
 
         <div className="cx-identity">

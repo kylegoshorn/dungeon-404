@@ -42,7 +42,7 @@
   z-index: -3;
   background-size: cover;
   background-position: center 38%;
-  filter: blur(3px) saturate(1.08) brightness(0.5);
+  filter: saturate(1.05) brightness(0.7);
   transform: scale(1.04);
 }
 .cx-haze {

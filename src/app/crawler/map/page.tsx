@@ -1,3 +1,4 @@
+import { paintedArt } from '@/lib/art/painted'
 import './map.css'
 import Link from 'next/link'
 import { floorStates } from './floor-states'
@@ -66,7 +67,7 @@ export default async function MapPage() {
             <div key={w.id} className="wm-leg">
               {wi > 0 && <div className={`wm-gate is-${ws === 'locked' ? 'locked' : 'open'}`} aria-hidden="true"><span /><b>{ws === 'locked' ? 'Gate sealed' : 'Gate open'}</b></div>}
               <section className={`wm-world is-${ws}`} style={{ ['--acc' as string]: w.accent, ['--glow' as string]: w.glow }} aria-labelledby={`wm-w${w.number}`}>
-                <div className="wm-scene" aria-hidden="true" style={{ backgroundImage: `url(${w.scene})` }} />
+                <div className="wm-scene" aria-hidden="true" style={{ backgroundImage: `url(${paintedArt('world-'+w.id) ?? w.scene})` }} />
                 <div className="wm-world-text">
                   <p className="wm-world-k">World {w.number} · Weeks {w.weeks[0]}–{w.weeks[2]}{ws === 'cleared' ? ' · Cleared' : ws === 'current' ? ' · You are here' : ''}</p>
                   <h2 id={`wm-w${w.number}`}>{w.name}</h2>

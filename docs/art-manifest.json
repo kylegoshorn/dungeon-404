@@ -574,10 +574,10 @@
     "group": "Appearance portraits",
     "name": "Standard-Issue Human (boy character)",
     "path": "/art/crawl/race-human-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -593,10 +593,10 @@
     "group": "Appearance portraits",
     "name": "Standard-Issue Human (girl character)",
     "path": "/art/crawl/race-human-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -612,10 +612,10 @@
     "group": "Appearance portraits",
     "name": "Robot (boy character)",
     "path": "/art/crawl/race-robot-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -631,10 +631,10 @@
     "group": "Appearance portraits",
     "name": "Robot (girl character)",
     "path": "/art/crawl/race-robot-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -688,10 +688,10 @@
     "group": "Appearance portraits",
     "name": "Goosefolk (boy character)",
     "path": "/art/crawl/race-goosefolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -707,10 +707,10 @@
     "group": "Appearance portraits",
     "name": "Goosefolk (girl character)",
     "path": "/art/crawl/race-goosefolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1714,10 +1714,10 @@
     "group": "Appearance portraits",
     "name": "New recruit (boy character)",
     "path": "/art/crawl/crawler-recruit-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1733,10 +1733,10 @@
     "group": "Appearance portraits",
     "name": "New recruit (girl character)",
     "path": "/art/crawl/crawler-recruit-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -2493,10 +2493,10 @@
     "group": "World panoramas",
     "name": "World 1: Boot Sector",
     "path": "/art/crawl/world-boot-sector.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      2560,
+      1080
     ],
     "target": [
       2560,
@@ -2512,10 +2512,10 @@
     "group": "World panoramas",
     "name": "World 2: Code Caverns",
     "path": "/art/crawl/world-code-caverns.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      2560,
+      1080
     ],
     "target": [
       2560,
@@ -2531,10 +2531,10 @@
     "group": "World panoramas",
     "name": "World 3: Nexus Heights",
     "path": "/art/crawl/world-nexus-heights.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      2560,
+      1080
     ],
     "target": [
       2560,
@@ -2588,10 +2588,10 @@
     "group": "Boss portraits",
     "name": "The Conditional Committee",
     "path": "/art/crawl/boss-conditional-committee.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      1024,
+      1024
     ],
     "target": [
       1024,
@@ -2645,10 +2645,10 @@
     "group": "Boss portraits",
     "name": "The Buffering Beast",
     "path": "/art/crawl/boss-buffering-beast.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      1024,
+      1024
     ],
     "target": [
       1024,
@@ -2702,10 +2702,10 @@
     "group": "Boss portraits",
     "name": "The Final Compiler",
     "path": "/art/crawl/boss-final-compiler.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      1024,
+      1024
     ],
     "target": [
       1024,

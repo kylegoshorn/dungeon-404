@@ -12,16 +12,26 @@ This file lists every visual asset the crawler experience uses: what exists, whe
 - Everything that needs painting is listed here with an exact prompt.
 - Until a painted file exists, the app keeps using its existing original vector glyph art.
 
+## Premium artwork sprint · current delivery
+
+All 14 requested assets were actually generated with the built-in image-generation tool, optimized and bundled under `public/art/crawl/`: three 2560×1080 worlds, three 1024×1024 transparent bosses and eight 768×768 transparent appearance portraits. No external generation API, subscription or runtime generation was added. H.A.L.L. remains the animated vector mascot.
+
+The manifest now has **339 entries: 83 bundled, 10 vector-final, 246 needed**. The three panoramas are each below 350,000 bytes. `docs/premium-art/assets.json` records exact dimensions, alpha, byte size and source/output SHA-256 hashes. `docs/premium-art/PROMPTS.md` records the prompt set and pilot refinements.
+
+The homepage/current-world backdrop and map use registered world panoramas with their previous week-scene fallbacks. Boss encounters and map dossiers use the existing ContentArt resolver. Appearance registration updates the existing character selection, profile, layered Avatar and homepage. A public, data-free `/art-preview` page lets the teacher compare all 14 assets and interact with world, appearance, race, class-emblem and equipment-layer previews; it never reads student records.
+
+The older no-generation notes below describe the earlier sprints. They are retained as history.
+
 ## Status at a glance
 
 | Group | Count | Path pattern | Bundled now | Target size | Status |
 |---|---|---|---|---|---|
 | Race portraits | 30 | `public/art/crawl/race-*.webp` | 208×208 RGBA | 768×768 RGBA | Bundled; higher-res replacements wanted |
-| Appearance portraits (boy / girl character) | 62 | `public/art/crawl/race-<art>-boy.webp`, `race-<art>-girl.webp`, `crawler-recruit-boy.webp`, `crawler-recruit-girl.webp` | — (falls back to the shared race portrait, or the vector recruit) | 768×768 RGBA | **Needed** (ChatGPT Work) |
+| Appearance portraits (boy / girl character) | 62 | `public/art/crawl/race-<art>-boy.webp`, `race-<art>-girl.webp`, `crawler-recruit-boy.webp`, `crawler-recruit-girl.webp` | 8 generated pilot portraits | 768×768 RGBA | **8 bundled; 54 remaining** |
 | Class emblems | 30 | `public/art/crawl/class-*.webp` | 140×140 RGB | 512×512 | Bundled; higher-res replacements wanted |
 | Week scenes | 9 | `public/art/crawl/floor-1…9.webp` | 416×416 RGB | 1920×1080, ≤250 KB | Bundled; 16:9 replacements wanted |
-| World panoramas | 3 | `public/art/crawl/world-<id>.webp` | — | 2560×1080, ≤350 KB | **Needed** |
-| Boss portraits | 9 | `public/art/crawl/boss-*.webp` | — (vector glyph) | 1024×1024 RGBA | **Needed** |
+| World panoramas | 3 | `public/art/crawl/world-<id>.webp` | 3 generated panoramas | 2560×1080, ≤350 KB | **Bundled** |
+| Boss portraits | 9 | `public/art/crawl/boss-*.webp` | 3 major bosses generated | 1024×1024 RGBA | **3 bundled; 6 weekly bosses remaining** |
 | Companions | 20 | `public/art/crawl/comp-*.webp` | — (vector glyph) | 512×512 RGBA | **Needed** |
 | Equipment icons | 100 | `public/art/crawl/item-*.webp` | — (vector glyph) | 256×256 RGBA | **Needed** |
 | Achievement card art | 57 | `public/art/crawl/ach-*.webp` | — (vector glyph) | 600×840 (5:7) | **Needed** |
