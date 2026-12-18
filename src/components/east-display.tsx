@@ -107,17 +107,21 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
   if(!ready)return <div className="et-local-loading">Loading East Time display…</div>
   return <>
     <style>{`
-.et-projection{--et-red:#851b2a;--et-ink:#29232a;--et-gold:#d7b47a;container-type:inline-size;font-family:Arial,Helvetica,sans-serif;background:#eee7df;color:var(--et-ink);border:1px solid #c9b5a8;border-radius:14px;overflow:hidden;text-align:left}
-.et-display-head{display:flex;align-items:center;gap:16px;padding:14px 22px;background:radial-gradient(ellipse at 85% 10%,#bc45514d,transparent 48%),linear-gradient(115deg,#37121c,#6c1929 52%,#8e2332);color:#fff;flex-wrap:wrap;border-bottom:3px solid var(--et-gold);box-shadow:0 2px 10px #43202230}
+.et-projection{--et-red:#8c1515;--et-ink:#2e2d29;--et-gold:#d6b887;--et-sand:#eadabd;--et-archway:#5d4b3c;box-sizing:border-box;container-type:inline-size;font-family:Arial,Helvetica,sans-serif;background:#eee7df;color:var(--et-ink);border:clamp(7px,.75vw,13px) solid var(--et-red);border-radius:11px;box-shadow:0 0 0 1px #bba58a,0 10px 28px #2f24242b;overflow:hidden;text-align:left}
+/* Original sandstone arcade trim inspired by the Stanford Main Quad.
+   These bands live inside the board's safe rectangle, not on top of the slide. */
+.et-projection::before,.et-projection::after{content:'';display:block;flex:none;box-sizing:border-box;height:clamp(9px,.85vw,16px);border-block:1px solid #a67d50;background:radial-gradient(ellipse 46% 115% at 50% 100%,#8c1515 0 49%,#a67d50 50% 54%,#e7cfab 55% 73%,transparent 74%) center bottom/clamp(28px,3vw,56px) 100% repeat-x,linear-gradient(#f0dfc5,#d9bc91)}
+.et-projection::after{background:radial-gradient(ellipse 46% 115% at 50% 0%,#8c1515 0 49%,#a67d50 50% 54%,#e7cfab 55% 73%,transparent 74%) center top/clamp(28px,3vw,56px) 100% repeat-x,linear-gradient(#d9bc91,#f0dfc5)}
+.et-display-head{display:flex;align-items:center;gap:16px;padding:14px 22px;background:radial-gradient(ellipse at 85% 10%,#b83a4b40,transparent 48%),linear-gradient(115deg,#651c32,#8c1515 55%,#820000);color:#fff;flex-wrap:wrap;border-inline:2px solid var(--et-sand);border-bottom:3px double var(--et-gold);box-shadow:0 2px 10px #43202230}
 .et-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.et-brand-mark{display:grid;place-items:center;flex:none;width:clamp(42px,4cqw,64px);aspect-ratio:1;border:1px solid #e7c88cb3;background:linear-gradient(145deg,#fff3,#fff0);border-radius:12px;box-shadow:inset 0 0 0 3px #ffffff0a;color:#ffedcf;font-size:clamp(1.1rem,2cqw,1.75rem);font-weight:800;letter-spacing:-.07em}
+.et-brand-mark{display:grid;place-items:center;flex:none;width:clamp(42px,4cqw,64px);aspect-ratio:1;border:1px solid #e7c88cb3;background:linear-gradient(145deg,#fff3,#fff0);border-radius:12px;box-shadow:inset 0 0 0 3px #ffffff0a;color:#ffedcf;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.1rem,2cqw,1.75rem);font-weight:800;letter-spacing:-.07em}
 .et-brand h1{font-size:clamp(1.35rem,2.8cqw,2.4rem);margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.05;color:#fff}
 .et-brand p{margin:3px 0 0;font-size:clamp(.8rem,1.45cqw,1.2rem);color:#ffe8cf;font-weight:600;overflow-wrap:anywhere}
 .et-display-date{margin-left:auto;font-size:clamp(.8rem,1.5cqw,1.35rem);font-weight:600;color:#fff9ee;border:1px solid #e7c88c66;border-radius:999px;background:#ffffff09;padding:6px 13px;line-height:1.25}
-.et-projection-body{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:clamp(12px,1.5cqw,24px);padding:clamp(12px,1.5cqw,24px);align-items:stretch;min-width:0;background:radial-gradient(ellipse at 0% 0%,#d9c8b56b,transparent 68%),linear-gradient(145deg,#f4f0eb,#e7ded4)}
+.et-projection-body{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:clamp(12px,1.5cqw,24px);padding:clamp(12px,1.5cqw,24px);align-items:stretch;min-width:0;border-inline:2px solid var(--et-sand);background:radial-gradient(ellipse at 0% 0%,#d9c8b56b,transparent 68%),linear-gradient(145deg,#f4f0eb,#e7ded4)}
 .et-projection-body.et-announcements-only{grid-template-columns:minmax(0,1fr)}
 /* A theater-style mat around the untouched first slide; never crop or overlay the actual image. */
-.et-slide{margin:0;aspect-ratio:16/9;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(155deg,#3d3035,#271e22);border:1px solid #b49a80;border-radius:12px;box-shadow:0 6px 16px #3e202024;overflow:hidden}
+.et-slide{margin:0;aspect-ratio:16/9;min-width:0;min-height:0;display:grid;place-items:center;background:linear-gradient(155deg,var(--et-archway),#2f2424);border:2px solid var(--et-red);border-radius:10px;box-shadow:0 0 0 1px #d6b887,0 6px 16px #3e202024;overflow:hidden}
 .et-slide-image{display:block;max-width:100%;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
 .et-slide-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;min-height:225px;color:#e3d8d0;width:100%;box-sizing:border-box}
 .et-placeholder-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #d7b47a80;border-radius:100%;font-weight:bold;color:#ffdfae;font-size:1.35rem;background:#fff1}
@@ -141,7 +145,7 @@ export function EastDisplay({storageKey,teamName,date,instructional,projectorHre
 .et-finish{display:grid;gap:4px;margin-top:auto;background:#fbf5e8;border:1px solid #d9c6a3;border-left:4px solid #ba8b41;padding:clamp(10px,1.2cqw,20px);border-radius:7px;color:#523b22;font-size:clamp(1rem,1.55cqw,1.45rem);line-height:1.25}
 .et-finish strong{color:#42301d}.et-finish span{font-weight:500}
 .et-projector-full{box-sizing:border-box;width:100%;height:100dvh;min-height:0;padding:0;background:radial-gradient(ellipse at 50% 45%,#39242a,#21171a 72%);display:grid;place-items:center;overflow:hidden}
-.et-projector-full .et-projection{box-sizing:border-box;display:flex;flex-direction:column;width:var(--et-safe-size,90%);height:var(--et-safe-size,90%);min-height:0;min-width:0;border:0;border-radius:10px;overflow:hidden}
+.et-projector-full .et-projection{box-sizing:border-box;display:flex;flex-direction:column;width:var(--et-safe-size,90%);height:var(--et-safe-size,90%);min-height:0;min-width:0;border-radius:10px;overflow:hidden}
 .et-projector-full .et-display-head{flex:none;padding:clamp(7px,1.1cqw,15px) clamp(12px,1.5cqw,24px);gap:clamp(8px,1.2cqw,16px);flex-wrap:nowrap}
 .et-projector-full .et-brand-mark{width:clamp(30px,3.5cqw,56px)}
 .et-projector-full .et-brand h1{font-size:clamp(1.05rem,min(2.5cqw,4dvh),2.2rem)}
