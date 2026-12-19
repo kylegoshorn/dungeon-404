@@ -5,8 +5,19 @@ import json,hashlib
 root=Path(__file__).resolve().parents[1]
 sources=json.loads((root/'docs/character-phase-2/sources.json').read_text())
 report=[]
+previous={r['id']:r for r in json.loads((root/'docs/character-phase-2/assets.json').read_text())} if (root/'docs/character-phase-2/assets.json').exists() else {}
+record_dir=root/'docs/character-phase-2/records'
+if record_dir.exists():
+ merged={r['id']:r for r in sources}
+ for p in sorted(record_dir.glob('*.json')):
+  r=json.loads(p.read_text());merged[r['id']]=r
+ sources=list(merged.values())
+ (root/'docs/character-phase-2/sources.json').write_text(json.dumps(sources,indent=2)+'\n')
 for r in sources:
  src=Path(r['source']);out=root/'public/art/crawl'/f"{r['id']}.webp"
+ old=previous.get(r['id'])
+ if old and out.exists() and old.get('source')==r['source'] and hashlib.sha256(out.read_bytes()).hexdigest()==old['sha256']:
+  report.append(old);continue
  im=Image.open(src).convert('RGBA');alpha=im.getchannel('A');box=alpha.point(lambda x:255 if x>8 else 0).getbbox()
  if not box:raise ValueError(f"Empty image {r['id']}")
  subject=im.crop(box);subject.thumbnail((676,676),Image.Resampling.LANCZOS)

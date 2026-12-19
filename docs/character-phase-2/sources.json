@@ -54,5 +54,173 @@
     "appearance": "girl",
     "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-b157b8be-c89b-4337-a413-560ec26d92fe.png",
     "prompt": "Use case: stylized-concept. Create the GIRL APPEARANCE counterpart for this original fictional catfolk crawler. Reference is the approved boy portrait: keep the SAME species anatomy, body proportions, clothes, materials, color palette, full-body framing, camera angle and premium painterly 3D finish. Give this counterpart its own friendly youthful face/expression and small original appearance details, such as a different hair/crest arrangement where appropriate or a subtle violet fabric accent. Equal complexity and quality, no reduction in outfit coverage, no sexualization and no exaggerated makeup. An amber tabby feline with a cat muzzle, whiskers, tall pointed ears, striped long tail and digitigrade paws. Nimble feline proportions. Short burgundy utility vest, rolled work trousers, compact messenger kit. Neither human face nor human skin. Do not turn a nonhuman creature into a human; for skeletons, slime and objects use expressive facial shapes and tiny accessory variations rather than human anatomy. Warm amber key and violet fill, relaxed three-quarter stance, full extremities visible, centered square composition with margins, about 85% frame height. TRUE transparent background, no floor, no shadow blob, no text, no logos, no known characters or brands."
+  },
+  {
+    "id": "race-miniature-dragon-boy",
+    "race": "miniature-dragon",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Copper-Purple Dragon Mechanic.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-sentient-cardboard-box-boy",
+    "race": "sentient-cardboard-box",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Smiling Cardboard Courier.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-crabfolk-boy",
+    "race": "crabfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly Scarlet Crab Mechanic.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-ghost-girl",
+    "race": "ghost",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly Turquoise Ghost Mechanic.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-tiny-dinosaur-girl",
+    "race": "tiny-dinosaur",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly terracotta dinosaur explorer.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-frogfolk-girl",
+    "race": "frogfolk",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Cheerful frogfolk crawler in a navy vest.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-land-shark-girl",
+    "race": "land-shark",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly blue-gray land-shark explorer.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-penguinfolk-girl",
+    "race": "penguinfolk",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Plum-Waistcoated Penguinfolk Crawler.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-mushroomfolk-girl",
+    "race": "mushroomfolk",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Ivory mushroom girl in moss poncho.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-rock-golem-girl",
+    "race": "rock-golem",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly Girl Golem with Cyan Seams.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-lizardfolk-girl",
+    "race": "lizardfolk",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly lizardfolk crawler in sand vest.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-duckfolk-girl",
+    "race": "duckfolk",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly mallard mechanic in a blue-gray apron.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-ghost-boy",
+    "race": "ghost",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Turquoise spectral mechanic with ectoplasmic tail.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-sentient-potato-girl",
+    "race": "sentient-potato",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly golden potato crawler.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-octopusfolk-boy",
+    "race": "octopusfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Lavender Octopus Tech Explorer.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-penguinfolk-boy",
+    "race": "penguinfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly Penguin Cadet in Plum Waistcoat.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-land-shark-boy",
+    "race": "land-shark",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Amber Vest Shark Adventurer.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-tiny-dinosaur-boy",
+    "race": "tiny-dinosaur",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Terracotta Dino Cadet.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-alien-boy",
+    "race": "alien",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Full-body alien boy with antennae.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-capybara-girl",
+    "race": "capybara",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Friendly Capybara Crawler in Rust Overalls.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-rock-golem-boy",
+    "race": "rock-golem",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Cyan-seamed stone golem.png",
+    "recovered": true,
+    "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
   }
 ]

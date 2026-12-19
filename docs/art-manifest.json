@@ -878,10 +878,10 @@
     "group": "Appearance portraits",
     "name": "Alien (boy character)",
     "path": "/art/crawl/race-alien-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -935,10 +935,10 @@
     "group": "Appearance portraits",
     "name": "Sentient Potato (girl character)",
     "path": "/art/crawl/race-sentient-potato-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -973,10 +973,10 @@
     "group": "Appearance portraits",
     "name": "Capybara (girl character)",
     "path": "/art/crawl/race-capybara-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1011,10 +1011,10 @@
     "group": "Appearance portraits",
     "name": "Duckfolk (girl character)",
     "path": "/art/crawl/race-duckfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1049,10 +1049,10 @@
     "group": "Appearance portraits",
     "name": "Mushroomfolk (girl character)",
     "path": "/art/crawl/race-mushroomfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1087,10 +1087,10 @@
     "group": "Appearance portraits",
     "name": "Lizardfolk (girl character)",
     "path": "/art/crawl/race-lizardfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1125,10 +1125,10 @@
     "group": "Appearance portraits",
     "name": "Frogfolk (girl character)",
     "path": "/art/crawl/race-frogfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1144,10 +1144,10 @@
     "group": "Appearance portraits",
     "name": "Rock Golem (boy character)",
     "path": "/art/crawl/race-rock-golem-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1163,10 +1163,10 @@
     "group": "Appearance portraits",
     "name": "Rock Golem (girl character)",
     "path": "/art/crawl/race-rock-golem-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1182,10 +1182,10 @@
     "group": "Appearance portraits",
     "name": "Land Shark (boy character)",
     "path": "/art/crawl/race-land-shark-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1201,10 +1201,10 @@
     "group": "Appearance portraits",
     "name": "Land Shark (girl character)",
     "path": "/art/crawl/race-land-shark-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1220,10 +1220,10 @@
     "group": "Appearance portraits",
     "name": "Tiny Dinosaur (boy character)",
     "path": "/art/crawl/race-tiny-dinosaur-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1239,10 +1239,10 @@
     "group": "Appearance portraits",
     "name": "Tiny Dinosaur (girl character)",
     "path": "/art/crawl/race-tiny-dinosaur-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1258,10 +1258,10 @@
     "group": "Appearance portraits",
     "name": "Penguinfolk (boy character)",
     "path": "/art/crawl/race-penguinfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1277,10 +1277,10 @@
     "group": "Appearance portraits",
     "name": "Penguinfolk (girl character)",
     "path": "/art/crawl/race-penguinfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1296,10 +1296,10 @@
     "group": "Appearance portraits",
     "name": "Ghost (boy character)",
     "path": "/art/crawl/race-ghost-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1315,10 +1315,10 @@
     "group": "Appearance portraits",
     "name": "Ghost (girl character)",
     "path": "/art/crawl/race-ghost-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1334,10 +1334,10 @@
     "group": "Appearance portraits",
     "name": "Octopusfolk (boy character)",
     "path": "/art/crawl/race-octopusfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1410,10 +1410,10 @@
     "group": "Appearance portraits",
     "name": "Sentient Cardboard Box (boy character)",
     "path": "/art/crawl/race-sentient-cardboard-box-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1524,10 +1524,10 @@
     "group": "Appearance portraits",
     "name": "Crabfolk (boy character)",
     "path": "/art/crawl/race-crabfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1562,10 +1562,10 @@
     "group": "Appearance portraits",
     "name": "Miniature Dragon (boy character)",
     "path": "/art/crawl/race-miniature-dragon-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
