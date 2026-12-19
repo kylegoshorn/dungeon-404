@@ -3,6 +3,10 @@
 Running log for whoever picks this up next (Claude Code, ChatGPT Work, or the teacher).
 Newest milestone first. Dungeon 404 is an independent experiment; **OASIS is read-only reference material and is never modified.**
 
+## Artwork composition refinement (preview only)
+
+Teacher feedback: the Code Caverns and Nexus Heights character looked pasted over distant railings. Their artwork review now has a distinct near-camera landing deck, foot-contact shadow, cyan/violet lighting and a contained H.A.L.L. interface panel. The deck extends to the hero frame so it reads as foreground rather than a floating portrait. Boot Sector keeps its previous composition. Portraits, world paintings and all gameplay remain unchanged. Static and React review sources stay synchronized; the export helper now handles both webpack and Turbopack font URLs. Production build passes. The earlier full-suite result remains recorded below; this presentation-only follow-up does not change database or reward logic.
+
 ## Premium artwork pilot — 14 original assets (`feature/premium-artwork`, preview only)
 
 Started from verified remote `feature/cinematic-projector` at `494900770b0bed419c59dce09c6edd71b72d7202`, preserving the full classroom/East Time history. Delivery: three cinematic world panoramas, three major boss portraits and eight appearance portraits (recruit/human/robot/goosefolk, boy/girl). Generated actual original images, then optimized to manifest paths under `public/art/crawl`; no stock imagery or new paid API. Source/output hashes, dimensions, alpha and bytes: `docs/premium-art/assets.json`; prompts: `docs/premium-art/PROMPTS.md`.
