@@ -1,0 +1,85 @@
+{
+  "commit": "2591c6e9b0c9a02f0879ee257991ddea9e259bee",
+  "portraits": [
+    {
+      "id": "crawler-recruit-boy",
+      "path": "public/art/crawl/crawler-recruit-boy.webp",
+      "sha256": "87947ed699f920dfc3c095ace23c6ae21144c243de40cdac5da7e0bf1723ed4e"
+    },
+    {
+      "id": "crawler-recruit-girl",
+      "path": "public/art/crawl/crawler-recruit-girl.webp",
+      "sha256": "ef0b4071599aace4fbb10f1fb61f05673881b4ba301b792304d86a41f4310582"
+    },
+    {
+      "id": "race-human-boy",
+      "path": "public/art/crawl/race-human-boy.webp",
+      "sha256": "6c5285dca17aaa4dfe78a1130deb020853b0bb122c2108d39ddd4ccf9d27b9f5"
+    },
+    {
+      "id": "race-human-girl",
+      "path": "public/art/crawl/race-human-girl.webp",
+      "sha256": "52193467e3ef4f144b35bc79ed1aac3627563b05864c3b394b935b4d2e5819b8"
+    },
+    {
+      "id": "race-robot-boy",
+      "path": "public/art/crawl/race-robot-boy.webp",
+      "sha256": "485aaef971ec54fb0045add9d64e2f6ec57168819e160539dc15ccc87c02da2d"
+    },
+    {
+      "id": "race-robot-girl",
+      "path": "public/art/crawl/race-robot-girl.webp",
+      "sha256": "412e2c22688f410e6ec9dd22a4683fc5b81138b4f1ae3eb360a65b5b760cfc16"
+    },
+    {
+      "id": "race-goosefolk-boy",
+      "path": "public/art/crawl/race-goosefolk-boy.webp",
+      "sha256": "d1a709d9bf9bcbe2b1f2ed5972dd5b1b0771c681219b350991966e5359b67937"
+    },
+    {
+      "id": "race-goosefolk-girl",
+      "path": "public/art/crawl/race-goosefolk-girl.webp",
+      "sha256": "c07e1401041839e5fa4b59fd09a1c3ef9f45d5765b9f5dfba826d6aa35065ff3"
+    },
+    {
+      "id": "race-slime-boy",
+      "path": "public/art/crawl/race-slime-boy.webp",
+      "sha256": "dbd19bf2650b9ad5ca630ab82b2083cd278614997db205313731c67f8d31bbaa"
+    },
+    {
+      "id": "race-catfolk-boy",
+      "path": "public/art/crawl/race-catfolk-boy.webp",
+      "sha256": "48bbfc5536d3869b3666ab641d22eeb3a2ee34fe1331a2f5e78390d7ce2446ba"
+    },
+    {
+      "id": "race-skeleton-boy",
+      "path": "public/art/crawl/race-skeleton-boy.webp",
+      "sha256": "1fe1046f2720fd7b3d1d34b622e4597117ad586fa4ba94e1d6a4517712247726"
+    },
+    {
+      "id": "race-goblin-boy",
+      "path": "public/art/crawl/race-goblin-boy.webp",
+      "sha256": "9b3e8e307b43c7f92eba40c1e0fb247ba39831d8827397d533fc7729fd1503ff"
+    },
+    {
+      "id": "race-goblin-girl",
+      "path": "public/art/crawl/race-goblin-girl.webp",
+      "sha256": "93cbdd0f722d36e9ec9cc6a0c4112e47685784135ff590d1515654ff5e6f8c4a"
+    },
+    {
+      "id": "race-skeleton-girl",
+      "path": "public/art/crawl/race-skeleton-girl.webp",
+      "sha256": "ab70bc7c602065b5796d3687558fde443bfcc9931f5830abd629fd3d1fae2dc4"
+    },
+    {
+      "id": "race-slime-girl",
+      "path": "public/art/crawl/race-slime-girl.webp",
+      "sha256": "d971dad4727f5ed0bb743bd84158644b6c24d298162b4ee757b82e3fcbe20fc7"
+    },
+    {
+      "id": "race-catfolk-girl",
+      "path": "public/art/crawl/race-catfolk-girl.webp",
+      "sha256": "68ae74eef42fafa434a06639ffa747a87a4b6d79a3370cfa5733090fe9f6f761"
+    }
+  ]
+}

@@ -42,3 +42,7 @@ test('character studio: equipped layers stay independent, and public review neve
 test('review bundle contains no private server modules and is built from the actual character studio',()=>{
  const b=json('docs/character-phase-2/review-bundle.json');const s=JSON.stringify(b);assert.match(s,/character-studio.tsx/);assert.doesNotMatch(s,/app\/actions\/|lib\/db\.|lib\/auth\./)
 })
+
+test('world review clips the foreground deck without a focus-scroll container in all three worlds',()=>{
+ const css=readFileSync('src/app/art-preview/preview.css','utf8');assert.match(css,/\.pa-hero\{overflow:clip\}/);assert.doesNotMatch(css,/\.pa-hero\{overflow:hidden\}/);assert.match(css,/data-world="boot-sector"/);assert.match(css,/foreground-deck\.webp/);assert.doesNotMatch(css,/:not\(\[data-world="boot-sector"\]\)/)
+})

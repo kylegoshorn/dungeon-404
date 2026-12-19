@@ -12,6 +12,6 @@
 .pa-hero .pa-portrait{filter:drop-shadow(1px 0 2px var(--stage-glow)) drop-shadow(0 5px 4px #0006)}
 .pa-hero aside{padding:18px;background:linear-gradient(120deg,#101723ed,#101723b0);border:1px solid #a8a8c033;border-top:2px solid var(--stage-light);border-radius:10px;box-shadow:0 12px 24px #0005}
 
-.pa-hero{overflow:hidden}
+.pa-hero{overflow:clip}
 
 .pa-hero[data-world="boot-sector"]{--stage-light:#f2a93b;--stage-glow:#d38a2a44}
