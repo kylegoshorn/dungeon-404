@@ -14,7 +14,7 @@ import { loadPrefs, play, reducedMotion } from '@/lib/client/sfx'
 import { nudge } from '@/lib/client/hall'
 
 type Box = { id: string; box_id: string; source: string; name: string; data: Record<string, unknown> }
-type Result = { item: ContentLike & { rarity: string; description?: string }; rarity: Rarity; duplicate: boolean; salvage: number; boxName: string }
+type Result = { item: ContentLike & { rarity: string; description?: string }; rarity: Rarity; duplicate: boolean; salvage: number; boxName: string; alreadyOpened: boolean }
 const crateOf = (b: Box): BoxLike => ({ id: b.box_id, name: b.name, tier: Number(b.data.tier) || 1, color: String(b.data.color ?? ''), label: String(b.data.label ?? '') })
 const wait = (ms: number, skip: { current: (() => void) | null }) => new Promise<void>(res => { skip.current = res; setTimeout(res, ms) })
 
@@ -27,12 +27,14 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
   // Not a transition: React holds back state updates made inside an async transition until it finishes,
   // which would hide the opening and signal stages. A plain busy flag keeps each stage visible as it happens.
   const [pending, setPending] = useState(false)
+  const opening = useRef(false)
   const skip = useRef<(() => void) | null>(null)
 
   const open = async (box: Box) => {
-    if (pending) return
+    if (opening.current) return
+    opening.current = true
     setPending(true)
-    try { await run(box) } finally { setPending(false) }
+    try { await run(box) } finally { opening.current = false; setPending(false) }
   }
   const run = async (box: Box) => {
     setError(''); setActive(box); setResult(null)
@@ -42,6 +44,9 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
     if (!r.ok) { setStage('idle'); setError(r.error); play('error'); return }
     const data = r.data as unknown as Result
     setResult(data)
+    // A retried request returns the stored result without issuing another award or announcement.
+    // Show it immediately, without replaying reveal audio or prompting H.A.L.L. again.
+    if (data.alreadyOpened) { setStage('reveal'); router.refresh(); return }
     // The item is already decided. Rarer items get a short, skippable "signal" beat; nothing else is shown first.
     const plan = revealPlan(data.rarity)
     if (plan.signalMs && !fast) { setStage('signal'); play('sting'); await wait(plan.signalMs, skip) }
