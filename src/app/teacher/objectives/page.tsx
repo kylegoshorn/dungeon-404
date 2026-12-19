@@ -6,12 +6,12 @@ import { Objectives } from './objectives'
 
 export const metadata = { title: 'Objectives' }
 
-export default async function ObjectivesPage({ searchParams }: { searchParams: Promise<{ c?: string; o?: string }> }) {
+export default async function ObjectivesPage({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string; o?: string }> }) {
   const user = await requireStaff()
-  const { c, o } = await searchParams
+  const { c, o, grade } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, c)
+  const cls = await pickClass(classes, c, grade)
   if (!cls) return <p>No classes.</p>
   const cfg = await getConfig(db)
   const season = await activeSeasonId(db)

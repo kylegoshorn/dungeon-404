@@ -1,3 +1,25 @@
+# Classroom and weekly grading verification — 2026-12-19
+
+Branch: feature/january-classroom-readiness; starting commit f1e4ff9bbf01c379803b446ec58fa6bf1c707370. All tests used isolated fictional data with DATABASE_URL and VERCEL unset. No production or existing hosted database changes, production deployment, or real student records.
+
+## Completed
+
+- Audited grade-first selection. Daily seating and Bell Work entry points use `classGate`; additional single-class teacher pages used a remembered class even when a grade was supplied. The shared single-class resolver now honors an explicit authorized grade, retains explicit class precedence and returns no class for an unavailable grade. Updated affected teacher pages and added regression coverage. A fictional teacher browser check showed seventh-grade project-help data with seventh grade selected. Other class-scoped routes and all multi-period interactions still need a full browser audit.
+- The existing Weekly Grading Center, pseudonymous workbook and manual Gemini CSV workflow were retained rather than rebuilt. It supports preview/import, teacher review and approval, and Canvas mapping. Workbook generation now always includes all six requested sheets; Progress History shows a notice rather than history when the teacher opts out. The prompt and sheet name use “Instructions & Rubric”. See `docs/CLASSROOM_REUSE.md` for the CSV header, Canvas mapping caveat and Miller reuse dependencies.
+- Synthetic automated tests generated and inspected a workbook, exercised response import, validation and teacher approval, and covered gradebook mapping/export. Eight Canvas tests passed. An actual Canvas gradebook and a real Canvas import were not tested; teacher mapping and a sandbox course verification remain necessary. The local Canvas mapping screen's approval is separate from persisted Weekly Grading Center approvals; verify the desired complete teacher workflow before classroom use.
+- Tests cover synthetic pacing-workbook import and application, pacing progression/closures, display synchronization, and standard, Wednesday and delay Bell Work windows. A browser walkthrough selecting an imported pacing-guide lesson is still outstanding. Earlier fictional browser rehearsal verified the display, attendance, on-time/late Bell Work and check-ins; not all were repeated in this session.
+- Final full regression: 330 tests, 329 passed, 0 failed, 1 skipped (PDF extraction: `pdftotext` unavailable). Focused grading, curriculum, schedule and grade-scope tests: 16/16. Canvas tests: 8/8. TypeScript and the final production build passed. Tests ran in a disposable Node 24 sandbox although the project specifies Node 22.
+
+## Remaining / setup
+
+- iPad portrait/landscape and WebKit/Safari were not verified in this session. A previous isolated desktop browser rehearsal is not a physical iPad test.
+- No persistent isolated preview is established. Supabase's prior project-create response was only `INVALID_ARGUMENT`; the exact cause remains unknown, and the creation attempt was not repeated. The organization has two active free projects, which may be relevant to the free-project limit. Do not pause, delete or reuse them.
+- For a persistent test preview, obtain a separate empty non-production Postgres database with no paid commitment, identify both its project and the production project, and configure `DATABASE_URL` plus distinct test authentication secrets for **only** the classroom-readiness branch preview in Vercel. Keep secrets in Vercel, not GitHub or chat. Verify the effective deployment points to the test database, test accounts are synthetic, and automatic migration settings are safe before applying any migrations to the verified empty test target. Never use the existing preview for student-data writes while isolation is unproven.
+- Verify Canvas using a fictional/sandbox course export, the imported pacing-guide selection in browser, teacher approvals through the intended export path, and physical iPad Safari on school Wi-Fi. Do not use real student records for testing. Complete the skipped PDF test with Poppler.
+- Miller Bell Work is future work. `docs/CLASSROOM_REUSE.md` identifies current coupling and schema prerequisites; it is not a claim that these modules are drop-in or that the other application has been changed.
+
+---
+
 # Isolated classroom verification — 2026-12-19
 
 The user approved a separate Supabase project at $0/month. The create-project call returned `INVALID_ARGUMENT`; no new project appeared in the organization listing. The error did not identify the cause, so do not assert that the free-project limit caused it. Existing projects were not paused, deleted, repurposed or modified. Vercel preview database isolation remains unverified.

@@ -9,11 +9,11 @@ import { HallControls } from './controls'
 
 export const metadata = { title: 'Hall of Legends' }
 
-export default async function TeacherLegends({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+export default async function TeacherLegends({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string }> }) {
   const user = await requireStaff()
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, (await searchParams).c)
+  const cls = await pickClass(classes, (await searchParams).c, (await searchParams).grade)
   if (!cls) return <p className="notice">No authorized classroom.</p>
   const head = <div className="page-head"><div><div className="kicker">{String(cls.name)} · Recognition</div><h1>Hall of Legends</h1></div><Link className="btn sm" href={`/teacher/awards?c=${cls.id}`}>Weekly Awards</Link></div>
   if (!(await recognitionReady(db))) return <div className="stack">{head}<p className="notice warn" role="status">{MIGRATION_NOTICE}</p></div>

@@ -34,8 +34,10 @@ export function resolveScope(classes: ScopeClass[], url: { c?: string | null; gr
 
 /** For pages that always work on one class (the older tools): the remembered class if it is in the selected grade,
  *  otherwise that grade's first class. The toolbar shows exactly this class, so nothing is chosen invisibly. */
-export function resolveClass(classes: ScopeClass[], wanted: string | null | undefined, saved: Remembered = {}): ScopeClass | null {
-  const s = resolveScope(classes, { c: wanted }, saved)
+export function resolveClass(classes: ScopeClass[], wanted: string | null | undefined, saved: Remembered = {}, grade?: string | null): ScopeClass | null {
+  // An explicit grade must never fall back to an unrelated remembered classroom.
+  if (!wanted && grade && !gradesOf(classes).includes(grade)) return null
+  const s = resolveScope(classes, { c: wanted, grade }, saved)
   if (!s) return null
   if (s.cls) return s.cls
   const remembered = classes.find(c => c.id === saved.cls && c.grade === s.grade)

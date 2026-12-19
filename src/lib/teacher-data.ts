@@ -21,8 +21,8 @@ async function remembered() {
 }
 
 /** One class for the single-class tools: `?c=`, else the remembered class within the selected grade (see lib/scope). */
-export async function pickClass(classes: Row[], wanted?: string | null): Promise<(Row & { id: string }) | null> {
-  const r = resolveClass(classes.map(asScope), wanted, await remembered())
+export async function pickClass(classes: Row[], wanted?: string | null, grade?: string | null): Promise<(Row & { id: string }) | null> {
+  const r = resolveClass(classes.map(asScope), wanted, await remembered(), grade)
   return (r ? classes.find(c => String(c.id) === r.id) ?? null : null) as (Row & { id: string }) | null
 }
 

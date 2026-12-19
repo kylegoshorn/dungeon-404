@@ -9,12 +9,12 @@ type View = 'Command Deck' | 'Class Rosters' | 'Recent Activity'
 
 /** `grade`: a whole grade's class periods in one roster (each student tagged with their period). Bulk XP that
  *  spans more than one class period asks for confirmation naming every affected period. */
-export async function ClassroomDeck({ searchParams,view,embedded=false,grade,addStudent=!embedded }: { searchParams: Promise<{ c?: string }>; view:View; embedded?: boolean; addStudent?: boolean; grade?: { label: string; classes: { id: string; name: string; period?: string | null }[] } }) {
+export async function ClassroomDeck({ searchParams,view,embedded=false,grade,addStudent=!embedded }: { searchParams: Promise<{ c?: string; grade?: string }>; view:View; embedded?: boolean; addStudent?: boolean; grade?: { label: string; classes: { id: string; name: string; period?: string | null }[] } }) {
   const user = await requireStaff()
-  const { c } = await searchParams
+  const { c, grade: requestedGrade } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, c)
+  const cls = await pickClass(classes, c, requestedGrade)
   if (!cls) return <div className="panel"><h1>No classes yet</h1><p className="muted">Ask an administrator to create a classroom.</p></div>
   // Only classrooms this teacher is authorized for (staffClassrooms), never a free-form list.
   const allowed = new Set(classes.map(k => String(k.id)))

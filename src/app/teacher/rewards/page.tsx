@@ -5,12 +5,12 @@ import { Rewards } from './rewards'
 
 export const metadata = { title: 'Achievements & Loot' }
 
-export default async function RewardsPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+export default async function RewardsPage({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string }> }) {
   const user = await requireStaff()
-  const { c } = await searchParams
+  const { c, grade } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, c)
+  const cls = await pickClass(classes, c, grade)
   if (!cls) return <p>No classes.</p>
   const [roster, achievements, boxes, earned] = await Promise.all([
     rosterFor(db, cls.id),

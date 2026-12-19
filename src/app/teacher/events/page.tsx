@@ -5,12 +5,12 @@ import { Events } from './events'
 
 export const metadata = { title: 'Classroom Events' }
 
-export default async function EventsPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string }> }) {
   const user = await requireStaff()
-  const { c } = await searchParams
+  const { c, grade } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, c)
+  const cls = await pickClass(classes, c, grade)
   const ids = classes.map(x => x.id as string)
   const [templates, rewards, events] = await Promise.all([
     db.query<Row>(`select id, name, description, data from content where kind = 'event' and status = 'published' order by sort_order`),

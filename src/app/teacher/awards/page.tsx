@@ -9,11 +9,11 @@ import { AwardsDesk } from './desk'
 
 export const metadata = { title: 'Weekly Awards' }
 
-export default async function AwardsPage({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+export default async function AwardsPage({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string }> }) {
   const user = await requireStaff()
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, (await searchParams).c)
+  const cls = await pickClass(classes, (await searchParams).c, (await searchParams).grade)
   if (!cls) return <p className="notice">No authorized classroom.</p>
   const head = (
     <div className="page-head"><div><div className="kicker">{String(cls.name)} · Recognition</div><h1>Weekly Awards</h1></div></div>

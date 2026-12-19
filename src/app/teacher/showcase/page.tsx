@@ -9,11 +9,11 @@ import { ShowcaseQueue } from './queue'
 
 export const metadata = { title: 'Student Showcase' }
 
-export default async function TeacherShowcase({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+export default async function TeacherShowcase({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string }> }) {
   const user = await requireStaff()
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, (await searchParams).c)
+  const cls = await pickClass(classes, (await searchParams).c, (await searchParams).grade)
   if (!cls) return <p className="notice">No authorized classroom.</p>
   const entries = await teacherShowcase(db, user, cls.id)
   const head = <div className="page-head"><div><div className="kicker">{String(cls.name)} · Recognition</div><h1>Student Showcase</h1></div></div>

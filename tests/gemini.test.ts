@@ -42,6 +42,10 @@ test('weekly workbook: pseudonymous, chronological, exact text, missing rows, pr
     // The batch list (Gemini Workflow page) counts the snapshot's daily rows on real Postgres too.
     const listed = await listBatches(db, teacher)
     assert.equal(listed.length, 1); assert.equal(listed[0].id, out.batchId); assert.equal(listed[0].rows, out.rows); assert.equal(listed[0].imported, 0)
+    const privateExport = await db.tx(q => createBatch(q, teacher, { classroomIds: [cls.id], seasonId: season, week: 5, policyId: policy.id, includeHistory: false }))
+    const privateFiles = unzip(privateExport.workbook)
+    assert.match(privateFiles.get('xl/workbook.xml')!, /name="Progress History"/)
+    assert.match([...privateFiles.values()].join(' '), /History omitted by teacher selection/)
     await assert.rejects(() => listBatches(db, { id: students[0], role: 'student' } as SessionUser))
     assert.equal(out.fileName, 'Grade_8_World_2_Week_5_Bell_Work.xlsx')
     assert.match(out.prompt, new RegExp(out.batchId)); assert.match(out.prompt, new RegExp(RETURN_HEADER.join(',')))
@@ -49,7 +53,7 @@ test('weekly workbook: pseudonymous, chronological, exact text, missing rows, pr
 
     const files = unzip(out.workbook)
     const wb = files.get('xl/workbook.xml')!
-    for (const name of ['Instructions and Rubric', 'Weekly Questions', 'Student Responses', 'Weekly Summary', 'Progress History', 'Review Flags']) assert.ok(wb.includes(`name="${name}"`), name)
+    for (const name of ['Instructions &amp; Rubric', 'Weekly Questions', 'Student Responses', 'Weekly Summary', 'Progress History', 'Review Flags']) assert.ok(wb.includes(`name="${name}"`), name)
     const responses = files.get('xl/worksheets/sheet3.xml')!
     assert.ok(responses.includes('=1+1 is two'), 'student text is exact')
     assert.ok(!/<f>/.test([...files.values()].join('')), 'no formulas anywhere')

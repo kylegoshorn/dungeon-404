@@ -9,12 +9,12 @@ import { ClassSwitch } from '@/components/recognition/class-switch'
 export const metadata = { title: 'Leaderboards' }
 const LABEL: Record<Period, string> = { week: 'This week', season: 'Season', lifetime: 'Lifetime' }
 
-export default async function TeacherLeaderboards({ searchParams }: { searchParams: Promise<{ c?: string; period?: string }> }) {
+export default async function TeacherLeaderboards({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string; period?: string }> }) {
   const user = await requireStaff()
   const sp = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, sp.c)
+  const cls = await pickClass(classes, sp.c, sp.grade)
   if (!cls) return <p className="notice">No authorized classroom.</p>
   const period = (PERIODS.includes(sp.period as Period) ? sp.period : 'week') as Period
   const [rows, set] = await Promise.all([teacherBoard(db, user, cls.id, period), recognitionSettings(db, cls.id)])

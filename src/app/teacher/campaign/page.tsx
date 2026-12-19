@@ -6,13 +6,13 @@ import { Campaign } from './campaign'
 
 export const metadata = { title: 'Dungeon Campaign' }
 
-export default async function CampaignPage({ searchParams }: { searchParams: Promise<{ g?: string; c?:string }> }) {
+export default async function CampaignPage({ searchParams }: { searchParams: Promise<{ g?: string; c?:string; grade?:string }> }) {
   const user = await requireStaff()
-  const { g,c } = await searchParams
+  const { g,c,grade:requestedGrade } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
   const grades = [...new Set(classes.map(c => c.campaign_grade as string))]
-  const selected=await pickClass(classes,c)
+  const selected=await pickClass(classes,c,requestedGrade)
   const grade = grades.includes(g ?? '') ? g! : selected?.campaign_grade ?? grades[0]
   const [season] = await db.query<Row>(`select id, name, theme, starts_on::text, ends_on::text, carryover from seasons where status = 'active'`)
   const seasons = await db.query<Row>(`select id, name, status, starts_on::text, ends_on::text from seasons order by created_at desc`)

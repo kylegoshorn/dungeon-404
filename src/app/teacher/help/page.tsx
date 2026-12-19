@@ -7,12 +7,12 @@ import { HelpTracker } from './tracker'
 
 export const metadata = { title: 'Project Assistance' }
 
-export default async function HelpPage({ searchParams }: { searchParams: Promise<{ c?: string; p?: string }> }) {
+export default async function HelpPage({ searchParams }: { searchParams: Promise<{ grade?: string; c?: string; p?: string }> }) {
   const user = await requireStaff()
-  const { c, p } = await searchParams
+  const { c, p, grade } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, c)
+  const cls = await pickClass(classes, c, grade)
   if (!cls) return <p>No classes.</p>
   const cfg = await getConfig(db)
   const projects = await campaignProjects(db, cls.campaign_grade)
