@@ -49,6 +49,7 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
         <aside id="equipment" className="panel preview">
           <div className="spotlight"><Avatar size={220} raceArt={raceArt} appearance={appearance} palette={palette} frameArt={eq('frame')?.data?.art as string} backgroundArt={eq('background')?.data?.art as string} headwear={eq('headwear')} accessory={eq('accessory')} label="Your crawler" /></div>
           <div className="mono" style={{ color: 'var(--gold)' }}>« {eq('title')?.name ?? 'No title equipped'} »</div>
+          {eq('companion') && <div style={{ marginTop: '.8rem' }}><ContentArt item={eq('companion')!} size={80} /><div className="dim">Companion: {eq('companion')!.name}</div></div>}
           <fieldset style={{ marginTop: '.8rem' }}><legend>UNIFORM COLOR</legend>
             <div className="row" style={{ gap: '.35rem', justifyContent: 'center' }}>{colors.map(c => (
               <button key={c.id} className="btn xs" aria-pressed={palette === c.data.key} aria-label={c.name} title={c.name} disabled={pending} onClick={() => doPalette(String(c.data.key))} style={{ background: String(c.data.hex), width: 36, height: 36, borderRadius: '50%', border: palette === c.data.key ? '3px solid #fff' : '2px solid #000' }} />))}</div>
@@ -61,11 +62,11 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
           {list.length ? <div className="card-grid">{list.map(i => {
             const r = RARITY[i.rarity as Rarity] ?? RARITY.common
             return (
-              <button key={i.id} className={`ccard ${equipped[slot] === i.id ? 'selected' : ''}`} style={{ ['--rc' as string]: r.color, ['--rg' as string]: r.glow }} disabled={pending} onClick={() => doEquip(i.id)} aria-label={`Equip ${i.name}`}>
+              <button key={i.id} className={`ccard ${equipped[slot] === i.id ? 'selected' : ''}`} style={{ ['--rc' as string]: r.color, ['--rg' as string]: r.glow }} disabled={pending} onClick={() => doEquip(i.id)} aria-pressed={equipped[slot] === i.id} aria-label={`${i.name}, ${equipped[slot] === i.id ? 'equipped' : 'equip'}`}>
                 {equipped[slot] === i.id && <span className="flag">EQUIPPED</span>}
                 <ContentArt item={i} size={72} />
                 <span className="nm">{i.name}</span><RarityBadge rarity={i.rarity} />
-                <span className="sub">{String(i.data.effect ?? i.description).slice(0, 80)}</span>
+                <span className="sub">{i.description}</span>
                 {i.quantity > 1 && <span className="sub mono">×{i.quantity}</span>}
               </button>)
           })}</div> : <p className="muted">Nothing in this category yet. Open Compensation Boxes or craft from the Codex.</p>}

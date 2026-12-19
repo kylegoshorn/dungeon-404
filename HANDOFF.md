@@ -1468,3 +1468,11 @@ Branch `feature/convergence` = `feature/crawler-intake` @ `90d1f4e` merged with 
 - **Orientation:** the "Where to go" step now explains Bell Work.
 - **Migrations:** 001–004 (hosted) → 005, 006 → 007, 008, 009 (Work) → 050 → 060. No cross-dependencies; the rehearsal script now stages 009.
 - **Tests:** 146/146 (shared 105-test baseline counted once: 105 + 36 Claude + 4 Work + 1 convergence).
+
+## Phase III continuation — initial work (2026-12-19)
+
+Branch `feature/premium-loot-experience` begins at `ed37d6022fd67b99ff0686cf3d2135aff693ef11`, confirmed against the GitHub branch listing. Phase III is **not complete**. The existing loot room already opens boxes through the server action and supplies rarity, description, reveal visuals, H.A.L.L. captions, reduced-motion handling and inventory navigation. Preserve that flow and its existing server-side rules.
+
+Focused Phase II and reveal tests: 22 passed. They check all 62 unique 768px transparent portrait files and manifest entries, both appearances, identity behavior, modular equipment and reveal plans. Typecheck and the production build passed after the inventory edit. Browser validation of signed-in behavior and new viewport screenshots remain outstanding; the browser could not connect to the local server. Historical Phase I verification documents describe earlier screenshots and known unrelated suite failures.
+
+Inventory work in progress shows the equipped companion in the character preview, exposes selected state to assistive technology, and displays full descriptions. This does not change unlocks or equipment rules. A single generated Unit 0.9 concept is preserved in `docs/phase-3/drafts/` for review; its antenna/glow reaches the top edge, so it has not been approved, converted, registered, or integrated. Six production-ready companions and 12 equipment icons still need to be delivered. Verify the final inventory changes, complete Phase II browser checks, generate and integrate the approved catalog artwork, update the art manifest and gallery, test the existing reward paths for deduplication, and create a non-production preview. Do not treat this draft as a complete Phase III delivery.
