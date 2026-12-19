@@ -121,6 +121,10 @@
 }
 
 /* --- phones: a compact bottom sheet that never covers most of the screen --- */
+@media (max-width: 900px) {
+  /* On inventory the announcement stays in the page flow, keeping equipment controls reachable. */
+  .toasts.inventory-announcement { position: static; width: 100%; margin-top: 1rem; }
+}
 @media (max-width: 600px) {
   .toast.hall.tx {
     grid-template-columns: auto minmax(0, 1fr);
