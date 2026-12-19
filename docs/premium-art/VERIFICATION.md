@@ -29,3 +29,11 @@ Screenshots here show the **artwork review**, built from the existing ContentArt
 After scrolling through the full review, every image reported complete with a nonzero natural size. Console errors observed were browser-extension metadata messages, not application errors. Responsive tests use real iframe CSS viewports in desktop Chrome, not physical iPad/device emulation.
 
 All panoramas are under 350,000 bytes; all fourteen WebPs total 2,061,802 bytes. Network performance on real school Wi-Fi has not been measured. Reuse uses standard browser asset caching; collection portraits remain lazy-loaded.
+
+## Character grounding follow-up
+
+Teacher feedback identified the floating portrait over distant railings in Worlds 2 and 3. The artwork review now uses an additional original painted foreground deck with a foot-contact shadow and a cyan/violet H.A.L.L. panel; Boot Sector's placement stays unchanged. The sprite is 1152 × 506 RGBA WebP, 139,758 bytes; source/provenance: `foreground-deck.json`. Original fourteen collection assets and gameplay are unchanged. Static export handles webpack font paths as well as Turbopack.
+
+Local production build and its TypeScript step pass; five art/manifest checks pass. Hosted preview of `455bc7d9a767e734439381bbfa51b8853d5921db` is READY: https://dungeon-404-99b2de3rg-degenrates.vercel.app/art-preview.html . Chrome verifies world switching, complete portrait framing and no desktop overflow. The responsive iframe at mobile 390 × 844 also has no horizontal overflow. Existing full-suite baseline above was not rerun for this presentation-only follow-up.
+
+After screenshots: [grounded-code.jpg](grounded-code.jpg), [grounded-nexus.jpg](grounded-nexus.jpg). Earlier screenshots above document the previous composition.
