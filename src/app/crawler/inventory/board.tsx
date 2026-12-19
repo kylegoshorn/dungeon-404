@@ -47,9 +47,8 @@ export function InventoryBoard({ items, colors, equipped: initial, palette: init
       <div className="page-head"><div><div className="kicker">Personal Storage Unit</div><h1>Inventory & Equipment</h1></div><span className="chip">{items.length} collectibles · {salvage} salvage</span></div>
       <div className="select-stage">
         <aside id="equipment" className="panel preview">
-          <div className="spotlight"><Avatar size={220} raceArt={raceArt} appearance={appearance} palette={palette} frameArt={eq('frame')?.data?.art as string} backgroundArt={eq('background')?.data?.art as string} headwear={eq('headwear')} accessory={eq('accessory')} label="Your crawler" /></div>
+          <div className="spotlight" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '.5rem' }}><Avatar size={220} raceArt={raceArt} appearance={appearance} palette={palette} frameArt={eq('frame')?.data?.art as string} backgroundArt={eq('background')?.data?.art as string} headwear={eq('headwear')} accessory={eq('accessory')} label="Your crawler" />{eq('companion') && <div><ContentArt item={eq('companion')!} size={108} /><div className="dim">Companion: {eq('companion')!.name}</div></div>}</div>
           <div className="mono" style={{ color: 'var(--gold)' }}>« {eq('title')?.name ?? 'No title equipped'} »</div>
-          {eq('companion') && <div style={{ marginTop: '.8rem' }}><ContentArt item={eq('companion')!} size={80} /><div className="dim">Companion: {eq('companion')!.name}</div></div>}
           <fieldset style={{ marginTop: '.8rem' }}><legend>UNIFORM COLOR</legend>
             <div className="row" style={{ gap: '.35rem', justifyContent: 'center' }}>{colors.map(c => (
               <button key={c.id} className="btn xs" aria-pressed={palette === c.data.key} aria-label={c.name} title={c.name} disabled={pending} onClick={() => doPalette(String(c.data.key))} style={{ background: String(c.data.hex), width: 36, height: 36, borderRadius: '50%', border: palette === c.data.key ? '3px solid #fff' : '2px solid #000' }} />))}</div>
