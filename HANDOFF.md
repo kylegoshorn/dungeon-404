@@ -1,3 +1,15 @@
+# Hosted classroom readiness — 2026-12-19
+
+**Stopped before authenticated hosted testing: database isolation is not established.** GitHub branch was at 50447a9371443c99a26fbf5ff25e4dc90b58dd5e when inspected. Vercel reported preview deployment `dungeon-404-l2gd18rwy-degenrates.vercel.app` READY for that commit. The project has distinct Preview and Production DATABASE_URL environment-variable entries, both marked sensitive, but their destinations were not verifiable from the available metadata. Separate entries do not prove separate databases. A branch-specific variable listing returned none. Do not sign into this preview or create records until the effective deployment database is independently identified and confirmed isolated from production; also confirm automatic migration is disabled for the test environment. No hosted student records were accessed and no hosted migration or production deployment was performed.
+
+Previous isolated PGlite demo rehearsal remains valid as described below. Normal teacher/student credentials, existing curriculum lesson selection, hosted display/attendance/Bell Work, and physical or emulated iPad Safari remain unverified. No application changes or fixes were made during this check. The previous report of 110 passing tests was not rerun.
+
+Next: establish a separately identifiable non-production database and synthetic accounts, verify effective preview settings and migration behavior, then run the hosted authentication, lesson, projector, attendance and on-time/late Bell Work checks. On a physical iPad, test Safari portrait and landscape, keyboard/touch, countdown, submission confirmation, and teacher visibility using synthetic accounts only.
+
+Google Sheets/Gemini grading is future work. Reconcile the two existing design handoffs' differing API contracts; verify school Workspace/Gemini access and data permissions; design teacher-scoped export/import with idempotent draft suggestions and explicit teacher approval; then implement and test with synthetic data and approved schema changes. Do not assume either proposal is implemented.
+
+---
+
 # Fictional classroom rehearsal — 2026-12-19
 
 Tested application commit: 93198f3f317e6df9d69b665a6da6bbe13681590c, branch feature/january-classroom-readiness. A disposable isolated environment used an automatically initialized local fictional PGlite database; no hosted or production database or student records were used. Its synthetic records disappear when the temporary environment stops.
