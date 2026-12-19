@@ -222,5 +222,103 @@
     "source": "/workspace/scratch/e9d015fa7598/recovered-phase2/Dungeon Crawler Kyle/Cyan-seamed stone golem.png",
     "recovered": true,
     "prompt": "Recovered original generated portrait from the interrupted Phase II batch. Premium original painterly 3D, species-native anatomy, matching boy/girl designs, amber key and violet fill, full body, genuine transparency, no text/logos/known franchises. See generation prompts in conversation and Phase II records."
+  },
+  {
+    "id": "race-capybara-boy",
+    "race": "capybara",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-d3872af0-95cb-4658-8fbf-892dc80d8dfd.png",
+    "prompt": "Generate the BOY APPEARANCE counterpart of this original fictional capybara crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-cosmic-blob-boy",
+    "race": "cosmic-blob",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-a6b50a42-f1db-4bda-8a8f-aebe099107d1.png",
+    "prompt": "Premium original BOY APPEARANCE character for Dungeon 404, a humorous family-friendly industrial science-fiction classroom RPG. An amorphous translucent midnight-violet cosmic blob with suspended stars and glitter, a warm inner galaxy core and friendly eyes, soft floating arm lobes and flowing lower lobes rather than human legs; a small silver utility band on its surface. Rich tactile materials and distinct species anatomy, not the same human body in a different head. No generic human jumpsuit or standard cap. Detailed stylized painterly 3D collectible game artwork, warm amber key light, violet fill and subtle rim, friendly expressive youthful fictional personality. Relaxed three-quarter view, full body and all extremities visible with generous 10% margins, subject about 80% of square frame. TRUE transparent background; no floor or ground shadow blob, no text, logos, brands, copied franchises, gore, horror or sexualization."
+  },
+  {
+    "id": "race-crabfolk-girl",
+    "race": "crabfolk",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-bef4516d-c7cd-46af-bec2-ad163387da7c.png",
+    "prompt": "Generate the GIRL APPEARANCE counterpart of this original fictional crabfolk crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-duckfolk-boy",
+    "race": "duckfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-ff51cb6d-fda7-4b4c-be0a-69831276458c.png",
+    "prompt": "Generate the BOY APPEARANCE counterpart of this original fictional duckfolk crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-enchanted-teddy-bear-boy",
+    "race": "enchanted-teddy-bear",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-c9601837-08df-4be8-8e5d-f31fc7a5a062.png",
+    "prompt": "Premium original BOY APPEARANCE character for Dungeon 404, a humorous family-friendly industrial science-fiction classroom RPG. A squat living warm-brown plush teddy bear, oversized round head, round ears, button-like friendly eyes, stitched muzzle, short padded paws and visible repairs. Navy explorer scarf, stitched amber utility pockets and tiny brass badge. Rich tactile materials and distinct species anatomy, not the same human body in a different head. No generic human jumpsuit or standard cap. Detailed stylized painterly 3D collectible game artwork, warm amber key light, violet fill and subtle rim, friendly expressive youthful fictional personality. Relaxed three-quarter view, full body and all extremities visible with generous 10% margins, subject about 80% of square frame. TRUE transparent background; no floor or ground shadow blob, no text, logos, brands, copied franchises, gore, horror or sexualization."
+  },
+  {
+    "id": "race-frogfolk-boy",
+    "race": "frogfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-1224a964-69d6-4e85-b7e6-f8d84f0683b9.png",
+    "prompt": "Generate the BOY APPEARANCE counterpart of this original fictional frogfolk crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-living-toast-boy",
+    "race": "living-toast",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-9fc7a8b1-3d6d-4f12-ba5d-3b68d620792f.png",
+    "prompt": "Premium original BOY APPEARANCE character for Dungeon 404, a humorous family-friendly industrial science-fiction classroom RPG. A thick golden-brown slice of toast with crunchy crust, porous toasted material, friendly face ON the bread, small butter pat tilted on top, short bread arms and stubby toasted feet. Small plum utility strap, no human head or torso. Rich tactile materials and distinct species anatomy, not the same human body in a different head. No generic human jumpsuit or standard cap. Detailed stylized painterly 3D collectible game artwork, warm amber key light, violet fill and subtle rim, friendly expressive youthful fictional personality. Relaxed three-quarter view, full body and all extremities visible with generous 10% margins, subject about 80% of square frame. TRUE transparent background; no floor or ground shadow blob, no text, logos, brands, copied franchises, gore, horror or sexualization."
+  },
+  {
+    "id": "race-lizardfolk-boy",
+    "race": "lizardfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-b944e804-2f6f-4255-83ab-ca7c5d5806fd.png",
+    "prompt": "Generate the BOY APPEARANCE counterpart of this original fictional lizardfolk crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-miniature-dragon-girl",
+    "race": "miniature-dragon",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-aefccb35-dbde-45f5-bccb-097b6259c5ea.png",
+    "prompt": "Generate the GIRL APPEARANCE counterpart of this original fictional miniature-dragon crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-mushroomfolk-boy",
+    "race": "mushroomfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-2f1a59d6-724c-48bf-8179-d641e59e3a81.png",
+    "prompt": "Generate the BOY APPEARANCE counterpart of this original fictional mushroomfolk crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-octopusfolk-girl",
+    "race": "octopusfolk",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-5ee4d298-8089-4b1a-aa53-3e0a6bfb838a.png",
+    "prompt": "Generate the GIRL APPEARANCE counterpart of this original fictional octopusfolk crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-raccoonfolk-boy",
+    "race": "raccoonfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-1eb804d3-7932-4766-a1e3-996792f4b5f3.png",
+    "prompt": "Premium original BOY APPEARANCE character for Dungeon 404, a humorous family-friendly industrial science-fiction classroom RPG. A compact upright fluffy gray raccoon, masked eyes, pointed muzzle, big ringed bushy tail and paw feet; patched navy scavenger harness with amber scarf and brass utility satchels. No human body. Rich tactile materials and distinct species anatomy, not the same human body in a different head. No generic human jumpsuit or standard cap. Detailed stylized painterly 3D collectible game artwork, warm amber key light, violet fill and subtle rim, friendly expressive youthful fictional personality. Relaxed three-quarter view, full body and all extremities visible with generous 10% margins, subject about 80% of square frame. TRUE transparent background; no floor or ground shadow blob, no text, logos, brands, copied franchises, gore, horror or sexualization."
+  },
+  {
+    "id": "race-sentient-cardboard-box-girl",
+    "race": "sentient-cardboard-box",
+    "appearance": "girl",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-e6ec1ea5-0301-4809-8648-773647deb1bd.png",
+    "prompt": "Generate the GIRL APPEARANCE counterpart of this original fictional sentient-cardboard-box crawler. Preserve its species-native anatomy, body proportions, costume, materials, color palette, camera view and premium painterly 3D rendering. Give the counterpart a distinct friendly expression and small original hair/crest or fabric-accent details appropriate to this creature; boy version can have shorter fur/crest and no flower ornaments, girl version can use a subtle plum accent. Equal clothing coverage and detail, never sexualized. Do not replace a nonhuman body with human anatomy. Complete full body including all limbs, antennae, tail, shell or wings, with 10% clear margins on every edge; subject about 80% of square frame. Warm amber key light, cool violet fill, three-quarter relaxed pose. TRUE transparent background. No floor, shadow blob, writing, logos, real people, copied franchise characters, gore or horror."
+  },
+  {
+    "id": "race-snailfolk-boy",
+    "race": "snailfolk",
+    "appearance": "boy",
+    "source": "/workspace/scratch/e9d015fa7598/generated_images/exec-4091f0b9-82de-4f34-a56c-c9271666535a.png",
+    "prompt": "Premium original BOY APPEARANCE character for Dungeon 404, a humorous family-friendly industrial science-fiction classroom RPG. A soft turquoise snail creature with tall expressive eye stalks, big copper-brown spiral shell, tiny upper feeler hands and one broad soft lower foot instead of human legs; postal utility harness around the shell and a small satchel. Rich tactile materials and distinct species anatomy, not the same human body in a different head. No generic human jumpsuit or standard cap. Detailed stylized painterly 3D collectible game artwork, warm amber key light, violet fill and subtle rim, friendly expressive youthful fictional personality. Relaxed three-quarter view, full body and all extremities visible with generous 10% margins, subject about 80% of square frame. TRUE transparent background; no floor or ground shadow blob, no text, logos, brands, copied franchises, gore, horror or sexualization."
   }
 ]

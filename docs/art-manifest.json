@@ -840,10 +840,10 @@
     "group": "Appearance portraits",
     "name": "Raccoonfolk (boy character)",
     "path": "/art/crawl/race-raccoonfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -954,10 +954,10 @@
     "group": "Appearance portraits",
     "name": "Capybara (boy character)",
     "path": "/art/crawl/race-capybara-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -992,10 +992,10 @@
     "group": "Appearance portraits",
     "name": "Duckfolk (boy character)",
     "path": "/art/crawl/race-duckfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1030,10 +1030,10 @@
     "group": "Appearance portraits",
     "name": "Mushroomfolk (boy character)",
     "path": "/art/crawl/race-mushroomfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1068,10 +1068,10 @@
     "group": "Appearance portraits",
     "name": "Lizardfolk (boy character)",
     "path": "/art/crawl/race-lizardfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1106,10 +1106,10 @@
     "group": "Appearance portraits",
     "name": "Frogfolk (boy character)",
     "path": "/art/crawl/race-frogfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1353,10 +1353,10 @@
     "group": "Appearance portraits",
     "name": "Octopusfolk (girl character)",
     "path": "/art/crawl/race-octopusfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1372,10 +1372,10 @@
     "group": "Appearance portraits",
     "name": "Snailfolk (boy character)",
     "path": "/art/crawl/race-snailfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1429,10 +1429,10 @@
     "group": "Appearance portraits",
     "name": "Sentient Cardboard Box (girl character)",
     "path": "/art/crawl/race-sentient-cardboard-box-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1448,10 +1448,10 @@
     "group": "Appearance portraits",
     "name": "Living Toast (boy character)",
     "path": "/art/crawl/race-living-toast-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1543,10 +1543,10 @@
     "group": "Appearance portraits",
     "name": "Crabfolk (girl character)",
     "path": "/art/crawl/race-crabfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1581,10 +1581,10 @@
     "group": "Appearance portraits",
     "name": "Miniature Dragon (girl character)",
     "path": "/art/crawl/race-miniature-dragon-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1600,10 +1600,10 @@
     "group": "Appearance portraits",
     "name": "Cosmic Blob (boy character)",
     "path": "/art/crawl/race-cosmic-blob-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1638,10 +1638,10 @@
     "group": "Appearance portraits",
     "name": "Enchanted Teddy Bear (boy character)",
     "path": "/art/crawl/race-enchanted-teddy-bear-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
