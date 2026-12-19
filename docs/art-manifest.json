@@ -859,10 +859,10 @@
     "group": "Appearance portraits",
     "name": "Raccoonfolk (girl character)",
     "path": "/art/crawl/race-raccoonfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -897,10 +897,10 @@
     "group": "Appearance portraits",
     "name": "Alien (girl character)",
     "path": "/art/crawl/race-alien-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -916,10 +916,10 @@
     "group": "Appearance portraits",
     "name": "Sentient Potato (boy character)",
     "path": "/art/crawl/race-sentient-potato-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1391,10 +1391,10 @@
     "group": "Appearance portraits",
     "name": "Snailfolk (girl character)",
     "path": "/art/crawl/race-snailfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1467,10 +1467,10 @@
     "group": "Appearance portraits",
     "name": "Living Toast (girl character)",
     "path": "/art/crawl/race-living-toast-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1486,10 +1486,10 @@
     "group": "Appearance portraits",
     "name": "Animated Sock (boy character)",
     "path": "/art/crawl/race-animated-sock-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1505,10 +1505,10 @@
     "group": "Appearance portraits",
     "name": "Animated Sock (girl character)",
     "path": "/art/crawl/race-animated-sock-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1619,10 +1619,10 @@
     "group": "Appearance portraits",
     "name": "Cosmic Blob (girl character)",
     "path": "/art/crawl/race-cosmic-blob-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1657,10 +1657,10 @@
     "group": "Appearance portraits",
     "name": "Enchanted Teddy Bear (girl character)",
     "path": "/art/crawl/race-enchanted-teddy-bear-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1676,10 +1676,10 @@
     "group": "Appearance portraits",
     "name": "Sentient Trash Can (boy character)",
     "path": "/art/crawl/race-sentient-trash-can-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -1695,10 +1695,10 @@
     "group": "Appearance portraits",
     "name": "Sentient Trash Can (girl character)",
     "path": "/art/crawl/race-sentient-trash-can-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,

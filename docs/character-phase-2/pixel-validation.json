@@ -1,0 +1,998 @@
+{
+  "total": 62,
+  "all_valid": true,
+  "portraits": [
+    {
+      "id": "race-human-boy",
+      "path": "public/art/crawl/race-human-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 483911,
+      "subject_bounds": [
+        268,
+        54,
+        503,
+        714
+      ],
+      "bytes": 67104,
+      "sha256": "6c5285dca17aaa4dfe78a1130deb020853b0bb122c2108d39ddd4ccf9d27b9f5"
+    },
+    {
+      "id": "race-human-girl",
+      "path": "public/art/crawl/race-human-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 483491,
+      "subject_bounds": [
+        274,
+        48,
+        506,
+        715
+      ],
+      "bytes": 68856,
+      "sha256": "52193467e3ef4f144b35bc79ed1aac3627563b05864c3b394b935b4d2e5819b8"
+    },
+    {
+      "id": "race-robot-boy",
+      "path": "public/art/crawl/race-robot-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 478808,
+      "subject_bounds": [
+        261,
+        47,
+        503,
+        719
+      ],
+      "bytes": 74328,
+      "sha256": "485aaef971ec54fb0045add9d64e2f6ec57168819e160539dc15ccc87c02da2d"
+    },
+    {
+      "id": "race-robot-girl",
+      "path": "public/art/crawl/race-robot-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 474879,
+      "subject_bounds": [
+        262,
+        55,
+        511,
+        720
+      ],
+      "bytes": 72690,
+      "sha256": "412e2c22688f410e6ec9dd22a4683fc5b81138b4f1ae3eb360a65b5b760cfc16"
+    },
+    {
+      "id": "race-slime-boy",
+      "path": "public/art/crawl/race-slime-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 325207,
+      "subject_bounds": [
+        91,
+        47,
+        677,
+        721
+      ],
+      "bytes": 116174,
+      "sha256": "dbd19bf2650b9ad5ca630ab82b2083cd278614997db205313731c67f8d31bbaa"
+    },
+    {
+      "id": "race-slime-girl",
+      "path": "public/art/crawl/race-slime-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 324430,
+      "subject_bounds": [
+        90,
+        46,
+        678,
+        722
+      ],
+      "bytes": 109552,
+      "sha256": "d971dad4727f5ed0bb743bd84158644b6c24d298162b4ee757b82e3fcbe20fc7"
+    },
+    {
+      "id": "race-goosefolk-boy",
+      "path": "public/art/crawl/race-goosefolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 478339,
+      "subject_bounds": [
+        239,
+        52,
+        507,
+        720
+      ],
+      "bytes": 65968,
+      "sha256": "d1a709d9bf9bcbe2b1f2ed5972dd5b1b0771c681219b350991966e5359b67937"
+    },
+    {
+      "id": "race-goosefolk-girl",
+      "path": "public/art/crawl/race-goosefolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 475055,
+      "subject_bounds": [
+        246,
+        51,
+        522,
+        715
+      ],
+      "bytes": 67028,
+      "sha256": "c07e1401041839e5fa4b59fd09a1c3ef9f45d5765b9f5dfba826d6aa35065ff3"
+    },
+    {
+      "id": "race-catfolk-boy",
+      "path": "public/art/crawl/race-catfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 474635,
+      "subject_bounds": [
+        214,
+        46,
+        553,
+        722
+      ],
+      "bytes": 78736,
+      "sha256": "48bbfc5536d3869b3666ab641d22eeb3a2ee34fe1331a2f5e78390d7ce2446ba"
+    },
+    {
+      "id": "race-catfolk-girl",
+      "path": "public/art/crawl/race-catfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 467475,
+      "subject_bounds": [
+        213,
+        46,
+        555,
+        722
+      ],
+      "bytes": 82876,
+      "sha256": "68ae74eef42fafa434a06639ffa747a87a4b6d79a3370cfa5733090fe9f6f761"
+    },
+    {
+      "id": "race-skeleton-boy",
+      "path": "public/art/crawl/race-skeleton-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 471480,
+      "subject_bounds": [
+        258,
+        46,
+        510,
+        722
+      ],
+      "bytes": 75562,
+      "sha256": "1fe1046f2720fd7b3d1d34b622e4597117ad586fa4ba94e1d6a4517712247726"
+    },
+    {
+      "id": "race-skeleton-girl",
+      "path": "public/art/crawl/race-skeleton-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 464643,
+      "subject_bounds": [
+        257,
+        46,
+        511,
+        722
+      ],
+      "bytes": 79718,
+      "sha256": "ab70bc7c602065b5796d3687558fde443bfcc9931f5830abd629fd3d1fae2dc4"
+    },
+    {
+      "id": "race-goblin-boy",
+      "path": "public/art/crawl/race-goblin-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 433076,
+      "subject_bounds": [
+        203,
+        46,
+        565,
+        722
+      ],
+      "bytes": 88810,
+      "sha256": "9b3e8e307b43c7f92eba40c1e0fb247ba39831d8827397d533fc7729fd1503ff"
+    },
+    {
+      "id": "race-goblin-girl",
+      "path": "public/art/crawl/race-goblin-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 429787,
+      "subject_bounds": [
+        204,
+        46,
+        563,
+        722
+      ],
+      "bytes": 92644,
+      "sha256": "93cbdd0f722d36e9ec9cc6a0c4112e47685784135ff590d1515654ff5e6f8c4a"
+    },
+    {
+      "id": "race-raccoonfolk-boy",
+      "path": "public/art/crawl/race-raccoonfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 377561,
+      "subject_bounds": [
+        86,
+        46,
+        681,
+        722
+      ],
+      "bytes": 128734,
+      "sha256": "eac83154b9cf1767ecaa7b56eee7077f423236175fea55539aa1cdf72eb5c311"
+    },
+    {
+      "id": "race-raccoonfolk-girl",
+      "path": "public/art/crawl/race-raccoonfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 371035,
+      "subject_bounds": [
+        104,
+        46,
+        663,
+        722
+      ],
+      "bytes": 131982,
+      "sha256": "1d9fd37f8b7d5f1d220032d1e991e3d20b7b3273eb4159088697a15218aa8004"
+    },
+    {
+      "id": "race-alien-boy",
+      "path": "public/art/crawl/race-alien-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 504317,
+      "subject_bounds": [
+        193,
+        46,
+        574,
+        722
+      ],
+      "bytes": 70190,
+      "sha256": "a50426ee2b5ac9cb3239fed788f04776f4b188fe3a1f9421afcac0befb7f89d4"
+    },
+    {
+      "id": "race-alien-girl",
+      "path": "public/art/crawl/race-alien-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 496545,
+      "subject_bounds": [
+        196,
+        46,
+        572,
+        722
+      ],
+      "bytes": 76770,
+      "sha256": "ef346fb303e66bdf64593012b1fe94f8b342ea7890c483d0015a65f0c46747f8"
+    },
+    {
+      "id": "race-sentient-potato-boy",
+      "path": "public/art/crawl/race-sentient-potato-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 341304,
+      "subject_bounds": [
+        85,
+        46,
+        682,
+        722
+      ],
+      "bytes": 119352,
+      "sha256": "6e4e362c497b310fe2827b84a8bf3a4f79cd6638bb0d4faedb069e6443666267"
+    },
+    {
+      "id": "race-sentient-potato-girl",
+      "path": "public/art/crawl/race-sentient-potato-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 353158,
+      "subject_bounds": [
+        100,
+        46,
+        668,
+        722
+      ],
+      "bytes": 124928,
+      "sha256": "6612a8316d7454caf55816bc91a1ab05812b0a668cd9b8148580f2bb114b47da"
+    },
+    {
+      "id": "race-capybara-boy",
+      "path": "public/art/crawl/race-capybara-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 412053,
+      "subject_bounds": [
+        202,
+        47,
+        566,
+        722
+      ],
+      "bytes": 83766,
+      "sha256": "d9e14b20d9f5f3d7ff884ecd9e4fc7bdf6f3f5caed1a17ffceccb3dd77ad3918"
+    },
+    {
+      "id": "race-capybara-girl",
+      "path": "public/art/crawl/race-capybara-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 410267,
+      "subject_bounds": [
+        195,
+        46,
+        573,
+        722
+      ],
+      "bytes": 84530,
+      "sha256": "4eb29000cd38810d4b242166eb7fc4f0689031642f9e78fc7815990f51f5887c"
+    },
+    {
+      "id": "race-duckfolk-boy",
+      "path": "public/art/crawl/race-duckfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 415514,
+      "subject_bounds": [
+        126,
+        46,
+        642,
+        722
+      ],
+      "bytes": 84906,
+      "sha256": "5c3ed18d2f1e3f02a0ff7e79ecdf37e716fda5046ffe52c3cc84038e355677d1"
+    },
+    {
+      "id": "race-duckfolk-girl",
+      "path": "public/art/crawl/race-duckfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 411494,
+      "subject_bounds": [
+        122,
+        46,
+        645,
+        722
+      ],
+      "bytes": 81810,
+      "sha256": "c3dd06f9295aec5db0646210da7181afb8c2777c7c5db5f9f874bcb4fed6e55c"
+    },
+    {
+      "id": "race-mushroomfolk-boy",
+      "path": "public/art/crawl/race-mushroomfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 378933,
+      "subject_bounds": [
+        140,
+        46,
+        627,
+        722
+      ],
+      "bytes": 110356,
+      "sha256": "44d6635bb16a0fa787147a49d0ed7b7977d21b5fa862ea272a5f97d7fee9dcbe"
+    },
+    {
+      "id": "race-mushroomfolk-girl",
+      "path": "public/art/crawl/race-mushroomfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 364794,
+      "subject_bounds": [
+        125,
+        46,
+        642,
+        722
+      ],
+      "bytes": 116642,
+      "sha256": "573a96a92f0e99cbd16447dbc7aead6e5185dd32479eb32872e724d524c43b7c"
+    },
+    {
+      "id": "race-lizardfolk-boy",
+      "path": "public/art/crawl/race-lizardfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 488822,
+      "subject_bounds": [
+        166,
+        46,
+        601,
+        722
+      ],
+      "bytes": 81936,
+      "sha256": "35e9106461d47cc9b08bc432299f5ac1465d0c712b6933a976f0b660799187e1"
+    },
+    {
+      "id": "race-lizardfolk-girl",
+      "path": "public/art/crawl/race-lizardfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 402258,
+      "subject_bounds": [
+        176,
+        46,
+        592,
+        722
+      ],
+      "bytes": 110072,
+      "sha256": "09d18e87e1145b4fa2aeefede5c9721f89bd4b28149c3bd4b6f9d5e794956348"
+    },
+    {
+      "id": "race-frogfolk-boy",
+      "path": "public/art/crawl/race-frogfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 390252,
+      "subject_bounds": [
+        84,
+        46,
+        684,
+        722
+      ],
+      "bytes": 107906,
+      "sha256": "fa1ec7a8289ca001981685de8d5b2b8da5c67091e39fcb23e0bb043670f86150"
+    },
+    {
+      "id": "race-frogfolk-girl",
+      "path": "public/art/crawl/race-frogfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 285046,
+      "subject_bounds": [
+        91,
+        46,
+        676,
+        721
+      ],
+      "bytes": 155842,
+      "sha256": "4009251e2158233bfb25b68a518ae82a48392e30d064dcf49d6f5ab9d9682495"
+    },
+    {
+      "id": "race-rock-golem-boy",
+      "path": "public/art/crawl/race-rock-golem-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 312294,
+      "subject_bounds": [
+        47,
+        46,
+        722,
+        722
+      ],
+      "bytes": 157624,
+      "sha256": "ca96f23d9c3255b11d70433e2cb6826af2cff5016ff99496ca92facbdfede04e"
+    },
+    {
+      "id": "race-rock-golem-girl",
+      "path": "public/art/crawl/race-rock-golem-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 314331,
+      "subject_bounds": [
+        63,
+        46,
+        705,
+        722
+      ],
+      "bytes": 145678,
+      "sha256": "58481a88e238eecab1ee0feac1a8a43ef6d3972fcc56ba48627c140ad5d9b3d7"
+    },
+    {
+      "id": "race-land-shark-boy",
+      "path": "public/art/crawl/race-land-shark-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 358654,
+      "subject_bounds": [
+        80,
+        46,
+        687,
+        721
+      ],
+      "bytes": 79714,
+      "sha256": "3b8c7d1f18ec8856a57b0b4cf0e4a9fe740138264fc42b6e384a777dcbb64a30"
+    },
+    {
+      "id": "race-land-shark-girl",
+      "path": "public/art/crawl/race-land-shark-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 374262,
+      "subject_bounds": [
+        101,
+        46,
+        666,
+        722
+      ],
+      "bytes": 77228,
+      "sha256": "7782f764b59293c40da3280ee179c3f230182d4a8f5ec30cf5fb69b48bc622e4"
+    },
+    {
+      "id": "race-tiny-dinosaur-boy",
+      "path": "public/art/crawl/race-tiny-dinosaur-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 438711,
+      "subject_bounds": [
+        120,
+        46,
+        647,
+        722
+      ],
+      "bytes": 88496,
+      "sha256": "51e88bdb8c1392c1ad8518633243ded7de38522f7664e04b165569289aaa6e5a"
+    },
+    {
+      "id": "race-tiny-dinosaur-girl",
+      "path": "public/art/crawl/race-tiny-dinosaur-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 444426,
+      "subject_bounds": [
+        138,
+        46,
+        629,
+        722
+      ],
+      "bytes": 77496,
+      "sha256": "fa7ac013e5545b4a9efe859b22566b6f2e5726211748ffc8562cb2e630f008f0"
+    },
+    {
+      "id": "race-penguinfolk-boy",
+      "path": "public/art/crawl/race-penguinfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 393383,
+      "subject_bounds": [
+        131,
+        46,
+        637,
+        722
+      ],
+      "bytes": 75212,
+      "sha256": "e13761f0dc5941b427ccec1244c58d9c0b97f266f0859c0f7c79715d00f35355"
+    },
+    {
+      "id": "race-penguinfolk-girl",
+      "path": "public/art/crawl/race-penguinfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 389458,
+      "subject_bounds": [
+        130,
+        46,
+        638,
+        722
+      ],
+      "bytes": 73546,
+      "sha256": "7e59167c15098bcd14d422d34c178c58f3b21aed5da378c0bbe834b3e2fb32db"
+    },
+    {
+      "id": "race-ghost-boy",
+      "path": "public/art/crawl/race-ghost-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 445450,
+      "subject_bounds": [
+        160,
+        46,
+        608,
+        722
+      ],
+      "bytes": 85650,
+      "sha256": "844ae8aff60b7058ead897926598749ff48416c3bd0abd89422eb1e9b6b01787"
+    },
+    {
+      "id": "race-ghost-girl",
+      "path": "public/art/crawl/race-ghost-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 444659,
+      "subject_bounds": [
+        164,
+        46,
+        603,
+        722
+      ],
+      "bytes": 83528,
+      "sha256": "080ca339ff34154f3a4c21a5a0bdbc82b7f3066dc98bf52b6f55f5c9108a68d6"
+    },
+    {
+      "id": "race-octopusfolk-boy",
+      "path": "public/art/crawl/race-octopusfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 314796,
+      "subject_bounds": [
+        49,
+        46,
+        719,
+        721
+      ],
+      "bytes": 158668,
+      "sha256": "5b062b51b0cd5f94ae0ada69dac5bf8c0f18b3620510e223dacd21cafbed5b3d"
+    },
+    {
+      "id": "race-octopusfolk-girl",
+      "path": "public/art/crawl/race-octopusfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 357794,
+      "subject_bounds": [
+        63,
+        46,
+        704,
+        722
+      ],
+      "bytes": 128374,
+      "sha256": "1fa82272373486b341295bc9f8aec5cdfbc6f9862fc91085325c297b0972e5e2"
+    },
+    {
+      "id": "race-snailfolk-boy",
+      "path": "public/art/crawl/race-snailfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 314344,
+      "subject_bounds": [
+        50,
+        46,
+        719,
+        721
+      ],
+      "bytes": 148660,
+      "sha256": "706fedc5d9ca948f0f82249e1597f0860869df23f5de9c1adacdd774867becf8"
+    },
+    {
+      "id": "race-snailfolk-girl",
+      "path": "public/art/crawl/race-snailfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 299642,
+      "subject_bounds": [
+        56,
+        46,
+        712,
+        722
+      ],
+      "bytes": 153752,
+      "sha256": "e944c60a2a2bad2b7fdac2fc12b52dffa65b313fd414f8b4b484b142ef33790c"
+    },
+    {
+      "id": "race-sentient-cardboard-box-boy",
+      "path": "public/art/crawl/race-sentient-cardboard-box-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 292547,
+      "subject_bounds": [
+        46,
+        49,
+        722,
+        721
+      ],
+      "bytes": 126780,
+      "sha256": "6b85ef61bed4eb081e67e38ea32996bac52aa2abfe4b43abb5d029a03b305e00"
+    },
+    {
+      "id": "race-sentient-cardboard-box-girl",
+      "path": "public/art/crawl/race-sentient-cardboard-box-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 277479,
+      "subject_bounds": [
+        55,
+        46,
+        713,
+        722
+      ],
+      "bytes": 132090,
+      "sha256": "7e794f2869d0dc6f47e37505a857c45fec3d7e72ce2fc53eb8c5a8db817ce50e"
+    },
+    {
+      "id": "race-living-toast-boy",
+      "path": "public/art/crawl/race-living-toast-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 311328,
+      "subject_bounds": [
+        63,
+        47,
+        704,
+        722
+      ],
+      "bytes": 149712,
+      "sha256": "f822263b0541ea18b415a0fbf765cca293cd3be8529085a70341b35ad698617c"
+    },
+    {
+      "id": "race-living-toast-girl",
+      "path": "public/art/crawl/race-living-toast-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 319871,
+      "subject_bounds": [
+        80,
+        46,
+        687,
+        722
+      ],
+      "bytes": 133282,
+      "sha256": "bda4aff1732e31e1fe383a5a2c1c0615d8a089ce0b55195c7b8f21068af6881e"
+    },
+    {
+      "id": "race-animated-sock-boy",
+      "path": "public/art/crawl/race-animated-sock-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 414912,
+      "subject_bounds": [
+        123,
+        47,
+        645,
+        722
+      ],
+      "bytes": 123728,
+      "sha256": "4ca1d902c6c8f8a875304c60cdd15f640c21e792ac4d7987d814722a148dc75d"
+    },
+    {
+      "id": "race-animated-sock-girl",
+      "path": "public/art/crawl/race-animated-sock-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 409776,
+      "subject_bounds": [
+        128,
+        46,
+        640,
+        722
+      ],
+      "bytes": 118836,
+      "sha256": "6a74be02755e3890adcecb5241dc13efa2d338d421ea18301a971c1881945763"
+    },
+    {
+      "id": "race-crabfolk-boy",
+      "path": "public/art/crawl/race-crabfolk-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 409821,
+      "subject_bounds": [
+        46,
+        259,
+        722,
+        722
+      ],
+      "bytes": 107022,
+      "sha256": "6f3138152075189bb8995105ff5e4032d1abf701524fc16b5dab5ddee9df9757"
+    },
+    {
+      "id": "race-crabfolk-girl",
+      "path": "public/art/crawl/race-crabfolk-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 403722,
+      "subject_bounds": [
+        47,
+        257,
+        722,
+        722
+      ],
+      "bytes": 103000,
+      "sha256": "4b69ac3e530cd5411f7688a3537218b11778b68405fb392206087beb5e17101a"
+    },
+    {
+      "id": "race-miniature-dragon-boy",
+      "path": "public/art/crawl/race-miniature-dragon-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 329377,
+      "subject_bounds": [
+        57,
+        46,
+        711,
+        722
+      ],
+      "bytes": 154720,
+      "sha256": "439c3cd70cf07f68d17d26fff5160d27334320fd10f79c13e7a8c3207ff59f81"
+    },
+    {
+      "id": "race-miniature-dragon-girl",
+      "path": "public/art/crawl/race-miniature-dragon-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 331012,
+      "subject_bounds": [
+        60,
+        46,
+        708,
+        722
+      ],
+      "bytes": 145366,
+      "sha256": "c8c5975eee599aeda0e35d86337df18985bb88393311d6a6ce7c94c134b1d0d6"
+    },
+    {
+      "id": "race-cosmic-blob-boy",
+      "path": "public/art/crawl/race-cosmic-blob-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 328013,
+      "subject_bounds": [
+        83,
+        46,
+        684,
+        722
+      ],
+      "bytes": 142732,
+      "sha256": "72f8742ffb7a6b056759ecc9f8a139e1309ecab1eecee6daa5cc02175e9c0116"
+    },
+    {
+      "id": "race-cosmic-blob-girl",
+      "path": "public/art/crawl/race-cosmic-blob-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 289504,
+      "subject_bounds": [
+        106,
+        47,
+        662,
+        722
+      ],
+      "bytes": 162350,
+      "sha256": "5f9ca4641544b60b2bd23f6b6365218f4e8a1336969e95e9ee780c14eabb1ba8"
+    },
+    {
+      "id": "race-enchanted-teddy-bear-boy",
+      "path": "public/art/crawl/race-enchanted-teddy-bear-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 339386,
+      "subject_bounds": [
+        114,
+        46,
+        653,
+        721
+      ],
+      "bytes": 127504,
+      "sha256": "a65864c377ff17fd3cec4208e529d28d67757b20e8ab5e82c722693af78e6811"
+    },
+    {
+      "id": "race-enchanted-teddy-bear-girl",
+      "path": "public/art/crawl/race-enchanted-teddy-bear-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 335619,
+      "subject_bounds": [
+        118,
+        46,
+        649,
+        721
+      ],
+      "bytes": 125884,
+      "sha256": "015934f0740f38f176a3ddd92301e7f9e7c8232c72fe14b26c67bc78cc1ee6de"
+    },
+    {
+      "id": "race-sentient-trash-can-boy",
+      "path": "public/art/crawl/race-sentient-trash-can-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 375324,
+      "subject_bounds": [
+        78,
+        46,
+        690,
+        722
+      ],
+      "bytes": 113166,
+      "sha256": "1e3ae5fe146455331c633efe503f994c13e0581e6e3d11b939524646479c9fc6"
+    },
+    {
+      "id": "race-sentient-trash-can-girl",
+      "path": "public/art/crawl/race-sentient-trash-can-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 389896,
+      "subject_bounds": [
+        103,
+        46,
+        665,
+        722
+      ],
+      "bytes": 104946,
+      "sha256": "39c44a4dc9fc037af93daa457cf1715ec5d6d6ed2d38d34d5875f56b80bb536b"
+    },
+    {
+      "id": "crawler-recruit-boy",
+      "path": "public/art/crawl/crawler-recruit-boy.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 503459,
+      "subject_bounds": [
+        279,
+        70,
+        493,
+        693
+      ],
+      "bytes": 52494,
+      "sha256": "87947ed699f920dfc3c095ace23c6ae21144c243de40cdac5da7e0bf1723ed4e"
+    },
+    {
+      "id": "crawler-recruit-girl",
+      "path": "public/art/crawl/crawler-recruit-girl.webp",
+      "width": 768,
+      "height": 768,
+      "alpha": true,
+      "transparent_pixels": 495771,
+      "subject_bounds": [
+        275,
+        64,
+        495,
+        715
+      ],
+      "bytes": 56760,
+      "sha256": "ef0b4071599aace4fbb10f1fb61f05673881b4ba301b792304d86a41f4310582"
+    }
+  ]
+}
