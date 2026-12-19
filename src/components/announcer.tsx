@@ -2,7 +2,7 @@
 import { wakePollers, CHECKPOINT_WAKE } from '@/lib/client/use-poll'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { HALL_PORTRAIT } from '@/lib/art/painted'
 import { HallAvatar } from './hall-avatar'
 import { Modal } from './ui/dialog'
@@ -54,6 +54,7 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
   const prefs = usePrefs()
   const cursor = useRef('0')
   const router = useRouter()
+  const pathname = usePathname()
   const [party, setParty] = useState(false)
 
   useEffect(() => {
@@ -136,7 +137,7 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
   return (
     <>
       {party && !prefs?.quiet && <Confetti />}
-      <div className="toasts" data-hall-tier={cur.tier}>
+      <div className={`toasts${pathname === '/crawler/inventory' ? ' inventory-announcement' : ''}`} data-hall-tier={cur.tier}>
         <section key={cur.key} className={`toast hall tx ${cur.tier} tx-${look.style}${cur.rarity ? ` r-${cur.rarity}` : ''}${s.revealed ? ' is-revealed' : ''}${s.speaking ? ' is-speaking' : ''}${prefs?.quiet ? ' tx-quiet' : ''}`}
           aria-label="H.A.L.L. Monitor announcement">
           <div className="tx-bar">
