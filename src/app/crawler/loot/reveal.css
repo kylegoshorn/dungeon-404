@@ -1,6 +1,8 @@
 /* Sprint 7 loot reveal. Rarity is carried by --rc / --rg; effects scale with rarity (see src/lib/loot/reveal.ts).
    Rarity is always also written as text (RarityBadge), never colour alone. */
 .rv-overlay { transition: background 0.4s ease; }
+/* Keep live announcements behind the modal so they cannot cover its reward or controls. */
+body:has(.rv-overlay) .toasts { z-index: 59; }
 .rv-overlay.r-epic { background: radial-gradient(circle at 50% 42%, rgba(180, 107, 255, 0.22), rgba(6, 4, 10, 0.92) 60%); }
 .rv-overlay.r-legendary { background: radial-gradient(circle at 50% 42%, rgba(255, 176, 32, 0.28), rgba(6, 4, 10, 0.94) 62%); }
 .rv-overlay.r-mythic { background: radial-gradient(circle at 50% 42%, rgba(255, 79, 139, 0.28), rgba(6, 4, 10, 0.94) 62%); }
