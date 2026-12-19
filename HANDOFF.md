@@ -1,3 +1,14 @@
+# Fictional classroom rehearsal — 2026-12-19
+
+Tested application commit: 93198f3f317e6df9d69b665a6da6bbe13681590c, branch feature/january-classroom-readiness. A disposable isolated environment used an automatically initialized local fictional PGlite database; no hosted or production database or student records were used. Its synthetic records disappear when the temporary environment stops.
+
+- The demo teacher entered the dashboard, prepared and locked a custom seventh-grade lesson, and displayed its question and objective on the shared projector. The fictional catalog had no curriculum lesson to select; curriculum-based lesson selection remains unverified.
+- The teacher opened the seventh-grade seating chart, entered locked absence-selection mode, selected one fictional student and saved. The seating view and Bell Work recap showed one confirmed absence; other attendance was unchanged.
+- A different fictional student signed in through demo access. During a test on-time window, Bell Work appeared first on the dashboard. The student submitted an answer and saw an on-time timestamp and saved confirmation; the teacher saw the count, status, exact response and timestamp.
+- In a separate fictional eighth-grade class with a test schedule after the cutoff, a student recorded “still working,” submitted a response, and received a late status. The teacher saw the late submission and check-in while attendance remained unconfirmed.
+- Saturday testing required a test-only schedule override and altered fictional class times. Real credential-based authentication, curriculum-linked lessons, real iPad/Safari, and hosted preview workflows with a demonstrably isolated database remain unverified. These checks do not establish full classroom readiness. The prior 110 passing tests were not rerun during this browser rehearsal.
+- No application fixes were required by the observed workflow. No production deployment, live records, hosted migrations, or deployment deletion occurred.
+
 # Classroom readiness sprint — 2026-12-19
 
 Branch: feature/january-classroom-readiness. Base: feature/legendary-achievement-experience at 2bfd9b9c2028d9eb13598030fb85dd70efb79f56. January 4, 2027 is the requested classroom target, not a confirmed launch readiness date. No production or hosted student data was accessed, no migrations were applied, and no deployment was deleted.
