@@ -4,8 +4,10 @@ import {staffClassrooms,pickClass} from '@/lib/teacher-data'
 import {lessonsReady} from '@/lib/classroom/lessons'
 import {LessonsClient} from './client'
 import './lessons.css'
-export async function LessonsView({searchParams, embedded = false}:{searchParams:Promise<{c?:string}>; embedded?: boolean}){
- const user=await requireStaff(),db=await getDb(),cls=await pickClass(await staffClassrooms(db,user),(await searchParams).c)
+export async function LessonsView({searchParams, embedded = false}:{searchParams:Promise<{c?:string;grade?:string}>; embedded?: boolean}){
+ const user=await requireStaff(),db=await getDb(),params=await searchParams,classes=await staffClassrooms(db,user)
+ const byGrade=params.grade && !params.c ? classes.filter(c=>c.campaign_grade===params.grade) : classes
+ const cls=await pickClass(byGrade,params.c)
  if(!cls)return <p>No authorized classroom.</p>
  if(!await lessonsReady(db))return <div className="stack"><h1>Lesson Library</h1><p className="notice warn">Unavailable · migration 007_lesson_library.sql requires approval and application. Existing classroom tools remain available.</p></div>
  const [templates,cfu,[current]]=await Promise.all([db.query('select * from lesson_templates where owner_id=$1 and grade=$2 order by week,lesson_number,instructional_day',[user.id,cls.campaign_grade]),db.query('select id,lesson_number,lesson_title from cfu_lessons where grade=$1 and not archived order by lesson_number',[Number(cls.campaign_grade[0])]),db.query('select * from classroom_lessons where classroom_id=$1',[cls.id])])

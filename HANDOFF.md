@@ -1,3 +1,19 @@
+# Isolated classroom verification — 2026-12-19
+
+The user approved a separate Supabase project at $0/month. The create-project call returned `INVALID_ARGUMENT`; no new project appeared in the organization listing. The error did not identify the cause, so do not assert that the free-project limit caused it. Existing projects were not paused, deleted, repurposed or modified. Vercel preview database isolation remains unverified.
+
+A disposable sandbox ran the application against a fresh embedded PGlite database with DATABASE_URL and VERCEL unset. Database setup and fixture changes affected only that temporary database. Fictional teacher and student accounts were adapted locally to exercise normal sign-in: teacher username/password, student crawler/PIN, and student first name/last initial/PIN all reached their dashboards. The first name-based attempts failed because the fixture lacked the identity columns and the original development server was still holding the earlier database state; after correcting the fictional fixture and restarting the server, it succeeded.
+
+In the lesson library, a fictional teacher selected an existing seventh-grade CFU curriculum lesson, saved a linked lesson template and classroom draft, and previewed the question and Typing.com reminder. This is not a verification of selecting a lesson from an imported pacing guide. The prior isolated rehearsal, described below, verified classroom display, absence saving, on-time and late submissions, teacher response visibility and check-ins; those actions were not all repeated in this session.
+
+Fixed a lesson-library class-selection defect: when opening a grade-specific URL while another grade was remembered, the selector could initially show the requested grade while the editor loaded the other grade. The server now selects an authorized class from the requested grade when no explicit class ID is supplied. An isolated browser check changing from eighth to seventh grade showed seventh grade and its saved curriculum-linked lesson immediately. Explicit class selection retains precedence. This fix is limited to the lesson library; other classroom-scoped pages were not surveyed for similar behavior.
+
+Automated suite on the starting code: 329 tests total, 328 passed, 0 failed, 1 skipped because `pdftotext` was unavailable (PDF Unicode extraction). Node 24 was used although the package declares Node 22. TypeScript passed after the lesson fix; the entire suite was not rerun after that small change. No application data, credentials or migrations were sent to production. iPad portrait/landscape, WebKit/Safari, hosted credential flows and an isolated persistent preview remain unverified. The temporary sandbox is not a persistent test environment.
+
+Next: verify the scope fix and grade/class navigation on other classroom pages, run the skipped PDF test with Poppler, establish a separately identified preview database and authentication configuration without affecting other projects, and test actual iPad Safari and school Wi-Fi with fictional accounts. Do not use existing preview records until isolation is confirmed.
+
+---
+
 # Hosted testing and weekly grading direction — 2026-12-19
 
 The Dungeon Crawler Kyle Supabase organization is on the free plan and has two active projects, including Miller Bell Work and another existing project. Neither has been established as an isolated Dungeon 404 test database; do not alter or repurpose either without verification. A new-project cost inquiry returned $0/month, but the free-project limit may block creation. Preview and production DATABASE_URL entries exist separately, but their actual destinations remain unverified. Do not perform hosted classroom writes or migrations until both database and authentication isolation are proven. The prior synthetic PGlite rehearsal remains the current workflow evidence.
