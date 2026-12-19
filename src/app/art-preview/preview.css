@@ -6,7 +6,8 @@
 .pa-character .pa-portrait{position:relative;z-index:2}
 .pa-hero[data-world="code-caverns"]{--stage-light:#58d9d3;--stage-glow:#1b9cae44}
 .pa-hero[data-world="nexus-heights"]{--stage-light:#c29afa;--stage-glow:#9560c955}
-.pa-hero:not([data-world="boot-sector"]) .pa-character::before{content:"";position:absolute;z-index:0;width:122%;height:calc(17% + 180px);left:-11%;bottom:-180px;background:repeating-linear-gradient(90deg,transparent 0 23%,#98a2b518 23.3% 23.8%,transparent 24% 25%),linear-gradient(170deg,#56616b 0%,#29333d 35%,#121a24 70%);border:1px solid #89949e88;border-top:2px solid var(--stage-light);border-bottom:9px solid #101923;border-radius:12px 12px 0 0;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:0 -2px 12px var(--stage-glow)}
+.pa-hero:not([data-world="boot-sector"]) .pa-character::before{content:"";position:absolute;z-index:0;width:150%;height:calc(17% + 180px);left:-25%;bottom:-180px;background:url('/art/presentation/foreground-deck.webp') center top/cover no-repeat}
+
 .pa-hero:not([data-world="boot-sector"]) .pa-character::after{content:"";position:absolute;z-index:1;width:34%;height:4%;left:33%;bottom:4%;border-radius:50%;background:#030608;filter:blur(5px);opacity:.85}
 .pa-hero:not([data-world="boot-sector"]) .pa-portrait{filter:drop-shadow(1px 0 2px var(--stage-glow)) drop-shadow(0 5px 4px #0006)}
 .pa-hero:not([data-world="boot-sector"]) aside{padding:18px;background:linear-gradient(120deg,#101723ed,#101723b0);border:1px solid #a8a8c033;border-top:2px solid var(--stage-light);border-radius:10px;box-shadow:0 12px 24px #0005}

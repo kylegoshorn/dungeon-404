@@ -20,6 +20,8 @@ The manifest now has **339 entries: 83 bundled, 10 vector-final, 246 needed**. T
 
 The homepage/current-world backdrop and map use registered world panoramas with their previous week-scene fallbacks. Boss encounters and map dossiers use the existing ContentArt resolver. Appearance registration updates the existing character selection, profile, layered Avatar and homepage. A public, data-free `/art-preview.html` static page (with React source at `/art-preview`) lets the teacher compare all 14 assets and interact with world, appearance, race, class-emblem and equipment-layer previews; it never reads student records.
 
+Composition follow-up: `public/art/presentation/foreground-deck.webp` is an additional reusable transparent painted environment layer for grounding the character preview in Worlds 2 and 3 (1152 × 506, 139,758 bytes). It does not replace or expand collection slots; provenance and prompt are in `docs/premium-art/foreground-deck.json`. Boot Sector and the original 14 assets are unchanged.
+
 The older no-generation notes below describe the earlier sprints. They are retained as history.
 
 ## Status at a glance

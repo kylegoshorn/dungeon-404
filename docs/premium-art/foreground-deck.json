@@ -1,0 +1,12 @@
+{
+  "path": "public/art/presentation/foreground-deck.webp",
+  "width": 1152,
+  "height": 506,
+  "bytes": 139758,
+  "sha256": "0c8ed78259fc44289f0dc241fdf3102a188178a7fbf438799c2831e416dc0ae5",
+  "source": "exec-a39bfa80-5562-452c-b099-25dd79c0d6c2.png",
+  "source_sha256": "f72929c59b2660f0b5ac80e1b8de8ce011540b8fa34021916e3d261ad2ab7c3b",
+  "purpose": "Painted foreground deck for the Code Caverns and Nexus Heights artwork review; original fourteen manifest assets unchanged.",
+  "prompt": "Original transparent industrial observation deck, low eye-level perspective, empty flat central standing area, detailed dark steel plates, grating, bolts, amber corner utility lamps, cyan rim and violet fill, matching the Code Caverns style reference. No people, words, logos, world, cavern or sky. Not a hovering podium.",
+  "optimization": "Crop 350 transparent top rows, preserve alpha and aspect, resize to 1152 pixels wide, WebP quality 88."
+}
