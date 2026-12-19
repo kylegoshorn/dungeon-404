@@ -2874,7 +2874,7 @@
     "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. A small, lovable original companion creature, \"Unit 0.9 (Needs Updating)\": A tiny robot running software from a much simpler time. Cute proportions, big readable silhouette, neutral silver-grey rim light. Transparent background, centered.",
     "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
     "source": "docs/phase-3/source/comp-outdated-robot.png",
-    "productionNote": "Original image generated for Phase III; resized with aspect ratio preserved and transparent padding."
+    "productionNote": "Reframed from original source to correct excess transparent padding, then resized proportionally with safe margins."
   },
   {
     "id": "comp-cool-slime",
@@ -3113,10 +3113,10 @@
     "group": "Equipment (headwear)",
     "name": "Helmet of Selective Hearing",
     "path": "/art/crawl/item-helmet-of-selective-hearing.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3125,17 +3125,19 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Helmet of Selective Hearing\", a headwear: Blocks out all sound except the words \"free time\" and \"pizza.\" Main colour #8f99ad, soft green rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-helmet-of-selective-hearing.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-traffic-cone-of-authority",
     "group": "Equipment (headwear)",
     "name": "Traffic Cone of Authority",
     "path": "/art/crawl/item-traffic-cone-of-authority.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3144,17 +3146,19 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Traffic Cone of Authority\", a headwear: Wear it and people assume you are in charge of something. Main colour #ff8a1f, neutral silver-grey rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-traffic-cone-of-authority.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-propeller-cap-of-lift",
     "group": "Equipment (headwear)",
     "name": "Propeller Cap of Mild Lift",
     "path": "/art/crawl/item-propeller-cap-of-lift.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3163,17 +3167,19 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Propeller Cap of Mild Lift\", a headwear: Generates enough lift to raise your spirits, but not your body. Main colour #3fa7ff, neutral silver-grey rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-propeller-cap-of-lift.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-wizard-hat-of-questionable-origin",
     "group": "Equipment (headwear)",
     "name": "Wizard Hat of Questionable Origin",
     "path": "/art/crawl/item-wizard-hat-of-questionable-origin.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3182,7 +3188,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Wizard Hat of Questionable Origin\", a headwear: Purchased from a vending machine on Floor 3. Receipt unclear. Main colour #6a3df0, cool blue rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-wizard-hat-of-questionable-origin.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-top-hat-of-corporate-formality",
@@ -3550,10 +3558,10 @@
     "group": "Equipment (accessory)",
     "name": "Backpack of Questionable Organization",
     "path": "/art/crawl/item-backpack-of-questionable-organization.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3562,7 +3570,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Backpack of Questionable Organization\", a accessory: Contains 3 granola bars from last year and one permission slip from 2019. Main colour #ef3e4a, soft green rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-backpack-of-questionable-organization.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-official-redundancy-badge",
@@ -3588,10 +3598,10 @@
     "group": "Equipment (accessory)",
     "name": "Bow Tie of Presentation Day",
     "path": "/art/crawl/item-bow-tie-of-presentation-day.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3600,7 +3610,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Bow Tie of Presentation Day\", a accessory: Instantly makes any slideshow 20% more formal. Main colour #3fa7ff, neutral silver-grey rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-bow-tie-of-presentation-day.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-scarf-of-dramatic-wind",
@@ -3626,10 +3638,10 @@
     "group": "Equipment (accessory)",
     "name": "Cape of Unnecessary Flourish",
     "path": "/art/crawl/item-cape-of-unnecessary-flourish.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3638,7 +3650,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Cape of Unnecessary Flourish\", a accessory: Every movement now comes with a swoosh. Main colour #8b5cf6, cool blue rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-cape-of-unnecessary-flourish.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-medal-of-participation-plus",
@@ -3854,10 +3868,10 @@
     "group": "Equipment (accessory)",
     "name": "Pendant of the Proper Semicolon",
     "path": "/art/crawl/item-necklace-of-the-semicolon.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -3866,7 +3880,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Pendant of the Proper Semicolon\", a accessory: Ensures every statement ends properly; mostly. Main colour #b46bff, violet rim light with faint sparkles.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-necklace-of-the-semicolon.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-badge-of-hall-pass-mastery",
@@ -4006,10 +4022,10 @@
     "group": "Equipment (tool)",
     "name": "Duct Tape of Questionable Engineering",
     "path": "/art/crawl/item-duct-tape-of-questionable-engineering.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -4018,7 +4034,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Duct Tape of Questionable Engineering\", a tool: Holds the dungeon together. Literally. Please do not remove. Main colour #aab4c8, neutral silver-grey rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-duct-tape-of-questionable-engineering.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-spoon-of-unnecessary-power",
@@ -4063,10 +4081,10 @@
     "group": "Equipment (tool)",
     "name": "Calculator of Emotional Support",
     "path": "/art/crawl/item-calculator-of-emotional-support.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -4075,7 +4093,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Calculator of Emotional Support\", a tool: Displays \"UR GR8\" when turned upside down. Main colour #4fd18b, soft green rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-calculator-of-emotional-support.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-keyboard-of-unreasonable-confidence",
@@ -4329,10 +4349,10 @@
     "group": "Equipment (tool)",
     "name": "Floppy Disk of Ancient Saves",
     "path": "/art/crawl/item-floppy-disk-of-ancient-saves.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -4341,7 +4361,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Floppy Disk of Ancient Saves\", a tool: Holds 1.44 MB of pure history. The save icon's ancestor. Main colour #8b5cf6, cool blue rim light.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-floppy-disk-of-ancient-saves.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-battery-pack-of-last-percent",
@@ -4633,10 +4655,10 @@
     "group": "Equipment (artifact)",
     "name": "Rubber Duck of Infinite Wisdom",
     "path": "/art/crawl/item-rubber-duck-of-infinite-wisdom.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       256,
@@ -4645,7 +4667,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Inventory, loadout slots, loot reveal, Codex.",
     "prompt": "Original inventory icon for a family-friendly classroom video game, single object centered, three-quarter view, painterly 3D-render look, crisp silhouette, soft studio light with a subtle rim of the rarity colour, transparent background, no text, no logos, no watermark. \"Rubber Duck of Infinite Wisdom\", a artifact: Knows the answer to every computer science question. Unfortunately, it cannot speak. Main colour #ffd84a, violet rim light with faint sparkles.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/item-rubber-duck-of-infinite-wisdom.png",
+    "productionNote": "Original Phase III artwork, proportionally resized with transparent padding."
   },
   {
     "id": "item-orb-of-mild-foresight",

@@ -14,6 +14,18 @@ export const ADDED_PAINTED: readonly string[] = [
   'boss-conditional-committee', 'boss-buffering-beast', 'boss-final-compiler',
   'comp-sir-sleeps-a-lot', 'comp-emotionally-stable-capybara', 'comp-wizard-duck',
   'comp-outdated-robot', 'comp-cool-slime', 'comp-tiny-ufo',
+  'item-helmet-of-selective-hearing',
+  'item-traffic-cone-of-authority',
+  'item-propeller-cap-of-lift',
+  'item-wizard-hat-of-questionable-origin',
+  'item-backpack-of-questionable-organization',
+  'item-bow-tie-of-presentation-day',
+  'item-cape-of-unnecessary-flourish',
+  'item-necklace-of-the-semicolon',
+  'item-duct-tape-of-questionable-engineering',
+  'item-calculator-of-emotional-support',
+  'item-floppy-disk-of-ancient-saves',
+  'item-rubber-duck-of-infinite-wisdom',
 ]
 
 const paths = new Map([...RACES, ...CLASSES, ...FLOORS, ...ADDED_PAINTED.map(id => ({ id }))].map(({ id }) => [id, `/art/crawl/${id}.webp`]))

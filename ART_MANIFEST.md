@@ -181,3 +181,5 @@ Art direction is unchanged from the style bible above. Award emblems use brass a
 ### Phase III companion batch
 
 Six existing companion IDs now resolve to 768 × 768 transparent WebP paintings: Sir Sleeps-a-Lot, Gerald the Capybara, Quackmire, Unit 0.9, Slimothy and Zorp. Original generated sources are in `docs/phase-3/source/`; the files were scaled proportionally and padded to square canvases. All other companions and items retain their original vector fallbacks. Verify the paintings in the gallery and on target devices before approval.
+
+Twelve existing equipment entries have Phase III paintings: Helmet of Selective Hearing, Traffic Cone of Authority, Propeller Cap of Mild Lift, Wizard Hat of Questionable Origin, Backpack of Questionable Organization, Bow Tie of Presentation Day, Cape of Unnecessary Flourish, Pendant of the Proper Semicolon, Duct Tape of Questionable Engineering, Calculator of Emotional Support, Floppy Disk of Ancient Saves, and Rubber Duck of Infinite Wisdom. Their source PNGs and 768px transparent WebPs are recorded in `docs/art-manifest.json`. Equipment slots remain modular; other entries use the vector fallback.

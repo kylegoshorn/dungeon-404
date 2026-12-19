@@ -1486,3 +1486,7 @@ The repaired Unit 0.9 source is preserved as `docs/phase-3/drafts/unit-0.9-refra
 ### Companion artwork integration in progress
 
 Six existing companion IDs have new painted WebPs registered with `paintedArt` and the manifest, and appear in the artwork review gallery. Source PNGs are in `docs/phase-3/source/`. The images are 768 × 768 transparent WebPs and are associated with Sir Sleeps-a-Lot, Gerald, Quackmire, Unit 0.9, Slimothy and Zorp. The new companion artwork test checks the catalog associations, paths, alpha and dimensions. Review on actual target layouts remains necessary. Equipment icons and authenticated walkthroughs are still outstanding.
+
+### Equipment and verification checkpoint
+
+Twelve catalog equipment IDs now have original painted WebP icons registered with `paintedArt`, manifest entries, retained sources and an artwork-gallery section. Item rules and rarity are unchanged; unpainted entries retain vector fallbacks. The new Phase III art tests verify all 18 catalog associations, paths, dimensions and alpha. The full suite completed with 327 passing tests, 0 failures; it began before the companion and equipment integrations, so the focused art/manifest suite was run again after those changes. A visual gallery review found Unit 0.9 too small; its WebP was reframed from the retained source while keeping transparent margins. Check the latest hosted preview and responsive layouts before approval. Authenticated fictional-student walkthroughs and device screenshots remain outstanding.
