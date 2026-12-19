@@ -1,3 +1,35 @@
+# Classroom readiness sprint — 2026-12-19
+
+Branch: feature/january-classroom-readiness. Base: feature/legendary-achievement-experience at 2bfd9b9c2028d9eb13598030fb85dd70efb79f56. January 4, 2027 is the requested classroom target, not a confirmed launch readiness date. No production or hosted student data was accessed, no migrations were applied, and no deployment was deleted.
+
+## Completed and verified
+
+- Reused the existing self-hosted gallery font files in the application instead of downloading Google fonts during the build. This addresses a reproduced fresh-build failure in Next's font loader. TypeScript and the production build passed in an isolated Node 22 environment.
+- For Vercel builds only, output tracing excludes the local-development PGlite package. The existing getDb guard requires DATABASE_URL on Vercel; local builds retain PGlite. Across 92 local function traces, unique traced files fell from 41,914,286 to 25,227,358 bytes, with zero PGlite references in the trimmed traces. This is a local tracing measurement, not measured Vercel billing or a reduction in existing deployments.
+- Preserved the report fonts (16.8 MB of unique trace files) needed by multilingual PDFs. No production configuration change.
+- Focused synthetic-database regression: 66 passed, zero failed or skipped, covering reward engine, Bell Work, attendance, clock, grading, curriculum, pacing, music broadcast, H.A.L.L. and Hall of Legends. A previous Phase III report recorded 329/329 at its earlier revision; no new full-suite pass is claimed. A local seeded fictional landing page returned HTTP 200.
+- Team listing returned 33 deployments across ten projects, including eight Dungeon 404 deployments. Vercel did not provide a source file tree for the Git-backed deployment; individual billed function sizes and the precise cause of the reported 10 GB were unavailable. Preserve production and rollback points. Do not delete deployments without explicit approval.
+
+## Outstanding before classroom testing
+
+- Complete authenticated teacher and student walkthroughs on a verified isolated test database; local Chromium attempts closed during page load. Do not point a preview at live student records.
+- Verify the teacher's complete daily workflow, grading exports, schedule overrides, and iPad Safari on actual school hardware and Wi-Fi. Bell Work currently appears at the top of the student dashboard; a dedicated automatic landing flow has not been verified.
+- Phase IV achievement artwork and collection work were not completed: only the small-screen H.A.L.L. inventory carryover was pushed before this sprint. Earlier uncommitted workspace work was removed by workspace maintenance; do not assume it survived.
+- Recheck district data approval, separate production/demo databases, current hosted migrations, and required changes before any real roster. Existing launch documents described 011/012 as not yet applied; verify current state instead of assuming.
+- Physical Safari, keyboard and touch, student navigation, reward retries and announcements, and a complete teacher/student rehearsal remain open. The team storage limit may prevent a new preview.
+
+## Fictional test sequence
+
+1. Establish a separate seeded fictional preview database. Do not use real rosters or live records.
+2. Sign in as a fictional teacher; publish a fictional lesson and Bell Work, select and save absences in the seating chart, then check late arrivals and exceptions.
+3. Sign in as a fictional student on an iPad; submit, retry, refresh, revise late, and check the attendance prompt. Rotate Safari. Check Typing.com, character, inventory, achievements and music review.
+4. Confirm teacher submissions and attendance; export a fictional grading workbook and Canvas CSV, using a sandbox course only. Check standard, Wednesday, delay and closure overrides.
+5. Verify automatic rewards and H.A.L.L. using fictional activities; confirm one reward/announcement per award.
+
+Miller Bell Work remains future work: reuse stable classroom workflows later while maintaining separate accounts, records and non-gamified branding. The original OASIS and Greiner display were not modified.
+
+---
+
 # Phase III verification — current status (2026-12-19)
 
 **Status: ready for artwork review on a preview; hosted authenticated verification and one inventory presentation issue remain.** This update supersedes older Phase III notes below. The branch began this verification at `62ac7daec98a27075bac1ad33531ea1d36dd2fa7`. Code preview deployment from `ca3bb10a13571afbab78fb5e039ff68aa9d5e2a7`: https://dungeon-404-73yk7p4sv-degenrates.vercel.app/art-preview.html (Vercel READY; gallery returned HTTP 200). No main merge or production deployment.

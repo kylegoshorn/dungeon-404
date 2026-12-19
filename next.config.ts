@@ -24,6 +24,9 @@ const NOINDEX = process.env.VERCEL_ENV === 'preview' ? [{ key: 'X-Robots-Tag', v
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@electric-sql/pglite', 'fontkit'],
+  // Hosted deployments require DATABASE_URL; embedded PGlite is for local development only.
+  // Do not package its WASM database in every serverless function.
+  ...(process.env.VERCEL ? { outputFileTracingExcludes: { '/**': ['./node_modules/@electric-sql/pglite/**/*'] } } : {}),
   outputFileTracingIncludes: {
     '/**': ['./db/migrations/*.sql', './db/curriculum/*.json'],
     // Report PDFs embed these fonts (read at request time, so tracing cannot see them).
