@@ -1490,3 +1490,12 @@ Six existing companion IDs have new painted WebPs registered with `paintedArt` a
 ### Equipment and verification checkpoint
 
 Twelve catalog equipment IDs now have original painted WebP icons registered with `paintedArt`, manifest entries, retained sources and an artwork-gallery section. Item rules and rarity are unchanged; unpainted entries retain vector fallbacks. The new Phase III art tests verify all 18 catalog associations, paths, dimensions and alpha. The full suite completed with 327 passing tests, 0 failures; it began before the companion and equipment integrations, so the focused art/manifest suite was run again after those changes. A visual gallery review found Unit 0.9 too small; its WebP was reframed from the retained source while keeping transparent margins. Check the latest hosted preview and responsive layouts before approval. Authenticated fictional-student walkthroughs and device screenshots remain outstanding.
+
+
+### Recovery verification continuation (2026-12-19)
+
+Original local commit `68c7607e095c8dac2aa63ec2a44853c33945250b` was found in `/workspace/scratch/5739895d295c/dungeon-404`. Its content had already been checkpointed on GitHub as `bdd1fae0b3b0cc5c1ac5daee750129e91cc7bfb9`; the subsequent companion, equipment, and retry work was present on the remote at `7098445a5f36b56f38f43008c1c96182460d69a5`. HTTPS Git remains blocked by a self-signed certificate; no certificate verification was disabled. This handoff update uses the authenticated GitHub connector.
+
+Current checkout passed `npm run typecheck`, `npm run build`, and both Phase III artwork tests (18 files: catalog association, WebP dimensions and alpha). Vercel deployment `dpl_Ewj8N1vLXPYuJBU8humAXbUPdxqC` is READY from commit `7098445` and its artwork gallery returned HTTP 200: https://dungeon-404-3t9z3neee-degenrates.vercel.app/art-preview.html. This is a non-production preview. The complete regression and focused character/reward tests were started again; consult the session's final report for their result. Earlier 327-test result above is historical.
+
+Outstanding: authenticated walkthrough with isolated fictional students; actual desktop, iPad portrait/landscape and mobile screenshots and visual checks of all new artwork; browser-level duplicate-claim/reload and audio/reduced-motion verification. Local Chromium executable was missing and the cloud browser timed out. No production records, auth, rewards or OASIS were changed. Phase III must not be represented as fully verified.
