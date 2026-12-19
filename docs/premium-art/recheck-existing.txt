@@ -1,0 +1,26 @@
+✔ awards only from approved credit, privately, without XP; flags hold; zero points and unpublished never count (25425.349859ms)
+✖ top three: gamer tag, rank and XP only; hidden students and zero XP excluded; projector source is private-safe (40527.598329ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41493.702015
+
+✖ failing tests:
+
+test at tests/pacing-display.test.ts:219:1
+✖ top three: gamer tag, rank and XP only; hidden students and zero XP excluded; projector source is private-safe (40527.598329ms)
+  AssertionError [ERR_ASSERTION]: top three is computed in the existing render; no new polling
+      at TestContext.<anonymous> (file:///workspace/scratch/e9d015fa7598/dungeon-404-art/tests/pacing-display.test.ts:234:12)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Dungeon 404: The Classroom Crawl \u2014 an experimental, independent classroom gamification platform.",
+  "description": "Dungeon 404: The Classroom Crawl — an experimental, independent classroom gamification platform.",
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
