@@ -1,3 +1,17 @@
+# Phase III verification — current status (2026-12-19)
+
+**Status: ready for artwork review on a preview; hosted authenticated verification and one inventory presentation issue remain.** This update supersedes older Phase III notes below. The branch began this verification at `62ac7daec98a27075bac1ad33531ea1d36dd2fa7`. Code preview deployment from `ca3bb10a13571afbab78fb5e039ff68aa9d5e2a7`: https://dungeon-404-73yk7p4sv-degenrates.vercel.app/art-preview.html (Vercel READY; gallery returned HTTP 200). No main merge or production deployment.
+
+**Completed:** Six companion and 12 equipment WebPs were visually inspected on a dark background; their alpha bounds have margins and Unit 0.9's antenna is within the canvas. Unit 0.9 now appears beside the character in tested layouts. The loot reveal is layered above the separate H.A.L.L. card so that the reward and controls are visible. Catalog data, reward probabilities and rules were not changed.
+
+**Verification:** Full Node test run completed 329/329, no failures or skips, using Node 24 and `node --experimental-strip-types --test --test-concurrency=3 tests/*.test.ts`; the first complete run was 328/329 because the pilot art test incorrectly assumed the registry could never contain more than six entries. The corrected test explicitly checks all three worlds and all three bosses, checks uniqueness, and checks every registered path. The full rerun began after the test and initial visual fixes; the final companion size/spacing was adjusted while it was running. The final UI adjustment separately passed typecheck and local browser checks. The Vercel preview build succeeded.
+
+A local PGlite database with fictional demo accounts was used for all signed-in actions, with DATABASE_URL and Vercel environment variables unset. A demo crawler saved the girl appearance across reload, previewed Robot, equipped Unit 0.9 and the traffic cone, and opened boxes. A double-click opened one box; reloading preserved the claim and reduced the available count by one. Existing engine coverage checks idempotent box opening. A muted/reduced-motion run produced only a silent zero-volume browser speech unlock and no oscillator calls, with zero confetti; a reward included a H.A.L.L. caption. Local Chromium emulation at 1366×768, 1024×768, 768×1024 and 390×844 showed no horizontal overflow or broken images on the inventory page. Screenshots were saved in the user's Library as final-desktop.png, final-ipad-landscape.png, final-ipad-portrait.png, final-mobile.png and final-loot-mobile.png.
+
+**Remaining:** Hosted preview inventory, character and reward interactions have not been exercised as a signed-in user because its database isolation was not confirmed. The static gallery is accessible; do not use real accounts or award hosted rewards without establishing an isolated test database. H.A.L.L. announcements can still obscure inventory content on small screens outside the loot modal; they are dismissible, but the layout should be refined. Actual physical iPad/Safari and audible voice output have not been tested. Viewport screenshots are browser emulation. Confirm final build/preview after this documentation-only commit.
+
+---
+
 # HANDOFF — Dungeon 404
 
 Running log for whoever picks this up next (Claude Code, ChatGPT Work, or the teacher).
