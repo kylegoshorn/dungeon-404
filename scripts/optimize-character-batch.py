@@ -22,7 +22,11 @@ for r in sources:
  if not box:raise ValueError(f"Empty image {r['id']}")
  subject=im.crop(box);subject.thumbnail((676,676),Image.Resampling.LANCZOS)
  canvas=Image.new('RGBA',(768,768));canvas.alpha_composite(subject,((768-subject.width)//2,722-subject.height))
- canvas.save(out,'WEBP',quality=88,method=6)
+ encoded=out.with_suffix('.encoding.webp')
+ canvas.save(encoded,'WEBP',quality=88,method=6)
+ encoded.replace(out)
  report.append({**r,'path':'public/art/crawl/'+out.name,'width':768,'height':768,'alpha':True,'bytes':out.stat().st_size,'source_sha256':hashlib.sha256(src.read_bytes()).hexdigest(),'sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'foot_baseline':722,'normalization':'Preserved aspect/alpha; maximum 676px bounding box; bottom aligned at y=722.'})
-(root/'docs/character-phase-2/assets.json').write_text(json.dumps(report,indent=2)+'\n')
+report_path=root/'docs/character-phase-2/assets.json'
+report_tmp=report_path.with_suffix('.json.tmp')
+report_tmp.write_text(json.dumps(report,indent=2)+'\n');report_tmp.replace(report_path)
 print(f'Preserved and normalized {len(report)} portraits')

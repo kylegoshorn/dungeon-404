@@ -1,7 +1,6 @@
 import { requireStudent } from '@/lib/auth'
 import { getCrawler, getSelectionData } from '@/lib/crawler-data'
 import { appearanceFromPrefs } from '@/lib/art/appearance'
-import { AppearancePicker } from '@/components/appearance-picker'
 import { CharacterSelect } from './select'
 
 export const metadata = { title: 'Character Selection' }
@@ -14,13 +13,9 @@ export default async function CharacterPage() {
   const appearance = appearanceFromPrefs(c.s.prefs)
   return (
     <div className="stack">
-    <section className="panel" aria-labelledby="appearance-h">
-      <div className="kicker">Character appearance</div>
-      <h2 id="appearance-h" style={{ margin: '.2rem 0 .6rem' }}>Boy or girl character</h2>
-      <AppearancePicker current={appearance} palette={c.s.palette} raceArt={(c.race?.data?.art as string) ?? null} raceName={(c.race?.name as string) ?? null} />
-    </section>
     <CharacterSelect
       appearance={appearance}
+      cosmetics={{frameArt:(c.equipped.frame?.data?.art as string)??null,backgroundArt:(c.equipped.background?.data?.art as string)??null,headwear:c.equipped.headwear as never,accessory:c.equipped.accessory as never}}
       crawler={{ name: c.s.crawler_name, level: c.s.level, palette: c.s.palette, raceId: c.s.race_id, classId: c.s.class_id }}
       races={data.races.map(strip)} classes={data.classes.map(strip)}
       raceUnlock={c.cfg.raceUnlockLevel} classUnlock={c.cfg.classUnlockLevel}

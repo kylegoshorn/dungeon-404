@@ -1,20 +1,2 @@
 'use client'
-import {useState} from 'react'
-import {Avatar,ClassEmblem,ContentArt} from '@/components/art'
-import {HallAvatar} from '@/components/hall-avatar'
-import {appearanceArt,paintedArt} from '@/lib/art/painted'
-import {WORLDS} from '@/lib/worlds'
-import {CLASSES} from '@/lib/content/classes'
-import './preview.css'
-const races=[['','New recruit'],['human','Standard-Issue Human'],['robot','Robot'],['goosefolk','Goosefolk']]
-const bosses=[['boss-conditional-committee','The Conditional Committee'],['boss-buffering-beast','The Buffering Beast'],['boss-final-compiler','The Final Compiler']]
-export function ArtworkPreview(){
- const [world,setWorld]=useState(0),[race,setRace]=useState('human'),[appearance,setAppearance]=useState<'boy'|'girl'>('girl'),[classId,setClassId]=useState(CLASSES[0].id),[layers,setLayers]=useState(false)
- const w=WORLDS[world],klass=CLASSES.find(c=>c.id===classId)!,emblem={id:klass.id,kind:'class',name:klass.name,data:klass}
- return <main id="main" className="pa"><header className="pa-top"><div><p>THE OASIS PRESENTS</p><h1>DUNGEON 404</h1><span>THE CLASSROOM CRAWL</span></div><strong>Artwork pilot · fictional character preview</strong></header>
- <section className="pa-hero" data-world={w.id} style={{backgroundImage:`linear-gradient(90deg,#08090de8,#08090d30),url(${paintedArt('world-'+w.id)})`}}><div><p className="pa-k">WORLD {w.number} · WEEKS {w.weeks[0]}–{w.weeks[2]}</p><h2>{w.name}</h2><p>{w.summary}</p><p>Education is mandatory. Escape not found.</p><nav aria-label="Preview world">{WORLDS.map((x,i)=><button className="btn" key={x.id} aria-pressed={world===i} onClick={()=>setWorld(i)}>{x.name}</button>)}</nav></div><div className="pa-character"><img className="pa-portrait" width="768" height="768" src={appearanceArt(race?'race-'+race:'crawler-recruit',appearance)} alt={(races.find(r=>r[0]===race)?.[1]??'Crawler')+' · '+appearance+' appearance'}/></div><aside><HallAvatar size={100} mood="amused"/><p>The paperwork is temporary.<br/>Your portrait is now significantly more dramatic.</p></aside></section>
- <section className="panel stack"><h2>Modular character preview</h2><p>Appearance art changes the portrait. Class emblems and equipment remain independent layers.</p><div className="pa-controls"><label>Race<select value={race} onChange={e=>setRace(e.target.value)}>{races.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><label>Appearance<select value={appearance} onChange={e=>setAppearance(e.target.value as 'boy'|'girl')}><option value="boy">Boy character</option><option value="girl">Girl character</option></select></label><label>Class emblem<select value={classId} onChange={e=>setClassId(e.target.value)}>{CLASSES.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label><input type="checkbox" checked={layers} onChange={e=>setLayers(e.target.checked)}/> Show cosmetic equipment layers</label></div><div className="pa-composite"><Avatar raceArt={race||null} appearance={appearance} size={230} palette="violet" headwear={layers?{id:'preview-hardhat',kind:'item',name:'Preview hardhat',data:{glyph:'cap',color:'#f2a93b'}}:null} accessory={layers?{id:'preview-badge',kind:'item',name:'Preview badge',data:{glyph:'badge',color:'#b98cff'}}:null}/><ClassEmblem klass={emblem} size={90}/><div><strong>{klass.name}</strong><p>No accounts, rewards or gameplay records are changed by this preview.</p></div></div></section>
- <section className="stack"><h2>Eight appearance portraits · one modular system</h2><div className="pa-characters">{races.flatMap(([id,name])=>(['boy','girl'] as const).map(a=><article className="panel" key={id+a}><img src={appearanceArt(id?'race-'+id:'crawler-recruit',a)} width="768" height="768" loading="lazy" alt={name+' · '+a+' character'}/><h3>{name}</h3><p>{a==='boy'?'Boy':'Girl'} character</p></article>))}</div></section>
- <section className="stack"><h2>Three world bosses</h2><div className="pa-bosses">{bosses.map(([id,name],i)=><article className="panel" key={id}><ContentArt item={{id,kind:'boss',name}} size={300}/><p className="pa-k">WORLD {i+1} · WEEK {(i+1)*3}</p><h3>{name}</h3></article>)}</div></section>
- <footer>Original generated artwork · Preview only · Animated H.A.L.L. Monitor preserved</footer></main>
-}
+export {ArtReviewGallery as ArtworkPreview} from '@/components/art-review-gallery'

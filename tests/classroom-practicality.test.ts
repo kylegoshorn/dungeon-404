@@ -57,8 +57,10 @@ test('scope: grade-level workflows default to the whole grade; class-only tools 
   assert.equal(scopeKind('/teacher/xp', q('tab=seating')), 'choose')
   for (const p of ['/teacher', '/teacher/today', '/teacher/timer', '/teacher/seating', '/teacher/bell-work', '/teacher/pacing']) assert.equal(scopeKind(p, q()), 'choose', p)
   // Class-only pages gate on a chosen period instead of picking the first class.
-  for (const f of ['src/app/teacher/seating/page.tsx', 'src/app/teacher/bell-work/page.tsx', 'src/app/teacher/pacing/page.tsx', 'src/app/teacher/today/page.tsx', 'src/app/teacher/command-center.tsx']) assert.ok(src(f).includes('classGate('), f)
-  assert.ok(src('src/app/teacher/timer/page.tsx').includes('ChooseClass'))
+  for (const f of ['src/app/teacher/seating/page.tsx', 'src/app/teacher/bell-work/page.tsx', 'src/app/teacher/pacing/page.tsx', 'src/app/teacher/command-center.tsx']) assert.ok(src(f).includes('classGate('), f)
+  assert.match(src('src/app/teacher/today/page.tsx'), /<CommandCenter searchParams=\{searchParams\}/, 'Today delegates to the gated command center')
+  assert.match(src('src/app/teacher/timer/page.tsx'), /await requireStaff\(\)/)
+  assert.match(src('src/app/teacher/timer/page.tsx'), /roomKey=\{.+user\.id.+room-timer/)
   // The class is named once: no per-page class tab rows or class bars remain in the daily pages.
   for (const f of ['src/app/teacher/today-classroom.tsx', 'src/app/teacher/pacing/page.tsx', 'src/app/teacher/xp/page.tsx', 'src/app/teacher/bell-display/page.tsx']) {
     assert.ok(!src(f).includes('class-tabs') && !src(f).includes('ClassBar'), f)

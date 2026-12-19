@@ -39,6 +39,8 @@ test('awards only from approved credit, privately, without XP; flags hold; zero 
     await db.tx(q => approveDaily(q, teacher, { sessionId: sessions[0], studentId: a, policyId: p.id, points: 2 }))
     assert.deepEqual(await earned(db, a), [])
     await publish(db)
+    // Seed an unrelated award explicitly: Bell Work assertions must not count other achievements.
+    await db.query("insert into announcements(student_id,kind,headline,body,expression,payload,is_public) values ($1,'achievement','Fictional unrelated award','Fixture','amused',$2::jsonb,false)", [a, JSON.stringify({ achievementId: 'ach-unrelated-fixture' })])
     const xpBefore = (await db.query('select count(*)::int as n from xp_events'))[0].n
     const invBefore = (await db.query('select count(*)::int as n from inventory where student_id=$1', [a]))[0].n
     // Zero points is not meaningful credit.
@@ -57,7 +59,7 @@ test('awards only from approved credit, privately, without XP; flags hold; zero 
     await db.tx(q => approveWeek(q, teacher, { classroomId: cls.id, seasonId: season, week: 5, studentId: a, policyId: p.id, points: 6 }))
     assert.deepEqual(await earned(db, a), ['ach-bell-first-signal', 'ach-bell-full-week'])
     // Private only: announcement to the student, no public celebration, no XP, no item.
-    const ann = await db.query("select is_public, student_id from announcements where kind='achievement' and student_id=$1", [a])
+    const ann = await db.query("select is_public, student_id from announcements where kind='achievement' and student_id=$1 and payload->>'achievementId'=any($2)", [a, IDS])
     assert.equal(ann.length, 2); assert.ok(ann.every(x => x.is_public === false))
     assert.equal((await db.query("select count(*)::int as n from announcements where kind='celebration' and body like '%Signal%'"))[0].n, 0)
     assert.equal((await db.query('select count(*)::int as n from xp_events'))[0].n, xpBefore)
@@ -65,6 +67,7 @@ test('awards only from approved credit, privately, without XP; flags hold; zero 
     // Re-approval does not duplicate; a teacher revocation is respected.
     await db.tx(q => approveDaily(q, teacher, { sessionId: sessions[0], studentId: a, policyId: p.id, points: 1 }))
     assert.equal((await earned(db, a)).length, 2)
+    assert.equal((await db.query("select count(*)::int n from announcements where kind='achievement' and student_id=$1 and payload->>'achievementId'=any($2)", [a, IDS]))[0].n, 2, 'reapproval sends no duplicate Bell Work announcement')
     await db.tx(q => revokeAchievement(q, a, 'ach-bell-full-week', teacher.id))
     await db.tx(q => approveWeek(q, teacher, { classroomId: cls.id, seasonId: season, week: 5, studentId: a, policyId: p.id, points: 5 }))
     assert.deepEqual(await earned(db, a), ['ach-bell-first-signal'])

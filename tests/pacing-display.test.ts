@@ -7,7 +7,7 @@ import { buildFixtureWorkbook, QUARTER } from './fixtures/pacing-workbook.ts'
 import type { Grade } from '../src/lib/curriculum/workbook.ts'
 import { previewImport, applyImport, loadImport, type ImportDecisions } from '../src/lib/curriculum/import.ts'
 import { createPlan } from '../src/lib/curriculum/pacing.ts'
-import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gradeTopThree } from '../src/lib/curriculum/grade-display.ts'
+import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gradeTopThree, gradeProjectorBoard } from '../src/lib/curriculum/grade-display.ts'
 import { applyEdit, mergeWithEdits, workbookView, fieldsOf, sectionsOf, dayLabels, defaultDay, neighbors, rememberValue, rememberedKey, SECTION_KEYS, type EditableContent, type DayItem } from '../src/lib/curriculum/lesson-edit-model.ts'
 import { publicLesson, lessonInput } from '../src/lib/classroom/lesson-model.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
@@ -228,10 +228,14 @@ test('top three: gamer tag, rank and XP only; hidden students and zero XP exclud
       await db.query('insert into recognition_prefs(student_id, hide_from_boards) values ($1, true) on conflict (student_id) do update set hide_from_boards=true', [roster[0].user_id])
       assert.ok(!(await gradeTopThree(db, [cls['8th']])).some(r => r.tag === roster[0].crawler_name), 'a hidden student is never shown')
     }
+    const board = await gradeProjectorBoard(db, [cls['8th']])
+    assert.deepEqual(board.top, await gradeTopThree(db, [cls['8th']]))
+    for (const r of board.crawlers) assert.deepEqual(Object.keys(r).sort(), ['tag', 'xp'])
+    if (roster.length && top.length) assert.ok(!board.crawlers.some(r => r.tag === roster[0].crawler_name), 'hidden students also stay out of the projector roll')
     assert.deepEqual(await gradeTopThree(db, []), [])
     const page = src('src/app/display/lesson/page.tsx')
     assert.ok(!/real_name|teacherNotes|gradingGuidance/.test(page), 'the projector never reads names or private notes')
-    assert.ok(page.includes('gradeTopThree') && !page.includes('setInterval'), 'top three is computed in the existing render; no new polling')
+    assert.ok(page.includes('gradeProjectorBoard') && !page.includes('setInterval'), 'top three is computed in the existing render; no new polling')
   } finally { await db.close() }
 })
 

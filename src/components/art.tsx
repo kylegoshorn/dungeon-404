@@ -83,11 +83,12 @@ export type AvatarProps = {
 export function Avatar({ raceArt, palette, frameArt, backgroundArt, headwear, accessory, size = 120, label, appearance }: AvatarProps) {
   const color = paletteHex(palette)
   const bg = (BACKGROUNDS[backgroundArt ?? ''] ?? BACKGROUNDS['holding-cell'])()
-  const hat = headwear ? `<g transform="translate(40 -4) scale(.95)">${glyphSvg(str(headwear.data?.glyph, 'cap'), safeHex(headwear.data?.color, '#8b5cf6'), '#ffd23f')}</g>` : ''
+  // Equipment docks preserve independent cosmetics without obscuring nonhuman heads.
+  const hat = headwear ? `<g data-slot="headwear" transform="translate(106 12)"><circle cx="12" cy="12" r="14" fill="#1d1730" stroke="${INK}" stroke-width="2.5"/><g transform="translate(1 1) scale(.34)">${glyphSvg(str(headwear.data?.glyph, 'cap'), safeHex(headwear.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const acc = accessory ? `<g transform="translate(98 92)"><circle cx="16" cy="16" r="17" fill="#1d1730" stroke="${INK}" stroke-width="3"/><g transform="translate(2 2) scale(.44)">${glyphSvg(str(accessory.data?.glyph, 'badge'), safeHex(accessory.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const frame = (FRAMES[frameArt ?? ''] ?? FRAMES['standard-issue'])(color)
-  const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance)}</g></g><g transform="translate(10 10)">${hat}</g>${frame}${acc}`, '0 0 140 140')
-  return <Svg size={size} className="avatar" label={label ?? 'Crawler portrait'} html={html} />
+  const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance)}</g></g>${frame}${hat}${acc}`, '0 0 140 140')
+  return <Svg size={size} className="avatar" label={(label ?? 'Crawler portrait') + (headwear ? ' · Headwear: '+headwear.name : '') + (accessory ? ' · Accessory: '+accessory.name : '')} html={html} />
 }
 
 export function Portrait({ raceArt, palette = 'violet', size = 96, appearance }: { raceArt: string | null; palette?: string; size?: number; appearance?: string | null }) {

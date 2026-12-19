@@ -1,0 +1,47 @@
+{
+  "inputs": [
+    "node_modules/scheduler/cjs/scheduler.production.js",
+    "node_modules/scheduler/index.js",
+    "node_modules/react/cjs/react.production.js",
+    "node_modules/react/index.js",
+    "node_modules/react-dom/cjs/react-dom.production.js",
+    "node_modules/react-dom/index.js",
+    "node_modules/react-dom/cjs/react-dom-client.production.js",
+    "node_modules/react-dom/client.js",
+    "src/lib/art/kit.ts",
+    "src/lib/content/races.ts",
+    "src/lib/content/classes.ts",
+    "src/lib/content/world.ts",
+    "src/lib/art/appearance.ts",
+    "src/lib/art/painted.ts",
+    "src/lib/art/portraits.ts",
+    "src/lib/art/glyphs.ts",
+    "src/lib/art/companions.ts",
+    "src/lib/art/scenes.ts",
+    "node_modules/react/cjs/react-jsx-runtime.production.js",
+    "node_modules/react/jsx-runtime.js",
+    "src/components/art.tsx",
+    "src/components/hall-avatar.css",
+    "src/lib/hall/look.ts",
+    "src/components/hall-avatar.tsx",
+    "src/components/character-studio.css",
+    "src/components/character-studio.tsx",
+    "src/lib/content/items.ts",
+    "src/lib/cfu/model.ts",
+    "src/lib/worlds.ts",
+    "src/app/art-preview/preview.css",
+    "src/components/art-review-gallery.css",
+    "src/components/art-review-gallery.tsx",
+    "src/app/globals.css",
+    "src/app/system.css",
+    "src/art-studio/main.tsx"
+  ],
+  "outputs": {
+    "public/art-studio.js": {
+      "bytes": 344794
+    },
+    "public/art-studio.css": {
+      "bytes": 45173
+    }
+  }
+}
