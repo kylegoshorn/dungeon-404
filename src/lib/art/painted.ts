@@ -12,6 +12,8 @@ import { isAppearance } from './appearance.ts'
 export const ADDED_PAINTED: readonly string[] = [
   'world-boot-sector', 'world-code-caverns', 'world-nexus-heights',
   'boss-conditional-committee', 'boss-buffering-beast', 'boss-final-compiler',
+  'comp-sir-sleeps-a-lot', 'comp-emotionally-stable-capybara', 'comp-wizard-duck',
+  'comp-outdated-robot', 'comp-cool-slime', 'comp-tiny-ufo',
 ]
 
 const paths = new Map([...RACES, ...CLASSES, ...FLOORS, ...ADDED_PAINTED.map(id => ({ id }))].map(({ id }) => [id, `/art/crawl/${id}.webp`]))

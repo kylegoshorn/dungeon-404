@@ -2721,10 +2721,10 @@
     "group": "Companions",
     "name": "Sir Sleeps-a-Lot",
     "path": "/art/crawl/comp-sir-sleeps-a-lot.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       512,
@@ -2733,7 +2733,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Companion beside the crawler hero, Codex, loot reveal.",
     "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. A small, lovable original companion creature, \"Sir Sleeps-a-Lot\": A miniature dragon who guards your treasure with tremendous dedication, mostly by napping on it. Cute proportions, big readable silhouette, violet rim light with faint sparkles. Transparent background, centered.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/comp-sir-sleeps-a-lot.png",
+    "productionNote": "Original image generated for Phase III; resized with aspect ratio preserved and transparent padding."
   },
   {
     "id": "comp-his-royal-starchness",
@@ -2759,10 +2761,10 @@
     "group": "Companions",
     "name": "Gerald, the Emotionally Stable Capybara",
     "path": "/art/crawl/comp-emotionally-stable-capybara.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       512,
@@ -2771,17 +2773,19 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Companion beside the crawler hero, Codex, loot reveal.",
     "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. A small, lovable original companion creature, \"Gerald, the Emotionally Stable Capybara\": Nothing has ever bothered Gerald. Gerald has an orange on his head. Gerald is at peace. Cute proportions, big readable silhouette, cool blue rim light. Transparent background, centered.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/comp-emotionally-stable-capybara.png",
+    "productionNote": "Original image generated for Phase III; resized with aspect ratio preserved and transparent padding."
   },
   {
     "id": "comp-wizard-duck",
     "group": "Companions",
     "name": "Quackmire the Wise",
     "path": "/art/crawl/comp-wizard-duck.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       512,
@@ -2790,7 +2794,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Companion beside the crawler hero, Codex, loot reveal.",
     "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. A small, lovable original companion creature, \"Quackmire the Wise\": A rubber duck wearing wizard robes. Listens to your code problems with infinite patience. Cute proportions, big readable silhouette, violet rim light with faint sparkles. Transparent background, centered.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/comp-wizard-duck.png",
+    "productionNote": "Original image generated for Phase III; resized with aspect ratio preserved and transparent padding."
   },
   {
     "id": "comp-mini-monster-truck",
@@ -2854,10 +2860,10 @@
     "group": "Companions",
     "name": "Unit 0.9 (Needs Updating)",
     "path": "/art/crawl/comp-outdated-robot.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       512,
@@ -2866,17 +2872,19 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Companion beside the crawler hero, Codex, loot reveal.",
     "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. A small, lovable original companion creature, \"Unit 0.9 (Needs Updating)\": A tiny robot running software from a much simpler time. Cute proportions, big readable silhouette, neutral silver-grey rim light. Transparent background, centered.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/comp-outdated-robot.png",
+    "productionNote": "Original image generated for Phase III; resized with aspect ratio preserved and transparent padding."
   },
   {
     "id": "comp-cool-slime",
     "group": "Companions",
     "name": "Slimothy",
     "path": "/art/crawl/comp-cool-slime.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       512,
@@ -2885,7 +2893,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Companion beside the crawler hero, Codex, loot reveal.",
     "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. A small, lovable original companion creature, \"Slimothy\": A slime wearing sunglasses indoors. Very relaxed about everything, including physics. Cute proportions, big readable silhouette, neutral silver-grey rim light. Transparent background, centered.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/comp-cool-slime.png",
+    "productionNote": "Original image generated for Phase III; resized with aspect ratio preserved and transparent padding."
   },
   {
     "id": "comp-raccoon-accountant",
@@ -3063,10 +3073,10 @@
     "group": "Companions",
     "name": "Zorp",
     "path": "/art/crawl/comp-tiny-ufo.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       512,
@@ -3075,7 +3085,9 @@
     "format": "WebP, transparent (RGBA)",
     "usage": "Companion beside the crawler hero, Codex, loot reveal.",
     "prompt": "Original stylized sci-fi fantasy character art for a family-friendly classroom video game. Painterly 3D-render look, soft rim light, warm amber key light with cool violet fill, clean readable silhouette, expressive but friendly face, middle-school appropriate, no weapons drawn in aggression, no blood, no text, no logos, no watermark. A small, lovable original companion creature, \"Zorp\": A tiny UFO piloted by an even tinier alien who is just here to observe and cheer. Cute proportions, big readable silhouette, violet rim light with faint sparkles. Transparent background, centered.",
-    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image."
+    "negative": "Avoid: copyrighted characters or franchises (including Dungeon Crawler Carl), real brands, real people, realistic weapons, gore, horror, scary faces, photorealistic children, stock-photo look, text or lettering in the image.",
+    "source": "docs/phase-3/source/comp-tiny-ufo.png",
+    "productionNote": "Original image generated for Phase III; resized with aspect ratio preserved and transparent padding."
   },
   {
     "id": "comp-pet-rock",

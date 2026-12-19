@@ -177,3 +177,7 @@ Paint in this order. Every row has a stable id, path, target size and prompt in 
 | 8 | Remaining achievement cards | 53 | other `ach-*` | `public/art/crawl/<id>.webp` | 600×840 |
 
 Art direction is unchanged from the style bible above. Award emblems use brass and amber materials so they sit on the CSS plaques. Wiring the award emblems and the banner into the pages needs a small `painted.ts`-style existence check (not done this sprint, so nothing points at a missing file).
+
+### Phase III companion batch
+
+Six existing companion IDs now resolve to 768 × 768 transparent WebP paintings: Sir Sleeps-a-Lot, Gerald the Capybara, Quackmire, Unit 0.9, Slimothy and Zorp. Original generated sources are in `docs/phase-3/source/`; the files were scaled proportionally and padded to square canvases. All other companions and items retain their original vector fallbacks. Verify the paintings in the gallery and on target devices before approval.
