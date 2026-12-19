@@ -650,10 +650,10 @@
     "group": "Appearance portraits",
     "name": "Slime (boy character)",
     "path": "/art/crawl/race-slime-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -669,10 +669,10 @@
     "group": "Appearance portraits",
     "name": "Slime (girl character)",
     "path": "/art/crawl/race-slime-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -726,10 +726,10 @@
     "group": "Appearance portraits",
     "name": "Catfolk (boy character)",
     "path": "/art/crawl/race-catfolk-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -745,10 +745,10 @@
     "group": "Appearance portraits",
     "name": "Catfolk (girl character)",
     "path": "/art/crawl/race-catfolk-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -764,10 +764,10 @@
     "group": "Appearance portraits",
     "name": "Skeleton (boy character)",
     "path": "/art/crawl/race-skeleton-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -783,10 +783,10 @@
     "group": "Appearance portraits",
     "name": "Skeleton (girl character)",
     "path": "/art/crawl/race-skeleton-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -802,10 +802,10 @@
     "group": "Appearance portraits",
     "name": "Goblin (boy character)",
     "path": "/art/crawl/race-goblin-boy.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,
@@ -821,10 +821,10 @@
     "group": "Appearance portraits",
     "name": "Goblin (girl character)",
     "path": "/art/crawl/race-goblin-girl.webp",
-    "status": "needed",
+    "status": "bundled",
     "size": [
-      0,
-      0
+      768,
+      768
     ],
     "target": [
       768,

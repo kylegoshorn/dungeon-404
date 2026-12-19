@@ -27,14 +27,14 @@ export function paintedArt(id: string) {
  * on top, so race × class × appearance combinations are never painted individually.
  */
 export const APPEARANCE_PAINTED: readonly string[] = [
-  'crawler-recruit-boy',
-  'crawler-recruit-girl',
-  'race-human-boy',
-  'race-human-girl',
-  'race-robot-boy',
-  'race-robot-girl',
-  'race-goosefolk-boy',
-  'race-goosefolk-girl',
+  'race-slime-boy',
+  'race-catfolk-boy',
+  'race-skeleton-boy',
+  'race-goblin-boy',
+  'race-goblin-girl',
+  'race-skeleton-girl',
+  'race-slime-girl',
+  'race-catfolk-girl',
 ]
 const appearancePaths = new Set(APPEARANCE_PAINTED)
 const SAFE_ART = /^[a-z0-9-]{1,60}$/
