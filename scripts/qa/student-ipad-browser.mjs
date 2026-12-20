@@ -9,7 +9,7 @@ const fixture=mode=>{
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
  return {studentId:'fictional-student',now:iso(now),sessions:[s],session:s}
 }
-let failed=false
+let failed=false, accountIndex=0
 for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (const [width,height] of [[768,1024],[1024,768]]) {
  const run={engine,width,height,assertions:[],errors:[],pageErrors:[],apiEvents:[],requests:0};report.runs.push(run)
  let browser, page
@@ -22,7 +22,10 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
   page.on('response', r=>{if(r.url().includes('/api/bell-work'))run.apiEvents.push(`Bell Work API HTTP ${r.status()}`)})
   page.on('requestfailed', r=>{if(r.url().includes('/api/bell-work'))run.apiEvents.push(`Bell Work API request failed: ${r.failure()?.errorText}`)})
   await page.goto(base,{waitUntil:'domcontentloaded'})
-  await page.getByRole('button',{name:/^Crawl as /}).first().click()
+  const picker=page.locator('details.ld-all')
+  await picker.locator('summary').click()
+  await picker.getByLabel('Demonstration crawler').selectOption({index:accountIndex++})
+  await picker.getByRole('button',{name:'Enter',exact:true}).click()
   await page.waitForURL(/\/crawler(?:\?|$)/,{timeout:30000})
   run.assertions.push('fictional demo sign-in')
   const actual=page.getByRole('region',{name:'Daily Bell Work'});await actual.waitFor({timeout:30000})
