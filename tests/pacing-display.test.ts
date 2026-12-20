@@ -177,6 +177,26 @@ test('sixth grade without bell times cannot be confirmed on a school-wide no-sch
   } finally {await db.close()}
 })
 
+test('sixth grade confirmation serializes with a school-wide closure',async()=>{
+ const {db,teacher}=await setup()
+ try{
+  const day=schoolDate(new Date())
+  const classes=await db.query('select id,campaign_grade,period from classrooms where teacher_id=$1 and active=true order by id',[teacher.id])
+  const expected=[] as {id:string;config:unknown}[]
+  for(const c of classes){const s=defaultSchedule(c.campaign_grade,c.period??'');if(s){const config=withDayKind(s,day,'normal');await db.tx(q=>saveSchedule(q,teacher,c.id,config,s));expected.push({id:c.id,config})}}
+  const g=await gradeDisplay(db,teacher,'6th',{today:day})
+  const result=await Promise.allSettled([
+   db.tx(q=>lockGradeDay(q,teacher,{grade:'6th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null})),
+   db.tx(q=>setSchoolDay(q,teacher,expected.map(x=>x.id),day,'none',expected))
+  ])
+  assert.equal(result[1].status,'fulfilled')
+  const displays=await db.query("select d.classroom_id from classroom_lessons d join classrooms c on c.id=d.classroom_id where c.campaign_grade='6th' and d.published_source->'body'->>'dailyLockDate'=$1",[day])
+  if(result[0].status==='fulfilled')assert.ok(displays.length>0,'confirmation completed before closure')
+  else assert.equal(displays.length,0,'closure completed before confirmation')
+  assert.equal((await db.query("select count(*)::int n from bell_sessions s join classrooms c on c.id=s.classroom_id where c.campaign_grade='6th'"))[0].n,0)
+ }finally{await db.close()}
+})
+
 test('concurrent school closure and grade confirmation preserve session and curriculum state',async()=>{
  const {db,teacher,cls,p2,quarterId}=await setup()
  try{

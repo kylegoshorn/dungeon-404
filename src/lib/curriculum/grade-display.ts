@@ -242,11 +242,17 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
   const day = schoolDate(new Date())
   if (input.date !== day) throw Error('The school date changed. Reload before locking.')
   await assertGrade(q,user,input.grade)
-  const classes=(await staffClassrooms(q,user)).filter(c=>c.campaign_grade===input.grade).sort((a,b)=>String(a.id).localeCompare(String(b.id)))
+  const authorized=await staffClassrooms(q,user)
+  const classes=authorized.filter(c=>c.campaign_grade===input.grade).sort((a,b)=>String(a.id).localeCompare(String(b.id)))
   if (!classes.length) throw Error('No active classrooms for this grade.')
   const it=input.itemId?await ownItem(q,user,input.itemId,true):null
   if(it&&(it.grade!==input.grade||it.retired_at||it.version!==input.version))throw Error('Lesson changed. Reload before locking.')
   if(!it&&!input.custom)throw Error('Choose a lesson or custom display.')
+  // Sixth grade may derive school-wide closure from the teacher's other configured
+  // periods. Lock that exact scope in one order so it cannot change mid-confirmation.
+  if(input.grade==='6th'){
+    for(const c of [...authorized].sort((a,b)=>String(a.id).localeCompare(String(b.id))))await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
+  }
   for(const c of classes){
     await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
     await q.query("select pg_advisory_xact_lock(hashtextextended('lesson-display:'||$1,0))",[c.id])
@@ -264,7 +270,11 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
       const configured=[]
       for(const other of await staffClassrooms(q,user)){
         const config=await classSchedule(q,other as never)
-        if(config)configured.push(previewSchoolDay(config,day))
+        if(config){
+          const [otherCal]=await q.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[other.campaign_grade])
+          const [otherQuarter]=await q.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id=p.quarter_id where p.classroom_id=$1',[other.id])
+          configured.push(previewSchoolDay(config,day,[...(otherCal?.config?.holidays??[]),...(otherQuarter?.days_off??[])]))
+        }
       }
       if(configured.length&&configured.every(p=>!p.ok&&p.reason==='No instruction scheduled on this date'))throw Error('No instruction scheduled today. Reload the schedule before confirming.')
     }
