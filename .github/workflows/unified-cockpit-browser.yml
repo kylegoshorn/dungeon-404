@@ -14,6 +14,9 @@ on:
       - src/app/actions/teacher.ts
       - src/app/actions/bell-work.ts
       - src/app/teacher/attention/page.tsx
+      - src/app/teacher/layout.tsx
+      - src/app/teacher/workspace.css
+      - src/lib/classroom/current-period.ts
       - src/components/navigation/projector-remote.tsx
       - src/components/navigation/groups.ts
       - src/lib/bell-work/attendance.ts

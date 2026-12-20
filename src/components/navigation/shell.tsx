@@ -298,7 +298,7 @@ export function WorkspaceShell({
               <small>{identity}</small>
             </div>
           )}
-          {teacher && classes.length > 0 && <label className="cockpit-period">
+          {teacher && classes.length > 0 && !['/teacher/display','/teacher/timer','/teacher/broadcast'].includes(path) && <label className="cockpit-period">
             <span className="sr-only">Active class period</span>
             <select aria-label="Active class period" value={scope?.cls?.id ?? ''} onChange={e => choose(e.target.value)}>
               <option value="" disabled>Choose period</option>
@@ -331,7 +331,7 @@ export function WorkspaceShell({
               </>
             )}
           </nav>
-          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && path !== '/teacher/cfu' && (
+          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && path !== '/teacher/broadcast' && path !== '/teacher/cfu' && (
             <div className="scope-choice" role="group" aria-label={path === "/teacher/bell-display" && params.get("tab") === "responses" ? "Grade" : "Grade and class period"}>
               <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
                 {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
