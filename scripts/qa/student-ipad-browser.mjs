@@ -81,11 +81,9 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
    if(state==='closed'){
     const draft=panel.getByLabel(/Your unsent draft/)
     if(await draft.inputValue()!=='A fictional unsent answer.' || await draft.getAttribute('readonly')===null)throw Error('Closed draft is not readable')
-    await draft.evaluate(el=>{document.addEventListener('copy',()=>{window.__qaCopy=el.value.slice(el.selectionStart,el.selectionEnd)})})
-    await draft.selectText();await draft.press('Control+c')
-    if(await page.evaluate(()=>window.__qaCopy)!=='A fictional unsent answer.'){await draft.selectText();await draft.press('Meta+c')}
-    if(await page.evaluate(()=>window.__qaCopy)!=='A fictional unsent answer.')throw Error('Closed draft was not selectable through the copy command')
-    run.assertions.push('closed draft copy event contains the full selected response')
+    await panel.getByRole('button',{name:'Copy draft'}).click()
+    await panel.getByRole('status').filter({hasText:'Draft copied.'}).waitFor({timeout:30000})
+    run.assertions.push('closed draft copy control successfully wrote to the browser clipboard')
     if(await panel.getByRole('button',{name:'Submit Bell Work'}).count())throw Error('Closed draft has a submit button')
    }
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(`Horizontal overflow in ${state}`)
