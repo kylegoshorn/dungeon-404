@@ -1,0 +1,71 @@
+# Classroom acceptance evidence matrix
+
+The 50 original scenario IDs from the classroom QA review plus nine additions are preserved below. A passing unit test is partial evidence, not a complete classroom acceptance pass. Status applies to this verification at source f627162 and the corrected test package.
+
+The imported patch itself contains exactly four test files. The QA branch additionally has this evidence document and a branch-specific Vercel configuration disabling automatic deployments for `feature/classroom-acceptance-tests`; other branches retain their existing behavior.
+
+Categories: **Partial behavior** = some automated assertions pass; **Static only** = source inspection, not runtime; **Physical iPad** = hardware/Safari evidence required; **Upcoming** = implementation or integration not complete; **Pending** = no sufficient evidence in this package. Several partial rows also require a physical device or isolated hosted preview.
+
+| ID | Original or added scenario | Evidence status |
+|---|---|---|
+| DAY-01 | Teacher opens Cockpit at 8:45 AM | Pending |
+| DAY-02 | Select & lock today's 8th Grade lesson | Partial behavior |
+| DAY-03 | Start Shared Classroom Display | Partial behavior |
+| DAY-04 | Students sign in at 9:02 AM (8.1) | Pending |
+| DAY-05 | Bell Work countdown crosses 9:18 AM | Partial behavior |
+| DAY-06 | On-time submission at 9:16 AM | Partial behavior |
+| DAY-07 | Late submission at 9:22 AM | Partial behavior |
+| DAY-08 | Missing submission after 10:00 AM | Partial behavior |
+| DAY-09 | Mark absent student via seating chart | Partial behavior |
+| DAY-10 | Late arrival with hall pass | Partial behavior |
+| DAY-11 | Technical problem flagged | Partial behavior |
+| DAY-12 | Individual timing accommodation | Partial behavior |
+| DAY-13 | Student check-in submitted | Partial behavior |
+| DAY-14 | Live Checkpoint (CFU) launched | Partial behavior |
+| DAY-15 | Classroom transition (8.1 → 8.2 → 7.3) | Partial behavior |
+| DAY-16 | End-of-day review & 6th-grade Typing | Partial behavior; isolated hosted preview pending |
+| DAY-17 | Three-grade confirmation with partial-failure retry | Upcoming |
+| IPAD-01 | Student Sign-In (Both) | Partial behavior; physical iPad pending |
+| IPAD-02 | Today Dashboard (Both) | Static only; physical iPad |
+| IPAD-03 | Bell Work Response Entry | Physical iPad |
+| IPAD-04 | On-Screen Keyboard Behavior | Physical iPad |
+| IPAD-05 | Draft Autosaving | Partial behavior; physical iPad pending |
+| IPAD-06 | Network Interruption | Partial behavior; physical iPad pending |
+| IPAD-07 | Accidental Page Refresh | Partial behavior; physical iPad pending |
+| IPAD-08 | Submission Confirmation | Pending |
+| IPAD-09 | Live Checkpoint Placement | Static only; physical iPad |
+| IPAD-10 | Character Screen | Physical iPad |
+| IPAD-11 | Adventure Navigation | Physical iPad |
+| IPAD-12 | Music Video Reviews | Physical iPad |
+| IPAD-13 | Collections / Inventory / Loot | Physical iPad |
+| IPAD-14 | Rankings & Privacy | Partial behavior; physical iPad pending |
+| IPAD-15 | Accessibility & Touch Targets | Physical iPad |
+| IPAD-16 | Offline check-in protection | Upcoming |
+| IPAD-17 | Closed-window draft visibility and countdown | Upcoming |
+| IPAD-18 | Student sign-in lockout protection | Partial behavior |
+| TCHR-01 | Change grade or period | Pending |
+| TCHR-02 | Launch and confirm all three grades | Upcoming |
+| TCHR-03 | Control projector from the cockpit | Partial behavior |
+| TCHR-04 | Mark attendance and Bell Work excused | Pending |
+| TCHR-05 | Correct attendance / excuse mistakes | Pending |
+| TCHR-06 | Handle student account lockouts | Upcoming |
+| TCHR-07 | Change school schedules | Partial behavior; isolated hosted preview pending |
+| TCHR-08 | Closures shortcut | Upcoming |
+| TCHR-09 | Curriculum pacing | Partial behavior |
+| TCHR-10 | Review Bell Work responses mid-class | Upcoming |
+| TCHR-11 | Export weekly grading workbook | Partial behavior |
+| TCHR-12 | Concurrent undo protection | Upcoming |
+| TCHR-13 | Teacher authorization and isolation | Partial behavior |
+| TCHR-14 | Project help tracking and policy | Partial behavior |
+| TCHR-15 | Teacher physical-device usability | Physical iPad |
+| GRAD-01 | 6-worksheet schema & pseudonymization | Partial behavior |
+| GRAD-02 | Excused absences & not-required days | Pending |
+| GRAD-03 | Missing responses | Pending |
+| GRAD-04 | Late submissions & revisions | Pending |
+| GRAD-05 | Incomplete, IDK, nonsense & prompt-injection text | Partial behavior |
+| GRAD-06 | Individual timing accommodations | Pending |
+| GRAD-07 | Progress History toggle | Pending |
+| GRAD-08 | Gemini CSV round-trip & teacher approval gate | Partial behavior; isolated hosted preview pending |
+| GRAD-09 | Stale grading result rejection | Partial behavior |
+
+No row is marked fully passed: classroom-wide workflows, device behavior and hosted isolation were not all exercised here. Gemini scoring behavior for GRAD-05 requires a separate school-approved Gemini validation; sanitization alone is not evidence of automatic grading flags.

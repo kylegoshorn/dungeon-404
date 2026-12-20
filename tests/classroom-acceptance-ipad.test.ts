@@ -21,6 +21,7 @@ import { submitWithDraft, clearBellDrafts, clearSubmittedDraft } from '../src/li
 import { submitBell } from '../src/lib/bell-work/server.ts'
 import { studentBoard } from '../src/lib/recognition/leaderboards.ts'
 import { setRecognitionPrefs } from '../src/lib/recognition/hall.ts'
+import { passwordLoginAllowed, demoModeEnabled, safeEqual } from '../src/lib/access-policy.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
 test('IPAD-01 / IPAD-18: Sign-in normalization, P1-E demo passcode lockout, same-name isolation & network limits', async () => {
@@ -35,9 +36,14 @@ test('IPAD-01 / IPAD-18: Sign-in normalization, P1-E demo passcode lockout, same
     const net = 'student:fictional-school-net'
     const count = async (b: string) => (await db.query<{ n: number }>('select count(*)::int as n from login_attempts where bucket=$1', [b]))[0].n
 
+    // Model the deployed demo gate with fictional values; this is not a hosted login.
+    const deployedDemo = { VERCEL: '1', DEMO_MODE: 'true' }
+    let suppliedPass = 'wrong-fictional-pass'
+    const gate = (candidate: { is_demo: boolean }) => passwordLoginAllowed(candidate.is_demo, deployedDemo) ||
+      (demoModeEnabled(deployedDemo) && safeEqual(suppliedPass, 'correct-fictional-pass'))
     // 8 wrong demo passcodes lock matched demo account & network, never charging other same-name student
     for (let i = 0; i < 8; i++) {
-      const res = await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, () => false)
+      const res = await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, gate)
       assert.deepEqual(res, { status: 'invalid', reason: 'confirm' })
     }
     assert.equal(await count(studentBucket(demo.crawler_name)), 8)
@@ -45,17 +51,25 @@ test('IPAD-01 / IPAD-18: Sign-in normalization, P1-E demo passcode lockout, same
     assert.equal(await count(studentBucket(sameName.crawler_name)), 0)
 
     // Correct credentials cannot bypass lockout
-    assert.equal((await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, () => true)).status, 'locked')
+    suppliedPass = 'correct-fictional-pass'
+    assert.equal((await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, gate)).status, 'locked')
+    await db.query('delete from login_attempts where bucket=$1', [studentBucket(demo.crawler_name)])
+    assert.equal((await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, gate)).status, 'matched')
+    assert.equal(await count(studentBucket(demo.crawler_name)), 0)
+    assert.equal(await count(net), 8, 'successful sign-in consumes no network failure')
 
     // Oversized collision group (>12 -> empty candidates) still increments network bucket
     assert.equal((await attemptStudentPin(db, [], '111111', 'student:oversized-net')).status, 'invalid')
     assert.equal(await count('student:oversized-net'), 1)
+    await db.query("insert into login_attempts(bucket) select 'student:oversized-net' from generate_series(1,119)")
+    assert.equal((await attemptStudentPin(db, [], '111111', 'student:oversized-net')).status, 'locked')
+    assert.equal(await count('student:oversized-net'), 120, 'oversized groups cannot bypass the network threshold')
   } finally {
     await db.close()
   }
 })
 
-test('IPAD-02 / IPAD-09: Today places Bell Work then Live Checkpoint above character stage and holds H.A.L.L.', () => {
+test('[static inspection] IPAD-02 / IPAD-09: Today places Bell Work then Live Checkpoint above character stage and holds H.A.L.L.', () => {
   const crawlerPage = readFileSync(new URL('../src/app/crawler/page.tsx', import.meta.url), 'utf8')
   const bwIdx = crawlerPage.indexOf('<BellWork')
   const cfuIdx = crawlerPage.indexOf('<LiveCheckpoint')
@@ -70,7 +84,7 @@ test('IPAD-02 / IPAD-09: Today places Bell Work then Live Checkpoint above chara
   assert.match(cfuSrc, /hall\.hold\('cfu-answering'/)
 })
 
-test('IPAD-05 / IPAD-06 / IPAD-07: Draft autosave, offline retry preservation, concurrent edit retention & sign-out wipe', async () => {
+test('[helper behavior only] IPAD-05 / IPAD-06 / IPAD-07: Draft autosave, offline retry preservation, concurrent edit retention & sign-out wipe', async () => {
   // Offline/network drop preserves draft; retry succeeds and clears draft
   let draft: string | null = 'Fictional student draft answer'
   const clear = () => { draft = null }
@@ -104,7 +118,7 @@ test('IPAD-05 / IPAD-06 / IPAD-07: Draft autosave, offline retry preservation, c
   assert.deepEqual([...map], [['d404:other-pref', 'keep']])
 })
 
-test('IPAD-08 / IPAD-14 / IPAD-18: Cross-student Bell Work isolation and rankings privacy opt-out', async () => {
+test('IPAD-14 partial: Cross-class Bell Work isolation and rankings privacy opt-out', async () => {
   const db = await freshDb()
   try {
     const [cls] = await db.query("select * from classrooms where campaign_grade='8th' and period='1'")
@@ -123,17 +137,19 @@ test('IPAD-08 / IPAD-14 / IPAD-18: Cross-student Bell Work isolation and ranking
 
     // Cross-classroom student cannot submit into another class's Bell Work session
     const [outsider] = await db.query<{ user_id: string }>('select user_id from students where classroom_id=$1 limit 1', [otherCls.id])
-    await assert.rejects(() => db.tx(q => submitBell(q, { id: outsider.user_id, role: 'student' } as SessionUser, session.id, 'Unauthorized', 0)))
+    await assert.rejects(() => db.tx(q => submitBell(q, { id: outsider.user_id, role: 'student' } as SessionUser, session.id, 'Unauthorized', 0)), /unavailable for your enrolled classroom/)
 
     // Rankings opt-out hides opted-out student from studentBoard
     const [optOut, shown] = await db.query<{ user_id: string; crawler_name: string }>('select user_id, crawler_name from students where classroom_id=$1 limit 2', [cls.id])
-    await db.query('update students set xp=750 where user_id=$1', [optOut.user_id])
-    await db.query('update students set xp=700 where user_id=$1', [shown.user_id])
+    await db.query('update students set xp=1000000 where user_id=$1', [optOut.user_id])
+    await db.query('update students set xp=999999 where user_id=$1', [shown.user_id])
     await db.tx(q => setRecognitionPrefs(q, { id: optOut.user_id, role: 'student' } as SessionUser, optOut.user_id, { hide_from_boards: true }))
 
-    const board = await studentBoard(db, cls.id, { limit: 10 })
-    assert.ok(board.some(r => r.tag === shown.crawler_name))
-    assert.ok(board.every(r => r.tag !== optOut.crawler_name))
+    await db.query('update classrooms set rankings_enabled=true where id=$1', [cls.id])
+    const board = await studentBoard(db, shown.user_id, 'class', 'season')
+    assert.equal(board.available, true)
+    assert.ok(board.rows.some(r => r.tag === shown.crawler_name))
+    assert.ok(board.rows.every(r => r.tag !== optOut.crawler_name))
   } finally {
     await db.close()
   }

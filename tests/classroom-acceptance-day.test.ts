@@ -11,6 +11,7 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { freshDb } from './helpers.ts'
+import { openWindow, closeWindow } from './helpers-bell.ts'
 import { defaultSchedule, sessionWindow, schoolInstant } from '../src/lib/bell-work/schedule.ts'
 import { bellClock } from '../src/lib/bell-work/clock.ts'
 import { saveLesson, saveDisplay, publishDisplay, lessonInput } from '../src/lib/classroom/lessons.ts'
@@ -22,7 +23,7 @@ import { setRecognitionPrefs } from '../src/lib/recognition/hall.ts'
 import { DEFAULT_CONFIG } from '../src/lib/game/config.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
-test('DAY-01 / DAY-04 / DAY-05: Indiana schedule windows open 15 min pre-bell, cut off at +3 min, accept late until class end', () => {
+test('DAY-05 partial: schedule and clock arithmetic, not device synchronization', () => {
   const eighthP1 = defaultSchedule('8th', 1)!
   assert.ok(eighthP1, '8th Period 1 default schedule exists')
 
@@ -79,8 +80,7 @@ test('DAY-02 / DAY-06 / DAY-07 / DAY-08: Bell Work on-time (+5 XP), revision (0 
     const sMissing = { id: students[2].user_id, role: 'student' } as SessionUser
 
     // Open on-time window
-    await db.query("update bell_sessions set opens_at=now()-interval '15 minutes' where id=$1", [session.id])
-    await db.query("update bell_roster set deadline=now()+interval '3 minutes', closes_at=now()+interval '45 minutes' where session_id=$1", [session.id])
+    await openWindow(db, session.id)
 
     // DAY-06: On-time submission awards +5 XP once; revision awards 0 extra XP
     const first = await db.tx(q => submitBell(q, sOnTime, session.id, 'Loops repeat instructions cleanly.', 0))
@@ -100,8 +100,8 @@ test('DAY-02 / DAY-06 / DAY-07 / DAY-08: Bell Work on-time (+5 XP), revision (0 
     assert.equal(late.xpAwarded, 0)
 
     // DAY-08: Close class window -> submission rejected; missing student is NOT auto-marked absent
-    await db.query("update bell_roster set closes_at=now()-interval '1 minute' where session_id=$1", [session.id])
-    await assert.rejects(() => db.tx(q => submitBell(q, sMissing, session.id, 'Too late after class.', 0)))
+    await closeWindow(db, session.id)
+    await assert.rejects(() => db.tx(q => submitBell(q, sMissing, session.id, 'Too late after class.', 0)), /Submission window is closed/)
     const [att] = await db.query('select status from bell_attendance where session_id=$1 and student_id=$2', [session.id, sMissing.id])
     assert.equal(att, undefined, 'Missing Bell Work never auto-marks a student absent')
   } finally {
@@ -109,7 +109,7 @@ test('DAY-02 / DAY-06 / DAY-07 / DAY-08: Bell Work on-time (+5 XP), revision (0 
   }
 })
 
-test('DAY-03 / DAY-14 / DAY-15: Shared projector switches across grades, CFU, Music, East Time, Timer with strict privacy', async () => {
+test('[partial behavior + static inspection] DAY-03 / DAY-14 / DAY-15: Shared projector switches across grades, CFU, Music, East Time, Timer with strict privacy', async () => {
   const base = { cfu: null, periods: ['p8-1', 'p8-2', 'p7-3'], timer: false, choice: { kind: 'lesson' as const, grade: '8th', scale: 1 }, grades: ['6th', '7th', '8th'] }
   assert.equal(sharedProjectorSource(base), '/display/lesson?clean=1&grade=8th&scale=1')
   assert.equal(sharedProjectorSource({ ...base, choice: { kind: 'lesson', grade: '7th', scale: 1 } }), '/display/lesson?clean=1&grade=7th&scale=1')
@@ -191,9 +191,11 @@ test('DAY-09 / DAY-10 / DAY-11 / DAY-12 / DAY-13 / DAY-16: Attendance, excused, 
     await db.tx(q => checkIn(q, { id: ids[4], role: 'student' } as SessionUser, session.id, 'still working'))
     const [ci] = await db.query<{ reason: string }>('select reason from bell_checkins where session_id=$1 and student_id=$2', [session.id, ids[4]])
     assert.equal(ci.reason, 'still working')
+    const [checkinAttendance] = await db.query('select status from bell_attendance where session_id=$1 and student_id=$2', [session.id, ids[4]])
+    assert.equal(checkinAttendance, undefined, 'self-report does not create a teacher attendance decision')
 
     // DAY-16: 6th grade Typing.com policy & daily recap finalization
-    assert.equal(defaultSchedule('6th', 5), null, '6th grade has no default written Bell Work schedule')
+    assert.equal(defaultSchedule('6th', 5), null, 'No sixth-grade schedule is invented; configured schedules remain supported')
     assert.ok(DEFAULT_CONFIG.expectations.some(e => /Typing\.com.*three minutes/i.test(e)))
     await db.tx(q => finalizeRecap(q, teacher, session.id, true))
     const [recap] = await db.query<{ recap_finalized_at: string | null }>('select recap_finalized_at from bell_sessions where id=$1', [session.id])
