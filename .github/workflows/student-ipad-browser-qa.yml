@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/student-ipad-browser-qa.yml'
       - 'scripts/qa/student-ipad-browser.mjs'
+      - 'scripts/qa/seed-browser-fixtures.ts'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +36,8 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
           npx playwright install --with-deps chromium webkit
+      - name: Seed fictional local database
+        run: env -i PATH="$PATH" HOME="$HOME" QA_FIXTURE_LOCAL=1 node --experimental-strip-types scripts/qa/seed-browser-fixtures.ts
       - name: Run isolated browser checks
         shell: bash
         run: |

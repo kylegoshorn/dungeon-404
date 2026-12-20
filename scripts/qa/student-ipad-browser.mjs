@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium,webkit} from 'playwright'
 const base='http://127.0.0.1:3097', out='qa-artifacts/student-ipad-p2'
 mkdirSync(out,{recursive:true})
-const report={scope:'Local fictional demo login; Bell Work GET response intercepted. No server-side reward or submission checks.', runs:[], pending:['real on-time and late submissions','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','physical iPad Safari']}
+const report={scope:'Local fictional demo login; Bell Work GET response intercepted. No server-side reward or submission checks.', runs:[], pending:['real late submission','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','physical iPad Safari']}
 const fixture=mode=>{
  const now=Date.now(), iso=n=>new Date(n).toISOString(), closed=mode==='closed', late=mode==='late'||closed
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
@@ -23,6 +23,13 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
   await page.getByRole('button',{name:/^Crawl as /}).first().click()
   await page.waitForURL(/\/crawler(?:\?|$)/,{timeout:30000})
   run.assertions.push('fictional demo sign-in')
+  const actual=page.getByRole('region',{name:'Daily Bell Work'});await actual.waitFor({timeout:30000})
+  if(!/Open · on time|Submitted successfully/.test(await actual.innerText()))throw Error('Fictional server session is not open')
+  const answer=actual.getByLabel('Your response',{exact:true})
+  await answer.fill(`Fictional browser response ${engine} ${width}`)
+  await actual.getByRole('button',{name:/Submit Bell Work|Save revision/}).click()
+  await actual.getByRole('status').filter({hasText:/Response saved/}).waitFor({timeout:30000})
+  run.assertions.push('real local fictional on-time submission and receipt')
   let mode='open'
   await page.route('**/api/bell-work',route=>{run.requests++;return route.fulfill({json:fixture(mode)})})
   await page.evaluate(()=>sessionStorage.setItem('d404:bell-draft:fictional-student:fictional-session','A fictional unsent answer.'))
