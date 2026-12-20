@@ -10,7 +10,7 @@ const fixture=mode=>{
  return {studentId:'fictional-student',now:iso(now),sessions:[s],session:s}
 }
 let failed=false, accountIndex=0
-for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (const [width,height] of [[768,1024],[1024,768]]) {
+for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (const [width,height] of (engine==='webkit'?[[1024,768],[768,1024]]:[[768,1024],[1024,768]])) {
  const run={engine,width,height,assertions:[],errors:[],pageErrors:[],apiEvents:[],requests:0};report.runs.push(run)
  let browser, page
  try {
