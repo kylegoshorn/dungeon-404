@@ -22,12 +22,12 @@ export async function SeatingView({searchParams, embedded = false}:{searchParams
  const project=projects.find(row=>row.id===p)??projects[0]??null
  const session=bell?(await db.query<{id:string}>('select id from bell_sessions where classroom_id=$1 and instructional_date=$2',[cls.id,schoolDate(new Date())]))[0]??null:null
  const [rows,helps]=await Promise.all([
-  session?db.query(`select r.student_id,r.disposition,a.status ${att?',at.status as attendance,at.note as attendance_note':''} from bell_roster r left join bell_responses a on a.session_id=r.session_id and a.student_id=r.student_id ${att?'left join bell_attendance at on at.session_id=r.session_id and at.student_id=r.student_id':''} where r.session_id=$1`,[session.id]):[],
+  session?db.query(`select r.student_id,r.disposition,r.exception_note,r.technical_problem,a.status ${att?',at.status as attendance,at.note as attendance_note,ci.reason as checkin':''} from bell_roster r left join bell_responses a on a.session_id=r.session_id and a.student_id=r.student_id ${att?'left join bell_attendance at on at.session_id=r.session_id and at.student_id=r.student_id left join bell_checkins ci on ci.session_id=r.session_id and ci.student_id=r.student_id':''} where r.session_id=$1`,[session.id]):[],
   project?helpRoster(db,cls.id,project.id):[]
  ])
  const info:Record<string,SeatInfo>={}
  for(const r of roster)info[String(r.user_id)]={bell:null,attendance:null,help:null}
- for(const r of rows)if(info[r.student_id])info[r.student_id]={...info[r.student_id],bell:r.disposition!=='required'?r.disposition:(r.status??'not yet submitted'),attendance:att?(r.attendance??'unconfirmed'):null,attendanceNote:att?(r.attendance_note??''):''}
+ for(const r of rows)if(info[r.student_id])info[r.student_id]={...info[r.student_id],bell:r.disposition!=='required'?r.disposition:(r.status??'not yet submitted'),disposition:r.disposition,exceptionNote:r.exception_note??'',responseStatus:r.status??null,checkin:att?(r.checkin??null):null,technical:Boolean(r.technical_problem),attendance:att?(r.attendance??'unconfirmed'):null,attendanceNote:att?(r.attendance_note??''):''}
  for(const h of helps)if(info[h.id])info[h.id]={...info[h.id],help:{counted:h.counted,freeLeft:h.freeLeft,deduction:h.deduction,overridden:h.overridden,lastId:h.lastId,exemptAll:h.exemptAll}}
  return <div className="stack">
  {!embedded&&<div className="page-head"><div><div className="kicker">Private teacher controls</div><h1>Seating Chart</h1></div></div>}

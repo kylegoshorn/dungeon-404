@@ -1,6 +1,6 @@
 /* The teacher's physical view of the OASIS classroom: paired desks, aisles, rear desk and front board. */
 .oasis-seating{gap:16px}
-.oasis-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px;background:#101b29;border:1px solid #34465b;border-radius:14px}
+.oasis-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px;background:#101b29;border:1px solid #34465b;border-radius:14px}
 .oasis-mode{font:inherit;color:#eaf3fa;background:#203246;border:1px solid #3e566d;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;min-height:72px;cursor:pointer;touch-action:manipulation}
 .oasis-mode svg{width:23px;height:23px}.oasis-mode.active{background:#83efd4;color:#102a2b;border-color:#a2f5e2;box-shadow:0 2px 10px #83efd419}.oasis-mode:disabled{opacity:.55;cursor:not-allowed}
 .oasis-control-panel{background:#101b29;border:1px solid #34465b;border-radius:14px;padding:16px;display:grid;gap:10px}.oasis-control-panel p{margin:0}.oasis-control-label{color:#adbdcc;letter-spacing:.13em;font-weight:700;font-size:.78rem}.oasis-control-panel .row{align-items:flex-end}.oasis-control-panel label{max-width:100%;min-width:0}.oasis-control-panel select{max-width:100%}
@@ -21,3 +21,9 @@
 .oasis-seat.absence-selected,.oasis-seat.absence-selected.attendance-present,.oasis-seat.absence-selected.attendance-late-arrival{background:linear-gradient(150deg,#60303b,#39232c);border-color:#f6a0a0;box-shadow:0 0 0 2px #f6a0a0 inset}
 .oasis-seat.absence-selected .oasis-seat-value{color:#ffd2d2;font-weight:750}
 .oasis-seat.attendance-absent{background:linear-gradient(150deg,#442934,#30222c)}
+
+@media(max-width:700px){.oasis-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.cockpit-bell-filters{display:flex;gap:.4rem;flex-wrap:wrap}
+.cockpit-bell-filters button[aria-pressed=true]{border-color:#ecc278;background:#28374b;color:#fff}
+.oasis-seat.cockpit-dimmed{opacity:.38}

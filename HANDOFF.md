@@ -1,3 +1,15 @@
+# Teacher cockpit redesign — classroom interaction checkpoint, 2026-12-20
+
+Branch `feature/teacher-cockpit-redesign`; this is an incomplete development checkpoint, not a classroom release. See `docs/TEACHER_COCKPIT_REDESIGN.md` for architecture, tests, and exact remaining work.
+
+- Added responsive grade cards with selected-lesson previews and a compact editor, keeping existing lesson lock/scheduling actions.
+- Added seating-chart Bell Work Excused and undo using the existing teacher-authorized disposition action. Attendance is independent; empty seats are disabled. Added read-only status highlights and counts.
+- Fictional browser rehearsal: created a lesson, excused one student, verified the count changed, then undid it. Focused tests: 23 passed. TypeScript and production build passed. A complete post-change regression run was started; check its result.
+- The nonpersistent sandbox used for early work expired; only GitHub checkpoints are durable. The interim full run was interrupted and is not a pass.
+- Remaining: all-grade confirmation, complete locked-lesson previews, modal/permanent editor, fuller desk actions and bulk XP, CFU/Broadcast/Timer design, authenticated end-to-end flows, responsive and physical iPad checks, and a protected isolated preview. Undo across concurrent teacher tabs lacks an optimistic conflict check. Preserve existing three-free-help policy pending Kyle's decision.
+
+---
+
 # Teacher cockpit redesign — initial milestone, 2026-12-20
 
 Branch `feature/teacher-cockpit-redesign`, based on `fdd31396f0a910295ec5872b673cd7cb1f92a8ce`. The requested cockpit is **not complete**. See `docs/TEACHER_COCKPIT_REDESIGN.md` for current architecture, verified behavior and the continuation list.

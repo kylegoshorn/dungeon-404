@@ -160,3 +160,13 @@ details.more > summary { cursor: pointer; font-weight: 600; padding: .6rem 0; mi
 .cockpit-projector a{color:#ffd07b}
 .cockpit-period select{max-width:12rem;min-height:40px}
 @media(max-width:1000px){.cockpit-projector{order:5;width:100%}.staff .daily-tools{overflow-x:auto;max-width:100%}}
+
+.cockpit-grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;align-items:start}
+.cockpit-grade-grid .panel{min-width:0;padding:1rem}
+.cockpit-grade-grid .row{flex-wrap:wrap}
+.cockpit-lesson-preview{border:1px solid #30415c;border-radius:.5rem;background:#101c2b;padding:.65rem .75rem}
+.cockpit-lesson-preview p{margin:.3rem 0;font-size:.85rem;overflow-wrap:anywhere}
+.cockpit-lesson-preview strong{color:#f1ca82}
+.cockpit-custom summary{cursor:pointer;font-weight:700;color:#efc278;padding:.5rem 0}
+@media(max-width:1100px){.cockpit-grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.cockpit-grade-grid{grid-template-columns:1fr}}
