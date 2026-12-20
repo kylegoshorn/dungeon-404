@@ -9,6 +9,7 @@ on:
       - src/lib/bell-work/attendance.ts
       - db/migrations/016_non_bell_attendance.sql
       - src/lib/game/engine.ts
+      - src/app/actions/teacher.ts
   workflow_dispatch:
 permissions:
   contents: read

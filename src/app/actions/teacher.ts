@@ -86,7 +86,7 @@ export async function undoRequestAction(requestId: string, studentIds: string[],
     const ids = await assertStudents(q, user, studentIds)
     const reqs = ids.length === 1 ? [requestId] : ids.map(sid => subId(requestId, sid))
     const rows = await q.query<{ id: string;student_id:string }>(`select id::text,student_id from xp_events where request_id = any(array(select jsonb_array_elements_text($1::jsonb))::uuid[]) and undone_at is null order by student_id`, [j(reqs)])
-    if(expected&&rows.some(r=>!expected[r.student_id]))throw new GameError('Refresh before correcting XP.')
+    if(expected&&(rows.length!==ids.length||rows.some(r=>!expected[r.student_id])))throw new GameError('XP changed in another tab. Refresh before correcting it.')
     for (const r of rows) await undoXp(q, r.id, user.id,expected?.[r.student_id])
     return { undone: rows.length }
   })

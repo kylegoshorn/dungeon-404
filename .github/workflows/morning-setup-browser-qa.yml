@@ -1,7 +1,7 @@
 name: Morning Setup fictional browser QA
 on:
   push:
-    branches: [feature/morning-setup]
+    branches: [feature/morning-setup, feature/teach-live]
     paths:
       - .github/workflows/morning-setup-browser-qa.yml
       - scripts/qa/morning-setup-browser.mjs
