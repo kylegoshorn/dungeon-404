@@ -14,6 +14,7 @@ import type { SessionUser } from '../src/lib/auth.ts'
 import { schoolDate } from '../src/lib/season/calendar.ts'
 import { defaultSchedule } from '../src/lib/bell-work/schedule.ts'
 import { withDayKind } from '../src/lib/bell-work/school-day-model.ts'
+import { setSchoolDay } from '../src/lib/bell-work/school-day.ts'
 import { saveSchedule, submitBell } from '../src/lib/bell-work/server.ts'
 import { confirmMorningGrades } from '../src/lib/classroom/morning-confirm.ts'
 
@@ -174,6 +175,31 @@ test('sixth grade without bell times cannot be confirmed on a school-wide no-sch
     await assert.rejects(()=>db.tx(q=>lockGradeDay(q,teacher,{grade:'6th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null})),/No instruction scheduled/)
     assert.equal((await db.query('select count(*)::int n from classroom_lessons'))[0].n,0)
   } finally {await db.close()}
+})
+
+test('concurrent school closure and grade confirmation preserve session and curriculum state',async()=>{
+ const {db,teacher,cls,p2,quarterId}=await setup()
+ try{
+  const day=schoolDate(new Date())
+  await db.query("update seasons set starts_on=$1::date-1,ends_on=$1::date+1 where status='active'",[day])
+  for(const [id,period] of [[cls['8th'],'1'],[p2,'2']]){
+   await db.tx(q=>createPlan(q,teacher,id,quarterId))
+   const original=defaultSchedule('8th',period)!
+   await db.tx(q=>saveSchedule(q,teacher,id,withDayKind(original,day,'normal'),original))
+  }
+  const g=await gradeDisplay(db,teacher,'8th',{today:day})
+  const prior=await db.query("select id,status from pacing_entries where classroom_id in ($1,$2) order by id",[cls['8th'],p2])
+  const expected=withDayKind(defaultSchedule('8th','2')!,day,'normal')
+  const results=await Promise.allSettled([
+   db.tx(q=>lockGradeDay(q,teacher,{grade:'8th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null})),
+   db.tx(q=>setSchoolDay(q,teacher,[p2],day,'none',[{id:p2,config:expected}]))
+  ])
+  assert.equal(results[1].status,'fulfilled')
+  const sessions=await db.query('select classroom_id,snapshot,deadline from bell_sessions where classroom_id in ($1,$2) order by classroom_id',[cls['8th'],p2])
+  if(results[0].status==='fulfilled')assert.equal(sessions.length,2,'confirmation won and kept both original sessions')
+  else assert.equal(sessions.length,0,'closure won and confirmation rolled back every period')
+  assert.deepEqual(await db.query("select id,status from pacing_entries where classroom_id in ($1,$2) order by id",[cls['8th'],p2]),prior,'neither action marks curriculum complete')
+ }finally{await db.close()}
 })
 
 test('three-grade confirmation retries only a failed grade and keeps an existing submission', async () => {
