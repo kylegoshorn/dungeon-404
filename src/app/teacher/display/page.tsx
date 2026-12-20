@@ -10,7 +10,11 @@ import {dayLabels,defaultDay,fieldsOf,type EditableContent} from '@/lib/curricul
 import {DisplayCenter} from './center'
 import {classSchedule,bellPreview} from '@/lib/bell-work/school-day'
 import {SchoolDay,type DayClass} from '../bell-display/school-day'
+import {loadPlan} from '@/lib/curriculum/pacing'
+import {trackRow,type TrackClass} from '@/lib/curriculum/grade-tracking'
+import {CurriculumTracking} from '../curriculum/dashboard/tracking'
 import '@/components/mission-timer.css'
+import '../curriculum/curriculum.css'
 export const dynamic='force-dynamic'
 export const metadata={title:'Display Control Center'}
 export default async function Page(){
@@ -44,6 +48,12 @@ export default async function Page(){
  const configured=schedules.filter(c=>c.config),allClosed=configured.length>0&&configured.every(noInstruction)
  const preparedGroups=groups.map(g=>{const own=schedules.filter(c=>g.periods.some(p=>p.id===c.id)),withSchedules=own.filter(c=>c.config);return {...g,noInstruction:withSchedules.length?withSchedules.every(noInstruction):allClosed||own.some(c=>c.holidays.includes(today))}})
  const [quarter]=await db.query("select name from curriculum_quarters where owner_id=$1 and starts_on<=$2 and ends_on>=$2 order by starts_on desc limit 1",[user.id,today])
+ const plans=await Promise.all(classes.map(c=>loadPlan(db,user,c.id,today)))
+ const tracking:TrackClass[]=plans.map(p=>{
+  const rows=p.rows??[],live=rows.filter(r=>r.status!=='skipped'),used=new Set(live.map(r=>r.planned_date).filter(Boolean))
+  return {id:String(p.cls.id),label:String(p.cls.name),grade:String(p.cls.campaign_grade),planned:!!p.plan,version:Number(p.plan?.version??0),rows:rows.map(trackRow),flex:p.calendar?.dates.filter(d=>d>=today&&!used.has(d)).length??0,overflow:live.filter(r=>r.status==='planned'&&!r.planned_date).length}
+ })
+ const quarters=await db.query("select id,name,starts_on::text as starts_on,ends_on::text as ends_on from curriculum_quarters where owner_id=$1 order by created_at desc",[user.id])
  const dateLabel=new Date(today+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
- return <div className="stack"><h1>Morning Setup</h1><p className="muted">{dateLabel} · {quarter?.name??'Quarter not configured'} · Prepare each grade once.</p><div className="row wrap"><Link className="btn ghost" href="/teacher/curriculum/dashboard">Curriculum checklist / mark taught</Link><Link className="btn ghost" href="/teacher/curriculum/quarter-setup">Quarter Setup</Link></div><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(preparedGroups))}/></div>
+ return <div className="stack"><h1>Morning Setup</h1><p className="muted">{dateLabel} · {quarter?.name??'Quarter not configured'} · Prepare each grade once.</p><div className="row wrap"><Link className="btn ghost" href="/teacher/curriculum/dashboard">Curriculum checklist / mark taught</Link><Link className="btn ghost" href="/teacher/curriculum/quarter-setup">Quarter Setup</Link></div><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><details className="panel curriculum pacing curriculum-home"><summary>Curriculum progress and pacing controls</summary>{tracking.length?<CurriculumTracking key={today} classes={JSON.parse(JSON.stringify(tracking))} quarters={JSON.parse(JSON.stringify(quarters))} day={today} today={today}/>:<p className="notice">No authorized grades have been assigned.</p>}</details><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(preparedGroups))}/></div>
 }
