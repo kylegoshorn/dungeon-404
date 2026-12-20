@@ -14,6 +14,7 @@ try{
   const [session]=await db.query("insert into bell_sessions(classroom_id,season_id,instructional_date,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4::jsonb,now()-interval '15 minutes',now()+interval '15 minutes',now()+interval '45 minutes',$5) returning id",[c.id,season.id,schoolDate(new Date()),JSON.stringify({title:'Fictional live lesson',body:{bellWork:'Fictional live question'}}),teacher.id])
   await db.query("insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at) select $1,user_id,classroom_id,now()+interval '15 minutes',now()+interval '45 minutes' from students where classroom_id=$2",[session.id,c.id])
   await db.query("insert into bell_responses(session_id,student_id,original_response,response,deadline,status) values($1,$2,'Fictional live answer','Fictional live answer',now()+interval '15 minutes','on time')",[session.id,students[0].user_id])
+  await db.query("insert into bell_checkins(session_id,student_id,reason) values($1,$2,'need help')",[session.id,students[1].user_id])
  }
  const cells=Array(32).fill(null);students.forEach((s,i)=>{cells[i]=s.user_id})
  await db.query('insert into seating_charts(classroom_id,row_count,col_count,cells) values($1,4,8,$2::jsonb) on conflict(classroom_id) do update set cells=excluded.cells,version=seating_charts.version+1',[c.id,JSON.stringify(cells)])
