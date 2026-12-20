@@ -18,6 +18,8 @@ import { planDates, weekFor } from './pacing.ts'
 import { applyEdit, dayLabels, defaultDay, fieldsOf, type DayItem, type LessonFields, type EditableContent } from './lesson-edit-model.ts'
 import { rankRows } from '../recognition/leaderboards.ts'
 import { recognitionReady } from '../recognition/awards.ts'
+import { classSchedule } from '../bell-work/school-day.ts'
+import { bellPreview as previewSchoolDay } from '../bell-work/school-day-model.ts'
 
 const t = z.string().max(6000).default('')
 export const lessonFieldsInput = z.object({
@@ -248,6 +250,14 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
   for(const c of classes){
     await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
     await q.query("select pg_advisory_xact_lock(hashtextextended('lesson-display:'||$1,0))",[c.id])
+    // Recheck the authoritative schedule after the teacher's page was loaded.
+    // The UI's closure warning alone can be stale after a schedule change.
+    const [cal]=await q.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade])
+    const [quarter]=await q.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id=p.quarter_id where p.classroom_id=$1',[c.id])
+    const holidays=[...(cal?.config?.holidays??[]),...(quarter?.days_off??[])]
+    const schedule=await classSchedule(q,c as never)
+    if(holidays.includes(day))throw Error(label(c)+' has no instruction scheduled today. Reload the schedule before confirming.')
+    if(schedule){const preview=previewSchoolDay(schedule,day,holidays);if(!preview.ok)throw Error(label(c)+': '+preview.reason+'. Reload the schedule before confirming.')}
     const [existing]=await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2',[c.id,day])
     const [cur]=await q.query("select published_source->'body'->>'dailyLockDate' as locked from classroom_lessons where classroom_id=$1",[c.id])
     if(existing||cur?.locked===day)throw Error(label(c)+' already has today’s locked work. Nothing was changed.')

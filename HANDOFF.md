@@ -1,11 +1,11 @@
-Warning: truncated output (original token count: 54702)
+Warning: truncated output (original token count: 54755)
 Total output lines: 1800
 
 # Morning Setup — continuation, still incomplete (December 20, 2026)
 
 Continuation of `feature/morning-setup` after `60f95fd`: grade cards now accept private expected answers and grading guidance and resource links, using versioned curriculum edits or the existing today-only lesson path. The existing grade-wide Curriculum Tracking component is also available inside Morning Setup. Its existing actions, alignment checks and previews remain authoritative. These changes do not complete Prompt B.
 
-Fictional in-memory database checks passed for permanent versus today-only answer/guidance storage and public projector allowlisting, and for another teacher's rejection, two-period confirmation and repeated confirmation preserving snapshots. Focused edit/merge and TypeScript checks passed. Full three-grade database confirmation, partial failure and retry, submitted responses, stale schedule/closure behavior, desktop/tablet browser screenshots and a full post-change regression are still required. Confirmed lessons still need a complete editable private-guidance workflow, and grading exports have not been verified to include expected answers. Do not start Prompt C or treat this branch as classroom-ready.
+Fictional in-memory database checks passed for permanent versus today-only answer/guidance storage and public projector allowlisting, and for another teacher's rejection, two-period confirmation, repeated confirmation preserving snapshots and a no-school schedule saved after the original page load. Confirmation rechecks current schedules and calendar holidays on the server, but simultaneous schedule writes and sixth-grade days without a configured schedule need further verification. Focused edit/merge and TypeScript checks passed. Full three-grade database confirmation, partial failure and retry, submitted responses, desktop/tablet browser screenshots and a full post-change regression are still required. Confirmed lessons still need a complete editable private-guidance workflow, and grading exports have not been verified to include expected answers. Do not start Prompt C or treat this branch as classroom-ready.
 
 The production build passed with telemetry disabled after the application changes. The full suite was started with fictional PGlite data and no hosted database credentials; see the eventual execution report for its final result. It is not claimed as passed until that run completes.
 
@@ -317,9 +317,7 @@ Started from verified remote `feature/cinematic-projector` at `494900770b0bed419
 - Review: `/art-preview.html`, a database-free export of the React review at `/art-preview`. World/race/appearance/class-emblem/equipment controls work without authentication or student records. `/art-responsive-preview.html` embeds the same review at tablet portrait, tablet landscape and mobile CSS viewport sizes. These are explicitly artwork demonstrations, not authenticated gameplay sessions.
 - Hosted previews intentionally have no database and the existing root database guard stays intact. Do not connect production data to view artwork. Static review bypasses only the app shell as an ordinary public art asset, never an authorization/data endpoint. It uses bundled fonts and no framework hydration. Regenerate it after a successful local build via `node --experimental-strip-types scripts/build-art-preview.ts` (without VERCEL, no DB needed). The exported copy is committed, so hosted builds need no DB.
 - Build: changed only the build script to supported `next build --webpack` after hosted Turbopack failed inside its Google-font loader. Existing typefaces and root configuration preserved. Both local webpack production build and hosted preview succeeded.
-- No database migration, no hosted DB writes, no scheduler activation, no production environment changes, no auth/XP/reward/mechanic changes, no OASIS changes, no main merge or production deployment. Existing AUTO_MIGRATE policy remains unchanged.
-
-Verification and screenshots: `docs/premium-art/VERIFICATION.md`. Full suite: 321 tests, 318 passed, 3 failed,…24702 tokens truncated…tory are per device, not per account.
+- No database migration, no hosted DB writes, no scheduler activation, no production environment changes, no auth/XP/reward/mechanic changes, no OA…24755 tokens truncated…tory are per device, not per account.
 - A full page reload needs one tap before H.A.L.L. can speak again (browser autoplay policy).
 - The dialogue library is a starter set. ChatGPT is building the larger library and visual identity. New lines go into `QUIPS`, `HYPE_OPENERS`, `REVEAL_LEADS`, `INTRO_LEADS` and `GREETING_*` in `src/lib/hall/script.ts`, and the server-side headline/body library stays in `src/lib/content/announcer.ts`. The `SystemFace` art is unchanged.
 
