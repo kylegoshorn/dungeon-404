@@ -16,7 +16,7 @@ export function RateForm({ songId }: { songId: string }) {
     <form className="stack" aria-busy={pending} onFocusCapture={() => hall.hold('music-review-focus', true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hall.hold('music-review-focus', false) }} style={{ gap: '.5rem' }} onSubmit={e => {
       e.preventDefault()
       if (!rating) { setErr('Pick 1 to 5 stars.'); return }
-      if (!confirm(`Submit ${rating}/5? Your verdict is final.`)) return
+      if (!confirm(`Submit ${rating}/5? Your verdict is final.`)) { hall.hold('music-review-focus', false); return }
       start(async () => { const r = await rateSongAction(songId, rating, comment); setErr(r.ok ? null : r.error); router.refresh() })
     }}>
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>

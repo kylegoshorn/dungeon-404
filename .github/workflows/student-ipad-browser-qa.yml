@@ -8,6 +8,8 @@ on:
       - 'scripts/qa/seed-browser-fixtures.ts'
       - 'scripts/qa/local-https-proxy.mjs'
       - 'src/components/announcer.tsx'
+      - 'src/components/bell-work.tsx'
+      - 'src/components/broadcast/forms.tsx'
       - 'src/app/system.css'
   workflow_dispatch:
 permissions:
