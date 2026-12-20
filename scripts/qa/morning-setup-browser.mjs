@@ -1,6 +1,6 @@
 /** Chromium browser evidence using only the fictional local fixture. */
 import {chromium} from 'playwright'
-import {mkdirSync} from 'node:fs'
+import {mkdirSync,readFileSync} from 'node:fs'
 const base='http://127.0.0.1:3097',out='qa-artifacts/morning-setup'
 mkdirSync(out,{recursive:true})
 const browser=await chromium.launch({headless:true})
@@ -88,9 +88,23 @@ try{
   const display=projector.frameLocator('iframe[title="Classroom display"]')
   await display.getByText('Fixture question 8-1: explain a fictional concept.').waitFor()
   const publicText=await display.locator('body').textContent()
-  for(const secret of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance'])if(publicText?.includes(secret))throw Error('Private lesson content appeared on the projector')
+  const frameUrl=await projector.locator('iframe[title="Classroom display"]').getAttribute('src')
+  if(!frameUrl)throw Error('No projector lesson URL')
+  const response=await ctx.request.get(new URL(frameUrl,base).toString())
+  if(!response.ok())throw Error('Projector payload was unavailable')
+  const payload=await response.text(),privateSentinels=JSON.parse(readFileSync(`${out}/private-sentinels.json`,'utf8'))
+  for(const secret of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels])if(publicText?.includes(secret)||payload.includes(secret))throw Error('Private classroom content appeared in the projector')
   await projector.screenshot({path:`${out}/${name}-projector-privacy.png`,fullPage:true})
   await projector.close()
+  const studentContext=await browser.newContext({viewport:{width,height}}),studentPage=await studentContext.newPage()
+  await studentPage.goto(base,{waitUntil:'domcontentloaded'})
+  await studentPage.locator('details.ld-all summary').click()
+  await studentPage.getByLabel('Demonstration crawler').selectOption({index:0})
+  await studentPage.locator('details.ld-all').getByRole('button',{name:'Enter',exact:true}).click()
+  await studentPage.waitForURL('**/crawler**')
+  await studentPage.goto(base+'/display/lesson?grade=8th&clean=1',{waitUntil:'domcontentloaded'})
+  if(!new URL(studentPage.url()).pathname.startsWith('/crawler'))throw Error('A student reached the staff-only projector')
+  await studentContext.close()
   await page.getByText('Curriculum progress and pacing controls',{exact:true}).click()
   await page.getByRole('button',{name:'School closure',exact:true}).click()
   const closure=page.locator('.track-tool').filter({has:page.getByRole('heading',{name:'School closure / snow day'})})
