@@ -253,3 +253,9 @@ html[data-contrast='high'] .cx-haze { background: rgba(0, 0, 0, 0.82); }
 .cx-verified > summary { cursor: pointer; padding: 0.5rem 0; font: 700 0.74rem var(--f-mono, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: #a9a1bf; }
 .cx-verified > summary:focus-visible { outline: 3px solid #ffc177; outline-offset: 2px; }
 .cx-alldone { margin: 0.4rem 0; color: #cfc8e0; }
+
+/* Student learning controls remain usable with touch and the iPad keyboard. */
+.student-bell { min-width: 0; overflow-wrap: anywhere; }
+.student-bell .btn, .student-bell select { min-height: 48px; min-width: 48px; }
+.student-bell-question { white-space: pre-wrap; font-size: max(18px, 1.1rem); }
+.student-bell textarea { display: block; box-sizing: border-box; width: 100%; min-height: 10rem; font-size: 17px; scroll-margin-block: 5rem; }

@@ -489,3 +489,10 @@ progress {
 .student-primary a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:.3rem .15rem;color:#c3d2e4;text-align:center;text-decoration:none;font-size:clamp(.68rem,2.4vw,.9rem);overflow-wrap:anywhere;border-radius:.4rem}
 .student-primary a[aria-current=page]{background:#163947;color:#a5f3fc;font-weight:700}
 .student-primary a:focus-visible{outline:2px solid #67e8f9;outline-offset:-2px}
+
+/* Touch-friendly student workspace controls; staff layouts keep their existing density. */
+.workspace.player button, .workspace.player a.btn, .workspace.player select {
+  min-width: 48px;
+  min-height: 48px;
+}
+.workspace.player input, .workspace.player textarea, .workspace.player select { font-size: max(16px, 1rem); }

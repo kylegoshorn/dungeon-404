@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["iad1"],
-  "git": { "deploymentEnabled": { "feature/classroom-acceptance-tests": false } }
+  "regions": [
+    "iad1"
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "feature/classroom-acceptance-tests": false,
+      "feature/student-ipad-p2": false
+    }
+  }
 }

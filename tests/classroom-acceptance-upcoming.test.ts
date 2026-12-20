@@ -4,8 +4,8 @@
 import { test } from 'node:test'
 
 // Upcoming work: no source-pattern assertions that could spuriously pass.
-test.todo('IPAD-16: offline check-in protection — pending implementation and behavioral test')
-test.todo('IPAD-17: draft visibility after close, countdown boundaries and Broadcast hold — pending behavioral tests')
+test.todo('IPAD-16: offline check-in protection — UI/browser retry evidence pending')
+test.todo('IPAD-17: closed-window draft display and H.A.L.L. hold — UI/browser evidence pending')
 test.todo('IPAD-15: touch targets, VoiceOver and Reduce Motion — pending implementation and physical iPad')
 test.todo('DAY-17 / TCHR-02 / TCHR-08: all-grade lock, retry and editing modal — pending behavioral integration')
 test.todo('TCHR-06 / TCHR-10: desk actions and bulk XP — pending behavioral integration')
