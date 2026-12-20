@@ -11,6 +11,9 @@ on:
       - src/app/teacher/seating/seating.tsx
       - src/app/teacher/seating/live-bulk.tsx
       - src/app/teacher/teach-live/page.tsx
+      - src/app/actions/teacher.ts
+      - src/app/actions/bell-work.ts
+      - src/lib/bell-work/attendance.ts
   workflow_dispatch:
 permissions:
   contents: read
