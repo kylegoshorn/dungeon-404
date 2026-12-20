@@ -1,7 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {studentSignInName,uniquePinMatch} from '../src/lib/security/student-sign-in.ts'
+import {studentSignInName,uniquePinMatch,attemptStudentPin} from '../src/lib/security/student-sign-in.ts'
 import {hashSecret} from '../src/lib/seed.ts'
+import {emptyDb} from './helpers.ts'
+import {studentBucket} from '../src/lib/security/accounts.ts'
 
 test('first name and last initial normalize without a surname',()=>{
  assert.deepEqual(studentSignInName('  ALEX  ','g.'),{first:'alex',initial:'g'})
@@ -13,4 +15,49 @@ test('PIN distinguishes same-name students; ambiguous identical PINs never log i
  assert.equal(uniquePinMatch([a,b],'673824')?.id,'b')
  assert.equal(uniquePinMatch([a,b],'111111'),null)
  assert.equal(uniquePinMatch([a,{id:'c',password_hash:hashSecret('482915')}],'482915'),null)
+})
+
+test('student sign-in records only failures and enforces existing per-account limits',async()=>{
+ const db=await emptyDb()
+ try{
+  await db.exec('create table login_attempts(bucket text not null, attempted_at timestamptz not null default now())')
+  const a={id:'a',crawler_name:'CrawlerA',password_hash:hashSecret('482915')}
+  const b={id:'b',crawler_name:'CrawlerB',password_hash:hashSecret('673824')}
+  const count=async(bucket:string)=>(await db.query<{n:number}>('select count(*)::int as n from login_attempts where bucket=$1',[bucket]))[0].n
+  for(let i=0;i<10;i++)assert.equal((await attemptStudentPin(db,[a,b],'482915','student:fictional-network')).status,'matched')
+  assert.equal(await count(studentBucket(a.crawler_name)),0)
+  assert.equal(await count(studentBucket(b.crawler_name)),0)
+  assert.equal(await count('student:fictional-network'),0)
+  const duplicate={id:'c',crawler_name:'CrawlerC',password_hash:hashSecret('482915')}
+  assert.equal((await attemptStudentPin(db,[a,duplicate],'482915','student:fictional-network')).status,'invalid')
+  assert.equal(await count(studentBucket(a.crawler_name)),0)
+  assert.equal(await count(studentBucket(duplicate.crawler_name)),0)
+  assert.equal((await attemptStudentPin(db,[a],'111111','student:fictional-network',a.crawler_name)).status,'invalid')
+  assert.equal(await count(studentBucket(a.crawler_name)),1)
+  assert.equal(await count(studentBucket(b.crawler_name)),0)
+  assert.equal((await attemptStudentPin(db,[b],'673824','student:fictional-network',b.crawler_name)).status,'matched')
+  for(let i=0;i<7;i++)assert.equal((await attemptStudentPin(db,[a,b],'111111','student:fictional-network')).status,'invalid')
+  assert.equal(await count(studentBucket(a.crawler_name)),8)
+  assert.equal(await count(studentBucket(b.crawler_name)),7)
+  assert.equal((await attemptStudentPin(db,[a],'482915','student:fictional-network',a.crawler_name)).status,'locked')
+  assert.equal((await attemptStudentPin(db,[b],'673824','student:fictional-network',b.crawler_name)).status,'matched')
+  assert.equal((await attemptStudentPin(db,[a,b],'673824','student:fictional-network')).status,'locked', 'ambiguous name path remains closed while any candidate is locked')
+ }finally{await db.close()}
+})
+
+test('unmatched PINs count against both same-name candidates, as explicitly selected',async()=>{
+ const db=await emptyDb()
+ try{
+  await db.exec('create table login_attempts(bucket text not null, attempted_at timestamptz not null default now())')
+  const a={crawler_name:'Alpha',password_hash:hashSecret('482915')},b={crawler_name:'Beta',password_hash:hashSecret('673824')}
+  for(let i=0;i<8;i++)assert.equal((await attemptStudentPin(db,[a,b],'111111','student:test-network')).status,'invalid')
+  const rows=await db.query<{bucket:string;n:number}>('select bucket,count(*)::int as n from login_attempts group by bucket')
+  assert.equal(rows.find(r=>r.bucket===studentBucket('Alpha'))?.n,8)
+  assert.equal(rows.find(r=>r.bucket===studentBucket('Beta'))?.n,8)
+  assert.equal((await attemptStudentPin(db,[a,b],'482915','student:test-network')).status,'locked')
+  const c={crawler_name:'Concurrent',password_hash:hashSecret('192837')}
+  const attempts=await Promise.all(Array.from({length:12},()=>attemptStudentPin(db,[c],'111111','student:another-network',c.crawler_name)))
+  assert.equal(attempts.filter(r=>r.status==='invalid').length,8)
+  assert.equal(attempts.filter(r=>r.status==='locked').length,4)
+ }finally{await db.close()}
 })
