@@ -139,3 +139,9 @@ test('student quick navigation uses existing student routes and preserves the fu
   const destinations = new Set(studentGroups.flatMap(group => group.items.map(([,href]) => href)))
   assert.ok(studentPrimary.every(([,href]) => destinations.has(href)))
 })
+
+test('Today places the live checkpoint directly after Bell Work and before the character stage', () => {
+  const page = readFileSync(path.join(root, 'src/app/crawler/page.tsx'), 'utf8')
+  assert.match(page, /<BellWork\s*\/>\s*<LiveCheckpoint\s*\/>\s*\{\/\*[^]*?\*\/\}\s*<section className="cx-stage"/)
+  assert.equal((page.match(/<LiveCheckpoint\s*\/>/g) ?? []).length, 1)
+})

@@ -54,6 +54,7 @@ export default async function CrawlerInterface() {
         <p className="notice" style={{ margin: '0 0 .6rem' }}>New here? <Link href="/crawler/welcome">Take the two-minute orientation</Link> — or skip it there and start on your objectives.</p>
       )}
       <BellWork/>
+      <LiveCheckpoint />
       {/* ------------------------------------------------------------ stage */}
       <section className="cx-stage" aria-labelledby="cx-name">
         <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${paintedArt('world-'+world.id) ?? sceneForFloor(c.floor)})` }} />
@@ -132,9 +133,6 @@ export default async function CrawlerInterface() {
           <span className="btn sm primary">Begin</span>
         </Link>
       ) : null}
-
-      {/* ------------------------------------------------------------ live academic activity first */}
-      <LiveCheckpoint />
 
       {/* ------------------------------------------------------------ mission deck */}
       <nav className="cx-deck" aria-label="Academic quick access">
