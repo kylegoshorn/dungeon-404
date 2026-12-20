@@ -1,5 +1,9 @@
 # Classroom acceptance evidence matrix
 
+## Teach Live implementation checkpoint (December 20, 2026)
+
+Fictional isolated PostgreSQL checks cover sixth-grade attendance without a Bell Work session, stale attendance and XP correction protection and concurrent XP award versus undo. Desktop and tablet browser run 50688809903 exercised a private desk, teacher-recorded technical issue, bulk XP review/award/correction, and sixth-grade absence. Desktop and tablet run 50689308895 additionally passed fictional response, check-in, timing accommodation, late arrival, bulk absence selection and individual XP. Projector privacy passed on the final application version in run 50690809966. Final desktop/tablet live run 50690676465 also passed a makeup window, two-student absence selection, attendance correction and undo, and duplicate-protected bulk XP retry after the actual server accepted a request and its response was lost. Desktop/tablet run 50691542708 also passed stale XP-history undo across two teacher tabs. The final Node 22 regression on isolated PostgreSQL completed with 377 passed, 0 failed, 0 skipped and 14 TODO (391 total), run 50690676435. The existing project-help tool calculates deductions for manual application in Canvas; automatic project-grade integration has not been established. The 59 scenario IDs below remain tracked and do not become full classroom acceptance merely because these focused checks passed.
+
 ## Morning Setup integrity update (December 20, 2026)
 
 This update supersedes the earlier Morning Setup notes immediately below. Fictional isolated PostgreSQL and desktop/tablet browser checks now cover schedule conflicts, server-side partial confirmation and failed-grade-only retry, applied school closure, guidance revisions and actual grading workbook contents, and the authenticated projector payload and frame. Projector checks include fictional student identifiers, attendance, responses, answers, guidance and private notes. The earlier projector test failure was a redirected demo sign-in response; the corrected authenticated check passed in run 50685561140.
@@ -60,13 +64,13 @@ Categories: **Partial behavior** = some automated assertions pass; **Static only
 | TCHR-03 | Control projector from the cockpit | Partial behavior |
 | TCHR-04 | Mark attendance and Bell Work excused | Pending |
 | TCHR-05 | Correct attendance / excuse mistakes | Pending |
-| TCHR-06 | Handle student account lockouts | Upcoming |
+| TCHR-06 | Handle student account lockouts | Partial behavior; existing recovery action available in private desk; browser scenario pending |
 | TCHR-07 | Change school schedules | Partial behavior; isolated hosted preview pending |
 | TCHR-08 | Closures shortcut | Partial behavior; closure applied and curriculum checked in desktop/tablet browser |
 | TCHR-09 | Curriculum pacing | Partial behavior |
-| TCHR-10 | Review Bell Work responses mid-class | Upcoming |
+| TCHR-10 | Review Bell Work responses mid-class | Partial behavior; fictional desktop/tablet private desk response passed |
 | TCHR-11 | Export weekly grading workbook | Partial behavior |
-| TCHR-12 | Concurrent undo protection | Upcoming |
+| TCHR-12 | Concurrent undo protection | Partial behavior; isolated PostgreSQL attendance/XP stale correction checks passed |
 | TCHR-13 | Teacher authorization and isolation | Partial behavior |
 | TCHR-14 | Project help tracking and policy | Partial behavior |
 | TCHR-15 | Teacher physical-device usability | Physical iPad |
