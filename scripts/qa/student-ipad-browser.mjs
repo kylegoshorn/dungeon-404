@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium,webkit} from 'playwright'
 const base='https://localhost:3443', out='qa-artifacts/student-ipad-p2'
 mkdirSync(out,{recursive:true})
-const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['real late submission','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','copy interaction','keyboard focus order and VoiceOver','reduced-motion behavior','physical iPad Safari']}
+const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['duplicate award prevention','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','copy interaction','keyboard focus order and VoiceOver','reduced-motion behavior','physical iPad Safari']}
 const fixture=mode=>{
  const now=Date.now(), iso=n=>new Date(n).toISOString(), closed=mode==='closed', late=mode==='late'||closed
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
@@ -91,10 +91,33 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
    await panel.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/${engine}-${width}x${height}-${state}.png`})
    run.assertions.push(`intercepted ${state} rendering, no document overflow`)
   }
+  await page.unroute('**/api/bell-work')
   await page.getByRole('button',{name:/^(exit|sign out)$/i}).first().click()
   await page.waitForURL(/\/$/,{timeout:30000})
   if(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('d404:bell-draft:'))))throw Error('Sign out retained private drafts')
   run.assertions.push('sign-out clears drafts')
+  const latePicker=page.locator('details.ld-all')
+  await latePicker.locator('summary').click()
+  await latePicker.getByLabel('Demonstration crawler').selectOption({index:1})
+  await latePicker.getByRole('button',{name:'Enter',exact:true}).click()
+  await page.waitForURL(/\/crawler(?:\?|$)/,{timeout:30000})
+  const latePanel=page.getByRole('region',{name:'Daily Bell Work'});await latePanel.waitFor({timeout:30000})
+  if(!(await latePanel.innerText()).includes('Late submission available'))throw Error('Fictional late window is not active')
+  await context.setOffline(true)
+  await latePanel.getByRole('button',{name:'I need help',exact:true}).click()
+  await latePanel.getByRole('status').filter({hasText:/Connection problem/}).waitFor({timeout:30000})
+  await context.setOffline(false)
+  await latePanel.getByRole('button',{name:'Retry check-in'}).click()
+  await latePanel.getByRole('status').filter({hasText:/Check-in recorded/}).waitFor({timeout:30000})
+  const checked=await (await context.request.get(`${base}/api/bell-work`)).json()
+  if(checked.session.checkinReason!=='need help')throw Error('Check-in was not persisted for the fictional student')
+  run.assertions.push('offline check-in preserves the selection and retry persists it')
+  await latePanel.getByLabel('Your response',{exact:true}).fill('A fictional late answer.')
+  await latePanel.getByRole('button',{name:'Submit Bell Work'}).click()
+  await latePanel.getByRole('status').filter({hasText:/Response saved · \+0 XP/}).waitFor({timeout:30000})
+  const lateSaved=await (await context.request.get(`${base}/api/bell-work`)).json()
+  if(lateSaved.session.status!=='late')throw Error('Fictional late response was not recorded as late')
+  run.assertions.push('real local fictional late submission records late status and zero XP')
   if(run.pageErrors.length)throw Error(`Uncaught browser errors: ${run.pageErrors.join('; ')}`)
   await context.close()
  } catch(e) {failed=true;run.errors.push(String(e));if(page&&!page.isClosed())try{await page.screenshot({path:`${out}/${engine}-${width}x${height}-failure.png`,timeout:5000})}catch{}} finally {if(browser)await browser.close()}
