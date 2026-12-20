@@ -44,4 +44,4 @@ jobs:
       - name: Production build without external telemetry
         run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npm run build
       - name: Test independent transactions on isolated PostgreSQL
-        run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa NEXT_TELEMETRY_DISABLED=1 node --experimental-strip-types --test tests/engine.test.ts tests/bell-attendance.test.ts tests/gemini.test.ts tests/current-period.test.ts
+        run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa NEXT_TELEMETRY_DISABLED=1 node --experimental-strip-types --test tests/engine.test.ts tests/bell-attendance.test.ts tests/gemini.test.ts tests/current-period.test.ts tests/pacing-display.test.ts

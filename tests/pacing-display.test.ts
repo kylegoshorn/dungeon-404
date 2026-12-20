@@ -11,7 +11,8 @@ import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gra
 import { applyEdit, mergeWithEdits, workbookView, fieldsOf, sectionsOf, dayLabels, defaultDay, neighbors, rememberValue, rememberedKey, SECTION_KEYS, type EditableContent, type DayItem } from '../src/lib/curriculum/lesson-edit-model.ts'
 import { publicLesson, lessonInput } from '../src/lib/classroom/lesson-model.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
-import { schoolDate } from '../src/lib/season/calendar.ts'
+import { schoolDate,generateWeeks } from '../src/lib/season/calendar.ts'
+import {saveCalendarRecord} from '../src/lib/season/calendar-write.ts'
 import { defaultSchedule } from '../src/lib/bell-work/schedule.ts'
 import { withDayKind } from '../src/lib/bell-work/school-day-model.ts'
 import { setSchoolDay } from '../src/lib/bell-work/school-day.ts'
@@ -442,4 +443,27 @@ test('a one-off display typed by hand today still shows on the projector until a
     const picked = await gradeDisplay(db, teacher, '7th', { today, day: g.items[3].key })
     assert.notEqual(picked.lesson!.title, 'Assembly schedule today', 'choosing a day browses the curriculum')
   } finally { await db.close() }
+})
+
+
+test('concurrent holiday edits and lesson confirmation serialize without contradictions',async()=>{
+ const {db,teacher,cls,p2}=await setup()
+ try{
+  const day=schoolDate(new Date());await db.query("update seasons set starts_on=$1::date-1,ends_on=$1::date+120 where status='active'",[day])
+  const [season]=await db.query("select id,name,starts_on::text as start,ends_on::text as end from seasons where status='active'")
+  const base={weeks:generateWeeks(day,[]),holidays:[],paused:false,pausedAt:null,override:null,floorOverrides:{},bossOverrides:{}}
+  await db.query('insert into season_calendars(season_id,grade,config,updated_by) values($1,$2,$3::jsonb,$4) on conflict(season_id,grade) do update set config=excluded.config',[season.id,'8th',JSON.stringify(base),teacher.id])
+  for(const [id,period] of [[cls['8th'],'1'],[p2,'2']]){const initial=defaultSchedule('8th',period)!;await db.tx(q=>saveSchedule(q,teacher,id,withDayKind(initial,day,'normal'),initial))}
+  const g=await gradeDisplay(db,teacher,'8th',{today:day}),expected={calendar:base,info:{name:season.name,start:season.start,end:season.end}}
+  const results=await Promise.allSettled([db.tx(q=>lockGradeDay(q,teacher,{grade:'8th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null})),db.tx(q=>saveCalendarRecord(q,teacher,'8th',{...base,holidays:[day]},undefined,expected))])
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal(results.filter(r=>r.status==='rejected').length,1)
+  const sessions=await db.query('select id from bell_sessions where classroom_id in ($1,$2) and instructional_date=$3',[cls['8th'],p2,day])
+  assert.equal(sessions.length,results[0].status==='fulfilled'?2:0)
+  const [current]=await db.query('select config from season_calendars where season_id=$1 and grade=$2',[season.id,'8th'])
+  const fresh={calendar:current.config,info:expected.info},a={...current.config,holidays:[...current.config.holidays,'2027-03-01']},b={...current.config,holidays:[...current.config.holidays,'2027-03-02']}
+  const changes=await Promise.allSettled([db.tx(q=>saveCalendarRecord(q,teacher,'8th',a,undefined,fresh)),db.tx(q=>saveCalendarRecord(q,teacher,'8th',b,undefined,fresh))])
+  assert.equal(changes.filter(r=>r.status==='fulfilled').length,1);assert.equal(changes.filter(r=>r.status==='rejected').length,1)
+  const [other]=await db.query("insert into app_users(role,username,display_name) values('teacher','calendar-isolation-test','Other') returning id")
+  await assert.rejects(()=>db.tx(q=>saveCalendarRecord(q,{id:other.id,role:'teacher'} as SessionUser,'8th',a,undefined,fresh)))
+ }finally{await db.close()}
 })
