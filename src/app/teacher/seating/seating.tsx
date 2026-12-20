@@ -24,7 +24,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const [mode,setMode]=useState<Mode>(initialMode),[inspect,setInspect]=useState(false),[exempt,setExempt]=useState(false)
   const [lastHelp,setLastHelp]=useState<{id:string;sid:string}|null>(null)
   const [lastExcuse,setLastExcuse]=useState<{sid:string;disposition:string;note:string}|null>(null)
-  const [lastAttendance,setLastAttendance]=useState<{sid:string;status:string;note:string}|null>(null)
+  const [lastAttendance,setLastAttendance]=useState<{sid:string;status:string;note:string;version:string}|null>(null)
   const [absenceMode,setAbsenceMode]=useState(false),[absentIds,setAbsentIds]=useState<string[]>([])
   const actionLock=useRef(false)
   useEffect(()=>{setMode(initialMode)},[initialMode])
@@ -94,10 +94,10 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
     const previous={sid,status:info[sid].attendance!,note:info[sid].attendanceNote??''}
     const r=await bellAction('attendance',{sessionId,ids:[sid],kind:'attendance',value,note:previous.note})
     setMsg(r.ok?{t:shortName(byId.get(sid)?.real_name??'Student')+': '+value+' saved.'}:{t:r.error,err:true})
-    if(r.ok){setLastAttendance(previous);router.refresh()}
+    if(r.ok){const saved=r.result?.changes?.[0];if(saved)setLastAttendance({sid,status:saved.before.status,note:saved.before.note,version:saved.version});router.refresh()}
   })}
   const undoAttendance=()=>{if(!sessionId||!lastAttendance)return;const prev=lastAttendance;runPrivate(async()=>{
-   const r=await bellAction('attendance',{sessionId,ids:[prev.sid],kind:'attendance',value:prev.status,note:prev.note})
+   const r=await bellAction('attendance',{sessionId,ids:[prev.sid],kind:'attendance',value:prev.status,note:prev.note,expectedVersion:prev.version})
    if(r.ok){setLastAttendance(null);router.refresh();setMsg({t:'Attendance restored.'})}else setMsg({t:r.error,err:true})
   })}
   const canBatch=!!sessionId&&roster.some(s=>info[s.user_id]?.attendance!=null)

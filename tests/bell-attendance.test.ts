@@ -20,6 +20,14 @@ test('live attendance, bulk correction, self-report privacy, accommodations, dis
  assert.ok(batch.every(r=>r.status==='absent'))
  assert.equal(batch.find(r=>r.student_id===ids[0])?.note,'Existing private note')
  assert.ok(!batch.some(r=>r.student_id===ids[2]))
+ // Undo must use the server's previous state and revision, including after an ABA change.
+ const first=await apply('attendance','present',[ids[0]])
+ await apply('attendance','late arrival',[ids[0]])
+ await apply('attendance','present',[ids[0]])
+ await assert.rejects(()=>apply('attendance',first.changes[0].before.status,[ids[0]],{note:first.changes[0].before.note,expectedVersion:first.changes[0].version}),/changed in another tab/)
+ const latest=await apply('attendance','late arrival',[ids[0]])
+ await apply('attendance',latest.changes[0].before.status,[ids[0]],{note:latest.changes[0].before.note,expectedVersion:latest.changes[0].version})
+ assert.equal((await db.query('select status from bell_attendance where session_id=$1 and student_id=$2',[s.id,ids[0]]))[0].status,'present')
  const [requirement]=await db.query('select disposition from bell_roster where session_id=$1 and student_id=$2',[s.id,ids[0]])
  assert.equal(requirement.disposition,'required')
  // Teachers can mark absence before any response; no timer or submission condition.

@@ -6,15 +6,19 @@ import {audit} from '../game/engine.ts'
 import {z} from 'zod'
 export async function attendanceReady(q:Queryable){const [r]=await q.query("select to_regclass('public.bell_attendance') is not null as ok");return Boolean(r.ok)}
 export async function sessionStaff(q:Queryable,user:SessionUser,id:string){staff(user);const [s]=await q.query('select * from bell_sessions where id=$1',[id]);if(!s)throw Error('Session unavailable');await assertClassroom(q,user,s.classroom_id);return s}
-const input=z.object({sessionId:z.uuid(),ids:z.array(z.uuid()).min(1).max(200),kind:z.enum(['attendance','disposition','technical','timing','makeup']),value:z.string().max(40).default(''),note:z.string().trim().max(500).default(''),preserveNote:z.boolean().optional(),deadline:z.iso.datetime({offset:true}).optional(),closesAt:z.iso.datetime({offset:true}).optional()})
+const input=z.object({sessionId:z.uuid(),ids:z.array(z.uuid()).min(1).max(200),kind:z.enum(['attendance','disposition','technical','timing','makeup']),value:z.string().max(40).default(''),note:z.string().trim().max(500).default(''),preserveNote:z.boolean().optional(),deadline:z.iso.datetime({offset:true}).optional(),closesAt:z.iso.datetime({offset:true}).optional(),expectedVersion:z.string().max(80).optional()})
 export async function attendanceAction(q:Queryable,user:SessionUser,raw:unknown){
  const p=input.parse(raw);const s=await sessionStaff(q,user,p.sessionId);const ids=[...new Set(p.ids)].sort()
+ if(p.expectedVersion&&(p.kind!=='attendance'||ids.length!==1))throw Error('Invalid attendance correction')
+ const changes:{studentId:string;before:{status:string;note:string};version:string}[]=[]
  for(const id of ids){
  const [r]=await q.query('select * from bell_roster where session_id=$1 and student_id=$2 for update',[s.id,id]);if(!r)throw Error('Student is not in this session roster')
  const [before]=await q.query('select * from bell_attendance where session_id=$1 and student_id=$2',[s.id,id])
  if(p.kind==='attendance'){
  if(!['unconfirmed','present','absent','late arrival'].includes(p.value))throw Error('Invalid attendance status')
- await q.query(`insert into bell_attendance(session_id,student_id,status,note,updated_by) values($1,$2,$3,$4,$5) on conflict(session_id,student_id) do update set status=excluded.status,note=excluded.note,updated_by=excluded.updated_by,updated_at=clock_timestamp()`,[s.id,id,p.value,p.preserveNote?(before?.note??''):p.note,user.id])
+ if(p.expectedVersion){const [match]=await q.query('select updated_at=$3::timestamptz as matches from bell_attendance where session_id=$1 and student_id=$2',[s.id,id,p.expectedVersion]);if(!match?.matches)throw Error('Attendance changed in another tab. Refresh before correcting it.')}
+ const [saved]=await q.query(`insert into bell_attendance(session_id,student_id,status,note,updated_by) values($1,$2,$3,$4,$5) on conflict(session_id,student_id) do update set status=excluded.status,note=excluded.note,updated_by=excluded.updated_by,updated_at=greatest(clock_timestamp(),bell_attendance.updated_at + interval '1 microsecond') returning updated_at::text as version`,[s.id,id,p.value,p.preserveNote?(before?.note??''):p.note,user.id])
+ changes.push({studentId:id,before:{status:before?.status??'unconfirmed',note:before?.note??''},version:saved.version})
  }else if(p.kind==='disposition'){
  if(!['required','excused','not required'].includes(p.value))throw Error('Invalid requirement')
  await q.query('update bell_roster set disposition=$3,exception_note=$4 where session_id=$1 and student_id=$2',[s.id,id,p.value,p.note])
@@ -29,6 +33,7 @@ export async function attendanceAction(q:Queryable,user:SessionUser,raw:unknown)
  }
  await audit(q,user.id,'bell.'+p.kind,'bell-session',s.id,{studentId:id,before:p.kind==='attendance'?before??{status:'unconfirmed'}:r,change:p})
  }
+ return {changes}
 }
 export async function checkIn(q:Queryable,user:SessionUser,sessionId:string,reason:string){
  if(user.role!=='student')throw Error('Student authorization required')
