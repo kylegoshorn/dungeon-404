@@ -81,6 +81,17 @@ failure was "30 same-name sign-ins within 1.0 s" (slowest 1192 ms on the runner;
 correctness, race, deadlock, recovery and authorization test passed. The flood test showed reads p95 2 ms; 150 at once
 completed in 3036 ms.
 
+Second CI run (`57460b0`): **all green**.
+
+| Step | Result |
+|---|---|
+| Runner hashing floor | 850–876 ms |
+| PostgreSQL auth suite | **91/91** (30-pair test slowest 913 ms) |
+| Contract mutants | 7/7 caught |
+| Full regression | 431 tests, 380 pass, 0 fail, 51 skipped |
+
+So the runner speed decides that one timing test, in either direction.
+
 **Option B: local, Linux with PostgreSQL 16 server binaries** (Debian/Ubuntu: `apt-get install postgresql-16`):
 ```bash
 export PATH=/path/to/node22/bin:$PATH        # Node 22.x (package.json engines)
