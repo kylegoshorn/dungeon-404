@@ -1,3 +1,26 @@
+# Student iPad safety and cockpit checkpoint — 2026-12-20
+
+Source checkpoint: `da3766b4d7b6ab77f77ed68c6386d13f686c3449` on `feature/teacher-cockpit-redesign`. This remains work in progress, **not classroom-ready**; do not merge or deploy to production.
+
+## Completed in this checkpoint
+- Both dashboard/class-ranking presentations use `studentBoard`, honor existing opt-outs, and no longer show a personal “#N of N”. Public entries show tag, level, XP and board position.
+- Bell Work stores session-scoped drafts keyed by student and session, catches a rejected network request, offers retry, and clears the matching draft only after confirmed save; newer edits are retained. Both student sign-out controls clear Bell Work drafts in that tab. The server remains authoritative about deadlines. Technical-problem state is returned and displayed; excused and not-required students no longer see an inaccurate closed-window message.
+- The existing award transaction returns the actual newly granted Bell Work XP (5 for an eligible first on-time 7th/8th-grade submission; zero when late, duplicate or revised). No XP rules changed.
+- The five student quick links reuse existing routes and preserve the full existing menu. H.A.L.L. narration is held while the Bell Work response field is focused.
+- Fictional desktop browser: student dashboard rendered Bell Work before the character content, the five links, and privacy-safe ranking rows. This is not a physical iPad test.
+
+## Verification
+- Full suite on the source checkpoint: **339 passed, 0 failed, 0 skipped**. Focused draft, navigation, ranking, Bell Work and attendance tests passed. TypeScript and production build passed.
+- Network-failure and retry tests exercise the draft helper with simulated promise failures; actual offline/reconnect behavior, focus/announcement behavior, iPad portrait/landscape and physical Safari remain unverified.
+
+## Remaining blockers and next work
+- Complete the cockpit redesign described in `docs/TEACHER_COCKPIT_REDESIGN.md`: grade confirmation/customization, bulk XP and safe concurrent undo, fully integrated CFU/broadcast/timer, live status, and responsive workflows.
+- Repair student name/PIN rate limiting without weakening brute-force protection: the existing implementation counts successful attempts and can lock all matching-name candidates together or throttle a shared network. Add concurrency, collision and shared-network tests.
+- Complete all Bell Work display states and keyboard/touch behavior; test actual network loss, reload/retry and cutoff transitions. In particular, verify that a preserved unsent draft remains visible when the window closes. Reorder Today so live CFU and required objectives precede optional character content.
+- Run responsive desktop and iPad emulation and the physical school iPad Safari checklist, including keyboard, rotation, airplane mode, retry and sign-out on a shared device.
+- Ascension remains on its separate branch. This branch has no Ascension 080/081 integration and introduces no migration; future integration must guard classroom XP/rewards when those migrations are absent.
+- A protected persistent preview using a verified isolated database is still unavailable. Do not connect the branch to real student data or use the existing unverified preview for record-changing tests. Project help remains at the existing three-free-help policy; the requested two-help policy needs a separate decision.
+
 # Teacher cockpit verification update — 2026-12-20
 
 The source checkpoint at `27f450dfeb5742ac21aa145d12a4e2ca9754e687` passed the full automated suite: **335 passed, 0 failed, 0 skipped**. The focused suite passed 23 tests; TypeScript and production build passed. The repository has no lint script configured.
