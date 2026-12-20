@@ -1,3 +1,28 @@
+# January release candidate — 2026-12-19
+
+Branch `feature/january-classroom-readiness`; started from `581fc88eed08e1fd6732585503dc826b77438bd4`. Changes were verified with fictional embedded PGlite data; `DATABASE_URL` and `VERCEL` were unset. No production database, student records, migrations or production deployment were changed.
+
+## Grading workflow
+
+Weekly Grading Center approvals are authoritative. Export the pseudonymous workbook, manually upload it to school-approved Gemini, import and review the suggestions, approve the weekly grades, then map a Canvas CSV locally and export. Canvas mapping now fetches current teacher-scoped saved approvals at download; it no longer maintains another set of grades or approvals. Canvas names, identifiers and mappings remain on the teacher's computer. Missing, stale, ambiguous, duplicate and non-10-point approvals and non-10-point Canvas assignments block export. Replacing a saved grade prompts for confirmation; concurrent edits in separate tabs are not version-locked. See `docs/CLASSROOM_REUSE.md` for Miller dependencies and the CSV format. Validate with an actual Canvas sandbox gradebook before use.
+
+## Verification
+
+- TypeScript and production build passed. Nineteen focused grading, Canvas, pacing, attendance and grade-scope tests passed. Installed Poppler in the disposable sandbox and all five PDF tests passed, including real PDF text extraction.
+- An isolated temporary demo showed the teacher dashboard, week selection and Canvas mapping screen, and a fictional student dashboard displaying character, companion, XP and achievements. These were demo entry points, not normal credential authentication. Prior isolated classroom rehearsal and credential checks are documented below; this session did not repeat the entire rehearsal.
+- Imported pacing selection, multiple periods with attendance and Bell Work data, active-window student action, music review, iPad viewports and WebKit require additional browser verification. The previous automated pacing and classroom tests do not substitute for these browser checks. Physical iPad/Safari testing remains necessary.
+- Check the final test result in the commit or next handoff: a full regression run was started in the temporary environment.
+
+## Isolation and remaining work
+
+No protected persistent preview or synthetic hosted accounts were established. The prior Supabase creation returned `INVALID_ARGUMENT` without a diagnostic cause. The organization has existing projects; do not pause, delete, repurpose, or migrate them. The disposable Vercel sandbox has demo access and must not be treated as a protected or durable release preview.
+
+To establish a safe test environment: in Supabase, use a separate free project only if the dashboard confirms it can be created at $0 without affecting existing projects; otherwise use a new eligible free organization/account or an isolated local Supabase/PGlite setup. Confirm the project reference and database target are distinct from production before applying migrations or writing fictional seed data. Configure only a branch preview with that project's URL, keys and authentication, protect preview access, redeploy, and verify the effective destination and auth isolation before testing. Do not put secrets in Git, logs, handoff, screenshots or chat. Then seed multiple fictional periods, run the requested teacher/student workflows and prepare the sample workbook, matching suggestions and Canvas test export. No sample artifacts or stable preview URL are available from this session.
+
+Physical iPad checklist after a protected preview is available: open the isolated URL in Safari; sign in with synthetic teacher and student accounts; test 768×1024 portrait and 1024×768 landscape; select a lesson, switch periods, inspect attendance and submit Bell Work during an active window; verify keyboard and touch controls, character/collection and music review; check that no content is cropped and sign out. Do not use real student accounts or live records during this rehearsal.
+
+---
+
 # Classroom and weekly grading verification — 2026-12-19
 
 Branch: feature/january-classroom-readiness; starting commit f1e4ff9bbf01c379803b446ec58fa6bf1c707370. All tests used isolated fictional data with DATABASE_URL and VERCEL unset. No production or existing hosted database changes, production deployment, or real student records.

@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 export default async function CanvasMappingPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requireStaff(), db = await getDb(), sp = await searchParams
   const head = <div className="page-head"><div><div className="kicker">Private teacher workspace · Bell Work · local only</div><h1>Canvas mapping and grade file</h1>
-    <p className="muted">Everything on this page happens in your browser. Your Canvas gradebook, its names and IDs, and the mapping file are never sent to Dungeon 404. Saved approvals are checked when you export. Use a school computer you control, and close the tab when done.</p></div></div>
+    <p className="muted">Canvas files and mappings stay in your browser. Your Canvas gradebook, its names and IDs, and the mapping file are never sent to Dungeon 404. Saved approvals are checked when you export. Use a school computer you control, and close the tab when done.</p></div></div>
   if (!(await gradingReady(db))) return <div className="stack">{head}<p className="notice warn">Unavailable · Bell Work grading migrations require approval.</p></div>
   const seasons = await db.query<{ id: string; name: string; status: string }>("select id, name, status from seasons order by (status='active') desc, created_at desc limit 12")
   const season = seasons.find(s => s.id === sp.season) ?? seasons.find(s => s.status === 'active') ?? seasons[0]
