@@ -10,6 +10,7 @@ on:
       - db/migrations/016_non_bell_attendance.sql
       - src/lib/game/engine.ts
       - src/app/actions/teacher.ts
+      - src/app/teacher/seating/seating.tsx
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install PDF text reader for the regression suite
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npm ci
       - name: Full Node 22 regression on isolated PostgreSQL
         run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa NEXT_TELEMETRY_DISABLED=1 node --experimental-strip-types --test --test-concurrency=4 tests/*.test.ts
