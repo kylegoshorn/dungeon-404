@@ -1,0 +1,46 @@
+/** UI checks use fictional intercepted responses, not a real Bell Work award or hosted database. */
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {chromium,webkit} from 'playwright'
+const base='http://127.0.0.1:3097', out='qa-artifacts/student-ipad-p2'
+mkdirSync(out,{recursive:true})
+const report={scope:'Local fictional demo login; Bell Work GET response intercepted. No server-side reward or submission checks.', runs:[], pending:['real on-time and late submissions','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','physical iPad Safari']}
+const fixture=mode=>{
+ const now=Date.now(), iso=n=>new Date(n).toISOString(), closed=mode==='closed', late=mode==='late'||closed
+ const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
+ return {studentId:'fictional-student',now:iso(now),sessions:[s],session:s}
+}
+let failed=false
+for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (const [width,height] of [[768,1024],[1024,768]]) {
+ const run={engine,width,height,assertions:[],errors:[]};report.runs.push(run)
+ let browser
+ try {
+  browser=await launcher.launch({headless:true})
+  const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'})
+  const page=await context.newPage()
+  await page.goto(base,{waitUntil:'domcontentloaded'})
+  await page.getByRole('button',{name:/^Crawl as /}).first().click()
+  await page.waitForURL(/\/crawler(?:\?|$)/,{timeout:30000})
+  run.assertions.push('fictional demo sign-in')
+  let mode='open'
+  await page.route('**/api/bell-work',route=>route.fulfill({json:fixture(mode)}))
+  await page.evaluate(()=>sessionStorage.setItem('d404:bell-draft:fictional-student:fictional-session','A fictional unsent answer.'))
+  for (const state of ['open','submitted','late','closed']) {
+   mode=state;await page.reload({waitUntil:'domcontentloaded'})
+   const panel=page.getByRole('region',{name:'Daily Bell Work'});await panel.waitFor({timeout:30000})
+   const expected={open:'Open · on time',submitted:'Submitted successfully',late:'Late submission available',closed:'Closed'}[state]
+   if(!(await panel.innerText()).includes(expected))throw Error(`Missing ${state} state`)
+   if(state==='closed'){
+    const draft=panel.getByLabel(/Your unsent draft/)
+    if(await draft.inputValue()!=='A fictional unsent answer.' || await draft.getAttribute('readonly')===null)throw Error('Closed draft is not readable')
+    if(await panel.getByRole('button',{name:'Submit Bell Work'}).count())throw Error('Closed draft has a submit button')
+   }
+   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(`Horizontal overflow in ${state}`)
+   await panel.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/${engine}-${width}x${height}-${state}.png`})
+   run.assertions.push(`intercepted ${state} rendering, no document overflow`)
+  }
+  await context.close()
+ } catch(e) {failed=true;run.errors.push(String(e))} finally {if(browser)await browser.close()}
+}
+writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2))
+console.log(JSON.stringify(report,null,2))
+if(failed)process.exitCode=1

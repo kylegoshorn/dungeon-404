@@ -496,3 +496,11 @@ progress {
   min-height: 48px;
 }
 .workspace.player input, .workspace.player textarea, .workspace.player select { font-size: max(16px, 1rem); }
+.workspace.player .workspace-rail a,
+.workspace.player nav a,
+.workspace.player label.chip {
+  min-width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+}

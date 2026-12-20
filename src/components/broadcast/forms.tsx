@@ -1,5 +1,6 @@
 'use client'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
+import * as hall from '@/lib/client/hall'
 import { useRouter } from 'next/navigation'
 import { rateSongAction, suggestSongAction } from '@/app/actions/broadcast'
 
@@ -9,8 +10,10 @@ export function RateForm({ songId }: { songId: string }) {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [err, setErr] = useState<string | null>(null)
+  useEffect(() => { hall.hold('music-review-submission', pending); return () => hall.hold('music-review-submission', false) }, [pending])
+  useEffect(() => () => hall.hold('music-review-focus', false), [])
   return (
-    <form className="stack" style={{ gap: '.5rem' }} onSubmit={e => {
+    <form className="stack" aria-busy={pending} onFocusCapture={() => hall.hold('music-review-focus', true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hall.hold('music-review-focus', false) }} style={{ gap: '.5rem' }} onSubmit={e => {
       e.preventDefault()
       if (!rating) { setErr('Pick 1 to 5 stars.'); return }
       if (!confirm(`Submit ${rating}/5? Your verdict is final.`)) return
@@ -41,10 +44,12 @@ export function SuggestForm({ mine }: { mine: { title: string; artist: string; s
   const [pending, start] = useTransition()
   const [v, set] = useState({ songTitle: '', artist: '', note: '' })
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
+  useEffect(() => { hall.hold('music-suggestion-submission', pending); return () => hall.hold('music-suggestion-submission', false) }, [pending])
+  useEffect(() => () => hall.hold('music-suggestion-focus', false), [])
   return (
-    <details style={{ marginTop: '.8rem' }}>
+    <details style={{ marginTop: '.8rem' }} onToggle={e => { if (!e.currentTarget.open) hall.hold('music-suggestion-focus', false) }}>
       <summary>Suggest a song for a future week</summary>
-      <form className="stack" style={{ gap: '.4rem', marginTop: '.5rem' }} onSubmit={e => {
+      <form className="stack" aria-busy={pending} onFocusCapture={() => hall.hold('music-suggestion-focus', true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hall.hold('music-suggestion-focus', false) }} style={{ gap: '.4rem', marginTop: '.5rem' }} onSubmit={e => {
         e.preventDefault()
         start(async () => {
           const r = await suggestSongAction(v)

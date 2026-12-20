@@ -1,0 +1,62 @@
+name: Student iPad browser QA
+on:
+  push:
+    branches: [feature/student-ipad-p2]
+    paths:
+      - '.github/workflows/student-ipad-browser-qa.yml'
+      - 'scripts/qa/student-ipad-browser.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify isolation before starting
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find . -maxdepth 1 -type f \( -name '.env' -o -name '.env.*' \) | grep -q .; then
+            echo 'Unexpected environment file; refusing to run.' >&2; exit 1
+          fi
+          test ! -e .data
+          test -z "${DATABASE_URL:-}" && test -z "${VERCEL:-}"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Install pinned browsers
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Run isolated browser checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts/student-ipad-p2
+          env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" NODE_ENV=production DEMO_MODE=true \
+            node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3097 > qa-artifacts/student-ipad-p2/next-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=false
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:3097/ >/dev/null; then ready=true; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          $ready || { echo 'Local server not ready'; exit 1; }
+          env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" node scripts/qa/student-ipad-browser.mjs
+      - name: Upload fictional browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-ipad-browser-qa
+          path: qa-artifacts/student-ipad-p2
+          retention-days: 1
+          if-no-files-found: warn
