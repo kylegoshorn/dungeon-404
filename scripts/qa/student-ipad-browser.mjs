@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium,webkit} from 'playwright'
 const base='https://localhost:3443', out='qa-artifacts/student-ipad-p2'
 mkdirSync(out,{recursive:true})
-const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['real late submission','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','physical iPad Safari']}
+const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['real late submission','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','offline submission and retry','copy interaction','keyboard focus order and VoiceOver','reduced-motion behavior','physical iPad Safari']}
 const fixture=mode=>{
  const now=Date.now(), iso=n=>new Date(n).toISOString(), closed=mode==='closed', late=mode==='late'||closed
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
@@ -65,6 +65,7 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
   await page.waitForURL(/\/$/,{timeout:30000})
   if(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('d404:bell-draft:'))))throw Error('Sign out retained private drafts')
   run.assertions.push('sign-out clears drafts')
+  if(run.pageErrors.length)throw Error(`Uncaught browser errors: ${run.pageErrors.join('; ')}`)
   await context.close()
  } catch(e) {failed=true;run.errors.push(String(e));if(page&&!page.isClosed())try{await page.screenshot({path:`${out}/${engine}-${width}x${height}-failure.png`,timeout:5000})}catch{}} finally {if(browser)await browser.close()}
 }
