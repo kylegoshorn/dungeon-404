@@ -23,6 +23,18 @@ export const PENDING_TTL_SECONDS = 30
 export const WAIT_MAX_MS = 3000
 /** Attempts per process allowed to wait at once; more get "busy" immediately. */
 export const WAIT_QUEUE_MAX = 200
+/**
+ * Attempts per process allowed in the reservation stage at once (reserving or waiting), counted ONE per attempt however
+ * many candidates it has. More get "busy" synchronously, before touching the database. Hash capacity is claimed only
+ * after a reservation succeeds, so this bound (not the hash queue) is what keeps a flood off the connection pool.
+ */
+export const RESERVE_QUEUE_MAX = 256
+/**
+ * Reservation transactions per process open at once. Attempts on one network serialize on its advisory lock anyway; this
+ * keeps them queued in memory (no connection held) instead of parking pooled connections on that lock, so unrelated
+ * pages and sign-ins on other networks always find a free connection. Well under the pool size (15).
+ */
+export const RESERVE_TX_CONCURRENCY = 4
 
 export const studentBucket = (crawlerName: string) => `student-name:${crawlerName.trim().toLowerCase().slice(0, 20)}`
 const sortedUnique = (xs: string[]) => [...new Set(xs)].sort()
@@ -68,15 +80,40 @@ export type Reservation = Map<string, string>
 export type ReserveResult = Reservation | 'locked' | 'busy'
 
 let waitingAttempts = 0
+let reservingAttempts = 0
 export const waitingLoad = () => waitingAttempts
+export const reservingLoad = () => reservingAttempts
+
+/**
+ * Step 3, inside a transaction that already holds the buckets' advisory locks: convert this bucket set's expired
+ * pending rows into counted failures, keeping their original time. Rows are locked in id order before the update.
+ */
+export async function expireReservations(q: Queryable, buckets: string[]) {
+  await q.query(`with expired as (
+      select id from login_attempts where bucket = any($1::text[]) and attempted_at <= now() - make_interval(secs => $2::int)
+      order by id for update)
+    update login_attempts a set bucket = substr(a.bucket, ${PENDING.length + 1}) from expired e where a.id = e.id`,
+  [sortedUnique(buckets).map(b => PENDING + b), PENDING_TTL_SECONDS])
+}
+
+let reserveTxOpen = 0
+const reserveTxQueue: (() => void)[] = []
+async function reserveTxSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (reserveTxOpen < RESERVE_TX_CONCURRENCY) reserveTxOpen++
+  else await new Promise<void>(r => reserveTxQueue.push(r))           // the releasing attempt hands its slot over
+  try { return await fn() } finally { const next = reserveTxQueue.shift(); if (next) next(); else reserveTxOpen-- }
+}
 
 /** One short transaction: expire stale reservations, count, and either reserve, refuse, or ask the caller to wait. */
 async function tryReserve(db: Db, buckets: string[], network: string): Promise<Reservation | 'locked' | 'wait'> {
-  return db.tx(async q => {
+  return reserveTxSlot(() => db.tx(async q => {
     await lockBuckets(q, buckets)
     // Reservations of killed requests become ordinary failures (visible to Account Security, counted by the limits).
-    await q.query(`update login_attempts set bucket = substr(bucket, ${PENDING.length + 1})
-      where bucket = any($1::text[]) and attempted_at <= now() - make_interval(secs => $2::int)`, [buckets.map(b => PENDING + b), PENDING_TTL_SECONDS])
+    // The expired rows are locked FIRST, in ascending id order (LockRows above the Sort), and only then converted.
+    // settle() and reservationLive() lock their rows in ascending id order too, so every login_attempts row lock in
+    // the sign-in path is taken in one global order: no cycle, no deadlock between expiry and settlement. A row the
+    // owner settled while we waited no longer matches (re-checked under the lock) and is skipped.
+    await expireReservations(q, buckets)
     // Count and (only when every bucket has room) reserve, in one statement.
     const [r] = await q.query<{ locked: boolean; wait: boolean; reserved: { id: string; bucket: string }[] | null }>(
       `with c as (
@@ -92,7 +129,7 @@ async function tryReserve(db: Db, buckets: string[], network: string): Promise<R
     if (r.locked) return 'locked'
     if (r.wait || !r.reserved) return 'wait'
     return new Map(r.reserved.map(x => [x.bucket, String(x.id)]))
-  })
+  }))
 }
 
 /**
@@ -100,6 +137,9 @@ async function tryReserve(db: Db, buckets: string[], network: string): Promise<R
  * transaction (no lock or connection held) for at most WAIT_MAX_MS, then answer "busy". "busy" records nothing.
  */
 export async function reserve(db: Db, buckets: string[], network: string): Promise<ReserveResult> {
+  // Checked and counted synchronously (before the first await), so a burst cannot overrun the bound.
+  if (reservingAttempts >= RESERVE_QUEUE_MAX) return 'busy'
+  reservingAttempts++
   const list = sortedUnique(buckets)
   const started = performance.now()
   let waiting = false
@@ -114,7 +154,7 @@ export async function reserve(db: Db, buckets: string[], network: string): Promi
       if (performance.now() - started > WAIT_MAX_MS) return 'busy'
       await sleep(15 + Math.random() * 20)
     }
-  } finally { if (waiting) waitingAttempts-- }
+  } finally { reservingAttempts--; if (waiting) waitingAttempts-- }
 }
 
 /**

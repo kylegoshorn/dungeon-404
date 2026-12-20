@@ -46,6 +46,8 @@ export function admitHashJobs(jobs: number): (() => void) | null {
   let done = false
   return () => { if (!done) { done = true; admitted -= jobs } }
 }
+/** Advisory pre-check only (no admission): could `jobs` more hashes be admitted right now? */
+export const hashRoomFor = (jobs: number) => admitted + jobs <= HASH_QUEUE_MAX
 /** Current per-process hashing load (diagnostics and tests). */
 export const scryptLoad = () => ({ running, queued: queue.length, admitted })
 

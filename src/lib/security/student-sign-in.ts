@@ -17,11 +17,12 @@
 //   unknown name .......................................... unchanged: the typed-name bucket (crawler path) + network
 //   crash, interruption or finalize failure ............... fail closed: one failure per reserved bucket; a killed
 //                                                           request's rows expire into failures after 30 s
-//   busy (before any reservation) ......................... nothing recorded
-//   credential/status changed before finalize ............. no session; network + matched account kept
+//   busy (wait timeout, or hash capacity full) ............ nothing recorded (own live reservations refunded by id)
+//   matched account changed before finalize ............... no session; network + matched account kept
+//   only a same-name peer changed before finalize ......... no session; network kept, accounts refunded
 //   reservation expired before finalize ................... no session; every reserved bucket kept
 import { cleanFirstName, cleanLastInitial } from '../identity.ts'
-import { admitHashJobs, DUMMY_HASH, verifySecret, verifySecretAsync } from '../secrets.ts'
+import { admitHashJobs, DUMMY_HASH, hashRoomFor, verifySecret, verifySecretAsync } from '../secrets.ts'
 import type { Db } from '../db.ts'
 import { MAX_CANDIDATES, pruneAttempts, reservationLive, reserve, settle, studentBucket, type Reservation } from './login-locks.ts'
 import { insertSessionRow } from './sessions.ts'
@@ -63,12 +64,21 @@ export async function signInStudent<T extends StudentCandidate>(db: Db, candidat
   const accounts = list.length ? list.map(c => studentBucket(c.crawler_name)) : !oversized && opts.fallbackName ? [studentBucket(opts.fallbackName)] : []
   const buckets = [...new Set([network, ...accounts])].sort()
 
-  const release = admitHashJobs(Math.max(1, list.length))
-  if (!release) return { status: 'busy' }
-  let res: Awaited<ReturnType<typeof reserve>>
-  try { res = await reserve(db, buckets, network) } catch (e) { release(); throw e }
-  if (res === 'locked' || res === 'busy') { release(); return { status: res } }
+  // Hashing capacity is claimed only AFTER the reservation, so an attempt waiting (up to WAIT_MAX_MS) for same-name
+  // in-flight attempts holds no hash slot and cannot starve unrelated sign-ins. A cheap pre-check skips the database
+  // when the hash queue is already full (nothing recorded); admission itself is decided after reserve().
+  const jobs = Math.max(1, list.length)
+  if (!hashRoomFor(jobs)) return { status: 'busy' }
+  const res = await reserve(db, buckets, network)
+  if (res === 'locked' || res === 'busy') return { status: res }
   const reservation = res
+  const release = admitHashJobs(jobs)
+  if (!release) {
+    // Capacity rejected after reserving: refund this attempt's OWN live rows by exact id (settle never touches other
+    // rows, and an own row that already expired stays a failure). No PIN was checked, so nothing is counted.
+    await db.tx(q => settle(q, reservation, [])).catch(() => {})
+    return { status: 'busy' }
+  }
 
   let matches: T[]
   try {
@@ -119,7 +129,17 @@ async function finalize<T extends StudentCandidate>(db: Db, res: Reservation, bu
       const r = now.get(c.id)
       return !!r && r.active && r.role === 'student' && r.password_hash === c.password_hash && r.crawler_name === c.crawler_name
     })
-    if (!unchanged) { await settle(q, res, [network, studentBucket(match.crawler_name)]); return 'changed' as const }
+    if (!unchanged) {
+      // Stale attempt: no session. If the matched account itself changed (new PIN, deactivated, renamed, role), keep
+      // network + matched account, as before. If ONLY a same-name peer changed while the matched account is exactly as
+      // verified, the PIN was proven correct for an account that did not change: keep the network failure (the attempt
+      // still produced no session) and do not charge the student's own account for a staff action on a peer. This
+      // mirrors the identical-PIN row of the matrix (network kept, accounts refunded) and never creates a session.
+      const m = now.get(match.id)
+      const matchUnchanged = !!m && m.active && m.role === 'student' && m.password_hash === match.password_hash && m.crawler_name === match.crawler_name
+      await settle(q, res, matchUnchanged ? [network] : [network, studentBucket(match.crawler_name)])
+      return 'changed' as const
+    }
     if (!(await reservationLive(q, res))) { await settle(q, res, buckets); return 'expired' as const }
     await insertSessionRow(q, tokenHash, match.id)
     await settle(q, res, [])

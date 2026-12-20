@@ -5,6 +5,40 @@ harness now runs against the real application code by default (`AUTH_IMPL` unset
 throwaway local PostgreSQL 16 was used; nothing hosted was touched. Sections below "Harness phase" describe the test-only
 work at `bf6dcb4` and are kept as the record of the pre-P2-F measurements.
 
+## P2-F hardening after the independent review (Part 1 of the P2-F hardening / P2-G authorization)
+
+The review document itself (`Dungeon_404_P2f_Independent_Security_Review.md`) was not available in this environment;
+the findings were addressed as described in the authorization (verdict CONDITIONAL PASS, no critical/high/medium).
+
+| Finding | Change | Regression test (`tests/auth-p2f-hardening.test.ts`, real PostgreSQL) |
+|---|---|---|
+| 1. Expiry-boundary deadlock: the expired-reservation UPDATE locked rows in planner order while `settle()`/`reservationLive()` lock in id order | `expireReservations()` locks the expired rows `ORDER BY id FOR UPDATE` in a CTE, then converts them. Every `login_attempts` row lock in the sign-in path is now taken in ascending id order (step 3 of the unchanged lock hierarchy). | Deterministic interleaving (blocker → `settle` queued → `reserve` expiring the same rows), both bucket/id layouts. **Reproduces `40P01` on the old statement in both layouts**; passes now. Plus 8 rounds of 12 settles racing 12 reserves on the same expiring buckets: no error, exact counts. |
+| 2. Hash capacity held during the up-to-3 s reservation wait | Hash admission (`admitHashJobs`, 256 jobs, 2 concurrent) is claimed **after** `reserve()` succeeds. If it is then refused, `settle(res, [])` refunds only this attempt's own live rows by exact id (an own row that already expired stays a failure) and the answer is "busy" (not counted). New synchronous bound `RESERVE_QUEUE_MAX = 256` attempts in the reservation stage (one unit per attempt, whatever its candidate count) keeps a flood off the database, as the old pre-reserve admission did. New `RESERVE_TX_CONCURRENCY = 4` reservation transactions per process: same-network attempts serialize on the advisory lock anyway; queuing them in memory stops them parking pooled connections on that lock. | 22 same-name attempts × 12 candidates waiting on full account buckets hold **0** hash admissions and 22 reservation slots; 3 unrelated 12-candidate sign-ins all match during the wait (failed with the old order: they were "busy"). Capacity refused after reserving: other attempts' pending rows and counted failures untouched. Flood of 296 reserves: exactly 256 enter, all busy, nothing recorded. |
+| 3. Same-name peer changed during verification | Unchanged: every candidate is revalidated FOR SHARE; any change → no session. Accounting refined only where safe: if **only a peer** changed and the matched account is exactly as verified (the PIN was proven correct for an unchanged account), keep the network failure and refund the accounts (same as the identical-PIN row). If the matched account itself changed, keep network + matched account (as before). Wrong PINs never reach this path, so the account limit is not weakened. | Peer PIN reset / peer now identical (ambiguous) / peer deactivated → `invalid/changed`, no session, network 1, accounts 0; ambiguous case still refused on retry. Matched account reset / deactivated → network 1, account 1. |
+| 4. `tests/weekly-awards.test.ts` random username | `'award-other-' + crypto.randomUUID().slice(0, 8)` (20 characters, always valid). Production validation unchanged; assertions unchanged. | `npm test` |
+
+Mutation check: reverting each change (unordered expiry UPDATE; admission before reserve; old peer accounting) makes the
+corresponding hardening tests fail; restoring them makes them pass.
+
+Measured on this run's container (4 vCPU, new VM; raw floor 60 hashes at concurrency 2 = 898–963 ms):
+
+| Measurement | 26a4e1d on this VM | After hardening |
+|---|---|---|
+| 2000 wrong attempts, one network: unrelated reads p95 | 426–546 ms (fails the 500 ms check on this VM in 3/7 runs) | **1–3 ms** |
+| 2000 wrong attempts: RSS growth | +91 MB | +3 to +5 MB |
+| 30 same-name pairs, slowest sign-in (threshold 1.0 s) | 963–1010 ms | 940–952 ms |
+| 150 at once | — | 2352–2478 ms, all matched, reads p95 1 ms |
+
+The 1.0 s same-name threshold has ~50–100 ms of headroom over the raw hashing floor on this VM for both versions; it
+was not changed.
+
+| Run (hardening) | Tests | Pass | Fail | Skipped |
+|---|---|---|---|---|
+| PG auth suite: `auth-concurrency`, `auth-p2f-production`, `auth-p2f-hardening`, `student-sign-in`, `account-security`, `east-time` | 80 | 80 | 0 | 0 |
+| Contract mutants (PostgreSQL) | 7 | 7 caught | 0 | 0 |
+| `npm test` (PGlite) | 420 | 379 | 0 | 41 (need PostgreSQL) |
+| `tsc --noEmit`, `npm run build` | — | exit 0 | — | — |
+
 ## P2-F implementation results (2026-12-20, Node 22, PostgreSQL 16, 4-vCPU container)
 
 | Run | Tests | Pass | Fail | Skipped |

@@ -11,7 +11,7 @@ async function setup(db: Db) {
   const s = await newStudent(db)
   const [c] = await db.query('select * from classrooms where id=$1', [s.classroom_id])
   const teacher = { id: c.teacher_id, role: 'teacher' } as SessionUser
-  const [other] = await db.query("insert into app_users(role,username,display_name) values('teacher',$1,'Other') returning id", ['award-other-' + Math.random()])
+  const [other] = await db.query("insert into app_users(role,username,display_name) values('teacher',$1,'Other') returning id", ['award-other-' + crypto.randomUUID().slice(0, 8)])
   return { s, c, teacher, stranger: { id: other.id, role: 'teacher' } as SessionUser }
 }
 const xpOf = async (db: Db, id: string) => (await db.query<{ xp: number }>('select xp from students where user_id=$1', [id]))[0].xp
