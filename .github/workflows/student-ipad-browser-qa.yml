@@ -7,6 +7,7 @@ on:
       - 'scripts/qa/student-ipad-browser.mjs'
       - 'scripts/qa/seed-browser-fixtures.ts'
       - 'scripts/qa/local-https-proxy.mjs'
+      - 'scripts/qa/prompt-a-interface.mjs'
       - 'src/components/announcer.tsx'
       - 'src/components/bell-work.tsx'
       - 'src/components/broadcast/forms.tsx'
@@ -69,6 +70,7 @@ jobs:
           proxy_pid=$!
           trap 'kill "$pid" "$proxy_pid" 2>/dev/null || true' EXIT
           timeout --signal=TERM --kill-after=10s 240s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" QA_ENGINE="${{ matrix.engine }}" QA_VIEWPORT="${{ matrix.viewport }}" node scripts/qa/student-ipad-browser.mjs
+          timeout --signal=TERM --kill-after=10s 240s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" QA_ENGINE="${{ matrix.engine }}" QA_VIEWPORT="${{ matrix.viewport }}" node scripts/qa/prompt-a-interface.mjs
       - name: Upload fictional browser evidence
         if: always()
         uses: actions/upload-artifact@v4

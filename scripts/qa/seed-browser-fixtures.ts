@@ -1,5 +1,8 @@
 /** Local-only fictional browser fixtures. Refuse existing databases and any hosted configuration. */
-import {existsSync} from 'node:fs'
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs'
+import {launchAdhoc} from '../../src/lib/cfu/server.ts'
+import {validateConfig} from '../../src/lib/cfu/model.ts'
+import {createSong} from '../../src/lib/broadcast.ts'
 import {openDb,migrate} from '../../src/lib/db.ts'
 import {ensureSeeded} from '../../src/lib/seed.ts'
 import {schoolDate} from '../../src/lib/season/calendar.ts'
@@ -18,5 +21,13 @@ try{
  const [lateStudent]=await db.query(`select s.user_id from students s join classrooms c on c.id=s.classroom_id join app_users u on u.id=s.user_id and u.is_demo and u.active left join content r on r.id=s.race_id left join content k on k.id=s.class_id order by c.name,s.xp offset 1 limit 1`)
  if(!lateStudent)throw Error('A second fictional student is required')
  await db.query("update bell_roster set deadline=now()-interval '1 minute' where student_id=$1",[lateStudent.user_id])
- console.log(`Prepared fictional on-time and late Bell Work for ${classes.length} demo classrooms in local PGlite.`)
+ const demos=await db.query(`select s.user_id,s.classroom_id,c.teacher_id from students s join classrooms c on c.id=s.classroom_id join app_users u on u.id=s.user_id and u.is_demo and u.active left join content r on r.id=s.race_id left join content k on k.id=s.class_id order by c.name,s.xp`)
+ const music=demos[0],checkpoint=demos.find(d=>d.classroom_id!==music.classroom_id)
+ if(!checkpoint)throw Error('A second fictional classroom is required')
+ const questionId=await db.tx(q=>launchAdhoc(q,checkpoint.teacher_id,checkpoint.classroom_id,validateConfig({mode:'check',kind:'boolean',question:'Fictional checkpoint: Is this a test?',correct:0})))
+ await db.query("update live_questions set expires_at=now()+interval '30 minutes' where id=$1",[questionId])
+ await db.tx(q=>createSong(q,music.teacher_id,{songTitle:'Fictional QA Song',artist:'Fictional Artist'},'open'))
+ mkdirSync('qa-artifacts/student-ipad-p2',{recursive:true})
+ writeFileSync('qa-artifacts/student-ipad-p2/interface-fixtures.json',JSON.stringify({checkpointUser:checkpoint.user_id,musicUser:music.user_id}))
+ console.log(`Prepared fictional Bell Work, checkpoint and music for ${classes.length} demo classrooms in local PGlite.`)
 }finally{await db.close()}
