@@ -120,7 +120,7 @@ test('P1-E: simultaneous wrong demonstration passcodes cannot exceed the account
 test('P1-E: name sign-in routes the demonstration passcode through the counted check',()=>{
  const src=readFileSync(new URL('../src/app/actions/auth.ts',import.meta.url),'utf8')
  const body=src.slice(src.indexOf('async function studentNameLogin'),src.indexOf('export async function demoLogin'))
- assert.match(body,/await signInStudent\(db,candidates,code,.*\{confirm:demoGate,tokenHash\}\)\n/)
+ assert.match(body,/await signInStudent\(db,candidates,code,.*\{confirm:demoGate,tokenHash,group:name\}\)\n/)
  assert.equal((body.match(/DEMO_PASSCODE/g)??[]).length,1,'the passcode is read once, only for the counted gate')
  assert.doesNotMatch(body.slice(body.indexOf("const u=attempt.student")),/demoPasscode|safeEqual/,'no uncounted passcode check after a match')
 })

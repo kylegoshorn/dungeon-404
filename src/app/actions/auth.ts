@@ -6,6 +6,8 @@ import { setSessionCookie, destroySession, rateLimited, clientIp, demoModeEnable
 import { safeNext } from '@/lib/east-time/core'
 import { noteStudentCode, mustChangePassword, securityReady, STAFF_LOCK, staffBucket } from '@/lib/security/accounts'
 import { studentSignInName, signInStudent } from '@/lib/security/student-sign-in'
+import { nameCandidates } from '@/lib/security/name-group'
+import { notePinLength } from '@/lib/security/pin-policy'
 import { createDemoSession, createVerifiedSession, newSessionToken } from '@/lib/security/sessions'
 import { admitHashJobs, verifySecretAsync } from '@/lib/secrets'
 import { adminGate, demoPassToken, safeEqual, passwordLoginAllowed } from '@/lib/access-policy'
@@ -70,6 +72,7 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   if (attempt.status === 'ineligible') return { error: DEMO_ACCOUNT_MESSAGE }
   if (attempt.status === 'invalid') return attempt.reason === 'expired' ? SLOW : { error: 'Crawler name or access code not recognized.' }
   if (await securityReady(db)) await noteStudentCode(db, attempt.student.id, code)
+  await notePinLength(db, attempt.student.id, code)
   return finish(attempt.student.id, 'student', token)
 }
 
@@ -80,13 +83,7 @@ async function studentNameLogin(form:FormData,code:string):Promise<LoginState>{
  let name
  try{name=studentSignInName(String(form.get('first')??'').slice(0,80),String(form.get('initial')??'').slice(0,4))}catch{return invalid}
  const db=await getDb()
- const candidates=await db.query<{id:string;password_hash:string;is_demo:boolean;crawler_name:string}>(`select u.id,u.password_hash,u.is_demo,s.crawler_name
- from students s join app_users u on u.id=s.user_id
- where u.role='student' and u.active and
- ((lower(to_jsonb(s)->>'first_name')=$1 and lower(to_jsonb(s)->>'last_initial')=$2)
- or (u.is_demo and to_jsonb(s)->>'first_name' is null and lower(split_part(trim(s.real_name),' ',1))=$1
- and lower(left(regexp_replace(trim(s.real_name),'^.*[[:space:]]+',''),1))=$2))
- order by u.id limit 13`,[name.first,name.initial])
+ const candidates=await nameCandidates(db,name.first,name.initial)
  // Bounded hashing work; unusually large name collisions use the unique crawler-name fallback.
  // Oversized collision groups (more than 12) cannot be resolved by PIN and count only against the network limit
  // (enforced inside signInStudent).
@@ -95,13 +92,14 @@ async function studentNameLogin(form:FormData,code:string):Promise<LoginState>{
  const pass=process.env.DEMO_PASSCODE
  const demoGate=(s:{is_demo:boolean})=>passwordLoginAllowed(s.is_demo)||(demoModeEnabled()&&!!pass&&safeEqual(String(form.get('demoPasscode')??''),pass))
  const {token,tokenHash}=newSessionToken()
- const attempt=await signInStudent(db,candidates,code,`student:${await clientIp()}`,{confirm:demoGate,tokenHash})
+ const attempt=await signInStudent(db,candidates,code,`student:${await clientIp()}`,{confirm:demoGate,tokenHash,group:name})
  if(attempt.status==='locked')return {error:'Too many attempts. Try again in a few minutes or ask your teacher.'}
  if(attempt.status==='busy')return BUSY
  if(attempt.status==='ineligible')return invalid
  if(attempt.status==='invalid')return attempt.reason==='confirm'?{error:'A fictional demo account also requires the demonstration passcode. You can use the demo cards below.'}:attempt.reason==='expired'?SLOW:invalid
  const u=attempt.student
  if(await securityReady(db))await noteStudentCode(db,u.id,code)
+ await notePinLength(db,u.id,code)
  return finish(u.id,'student',token)
 }
 

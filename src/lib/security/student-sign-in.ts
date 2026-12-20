@@ -21,11 +21,14 @@
 //   matched account changed before finalize ............... no session; network + matched account kept
 //   only a same-name peer changed before finalize ......... no session; network kept, accounts refunded
 //   reservation expired before finalize ................... no session; every reserved bucket kept
+//   same-name group changed before finalize (P2-H) ........ no session; network kept, accounts refunded (a new,
+//                                                           reactivated or renamed member, or the group grew past 12)
 import { cleanFirstName, cleanLastInitial } from '../identity.ts'
 import { admitHashJobs, DUMMY_HASH, hashRoomFor, verifySecret, verifySecretAsync } from '../secrets.ts'
 import type { Db } from '../db.ts'
 import { MAX_CANDIDATES, pruneAttempts, reservationLive, reserve, settle, studentBucket, type Reservation } from './login-locks.ts'
 import { insertSessionRow } from './sessions.ts'
+import { groupKey, lockNameGroupShared, nameCandidates } from './name-group.ts'
 
 export function studentSignInName(first: string, initial: string) {
   return { first: cleanFirstName(first).toLowerCase(), initial: cleanLastInitial(initial).toLowerCase() }
@@ -53,8 +56,16 @@ export type SignInOptions<T> = {
   eligible?: (student: T) => boolean
   /** sha256 of the new session token; the session row is inserted only if every check passes. */
   tokenHash: string
+  /**
+   * Name path (P2-H): the cleaned, lowercase name the candidates were selected by. Finalize then takes the group's
+   * shared advisory lock and re-reads the COMPLETE active group; any member that was not verified (created, reactivated
+   * or renamed in) or a group larger than MAX_CANDIDATES refuses the session. See name-group.ts.
+   */
+  group?: { first: string; initial: string }
   /** Test seam: runs after verification and before finalize. */
   beforeFinalize?: () => Promise<void>
+  /** Test seam: runs inside the finalize transaction after every check and before the session row is inserted. */
+  inFinalize?: () => Promise<void>
 }
 
 export async function signInStudent<T extends StudentCandidate>(db: Db, candidates: T[], pin: string, network: string, opts: SignInOptions<T>): Promise<StudentSignIn<T>> {
@@ -104,7 +115,7 @@ export async function signInStudent<T extends StudentCandidate>(db: Db, candidat
       return { status: 'ineligible', student: match }
     }
     let outcome: 'matched' | 'changed' | 'expired'
-    try { outcome = await finalize(db, reservation, buckets, list, match, network, opts.tokenHash) }
+    try { outcome = await finalize(db, reservation, buckets, list, match, network, opts) }
     catch (e) { await failClosed(db, reservation, buckets); throw e }
     return outcome === 'matched' ? { status: 'matched', student: match } : { status: 'invalid', reason: outcome }
   }
@@ -117,9 +128,22 @@ export async function signInStudent<T extends StudentCandidate>(db: Db, candidat
 /** One failure per reserved bucket. If even this fails, the pending rows expire into failures after the TTL. */
 const failClosed = (db: Db, res: Reservation, buckets: string[]) => db.tx(q => settle(q, res, buckets)).catch(() => {})
 
-async function finalize<T extends StudentCandidate>(db: Db, res: Reservation, buckets: string[], list: T[], match: T, network: string, tokenHash: string) {
+async function finalize<T extends StudentCandidate>(db: Db, res: Reservation, buckets: string[], list: T[], match: T, network: string, opts: SignInOptions<T>) {
   return db.tx(async q => {
     const ids = [...new Set(list.map(c => c.id))].sort()
+    if (opts.group) {
+      // Level 0 of the lock order: membership writes hold this key exclusively until they commit, so the group read
+      // below is the committed group and cannot gain a member before this transaction ends.
+      await lockNameGroupShared(q, groupKey(opts.group.first, opts.group.initial))
+      const verified = new Set(ids)
+      const group = await nameCandidates(q, opts.group.first, opts.group.initial)
+      if (group.length > MAX_CANDIDATES || group.some(g => !verified.has(g.id))) {
+        // The PIN was checked against a group that no longer exists. Nothing about the matched account changed, so
+        // this mirrors "only a same-name peer changed": network kept, accounts refunded, no session.
+        await settle(q, res, [network])
+        return 'changed' as const
+      }
+    }
     const rows = await q.query<{ id: string; password_hash: string; active: boolean; role: string; crawler_name: string }>(
       `select u.id, u.password_hash, u.active, u.role, coalesce(s.crawler_name, u.username) as crawler_name
        from app_users u left join students s on s.user_id = u.id where u.id = any($1::uuid[]) order by u.id for share of u`, [ids])
@@ -141,7 +165,8 @@ async function finalize<T extends StudentCandidate>(db: Db, res: Reservation, bu
       return 'changed' as const
     }
     if (!(await reservationLive(q, res))) { await settle(q, res, buckets); return 'expired' as const }
-    await insertSessionRow(q, tokenHash, match.id)
+    await opts.inFinalize?.()
+    await insertSessionRow(q, opts.tokenHash, match.id)
     await settle(q, res, [])
     return 'matched' as const
   })
