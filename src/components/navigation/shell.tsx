@@ -21,6 +21,7 @@ export function WorkspaceShell({
   admin = false,
   classes = [],
   initialSaved = {},
+  currentClassId = null,
   identity,
   controls,
   children,
@@ -30,6 +31,7 @@ export function WorkspaceShell({
   admin?: boolean
   classes?: Classroom[]
   initialSaved?: Remembered
+  currentClassId?:string|null
   identity: string
   controls: ReactNode
   children: ReactNode
@@ -303,6 +305,7 @@ export function WorkspaceShell({
               {classes.map(c => <option key={c.id} value={c.id}>{gradeLabel(c.grade)} · {periodLabel(c)}</option>)}
             </select>
           </label>}
+          {teacher&&currentClassId&&<Link className="btn sm ghost" href={'/teacher/teach-live?c='+currentClassId}>Current period</Link>}
           <div className="shell-controls">
             {teacher && classes.length > 0 && <SoundControl classes={classes.map((c) => ({ id: c.id, label: `${gradeLabel(c.grade)} · ${periodLabel(c)}` }))} current={scope?.cls?.id ?? null} />}
             {teacher && <small className="shell-identity">{identity}</small>}

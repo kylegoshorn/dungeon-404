@@ -6,6 +6,7 @@ import { getDb } from '@/lib/db'
 import { cookies } from 'next/headers'
 import { staffClassrooms } from '@/lib/teacher-data'
 import { SCOPE_COOKIES } from '@/lib/scope'
+import {currentPeriod} from '@/lib/classroom/current-period'
 import { logout } from '@/app/actions/auth'
 import { PrefsMenu } from '@/components/prefs'
 import { WorkspaceShell } from '@/components/navigation/shell'
@@ -25,20 +26,23 @@ export default async function TeacherLayout({
     const scopes=await staffClassrooms(db,user)
     if(season)for(const grade of new Set(scopes.map(c=>String(c.campaign_grade))))await db.tx(q=>reconcile(q,season.id,grade))
   }
-  const classes = (await staffClassrooms(db, user)).map((c) => ({
+  const classroomRows=await staffClassrooms(db,user)
+  const current=await currentPeriod(db,classroomRows)
+  const classes = classroomRows.map((c) => ({
     id: String(c.id),
     name: String(c.name),
     grade: String(c.campaign_grade),
     period: String(c.period ?? ''),
   }))
   const jar = await cookies()
-  const saved = { cls: jar.get(SCOPE_COOKIES.cls)?.value ?? null, grade: jar.get(SCOPE_COOKIES.grade)?.value ?? null, scope: jar.get(SCOPE_COOKIES.scope)?.value ?? null }
+  const saved = { cls: jar.get(SCOPE_COOKIES.cls)?.value ?? (current?String(current.id):null), grade: jar.get(SCOPE_COOKIES.grade)?.value ?? (current?String(current.campaign_grade):null), scope: jar.get(SCOPE_COOKIES.scope)?.value ?? (current?'class':null) }
   return (
     <WorkspaceShell
       teacher
       projectorKey={'d404.projector.v1:'+user.id}
       admin={user.role === 'admin'}
       classes={classes}
+      currentClassId={current?String(current.id):null}
       initialSaved={saved}
       identity={user.displayName}
       controls={

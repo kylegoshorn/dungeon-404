@@ -1,6 +1,7 @@
 import 'server-only'
 import { cookies } from 'next/headers'
-import type { Queryable, Row } from './db'
+import {getDb, type Queryable, type Row } from './db'
+import {currentPeriod} from './classroom/current-period'
 import { resolveClass, resolveScope, SCOPE_COOKIES } from './scope'
 export { SEAT_LAYOUT, staffClassrooms, assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent } from './access'
 
@@ -28,7 +29,9 @@ export async function pickClass(classes: Row[], wanted?: string | null, grade?: 
 
 /** Grade-first scope for the daily workspaces: a grade, and either one class or all of that grade's classes. */
 export async function teacherScope<T extends Row>(classes: T[], url: { c?: string | null; grade?: string | null }) {
-  const s = resolveScope(classes.map(asScope), url, await remembered())
+  let saved=await remembered()
+  if(!url.c&&!url.grade&&!saved.cls&&!saved.grade){const current=await currentPeriod(await getDb(),classes);if(current)saved={cls:String(current.id),grade:String(current.campaign_grade),scope:'class'}}
+  const s = resolveScope(classes.map(asScope), url, saved)
   if (!s) return null
   const row = (id?: string) => classes.find(c => String(c.id) === id) as (T & { id: string }) | undefined
   return { ...s, row: s.cls ? row(s.cls.id) ?? null : null, gradeRows: s.gradeClasses.map(c => row(c.id)!).filter(Boolean) }
