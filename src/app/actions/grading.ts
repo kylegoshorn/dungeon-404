@@ -4,7 +4,7 @@ import { assertRole } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { savePolicy } from '@/lib/grading/policy'
 import { approveDaily, approveWeek, addFlag, resolveFlag } from '@/lib/grading/ledger'
-import { createBatch, previewImport, commitImport, acceptSuggestions } from '@/lib/grading/gemini'
+import { createBatch, gradeExportClassrooms, previewImport, commitImport, acceptSuggestions } from '@/lib/grading/gemini'
 import { parseCanvas, canvasPreview, canvasExport } from '@/lib/grading/canvas'
 
 type Result = { ok: true; result: unknown } | { ok: false; error: string }
@@ -19,7 +19,8 @@ export async function gradingAction(action: string, payload: Record<string, unkn
       if (action === 'flag') return addFlag(q, user, payload as Parameters<typeof addFlag>[2])
       if (action === 'resolve') return resolveFlag(q, user, String(payload.flagId))
       if (action === 'export') {
-        const r = await createBatch(q, user, payload as Parameters<typeof createBatch>[2])
+        const classroomIds=await gradeExportClassrooms(q,user,payload.classroomIds)
+        const r = await createBatch(q, user, {...payload,classroomIds} as Parameters<typeof createBatch>[2])
         return { batchId: r.batchId, label: r.label, fileName: r.fileName, prompt: r.prompt, rows: r.rows, excludedOpen: r.excludedOpen, base64: r.workbook.toString('base64') }
       }
       if (action === 'import-preview') return previewImport(q, user, String(payload.batchId), String(payload.csv ?? ''))

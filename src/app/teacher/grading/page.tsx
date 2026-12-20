@@ -34,7 +34,7 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
   const rows = ledger.map(g => ({ ...g, suggested: policy ? suggestedWeek(g, policyConfig.parse(policy.config)) : null }))
   const students = f.classroomIds ? await db.query<{ user_id: string; real_name: string }>('select user_id, real_name from students where classroom_id=$1 order by real_name', [f.classroomIds[0]]) : []
   const totals = rows.reduce((t, r) => ({ req: t.req + r.required, sub: t.sub + r.submitted, late: t.late + r.late, miss: t.miss + r.missing, flags: t.flags + r.flags }), { req: 0, sub: 0, late: 0, miss: 0, flags: 0 })
-  const exportHref = `/teacher/grading/export?${new URLSearchParams(Object.entries({ c: sp.c, season: f.seasonId, week: f.week ? String(f.week) : undefined, policy: policy?.id }).filter(([, v]) => v) as [string, string][])}`
+  const exportHref = `/teacher/grading/export?${new URLSearchParams(Object.entries({ c: sp.c, grade: sp.grade, season: f.seasonId, week: f.week ? String(f.week) : undefined, policy: policy?.id }).filter(([, v]) => v) as [string, string][])}`
 
   // School Gemini CSV (7th and 8th grade written Bell Work; sixth grade uses Typing.com outside Dungeon 404).
   const csvGrade = ['7th', '8th'].includes(sp.grade ?? '') ? sp.grade! : '8th'

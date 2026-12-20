@@ -15,9 +15,9 @@ function download(base64: string, name: string) {
 
 export function GeminiWorkflow({ classes, seasons, policies, batches, initial }: { classes: Cls[]; seasons: { id: string; name: string; status: string }[]; policies: { id: string; label: string }[]; batches: Batch[]; initial: Record<string, string | undefined> }) {
   const router = useRouter(), [busy, start] = useTransition(), [msg, setMsg] = useState('')
-  const grades = [...new Set(classes.map(c => c.grade))]
-  const [grade, setGrade] = useState(classes.find(c => c.id === initial.c)?.grade ?? grades[0] ?? '')
-  const [chosen, setChosen] = useState<string[]>(initial.c ? [initial.c] : classes.filter(c => c.grade === grade).map(c => c.id))
+  const grades = [...new Set(classes.map(c => c.grade).filter(g=>g==='7th'||g==='8th'))]
+  const [grade, setGrade] = useState(grades.includes(initial.grade??'') ? initial.grade! : grades.includes(classes.find(c => c.id === initial.c)?.grade??'') ? classes.find(c => c.id === initial.c)!.grade : grades[0] ?? '')
+  const chosen = classes.filter(c => c.grade === grade).map(c => c.id)
   const [season, setSeason] = useState(initial.season ?? seasons[0]?.id ?? ''), [week, setWeek] = useState(initial.week ?? ''), [policy, setPolicy] = useState(initial.policy ?? policies[0]?.id ?? ''), [history, setHistory] = useState(true)
   const [made, setMade] = useState<{ batchId: string; label: string; fileName: string; prompt: string; rows: number; excludedOpen: number; base64: string } | null>(null)
   const [batch, setBatch] = useState(batches[0]?.id ?? ''), [csv, setCsv] = useState(''), [preview, setPreview] = useState<ImportPreview | null>(null), [reviewed, setReviewed] = useState(false)
@@ -47,8 +47,8 @@ export function GeminiWorkflow({ classes, seasons, policies, batches, initial }:
   return <div className="stack">
     <section className="panel stack" aria-labelledby="exp-h"><h2 id="exp-h">1 · Export the weekly workbook</h2>
       <div className="grading-filters">
-        <label>Grade<select value={grade} onChange={e => { setGrade(e.target.value); setChosen(classes.filter(c => c.grade === e.target.value).map(c => c.id)) }}>{grades.map(g => <option key={g}>{g}</option>)}</select></label>
-        <fieldset><legend>Class periods</legend>{classes.filter(c => c.grade === grade).map(c => <label key={c.id} className="row"><input type="checkbox" checked={chosen.includes(c.id)} onChange={e => setChosen(e.target.checked ? [...chosen, c.id] : chosen.filter(x => x !== c.id))} /> {c.name} · P{c.period}</label>)}</fieldset>
+        <label>Grade<select value={grade} onChange={e => { setGrade(e.target.value) }}>{grades.map(g => <option key={g}>{g}</option>)}</select></label>
+        <p>Includes all {chosen.length} authorized period{chosen.length===1?'':'s'} for this grade.</p>
         <label>Season<select value={season} onChange={e => setSeason(e.target.value)}>{seasons.map(s => <option key={s.id} value={s.id}>{s.name}{s.status === 'active' ? ' (active)' : ''}</option>)}</select></label>
         <label>Instructional week<select value={week} onChange={e => setWeek(e.target.value)}><option value="">Choose…</option>{Array.from({ length: 9 }, (_, i) => <option key={i} value={i + 1}>Week {i + 1}</option>)}</select></label>
         <label>Grading policy<select value={policy} onChange={e => setPolicy(e.target.value)}>{policies.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>

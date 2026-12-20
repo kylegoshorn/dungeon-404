@@ -3,7 +3,7 @@
 import { createHash, randomInt } from 'node:crypto'
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
-import { assertClassroom } from '../access.ts'
+import { assertClassroom,staffClassrooms } from '../access.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { WORLDS } from '../worlds.ts'
 import { csvRows } from '../intake/roster.ts'
@@ -12,6 +12,17 @@ import { getPolicy, type PolicyConfig } from './policy.ts'
 import { weeklyLedger, approveDaily, type StudentWeek } from './ledger.ts'
 
 export const RETURN_HEADER = ['export_batch_id', 'student_ref_id', 'daily_response_id', 'response_revision', 'grading_policy_version', 'suggested_score', 'maximum_points', 'flag_category', 'flag_explanation', 'suggested_weekly_total'] as const
+
+/** Resolve a teacher's entire grade, without expanding beyond their authorized classrooms. */
+export async function gradeExportClassrooms(q:Queryable,user:SessionUser,requested:unknown){
+ if(!['teacher','admin'].includes(user.role))throw new GameError('Staff authorization required',403)
+ if(!Array.isArray(requested)||!requested.length||requested.some(id=>typeof id!=='string'))throw new GameError('Choose a grade to export.')
+ const allowed=await staffClassrooms(q,user),selected=requested.map(id=>allowed.find(c=>c.id===id))
+ if(selected.some(c=>!c)||new Set(selected.map(c=>c?.campaign_grade)).size!==1)throw new GameError('Choose authorized periods from one grade.')
+ const grade=selected[0]!.campaign_grade
+ if(grade!=='7th'&&grade!=='8th')throw new GameError('Sixth grade does not use written Bell Work.')
+ return allowed.filter(c=>c.campaign_grade===grade).map(c=>String(c.id))
+}
 export const GEMINI_FLAGS = ['idk only', 'irrelevant', 'nonsense', 'insufficient', 'unusually similar', 'possible outside assistance', 'other'] as const
 const FLAG_HELP: Record<string, string> = {
   'idk only': 'The response is only "I don\'t know" or equivalent, with no attempt.',

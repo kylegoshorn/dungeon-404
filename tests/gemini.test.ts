@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { inflateRawSync } from 'node:zlib'
 import { bellWeek, openWindow, closeWindow, submit } from './helpers-bell.ts'
 import { savePolicy } from '../src/lib/grading/policy.ts'
-import { createBatch, listBatches, previewImport, commitImport, acceptSuggestions, RETURN_HEADER, workbookFileName, type Snapshot } from '../src/lib/grading/gemini.ts'
+import { createBatch, gradeExportClassrooms, listBatches, previewImport, commitImport, acceptSuggestions, RETURN_HEADER, workbookFileName, type Snapshot } from '../src/lib/grading/gemini.ts'
 import { approvedGradesForCanvas } from '../src/lib/grading/canvas-approved.ts'
 import { parseGradebook, approvedCanvasRows, buildCanvasCsv } from '../src/lib/grading/canvas-local.ts'
 import { approveDaily, approveWeek, weeklyLedger } from '../src/lib/grading/ledger.ts'
@@ -194,5 +194,18 @@ test('fictional workbook to Gemini suggestions to approval to Canvas CSV',async(
   const grades=await approvedGradesForCanvas(db,teacher,season,5),selected=approvedCanvasRows({'9001':student},grades,'8th');assert.deepEqual(selected.blocked,[])
   const book=parseGradebook('Student,ID,SIS User ID,SIS Login ID,Section,Bell Work (100)\r\nPoints Possible,,,,,10\r\nFictional Student,9001,,,Period 1,')
   const exported=buildCanvasCsv(book,'Bell Work (100)',selected.rows);assert.match(exported,/Fictional Student,9001,,,Period 1,2/)
+ }finally{await db.close()}
+})
+
+
+test('grade-level workbook includes every authorized period and rejects cross-teacher scope',async()=>{
+ const {db,cls,teacher}=await bellWeek({days:['2026-12-14']});try{
+  const [second]=await db.query("insert into classrooms(name,grade,period,campaign_grade,teacher_id) values('Fictional second period','8th','2','8th',$1) returning id",[teacher.id])
+  const ids=await gradeExportClassrooms(db,teacher,[cls.id]);assert.ok(ids.includes(cls.id));assert.ok(ids.includes(second.id))
+  const [other]=await db.query("insert into app_users(role,username,display_name) values('teacher','other-export-grade','Other') returning id")
+  const [privateClass]=await db.query("insert into classrooms(name,grade,period,campaign_grade,teacher_id) values('Other teacher','8th','3','8th',$1) returning id",[other.id])
+  assert.ok(!(await gradeExportClassrooms(db,teacher,[cls.id])).includes(privateClass.id))
+  await assert.rejects(()=>gradeExportClassrooms(db,teacher,[privateClass.id]))
+  await assert.rejects(()=>gradeExportClassrooms(db,{id:teacher.id,role:'student'} as SessionUser,[cls.id]))
  }finally{await db.close()}
 })

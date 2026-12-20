@@ -6,6 +6,10 @@ on:
       - .github/workflows/unified-cockpit-integrity.yml
       - tests/engine.test.ts
       - tests/bell-attendance.test.ts
+      - tests/gemini.test.ts
+      - tests/pacing-display.test.ts
+      - src/lib/season/calendar-write.ts
+      - src/lib/grading/gemini.ts
       - src/lib/bell-work/attendance.ts
       - db/migrations/016_non_bell_attendance.sql
       - src/lib/game/engine.ts
