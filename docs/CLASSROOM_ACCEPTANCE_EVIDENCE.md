@@ -4,6 +4,10 @@
 
 The six primary workspaces reuse Morning Setup, Teach Live, CFU, broadcast and timer components, with a new read-only Attention queue and shared projector remote. The existing classroom timer synchronizes windows in the same browser; authoritative cross-device timing is not established. A selected manual classroom persists; current-period detection is a suggestion when no selection exists. Project help remains a manual Canvas adjustment. These are not complete classroom acceptance.
 
+Final application Node 22/PostgreSQL 16 regression: run 50695543556 completed with 383 passed, 0 failed, 0 skipped and 14 TODO (397 total), on application commit `81bd8ee83730fc0942204ca6d803e69d610de521`. Later changes were documentation and browser test code.
+
+Later application checks: PostgreSQL run 50695543552 passed 40 focused tests, plus TypeScript and telemetry-disabled build. Chromium desktop/tablet run 50695543625 passed shared window reuse and grade, music, East Time, timer and CFU display selection. Run 50695866877 passed the same-browser two-window timer start, pause and resume. This mode-switch evidence is not an end-to-end CFU reveal, music voting or East Time presentation verification. Physical device and hosted checks remain open.
+
 Isolated PostgreSQL run 50694837928 passed 39 targeted tests, including concurrent calendar confirmation and sixth-grade attendance; workbook/import/approval/Canvas round-trip run 50694259179 passed 22 tests. A full Node 22 PostgreSQL regression at earlier application checkpoint 3a6b311 passed 381, failed 0, skipped 0, with 14 TODO. Desktop/tablet run 50694645203 passed its then-current browser scenarios; later code requires its own results. Actual school Gemini use, all 59 scenarios, hosted upgrade/preview, physical iPad Safari, VoiceOver and classroom rehearsal remain unverified. See `PROMPT_D_INTEGRATION_PLAN.md` for integration preparation.
 
 ## Teach Live implementation checkpoint (December 20, 2026)
