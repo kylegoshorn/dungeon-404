@@ -20,6 +20,7 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
  try {
   browser=await launcher.launch({headless:true})
   const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',ignoreHTTPSErrors:true})
+  if(engine==='chromium')await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:base})
   page=await context.newPage()
   page.on('pageerror', e=>run.pageErrors.push(String(e)))
   page.on('crash', ()=>run.pageErrors.push('Browser page crashed'))
@@ -83,7 +84,8 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
     if(await draft.inputValue()!=='A fictional unsent answer.' || await draft.getAttribute('readonly')===null)throw Error('Closed draft is not readable')
     await panel.getByRole('button',{name:'Copy draft'}).click()
     await panel.getByRole('status').filter({hasText:'Draft copied.'}).waitFor({timeout:30000})
-    run.assertions.push('closed draft copy control successfully wrote to the browser clipboard')
+    if(engine==='chromium'&&await page.evaluate(()=>navigator.clipboard.readText())!=='A fictional unsent answer.')throw Error('Clipboard content did not match the draft')
+    run.assertions.push(engine==='chromium'?'closed draft clipboard write and read verified with granted permission':'closed draft copy control successfully wrote to the browser clipboard')
     if(await panel.getByRole('button',{name:'Submit Bell Work'}).count())throw Error('Closed draft has a submit button')
    }
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(`Horizontal overflow in ${state}`)
