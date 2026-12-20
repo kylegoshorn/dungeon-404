@@ -1,3 +1,18 @@
+# Final release-candidate and character verification — 2026-12-19
+
+Branch `feature/january-classroom-readiness`; started from `4e698632f4c4f1e5c82e6487257002e16f97089b`. Branch comparisons confirmed the latest premium character, premium loot, legendary achievement, teacher command center, intelligent classroom, Gemini integration, East Time and earlier readiness branches are ancestors of this branch. No merge was needed.
+
+## Results
+
+- In a disposable, fictional-only PGlite demo (`DATABASE_URL` and `VERCEL` unset), a fictional crawler equipped a different headwear item and it remained selected after refresh. The equipped companion was visible alongside the character. See `docs/CHARACTER_EQUIPMENT_ARCHITECTURE.md` for current badge-dock rendering, persistent equipment storage, 62 portrait / six companion / twelve item asset counts, and a small future overlay proof of concept. Headwear and accessories are not body-worn overlays.
+- Generated an actual application-exported fictional Grade 8 workbook and its exact prompt, plus a matching illustrative CSV and notes for Kyle. Before closing the temporary database, the app's import preview accepted 75 rows, with zero rejected and zero missing. The batch was ephemeral: sample results cannot be imported into a different database. Generate a fresh workbook and prompt from the same persistent preview batch for real end-to-end testing.
+- Full regression: 331 tests total, 330 passed, zero failed, one skipped because Poppler was not installed at the start of that run. Poppler was installed afterward and all five PDF tests, including extraction, passed separately. TypeScript and production build passed. No application code was changed.
+- No separate Dungeon 404 test project is visible in the approved Supabase account. Its two existing active projects were not touched. The earlier creation error was `INVALID_ARGUMENT` without a diagnostic cause; do not claim a proven free-project-limit failure. No protected persistent preview, synthetic hosted credentials or deployed classroom release candidate was created. Temporary demo was only for isolated tests and must not be used as a stable preview.
+- Remaining browser checks include imported pacing-guide selection, multiple same-grade periods and scoped records, active-window student landing, music submission, East Time, iPad portrait/landscape, WebKit and physical iPad Safari. Prior isolated authenticated classroom rehearsals are documented below. Verify a real Canvas sandbox export/import before using grades. No production records, migrations or deployments were changed.
+- Miller Bell Work's separate branch still describes a provisional grading adapter. Adapt and verify the single authoritative saved weekly approval, current/stale checks, teacher scope and local Canvas mapping semantics from `docs/CLASSROOM_REUSE.md`; do not share databases or student records.
+
+---
+
 # January release candidate — 2026-12-19
 
 Branch `feature/january-classroom-readiness`; started from `581fc88eed08e1fd6732585503dc826b77438bd4`. Changes were verified with fictional embedded PGlite data; `DATABASE_URL` and `VERCEL` were unset. No production database, student records, migrations or production deployment were changed.
