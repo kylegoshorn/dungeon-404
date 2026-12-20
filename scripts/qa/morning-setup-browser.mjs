@@ -49,8 +49,9 @@ try{
   await page.getByRole('link',{name:'Open shared projector'}).click()
   const projector=await popup
   await projector.waitForLoadState('domcontentloaded')
-  await projector.getByText('Fixture question 8-1: explain a fictional concept.').waitFor()
-  const publicText=await projector.locator('body').textContent()
+  const display=projector.frameLocator('iframe[title="Classroom display"]')
+  await display.getByText('Fixture question 8-1: explain a fictional concept.').waitFor()
+  const publicText=await display.locator('body').textContent()
   for(const secret of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes'])if(publicText?.includes(secret))throw Error('Private lesson content appeared on the projector')
   await projector.screenshot({path:`${out}/${name}-projector-privacy.png`,fullPage:true})
   await projector.close()
