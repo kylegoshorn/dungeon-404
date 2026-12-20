@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { audit, GameError } from '@/lib/game/engine'
 import { applyImport, curriculumReady, discardImport, type ImportDecisions } from '@/lib/curriculum/import'
 import { bellReady } from '@/lib/bell-work/server'
-import { setSchoolDay } from '@/lib/bell-work/school-day'
+import { classSchedule, setSchoolDay } from '@/lib/bell-work/school-day'
 import { staffClassrooms } from '@/lib/access'
 import { schoolDate } from '@/lib/season/calendar'
 import { trackRow,rowKey } from '@/lib/curriculum/grade-tracking'
@@ -53,11 +53,12 @@ export async function reconcileApplyAction(classroomId: string, version: number,
  */
 export async function missedDayAction(raw:unknown){
  return run(async(q,u)=>{
-  const p=z.object({date:z.iso.date(),reason:z.enum(['closure','teacher-absence']),grades:z.array(z.enum(['6th','7th','8th'])).min(1).max(3),apply:z.boolean(),versions:z.array(z.object({id:z.uuid(),version:z.number().int().nonnegative()})).max(40).default([])}).strict().parse(raw)
+  const p=z.object({date:z.iso.date(),reason:z.enum(['closure','teacher-absence']),grades:z.array(z.enum(['6th','7th','8th'])).min(1).max(3),apply:z.boolean(),versions:z.array(z.object({id:z.uuid(),version:z.number().int().nonnegative()})).max(40).default([]),expectedSchedules:z.array(z.object({id:z.uuid(),config:z.unknown()})).max(40).optional()}).strict().parse(raw)
   const selected=(await staffClassrooms(q,u)).filter(c=>p.grades.includes(c.campaign_grade))
   const ids=selected.map(c=>String(c.id)).sort()
   if(!ids.length||p.grades.some(g=>!selected.some(c=>c.campaign_grade===g)))throw Error('No authorized classroom for a selected grade.')
   if(p.apply&&p.versions.length!==ids.length)throw Error('Preview all selected classes before applying.')
+  if(p.apply&&p.reason==='closure'&&(!p.expectedSchedules||p.expectedSchedules.length!==ids.length))throw Error('Preview all schedules again before applying the closure.')
   // Lock in the same order used by the grade display actions. No partial saves.
   if(p.apply)for(const id of ids)await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[id])
   const plans=await Promise.all(ids.map(id=>loadPlan(q,u,id,p.date)))
@@ -70,12 +71,12 @@ export async function missedDayAction(raw:unknown){
   const results=[]
   for(const id of ids){
    const r=await pacingOp(q,u,id,{op:'closure',date:p.date},{apply:p.apply,version:p.versions.find(v=>v.id===id)?.version})
-   results.push({id,grade:String(selected.find(c=>String(c.id)===id)!.campaign_grade),version:r.version,changes:r.preview.changes,warnings:r.preview.warnings,overflow:r.preview.overflow.length,signature:JSON.stringify(r.preview.entries.map(e=>[e.itemId,e.origin,e.kind,e.position,e.label,e.plannedDate,e.status==='skipped']))})
+   results.push({id,grade:String(selected.find(c=>String(c.id)===id)!.campaign_grade),version:r.version,schedule:await classSchedule(q,selected.find(c=>String(c.id)===id)! as never),changes:r.preview.changes,warnings:r.preview.warnings,overflow:r.preview.overflow.length,signature:JSON.stringify(r.preview.entries.map(e=>[e.itemId,e.origin,e.kind,e.position,e.label,e.plannedDate,e.status==='skipped']))})
    if(p.apply)await audit(q,u.id,'pacing.missed-day','classroom',id,{date:p.date,reason:p.reason})
   }
   for(const grade of p.grades)if(new Set(results.filter(r=>r.grade===grade).map(r=>r.signature)).size!==1)throw Error(grade+' grade has protected lessons that prevent a matching shift. Review class pacing first; nothing changed.')
   const bell=await bellReady(q)
-  if(p.apply&&p.reason==='closure'&&bell)await setSchoolDay(q,u,ids,p.date,'none')
+  if(p.apply&&p.reason==='closure'&&bell)await setSchoolDay(q,u,ids,p.date,'none',p.expectedSchedules)
   return {results,bellSchedule:p.reason==='closure'&&bell}
  },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display','/teacher/bell-display'])
 }

@@ -6,7 +6,7 @@ import {Icon,type IconName} from '@/components/navigation/icon'
 import {completeGradeAction,missedDayAction,setupGradePlansAction,gradePacingAction} from '@/app/actions/curriculum'
 import {gradeTracking,rowKey,type TrackClass} from '@/lib/curriculum/grade-tracking'
 type Change={id:string;label:string;before:string|null;after:string|null}
-type PreviewRow={id:string;grade?:string;version:number;changes:Change[];warnings:string[];overflow:number}
+type PreviewRow={id:string;grade?:string;version:number;schedule?:unknown;changes:Change[];warnings:string[];overflow:number}
 type Preview={results:PreviewRow[];bellSchedule?:boolean}
 type Grade=ReturnType<typeof gradeTracking>[number]
 type Adjustment='repeat'|'postpone'|'skip'|'makeup'|'review'|'flex'
@@ -35,7 +35,7 @@ export function CurriculumTracking({classes,quarters,day,today}:{classes:TrackCl
   run(async()=>{const r=await completeGradeAction({grade:g.grade,date:d,versions:g.classes.map(c=>({id:c.id,version:c.version}))});if(r.ok)changed(g.grade+' grade lesson marked complete.');else setMsg({text:r.error,error:true})})
  }
  function missed(apply:boolean){if(!ready||!date||(apply&&!preview))return;run(async()=>{
-  const r=await missedDayAction({date,reason,grades:selected,apply,versions:apply?preview!.results.map(x=>({id:x.id,version:x.version})):[]})
+  const r=await missedDayAction({date,reason,grades:selected,apply,versions:apply?preview!.results.map(x=>({id:x.id,version:x.version})):[],expectedSchedules:apply&&reason==='closure'?preview!.results.map(x=>({id:x.id,config:x.schedule})):undefined})
   if(!r.ok){setMsg({text:r.error,error:true});return}
   if(apply)changed('Missed day saved for '+selected.map(g=>g+' grade').join(', ')+'.');else setPreview(r.data as Preview)
  })}
@@ -82,7 +82,7 @@ export function CurriculumTracking({classes,quarters,day,today}:{classes:TrackCl
   {panel==='adjust'&&<div className="track-tool stack"><h3>Adjust a grade's lesson plan</h3><div className="row wrap"><label>Grade<select value={adjustGrade} disabled={busy} onChange={e=>{setAdjustGrade(e.target.value);setAdjustKey('');setAdjustPreview(null)}}>{grades.map(g=><option key={g}>{g}</option>)}</select></label><label style={{flex:1,minWidth:180}}>Lesson<select value={targetKey} disabled={busy||!active?.aligned} onChange={e=>{setAdjustKey(e.target.value);setAdjustPreview(null)}}>{!eligible.length&&<option value="">No lessons</option>}{eligible.map(r=><option key={r.id} value={rowKey(r)}>{fmt(r.date)} · {r.label}</option>)}</select></label><label>Change<select value={kind} disabled={busy} onChange={e=>{setKind(e.target.value as Adjustment);setAdjustPreview(null)}}><option value="repeat">Repeat next day</option><option value="postpone">Postpone one day</option><option value="makeup">Insert makeup day after</option><option value="review">Insert review day after</option><option value="flex">Insert flex day after</option><option value="skip">Skip lesson</option></select></label><button className="btn ghost" disabled={busy||!active?.aligned||!targetKey} onClick={()=>adjust(false)}>Preview adjustment</button></div>
   {adjustPreview&&<div className="panel stack"><PreviewDetails label={adjustGrade+' Grade'} rows={adjustPreview.results}/><div className="row"><button className="btn primary" disabled={busy} onClick={()=>adjust(true)}>Apply adjustment</button><button className="btn ghost" disabled={busy} onClick={()=>setAdjustPreview(null)}>Cancel</button></div></div>}
   </div>}
-  {msg&&<p role="status" className={msg.error?'notice err':'notice ok'}>{msg.text}</p>}
+  {msg&&<p role="status" className={msg.error?'notice err':'notice ok'}>{msg.text} {msg.text.includes('updated in another tab')&&<button type="button" className="btn ghost" onClick={()=>window.location.reload()}>Reload schedule</button>}</p>}
   {panel==='guides'&&<div className="track-tool stack"><h3>Quarter pacing guides</h3>
   {groups.map(g=><details key={g.grade}><summary><strong>{g.grade} Grade</strong> · {g.aligned?g.completed+' of '+g.total+' complete':'Setup / alignment needed'}</summary>{g.aligned?<div className="table-wrap"><table><thead><tr><th>Date</th><th>Lesson</th><th>Status</th></tr></thead><tbody>{g.rows.map(r=><tr key={r.id}><td>{r.date?<Link href={'/teacher/curriculum/dashboard?d='+r.date}>{fmt(r.date)}</Link>:fmt(null)}</td><td>{r.label}</td><td>{r.status==='completed'?'✓ Complete':r.partial?'Partly recorded':r.published?'Published':'Planned'}</td></tr>)}</tbody></table></div>:<p>Grade plan not ready. <Link href={'/teacher/curriculum/reconcile?grade='+g.grade}>Review existing plans</Link>.</p>}</details>)}
  </div>}

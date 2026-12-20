@@ -23,7 +23,7 @@ try{
  for(const c of classes){
   await db.tx(q=>createPlan(q,teacher,c.id,applied.quarterId))
   const schedule=defaultSchedule(c.campaign_grade,c.period??'')
-  if(schedule)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(schedule,day,'normal')))
+  if(schedule)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(schedule,day,'normal'),schedule))
  }
  console.log('Prepared fictional grade plans and schedule overrides.')
 }finally{await db.close()}

@@ -12,7 +12,7 @@ export async function bellAction(action:string,payload:any){try{
  const result=await db.tx(async q=>{
  if(action==='open')return openBell(q,user,payload.classroomId,payload.day)
  if(action==='school-day'){if(payload.todayOnly===true&&payload.day!==schoolDate(new Date()))throw Error('The school date changed. Refresh before saving today’s schedule.');if(!Array.isArray(payload.expected))throw Error('Refresh the schedule before saving.');return setSchoolDay(q,user,payload.classroomIds,payload.day,payload.kind,payload.expected)}
- if(action==='schedule')return saveSchedule(q,user,payload.classroomId,payload.config)
+ if(action==='schedule')return saveSchedule(q,user,payload.classroomId,payload.config,payload.expected)
  if(action==='attendance')return attendanceAction(q,user,payload)
  if(action==='enrollment')return applyEnrollmentReview(q,user,payload)
  if(action==='recap')return finalizeRecap(q,user,payload.sessionId,payload.finalize)

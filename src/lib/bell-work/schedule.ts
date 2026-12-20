@@ -4,6 +4,12 @@ const time=z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const slot=z.object({start:time,end:time}).refine(s=>s.end>s.start,'End must follow start')
 export const scheduleInput=z.object({types:z.record(z.string().min(1).max(40),slot),defaultType:z.string(),wednesdayType:z.string(),overrides:z.record(z.string().refine(validDate),z.string().nullable()).default({}),holidays:z.array(z.string().refine(validDate)).max(400).default([])}).refine(c=>Boolean(c.types[c.defaultType]&&c.types[c.wednesdayType])&&Object.values(c.overrides).every(t=>t===null||Boolean(c.types[t])),'Schedule references an unknown type')
 export type Schedule=z.infer<typeof scheduleInput>
+export const SCHEDULE_CONFLICT='The schedule was updated in another tab. Refresh the schedule before saving your changes.'
+/** Compare validated schedule values independently of JSON object key ordering. */
+export function sameSchedule(a:unknown,b:unknown){
+ const stable=(v:any):any=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v
+ return JSON.stringify(stable(a==null?null:scheduleInput.parse(a)))===JSON.stringify(stable(b==null?null:scheduleInput.parse(b)))
+}
 const defaults:Record<string,string[][]>={ '8th:1':[['09:15','10:00'],['09:55','10:30'],['10:40','11:10']], '8th:2':[['10:05','10:50'],['10:35','11:10'],['11:15','11:45']], '7th:3':[['11:27','12:12'],['11:53','12:28'],['12:01','12:31']], '7th:4':[['12:47','13:32'],['13:03','13:38'],['12:36','13:06']] }
 export function defaultSchedule(grade:string,period:string|number):Schedule|null{
  const slots=defaults[grade+':'+period];if(!slots)return null

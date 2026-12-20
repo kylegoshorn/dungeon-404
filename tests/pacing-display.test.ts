@@ -141,17 +141,17 @@ test('grade confirmation rejects another teacher and repeated confirmation prese
     await db.query("update seasons set starts_on=$1::date - 1, ends_on=$1::date + 1 where status='active'", [day])
     for (const [id,period] of [[cls['8th'],'1'],[p2,'2']]) {
       const schedule=defaultSchedule('8th',period)!
-      await db.tx(q=>saveSchedule(q,teacher,id,withDayKind(schedule,day,'normal')))
+      await db.tx(q=>saveSchedule(q,teacher,id,withDayKind(schedule,day,'normal'),schedule))
     }
     const grade=await gradeDisplay(db,teacher,'8th',{today:day})
     const request={grade:'8th',date:day,itemId:grade.item!.id,version:grade.item!.version,custom:null}
     const [other]=await db.query("insert into app_users(role,username,display_name,password_hash,is_demo) values ('teacher','fictional_other_morning','Other','x',true) returning id")
     await assert.rejects(()=>db.tx(q=>lockGradeDay(q,{id:other.id,role:'teacher'} as SessionUser,request)))
     assert.equal((await db.query('select count(*)::int n from bell_sessions'))[0].n,0)
-    await db.tx(q=>saveSchedule(q,teacher,p2,withDayKind(defaultSchedule('8th','2')!,day,'none')))
+    await db.tx(q=>saveSchedule(q,teacher,p2,withDayKind(defaultSchedule('8th','2')!,day,'none'),withDayKind(defaultSchedule('8th','2')!,day,'normal')))
     await assert.rejects(()=>db.tx(q=>lockGradeDay(q,teacher,request)),/No instruction scheduled/)
     assert.equal((await db.query('select count(*)::int n from bell_sessions'))[0].n,0,'a stale page cannot confirm a closed day')
-    await db.tx(q=>saveSchedule(q,teacher,p2,withDayKind(defaultSchedule('8th','2')!,day,'normal')))
+    await db.tx(q=>saveSchedule(q,teacher,p2,withDayKind(defaultSchedule('8th','2')!,day,'normal'),withDayKind(defaultSchedule('8th','2')!,day,'none')))
     const result=await db.tx(q=>lockGradeDay(q,teacher,request))
     assert.equal(result.length,2)
     const before=await db.query('select classroom_id,snapshot from bell_sessions order by classroom_id')
@@ -168,7 +168,7 @@ test('sixth grade without bell times cannot be confirmed on a school-wide no-sch
     const classes=await db.query('select id,campaign_grade,period from classrooms where teacher_id=$1 and active=true',[teacher.id])
     for(const c of classes){
       const schedule=defaultSchedule(c.campaign_grade,c.period??'')
-      if(schedule)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(schedule,day,'none')))
+      if(schedule)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(schedule,day,'none'),schedule))
     }
     const g=await gradeDisplay(db,teacher,'6th',{today:day})
     await assert.rejects(()=>db.tx(q=>lockGradeDay(q,teacher,{grade:'6th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null})),/No instruction scheduled/)
@@ -182,7 +182,7 @@ test('three-grade confirmation retries only a failed grade and keeps an existing
     const day=schoolDate(new Date())
     await db.query("update seasons set starts_on=$1::date - 1, ends_on=$1::date + 1 where status='active'", [day])
     const classes=await db.query('select id,campaign_grade,period from classrooms where teacher_id=$1 and active=true',[teacher.id])
-    for(const c of classes){const s=defaultSchedule(c.campaign_grade,c.period??'');if(s)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(s,day,'normal')))}
+    for(const c of classes){const s=defaultSchedule(c.campaign_grade,c.period??'');if(s)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(s,day,'normal'),s))}
     const tasks=await Promise.all(['6th','7th','8th'].map(async grade=>{
       const g=await gradeDisplay(db,teacher,grade,{today:day})
       return {grade,locked:false,partial:false,noInstruction:false,plan:{grade,date:day,itemId:g.item!.id,version:g.item!.version,custom:null}}

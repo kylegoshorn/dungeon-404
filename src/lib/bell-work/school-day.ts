@@ -7,7 +7,7 @@ import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertClassroom } from '../access.ts'
 import { audit } from '../game/engine.ts'
-import { defaultSchedule, scheduleInput, type Schedule } from './schedule.ts'
+import { defaultSchedule, sameSchedule, SCHEDULE_CONFLICT, type Schedule } from './schedule.ts'
 import { validDate } from '../season/calendar.ts'
 import { DAY_KINDS, withDayKind, type DayKind } from './school-day-model.ts'
 export * from './school-day-model.ts'
@@ -31,7 +31,7 @@ export async function setSchoolDay(q: Queryable, user: SessionUser, classroomIds
   for (const id of ids) {
     const cls = await assertClassroom(q, user, id) as unknown as Cls
     const config = await classSchedule(q, { ...cls, id })
-    if(expected&&JSON.stringify(config?scheduleInput.parse(config):null)!==JSON.stringify(expected.find(x=>x.id===id)!.config?scheduleInput.parse(expected.find(x=>x.id===id)!.config):null))throw Error('Schedule changed on another device. Refresh before saving.')
+    if(expected&&!sameSchedule(config,expected.find(x=>x.id===id)!.config))throw Error(SCHEDULE_CONFLICT)
     if (!config) { results.push({ classroomId: id, name: cls.name, applied: false, note: 'No bell times (6th grade opens with Typing.com)', existingSession: false }); continue }
     const next = withDayKind(config, day, kind)
     await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()', [id, JSON.stringify(next), user.id])

@@ -49,7 +49,7 @@ export function SchoolDay({ classes, today }: { classes: DayClass[]; today: stri
       </div>
       <ul className="qd-bells">{rows.map(r => <li key={r.c.id}><strong>{r.c.label}</strong> <span className={r.ok ? '' : 'dim'}>{r.text}</span>{r.c.sessions.includes(day) && <span className="chip xs">opened · keeps its deadline</span>}</li>)}</ul>
       <p className="small muted">Normal days and Wednesdays need nothing: Automatic already uses the Wednesday late start on Wednesdays. Use this for a two-hour delay, no school, or a one-day exception. Each student’s on-time deadline comes from their own class period.</p>
-      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
+      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t} {msg.t.includes("updated in another tab")&&<button type="button" className="btn ghost" onClick={()=>window.location.reload()}>Reload schedule</button>}</p>}
     </div>
   </details>
 }

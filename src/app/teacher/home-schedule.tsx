@@ -49,6 +49,6 @@ export function HomeSchedule({day,dateLabel,schedule,classes}:{day:string;dateLa
    {frozen.length>0&&<p className="home-schedule-warning">Today's already-prepared sessions keep their original deadlines. Changes affect only sessions prepared after saving.</p>}
    <p className="small muted">Automatic follows the configured weekday and holiday calendar. Delays must be selected by you; this is not a live district closure feed. Overrides apply only to today. No school blocks new written Bell Work sessions on this date; use Closure / pacing changes to reschedule planned lessons separately.</p>
   </div>}
-  {msg&&<p className={msg.error?'notice err':'notice ok'} role="status">{msg.text}</p>}
+  {msg&&<p className={msg.error?'notice err':'notice ok'} role="status">{msg.text} {msg.text.includes("updated in another tab")&&<button type="button" className="btn ghost" onClick={()=>window.location.reload()}>Reload schedule</button>}</p>}
  </section>
 }

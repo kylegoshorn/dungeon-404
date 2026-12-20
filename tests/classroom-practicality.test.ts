@@ -184,7 +184,7 @@ test('school day: one action updates every authorized class; opened sessions kee
   assert.deepEqual(after, before, 'an opened session keeps its historical deadline')
   const [cfg] = await db.query('select config from classroom_schedules where classroom_id=$1', [p2.id])
   assert.equal(cfg.config.overrides[day], 'delay')
-  await assert.rejects(db.tx(q=>setSchoolDay(q,teacher,[p2.id],day,'none',[{id:p2.id,config:stale}])),/changed on another device/)
+  await assert.rejects(db.tx(q=>setSchoolDay(q,teacher,[p2.id],day,'none',[{id:p2.id,config:stale}])),/updated in another tab/)
   assert.equal((await db.query('select config from classroom_schedules where classroom_id=$1',[p2.id]))[0].config.overrides[day],'delay','a stale tab cannot replace a newer schedule')
   // A session opened afterwards uses the delay bell (P2 delay 11:15 → on time until 11:18 EST).
   await db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p2.id, version: 0 }], fields()))
@@ -224,7 +224,7 @@ test('display editor: Save Display updates only the projector, keeps hidden fiel
   assert.deepEqual(await db.query('select body, title from lesson_templates where id=$1', [t.id]), [tpl], 'templates are unchanged')
   assert.equal((await db.query('select count(*)::int as n from bell_sessions'))[0].n, sessionsBefore, 'Save Display opens no Bell Work')
   // Stale version (another device saved first) is refused for the whole batch.
-  await assert.rejects(db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p2.id, version: 0 }], fields())), /changed on another device/)
+  await assert.rejects(db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p2.id, version: 0 }], fields())), /updated in another tab/)
   // 6th grade: the opening box is the Typing.com reminder; written Bell Work is refused.
   await db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p5.id, version: 0 }], fields({ opening: 'Typing.com: home row, 3 minutes' })))
   const [six] = await db.query('select published, draft, version from classroom_lessons where classroom_id=$1', [p5.id])
