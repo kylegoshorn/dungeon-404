@@ -1,7 +1,7 @@
 /** UI checks use fictional intercepted responses, not a real Bell Work award or hosted database. */
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium,webkit} from 'playwright'
-const base='http://127.0.0.1:3097', out='qa-artifacts/student-ipad-p2'
+const base='https://localhost:3443', out='qa-artifacts/student-ipad-p2'
 mkdirSync(out,{recursive:true})
 const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['real late submission','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','physical iPad Safari']}
 const fixture=mode=>{
@@ -15,7 +15,7 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
  let browser, page
  try {
   browser=await launcher.launch({headless:true})
-  const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'})
+  const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',ignoreHTTPSErrors:true})
   page=await context.newPage()
   page.on('pageerror', e=>run.pageErrors.push(String(e)))
   page.on('crash', ()=>run.pageErrors.push('Browser page crashed'))

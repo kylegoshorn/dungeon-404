@@ -6,6 +6,7 @@ on:
       - '.github/workflows/student-ipad-browser-qa.yml'
       - 'scripts/qa/student-ipad-browser.mjs'
       - 'scripts/qa/seed-browser-fixtures.ts'
+      - 'scripts/qa/local-https-proxy.mjs'
       - 'src/components/announcer.tsx'
       - 'src/app/system.css'
   workflow_dispatch:
@@ -56,6 +57,10 @@ jobs:
             sleep 1
           done
           $ready || { echo 'Local server not ready'; exit 1; }
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/qa-key.pem" -out "$RUNNER_TEMP/qa-cert.pem" >/dev/null 2>&1
+          env -i PATH="$PATH" HOME="$HOME" QA_TLS_KEY="$RUNNER_TEMP/qa-key.pem" QA_TLS_CERT="$RUNNER_TEMP/qa-cert.pem" node scripts/qa/local-https-proxy.mjs &
+          proxy_pid=$!
+          trap 'kill "$pid" "$proxy_pid" 2>/dev/null || true' EXIT
           timeout --signal=TERM --kill-after=10s 240s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" node scripts/qa/student-ipad-browser.mjs
       - name: Upload fictional browser evidence
         if: always()
