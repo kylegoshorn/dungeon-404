@@ -1,3 +1,11 @@
+# Teacher cockpit verification update — 2026-12-20
+
+The source checkpoint at `27f450dfeb5742ac21aa145d12a4e2ca9754e687` passed the full automated suite: **335 passed, 0 failed, 0 skipped**. The focused suite passed 23 tests; TypeScript and production build passed. The repository has no lint script configured.
+
+In an ephemeral, fictional PGlite demonstration, a teacher awarded one XP to a fictional student and undid it, returning the displayed balance to its initial value. Bell Work excuse and undo, grade/projector independence, and the existing timer controls were also exercised. These checks do not establish readiness for real students.
+
+The requested complete cockpit remains unfinished. In particular: grade-wide confirmation and complete customization, multi-student XP, robust concurrent undo, full CFU/broadcast/timer workflows, live status updates, responsive/iPad checks, and a protected hosted preview against a verified isolated database remain outstanding. Do not use the existing preview database until its isolation is established. Existing project-help policy remains three free helps; the requested two is a policy discrepancy. No production data or schema was changed.
+
 # Teacher cockpit redesign — classroom interaction checkpoint, 2026-12-20
 
 Branch `feature/teacher-cockpit-redesign`; this is an incomplete development checkpoint, not a classroom release. See `docs/TEACHER_COCKPIT_REDESIGN.md` for architecture, tests, and exact remaining work.
