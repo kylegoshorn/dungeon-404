@@ -78,6 +78,9 @@ test('DAY-02 / DAY-06 / DAY-07 / DAY-08: Bell Work on-time (+5 XP), revision (0 
     const sOnTime = { id: students[0].user_id, role: 'student' } as SessionUser
     const sLate = { id: students[1].user_id, role: 'student' } as SessionUser
     const sMissing = { id: students[2].user_id, role: 'student' } as SessionUser
+    const [onTimeBefore] = await db.query<{xp:number}>('select xp from students where user_id=$1', [sOnTime.id])
+    const [lateBefore] = await db.query<{xp:number}>('select xp from students where user_id=$1', [sLate.id])
+    const [{n: eventsBefore}] = await db.query<{n:number}>("select count(*)::int as n from xp_events where student_id=$1 and category='bell-work'", [sOnTime.id])
 
     // Open on-time window
     await openWindow(db, session.id)
@@ -92,12 +95,18 @@ test('DAY-02 / DAY-06 / DAY-07 / DAY-08: Bell Work on-time (+5 XP), revision (0 
     assert.equal(rev.xpAwarded, 0)
     assert.equal(rev.original_response, 'Loops repeat instructions cleanly.')
     assert.equal(rev.revision, 2)
+    const [onTimeAfter] = await db.query<{xp:number}>('select xp from students where user_id=$1', [sOnTime.id])
+    const [{n: eventsAfter}] = await db.query<{n:number}>("select count(*)::int as n from xp_events where student_id=$1 and category='bell-work'", [sOnTime.id])
+    assert.equal(onTimeAfter.xp, onTimeBefore.xp + 5, 'the persisted balance increases exactly once')
+    assert.equal(eventsAfter, eventsBefore + 1, 'the revision creates no duplicate Bell Work reward event')
 
     // DAY-07: Cross cutoff into late window -> accepted, marked late, 0 XP
     await db.query("update bell_roster set deadline=now()-interval '2 minutes' where session_id=$1", [session.id])
     const late = await db.tx(q => submitBell(q, sLate, session.id, 'Submitted after the 3-minute bell.', 0))
     assert.equal(late.status, 'late')
     assert.equal(late.xpAwarded, 0)
+    const [lateAfter] = await db.query<{xp:number}>('select xp from students where user_id=$1', [sLate.id])
+    assert.equal(lateAfter.xp, lateBefore.xp, 'a late submission does not change persisted XP')
 
     // DAY-08: Close class window -> submission rejected; missing student is NOT auto-marked absent
     await closeWindow(db, session.id)
