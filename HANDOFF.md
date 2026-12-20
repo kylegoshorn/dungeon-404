@@ -1,3 +1,11 @@
+# Prompt A retry verification update — 2026-12-20
+
+GitHub Actions run https://github.com/kylegoshorn/dungeon-404/actions/runs/50663981477 passed all four Chromium/WebKit portrait/landscape jobs at `bf84db5f91f13a5e0cfac04df9f2595360e2f350`, using fresh fictional local databases and loopback HTTPS. This supersedes the earlier browser-pending statements below for the scenarios listed here.
+
+Each job verified: offline Bell Work submission retained its draft and a retry saved it; an intentionally lost response after a server-accepted revision retained the draft and a stale retry did not create another revision; a fictional late student's offline check-in retained the reason and retry persisted it; and a genuine late submission was saved with late status and zero XP. It also checked the previously recorded on-time submission, sign-out cleanup, selected touch/font sizes, H.A.L.L. hold during Bell Work input and four intercepted display states. The server-accepted revision test did not inspect the XP ledger and does not establish duplicate-award prevention under retries.
+
+Remaining before Prompt A can be called complete: verify concurrent duplicate check-ins and XP/reward-ledger behavior in the browser; real closed-window authorization and clipboard copy; active Live Checkpoint placement; music review and H.A.L.L. behavior including cancellation; focus order, VoiceOver and reduced-motion behavior; and physical iPad Safari. The 14 TODO cases remain, with the IPAD-16 label updated to describe its remaining coverage. No music review or live checkpoint screenshots were captured. The four Actions artifacts expire after one day; a combined copy was saved for Kyle. Prompt B should wait for independent review and these unresolved checks.
+
 # Prompt A browser QA checkpoint — 2026-12-20
 
 Branch `feature/student-ipad-p2`; starting application commit `df3b33a1120db4d33a3836b1acdacbcb536bdbf7`. **Prompt A is not complete and Prompt B is not yet ready.** Independent review and the checks below remain necessary.
