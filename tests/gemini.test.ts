@@ -5,6 +5,8 @@ import { inflateRawSync } from 'node:zlib'
 import { bellWeek, openWindow, closeWindow, submit } from './helpers-bell.ts'
 import { savePolicy } from '../src/lib/grading/policy.ts'
 import { createBatch, listBatches, previewImport, commitImport, acceptSuggestions, RETURN_HEADER, workbookFileName, type Snapshot } from '../src/lib/grading/gemini.ts'
+import { approvedGradesForCanvas } from '../src/lib/grading/canvas-approved.ts'
+import { parseGradebook, approvedCanvasRows, buildCanvasCsv } from '../src/lib/grading/canvas-local.ts'
 import { approveDaily, approveWeek, weeklyLedger } from '../src/lib/grading/ledger.ts'
 import { toCsv, safeText } from '../src/lib/sheets/xlsx-write.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
@@ -172,5 +174,25 @@ test('guidance revisions preserve original workbook and reject imports made agai
   assert.ok(preview.rejected.some(r=>r.dailyId===id&&r.reason.includes('guidance changed')))
   const [stranger]=await db.query("insert into app_users(role,username,display_name,password_hash,is_demo) values ('teacher','fictional_guidance_export_other','Other','x',true) returning id")
   await assert.rejects(()=>db.tx(q=>createBatch(q,{id:stranger.id,role:'teacher'} as SessionUser,{classroomIds:[cls.id],seasonId:season,week:5,policyId:policy.id})))
+ }finally{await db.close()}
+})
+
+
+test('fictional workbook to Gemini suggestions to approval to Canvas CSV',async()=>{
+ const {db,cls,season,teacher,sessions,students}=await bellWeek({days:['2026-12-14']})
+ try{
+  const student=students[0];await openWindow(db,sessions[0]);await submit(db,sessions[0],student,'Fictional round trip response');await closeWindow(db,sessions[0])
+  const policy=await savePolicy(db,teacher,{name:'Fictional ten-point policy',config:{...config,weeklyMax:10}})
+  const out=await db.tx(q=>createBatch(q,teacher,{classroomIds:[cls.id],seasonId:season,week:5,policyId:policy.id}))
+  const sheets=unzip(out.workbook);assert.match(sheets.get('xl/worksheets/sheet3.xml')!,/Fictional round trip response/)
+  const [batch]=await db.query('select snapshot from grading_batches where id=$1',[out.batchId]),snapshot=batch.snapshot as Snapshot
+  const [id,record]=Object.entries(snapshot.daily).find(([,v])=>v.studentId===student)!
+  const csv=[RETURN_HEADER.join(','),[out.batchId,record.ref,id,String(record.revision),'1','2','2','','',''].join(',')].join('\n')
+  const preview=await previewImport(db,teacher,out.batchId,csv);assert.equal(preview.valid.length,1);assert.equal(preview.rejected.length,0)
+  await db.tx(q=>commitImport(q,teacher,out.batchId,csv,preview.hash));const accepted=await db.tx(q=>acceptSuggestions(q,teacher,out.batchId,[id]));assert.equal(accepted.accepted,1)
+  await db.tx(q=>approveWeek(q,teacher,{classroomId:cls.id,seasonId:season,week:5,studentId:student,policyId:policy.id,points:2}))
+  const grades=await approvedGradesForCanvas(db,teacher,season,5),selected=approvedCanvasRows({'9001':student},grades,'8th');assert.deepEqual(selected.blocked,[])
+  const book=parseGradebook('Student,ID,SIS User ID,SIS Login ID,Section,Bell Work (100)\r\nPoints Possible,,,,,10\r\nFictional Student,9001,,,Period 1,')
+  const exported=buildCanvasCsv(book,'Bell Work (100)',selected.rows);assert.match(exported,/Fictional Student,9001,,,Period 1,2/)
  }finally{await db.close()}
 })
