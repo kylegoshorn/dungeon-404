@@ -1,5 +1,11 @@
 # Classroom acceptance evidence matrix
 
+## Morning Setup integrity update (December 20, 2026)
+
+This update supersedes the earlier Morning Setup notes immediately below. Fictional isolated PostgreSQL and desktop/tablet browser checks now cover schedule conflicts, server-side partial confirmation and failed-grade-only retry, applied school closure, guidance revisions and actual grading workbook contents, and the authenticated projector payload and frame. Projector checks include fictional student identifiers, attendance, responses, answers, guidance and private notes. The earlier projector test failure was a redirected demo sign-in response; the corrected authenticated check passed in run 50685561140.
+
+Full-schedule updates reject stale copies, and closure/confirmation and same-grade concurrent confirmations are serialized. Sixth-grade confirmation locks the teacher's authorized school-wide schedule scope for closure evaluation. The new simultaneous full-schedule versus date-override test passed locally; the corresponding independent PostgreSQL check passed in run 50686422079. The sixth-grade closure race passed in PostgreSQL run 50686314602; the final Node 22 full regression completed with 374 passed, 0 failed, 0 skipped and 14 TODO (388 total). Desktop and tablet browser run 50686512002 passed on the latest application code. TypeScript and the telemetry-disabled production build passed. These are behavioral checks, not a blanket pass of the 59 scenarios below; the 14 TODOs, physical-device rehearsal, and other classroom acceptance work remain open.
+
 ## Morning Setup continuation (December 20, 2026)
 
 Fictional in-memory database tests cover permanent versus today-only expected answers and guidance, exclusion from the public projector payload, denial to an unrelated teacher, two-period grade confirmation, rejection of repeated confirmation while preserving session snapshots, and a no-school override saved after the original page load. An additional test confirmed three grades with a deliberately stale seventh-grade version, retried only the failed grade, and preserved a fictional student's submitted response. A school-wide no-school override also blocked confirmation of sixth grade without configured bell times. These are partial behavior checks, not classroom acceptance. Simultaneous schedule changes, browser privacy and desktop/tablet screenshots remain pending. Full post-change regression results must be recorded from a completed run; the earlier Prompt A baseline does not establish Prompt B readiness.
@@ -30,7 +36,7 @@ Categories: **Partial behavior** = some automated assertions pass; **Static only
 | DAY-14 | Live Checkpoint (CFU) launched | Partial behavior |
 | DAY-15 | Classroom transition (8.1 → 8.2 → 7.3) | Partial behavior |
 | DAY-16 | End-of-day review & 6th-grade Typing | Partial behavior; isolated hosted preview pending |
-| DAY-17 | Three-grade confirmation with partial-failure retry | Partial behavior; fictional database test passed; browser verification pending |
+| DAY-17 | Three-grade confirmation with partial-failure retry | Partial behavior; fictional database and desktop/tablet server-failure retry passed |
 | IPAD-01 | Student Sign-In (Both) | Partial behavior; physical iPad pending |
 | IPAD-02 | Today Dashboard (Both) | Static only; physical iPad |
 | IPAD-03 | Bell Work Response Entry | Physical iPad |
@@ -50,13 +56,13 @@ Categories: **Partial behavior** = some automated assertions pass; **Static only
 | IPAD-17 | Closed-window draft visibility and countdown | Partial behavior; UI/browser and physical iPad pending |
 | IPAD-18 | Student sign-in lockout protection | Partial behavior |
 | TCHR-01 | Change grade or period | Pending |
-| TCHR-02 | Launch and confirm all three grades | Upcoming |
+| TCHR-02 | Launch and confirm all three grades | Partial behavior; fictional database and desktop/tablet confirmation passed |
 | TCHR-03 | Control projector from the cockpit | Partial behavior |
 | TCHR-04 | Mark attendance and Bell Work excused | Pending |
 | TCHR-05 | Correct attendance / excuse mistakes | Pending |
 | TCHR-06 | Handle student account lockouts | Upcoming |
 | TCHR-07 | Change school schedules | Partial behavior; isolated hosted preview pending |
-| TCHR-08 | Closures shortcut | Upcoming |
+| TCHR-08 | Closures shortcut | Partial behavior; closure applied and curriculum checked in desktop/tablet browser |
 | TCHR-09 | Curriculum pacing | Partial behavior |
 | TCHR-10 | Review Bell Work responses mid-class | Upcoming |
 | TCHR-11 | Export weekly grading workbook | Partial behavior |
