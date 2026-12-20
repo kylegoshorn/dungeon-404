@@ -224,7 +224,7 @@ test('display editor: Save Display updates only the projector, keeps hidden fiel
   assert.deepEqual(await db.query('select body, title from lesson_templates where id=$1', [t.id]), [tpl], 'templates are unchanged')
   assert.equal((await db.query('select count(*)::int as n from bell_sessions'))[0].n, sessionsBefore, 'Save Display opens no Bell Work')
   // Stale version (another device saved first) is refused for the whole batch.
-  await assert.rejects(db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p2.id, version: 0 }], fields())), /updated in another tab/)
+  await assert.rejects(db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p2.id, version: 0 }], fields())), /changed on another device/)
   // 6th grade: the opening box is the Typing.com reminder; written Bell Work is refused.
   await db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p5.id, version: 0 }], fields({ opening: 'Typing.com: home row, 3 minutes' })))
   const [six] = await db.query('select published, draft, version from classroom_lessons where classroom_id=$1', [p5.id])
