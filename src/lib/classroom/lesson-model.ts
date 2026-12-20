@@ -1,7 +1,7 @@
 import {z} from 'zod'
 import {OPENING_MODES,openingModeOf} from '../curriculum/opening.ts'
 const text=z.string().max(6000).default('')
-export const lessonBody=z.object({bellWork:text,gradingGuidance:text,objectives:text,successCriteria:text,agenda:text,typingReminder:text.default('Typing.com: three minutes today; normally 15 minutes in a full instructional week.'),materials:text,miniChallenges:text,projects:text,exitTickets:text,announcements:text,resources:text,teacherNotes:text,
+export const lessonBody=z.object({bellWork:text,expectedAnswer:text,gradingGuidance:text,objectives:text,successCriteria:text,agenda:text,typingReminder:text.default('Typing.com: three minutes today; normally 15 minutes in a full instructional week.'),materials:text,miniChallenges:text,projects:text,exitTickets:text,announcements:text,resources:text,teacherNotes:text,
  // Sprint 18 (curriculum engine). Optional, so lessons saved earlier still parse unchanged.
  openingMode:z.enum(OPENING_MODES).optional(),opening:text,location:z.string().max(120).default(''),standards:text,assessments:text,curriculumWorld:z.string().max(120).default(''),curriculumKey:z.string().max(80).default(''),dayLabel:z.string().max(60).default(''),
  // Pacing & display readiness: separate submission instructions. Blank means the projector's Turn In shows Assessments.

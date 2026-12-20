@@ -26,15 +26,15 @@ export type ItemContent = {
   openingRoutine: string; openingMode: OpeningMode; bellWork: string; successCriteria: string; objective: string; agenda: string
   assessment: string; standards: string; teacherNotes: string; gradingGuidance: string; resources: string; assessmentRef: string; location: string
   /** Separate submission instructions (teacher-entered; the workbook has no such column, so a row gives ''). */
-  turnIn?: string
+  turnIn?: string; expectedAnswer?: string
   /** Permanent teacher edits and the workbook values they replaced (lesson-edit-model.ts). */
   edited?: EditInfo
 }
-const CONTENT_FIELDS: (keyof ItemContent)[] = ['title', 'kind', 'dayNumber', 'world', 'openingRoutine', 'openingMode', 'bellWork', 'successCriteria', 'objective', 'agenda', 'assessment', 'standards', 'teacherNotes', 'gradingGuidance', 'resources', 'assessmentRef', 'location', 'turnIn']
+const CONTENT_FIELDS: (keyof ItemContent)[] = ['title', 'kind', 'dayNumber', 'world', 'openingRoutine', 'openingMode', 'bellWork', 'successCriteria', 'objective', 'agenda', 'assessment', 'standards', 'teacherNotes', 'gradingGuidance', 'resources', 'assessmentRef', 'location', 'turnIn', 'expectedAnswer']
 export const FIELD_LABEL: Record<string, string> = {
   title: 'Lesson / Activity', kind: 'Kind', dayNumber: 'Day #', world: 'World', openingRoutine: 'Opening Routine', openingMode: 'Opening classification', bellWork: 'Bell Work',
   successCriteria: 'Success Looks Like', objective: 'Learning Objective', agenda: 'Main Lesson', assessment: 'Assessment / Assignment', standards: 'Standards — What This Means for Me',
-  teacherNotes: 'Teacher Notes (private)', gradingGuidance: 'Grading guidance (private)', resources: 'Resource links', assessmentRef: 'Assessment reference', location: 'Location', turnIn: 'Turn In (submission instructions)',
+  teacherNotes: 'Teacher Notes (private)', gradingGuidance: 'Grading guidance (private)', expectedAnswer: 'Expected answer (private)', resources: 'Resource links', assessmentRef: 'Assessment reference', location: 'Location', turnIn: 'Turn In (submission instructions)',
 }
 export function rowContent(r: CurriculumRow): ItemContent {
   return { title: r.title, kind: r.kind, tags: r.tags, dayNumber: r.dayNumber, world: r.world, openingRoutine: r.openingRoutine, openingMode: r.openingMode, bellWork: r.bellWork,
@@ -157,7 +157,7 @@ export function templateFor(grade: Grade, key: string, c: ItemContent, week: num
     grade, course: 'Computer Science', week: Math.min(9, Math.max(1, week)), lessonNumber: Math.min(999, c.dayNumber ?? sequence),
     instructionalDay: Math.min(99, c.dayNumber ?? sequence), title: (c.title || 'Untitled activity').slice(0, 300), cfuLessonId: null,
     body: {
-      bellWork: isWritten(c.openingMode) ? cap(c.bellWork) : '', gradingGuidance: cap(c.gradingGuidance), objectives: cap(c.objective), successCriteria: cap(c.successCriteria),
+      bellWork: isWritten(c.openingMode) ? cap(c.bellWork) : '', expectedAnswer: cap(String(c.expectedAnswer ?? '')), gradingGuidance: cap(c.gradingGuidance), objectives: cap(c.objective), successCriteria: cap(c.successCriteria),
       agenda: cap(c.agenda), typingReminder: c.openingMode === 'typing' ? cap(c.openingRoutine || DEFAULT_TYPING) : '', materials: '', miniChallenges: '', projects: '', exitTickets: '',
       announcements: '', resources: cap(c.resources), teacherNotes: cap(c.teacherNotes), openingMode: c.openingMode, opening: c.openingMode === 'typing' ? '' : cap(c.openingRoutine),
       location: c.location.slice(0, 120), standards: cap(c.standards), assessments: cap([c.assessment, c.assessmentRef].filter(Boolean).join('\n')), turnIn: cap(c.turnIn ?? ''),

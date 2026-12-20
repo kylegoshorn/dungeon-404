@@ -19,18 +19,18 @@ const base = (o: Partial<EditableContent> = {}): EditableContent => ({ title: 'L
 test('guidance and resource edits preserve workbook conflict tracking and projector privacy', () => {
   const c = base({ gradingGuidance: 'Original private guidance', resources: 'Original resource' })
   const fields = fieldsOf(c)
-  const edited = applyEdit(c, { ...fields, gradingGuidance: 'Private revision', resources: 'Revised resource' }, 'now', 'teacher')
-  assert.deepEqual(edited.changed.sort(), ['gradingGuidance', 'resources'])
+  const edited = applyEdit(c, { ...fields, expectedAnswer: 'Private answer', gradingGuidance: 'Private revision', resources: 'Revised resource' }, 'now', 'teacher')
+  assert.deepEqual(edited.changed.sort(), ['expectedAnswer', 'gradingGuidance', 'resources'])
   assert.equal(workbookView(edited.content).gradingGuidance, 'Original private guidance')
   assert.equal(mergeWithEdits(edited.content, base({ gradingGuidance: 'New workbook guidance', resources: 'Original resource' })).conflicts[0].field, 'gradingGuidance')
   const { gradingGuidance: _guidance, resources: _resources, ...legacyFields } = fields
   const legacy = applyEdit(c, legacyFields, 'now', 'teacher')
   assert.equal(legacy.content.gradingGuidance, 'Original private guidance')
   assert.equal(legacy.content.resources, 'Original resource')
-  const lesson = lessonInput.parse({grade:'7th',course:'CS',week:1,lessonNumber:1,instructionalDay:1,title:'Example',body:{gradingGuidance:'Private revision',teacherNotes:'Private notes',resources:'Revised resource'}})
+  const lesson = lessonInput.parse({grade:'7th',course:'CS',week:1,lessonNumber:1,instructionalDay:1,title:'Example',body:{expectedAnswer:'Private answer',gradingGuidance:'Private revision',teacherNotes:'Private notes',resources:'Revised resource'}})
   const projector = publicLesson(lesson)
   assert.equal(projector.resources, 'Revised resource')
-  assert.ok(!('gradingGuidance' in projector) && !('teacherNotes' in projector))
+  assert.ok(!('expectedAnswer' in projector) && !('gradingGuidance' in projector) && !('teacherNotes' in projector))
 })
 
 test('five sections: fixed order, blank stays blank, Typing.com for 6th, Turn In from Assessment unless separate instructions', () => {
