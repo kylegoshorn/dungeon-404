@@ -1,0 +1,43 @@
+name: Teach Live full regression
+on:
+  push:
+    branches: [feature/teach-live]
+    paths:
+      - .github/workflows/teach-live-full-regression.yml
+      - tests/engine.test.ts
+      - tests/bell-attendance.test.ts
+      - src/lib/bell-work/attendance.ts
+      - db/migrations/016_non_bell_attendance.sql
+      - src/lib/game/engine.ts
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fictional_qa
+          POSTGRES_PASSWORD: fictional_local_only
+          POSTGRES_DB: fictional_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fictional_qa -d fictional_qa"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Full Node 22 regression on isolated PostgreSQL
+        run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa NEXT_TELEMETRY_DISABLED=1 node --experimental-strip-types --test --test-concurrency=4 tests/*.test.ts
