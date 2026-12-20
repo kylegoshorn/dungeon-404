@@ -93,7 +93,7 @@ try{
   const response=await ctx.request.get(new URL(frameUrl,base).toString())
   if(!response.ok())throw Error('Projector payload was unavailable')
   const payload=await response.text(),privateSentinels=JSON.parse(readFileSync(`${out}/private-sentinels.json`,'utf8'))
-  for(const secret of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels])if(publicText?.includes(secret)||payload.includes(secret))throw Error('Private classroom content appeared in the projector')
+  for(const [index,secret] of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels].entries())if(publicText?.includes(secret)||payload.includes(secret))throw Error(`Private fixture marker ${index} appeared in ${publicText?.includes(secret)?'rendered text':'server payload'}`)
   await projector.screenshot({path:`${out}/${name}-projector-privacy.png`,fullPage:true})
   await projector.close()
   const studentContext=await browser.newContext({viewport:{width,height}}),studentPage=await studentContext.newPage()
