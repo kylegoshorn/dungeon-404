@@ -1,0 +1,35 @@
+name: Prompt A fictional database integrity
+on:
+  push:
+    branches: [feature/student-ipad-p2]
+    paths:
+      - 'tests/prompt-a-integrity.test.ts'
+      - '.github/workflows/prompt-a-integrity.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fictional_qa
+          POSTGRES_PASSWORD: fictional_local_only
+          POSTGRES_DB: fictional_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fictional_qa -d fictional_qa"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Run fictional integrity checks on ephemeral PostgreSQL
+        run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa node --experimental-strip-types --test tests/prompt-a-integrity.test.ts
