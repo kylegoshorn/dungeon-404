@@ -11,18 +11,20 @@ const fixture=mode=>{
 }
 let failed=false
 for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (const [width,height] of [[768,1024],[1024,768]]) {
- const run={engine,width,height,assertions:[],errors:[]};report.runs.push(run)
- let browser
+ const run={engine,width,height,assertions:[],errors:[],pageErrors:[],requests:0};report.runs.push(run)
+ let browser, page
  try {
   browser=await launcher.launch({headless:true})
   const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'})
-  const page=await context.newPage()
+  page=await context.newPage()
+  page.on('pageerror', e=>run.pageErrors.push(String(e)))
+  page.on('crash', ()=>run.pageErrors.push('Browser page crashed'))
   await page.goto(base,{waitUntil:'domcontentloaded'})
   await page.getByRole('button',{name:/^Crawl as /}).first().click()
   await page.waitForURL(/\/crawler(?:\?|$)/,{timeout:30000})
   run.assertions.push('fictional demo sign-in')
   let mode='open'
-  await page.route('**/api/bell-work',route=>route.fulfill({json:fixture(mode)}))
+  await page.route('**/api/bell-work',route=>{run.requests++;return route.fulfill({json:fixture(mode)})})
   await page.evaluate(()=>sessionStorage.setItem('d404:bell-draft:fictional-student:fictional-session','A fictional unsent answer.'))
   for (const state of ['open','submitted','late','closed']) {
    mode=state;await page.reload({waitUntil:'domcontentloaded'})
@@ -39,7 +41,7 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
    run.assertions.push(`intercepted ${state} rendering, no document overflow`)
   }
   await context.close()
- } catch(e) {failed=true;run.errors.push(String(e))} finally {if(browser)await browser.close()}
+ } catch(e) {failed=true;run.errors.push(String(e));if(page&&!page.isClosed())try{await page.screenshot({path:`${out}/${engine}-${width}x${height}-failure.png`})}catch{}} finally {if(browser)await browser.close()}
 }
 writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2))
 console.log(JSON.stringify(report,null,2))
