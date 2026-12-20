@@ -296,7 +296,7 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
  * The published lesson continues to run until the teacher saves and locks again. */
 function dailyFields(l:LessonInput){
  const b=l.body,mode=openingModeOf(b)
- return {title:l.title,objective:b.objectives,opening:isWritten(mode)?b.bellWork:mode==='typing'?b.typingReminder:b.opening,agenda:b.agenda,successCriteria:b.successCriteria,standards:b.standards,turnIn:b.turnIn||b.assessments,location:b.location,teacherNotes:b.teacherNotes,announcements:b.announcements}
+ return {title:l.title,objective:b.objectives,opening:isWritten(mode)?b.bellWork:mode==='typing'?b.typingReminder:b.opening,agenda:b.agenda,successCriteria:b.successCriteria,standards:b.standards,turnIn:b.turnIn||b.assessments,location:b.location,teacherNotes:b.teacherNotes,announcements:b.announcements,expectedAnswer:b.expectedAnswer,gradingGuidance:b.gradingGuidance,resources:b.resources}
 }
 const revisionBase=z.object({grade:z.enum(['6th','7th','8th']),date:z.string()})
 async function revisionTargets(q:Queryable,user:SessionUser,grade:string,day:string){
@@ -332,26 +332,31 @@ async function revisionTargets(q:Queryable,user:SessionUser,grade:string,day:str
 export async function unlockGradeDay(q:Queryable,user:SessionUser,raw:unknown){
  const p=revisionBase.strict().parse(raw)
  const {targets,canEditOpening}=await revisionTargets(q,user,p.grade,p.date)
- return {fields:dailyFields(targets[0].lesson),openingMode:openingModeOf(targets[0].lesson.body),canEditOpening,versions:targets.map(t=>({id:t.id,version:t.version}))}
+ const keys=[...new Set(targets.map(t=>t.lesson.body.curriculumKey))]
+ return {fields:dailyFields(targets[0].lesson),openingMode:openingModeOf(targets[0].lesson.body),canEditOpening,curriculumKey:keys.length===1&&keys[0]?keys[0]:null,versions:targets.map(t=>({id:t.id,version:t.version}))}
 }
 export async function relockGradeDay(q:Queryable,user:SessionUser,raw:unknown){
  const p=revisionBase.extend({fields:todayInput,versions:z.array(z.object({id:z.uuid(),version:z.number().int().nonnegative()})).min(1).max(40)}).strict().parse(raw)
  const {targets,canEditOpening}=await revisionTargets(q,user,p.grade,p.date)
  if(p.versions.length!==targets.length||targets.some(t=>!p.versions.some(v=>v.id===t.id&&v.version===t.version)))throw Error('Today’s display changed. Cancel and unlock again.')
  const base=dailyFields(targets[0].lesson)
- const changed=(Object.keys(base) as (keyof typeof base)[]).filter(k=>p.fields[k]!==base[k])
+ const changed=(Object.keys(base) as (keyof typeof base)[]).filter(k=>p.fields[k]!==undefined&&p.fields[k]!==base[k])
  if(changed.includes('opening')&&!canEditOpening)throw Error('Bell Work has opened, or differs between periods. Cancel and unlock again to edit the other display fields.')
  if(!changed.length)return {openingChanged:false,periods:targets.length}
  for(const t of targets){
   const original=dailyFields(t.lesson),f={...original}
-  for(const k of changed)f[k]=p.fields[k]
+  for(const k of changed)f[k]=p.fields[k]!
   const l=t.lesson,b=l.body,mode=openingModeOf(b)
   if(isWritten(mode)&&!f.opening.trim())throw Error('Enter a Bell Work question.')
-  const updated=lessonInput.parse({...l,title:f.title,body:{...b,objectives:f.objective,agenda:f.agenda,successCriteria:f.successCriteria,standards:f.standards,turnIn:changed.includes('turnIn')?f.turnIn:b.turnIn,location:f.location,teacherNotes:f.teacherNotes,announcements:f.announcements,dailyLockDate:p.date,
+  const updated=lessonInput.parse({...l,title:f.title,body:{...b,objectives:f.objective,agenda:f.agenda,successCriteria:f.successCriteria,standards:f.standards,turnIn:changed.includes('turnIn')?f.turnIn:b.turnIn,location:f.location,teacherNotes:f.teacherNotes,announcements:f.announcements,expectedAnswer:f.expectedAnswer,gradingGuidance:f.gradingGuidance,resources:f.resources,dailyLockDate:p.date,
    ...(changed.includes('opening')?{bellWork:isWritten(mode)?f.opening:b.bellWork,typingReminder:mode==='typing'?f.opening:b.typingReminder,opening:mode==='other'?f.opening:b.opening}:{})}})
   // Keep the curriculum/template association and all existing session/roster IDs.
   const saved=await saveDisplay(q,user,t.id,t.templateId?'customized':'manual',updated,t.templateId,t.version)
   await publishDisplay(q,user,t.id,saved.version)
+  if(t.session&&(changed.includes('expectedAnswer')||changed.includes('gradingGuidance'))){
+   await q.query('insert into bell_guidance_revisions(session_id,expected_answer,grading_guidance,created_by) values($1,$2,$3,$4)',[t.session.id,f.expectedAnswer,f.gradingGuidance,user.id])
+   await audit(q,user.id,'bell.guidance-revise','bell-session',t.session.id,{fields:changed.filter(k=>k==='expectedAnswer'||k==='gradingGuidance')})
+  }
   if(t.session&&changed.includes('opening')){
    const [s]=await q.query("update bell_sessions set snapshot=jsonb_set(snapshot,'{body,bellWork}',to_jsonb($2::text),true) where id=$1 and opens_at>clock_timestamp() and not exists(select 1 from bell_responses where session_id=$1) returning id",[t.session.id,f.opening])
    if(!s)throw Error('Bell Work opened while saving. Nothing changed. Unlock again to edit display-only fields.')

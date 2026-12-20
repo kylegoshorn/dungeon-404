@@ -5,6 +5,7 @@ import { inflateRawSync } from 'node:zlib'
 import { bellWeek, openWindow, closeWindow, submit } from './helpers-bell.ts'
 import { savePolicy } from '../src/lib/grading/policy.ts'
 import { createBatch, listBatches, previewImport, commitImport, acceptSuggestions, RETURN_HEADER, workbookFileName, type Snapshot } from '../src/lib/grading/gemini.ts'
+import { approveDaily, approveWeek, weeklyLedger } from '../src/lib/grading/ledger.ts'
 import { toCsv, safeText } from '../src/lib/sheets/xlsx-write.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
@@ -131,4 +132,44 @@ test('weekly workbook: pseudonymous, chronological, exact text, missing rows, pr
     await assert.rejects(() => previewImport(db, { id: other.id, role: 'teacher' } as SessionUser, out.batchId, clean))
     await assert.rejects(() => db.tx(q => createBatch(q, { id: other.id, role: 'teacher' } as SessionUser, { classroomIds: [cls.id], seasonId: season, week: 5, policyId: policy.id })))
   } finally { await db.close() }
+})
+
+test('guidance revisions preserve original workbook and reject imports made against older criteria',async()=>{
+ const {db,cls,season,teacher,sessions,students}=await bellWeek({days:['2026-12-14']})
+ try{
+  const session=sessions[0],student=students[0]
+  await openWindow(db,session);await submit(db,session,student,'Fictional answer');await closeWindow(db,session)
+  const policy=await savePolicy(db,teacher,{name:'Fictional criteria',config})
+  await db.tx(q=>approveDaily(q,teacher,{sessionId:session,studentId:student,policyId:policy.id,points:2}))
+  await db.tx(q=>approveWeek(q,teacher,{classroomId:cls.id,seasonId:season,week:5,studentId:student,policyId:policy.id,points:2}))
+  const original=await db.tx(q=>createBatch(q,teacher,{classroomIds:[cls.id],seasonId:season,week:5,policyId:policy.id}))
+  const before=unzip(original.workbook).get('xl/worksheets/sheet2.xml')!
+  const [exported]=await db.query('select snapshot from grading_batches where id=$1',[original.batchId])
+  const [suggestionId,suggestion]=Object.entries(exported.snapshot.daily as Snapshot['daily']).find(([,v])=>v.studentId===students[1])!
+  const csv=[RETURN_HEADER.join(','),[original.batchId,suggestion.ref,suggestionId,String(suggestion.revision),'1','0','2','','',''].join(',')].join('\n')
+  const initialPreview=await previewImport(db,teacher,original.batchId,csv)
+  await db.tx(q=>commitImport(q,teacher,original.batchId,csv,initialPreview.hash))
+  await db.query('insert into bell_guidance_revisions(session_id,expected_answer,grading_guidance,created_by) values($1,$2,$3,$4)',[session,'Revised expected answer','Revised scoring guidance',teacher.id])
+  const accepted=await db.tx(q=>acceptSuggestions(q,teacher,original.batchId,[suggestionId]))
+  assert.equal(accepted.accepted,0)
+  assert.match(accepted.skipped[0].reason,/guidance changed/)
+  const [ledger]=await weeklyLedger(db,teacher,{classroomIds:[cls.id],seasonId:season,week:5,studentId:student})
+  assert.equal(ledger.days[0].evaluation?.points,2,'the approved grade remains stored')
+  assert.equal(ledger.days[0].evaluation?.stale,true,'the teacher must review changed criteria')
+  assert.equal(ledger.weekGrade?.points,2)
+  assert.equal(ledger.weekGrade?.stale,true,'weekly export requires reapproval')
+  const revised=await db.tx(q=>createBatch(q,teacher,{classroomIds:[cls.id],seasonId:season,week:5,policyId:policy.id}))
+  const after=unzip(revised.workbook).get('xl/worksheets/sheet2.xml')!
+  assert.ok(before.includes('PRIVATE guidance')&&!before.includes('Revised scoring guidance'))
+  assert.ok(after.includes('PRIVATE guidance')&&after.includes('Revised scoring guidance')&&after.includes('Revised expected answer'))
+  assert.equal(unzip(original.workbook).get('xl/worksheets/sheet2.xml'),before,'previous workbook bytes do not change')
+  const [batch]=await db.query('select snapshot from grading_batches where id=$1',[original.batchId])
+  const daily=Object.entries(batch.snapshot.daily as Snapshot['daily']).find(([,v])=>v.studentId===student)!
+  const [id,d]=daily
+  const cells=[original.batchId,d.ref,id,String(d.revision),'1','2','2','','','']
+  const preview=await previewImport(db,teacher,original.batchId,[RETURN_HEADER.join(','),cells.join(',')].join('\n'))
+  assert.ok(preview.rejected.some(r=>r.dailyId===id&&r.reason.includes('guidance changed')))
+  const [stranger]=await db.query("insert into app_users(role,username,display_name,password_hash,is_demo) values ('teacher','fictional_guidance_export_other','Other','x',true) returning id")
+  await assert.rejects(()=>db.tx(q=>createBatch(q,{id:stranger.id,role:'teacher'} as SessionUser,{classroomIds:[cls.id],seasonId:season,week:5,policyId:policy.id})))
+ }finally{await db.close()}
 })
