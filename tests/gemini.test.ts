@@ -150,6 +150,7 @@ test('guidance revisions preserve original workbook and reject imports made agai
   const initialPreview=await previewImport(db,teacher,original.batchId,csv)
   await db.tx(q=>commitImport(q,teacher,original.batchId,csv,initialPreview.hash))
   await db.query('insert into bell_guidance_revisions(session_id,expected_answer,grading_guidance,created_by) values($1,$2,$3,$4)',[session,'Revised expected answer','Revised scoring guidance',teacher.id])
+  await db.query("update bell_guidance_revisions set created_at=(select greatest(e.approved_at,w.approved_at)+interval '100 microseconds' from bell_evaluations e join bell_week_grades w on w.student_id=e.student_id and w.classroom_id=$2 where e.session_id=$1 and e.student_id=$3) where session_id=$1",[session,cls.id,student])
   const accepted=await db.tx(q=>acceptSuggestions(q,teacher,original.batchId,[suggestionId]))
   assert.equal(accepted.accepted,0)
   assert.match(accepted.skipped[0].reason,/guidance changed/)

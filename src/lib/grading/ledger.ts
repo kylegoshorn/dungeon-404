@@ -15,7 +15,7 @@ export type LedgerFilter = {
 export type DayStatus = 'on time' | 'late' | 'makeup submitted' | 'missing' | 'open' | 'excused' | 'not required'
 export type Day = {
   sessionId: string; studentId: string; date: string; week: number; lesson: string; question: string
-  expectedAnswer?: string; gradingGuidance?: string; revisedExpectedAnswer?: string | null; revisedGradingGuidance?: string | null; guidanceRevision?: number; guidanceRevisedAt?: string | null
+  expectedAnswer?: string; gradingGuidance?: string; revisedExpectedAnswer?: string | null; revisedGradingGuidance?: string | null; guidanceRevision?: number; guidanceRevisedAt?: string | null; guidanceAfterWeeklyApproval?:boolean
   opensAt: string; deadline: string; closesAt: string; status: DayStatus
   responseId: string | null; original: string | null; response: string | null; revision: number; submittedAt: string | null; revisedAt: string | null
   revisions: { revision: number; response: string; submitted_at: string; status: string; deadline: string }[]
@@ -55,6 +55,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
     `select r.session_id, r.student_id, r.classroom_id, r.deadline, r.closes_at, r.disposition, r.exception_note, r.technical_problem, r.makeup_id,
             s.season_id, s.instructional_date::text as date, s.opens_at, s.snapshot, (s.snapshot->>'week')::int as week,
             gr.id as guidance_revision, gr.expected_answer as revised_expected_answer, gr.grading_guidance as revised_grading_guidance, gr.created_at as guidance_revised_at,
+            coalesce(gr.created_at > e.approved_at,false) as guidance_after_daily, coalesce(gr.created_at > wgc.approved_at,false) as guidance_after_weekly,
             st.real_name, to_jsonb(st)->>'first_name' as first_name, to_jsonb(st)->>'last_initial' as last_initial, su.is_demo, c.name as classroom, c.campaign_grade as grade, c.period,
             a.id as response_id, a.original_response, a.response, a.revision, a.submitted_at, a.revised_at, a.status,
             (select jsonb_agg(jsonb_build_object('revision',v.revision,'response',v.response,'submitted_at',v.submitted_at,'status',v.status,'deadline',v.deadline) order by v.revision)
@@ -73,6 +74,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
        left join bell_responses a on a.session_id = r.session_id and a.student_id = r.student_id
        left join bell_attendance at on at.session_id = r.session_id and at.student_id = r.student_id
        left join bell_evaluations e on e.session_id = r.session_id and e.student_id = r.student_id
+       left join bell_week_grades wgc on wgc.classroom_id=r.classroom_id and wgc.student_id=r.student_id and wgc.season_id=s.season_id and wgc.week=(s.snapshot->>'week')::int
        left join lateral (select x.*,coalesce((b.snapshot->'daily'->x.daily_id->>'guidanceRevision')::bigint,0) as guidance_revision from bell_suggestions x join grading_batches b on b.id = x.batch_id
                            where x.session_id = r.session_id and x.student_id = r.student_id order by b.created_at desc, x.imported_at desc limit 1) sg on true
       where r.classroom_id = any($1::uuid[])
@@ -111,12 +113,12 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
     const day: Day = {
       sessionId: r.session_id, studentId: r.student_id, date: r.date, week: r.week, lesson: r.snapshot?.title ?? '', question: r.snapshot?.body?.bellWork ?? '',
       expectedAnswer: r.snapshot?.body?.expectedAnswer ?? '', gradingGuidance: r.snapshot?.body?.gradingGuidance ?? '',
-      revisedExpectedAnswer:r.revised_expected_answer??null,revisedGradingGuidance:r.revised_grading_guidance??null,guidanceRevision:Number(r.guidance_revision??0),guidanceRevisedAt:r.guidance_revised_at?new Date(r.guidance_revised_at).toISOString():null,
+      revisedExpectedAnswer:r.revised_expected_answer??null,revisedGradingGuidance:r.revised_grading_guidance??null,guidanceRevision:Number(r.guidance_revision??0),guidanceRevisedAt:r.guidance_revised_at?new Date(r.guidance_revised_at).toISOString():null,guidanceAfterWeeklyApproval:Boolean(r.guidance_after_weekly),
       opensAt: new Date(r.opens_at).toISOString(), deadline: new Date(r.deadline).toISOString(), closesAt: new Date(r.closes_at).toISOString(), status,
       responseId: r.response_id, original: r.original_response, response: r.response, revision, submittedAt: r.submitted_at ? new Date(r.submitted_at).toISOString() : null,
       revisedAt: r.revised_at ? new Date(r.revised_at).toISOString() : null, revisions: r.revisions ?? [],
       attendance: r.attendance ?? 'unconfirmed', technical: Boolean(r.technical_problem), exceptionNote: r.exception_note ?? '', makeup: Boolean(r.makeup_id),
-      evaluation: r.points == null ? null : { points: Number(r.points), maxPoints: Number(r.max_points), comment: r.eval_comment, revision: r.evaluated_revision, stale: (r.evaluated_revision ?? 0) !== revision || Boolean(r.guidance_revised_at&&new Date(r.guidance_revised_at)>new Date(r.eval_approved_at)), source: r.eval_source, approvedAt: new Date(r.eval_approved_at).toISOString() },
+      evaluation: r.points == null ? null : { points: Number(r.points), maxPoints: Number(r.max_points), comment: r.eval_comment, revision: r.evaluated_revision, stale: (r.evaluated_revision ?? 0) !== revision || Boolean(r.guidance_after_daily), source: r.eval_source, approvedAt: new Date(r.eval_approved_at).toISOString() },
       suggestion: r.score == null ? null : { score: Number(r.score), maxPoints: Number(r.sg_max), flag: r.flag_category, explanation: r.flag_explanation, batchId: r.batch_id, stale: (r.sg_revision ?? 0) !== revision || Number(r.sg_guidance_revision??0)!==Number(r.guidance_revision??0) },
       flags: r.flags ?? [],
     }
@@ -142,7 +144,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
       const after = (t: string | null | undefined) => !!t && Date.parse(t) > Date.parse(wg.approvedAt)
       const reason = wg.completion !== g.summary ? `completion changed from ${wg.completion} to ${g.summary}`
         : g.days.some(d => d.evaluation?.stale) ? 'a response or grading guidance changed after its daily evaluation'
-        : g.days.some(d => after(d.guidanceRevisedAt)) ? 'grading guidance changed after weekly approval'
+        : g.days.some(d => d.guidanceAfterWeeklyApproval) ? 'grading guidance changed after weekly approval'
         : g.days.some(d => after(d.revisedAt) || after(d.submittedAt)) ? 'a response was submitted or revised after weekly approval'
         : g.days.some(d => after(d.evaluation?.approvedAt)) ? 'a daily evaluation changed after weekly approval'
         : ''
