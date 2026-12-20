@@ -69,25 +69,26 @@ export async function awardLiveXpAction(input: { studentIds: string[]; delta: nu
   return awardXpAction(input)
 }
 
-export async function undoXpAction(eventId: string) {
+export async function undoXpAction(eventId: string, expected:XpRevision) {
   return run(async (q, user) => {
     if (!/^\d{1,18}$/.test(eventId)) throw new GameError('Invalid entry')
     const [ev] = await q.query<{ student_id: string }>('select student_id from xp_events where id = $1::bigint', [eventId])
     if (!ev) throw new GameError('Entry not found', 404)
     await assertStudents(q, user, [ev.student_id])
-    return undoXp(q, eventId, user.id)
+    if(!expected)throw new GameError('Refresh before correcting XP.')
+    return undoXp(q, eventId, user.id,expected)
   })
 }
 
 /** Undo every non-undone award created by one bulk/quick request (by its request id). */
-export async function undoRequestAction(requestId: string, studentIds: string[], expected?:Record<string,XpRevision>) {
+export async function undoRequestAction(requestId: string, studentIds: string[], expected:Record<string,XpRevision>) {
   return run(async (q, user) => {
     if (!UUID.test(requestId)) throw new GameError('Invalid request')
     const ids = await assertStudents(q, user, studentIds)
     const reqs = ids.length === 1 ? [requestId] : ids.map(sid => subId(requestId, sid))
     const rows = await q.query<{ id: string;student_id:string }>(`select id::text,student_id from xp_events where request_id = any(array(select jsonb_array_elements_text($1::jsonb))::uuid[]) and undone_at is null order by student_id`, [j(reqs)])
-    if(expected&&(rows.length!==ids.length||rows.some(r=>!expected[r.student_id])))throw new GameError('XP changed in another tab. Refresh before correcting it.')
-    for (const r of rows) await undoXp(q, r.id, user.id,expected?.[r.student_id])
+    if(!expected||rows.length!==ids.length||rows.some(r=>!expected[r.student_id]))throw new GameError('XP changed in another tab. Refresh before correcting it.')
+    for (const r of rows) await undoXp(q, r.id, user.id,expected[r.student_id])
     return { undone: rows.length }
   })
 }

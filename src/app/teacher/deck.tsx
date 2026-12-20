@@ -6,8 +6,9 @@ import { Portrait } from '@/components/art'
 import { awardXpAction, undoRequestAction, undoXpAction, keycardAction } from '@/app/actions/teacher'
 
 type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; copper_key: boolean; jade_key: boolean; crystal_key: boolean; race_art: string | null; appearance?: string | null; palette: string; race_name: string | null; class_name: string | null; unopened: number; xp_today: number; period?: string }
-type Recent = { id: string; delta: number; reason: string | null; created_at: string; undone_at: string | null; reverses_id: string | null; crawler_name: string; real_name: string }
-type Last = { requestId: string; ids: string[]; label: string }
+type Revision={xp:number;events:number;undone:number}
+type Recent = { id: string; delta: number; reason: string | null; created_at: string; undone_at: string | null; reverses_id: string | null; crawler_name: string; real_name: string;current_xp:number;event_count:number;undone_count:number }
+type Last = { requestId: string; ids: string[]; label: string;expected:Record<string,Revision> }
 
 export function Deck({ view, classroomId, roster, recent, quick, bulk, maxCustom, reasons }: { view: 'Class Rosters'|'Command Deck'|'Recent Activity'; classroomId: string; roster: Student[]; recent: Recent[]; quick: number[]; bulk: number[]; maxCustom: number; reasons: string[] }) {
   const router = useRouter()
@@ -43,16 +44,16 @@ export function Deck({ view, classroomId, roster, recent, quick, bulk, maxCustom
       setRows(rs => rs.map(r => { const x = res.data.find(d => d.studentId === r.user_id); return x ? { ...r, xp: x.xp, level: x.level || r.level } : r }))
       const lv = res.data.filter(d => d.levelsGained > 0).length
       const label = `${delta > 0 ? '+' : ''}${delta} XP → ${ids.length === 1 ? rows.find(r => r.user_id === ids[0])?.crawler_name : `${ids.length} crawlers`}${why ? ` (${why})` : ''}`
-      setLast({ requestId, ids, label })
+      setLast(res.data.some(x=>x.duplicate)?null:{ requestId, ids, label,expected:Object.fromEntries(res.data.map(x=>[x.studentId,x.revision])) })
       setMsg({ t: label + (lv ? ` · ${lv} level-up${lv > 1 ? 's' : ''}!` : '') })
       router.refresh()
     })
   }
   const undoLast = () => last && start(async () => {
-    const r = await undoRequestAction(last.requestId, last.ids)
+    const r = await undoRequestAction(last.requestId, last.ids,last.expected)
     setMsg(r.ok ? { t: `Undone: ${last.label}` } : { t: r.error, err: true }); setLast(null); router.refresh()
   })
-  const undoOne = (id: string) => start(async () => { const r = await undoXpAction(id); setMsg(r.ok ? { t: 'Award undone (correction recorded).' } : { t: r.error, err: true }); router.refresh() })
+  const undoOne = (row:Recent) => start(async () => { const r = await undoXpAction(row.id,{xp:row.current_xp,events:row.event_count,undone:row.undone_count}); setMsg(r.ok ? { t: 'Award undone (correction recorded).' } : { t: r.error, err: true }); router.refresh() })
   const key = (s: Student, k: 'copper' | 'jade' | 'crystal') => start(async () => {
     const v = !s[`${k}_key`]
     if (!v && !confirm(`Remove ${k} keycard from ${s.real_name}? (The one-time XP bonus is not given again if re-awarded.)`)) return
@@ -119,7 +120,7 @@ export function Deck({ view, classroomId, roster, recent, quick, bulk, maxCustom
               <td>{r.real_name} <span className="dim mono">{r.crawler_name}</span></td>
               <td className="mono" style={{ color: r.delta > 0 ? 'var(--term)' : 'var(--danger)' }}>{r.delta > 0 ? '+' : ''}{r.delta}</td>
               <td>{r.reason ?? '—'}{r.undone_at ? ' (undone)' : ''}</td>
-              <td>{!r.undone_at && !r.reverses_id && <button className="btn xs ghost" disabled={pending} onClick={() => undoOne(r.id)}>Undo</button>}</td>
+              <td>{!r.undone_at && !r.reverses_id && <button className="btn xs ghost" disabled={pending} onClick={() => undoOne(r)}>Undo</button>}</td>
             </tr>))}</tbody>
         </table></div>
       </section>}

@@ -23,7 +23,9 @@ export async function ClassroomDeck({ searchParams,view,embedded=false,grade,add
   const [cfg, rosters, recent, [season]] = await Promise.all([
     getConfig(db),
     Promise.all(ids.map(async id => (await rosterFor(db, id)).map(r => ({ ...r, period: grade ? label(id) : "" }) as Record<string, any>))),
-    db.query(`select x.id::text, x.delta, x.reason, x.created_at, x.undone_at, x.reverses_id::text, x.request_id, s.crawler_name, s.real_name
+    db.query(`select x.id::text, x.delta, x.reason, x.created_at, x.undone_at, x.reverses_id::text, x.request_id, s.crawler_name, s.real_name,s.xp as current_xp,
+      (select count(*)::int from xp_events y where y.student_id=s.user_id) as event_count,
+      (select count(*)::int from xp_events y where y.student_id=s.user_id and y.undone_at is not null) as undone_count
       from xp_events x join students s on s.user_id = x.student_id where s.classroom_id = any($1::uuid[]) and x.category <> 'seed' order by x.created_at desc limit 25`, [ids]),
     db.query(`select name from seasons where status = 'active'`),
   ])

@@ -89,7 +89,7 @@ export function StudentTools({ student, earned, achievements, loot, classes, qui
   )
 }
 
-export function XpHistory({ rows }: { rows: { id: string; delta: number; resulting_xp: number; reason: string | null; category: string; created_at: string; undone_at: string | null; reverses_id: string | null; actor: string | null }[] }) {
+export function XpHistory({ rows }: { rows: { id: string; delta: number; resulting_xp: number; reason: string | null; category: string; created_at: string; undone_at: string | null; reverses_id: string | null; actor: string | null;current_xp:number;event_count:number;undone_count:number }[] }) {
   const { pending, msg, act } = useAct()
   return (
     <div className="table-wrap" style={{ maxHeight: 420, overflowY: 'auto' }}>
@@ -100,7 +100,7 @@ export function XpHistory({ rows }: { rows: { id: string; delta: number; resulti
           <td className="mono" style={{ color: r.delta > 0 ? 'var(--term)' : 'var(--danger)' }}>{r.delta > 0 ? '+' : ''}{r.delta}</td>
           <td className="mono">{r.resulting_xp}</td>
           <td>{r.reason ?? r.category}{r.undone_at ? ' (undone)' : ''}<span className="dim">{r.actor ? ` · ${r.actor}` : ''}</span></td>
-          <td>{!r.undone_at && !r.reverses_id && <button className="btn xs ghost" disabled={pending} onClick={() => act(() => undoXpAction(r.id), 'Undone')}>Undo</button>}</td>
+          <td>{!r.undone_at && !r.reverses_id && <button className="btn xs ghost" disabled={pending} onClick={() => act(() => undoXpAction(r.id,{xp:r.current_xp,events:r.event_count,undone:r.undone_count}), 'Undone')}>Undo</button>}</td>
         </tr>)}</tbody></table>
     </div>
   )
