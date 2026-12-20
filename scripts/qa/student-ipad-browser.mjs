@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium,webkit} from 'playwright'
 const base='https://localhost:3443', out='qa-artifacts/student-ipad-p2'
 mkdirSync(out,{recursive:true})
-const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['real late submission','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','offline submission and retry','copy interaction','keyboard focus order and VoiceOver','reduced-motion behavior','physical iPad Safari']}
+const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['real late submission','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','copy interaction','keyboard focus order and VoiceOver','reduced-motion behavior','physical iPad Safari']}
 const fixture=mode=>{
  const now=Date.now(), iso=n=>new Date(n).toISOString(), closed=mode==='closed', late=mode==='late'||closed
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
@@ -39,10 +39,36 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
   await page.waitForTimeout(150)
   if(await page.locator('.toasts:visible').count())throw Error('H.A.L.L. remained visible while Bell Work input was focused')
   run.assertions.push('H.A.L.L. hidden while Bell Work input is focused')
-  await answer.fill(`Fictional browser response ${engine} ${width}`)
+  const firstText=`Fictional browser response ${engine} ${width}`
+  await answer.fill(firstText)
+  await context.setOffline(true)
   await actual.getByRole('button',{name:/Submit Bell Work|Save revision/}).click()
+  await actual.getByRole('status').filter({hasText:/Connection problem/}).waitFor({timeout:30000})
+  if(await answer.inputValue()!==firstText)throw Error('Offline submission erased the response')
+  await context.setOffline(false)
+  await actual.getByRole('button',{name:'Retry submission'}).click()
   await actual.getByRole('status').filter({hasText:/Response saved/}).waitFor({timeout:30000})
+  await actual.getByRole('button',{name:'Save revision'}).waitFor({timeout:30000})
+  run.assertions.push('offline submission preserves draft and retry saves the real fictional response')
   run.assertions.push('real local fictional on-time submission and receipt')
+  const before=await (await context.request.get(`${base}/api/bell-work`)).json()
+  const revision=before.session.revision
+  const revisionText=`Fictional revision with lost response ${engine} ${width}`
+  const editor=actual.locator('textarea:not([readonly])')
+  await editor.fill(revisionText)
+  const loseResponse=async route=>{if(route.request().method()==='POST'){await route.fetch();await route.abort('failed')}else await route.continue()}
+  await page.route('**/crawler',loseResponse)
+  await actual.getByRole('button',{name:'Save revision'}).click()
+  await actual.getByRole('status').filter({hasText:/Connection problem/}).waitFor({timeout:30000})
+  await page.unroute('**/crawler',loseResponse)
+  if(await editor.inputValue()!==revisionText)throw Error('Lost response erased the draft')
+  const accepted=await (await context.request.get(`${base}/api/bell-work`)).json()
+  if(accepted.session.revision!==revision+1||accepted.session.response!==revisionText)throw Error('Server did not accept the fictional revision before response loss')
+  await actual.getByRole('button',{name:'Retry submission'}).click()
+  await actual.getByRole('status').filter({hasText:/newer response/i}).waitFor({timeout:30000})
+  const afterRetry=await (await context.request.get(`${base}/api/bell-work`)).json()
+  if(afterRetry.session.revision!==revision+1)throw Error('Retry created a duplicate revision')
+  run.assertions.push('server-accepted lost response retains draft and stale retry creates no duplicate revision')
   let mode='open'
   await page.route('**/api/bell-work',route=>{run.requests++;return route.fulfill({json:fixture(mode)})})
   await page.evaluate(()=>sessionStorage.setItem('d404:bell-draft:fictional-student:fictional-session','A fictional unsent answer.'))
