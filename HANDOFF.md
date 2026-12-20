@@ -1,3 +1,13 @@
+# P1-E demonstration passcode accounting — 2026-12-20
+
+Starting point `664d882` on `feature/teacher-cockpit-redesign` (Claude, while ChatGPT Work is unavailable). Stop here for independent review; P2-F (reserve → verify → refund) is planned but **not** implemented.
+
+- **Defect fixed (P1-E):** on the name + PIN path, a correct (publicly documented) demo PIN followed by a wrong `DEMO_PASSCODE` recorded no failure, so the passcode could be guessed without limit whenever demo mode was on. `attemptStudentPin` now takes an optional `confirm` check for the uniquely matched account. `studentNameLogin` passes the demo gate as that check, so a wrong passcode is recorded inside the same serialized transaction as one failure on the network bucket and on the matched demo account's bucket only (other same-name candidates are not charged).
+- **Unchanged:** the limits (8 per account, 120 per network, 10 minutes), bucket names, Account Security view/clear, the approved same-name rule (an unmatched PIN is charged to every candidate), successful sign-ins recording nothing, the crawler-name path, and messages.
+- **Tests:** three new tests in `tests/student-sign-in.test.ts` (wrong passcodes lock the demo account and network but not the other candidate; a correct passcode is refused while locked and records nothing once unlocked; 12 simultaneous wrong passcodes → exactly 8 invalid / 4 locked; the action routes the passcode only through the counted check). All three fail on `664d882` and pass now.
+- **Verification (Node 22):** full suite **346 passed, 0 failed, 0 skipped, 0 cancelled**; `tsc --noEmit` 0 errors; `next build --webpack` passed. End-to-end in deployed mode (`NODE_ENV=production`, `DEMO_MODE=true`, a fictional passcode) against a throwaway local PostgreSQL 16 with the fictional seed: 8 wrong passcodes were rejected, the 9th attempt and then the correct passcode were refused as locked; after the lockout was cleared the correct passcode signed in and recorded nothing. No hosted database, environment variable, deployment or merge was touched.
+- **Still open:** P2-F network-wide lock held during PIN hashing (sign-ins on one school network are serialized), P2-G no staff control to clear a network lockout, legacy 4–5 digit PINs, P2 student iPad items. Not classroom-ready; physical iPad and Safari testing still required.
+
 # Three P1 student safety fixes — 2026-12-20
 
 Source checkpoint `692ea026c6bc3f2bc5192f2af0d215f10d8e613e` on `feature/teacher-cockpit-redesign`. Stop here for independent review; do not start P2/P3.

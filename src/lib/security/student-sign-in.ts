@@ -13,10 +13,16 @@ export function uniquePinMatch<T extends {password_hash:string}>(candidates:T[],
  return matches.length===1?matches[0]:null
 }
 
-/** Serialize the check and any failure records so simultaneous guesses cannot bypass the limit. */
+export type StudentPinAttempt<T>={status:'matched';student:T}|{status:'invalid';reason?:'confirm'}|{status:'locked'}
+
+/**
+ * Serialize the check and any failure records so simultaneous guesses cannot bypass the limit.
+ * `confirm` is an extra check for the uniquely matched account (the demo passcode). When it fails, the attempt is a
+ * failure charged to the network and to that account only, so the extra secret cannot be guessed without limit.
+ */
 export async function attemptStudentPin<T extends {password_hash:string;crawler_name:string}>(
- db:Db, candidates:T[], pin:string, networkBucket:string, fallbackName?:string,
-):Promise<{status:'matched';student:T}|{status:'invalid'}|{status:'locked'}>{
+ db:Db, candidates:T[], pin:string, networkBucket:string, fallbackName?:string, confirm?:(student:T)=>boolean,
+):Promise<StudentPinAttempt<T>>{
  const accounts=[...new Set(candidates.length ? candidates.map(c=>studentBucket(c.crawler_name)) : fallbackName ? [studentBucket(fallbackName)] : [])].sort()
  const buckets=[...new Set([networkBucket,...accounts])].sort()
  return db.tx(async q=>{
@@ -26,7 +32,11 @@ export async function attemptStudentPin<T extends {password_hash:string;crawler_
    if(r.n >= (bucket===networkBucket ? 120 : STUDENT_LOCK.max))return {status:'locked'}
   }
   const matches=candidates.filter(candidate=>verifySecret(candidate.password_hash,pin))
-  if(matches.length===1)return {status:'matched',student:matches[0]}
+  if(matches.length===1){
+   if(!confirm||confirm(matches[0]))return {status:'matched',student:matches[0]}
+   for(const bucket of [...new Set([networkBucket,studentBucket(matches[0].crawler_name)])].sort())await q.query('insert into login_attempts(bucket) values ($1)',[bucket])
+   return {status:'invalid',reason:'confirm'}
+  }
   // An ambiguous but correct PIN is not charged to either account; retain the network abuse limit.
   if(matches.length>1){await q.query('insert into login_attempts(bucket) values ($1)',[networkBucket]);return {status:'invalid'}}
   for(const bucket of buckets)await q.query('insert into login_attempts(bucket) values ($1)',[bucket])

@@ -72,15 +72,14 @@ async function studentNameLogin(form:FormData,code:string):Promise<LoginState>{
  order by u.id limit 13`,[name.first,name.initial])
  // Bounded hashing work; unusually large name collisions use the unique crawler-name fallback.
  // Oversized collision groups cannot be resolved by PIN, but still count against the network limit.
- const attempt=await attemptStudentPin(db,candidates.length>12?[]:candidates,code,`student:${await clientIp()}`)
+ // The publicly documented demo PIN never grants access without the existing demo gate. A wrong demonstration
+ // passcode counts as a failed attempt for the network and that demo account, like a wrong PIN.
+ const pass=process.env.DEMO_PASSCODE
+ const demoGate=(s:{is_demo:boolean})=>passwordLoginAllowed(s.is_demo)||(demoModeEnabled()&&!!pass&&safeEqual(String(form.get('demoPasscode')??''),pass))
+ const attempt=await attemptStudentPin(db,candidates.length>12?[]:candidates,code,`student:${await clientIp()}`,undefined,demoGate)
  if(attempt.status==='locked')return {error:'Too many attempts. Try again in a few minutes or ask your teacher.'}
- if(attempt.status==='invalid')return invalid
+ if(attempt.status==='invalid')return attempt.reason==='confirm'?{error:'A fictional demo account also requires the demonstration passcode. You can use the demo cards below.'}:invalid
  const u=attempt.student
- // The publicly documented demo PIN never grants access without the existing demo gate.
- if(!passwordLoginAllowed(u.is_demo)){
-  const pass=process.env.DEMO_PASSCODE
-  if(!demoModeEnabled()||!pass||!safeEqual(String(form.get('demoPasscode')??''),pass))return {error:'A fictional demo account also requires the demonstration passcode. You can use the demo cards below.'}
- }
  if(await securityReady(db))await noteStudentCode(db,u.id,code)
  return finish(u.id,'student')
 }
