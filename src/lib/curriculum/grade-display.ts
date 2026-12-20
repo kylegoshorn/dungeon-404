@@ -258,6 +258,16 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
     const schedule=await classSchedule(q,c as never)
     if(holidays.includes(day))throw Error(label(c)+' has no instruction scheduled today. Reload the schedule before confirming.')
     if(schedule){const preview=previewSchoolDay(schedule,day,holidays);if(!preview.ok)throw Error(label(c)+': '+preview.reason+'. Reload the schedule before confirming.')}
+    else if(input.grade==='6th'){
+      // Sixth grade may not have bell times. Mirror the existing dashboard rule:
+      // when every configured class is closed, do not prepare a sixth-grade day.
+      const configured=[]
+      for(const other of await staffClassrooms(q,user)){
+        const config=await classSchedule(q,other as never)
+        if(config)configured.push(previewSchoolDay(config,day))
+      }
+      if(configured.length&&configured.every(p=>!p.ok&&p.reason==='No instruction scheduled on this date'))throw Error('No instruction scheduled today. Reload the schedule before confirming.')
+    }
     const [existing]=await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2',[c.id,day])
     const [cur]=await q.query("select published_source->'body'->>'dailyLockDate' as locked from classroom_lessons where classroom_id=$1",[c.id])
     if(existing||cur?.locked===day)throw Error(label(c)+' already has today’s locked work. Nothing was changed.')

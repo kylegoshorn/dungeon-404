@@ -160,6 +160,21 @@ test('grade confirmation rejects another teacher and repeated confirmation prese
   } finally {await db.close()}
 })
 
+test('sixth grade without bell times cannot be confirmed on a school-wide no-school override', async () => {
+  const {db,teacher}=await setup()
+  try {
+    const day=schoolDate(new Date())
+    const classes=await db.query('select id,campaign_grade,period from classrooms where teacher_id=$1 and active=true',[teacher.id])
+    for(const c of classes){
+      const schedule=defaultSchedule(c.campaign_grade,c.period??'')
+      if(schedule)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(schedule,day,'none')))
+    }
+    const g=await gradeDisplay(db,teacher,'6th',{today:day})
+    await assert.rejects(()=>db.tx(q=>lockGradeDay(q,teacher,{grade:'6th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null})),/No instruction scheduled/)
+    assert.equal((await db.query('select count(*)::int n from classroom_lessons'))[0].n,0)
+  } finally {await db.close()}
+})
+
 test('browse, edit permanently, reload, re-import with edits (conflict + explicit reconciliation); history untouched', async () => {
   const { db, teacher, cls, dec } = await setup()
   try {
