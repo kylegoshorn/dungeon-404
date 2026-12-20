@@ -1,3 +1,14 @@
+# Ascension System — foundation in progress, 2026-12-19
+
+Branch `feature/ascension-system` is separate from the January release candidate. See `docs/ASCENSION_CONTINUATION.md` for the verified catalog audit, remaining architecture and safe continuation plan.
+
+- Added pure, unconnected evolution milestone/fallback logic and a manifest reusing all 62 registered base portraits; no new artwork was generated.
+- Added pure, unconnected attribute arithmetic. Kyle chose to retain earned points after an XP correction and prevent duplicate points when the level is regained. Persistence, authorization, idempotent transactions, reset audit, classes, specializations, equipment modifiers and student UI are not implemented.
+- Important separate decision: season rollover can intentionally reset level. Confirm how attributes behave across a season reset before wiring high-water calculations into persisted student state.
+- Seven focused tests passed. TypeScript and build/full regression status should be checked in the following handoff entry; no migration or production changes occurred.
+
+---
+
 # Final release-candidate and character verification — 2026-12-19
 
 Branch `feature/january-classroom-readiness`; started from `4e698632f4c4f1e5c82e6487257002e16f97089b`. Branch comparisons confirmed the latest premium character, premium loot, legendary achievement, teacher command center, intelligent classroom, Gemini integration, East Time and earlier readiness branches are ancestors of this branch. No merge was needed.
