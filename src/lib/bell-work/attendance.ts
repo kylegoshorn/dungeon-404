@@ -45,3 +45,23 @@ export async function checkIn(q:Queryable,user:SessionUser,sessionId:string,reas
  await q.query('insert into bell_checkins(session_id,student_id,reason) values($1,$2,$3) on conflict do nothing',[sessionId,user.id,reason])
 }
 export async function finalizeRecap(q:Queryable,user:SessionUser,sessionId:string,finalize:boolean){if(typeof finalize!=='boolean')throw Error('Invalid recap state');await sessionStaff(q,user,sessionId);await q.query('update bell_sessions set recap_finalized_at=case when $2 then clock_timestamp() else null end where id=$1',[sessionId,finalize]);await audit(q,user.id,'bell.recap','bell-session',sessionId,{finalize})}
+
+/** Classroom attendance for sixth-grade periods, without creating a Bell Work session. */
+export async function nonBellAttendanceAction(q:Queryable,user:SessionUser,raw:unknown){
+ const p=z.object({classroomId:z.uuid(),day:z.iso.date(),ids:z.array(z.uuid()).min(1).max(200),value:z.enum(['unconfirmed','present','absent','late arrival']),note:z.string().trim().max(500).default(''),preserveNote:z.boolean().optional(),expectedVersion:z.string().max(80).optional()}).parse(raw)
+ staff(user);const cls=await assertClassroom(q,user,p.classroomId)
+ if(cls.campaign_grade!=='6th')throw Error('Use the Bell Work attendance record for this class.')
+ const {schoolDate}=await import('../season/calendar.ts')
+ if(p.day!==schoolDate(new Date()))throw Error('The school date changed. Refresh before saving attendance.')
+ const ids=[...new Set(p.ids)].sort();if(p.expectedVersion&&ids.length!==1)throw Error('Invalid attendance correction')
+ const changes:{studentId:string;before:{status:string;note:string};version:string}[]=[]
+ for(const id of ids){
+  const [student]=await q.query('select s.user_id from students s join app_users u on u.id=s.user_id and u.active where s.user_id=$1 and s.classroom_id=$2 for update of s',[id,cls.id]);if(!student)throw Error('Student is not in this classroom')
+  const [before]=await q.query('select status,note,updated_at=$4::timestamptz as matches from classroom_non_bell_attendance where classroom_id=$1 and instructional_date=$2 and student_id=$3',[cls.id,p.day,id,p.expectedVersion??null])
+  if(p.expectedVersion&&!before?.matches)throw Error('Attendance changed in another tab. Refresh before correcting it.')
+  const [saved]=await q.query(`insert into classroom_non_bell_attendance(classroom_id,instructional_date,student_id,status,note,updated_by) values($1,$2,$3,$4,$5,$6) on conflict(classroom_id,instructional_date,student_id) do update set status=excluded.status,note=excluded.note,updated_by=excluded.updated_by,updated_at=greatest(clock_timestamp(),classroom_non_bell_attendance.updated_at + interval '1 microsecond') returning updated_at::text as version`,[cls.id,p.day,id,p.value,p.preserveNote?(before?.note??''):p.note,user.id])
+  changes.push({studentId:id,before:{status:before?.status??'unconfirmed',note:before?.note??''},version:saved.version})
+  await audit(q,user.id,'classroom.attendance','classroom',cls.id,{studentId:id,day:p.day,before:before??{status:'unconfirmed'},value:p.value})
+ }
+ return {changes}
+}

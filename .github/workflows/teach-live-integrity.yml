@@ -7,6 +7,7 @@ on:
       - tests/engine.test.ts
       - tests/bell-attendance.test.ts
       - src/lib/bell-work/attendance.ts
+      - db/migrations/016_non_bell_attendance.sql
       - src/lib/game/engine.ts
   workflow_dispatch:
 permissions:

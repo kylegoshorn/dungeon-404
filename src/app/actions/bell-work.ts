@@ -1,5 +1,5 @@
 'use server'
-import {attendanceAction,checkIn,finalizeRecap} from '@/lib/bell-work/attendance'
+import {attendanceAction,nonBellAttendanceAction,checkIn,finalizeRecap} from '@/lib/bell-work/attendance'
 import {assertRole} from '@/lib/auth'
 import {getDb} from '@/lib/db'
 import {openBell,saveSchedule,submitBell} from '@/lib/bell-work/server'
@@ -14,6 +14,7 @@ export async function bellAction(action:string,payload:any){try{
  if(action==='school-day'){if(payload.todayOnly===true&&payload.day!==schoolDate(new Date()))throw Error('The school date changed. Refresh before saving today’s schedule.');if(!Array.isArray(payload.expected))throw Error('Refresh the schedule before saving.');return setSchoolDay(q,user,payload.classroomIds,payload.day,payload.kind,payload.expected)}
  if(action==='schedule')return saveSchedule(q,user,payload.classroomId,payload.config,payload.expected)
  if(action==='attendance')return attendanceAction(q,user,payload)
+ if(action==='non-bell-attendance')return nonBellAttendanceAction(q,user,payload)
  if(action==='enrollment')return applyEnrollmentReview(q,user,payload)
  if(action==='recap')return finalizeRecap(q,user,payload.sessionId,payload.finalize)
  if(action==='checkin')return checkIn(q,user,payload.sessionId,payload.reason)

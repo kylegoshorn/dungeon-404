@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {freshDb} from './helpers.ts'
-import {attendanceAction,checkIn,finalizeRecap} from '../src/lib/bell-work/attendance.ts'
+import {attendanceAction,nonBellAttendanceAction,checkIn,finalizeRecap} from '../src/lib/bell-work/attendance.ts'
+import {schoolDate} from '../src/lib/season/calendar.ts'
 import {submitBell} from '../src/lib/bell-work/server.ts'
 import type {SessionUser} from '../src/lib/auth.ts'
 test('live attendance, bulk correction, self-report privacy, accommodations, discrepancy, recap and makeup',async()=>{
@@ -58,5 +59,21 @@ test('live attendance, bulk correction, self-report privacy, accommodations, dis
  await assert.rejects(()=>db.tx(q=>attendanceAction(q,student,{sessionId:s.id,ids,kind:'attendance',value:'present'})))
  const [other]=await db.query("insert into app_users(role,username,display_name) values('teacher','attendance-other','Other') returning id");await assert.rejects(()=>db.tx(q=>finalizeRecap(q,{id:other.id,role:'teacher'} as SessionUser,s.id,true)))
  const [audits]=await db.query("select count(*)::int as n from audit_log where action='bell.attendance'");assert.ok(audits.n>=5)
+ }finally{await db.close()}
+})
+
+test('sixth-grade attendance stays period-specific without a Bell Work session and rejects stale undo',async()=>{
+ const db=await freshDb();try{
+  const [cls]=await db.query("select * from classrooms where campaign_grade='6th' order by id limit 1")
+  const [student]=await db.query('select user_id from students where classroom_id=$1 limit 1',[cls.id])
+  const teacher={id:cls.teacher_id,role:'teacher'} as SessionUser,day=schoolDate(new Date()),ids=[student.user_id]
+  const apply=(value:string,extra={})=>db.tx(q=>nonBellAttendanceAction(q,teacher,{classroomId:cls.id,day,ids,value,...extra}))
+  const first=await apply('absent');await apply('present');await apply('absent')
+  await assert.rejects(()=>apply(first.changes[0].before.status,{expectedVersion:first.changes[0].version}),/changed in another tab/)
+  const latest=await apply('late arrival');await apply(latest.changes[0].before.status,{expectedVersion:latest.changes[0].version})
+  assert.equal((await db.query('select status from classroom_non_bell_attendance where classroom_id=$1 and instructional_date=$2 and student_id=$3',[cls.id,day,student.user_id]))[0].status,'absent')
+  assert.equal((await db.query('select count(*)::int n from bell_sessions where classroom_id=$1 and instructional_date=$2',[cls.id,day]))[0].n,0)
+  const [other]=await db.query("insert into app_users(role,username,display_name) values('teacher','sixth-attendance-other','Other') returning id")
+  await assert.rejects(()=>db.tx(q=>nonBellAttendanceAction(q,{id:other.id,role:'teacher'} as SessionUser,{classroomId:cls.id,day,ids,value:'present'})))
  }finally{await db.close()}
 })
