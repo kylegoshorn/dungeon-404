@@ -53,7 +53,7 @@ test('P2-G: an administrator clears one locked network; nothing else changes; au
   assert.ok(row.recoversInMinutes! >= 1 && row.recoversInMinutes! <= WINDOW_MINUTES, `estimated recovery ${row.recoversInMinutes} min`)
   assert.ok(!JSON.stringify(list).includes('198.51.100.23'), 'no full address leaves the server')
 
-  const out = await db.tx(q => clearNetworkLockout(q, admin, { ref: row.ref, reason: `  ${REASON}  `, confirm: true }))
+  const out = await db.tx(q => clearNetworkLockout(q, admin, { ref: row.ref, reason: `  ${REASON}  `, confirm: true, expected: row.failures }))
   assert.deepEqual(out, { network: '198.51.x.x', cleared: NETWORK_LIMIT, result: 'cleared' })
   assert.deepEqual(
     [await rows(db, NET), await rows(db, OTHER), await rows(db, studentBucket(s.crawler_name)), await rows(db, staffBucket('fictional.staff')), await rows(db, 'staff:198.51.100.23'), await rows(db, PENDING + NET)],
@@ -76,7 +76,7 @@ test('P2-G: teachers, East Time teachers and students cannot clear a network (li
   await failures(db, NET, NETWORK_LIMIT)
   const ref = await refOf(db, admin, '198.51.x.x')
   for (const user of [teacher, { ...teacher, role: 'team_teacher' } as SessionUser, studentUser(s.id)]) {
-    await assert.rejects(db.tx(q => clearNetworkLockout(q, user, { ref, reason: REASON, confirm: true })), /Administrator authorization required/, `${user.role} refused`)
+    await assert.rejects(db.tx(q => clearNetworkLockout(q, user, { ref, reason: REASON, confirm: true, expected: NETWORK_LIMIT })), /Administrator authorization required/, `${user.role} refused`)
     await assert.rejects(lockedNetworks(db, user), /Administrator authorization required/, `${user.role} cannot list networks`)
   }
   assert.equal(await rows(db, NET), NETWORK_LIMIT)
@@ -93,7 +93,7 @@ test('P2-G: missing or invalid reason, missing confirmation and forged reference
   await failures(db, NET, NETWORK_LIMIT)
   const ref = await refOf(db, admin, '198.51.x.x')
   const bad = async (input: Record<string, unknown>, re: RegExp) =>
-    assert.rejects(db.tx(q => clearNetworkLockout(q, admin, input as never)), re, JSON.stringify(input))
+    assert.rejects(db.tx(q => clearNetworkLockout(q, admin, { expected: NETWORK_LIMIT, ...input } as never)), re, JSON.stringify(input))
   for (const reason of [undefined, '', '    ', 'abc', 'x'.repeat(201), 'reason with\u0000control', 42]) await bad({ ref, reason, confirm: true }, /reason of 5 to 200/)
   for (const confirm of [undefined, false, 'true', 1]) await bad({ ref, reason: REASON, confirm }, /Confirm the network recovery/)
   // References must name a counted failure row of a student network: not a pending row, an account, staff, or anything else.
@@ -115,7 +115,7 @@ test('P2-G: an in-progress reservation survives recovery and completes normally'
   const attempt = signInStudent(db, [s], s.pin, NET, { tokenHash: token(), beforeFinalize: async () => { reached.open(); await g.wait() } })
   await reached.wait()
   assert.equal(await rows(db, PENDING + NET), 1)
-  const out = await (async () => { const ref = (await lockedNetworks(db, admin))[0].ref; return db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true })) })()
+  const out = await (async () => { const [{ ref, failures: expected }] = await lockedNetworks(db, admin); return db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true, expected })) })()
   assert.equal(out.cleared, NETWORK_LIMIT - 1)
   assert.equal(await rows(db, PENDING + NET), 1, 'the pending reservation is untouched')
   g.open()
@@ -131,7 +131,7 @@ test('P2-G: an expired reservation still cannot create a session after recovery,
   const attempt = signInStudent(db, [s], s.pin, NET, { tokenHash: token(), beforeFinalize: async () => { reached.open(); await g.wait() } })
   await reached.wait()
   await db.query(`update login_attempts set attempted_at = now() - make_interval(secs => $1::int) where bucket like $2`, [PENDING_TTL_SECONDS + 5, `${PENDING}%`])
-  await (async () => { const ref = (await lockedNetworks(db, admin))[0].ref; return db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true })) })()
+  await (async () => { const [{ ref, failures: expected }] = await lockedNetworks(db, admin); return db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true, expected })) })()
   g.open()
   const r = await attempt
   assert.deepEqual([r.status, r.status === 'invalid' ? r.reason : undefined], ['invalid', 'expired'])
@@ -143,7 +143,7 @@ test('P2-G: after recovery wrong attempts count normally and the 120 limit appli
   const admin = await actorOf(db, 'admin')
   const students = await enroll(db, NETWORK_LIMIT + 1)
   await failures(db, NET, NETWORK_LIMIT)
-  await (async () => { const ref = (await lockedNetworks(db, admin))[0].ref; return db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true })) })()
+  await (async () => { const [{ ref, failures: expected }] = await lockedNetworks(db, admin); return db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true, expected })) })()
   // One wrong attempt per account (so no account reaches 8): the network fills to exactly 120 again.
   const results = []
   for (let i = 0; i < NETWORK_LIMIT; i++) results.push((await signInStudent(db, [students[i]], '000000', NET, { tokenHash: token() })).status)
@@ -161,7 +161,7 @@ test('P2-G: sign-ins racing a recovery stay within the limit and are counted exa
   const work = [
     ...students.slice(0, 25).map((s, i) => new Promise(r => setTimeout(r, i * 4)).then(() => signInStudent(db, [s], s.pin, NET, { tokenHash: token() })).then(r => `right:${r.status}`)),
     ...students.slice(25).map((s, i) => new Promise(r => setTimeout(r, i * 6)).then(() => signInStudent(db, [s], '000000', NET, { tokenHash: token() })).then(r => `wrong:${r.status}`)),
-    new Promise(r => setTimeout(r, 30)).then(() => db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true }))).then(o => `clear:${o.cleared}`),
+    new Promise(r => setTimeout(r, 30)).then(() => db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true, expected: NETWORK_LIMIT }))).then(o => `clear:${o.cleared}`),
   ]
   const out = await Promise.all(work)
   const t = tally(out as string[])
@@ -177,7 +177,7 @@ test('P2-G: simultaneous recovery requests for one network are consistent and ea
   const admin = await actorOf(db, 'admin')
   await failures(db, NET, NETWORK_LIMIT)
   const ref = (await lockedNetworks(db, admin))[0].ref
-  const out = await Promise.all(Array.from({ length: 8 }, () => db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true }))
+  const out = await Promise.all(Array.from({ length: 8 }, () => db.tx(q => clearNetworkLockout(q, admin, { ref, reason: REASON, confirm: true, expected: NETWORK_LIMIT }))
     .then(o => `${o.result}:${o.cleared}`, (e: Error) => /no counted sign-in failures/.test(e.message) ? 'gone' : e.message)))
   const t = tally(out)
   assert.equal(t[`cleared:${NETWORK_LIMIT}`], 1, JSON.stringify(t))
@@ -212,4 +212,62 @@ test('P2-G: the server action is administrator-only before any work, and the tea
   const clear = lib.slice(lib.indexOf('export async function clearNetworkLockout'))
   assert.match(clear, /^export async function clearNetworkLockout\([^)]*\) \{\n\s+admin\(user\)\n/, 'the library re-checks administrator first')
   assert.ok(!/delete from login_attempts where bucket like|delete from login_attempts where bucket ~|delete from login_attempts\s*$/m.test(lib), 'no clear-all statement')
+})
+
+// ── P2-H Part 6: stale references ────────────────────────────────────────────────────────────────
+
+test('P2-H: a stale recovery reference is refused safely: nothing deleted, nothing audited', { skip: NEEDS_PG }, () => withDb(async db => {
+  const admin = await actorOf(db, 'admin')
+  await failures(db, NET, 60)                                                      // near the limit: what the page shows
+  const [seen] = await lockedNetworks(db, admin)
+  assert.equal(seen.failures, 60)
+  const clear = (input: Record<string, unknown>) => db.tx(q => clearNetworkLockout(q, admin, { ref: seen.ref, reason: REASON, confirm: true, ...input } as never))
+  // 1. The request must carry the count the administrator saw.
+  for (const expected of [undefined, null, '60', 0, -1, 1.5, Number.NaN, 1e9]) await assert.rejects(clear({ expected }), /Refresh the page and choose the network again/, String(expected))
+  // 2. More failures arrived after the page loaded: the count (and the newest failure) changed.
+  await failures(db, NET, 5, 1)
+  await assert.rejects(clear({ expected: 60 }), (e: Error & { status?: number }) => /changed since the page loaded/.test(e.message))
+  assert.equal(await rows(db, NET), 65)
+  // 3. Same count but a different newest failure (one aged out, one arrived): still stale.
+  const [fresh] = await lockedNetworks(db, admin)
+  await db.query(`update login_attempts set attempted_at = now() - make_interval(mins => $2::int) where id = (select min(id) from login_attempts where bucket = $1)`, [NET, WINDOW_MINUTES + 1])
+  await failures(db, NET, 1, 1)
+  await assert.rejects(db.tx(q => clearNetworkLockout(q, admin, { ref: fresh.ref, reason: REASON, confirm: true, expected: 65 })), /changed since the page loaded/)
+  // 4. A reference to a failure that is now outside the window (or deleted) names no current lockout.
+  const old = (await db.query<{ id: string }>(`insert into login_attempts(bucket, attempted_at) values ($1, now() - interval '30 minutes') returning id::text as id`, [OTHER]))[0].id
+  await assert.rejects(db.tx(q => clearNetworkLockout(q, admin, { ref: old, reason: REASON, confirm: true, expected: 1 })), /no counted sign-in failures now/)
+  assert.equal(await rows(db, NET), 66); assert.equal(await rows(db, OTHER), 1)
+  assert.equal((await auditRows(db)).length, 0, 'refused requests are not audited as clears')
+  // 5. After a refresh the administrator reviews the current state and the clear succeeds.
+  const [now] = await lockedNetworks(db, admin)
+  const out = await db.tx(q => clearNetworkLockout(q, admin, { ref: now.ref, reason: REASON, confirm: true, expected: now.failures }))
+  assert.deepEqual([out.result, out.cleared], ['cleared', now.failures], 'exactly the reviewed count')
+  assert.equal(await rows(db, NET), 1, 'only the failure outside the window (no longer counted) remains, for housekeeping')
+}))
+
+test('P2-H: a stale reference racing a sign-in failure is decided under the network lock (never clears an unreviewed count)', { skip: NEEDS_PG }, () => withDb(async db => {
+  const admin = await actorOf(db, 'admin')
+  const [s] = await enroll(db, 1)
+  await failures(db, NET, 60)
+  const [seen] = await lockedNetworks(db, admin)
+  // A wrong attempt and the clear race; whichever takes the network lock first decides. Either the clear runs on the
+  // reviewed 60 (and the wrong attempt then counts 1), or the attempt lands first and the clear is refused as stale.
+  const [attempt, clear] = await Promise.all([
+    signInStudent(db, [s], '000000', NET, { tokenHash: token() }),
+    db.tx(q => clearNetworkLockout(q, admin, { ref: seen.ref, reason: REASON, confirm: true, expected: 60 })).then(o => `cleared:${o.cleared}`, (e: Error) => /changed since/.test(e.message) ? 'stale' : e.message),
+  ])
+  assert.equal(attempt.status, 'invalid')
+  assert.match(clear, /^(cleared:60|stale)$/)
+  assert.equal(await rows(db, NET), clear === 'stale' ? 61 : 1)
+  assert.equal(await pendingRows(db), 0)
+}))
+
+test('P2-H: the recovery action requires the reviewed count and the controls are at least 48 px for tablets', () => {
+  const action = readFileSync(new URL('../src/app/actions/security.ts', import.meta.url), 'utf8')
+  assert.match(action, /expected: typeof payload\?\.expected === 'number' \? payload\.expected : NaN/)
+  const client = readFileSync(new URL('../src/app/teacher/security/client.tsx', import.meta.url), 'utf8')
+  assert.match(client, /networkRecoveryAction\(\{ ref: n\.ref, reason, confirm: confirmed, expected: n\.failures \}\)/)
+  const css = readFileSync(new URL('../src/app/teacher/security/security.css', import.meta.url), 'utf8')
+  assert.match(css, /\.net-recovery \.btn, \.net-recovery-form \.btn \{ min-height: 48px; min-width: 48px;/)
+  assert.match(css, /\.net-recovery-form label\.row \{ min-height: 48px;/)
 })

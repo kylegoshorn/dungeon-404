@@ -84,8 +84,8 @@ function NetworkRecovery({ networks, lock }: { networks: NetworkRow[]; lock: { m
   const choose = (ref: string | null) => { setOpen(ref); setReason(''); setConfirmed(false); setErr('') }
   const submit = (n: NetworkRow) => start(async () => {
     setErr(''); setMsg('')
-    const r = await networkRecoveryAction({ ref: n.ref, reason, confirm: confirmed })
-    if (!r.ok) { setErr(r.error); return }
+    const r = await networkRecoveryAction({ ref: n.ref, reason, confirm: confirmed, expected: n.failures })
+    if (!r.ok) { setErr(r.error); if (/changed since the page loaded|no counted sign-in failures now/.test(r.error)) { choose(null); router.refresh() } return }
     const out = r.result as { cleared: number; result: string }
     setMsg(out.cleared ? `Cleared ${out.cleared} counted failure${out.cleared === 1 ? '' : 's'} for network ${label(n)}. Recorded in the audit log.` : `Network ${label(n)} had no counted failures left. Recorded in the audit log.`)
     choose(null); router.refresh()
@@ -103,7 +103,7 @@ function NetworkRecovery({ networks, lock }: { networks: NetworkRow[]; lock: { m
         <td>{n.failures} / {lock.max}</td>
         <td>{n.locked ? <span className="chip warn">Locked</span> : <span className="dim">Near limit</span>}</td>
         <td>{n.recoversInMinutes ? `About ${n.recoversInMinutes} min` : <span className="dim">Not locked</span>}</td>
-        <td>{open === n.ref ? <button className="btn xs ghost" disabled={pending} onClick={() => choose(null)}>Cancel</button> : <button className="btn xs" disabled={pending} onClick={() => choose(n.ref)}>Clear…</button>}</td>
+        <td>{open === n.ref ? <button className="btn sm ghost" disabled={pending} onClick={() => choose(null)}>Cancel</button> : <button className="btn sm" disabled={pending} onClick={() => choose(n.ref)}>Clear…</button>}</td>
       </tr>)}
     </tbody></table></div>}
     {networks.filter(n => n.ref === open).map(n => <form key={n.ref} className="net-recovery-form" onSubmit={e => { e.preventDefault(); if (ok) submit(n) }}>

@@ -37,7 +37,10 @@ test('exact refunds: an interleaved success never deletes another request\'s fai
 test('decision 7: more than 12 same-name candidates charge only the network; 12 are still verified', both, check(C.oversizedGroup))
 test('oversized-group rule is still applied by the name sign-in action', () => {
   const src = readFileSync(new URL('../src/app/actions/auth.ts', import.meta.url), 'utf8')
-  assert.match(src, /order by u\.id limit 13`/, 'candidate lookup still reads at most 13 rows')
+  // P2-H: the candidate query lives in name-group.ts (shared with finalize's group re-read); the action calls it.
+  const group = readFileSync(new URL('../src/lib/security/name-group.ts', import.meta.url), 'utf8')
+  assert.match(src, /const candidates=await nameCandidates\(db,name\.first,name\.initial\)/)
+  assert.match(group, /order by u\.id limit 13`/, 'candidate lookup still reads at most 13 rows')
   assert.match(src, /candidates\.length>12\?\[\]:candidates|signInStudent\(/, 'the >12 rule is applied (in the action today, or inside signInStudent)')
 })
 test('P2-F fails closed: verification crash, interrupted request and finalize failure leave at most one row per bucket', both, check(C.failClosed))

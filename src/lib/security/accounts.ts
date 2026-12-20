@@ -106,7 +106,7 @@ export async function lockedNetworks(q: Queryable, user: SessionUser): Promise<N
   return rows.map(r => ({ ref: r.ref, network: maskNetwork(r.bucket), failures: r.failures, locked: r.failures >= NETWORK_LIMIT, recoversInMinutes: r.failures >= NETWORK_LIMIT ? Math.max(1, r.recovers_in ?? 1) : null }))
 }
 
-export type NetworkRecovery = { ref: string; reason: string; confirm: boolean }
+export type NetworkRecovery = { ref: string; reason: string; confirm: boolean; expected?: number }
 /**
  * Administrator only: clear the counted failures of ONE student sign-in network. The network is identified by a
  * reference to one of its own counted failure rows (validated here, server-side). Under the network's sign-in advisory
@@ -121,11 +121,29 @@ export async function clearNetworkLockout(q: Queryable, user: SessionUser, input
   if (why.length < 5 || why.length > 200 || /[\u0000-\u001f\u007f]/.test(why)) throw new GameError('Enter a reason of 5 to 200 characters (recorded in the audit log)')
   const ref = typeof input.ref === 'string' ? input.ref : ''
   if (!/^[1-9]\d{0,18}$/.test(ref)) throw new GameError('Choose a network from the list')
-  const [row] = await q.query<{ bucket: string }>(`select bucket from login_attempts where id = $1::bigint and left(bucket, ${NETWORK_PREFIX.length}) = $2`, [ref, NETWORK_PREFIX])
-  if (!row) throw new GameError('That network has no counted sign-in failures now. Refresh the page.', 404)
+  // P2-H Part 6: the request also carries the failure count the administrator saw and confirmed. A reference that is
+  // stale (row gone, outside the window, or no longer the newest failure) or a count that changed is refused, so a
+  // clear never applies to a network state the administrator did not review.
+  const expected = input.expected
+  if (typeof expected !== 'number' || !Number.isInteger(expected) || expected < 1 || expected > 100000) throw new GameError('Refresh the page and choose the network again')
+  const STALE = 'This network changed since the page loaded. Refresh the page and review it again.'
+  const [first] = await q.query<{ bucket: string }>(`select bucket from login_attempts where id = $1::bigint and left(bucket, ${NETWORK_PREFIX.length}) = $2`, [ref, NETWORK_PREFIX])
+  if (!first) throw new GameError('That network has no counted sign-in failures now. Refresh the page.', 404)
+  await lockBuckets(q, [first.bucket])                        // the same lock sign-in reservations take for this network
+  // Re-validated under the lock (a sign-in or another clear may have finished while we waited for it).
+  const [now] = await q.query<{ present: boolean; recent: boolean; newest: string | null; failures: number }>(
+    `select exists(select 1 from login_attempts where id = $1::bigint and bucket = $2) as present,
+       exists(select 1 from login_attempts where id = $1::bigint and bucket = $2 and attempted_at > now() - make_interval(mins => $3::int)) as recent,
+       (select max(id)::text from login_attempts where bucket = $2 and attempted_at > now() - make_interval(mins => $3::int)) as newest,
+       (select count(*)::int from login_attempts where bucket = $2 and attempted_at > now() - make_interval(mins => $3::int)) as failures`,
+    [ref, first.bucket, WINDOW_MINUTES])
+  if (!now.present || !now.recent) throw new GameError('That network has no counted sign-in failures now. Refresh the page.', 404)
+  if (now.newest !== ref || now.failures !== expected) throw new GameError(STALE, 409)
+  const row = first
   const network = maskNetwork(row.bucket)
-  await lockBuckets(q, [row.bucket])                          // the same lock sign-in reservations take for this network
-  const cleared = (await q.query('delete from login_attempts where bucket = $1 returning 1', [row.bucket])).length
+  // Exactly the reviewed failures: counted rows of this network inside the window (older rows no longer count anyway
+  // and are pruned by housekeeping), so the audited number always equals the number the administrator confirmed.
+  const cleared = (await q.query('delete from login_attempts where bucket = $1 and attempted_at > now() - make_interval(mins => $2::int) returning 1', [row.bucket, WINDOW_MINUTES])).length
   const result = cleared ? 'cleared' : 'already-clear'
   await audit(q, user.id, 'security.network.clear', 'network', network, { network, attempts: cleared, reason: why, result })
   return { network, cleared, result }

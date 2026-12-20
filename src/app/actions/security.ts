@@ -33,12 +33,12 @@ export async function securityAction(action: string, payload: Record<string, unk
  * P2-G. Administrator only, enforced here from the session (not by the page) and again in clearNetworkLockout. Separate
  * from securityAction so the teacher-allowed path can never reach it. Every field of the payload is re-validated server-side.
  */
-export async function networkRecoveryAction(payload: { ref?: unknown; reason?: unknown; confirm?: unknown }): Promise<Result> {
+export async function networkRecoveryAction(payload: { ref?: unknown; reason?: unknown; confirm?: unknown; expected?: unknown }): Promise<Result> {
   try {
     const user = await assertRole('admin'), db = await getDb()
     if (!(await securityReady(db))) return { ok: false, error: 'Account security migration 070 is not applied yet.' }
     if (await rateLimited(`security:${user.id}`, 30, 10)) return { ok: false, error: 'Too many security changes. Wait a few minutes.' }
-    const input = { ref: typeof payload?.ref === 'string' ? payload.ref : '', reason: typeof payload?.reason === 'string' ? payload.reason : '', confirm: payload?.confirm === true }
+    const input = { ref: typeof payload?.ref === 'string' ? payload.ref : '', reason: typeof payload?.reason === 'string' ? payload.reason : '', confirm: payload?.confirm === true, expected: typeof payload?.expected === 'number' ? payload.expected : NaN }
     const result = await db.tx(q => clearNetworkLockout(q, user, input))
     revalidatePath('/teacher/security')
     return { ok: true, result }
