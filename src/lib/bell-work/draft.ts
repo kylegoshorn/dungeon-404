@@ -6,3 +6,11 @@ export async function submitWithDraft<T extends {ok:boolean}>(send:()=>Promise<T
     return result
   } catch { return null }
 }
+
+/** Shared iPads must not retain another student's drafts after sign-out. */
+export function clearBellDrafts(storage: Pick<Storage, 'length' | 'key' | 'removeItem'>): void {
+  for (let i = storage.length - 1; i >= 0; i--) {
+    const key = storage.key(i)
+    if (key?.startsWith('d404:bell-draft:')) storage.removeItem(key)
+  }
+}

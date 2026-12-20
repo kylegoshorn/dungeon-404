@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {submitWithDraft} from '../src/lib/bell-work/draft.ts'
+import {submitWithDraft, clearBellDrafts} from '../src/lib/bell-work/draft.ts'
 
 test('a lost connection and server rejection preserve a draft; a successful retry clears it', async () => {
   let draft: string | null = 'A fictional answer'
@@ -14,4 +14,12 @@ test('a lost connection and server rejection preserve a draft; a successful retr
   const saved = await submitWithDraft(async () => ({ok:true}), clear)
   assert.equal(saved?.ok, true)
   assert.equal(draft, null)
+})
+
+
+test('sign-out clears only Bell Work drafts on a shared device', () => {
+  const entries = new Map([['d404:bell-draft:student:session','answer'],['other','keep']])
+  const storage = {get length(){return entries.size},key(i:number){return [...entries.keys()][i] ?? null},removeItem(key:string){entries.delete(key)}}
+  clearBellDrafts(storage)
+  assert.deepEqual([...entries], [['other','keep']])
 })

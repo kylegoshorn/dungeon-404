@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { logout } from '@/app/actions/auth'
+import { clearBellDrafts } from '@/lib/bell-work/draft'
 import * as hall from '@/lib/client/hall'
 import { Corp } from '@/components/art'
 import { Toast, Button } from '@/components/ui/core'
@@ -199,7 +200,7 @@ export function WorkspaceShell({
               )}
               {group.items.map(([label, href]) =>
                 href === 'logout' ? (
-                  <form key={label} action={logout} onSubmit={() => { hall.signOut(); try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const key = sessionStorage.key(i); if (key?.startsWith('d404:bell-draft:')) sessionStorage.removeItem(key) } } catch {} }}>
+                  <form key={label} action={logout} onSubmit={() => { hall.signOut(); try { clearBellDrafts(sessionStorage) } catch {} }}>
                     <button className="nav-action">{label}</button>
                   </form>
                 ) : href ? (
