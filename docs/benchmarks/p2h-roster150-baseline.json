@@ -1,0 +1,62 @@
+{
+  "measuredAt": "2026-12-20T21:55:16.706Z",
+  "node": "v22.23.5",
+  "implementation": "baseline 219d5bc",
+  "reps": [
+    {
+      "created": 150,
+      "totalMs": 5393,
+      "prepareMs": 0,
+      "commitTxMs": 5388,
+      "eventLoopMaxStallMs": 43,
+      "readP95": 1,
+      "readMax": 7,
+      "signInP95": 72,
+      "signInMax": 97,
+      "signIns": 34,
+      "signInStatuses": [
+        "matched"
+      ]
+    },
+    {
+      "created": 150,
+      "totalMs": 5062,
+      "prepareMs": 0,
+      "commitTxMs": 5058,
+      "eventLoopMaxStallMs": 38,
+      "readP95": 1,
+      "readMax": 7,
+      "signInP95": 102,
+      "signInMax": 108,
+      "signIns": 30,
+      "signInStatuses": [
+        "matched"
+      ]
+    },
+    {
+      "created": 150,
+      "totalMs": 5968,
+      "prepareMs": 0,
+      "commitTxMs": 5964,
+      "eventLoopMaxStallMs": 44,
+      "readP95": 1,
+      "readMax": 44,
+      "signInP95": 92,
+      "signInMax": 95,
+      "signIns": 35,
+      "signInStatuses": [
+        "matched"
+      ]
+    }
+  ],
+  "median": {
+    "totalMs": 5393,
+    "prepareMs": 0,
+    "commitTxMs": 5388,
+    "eventLoopMaxStallMs": 43,
+    "readP95": 1,
+    "readMax": 7,
+    "signInP95": 92,
+    "signInMax": 97
+  }
+}
