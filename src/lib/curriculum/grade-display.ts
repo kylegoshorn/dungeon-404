@@ -22,7 +22,7 @@ import { recognitionReady } from '../recognition/awards.ts'
 const t = z.string().max(6000).default('')
 export const lessonFieldsInput = z.object({
   title: z.string().trim().min(1, 'Enter a lesson title').max(300), objective: t, opening: t, agenda: t, successCriteria: t, standards: t, turnIn: t,
-  location: z.string().max(120).default(''), teacherNotes: t,
+  location: z.string().max(120).default(''), teacherNotes: t, gradingGuidance: z.string().max(6000).optional(), resources: z.string().max(6000).optional(),
 }).strict()
 export const todayInput = lessonFieldsInput.extend({ announcements: t }).strict()
 
@@ -259,7 +259,7 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
     if(input.custom){
       const f=input.custom
       const mode=input.grade==='6th'?'typing':input.openingMode??(f.opening.trim()?'written-required':'none')
-      l=lessonInput.parse({...l,title:f.title,body:{...l.body,objectives:f.objective,agenda:f.agenda,successCriteria:f.successCriteria,standards:f.standards,turnIn:f.turnIn,assessments:f.turnIn,location:f.location,teacherNotes:f.teacherNotes,announcements:f.announcements,openingMode:mode,bellWork:mode.startsWith('written')?f.opening:'',typingReminder:mode==='typing'?f.opening:l.body.typingReminder,opening:mode==='other'?f.opening:''}})
+      l=lessonInput.parse({...l,title:f.title,body:{...l.body,objectives:f.objective,agenda:f.agenda,successCriteria:f.successCriteria,standards:f.standards,turnIn:f.turnIn,assessments:f.turnIn,location:f.location,teacherNotes:f.teacherNotes,gradingGuidance:f.gradingGuidance??l.body.gradingGuidance,resources:f.resources??l.body.resources,announcements:f.announcements,openingMode:mode,bellWork:mode.startsWith('written')?f.opening:'',typingReminder:mode==='typing'?f.opening:l.body.typingReminder,opening:mode==='other'?f.opening:''}})
     }
     if(input.grade==='6th'&&String(l.body.openingMode??'').startsWith('written'))throw Error('Sixth grade uses Typing.com, not written Bell Work.')
     l=lessonInput.parse({...l,body:{...l.body,dailyLockDate:day}})

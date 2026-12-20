@@ -14,12 +14,12 @@ export type SectionKey = (typeof SECTION_KEYS)[number]
 export type Section = { key: SectionKey; title: string; text: string; note?: string }
 
 /** The underlying curriculum fields a permanent edit can change (`opening` is not one: it maps onto bellWork or openingRoutine). */
-export const EDIT_FIELDS = ['title', 'objective', 'bellWork', 'openingRoutine', 'agenda', 'successCriteria', 'standards', 'turnIn', 'location', 'teacherNotes'] as const
+export const EDIT_FIELDS = ['title', 'objective', 'bellWork', 'openingRoutine', 'agenda', 'successCriteria', 'standards', 'turnIn', 'location', 'teacherNotes', 'gradingGuidance', 'resources'] as const
 export type EditField = (typeof EDIT_FIELDS)[number]
 export type EditInfo = { fields: Partial<Record<EditField, string>>; at: string; by: string }
 
 /** What the editor shows and sends. `opening` is the single "Bell Work / Typing.com" box. */
-export type LessonFields = { title: string; objective: string; opening: string; agenda: string; successCriteria: string; standards: string; turnIn: string; location: string; teacherNotes: string }
+export type LessonFields = { title: string; objective: string; opening: string; agenda: string; successCriteria: string; standards: string; turnIn: string; location: string; teacherNotes: string; gradingGuidance?: string; resources?: string }
 export const LESSON_FIELD_KEYS: (keyof LessonFields)[] = ['title', 'objective', 'opening', 'agenda', 'successCriteria', 'standards', 'turnIn', 'location', 'teacherNotes']
 
 /** The subset of a curriculum item's content these rules read and write. */
@@ -39,7 +39,7 @@ export const turnInOf = (c: { turnIn?: unknown; assessment?: unknown; assessment
 
 export function fieldsOf(c: EditableContent): LessonFields {
   return { title: s(c.title), objective: s(c.objective), opening: s(c[openingField(c.openingMode)]), agenda: s(c.agenda), successCriteria: s(c.successCriteria),
-    standards: s(c.standards), turnIn: turnInOf(c), location: s(c.location), teacherNotes: s(c.teacherNotes) }
+    standards: s(c.standards), turnIn: turnInOf(c), location: s(c.location), teacherNotes: s(c.teacherNotes), gradingGuidance: s(c.gradingGuidance), resources: s(c.resources) }
 }
 
 /** The content as the workbook last gave it: every teacher-edited field back at its recorded baseline. */
@@ -60,6 +60,9 @@ export function applyEdit<T extends EditableContent>(c: T, f: LessonFields, at: 
     // Turn In equal to the workbook's Assessment / Assignment is not a separate instruction: keep it blank so it follows the workbook.
     turnIn: norm(f.turnIn) === norm(assessmentText(c)) ? '' : f.turnIn,
   }
+  // Older editors do not send these fields. Omission must preserve the existing content.
+  if (f.gradingGuidance !== undefined) want.gradingGuidance = f.gradingGuidance
+  if (f.resources !== undefined) want.resources = f.resources
   const out: Record<string, unknown> = { ...c }
   const fields = { ...(c.edited?.fields ?? {}) }
   const changed: EditField[] = []

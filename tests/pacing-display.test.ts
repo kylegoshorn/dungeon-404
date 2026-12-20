@@ -16,6 +16,23 @@ const src = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'ut
 const base = (o: Partial<EditableContent> = {}): EditableContent => ({ title: 'Loops', kind: 'lesson', openingMode: 'written-required', openingRoutine: '', bellWork: 'Q1', objective: 'Obj', agenda: 'Plan',
   successCriteria: 'I can', standards: 'CS.1', assessment: 'Loop worksheet', assessmentRef: '', location: '', teacherNotes: 'private', ...o })
 
+test('guidance and resource edits preserve workbook conflict tracking and projector privacy', () => {
+  const c = base({ gradingGuidance: 'Original private guidance', resources: 'Original resource' })
+  const fields = fieldsOf(c)
+  const edited = applyEdit(c, { ...fields, gradingGuidance: 'Private revision', resources: 'Revised resource' }, 'now', 'teacher')
+  assert.deepEqual(edited.changed.sort(), ['gradingGuidance', 'resources'])
+  assert.equal(workbookView(edited.content).gradingGuidance, 'Original private guidance')
+  assert.equal(mergeWithEdits(edited.content, base({ gradingGuidance: 'New workbook guidance', resources: 'Original resource' })).conflicts[0].field, 'gradingGuidance')
+  const { gradingGuidance: _guidance, resources: _resources, ...legacyFields } = fields
+  const legacy = applyEdit(c, legacyFields, 'now', 'teacher')
+  assert.equal(legacy.content.gradingGuidance, 'Original private guidance')
+  assert.equal(legacy.content.resources, 'Original resource')
+  const lesson = lessonInput.parse({grade:'7th',course:'CS',week:1,lessonNumber:1,instructionalDay:1,title:'Example',body:{gradingGuidance:'Private revision',teacherNotes:'Private notes',resources:'Revised resource'}})
+  const projector = publicLesson(lesson)
+  assert.equal(projector.resources, 'Revised resource')
+  assert.ok(!('gradingGuidance' in projector) && !('teacherNotes' in projector))
+})
+
 test('five sections: fixed order, blank stays blank, Typing.com for 6th, Turn In from Assessment unless separate instructions', () => {
   const l = publicLesson(lessonInput.parse({ grade: '7th', course: 'CS', week: 1, lessonNumber: 1, instructionalDay: 1, title: 'T', body: { bellWork: 'Why?', openingMode: 'written-required', agenda: 'A', assessments: 'Quiz 1' } }))
   const s = sectionsOf(l, '7th')
