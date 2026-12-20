@@ -7,7 +7,7 @@ import { buildFixtureWorkbook, QUARTER } from './fixtures/pacing-workbook.ts'
 import type { Grade } from '../src/lib/curriculum/workbook.ts'
 import { previewImport, applyImport, loadImport, type ImportDecisions } from '../src/lib/curriculum/import.ts'
 import { createPlan } from '../src/lib/curriculum/pacing.ts'
-import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gradeTopThree, gradeProjectorBoard, lockGradeDay } from '../src/lib/curriculum/grade-display.ts'
+import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gradeTopThree, gradeProjectorBoard, lockGradeDay, unlockGradeDay, relockGradeDay } from '../src/lib/curriculum/grade-display.ts'
 import { applyEdit, mergeWithEdits, workbookView, fieldsOf, sectionsOf, dayLabels, defaultDay, neighbors, rememberValue, rememberedKey, SECTION_KEYS, type EditableContent, type DayItem } from '../src/lib/curriculum/lesson-edit-model.ts'
 import { publicLesson, lessonInput } from '../src/lib/classroom/lesson-model.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
@@ -201,6 +201,17 @@ test('three-grade confirmation retries only a failed grade and keeps an existing
     assert.deepEqual(retry.map(r=>r.status),['already-confirmed','confirmed','already-confirmed'])
     assert.deepEqual(calls,['6th','7th','8th','7th'])
     assert.deepEqual(await db.query('select session_id,student_id,response,revision from bell_responses'),before)
+    const [originalSession]=await db.query('select snapshot from bell_sessions where id=$1',[session.id])
+    const draft=await db.tx(q=>unlockGradeDay(q,teacher,{grade:'8th',date:day}))
+    const chosen=await gradeDisplay(db,teacher,'8th',{today:day,day:draft.curriculumKey})
+    await db.tx(q=>saveLessonPermanently(q,teacher,chosen.item!.id,chosen.item!.version,{...chosen.item!.fields,expectedAnswer:'Future answer',gradingGuidance:'Future guidance'}))
+    assert.deepEqual((await db.query('select snapshot from bell_sessions where id=$1',[session.id]))[0],originalSession,'permanent future changes do not alter today')
+    await db.tx(q=>relockGradeDay(q,teacher,{grade:'8th',date:day,versions:draft.versions,fields:{...draft.fields,expectedAnswer:'Today answer',gradingGuidance:'Today guidance'}}))
+    assert.deepEqual((await db.query('select snapshot from bell_sessions where id=$1',[session.id]))[0],originalSession,'today guidance revisions do not alter the original snapshot')
+    assert.deepEqual(await db.query('select session_id,student_id,response,revision from bell_responses'),before)
+    const [future]=await db.query('select content from curriculum_items where id=$1',[chosen.item!.id])
+    assert.equal(future.content.expectedAnswer,'Future answer')
+    assert.equal((await db.query('select expected_answer from bell_guidance_revisions where session_id=$1',[session.id]))[0].expected_answer,'Today answer')
   } finally {await db.close()}
 })
 

@@ -10,6 +10,7 @@ on:
       - src/lib/grading/ledger.ts
       - tests/bell-work.test.ts
       - tests/gemini.test.ts
+      - tests/pacing-display.test.ts
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,4 +42,4 @@ jobs:
           node-version: '22'
       - run: npm ci
       - name: Check fictional grading histories on isolated PostgreSQL
-        run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa NEXT_TELEMETRY_DISABLED=1 node --experimental-strip-types --test --test-name-pattern='daily unlock corrects|guidance revisions preserve' tests/bell-work.test.ts tests/gemini.test.ts
+        run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa NEXT_TELEMETRY_DISABLED=1 node --experimental-strip-types --test --test-name-pattern='daily unlock corrects|guidance revisions preserve|three-grade confirmation retries' tests/bell-work.test.ts tests/gemini.test.ts tests/pacing-display.test.ts
