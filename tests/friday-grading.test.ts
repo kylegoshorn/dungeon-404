@@ -103,7 +103,7 @@ test('flags, adjusted grades and stale approvals: the week cannot be approved or
 
     // Avery revises day 2 after its daily evaluation: weekly approval is refused until it is re-approved.
     await openWindow(db, sessions[1], false); await submit(db, sessions[1], a, 'Avery second thoughts', 1); await closeWindow(db, sessions[1])
-    await assert.rejects(() => db.tx(q => approveWeek(q, teacher, { classroomId: cls.id, seasonId: season, week: 5, studentId: a, policyId: policy.id, points: 6 })), /Re-approve the revised response/)
+    await assert.rejects(() => db.tx(q => approveWeek(q, teacher, { classroomId: cls.id, seasonId: season, week: 5, studentId: a, policyId: policy.id, points: 6 })), /Re-approve the daily evaluation/)
     await db.tx(q => approveDaily(q, teacher, { sessionId: sessions[1], studentId: a, policyId: policy.id, points: 2 }))
     for (const s of [a, b]) await db.tx(q => approveWeek(q, teacher, { classroomId: cls.id, seasonId: season, week: 5, studentId: s, policyId: policy.id, points: 6 }))
 
