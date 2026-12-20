@@ -142,14 +142,23 @@ async function onLevelUp(q: Queryable, s: Row, oldLevel: number, newLevel: numbe
   await checkAchievements(q, s.user_id, ['level'])
 }
 
+export type XpRevision={xp:number;events:number;undone:number}
+/** Read under the student lock when used for a correction. Ledger rows are append-only. */
+export async function xpRevision(q:Queryable,studentId:string):Promise<XpRevision>{
+  const [r]=await q.query<{xp:number;events:number;undone:number}>(`select s.xp,(select count(*)::int from xp_events x where x.student_id=s.user_id) as events,(select count(*)::int from xp_events x where x.student_id=s.user_id and x.undone_at is not null) as undone from students s where s.user_id=$1`,[studentId])
+  if(!r)throw new GameError('Crawler not found',404)
+  return {xp:Number(r.xp),events:Number(r.events),undone:Number(r.undone)}
+}
+
 /** Reverse an XP event (teacher correction). Creates a compensating ledger entry; history is never deleted. */
-export async function undoXp(q: Queryable, eventId: string, actorId: string) {
+export async function undoXp(q: Queryable, eventId: string, actorId: string, expected?:XpRevision) {
   const [ev] = await q.query<Row>('select id::text as id, student_id, delta, reason, undone_at, reverses_id from xp_events where id = $1::bigint for update', [eventId])
   if (!ev) throw new GameError('XP entry not found', 404)
   if (ev.undone_at) throw new GameError('That award was already undone')
   if (ev.reverses_id) throw new GameError('Corrections cannot be undone')
   const cfg = await getConfig(q)
   const s = await lockStudent(q, ev.student_id)
+  if(expected){const current=await xpRevision(q,ev.student_id);if(current.xp!==expected.xp||current.events!==expected.events||current.undone!==expected.undone)throw new GameError('XP changed in another tab. Refresh before correcting it.')}
   const newXp = Math.max(0, s.xp - ev.delta)
   const actual = newXp - s.xp
   await q.query('update xp_events set undone_at = now() where id = $1::bigint', [eventId])

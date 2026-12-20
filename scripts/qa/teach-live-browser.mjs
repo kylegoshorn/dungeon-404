@@ -7,6 +7,7 @@ mkdirSync(out,{recursive:true})
 const browser=await chromium.launch({headless:true})
 try{
  const context=await browser.newContext({viewport:viewport==='desktop'?{width:1440,height:900}:{width:1024,height:768}}),page=await context.newPage()
+ page.on('dialog',dialog=>dialog.accept())
  await page.goto(base,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Enter as Teacher'}).click();await page.waitForURL('**/teacher**')
  await page.goto(base+'/teacher/display',{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Confirm All Lessons'}).click();await page.getByText('8th: Confirmed.').waitFor()
  const classId=readFileSync(`${out}/class-id.txt`,'utf8')

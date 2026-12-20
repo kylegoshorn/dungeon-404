@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Db } from '../src/lib/db.ts'
 import { freshDb, studentAt, newStudent, uuid } from './helpers.ts'
-import { awardXp, undoXp, setKeycard, openBox, craft, chooseIdentity, equip, contributeToEvent, completeEvent, GameError } from '../src/lib/game/engine.ts'
+import { awardXp, undoXp, xpRevision, setKeycard, openBox, craft, chooseIdentity, equip, contributeToEvent, completeEvent, GameError } from '../src/lib/game/engine.ts'
 import { levelFromXp, DEFAULT_CONFIG } from '../src/lib/game/config.ts'
 import { BOXES } from '../src/lib/content/world.ts'
 
@@ -55,6 +55,21 @@ test('undo creates a correction entry and cannot be applied twice', async () => 
   await assert.rejects(db.tx(q => undoXp(q, ev.id, s.user_id)), GameError)
   const [{ n }] = await db.query<{ n: number }>('select count(*)::int as n from xp_events where reverses_id = $1::bigint', [ev.id])
   assert.equal(n, 1)
+})
+
+test('XP undo rejects a stale revision even when newer awards return to the same balance',async()=>{
+ const s=await newStudent(db),requestId=uuid()
+ await db.tx(q=>awardXp(q,{studentId:s.user_id,delta:5,actorId:null,requestId}))
+ const [event]=await db.query<{id:string}>('select id::text from xp_events where request_id=$1',[requestId])
+ const old=await xpRevision(db,s.user_id)
+ await db.tx(q=>awardXp(q,{studentId:s.user_id,delta:3,actorId:null}))
+ await db.tx(q=>awardXp(q,{studentId:s.user_id,delta:-3,actorId:null}))
+ assert.equal((await xpOf(s.user_id)).xp,old.xp)
+ await assert.rejects(()=>db.tx(q=>undoXp(q,event.id,s.user_id,old)),/XP changed in another tab/)
+ assert.equal((await xpOf(s.user_id)).xp,old.xp)
+ const current=await xpRevision(db,s.user_id)
+ await db.tx(q=>undoXp(q,event.id,s.user_id,current))
+ assert.equal((await xpOf(s.user_id)).xp,0)
 })
 
 test('XP never goes below zero and out-of-range amounts are rejected', async () => {

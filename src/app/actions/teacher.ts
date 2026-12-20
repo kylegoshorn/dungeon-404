@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { getDb, j, LOCKS, type Queryable, type Row } from '@/lib/db'
 import { assertRole, rateLimited, demoModeEnabled, type SessionUser } from '@/lib/auth'
 import {
-  awardXp, undoXp, setKeycard, awardAchievement, revokeAchievement, setObjectiveStatus, setFloorReleased, setBossDefeated,
+  awardXp, undoXp, xpRevision, type XpRevision, setKeycard, awardAchievement, revokeAchievement, setObjectiveStatus, setFloorReleased, setBossDefeated,
   contributeToEvent, completeEvent, audit, announce, getConfig, activeSeasonId, GameError, contentById,
 } from '@/lib/game/engine'
 import { recordHelp, undoHelp, setHelpExempt, setHelpOverride } from '@/lib/game/help'
@@ -51,11 +51,11 @@ export async function awardXpAction(input: { studentIds: string[]; delta: number
     const cfg = await getConfig(q)
     const delta = Math.trunc(Number(input.delta))
     if (!delta || Math.abs(delta) > Math.max(cfg.maxCustomXp, ...cfg.bulkXp, ...cfg.quickXp)) throw new GameError(`XP must be between -${cfg.maxCustomXp} and ${cfg.maxCustomXp}`)
-    const ids = await assertStudents(q, user, input.studentIds)
-    const results: { studentId: string; xp: number; level: number; levelsGained: number; duplicate: boolean }[] = []
+    const ids = (await assertStudents(q, user, input.studentIds)).sort()
+    const results: { studentId: string; xp: number; level: number; levelsGained: number; duplicate: boolean; revision:XpRevision }[] = []
     for (const sid of ids) {
       const r = await awardXp(q, { studentId: sid, delta, reason: input.reason?.slice(0, 200) || null, actorId: user.id, requestId: ids.length === 1 ? input.requestId : subId(input.requestId, sid) })
-      results.push({ studentId: sid, ...r })
+      results.push({ studentId: sid, ...r,revision:await xpRevision(q,sid) })
     }
     if (ids.length > 1) await audit(q, user.id, 'xp.bulk', 'students', String(ids.length), { delta, reason: input.reason ?? null })
     return results
@@ -80,13 +80,14 @@ export async function undoXpAction(eventId: string) {
 }
 
 /** Undo every non-undone award created by one bulk/quick request (by its request id). */
-export async function undoRequestAction(requestId: string, studentIds: string[]) {
+export async function undoRequestAction(requestId: string, studentIds: string[], expected?:Record<string,XpRevision>) {
   return run(async (q, user) => {
     if (!UUID.test(requestId)) throw new GameError('Invalid request')
     const ids = await assertStudents(q, user, studentIds)
     const reqs = ids.length === 1 ? [requestId] : ids.map(sid => subId(requestId, sid))
-    const rows = await q.query<{ id: string }>(`select id::text from xp_events where request_id = any(array(select jsonb_array_elements_text($1::jsonb))::uuid[]) and undone_at is null`, [j(reqs)])
-    for (const r of rows) await undoXp(q, r.id, user.id)
+    const rows = await q.query<{ id: string;student_id:string }>(`select id::text,student_id from xp_events where request_id = any(array(select jsonb_array_elements_text($1::jsonb))::uuid[]) and undone_at is null order by student_id`, [j(reqs)])
+    if(expected&&rows.some(r=>!expected[r.student_id]))throw new GameError('Refresh before correcting XP.')
+    for (const r of rows) await undoXp(q, r.id, user.id,expected?.[r.student_id])
     return { undone: rows.length }
   })
 }
