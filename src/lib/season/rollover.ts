@@ -11,6 +11,7 @@ import type { SessionUser } from '../auth.ts'
 import { GameError, audit, activeSeasonId } from '../game/engine.ts'
 import { FLOORS } from '../content/world.ts'
 import { closeSeasonSongs } from '../broadcast.ts'
+import { preserveLevelsBeforeReset } from '../ascension/server.ts'
 
 export type SeasonInput = { name: string; theme: string; startsOn: string; endsOn: string; copyObjectives: boolean; carryXp: boolean }
 
@@ -32,6 +33,7 @@ export async function startSeason(q: Queryable, user: SessionUser, input: Season
       select $1, grade, floor_number, title, category, game_label, description, optional, boss_id from objectives where season_id = $2`, [s.id, prev])
   }
   // Identity and collection always carry over. XP/levels/keycards reset unless the teacher chose to keep them.
+  if (!input.carryXp) await preserveLevelsBeforeReset(q)
   if (!input.carryXp) await q.query('update students set xp = 0, level = 1, copper_key = false, jade_key = false, crystal_key = false, current_floor = 1, updated_at = now()')
   await audit(q, user.id, 'season.create', 'season', s.id, { previous: prev, carryXp: input.carryXp, copyObjectives: input.copyObjectives })
   return { id: s.id, previous: prev }
