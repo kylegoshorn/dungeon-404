@@ -156,7 +156,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
 
   return (
     <div className="stack oasis-seating">
-      <div className="oasis-modes" role="group" aria-label="Seating chart mode">{([{id:'xp',name:'Award XP',icon:'star'},{id:'excuse',name:'Bell Work Excused',icon:'check'},{id:'help',name:'Project Help',icon:'people'},{id:'attendance',name:'Attendance',icon:'check'}] as const).map(m=><button key={m.id} type="button" className={'oasis-mode'+(mode===m.id?' active':'')} aria-pressed={mode===m.id} disabled={pending||arrange||dirty||absenceMode} onClick={()=>{setMode(m.id);setInspect(false);setMsg(null)}}><Icon name={m.icon}/><strong>{m.name}</strong></button>)}</div>
+      <div className="oasis-modes" role="group" aria-label="Seating chart mode">{([{id:'xp',name:'Award XP',icon:'star'},{id:'excuse',name:'Bell Work Excused',icon:'check'},{id:'help',name:'Project Help',icon:'people'},{id:'attendance',name:'Attendance',icon:'check'}] as const).map(m=><button key={m.id} type="button" className={'oasis-mode'+(mode===m.id?' active':'')} aria-pressed={mode===m.id} disabled={pending||arrange||dirty||absenceMode} onClick={()=>{setMode(m.id);setInspect(false);setMsg(null)}}><Icon name={m.icon}/><strong>{live&&m.id==='attendance'?'Mark Attendance':m.name}</strong></button>)}</div>
       <Modal open={studentSeat!==null} onClose={()=>setStudentSeat(null)} title="Private student tools">
         {studentSeat!==null && seatStudent && <div className="stack seat-tools">
           <strong>{byId.get(seatStudent)?.real_name}</strong><span className="small muted">{byId.get(seatStudent)?.crawler_name} · {xp[seatStudent]} XP</span>
