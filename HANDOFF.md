@@ -11,7 +11,7 @@ Weekly Grading Center approvals are authoritative. Export the pseudonymous workb
 - TypeScript and production build passed. Nineteen focused grading, Canvas, pacing, attendance and grade-scope tests passed. Installed Poppler in the disposable sandbox and all five PDF tests passed, including real PDF text extraction.
 - An isolated temporary demo showed the teacher dashboard, week selection and Canvas mapping screen, and a fictional student dashboard displaying character, companion, XP and achievements. These were demo entry points, not normal credential authentication. Prior isolated classroom rehearsal and credential checks are documented below; this session did not repeat the entire rehearsal.
 - Imported pacing selection, multiple periods with attendance and Bell Work data, active-window student action, music review, iPad viewports and WebKit require additional browser verification. The previous automated pacing and classroom tests do not substitute for these browser checks. Physical iPad/Safari testing remains necessary.
-- Check the final test result in the commit or next handoff: a full regression run was started in the temporary environment.
+- Full isolated regression run: 331 passed, zero failed, zero skipped, including the real PDF extraction test (Poppler). The fictional inventory displayed the equipped companion; the music page had no broadcast available, so review submission was not verified.
 
 ## Isolation and remaining work
 
