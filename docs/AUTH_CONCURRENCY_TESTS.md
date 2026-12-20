@@ -150,6 +150,22 @@ students through `createStudent`/roster import must supply a six-digit PIN (or u
 
 Browsers: Chromium (Playwright) desktop and iPad (gen 7) **emulation**. Not a physical iPad, not Safari.
 
+**Isolated CI (`auth-postgres.yml`) on `a97790d`: failed twice on slow GitHub runners**, assertions unchanged:
+
+| Attempt | Runner hashing floor (60 hashes, concurrency 2) | 30 same-name sign-ins (≤ 1000 ms) | "mixed above the limit" (exactly 120) | Everything else |
+|---|---|---|---|---|
+| 1 | 1112–1165 ms | 1163 ms ✗ | 120 ✓ | pass (mutants 7/7 in CI's set, regression 0 fail) |
+| 2 (rerun) | 1097–1140 ms | 1294 ms ✗ | 118 ✗ | pass |
+| previous green run (`57460b0`) | 859–876 ms | pass | pass | pass |
+
+Diagnosis: both tests are CPU-sensitive, and the runner's hashing floor alone exceeded the 1000 ms budget. Under CPU
+starvation, attempts waiting near the network limit reach the 3 s wait and return "busy" (records nothing, verifies
+nothing), so fewer than 120 failures can be counted. Reproduced locally **on the unchanged baseline `219d5bc`** pinned
+to 1 CPU (4 of 4 runs fail both tests: 113–119 counted; slowest sign-in 1.9–2.9 s), and with P2-H at limit 4 and at
+limit 2. On 2 CPUs, 10 of 10 runs pass for `219d5bc`, P2-H with limit 4 and P2-H with limit 2. Locally (4 vCPU) every
+test passes. Not a regression from P2-H; recorded as an open finding (see the final report). The thresholds were not
+relaxed.
+
 ### Production / preview database separation
 
 Preview deployments must never point at the production Supabase project. Use a separate preview database (or the
