@@ -1,6 +1,6 @@
 /** Chromium browser evidence using only the fictional local fixture. */
 import {chromium} from 'playwright'
-import {mkdirSync,readFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 const base='http://127.0.0.1:3097',out='qa-artifacts/morning-setup'
 mkdirSync(out,{recursive:true})
 const browser=await chromium.launch({headless:true})
@@ -93,7 +93,7 @@ try{
   const response=await ctx.request.get(new URL(frameUrl,base).toString())
   if(!response.ok())throw Error('Projector payload was unavailable')
   const payload=await response.text(),privateSentinels=JSON.parse(readFileSync(`${out}/private-sentinels.json`,'utf8'))
-  for(const [index,secret] of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels].entries())if(publicText?.includes(secret)||payload.includes(secret))throw Error(`Private fixture marker ${index} appeared in ${publicText?.includes(secret)?'rendered text':'server payload'}`)
+  for(const [index,secret] of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels].entries())if(publicText?.includes(secret)||payload.includes(secret)){const pos=payload.indexOf(secret);if(pos>=0)writeFileSync(`${out}/${name}-privacy-context.txt`,payload.slice(Math.max(0,pos-500),pos+500));throw Error(`Private fixture marker ${index} appeared in ${publicText?.includes(secret)?'rendered text':'server payload'}`)}
   await projector.screenshot({path:`${out}/${name}-projector-privacy.png`,fullPage:true})
   await projector.close()
   const studentContext=await browser.newContext({viewport:{width,height}}),studentPage=await studentContext.newPage()
