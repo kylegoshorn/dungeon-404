@@ -11,7 +11,7 @@ const fixture=mode=>{
 }
 let failed=false
 for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (const [width,height] of [[768,1024],[1024,768]]) {
- const run={engine,width,height,assertions:[],errors:[],pageErrors:[],requests:0};report.runs.push(run)
+ const run={engine,width,height,assertions:[],errors:[],pageErrors:[],apiEvents:[],requests:0};report.runs.push(run)
  let browser, page
  try {
   browser=await launcher.launch({headless:true})
@@ -19,6 +19,8 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
   page=await context.newPage()
   page.on('pageerror', e=>run.pageErrors.push(String(e)))
   page.on('crash', ()=>run.pageErrors.push('Browser page crashed'))
+  page.on('response', r=>{if(r.url().includes('/api/bell-work'))run.apiEvents.push(`Bell Work API HTTP ${r.status()}`)})
+  page.on('requestfailed', r=>{if(r.url().includes('/api/bell-work'))run.apiEvents.push(`Bell Work API request failed: ${r.failure()?.errorText}`)})
   await page.goto(base,{waitUntil:'domcontentloaded'})
   await page.getByRole('button',{name:/^Crawl as /}).first().click()
   await page.waitForURL(/\/crawler(?:\?|$)/,{timeout:30000})
@@ -52,7 +54,7 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
    await panel.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/${engine}-${width}x${height}-${state}.png`})
    run.assertions.push(`intercepted ${state} rendering, no document overflow`)
   }
-  await page.getByRole('button',{name:/sign out/i}).first().click()
+  await page.getByRole('button',{name:/^(exit|sign out)$/i}).first().click()
   await page.waitForURL(/\/$/,{timeout:30000})
   if(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('d404:bell-draft:'))))throw Error('Sign out retained private drafts')
   run.assertions.push('sign-out clears drafts')
