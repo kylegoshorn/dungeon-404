@@ -14,3 +14,8 @@ export function clearBellDrafts(storage: Pick<Storage, 'length' | 'key' | 'remov
     if (key?.startsWith('d404:bell-draft:')) storage.removeItem(key)
   }
 }
+
+/** Keep edits made while an earlier submission was in flight. */
+export function clearSubmittedDraft(storage: Pick<Storage, 'getItem' | 'removeItem'>, key: string, submitted: string): void {
+  if (storage.getItem(key) === submitted) storage.removeItem(key)
+}
