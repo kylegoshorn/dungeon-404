@@ -30,7 +30,7 @@ Categories: **Partial behavior** = some automated assertions pass; **Static only
 | DAY-14 | Live Checkpoint (CFU) launched | Partial behavior |
 | DAY-15 | Classroom transition (8.1 → 8.2 → 7.3) | Partial behavior |
 | DAY-16 | End-of-day review & 6th-grade Typing | Partial behavior; isolated hosted preview pending |
-| DAY-17 | Three-grade confirmation with partial-failure retry | Upcoming |
+| DAY-17 | Three-grade confirmation with partial-failure retry | Partial behavior; fictional database test passed; browser verification pending |
 | IPAD-01 | Student Sign-In (Both) | Partial behavior; physical iPad pending |
 | IPAD-02 | Today Dashboard (Both) | Static only; physical iPad |
 | IPAD-03 | Bell Work Response Entry | Physical iPad |
