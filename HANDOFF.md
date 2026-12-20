@@ -1,3 +1,15 @@
+# Teacher cockpit redesign — initial milestone, 2026-12-20
+
+Branch `feature/teacher-cockpit-redesign`, based on `fdd31396f0a910295ec5872b673cd7cb1f92a8ce`. The requested cockpit is **not complete**. See `docs/TEACHER_COCKPIT_REDESIGN.md` for current architecture, verified behavior and the continuation list.
+
+- Added five daily navigation links, a persistent grade/CFU/Music/East/Timer projector remote and an independent period selector. The Music projector queries only public song fields; no reviews or video URLs are displayed.
+- Baseline: 331 tests passed with zero failures or skips. Focused navigation/projector tests: 14 passed. TypeScript and production build passed. A fictional isolated demo confirmed projector switching and period independence.
+- Existing project-help policy is three free helps; the request says two. No help or grading rules were changed.
+- The full redesigned Morning Setup, unified Teach Live modes, CFU/Broadcast/Timer workspaces, device testing, end-to-end rehearsal and isolated persistent preview remain outstanding. The shared-room timer uses browser storage, not a server-backed cross-device clock.
+- No schema changes, production writes, production deployment, or changes to the separate Ascension branch.
+
+---
+
 # Final release-candidate and character verification — 2026-12-19
 
 Branch `feature/january-classroom-readiness`; started from `4e698632f4c4f1e5c82e6487257002e16f97089b`. Branch comparisons confirmed the latest premium character, premium loot, legendary achievement, teacher command center, intelligent classroom, Gemini integration, East Time and earlier readiness branches are ancestors of this branch. No merge was needed.

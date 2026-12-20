@@ -9,12 +9,14 @@ import { Toast, Button } from '@/components/ui/core'
 import { Modal } from '@/components/ui/dialog'
 import { Icon } from './icon'
 import { SoundControl } from './sound-control'
-import { studentGroups, teacherGroups, teacherToolbar } from './groups'
+import { studentGroups, teacherGroups, cockpitToolbar } from './groups'
+import { ProjectorRemote } from './projector-remote'
 import { resolveClass, resolveScope, scopeKind, periodLabel, gradeLabel, SCOPE_COOKIES, type Remembered, type ScopeClass } from '@/lib/scope'
 
 type Classroom = ScopeClass
 export function WorkspaceShell({
   teacher = false,
+  projectorKey,
   admin = false,
   classes = [],
   initialSaved = {},
@@ -23,6 +25,7 @@ export function WorkspaceShell({
   children,
 }: {
   teacher?: boolean
+  projectorKey?: string
   admin?: boolean
   classes?: Classroom[]
   initialSaved?: Remembered
@@ -116,7 +119,7 @@ export function WorkspaceShell({
   // Collapsible sidebar (desktop); the preference stays on this device only.
   const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
-    if (teacher) setCollapsed(localStorage.getItem('d404.sidebar') === 'collapsed')
+    if (teacher) setCollapsed(localStorage.getItem('d404.sidebar') !== 'open')
   }, [teacher])
   const toggleRail = () => {
     const next = !collapsed
@@ -269,9 +272,10 @@ export function WorkspaceShell({
               <Corp /> <b>404</b>
             </Link>
           )}
+          {teacher && projectorKey && <ProjectorRemote storageKey={projectorKey} grades={[...new Set(classes.map(c => c.grade))]} classroomId={scope?.cls?.id ?? null} />}
           {teacher ? (
             <nav className="daily-tools" aria-label="Daily tools">
-              {teacherToolbar.map(([label, href, icon, classScoped, short]) => (
+              {cockpitToolbar.map(([label, href, icon, classScoped, short]) => (
                 <Link
                   key={href}
                   href={classScoped ? scoped(href) : href}
@@ -291,6 +295,13 @@ export function WorkspaceShell({
               <small>{identity}</small>
             </div>
           )}
+          {teacher && classes.length > 0 && <label className="cockpit-period">
+            <span className="sr-only">Active class period</span>
+            <select aria-label="Active class period" value={scope?.cls?.id ?? ''} onChange={e => choose(e.target.value)}>
+              <option value="" disabled>Choose period</option>
+              {classes.map(c => <option key={c.id} value={c.id}>{gradeLabel(c.grade)} · {periodLabel(c)}</option>)}
+            </select>
+          </label>}
           <div className="shell-controls">
             {teacher && classes.length > 0 && <SoundControl classes={classes.map((c) => ({ id: c.id, label: `${gradeLabel(c.grade)} · ${periodLabel(c)}` }))} current={scope?.cls?.id ?? null} />}
             {teacher && <small className="shell-identity">{identity}</small>}

@@ -149,3 +149,14 @@ details.more > summary { cursor: pointer; font-weight: 600; padding: .6rem 0; mi
 .workspace.staff .main > .scope-choice { margin: 0 0 1rem; padding: .5rem 0; flex-wrap: wrap; }
 @media(max-width:1080px) { .workspace.staff .daily-tools { flex: 1 1 100%; } .workspace.staff .daily-tools a { padding: .5rem .65rem; } }
 @media(max-width:640px) { .workspace.staff .daily-tools { gap: .25rem; flex-wrap: nowrap; } .workspace.staff .daily-tools a { min-width: 0; min-height: 50px; padding: .35rem .2rem; } .workspace.staff .daily-tools a span { font-size: .85rem; } }
+
+/* Persistent projector remote and daily classroom workflow. */
+.staff .workspace-bar{flex-wrap:wrap}
+.cockpit-projector{display:flex;align-items:center;gap:.2rem;flex-wrap:wrap;padding:.25rem;border:1px solid #30415c;border-radius:.6rem;background:#121e30}
+.cockpit-projector button,.cockpit-projector a{font:inherit;font-size:.8rem;font-weight:700;color:#bdcce0;border:1px solid transparent;background:transparent;border-radius:.4rem;padding:.45rem .5rem;text-decoration:none;cursor:pointer;white-space:nowrap}
+.cockpit-projector button:hover,.cockpit-projector a:hover{background:#263750;color:#fff}
+.cockpit-projector button[aria-pressed=true]{background:#125048;color:#bdf8df;border-color:#269c7a}
+.cockpit-projector button:disabled{opacity:.5;cursor:not-allowed}
+.cockpit-projector a{color:#ffd07b}
+.cockpit-period select{max-width:12rem;min-height:40px}
+@media(max-width:1000px){.cockpit-projector{order:5;width:100%}.staff .daily-tools{overflow-x:auto;max-width:100%}}
