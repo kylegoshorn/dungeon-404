@@ -2,6 +2,7 @@
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {openDb} from '../../src/lib/db.ts'
 import {schoolDate} from '../../src/lib/season/calendar.ts'
+import {awardXp} from '../../src/lib/game/engine.ts'
 if(process.env.QA_FIXTURE_LOCAL!=='1'||process.env.DATABASE_URL||process.env.VERCEL)throw Error('Local fictional fixture only')
 const db=await openDb()
 try{
@@ -15,6 +16,8 @@ try{
   await db.query("insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at) select $1,user_id,classroom_id,now()+interval '15 minutes',now()+interval '45 minutes' from students where classroom_id=$2",[session.id,c.id])
   await db.query("insert into bell_responses(session_id,student_id,original_response,response,deadline,status) values($1,$2,'Fictional live answer','Fictional live answer',now()+interval '15 minutes','on time')",[session.id,students[0].user_id])
   await db.query("insert into bell_checkins(session_id,student_id,reason) values($1,$2,'need help')",[session.id,students[1].user_id])
+  await db.tx(q=>awardXp(q,{studentId:students[0].user_id,delta:1,reason:'Fictional history one',actorId:teacher.id,requestId:crypto.randomUUID()}))
+  await db.tx(q=>awardXp(q,{studentId:students[0].user_id,delta:2,reason:'Fictional history two',actorId:teacher.id,requestId:crypto.randomUUID()}))
   mkdirSync('qa-artifacts/teach-live',{recursive:true});writeFileSync('qa-artifacts/teach-live/student-id.txt',String(students[0].user_id))
  }
  const cells=Array(32).fill(null);students.forEach((s,i)=>{cells[i]=s.user_id})
