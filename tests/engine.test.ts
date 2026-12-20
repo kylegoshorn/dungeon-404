@@ -72,6 +72,17 @@ test('XP undo rejects a stale revision even when newer awards return to the same
  assert.equal((await xpOf(s.user_id)).xp,0)
 })
 
+test('concurrent XP award and guarded undo serialize without losing a newer award',async()=>{
+ const s=await newStudent(db),requestId=uuid()
+ await db.tx(q=>awardXp(q,{studentId:s.user_id,delta:5,actorId:null,requestId}))
+ const [event]=await db.query<{id:string}>('select id::text from xp_events where request_id=$1',[requestId])
+ const version=await xpRevision(db,s.user_id)
+ const [undo,award]=await Promise.allSettled([db.tx(q=>undoXp(q,event.id,s.user_id,version)),db.tx(q=>awardXp(q,{studentId:s.user_id,delta:3,actorId:null}))])
+ assert.equal(award.status,'fulfilled')
+ assert.equal((await xpOf(s.user_id)).xp,undo.status==='fulfilled'?3:8)
+ if(undo.status==='rejected')assert.match(String(undo.reason),/XP changed in another tab/)
+})
+
 test('XP never goes below zero and out-of-range amounts are rejected', async () => {
   const s = await newStudent(db)
   await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 3, actorId: null }))
