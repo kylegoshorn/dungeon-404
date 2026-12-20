@@ -4,7 +4,8 @@
 //   2 database check: only that network's counted failures removed (other network, pending reservations, an
 //     individual student lockout and staff failures unchanged); audit row recorded
 //   3 a teacher's Account Security page has no network section
-//   4 the captured server-action request is replayed DIRECTLY (bypassing the UI) as a teacher, a student and with no
+//   4 (P2-H) the request must carry the reviewed failure count; a missing or stale count is refused
+//   5 the captured server-action request is replayed DIRECTLY (bypassing the UI) as a teacher, a student and with no
 //     session, and as an admin with confirm:false / a forged reference: every one refused, nothing changed or audited
 //
 // Usage (throwaway PostgreSQL from scripts/throwaway-postgres.sh, port 55432):
@@ -106,7 +107,14 @@ const cookie = token => [{ name: 'd404_session', value: token, url: B }, { name:
       await ipad.addCookies(cookie(session(adminId)))
       const p = await ipad.newPage(); await p.goto(`${B}/teacher/security`, { waitUntil: 'networkidle' })
       const s = p.locator('section.net-recovery'); await s.scrollIntoViewIfNeeded()
-      await s.screenshot({ path: OUT + 'admin-network-list-ipad.png' }); await ipad.close()
+      await s.screenshot({ path: OUT + 'admin-network-list-ipad.png' })
+      // P2-H: every visible control in the recovery section is a touch target of at least 48 x 48 CSS px
+      const boxes = await s.locator('button:visible, .btn:visible').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim().slice(0, 24), Math.round(r.width), Math.round(r.height)] }))
+      expect(boxes.length > 0, 'controls present')
+      const small = boxes.filter(([, w, h]) => w < 48 || h < 48)
+      expect(small.length === 0, 'touch targets under 48 px: ' + JSON.stringify(small))
+      await ipad.close()
+      return `${boxes.length} controls, smallest ${Math.min(...boxes.map(b => Math.min(b[1], b[2])))} px`
     })
 
     // 3 teacher: no network section
@@ -132,15 +140,17 @@ const cookie = token => [{ name: 'd404_session', value: token, url: B }, { name:
     }
     const studentToken = session(student[0])
     for (const [who, token, args, refusal] of [
-      ['teacher', session(teacherId), { ref, reason: 'Teacher attempting a direct call', confirm: true }, /Not authorized/],
-      ['student', studentToken, { ref, reason: 'Student attempting a direct call', confirm: true }, /Not authorized/],
-      ['no session', null, { ref, reason: 'Anonymous direct call', confirm: true }, /Not authorized/],
-      ['admin, confirm:false', session(adminId), { ref, reason: 'Admin without confirmation', confirm: false }, /Confirm the network recovery/],
-      ['admin, confirm:"true" (string)', session(adminId), { ref, reason: 'Admin with a string confirmation', confirm: 'true' }, /Confirm the network recovery/],
-      ['admin, no reason', session(adminId), { ref, reason: '', confirm: true }, /reason of 5 to 200/],
-      ['admin, forged reference (pending row)', session(adminId), { ref: sql(`select min(id) from login_attempts where bucket = 'pending:${NET}'`), reason: 'Forged reference test', confirm: true }, /no counted sign-in failures/],
-      ['admin, forged reference (student account row)', session(adminId), { ref: sql(`select min(id) from login_attempts where bucket = '${STUDENT_BUCKET}'`), reason: 'Forged reference test', confirm: true }, /no counted sign-in failures/],
-      ['admin, raw address as reference', session(adminId), { ref: NET, reason: 'Forged reference test', confirm: true }, /Choose a network/],
+      ['teacher', session(teacherId), { ref, reason: 'Teacher attempting a direct call', confirm: true, expected: 120 }, /Not authorized/],
+      ['student', studentToken, { ref, reason: 'Student attempting a direct call', confirm: true, expected: 120 }, /Not authorized/],
+      ['no session', null, { ref, reason: 'Anonymous direct call', confirm: true, expected: 120 }, /Not authorized/],
+      ['admin, confirm:false', session(adminId), { ref, reason: 'Admin without confirmation', confirm: false, expected: 120 }, /Confirm the network recovery/],
+      ['admin, confirm:"true" (string)', session(adminId), { ref, reason: 'Admin with a string confirmation', confirm: 'true', expected: 120 }, /Confirm the network recovery/],
+      ['admin, no reason', session(adminId), { ref, reason: '', confirm: true, expected: 120 }, /reason of 5 to 200/],
+      ['admin, forged reference (pending row)', session(adminId), { ref: sql(`select min(id) from login_attempts where bucket = 'pending:${NET}'`), reason: 'Forged reference test', confirm: true, expected: 120 }, /no counted sign-in failures/],
+      ['admin, forged reference (student account row)', session(adminId), { ref: sql(`select min(id) from login_attempts where bucket = '${STUDENT_BUCKET}'`), reason: 'Forged reference test', confirm: true, expected: 120 }, /no counted sign-in failures/],
+      ['admin, no reviewed count (P2-H)', session(adminId), { ref, reason: 'Admin without the reviewed count', confirm: true }, /Refresh the page and choose the network again/],
+      ['admin, stale reviewed count (P2-H)', session(adminId), { ref, reason: 'Admin with an outdated count', confirm: true, expected: 119 }, /changed since the page loaded/],
+      ['admin, raw address as reference', session(adminId), { ref: NET, reason: 'Forged reference test', confirm: true, expected: 120 }, /Choose a network/],
     ]) {
       await step(`direct server-action call refused: ${who}`, async () => {
         const before = [count(NET), count('pending:' + NET), count(STUDENT_BUCKET), audits()]
@@ -152,7 +162,7 @@ const cookie = token => [{ name: 'd404_session', value: token, url: B }, { name:
       })
     }
     await step('the same direct call as the administrator succeeds (control)', async () => {
-      const text = await replay(session(adminId), { ref, reason: 'Fictional direct-call control', confirm: true })
+      const text = await replay(session(adminId), { ref, reason: 'Fictional direct-call control', confirm: true, expected: 120 })
       expect(/"cleared":120/.test(text) && count(NET) === 0 && count('pending:' + NET) === 2, text.slice(-200))
       return 'cleared 120; pending reservations still 2'
     })

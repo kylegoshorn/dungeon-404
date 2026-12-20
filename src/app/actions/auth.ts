@@ -59,7 +59,7 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   const name = String(form.get('crawler') ?? '').trim().toLowerCase().slice(0, 20)
   const code = String(form.get('code') ?? '').trim()
   if (form.get('method') === 'name') return studentNameLogin(form, code)
-  if (!/^\d{4,10}$/.test(code)) return { error: 'Your access code is 4–10 digits.' }
+  if (!/^\d{4,10}$/.test(code)) return { error: 'Enter your numeric PIN (normally six digits, including any leading zero).' }
   const db = await getDb()
   const [u] = await db.query<{ id: string; password_hash: string; is_demo: boolean; crawler_name: string }>(`select u.id, u.password_hash, u.is_demo, coalesce(s.crawler_name,u.username) as crawler_name from app_users u left join students s on s.user_id = u.id
     where u.role = 'student' and u.active and (lower(s.crawler_name) = $1 or (s.user_id is null and lower(u.username) = $1))
