@@ -30,6 +30,7 @@ export async function attemptStudentPin<T extends {password_hash:string;crawler_
   // An ambiguous but correct PIN is not charged to either account; retain the network abuse limit.
   if(matches.length>1){await q.query('insert into login_attempts(bucket) values ($1)',[networkBucket]);return {status:'invalid'}}
   for(const bucket of buckets)await q.query('insert into login_attempts(bucket) values ($1)',[bucket])
+  if(Math.random()<0.05)await q.query(`delete from login_attempts where attempted_at < now() - interval '1 day'`)
   return {status:'invalid'}
  })
 }

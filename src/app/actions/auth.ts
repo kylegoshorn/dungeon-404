@@ -71,8 +71,8 @@ async function studentNameLogin(form:FormData,code:string):Promise<LoginState>{
  and lower(left(regexp_replace(trim(s.real_name),'^.*[[:space:]]+',''),1))=$2))
  order by u.id limit 13`,[name.first,name.initial])
  // Bounded hashing work; unusually large name collisions use the unique crawler-name fallback.
- if(candidates.length>12)return invalid
- const attempt=await attemptStudentPin(db,candidates,code,`student:${await clientIp()}`)
+ // Oversized collision groups cannot be resolved by PIN, but still count against the network limit.
+ const attempt=await attemptStudentPin(db,candidates.length>12?[]:candidates,code,`student:${await clientIp()}`)
  if(attempt.status==='locked')return {error:'Too many attempts. Try again in a few minutes or ask your teacher.'}
  if(attempt.status==='invalid')return invalid
  const u=attempt.student

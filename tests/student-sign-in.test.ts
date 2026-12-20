@@ -32,6 +32,8 @@ test('student sign-in records only failures and enforces existing per-account li
   assert.equal((await attemptStudentPin(db,[a,duplicate],'482915','student:fictional-network')).status,'invalid')
   assert.equal(await count(studentBucket(a.crawler_name)),0)
   assert.equal(await count(studentBucket(duplicate.crawler_name)),0)
+  assert.equal((await attemptStudentPin(db,[],'111111','student:oversized-group')).status,'invalid')
+  assert.equal(await count('student:oversized-group'),1)
   assert.equal((await attemptStudentPin(db,[a],'111111','student:fictional-network',a.crawler_name)).status,'invalid')
   assert.equal(await count(studentBucket(a.crawler_name)),1)
   assert.equal(await count(studentBucket(b.crawler_name)),0)
