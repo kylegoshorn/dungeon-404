@@ -4,19 +4,23 @@ import { revalidatePath } from 'next/cache'
 import { getDb, type Queryable } from '@/lib/db'
 import { assertRole, rateLimited, type SessionUser } from '@/lib/auth'
 import { GameError } from '@/lib/game/engine'
-import { intakeReady, previewRoster, commitRoster, type Plan, type Receipt, type SignInCard, type Decision } from '@/lib/intake/roster'
+import type { PreparedPin } from '@/lib/security/pin-policy'
+import { intakeReady, previewRoster, commitRoster, prepareRosterPins, type Plan, type Receipt, type SignInCard, type Decision } from '@/lib/intake/roster'
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string; retry?: boolean }
 const NOT_READY = 'Roster import is not activated on this database yet (migration 060 pending review).'
 
-async function staff<T>(bucket: string, max: number, fn: (q: Queryable, user: SessionUser) => Promise<T>, retryable = false): Promise<Result<T>> {
+async function staff<T, P = undefined>(bucket: string, max: number, fn: (q: Queryable, user: SessionUser, prepared: P) => Promise<T>, retryable = false,
+  prepare?: (db: Queryable, user: SessionUser) => Promise<P>): Promise<Result<T>> {
   try {
     const user = await assertRole('teacher', 'admin')
     if (await rateLimited(`${bucket}:${user.id}`, max, 1)) return { ok: false, error: 'Too many requests in one minute.' }
     const db = await getDb()
+    // P2-H: slow work (PIN hashing) happens here, with no transaction or lock held; fn re-checks everything inside.
+    const prepared = prepare && (await intakeReady(db)) ? await prepare(db, user) : (undefined as P)
     const data = await db.tx(async q => {
       if (!(await intakeReady(q))) throw new GameError(NOT_READY, 503)
-      return fn(q, user)
+      return fn(q, user, prepared)
     })
     revalidatePath('/teacher', 'layout')
     return { ok: true, data }
@@ -40,10 +44,10 @@ export async function previewRosterAction(form: FormData): Promise<Result<{ impo
 }
 
 export async function commitRosterAction(input: { importId: string; requestId: string; decisions: Record<string, Decision>; deactivateMissing: boolean; confirm: boolean }): Promise<Result<{ receipt: Receipt; cards: SignInCard[]; replayed: boolean }>> {
-  return staff('roster-commit', 10, async (q, user) => {
+  const decisions: Record<string, Decision> = {}
+  for (const [k, v] of Object.entries(input?.decisions ?? {}).slice(0, 600)) if (/^\d{1,4}$/.test(k) && ['skip', 'accept', 'create'].includes(v)) decisions[k] = v
+  return staff('roster-commit', 10, async (q, user, pins: PreparedPin[]) => {
     if (input?.confirm !== true) throw new GameError('Confirm the preview before importing.')
-    const decisions: Record<string, Decision> = {}
-    for (const [k, v] of Object.entries(input.decisions ?? {}).slice(0, 600)) if (/^\d{1,4}$/.test(k) && ['skip', 'accept', 'create'].includes(v)) decisions[k] = v
-    return commitRoster(q, user, { importId: String(input.importId), requestId: String(input.requestId), decisions, deactivateMissing: input.deactivateMissing === true })
-  }, true)
+    return commitRoster(q, user, { importId: String(input.importId), requestId: String(input.requestId), decisions, deactivateMissing: input.deactivateMissing === true }, pins)
+  }, true, async (db, user) => input?.confirm === true ? prepareRosterPins(db, user, { importId: String(input.importId), decisions }) : [])
 }

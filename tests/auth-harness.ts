@@ -96,7 +96,7 @@ type P2F = {
   signInStudent(db: Db, c: Candidate[], pin: string, net: string, o: SignInOpts & { tokenHash: string }): Promise<{ status: string; student?: Candidate; reason?: string }>
   createVerifiedSession(db: Db, a: { userId: string; passwordHash: string; roles: string[]; tokenHash: string }): Promise<boolean>
   prepareStudentCodes(ids: string[]): Promise<{ id: string; code: string; hash: string }[]>
-  replaceStudentCodes(q: Queryable, u: SessionUser, ids: string[], p: unknown): Promise<{ id: string; code: string }[]>
+  replaceStudentCodes(q: Queryable, u: SessionUser, ids: string[], p: unknown, o?: { confirm?: boolean }): Promise<{ id: string; code: string }[]>
   prepareTeacherRecovery(): Promise<{ temp: string; hash: string }>
   recoverTeacher(q: Queryable, u: SessionUser, id: string, reason: string, p: unknown): Promise<{ temporaryPassword: string }>
 }
@@ -114,7 +114,7 @@ export function p2fImpl(p: P2F, kind: 'reference' | 'production', extra: Partial
       await opts.beforeFinalize?.()
       return p.createVerifiedSession(db, { userId: u.id, passwordHash: u.password_hash, roles: ['teacher', 'admin', 'team_teacher'], tokenHash: newToken() })
     },
-    async bulkReplace(db, actor, ids) { const prepared = await p.prepareStudentCodes(ids); return db.tx(q => p.replaceStudentCodes(q, actor, ids, prepared)) },
+    async bulkReplace(db, actor, ids) { const prepared = await p.prepareStudentCodes(ids); return db.tx(q => p.replaceStudentCodes(q, actor, ids, prepared, { confirm: true })) },   // P2-H: bulk needs confirm
     async recover(db, actor, teacherId, reason) { const prepared = await p.prepareTeacherRecovery(); return db.tx(q => p.recoverTeacher(q, actor, teacherId, reason, prepared)) },
   }
 }

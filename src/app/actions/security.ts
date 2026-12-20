@@ -18,7 +18,7 @@ export async function securityAction(action: string, payload: Record<string, unk
     const recovery = action === 'recover-teacher' && user.role === 'admin' ? await prepareTeacherRecovery() : null
     const result = await db.tx(async q => {
       if (action === 'clear-lockout') return clearStudentLockout(q, user, String(payload.studentId), String(payload.reason ?? ''))
-      if (action === 'replace-codes') return replaceStudentCodes(q, user, ids, codes)
+      if (action === 'replace-codes') return replaceStudentCodes(q, user, ids, codes, { confirm: payload.confirm === true })
       if (action === 'recover-teacher') return recoverTeacher(q, user, String(payload.teacherId), String(payload.reason ?? ''), recovery ?? { temp: '', hash: '' })
       throw new Error('Unknown security action')
     })

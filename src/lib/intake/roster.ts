@@ -11,7 +11,8 @@ import type { SessionUser } from '../auth.ts'
 import { GameError, audit } from '../game/engine.ts'
 import { staffClassrooms } from '../access.ts'
 import { demoModeEnabled } from '../access-policy.ts'
-import { hashSecret } from '../seed.ts'
+import { prepareNewPins, markSixDigit, type PreparedPin } from '../security/pin-policy.ts'
+import { groupKey, groupKeysOf, lockNameGroups } from '../security/name-group.ts'
 import { readXlsx } from './xlsx.ts'
 import { openEnrollment, transferStudent, setStudentActive } from './enrollment.ts'
 
@@ -396,7 +397,31 @@ async function saveContacts(q: Queryable, studentId: string, email: string | nul
  * Applies a previewed import. Requires the preview's id, the teacher's per-row decisions for ambiguous rows,
  * and a request id (replays return the stored receipt; codes are only returned the first time).
  */
-export async function commitRoster(q: Queryable, user: SessionUser, input: { importId: string; requestId: string; decisions?: Record<string, Decision>; deactivateMissing?: boolean }) {
+const createsAccount = (p: PlanRow, decision: Decision | 'skip') =>
+  p.status === 'new' || (p.status === 'ambiguous' && decision === 'create')
+
+/**
+ * P2-H Part 5, step 1 (NO transaction): one six-digit PIN per account this commit will create, generated from the CSPRNG
+ * and hashed in bounded chunks through the shared hashing admission, so neither ROSTER_LOCK nor any row lock is held
+ * while scrypt runs and student sign-ins keep their hashing capacity. commitRoster re-plans inside its transaction and
+ * refuses (409) if the plan changed, so the count prepared here is the count it uses.
+ */
+export async function prepareRosterPins(q: Queryable, user: SessionUser, input: { importId: string; decisions?: Record<string, Decision> }): Promise<PreparedPin[]> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.importId)) return []
+  const [imp] = await q.query<{ rows: RosterRow[]; actor_id: string; status: string }>('select rows, actor_id, status from roster_imports where id = $1', [input.importId])
+  if (!imp || imp.actor_id !== user.id || imp.status !== 'preview') return []
+  const plan = await buildPlan(q, user, imp.rows)
+  const n = plan.rows.filter(p => createsAccount(p, (input.decisions ?? {})[String(p.line)] ?? 'skip')).length
+  return prepareNewPins(n)
+}
+
+/** The same-name group a fictional legacy-identity demo account joins (mirrors the candidate query's real_name rule). */
+function demoRealNameKey(name: string) {
+  const t = name.trim(), f = t.split(' ')[0], i = t.replace(/^.*\s+/su, '').slice(0, 1)
+  return f && i ? groupKey(f, i) : null
+}
+
+export async function commitRoster(q: Queryable, user: SessionUser, input: { importId: string; requestId: string; decisions?: Record<string, Decision>; deactivateMissing?: boolean }, pins: PreparedPin[] = []) {
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   if (!UUID.test(input.importId) || !UUID.test(input.requestId)) throw new GameError('Invalid import request')
   await q.query('select pg_advisory_xact_lock($1)', [ROSTER_LOCK])
@@ -415,6 +440,23 @@ export async function commitRoster(q: Queryable, user: SessionUser, input: { imp
   const decisions = input.decisions ?? {}
   const rowsByLine = new Map(imp.rows.map(r => [r.line, r]))
   const isDemo = demoModeEnabled()
+
+  // P2-H: PINs were prepared before the transaction (prepareRosterPins); never hash here.
+  const creating = plan.rows.filter(p => p.status !== 'error' && p.status !== 'outside' && createsAccount(p, decisions[String(p.line)] ?? 'skip'))
+  if (pins.length < creating.length) throw new GameError('The new student PINs were not prepared. Preview the roster again before importing.', 409)
+  const pinQueue = [...pins]
+  // P2-H Part 3, level 0: every same-name group this import adds a member to (new accounts and reactivations), locked
+  // once, sorted, before any row lock. In-flight name sign-ins of those groups finalize before or after the import.
+  const groups: string[] = []
+  for (const p of creating) {
+    if (p.firstName && p.lastInitial) groups.push(groupKey(p.firstName, p.lastInitial))
+    else if (isDemo) { const k = demoRealNameKey(p.name); if (k) groups.push(k) }
+  }
+  const existing = plan.rows.filter(p => p.existingId && p.status !== 'error' && p.status !== 'outside').map(p => p.existingId!)
+  const inactive = existing.length ? (await q.query<{ id: string }>('select id from app_users where id = any($1::uuid[]) and not active', [existing])).map(r => r.id) : []
+  groups.push(...await groupKeysOf(q, inactive))
+  await lockNameGroups(q, groups)
+  const createdIds: string[] = []
   const contacts = (await hasContacts(q)) && !(await identityMinimized(q))
   const cards: SignInCard[] = []
   const receipt: Receipt = { importId: imp.id, requestId: input.requestId, committedAt: new Date().toISOString(), fileName: imp.file_name,
@@ -438,8 +480,9 @@ export async function commitRoster(q: Queryable, user: SessionUser, input: { imp
     }
 
     if (p.status === 'new' || (p.status === 'ambiguous' && decision === 'create')) {
-      const tag = await uniqueTag(q), code = String(randomInt(100000, 1000000))
-      const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,$3) returning id`, [tag, hashSecret(code), isDemo])
+      const tag = await uniqueTag(q), pin = pinQueue.shift()!, code = pin.code
+      const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,$3) returning id`, [tag, pin.hash, isDemo])
+      createdIds.push(u.id)
       if (p.firstName && p.lastInitial) {
         // Minimized: no school ID (student_code keeps its internal generated default), no surname, no contacts.
         await q.query(`insert into students(user_id, classroom_id, real_name, first_name, last_initial, crawler_name, prefs) values ($1,$2,$3,$4,$5,$6,$7::jsonb)`,
@@ -472,6 +515,7 @@ export async function commitRoster(q: Queryable, user: SessionUser, input: { imp
     note(p, outcomes.join(', ') || 'no change')
   }
 
+  await markSixDigit(q, createdIds)
   if (input.deactivateMissing) {
     for (const m of [...plan.notInFile].sort((a, b) => a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0)) if (await setStudentActive(q, user.id, m.userId, false, { importId: imp.id })) receipt.deactivated++
   }

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
 import { freshDb, uuid, legacyIdentity } from './helpers.ts'
-import { parseRoster, previewRoster, commitRoster, normalizeId, normalizeGrade, normalizePeriod, TEMPLATE_CSV } from '../src/lib/intake/roster.ts'
+import { parseRoster, previewRoster, commitRoster, prepareRosterPins, normalizeId, normalizeGrade, normalizePeriod, TEMPLATE_CSV } from '../src/lib/intake/roster.ts'
 import { readXlsx } from '../src/lib/intake/xlsx.ts'
 import { enrollmentHistory, transferStudent, setStudentActive } from '../src/lib/intake/enrollment.ts'
 import { scryptSync, timingSafeEqual } from 'node:crypto'
@@ -32,7 +32,11 @@ async function setup(db: Db) {
 }
 const csv = (rows: string[]) => Buffer.from(['student_id,first_name,last_name,grade,period,school_email,canvas_user_id', ...rows].join('\n'))
 const preview = (db: Db, u: SessionUser, b: Buffer) => db.tx(q => previewRoster(q, u, { fileName: 'roster.csv', bytes: b }))
-const commit = (db: Db, u: SessionUser, importId: string, extra: Record<string, unknown> = {}) => db.tx(q => commitRoster(q, u, { importId, requestId: uuid(), ...extra }))
+// P2-H: PINs are prepared (hashed) before the commit transaction, exactly as commitRosterAction does.
+const commit = async (db: Db, u: SessionUser, importId: string, extra: Record<string, unknown> = {}) => {
+  const pins = await prepareRosterPins(db, u, { importId, decisions: extra.decisions as never })
+  return db.tx(q => commitRoster(q, u, { importId, requestId: uuid(), ...extra }, pins))
+}
 const byLine = (plan: { rows: { line: number }[] }, line: number) => plan.rows.find(r => r.line === line) as any
 
 test('roster: parsing, normalization, template and header aliases', () => {
@@ -133,7 +137,8 @@ test('roster: request replay returns the receipt without codes; stale previews a
     const { teacher, other, p1 } = await setup(db)
     const { importId } = await preview(db, teacher, csv([`62001,Gale,Replay,6,${p1},,`]))
     const requestId = uuid()
-    const a = await db.tx(q => commitRoster(q, teacher, { importId, requestId }))
+    const pins = await prepareRosterPins(db, teacher, { importId })
+    const a = await db.tx(q => commitRoster(q, teacher, { importId, requestId }, pins))
     const b = await db.tx(q => commitRoster(q, teacher, { importId, requestId }))
     assert.equal(b.replayed, true); assert.equal(b.cards.length, 0); assert.equal(b.receipt.created, a.receipt.created)
     await assert.rejects(() => db.tx(q => commitRoster(q, other, { importId, requestId })), /Invalid import/)

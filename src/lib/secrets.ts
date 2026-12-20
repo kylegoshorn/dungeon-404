@@ -70,11 +70,15 @@ export async function hashSecretAsync(secret: string) {
 /** A well-formed hash nothing matches: keeps "no candidates" as slow as a real check. */
 export const DUMMY_HASH = `scrypt$${SCRYPT_N}$${Buffer.alloc(16).toString('base64')}$${Buffer.alloc(32).toString('base64')}`
 
-/** New student access codes: 6 random digits from a CSPRNG, never a trivially guessable pattern. */
+/**
+ * New student access codes: exactly 6 random digits from a CSPRNG over 000000–999999 (leading zeros kept: always a
+ * string), never a trivially guessable pattern. Same as security/pin-policy.ts newStudentPin.
+ */
 export function newAccessCode() {
-  for (;;) { const c = String(crypto.randomInt(100000, 1000000)); if (!weakCode(c)) return c }
+  for (;;) { const c = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0'); if (!weakCode(c)) return c }
 }
-export const NEW_CODE = /^\d{6,10}$/
+/** P2-H: exactly six digits for every new or reset student PIN (was 6–10). */
+export const NEW_CODE = /^\d{6}$/
 export function weakCode(c: string) {
   if (/^(\d)\1+$/.test(c)) return true
   const up = '01234567890123456789', down = '98765432109876543210'

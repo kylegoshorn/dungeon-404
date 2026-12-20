@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { freshDb, uuid } from './helpers.ts'
 import { bellWeek, openWindow, submit } from './helpers-bell.ts'
-import { previewRoster, commitRoster } from '../src/lib/intake/roster.ts'
+import { previewRoster, commitRoster, prepareRosterPins } from '../src/lib/intake/roster.ts'
 import { identityMinimized, cleanFirstName, cleanLastInitial } from '../src/lib/identity.ts'
 import { weeklyLedger } from '../src/lib/grading/ledger.ts'
 import { schoolGeminiCsv, nameCollisions } from '../src/lib/grading/school-gemini-csv.ts'
@@ -14,7 +14,10 @@ import type { SessionUser } from '../src/lib/auth.ts'
 type Db = Awaited<ReturnType<typeof freshDb>>
 const file = (header: string, rows: string[]) => Buffer.from([header, ...rows].join('\n'))
 const preview = (db: Db, u: SessionUser, b: Buffer) => db.tx(q => previewRoster(q, u, { fileName: 'roster.csv', bytes: b }))
-const commit = (db: Db, u: SessionUser, importId: string, decisions?: Record<string, 'skip' | 'create' | 'accept'>) => db.tx(q => commitRoster(q, u, { importId, requestId: uuid(), decisions }))
+const commit = async (db: Db, u: SessionUser, importId: string, decisions?: Record<string, 'skip' | 'create' | 'accept'>) => {
+  const pins = await prepareRosterPins(db, u, { importId, decisions })   // P2-H: hashed before the transaction
+  return db.tx(q => commitRoster(q, u, { importId, requestId: uuid(), decisions }, pins))
+}
 
 async function setup(db: Db) {
   const [t] = await db.query<{ id: string }>(`insert into app_users(role,username,display_name) values ('teacher','min-t-${Date.now() % 1e6}','T') returning id`)

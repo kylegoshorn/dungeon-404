@@ -1,7 +1,6 @@
 'use server'
 // Teacher/admin actions. Every action: (1) requires a staff session, (2) checks that each classroom,
 // student, objective or event belongs to that staff member, (3) runs in one transaction, (4) writes audit.
-import { identityMinimized, cleanFirstName, cleanLastInitial, minimalName } from '@/lib/identity'
 import { createHash, randomInt } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { getDb, j, LOCKS, type Queryable, type Row } from '@/lib/db'
@@ -13,12 +12,13 @@ import {
 import { recordHelp, undoHelp, setHelpExempt, setHelpOverride } from '@/lib/game/help'
 import { normalizeConfig } from '@/lib/game/config'
 import { assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent, SEAT_LAYOUT } from '@/lib/teacher-data'
-import { hashSecret, wipeAll, seedAll } from '@/lib/seed'
-import { NEW_CODE, weakCode } from '@/lib/secrets'
+import { wipeAll, seedAll } from '@/lib/seed'
+import { prepareStudentPin, type PreparedPin } from '@/lib/security/pin-policy'
+import { createStudent } from '@/lib/intake/create-student'
 import { prepareStudentCode, setStudentCode } from '@/lib/security/accounts'
 import { FLOORS } from '@/lib/content/world'
 import { startSeason } from '@/lib/season/rollover'
-import { openEnrollment, transferStudent, setStudentActive } from '@/lib/intake/enrollment'
+import { transferStudent, setStudentActive } from '@/lib/intake/enrollment'
 
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -139,34 +139,13 @@ export async function grantBoxAction(studentIds: string[], boxId: string, reason
 }
 
 // ------------------------------------------------------------------ roster management (fictional students only)
-const CRAWLER = /^[A-Za-z0-9_-]{3,20}$/
 export async function createStudentAction(input: { classroomId: string; realName: string; crawlerName: string; code: string }) {
-  return run(async (q, user) => {
-    await assertClassroom(q, user, input.classroomId)
-    let real = input.realName.trim().replace(/\s+/g, ' ')
-    let minimal: { first: string; initial: string } | null = null
-    if (await identityMinimized(q)) {
-      // Only a first name and a last initial are stored (never a full surname).
-      const m = /^(.+?)\s+(\S)\.?$/u.exec(real)
-      if (!m) throw new GameError('Enter the first name and last initial only, for example "Ana R."')
-      minimal = { first: cleanFirstName(m[1]), initial: cleanLastInitial(m[2]) }
-      real = minimalName(minimal.first, minimal.initial)
-    }
-    if (real.length < 2 || real.length > 80) throw new GameError('Name must be 2–80 characters')
-    if (!CRAWLER.test(input.crawlerName)) throw new GameError('Crawler name: 3–20 letters, numbers, - or _')
-    if (!NEW_CODE.test(input.code) || weakCode(input.code)) throw new GameError('New login codes are 6–10 digits and not a simple pattern like 123456')
-    const [dup] = await q.query('select 1 from app_users where lower(username) = lower($1)', [input.crawlerName])
-    if (dup) throw new GameError('That crawler name is taken')
-    const [u] = await q.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,$3) returning id`, [input.crawlerName, hashSecret(input.code), demoModeEnabled()])
-    // S13-1: real accounts on a deployment with demo mode off must not be flagged is_demo (demo accounts cannot sign in there).
-    if (minimal) await q.query(`insert into students(user_id, classroom_id, real_name, first_name, last_initial, crawler_name, prefs) values ($1,$2,$3,$4,$5,$6,'{"onboarding":"pending"}'::jsonb)`, [u.id, input.classroomId, real, minimal.first, minimal.initial, input.crawlerName])
-    else await q.query(`insert into students(user_id, classroom_id, real_name, crawler_name, prefs) values ($1,$2,$3,$4,'{"onboarding":"pending"}'::jsonb)`, [u.id, input.classroomId, real, input.crawlerName])
-    await openEnrollment(q, u.id, input.classroomId, 'manual', user.id)
-    for (const d of ['frame-standard-issue', 'bg-holding-cell', 'title-the-unproven', 'title-freshly-spawned']) await q.query(`insert into inventory(student_id, content_id, source) values ($1,$2,'starter') on conflict do nothing`, [u.id, d])
-    await q.query(`insert into announcements(student_id, kind, headline, body, expression) values ($1,'welcome','WELCOME, CRAWLER','Welcome to Dungeon 404. Education is mandatory. Escape not found.','excited')`, [u.id])
-    await audit(q, user.id, 'student.create', 'student', u.id, { classroomId: input.classroomId })
-    return { id: u.id }
-  })
+  // P2-H: the six-digit rule is enforced here on the server and the PIN is hashed BEFORE the transaction opens
+  // (bounded by the shared hashing admission); createStudent re-checks authorization and uniqueness inside it.
+  if (!(await assertRole('teacher', 'admin').catch(() => null))) return { ok: false as const, error: 'Your session expired. Please sign in again.' }
+  let pin: PreparedPin
+  try { pin = await prepareStudentPin(input.code) } catch (e) { return { ok: false as const, error: e instanceof GameError ? e.message : 'Invalid PIN' } }
+  return run((q, user) => createStudent(q, user, input, pin, { isDemo: demoModeEnabled() }))
 }
 
 export async function resetCodeAction(studentId: string, code: string) {

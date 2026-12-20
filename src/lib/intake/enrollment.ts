@@ -3,6 +3,7 @@
 // assertClassroom); these helpers only write. When migration 060 is absent they fall back to the pre-060 behavior.
 import type { Queryable, Row } from '../db.ts'
 import { audit } from '../game/engine.ts'
+import { lockGroupsOf } from '../security/name-group.ts'
 
 export type EnrollReason = 'initial' | 'import' | 'returning' | 'transfer' | 'manual' | 'deactivated'
 export type EndReason = 'transfer' | 'deactivated' | 'import'
@@ -53,6 +54,9 @@ export async function transferStudent(q: Queryable, actorId: string, studentId: 
 
 /** Deactivate (sign-in off, sessions ended, history kept) or restore. Never deletes anything. */
 export async function setStudentActive(q: Queryable, actorId: string, studentId: string, active: boolean, opts: { importId?: string | null } = {}) {
+  // P2-H: restoring a student adds them back to their same-name group, so that group's lock comes first (level 0);
+  // callers that restore several students lock every group up front (setStudentsActive, commitRoster).
+  if (active) await lockGroupsOf(q, [studentId])
   // P2-F: the account row is locked first (FOR UPDATE), so a sign-in finalizing right now either commits its session
   // before this (and the delete below removes it) or waits and then sees the account inactive.
   const [u] = await q.query<{ active: boolean; classroom_id: string }>('select u.active, s.classroom_id from app_users u join students s on s.user_id = u.id where u.id = $1 for update of u', [studentId])

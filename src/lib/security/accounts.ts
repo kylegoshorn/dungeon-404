@@ -5,7 +5,8 @@ import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertClassroom, assertStudents } from '../access.ts'
 import { audit, GameError } from '../game/engine.ts'
-import { admitHashJobs, hashSecretAsync, NEW_CODE, newAccessCode, tempPassword, verifySecretAsync, weakCode } from '../secrets.ts'
+import { admitHashJobs, hashSecretAsync, tempPassword, verifySecretAsync } from '../secrets.ts'
+import { markSixDigit, pinPolicyReady, PIN_STATUS_SQL, prepareNewPins, prepareStudentPin, type PinStatus } from './pin-policy.ts'
 import { ACCOUNT_LIMIT, lockBuckets, lockStudentAccounts, lockUserRow, NETWORK_LIMIT, studentBucket, WINDOW_MINUTES } from './login-locks.ts'
 
 // P2-F: every credential change hashes BEFORE its write transaction (prepare*), then changes the credential inside a
@@ -25,15 +26,33 @@ export async function noteStudentCode(q: Queryable, userId: string, code: string
   if (code.length < 6) await q.query('update app_users set short_code_seen_at = coalesce(short_code_seen_at, now()) where id = $1', [userId])
 }
 
-export type SecurityRow = { id: string; name: string; crawler: string; shortCode: boolean; locked: boolean; attempts: number }
+export type SecurityRow = { id: string; name: string; crawler: string; shortCode: boolean; locked: boolean; attempts: number; pin: PinStatus }
 /** One class's sign-in status: who still uses a short code, who is currently locked out. */
 export async function classSecurity(q: Queryable, user: SessionUser, classroomId: string): Promise<SecurityRow[]> {
   staff(user); await assertClassroom(q, user, classroomId)
-  const rows = await q.query<{ id: string; name: string; crawler: string; short: boolean; attempts: number }>(
-    `select s.user_id as id, s.real_name as name, s.crawler_name as crawler, u.short_code_seen_at is not null as short,
+  const pinSql = (await pinPolicyReady(q)) ? PIN_STATUS_SQL : `case when u.is_demo then 'demo' when u.short_code_seen_at is not null then 'legacy-short' else 'unknown' end`
+  const rows = await q.query<{ id: string; name: string; crawler: string; short: boolean; attempts: number; pin: PinStatus }>(
+    `select s.user_id as id, s.real_name as name, s.crawler_name as crawler, u.short_code_seen_at is not null as short, ${pinSql} as pin,
        (select count(*)::int from login_attempts a where a.bucket = 'student-name:' || lower(s.crawler_name) and a.attempted_at > now() - make_interval(mins => $2::int)) as attempts
      from students s join app_users u on u.id = s.user_id where s.classroom_id = $1 and u.active order by s.real_name`, [classroomId, STUDENT_LOCK.minutes])
-  return rows.map(r => ({ id: r.id, name: r.name, crawler: r.crawler, shortCode: r.short, attempts: r.attempts, locked: r.attempts >= STUDENT_LOCK.max }))
+  return rows.map(r => ({ id: r.id, name: r.name, crawler: r.crawler, shortCode: r.short, attempts: r.attempts, locked: r.attempts >= STUDENT_LOCK.max, pin: r.pin }))
+}
+
+export type PinReadiness = { real: number; sixDigit: number; legacyShort: number; unknown: number; needsReplacement: number }
+/**
+ * P2-H launch readiness: active real (non-demo) student accounts in this staff member's classes (every class for an
+ * administrator) by PIN status. Classroom launch requires needsReplacement = 0. Null until migration 080 is applied.
+ */
+export async function pinReadiness(q: Queryable, user: SessionUser): Promise<PinReadiness | null> {
+  staff(user)
+  if (!(await pinPolicyReady(q))) return null
+  const [r] = await q.query<{ real: number; six: number; short: number; unknown: number }>(`select count(*)::int as real,
+      count(*) filter (where u.pin_six_digit_at is not null)::int as six,
+      count(*) filter (where u.pin_six_digit_at is null and u.short_code_seen_at is not null)::int as short,
+      count(*) filter (where u.pin_six_digit_at is null and u.short_code_seen_at is null)::int as unknown
+    from students s join app_users u on u.id = s.user_id join classrooms c on c.id = s.classroom_id
+    where u.role = 'student' and u.active and not u.is_demo and ($1 = 'admin' or c.teacher_id = $2)`, [user.role, user.id])
+  return { real: r.real, sixDigit: r.six, legacyShort: r.short, unknown: r.unknown, needsReplacement: r.short + r.unknown }
 }
 
 /** Clear a student's sign-in lockout (the per-name attempt window). The device/IP limit is untouched. */
@@ -116,7 +135,9 @@ export async function clearNetworkLockout(q: Queryable, user: SessionUser, input
 export type PreparedCode = { id: string; code: string; hash: string }
 export async function prepareStudentCodes(studentIds: string[]): Promise<PreparedCode[]> {
   const ids = [...new Set(studentIds)].sort().slice(0, 200)
-  return Promise.all(ids.map(async id => { const code = newAccessCode(); return { id, code, hash: await hashSecretAsync(code) } }))
+  // P2-H: six-digit CSPRNG PINs, hashed in bounded chunks through the shared hashing admission, no transaction open.
+  const pins = await prepareNewPins(ids.length)
+  return ids.map((id, i) => ({ id, code: pins[i].code, hash: pins[i].hash }))
 }
 
 /**
@@ -124,10 +145,13 @@ export async function prepareStudentCodes(studentIds: string[]): Promise<Prepare
  * hand out; only the hash is stored and the audit log never contains a code. Old sessions are signed out.
  * `prepared` comes from prepareStudentCodes, called before the transaction.
  */
-export async function replaceStudentCodes(q: Queryable, user: SessionUser, studentIds: string[], prepared: PreparedCode[]) {
+export async function replaceStudentCodes(q: Queryable, user: SessionUser, studentIds: string[], prepared: PreparedCode[], opts: { confirm?: boolean } = {}) {
   staff(user)
   const ids = [...new Set(studentIds)].sort().slice(0, 200)
   if (!ids.length) throw new GameError('Choose at least one student')
+  // P2-H: replacing more than one student's PIN needs an explicit confirmation in the request itself (the browser
+  // confirmation dialog alone is not trusted).
+  if (ids.length > 1 && opts.confirm !== true) throw new GameError('Confirm the replacement of every selected student’s PIN')
   const byId = new Map(prepared.map(p => [p.id, p]))
   if (ids.some(id => !byId.has(id))) throw new GameError('New codes were not prepared for every student')
   await assertStudents(q, user, ids)
@@ -143,14 +167,15 @@ export async function replaceStudentCodes(q: Queryable, user: SessionUser, stude
     await q.query('delete from login_attempts where bucket = $1', [studentBucket(s.crawler)])
     out.push({ id: s.id, name: s.name, crawler: s.crawler, code: p.code })
   }
+  await markSixDigit(q, ids)
   await audit(q, user.id, 'security.code.replace', 'student', ids.length === 1 ? ids[0] : 'bulk', { count: ids.length, studentIds: ids })
   return out.sort((a, b) => a.name.localeCompare(b.name))
 }
 
 /** A teacher-chosen code for one student, validated and hashed outside any transaction. */
-export async function prepareStudentCode(code: string) {
-  if (!NEW_CODE.test(code) || weakCode(code)) throw new GameError('New login codes are 6–10 digits and not a simple pattern like 123456')
-  return { hash: await hashSecretAsync(code) }
+export async function prepareStudentCode(code: unknown) {
+  // P2-H: exactly six digits (leading zeros kept), validated here on the server; hashed with bounded admission.
+  return { hash: (await prepareStudentPin(code)).hash }
 }
 /** Individual student code change (Student tools). The caller authorizes; old sessions are signed out. */
 export async function setStudentCode(q: Queryable, studentId: string, prepared: { hash: string }) {
@@ -158,6 +183,7 @@ export async function setStudentCode(q: Queryable, studentId: string, prepared: 
   if (!row || row.role !== 'student') throw new GameError('Student not found', 404)
   await q.query('update app_users set password_hash = $2 where id = $1', [studentId, prepared.hash])
   if (await securityReady(q)) await q.query('update app_users set short_code_seen_at = null, credential_changed_at = now() where id = $1', [studentId])
+  await markSixDigit(q, [studentId])
   await q.query('delete from sessions where user_id = $1', [studentId])
 }
 

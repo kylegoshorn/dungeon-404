@@ -50,7 +50,7 @@ test('P2-F: an individual PIN change (Student tools) during verification prevent
 test('P2-F: an East Time-only student whose code is reset during verification gets no session', () => withDb(async db => {
   const owner = await actorOf(db, 'admin')
   const t = { id: await db.tx(q => et.createTeam(q, owner, 'Fictional P2-F team')) }
-  const member = await db.tx(q => et.addNewMember(q, owner, t.id, 'Fictional', 'Q'))
+  const member = await et.prepareMemberCode().then(pin => db.tx(q => et.addNewMember(q, owner, t.id, 'Fictional', 'Q', pin)))
   const [u] = await db.query<{ id: string; password_hash: string; username: string }>('select id, password_hash, username from app_users where id = $1', [member.userId])
   const candidate = { id: u.id, password_hash: u.password_hash, crawler_name: u.username }
   const code = await et.prepareMemberCode()
@@ -69,7 +69,7 @@ test('P2-F: a staff password verified before the account is disabled or reset ca
   const owner = await actorOf(db, 'admin')
   await db.query("insert into east_time_mail(id, allowed_domain) values (true, 'school.example') on conflict (id) do update set allowed_domain = 'school.example'")
   const teacher = { id: await db.tx(q => et.saveTeacher(q, owner, { name: 'Fictional Core Teacher', email: 'fictional.core@school.example' })) }
-  const acct = await db.tx(q => et.createTeacherAccount(q, owner, teacher.id))
+  const acct = await et.prepareTeacherAccount().then(pw => db.tx(q => et.createTeacherAccount(q, owner, teacher.id, pw)))
   const [u] = await db.query<{ id: string; password_hash: string; role: string }>('select id, password_hash, role from app_users where username = $1', [acct.username])
   assert.equal(await verifySecretAsync(u.password_hash, acct.temporaryPassword), true)
   await db.tx(q => et.setTeacherAccountActive(q, owner, teacher.id, false))         // disabled after verification

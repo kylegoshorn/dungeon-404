@@ -151,12 +151,14 @@ export async function productionReport(q: Queryable): Promise<ProductionReport> 
 }
 
 async function createStaff(q: Queryable, role: 'admin' | 'teacher', s: StaffInput): Promise<CreatedAccount> {
-  const { hashSecret } = await import('./seed.ts')
+  // One-time CLI initialization of an empty database (no sign-in traffic exists yet); hashed asynchronously.
+  const { hashSecretAsync } = await import('./secrets.ts')
   const temporaryPassword = tempPassword()
+  const hash = await hashSecretAsync(temporaryPassword)
   const [taken] = await q.query('select 1 from app_users where lower(username) = lower($1)', [s.username])
   if (taken) throw new ProductionGuardError(`Username "${s.username}" is already in use.`)
   await q.query(`insert into app_users(role, username, display_name, password_hash, is_demo, must_change_password, credential_changed_at)
-    values ($1,$2,$3,$4,false,true,now())`, [role, s.username, s.displayName.trim(), hashSecret(temporaryPassword)])
+    values ($1,$2,$3,$4,false,true,now())`, [role, s.username, s.displayName.trim(), hash])
   return { role, username: s.username, displayName: s.displayName.trim(), temporaryPassword }
 }
 
