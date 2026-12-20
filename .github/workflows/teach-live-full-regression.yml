@@ -12,6 +12,8 @@ on:
       - src/app/actions/teacher.ts
       - src/app/teacher/seating/seating.tsx
       - src/app/teacher/seating/view.tsx
+      - src/components/navigation/groups.ts
+      - tests/navigation.test.ts
   workflow_dispatch:
 permissions:
   contents: read

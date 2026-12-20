@@ -23,7 +23,7 @@ export const teacherToolbar: [label: string, href: string, icon: IconName, class
 /** Primary classroom workflow; existing administration remains available in the sidebar. */
 export const cockpitToolbar: [label: string, href: string, icon: IconName, classScoped: boolean, short: string][] = [
   ['Morning Setup', '/teacher/display', 'display', false, 'Morning'],
-  ['Teach Live', '/teacher/seating', 'people', true, 'Teach'],
+  ['Teach Live', '/teacher/teach-live', 'people', true, 'Teach'],
   ['Live CFU', '/teacher/cfu', 'check', true, 'CFU'],
   ['Broadcast', '/teacher/broadcast', 'radio', false, 'Music'],
   ['Timer', '/teacher/timer', 'clock', false, 'Timer'],
@@ -38,6 +38,7 @@ export const teacherGroups: Group[] = [
     items: [
       ['Command Center', '/teacher', 'Daily preparation, shared projector and classroom tools'],
       ['Today’s Classroom', '/teacher/today', 'Period-specific lesson, Bell Work, attendance and overview'],
+      ['Teach Live', '/teacher/teach-live', 'Private live classroom management'],
       ['Display Control Center', '/teacher/display', 'Prepare all grades and control the extended screen manually'],
       ['Bell Work & Display', '/teacher/bell-display', 'Today’s lesson, display customization and responses'],
       ['Live Bell Work & Attendance', '/teacher/bell-work', 'Live responses, attendance and the recap'],

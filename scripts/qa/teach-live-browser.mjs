@@ -9,6 +9,7 @@ try{
  const context=await browser.newContext({viewport:viewport==='desktop'?{width:1440,height:900}:{width:1024,height:768}}),page=await context.newPage()
  page.on('dialog',dialog=>dialog.accept())
  await page.goto(base,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Enter as Teacher'}).click();await page.waitForURL('**/teacher**')
+ if(!(await page.getByRole('link',{name:'Teach Live',exact:true}).first().getAttribute('href'))?.startsWith('/teacher/teach-live'))throw Error('Teach Live shortcut does not open the live workspace')
  const classId=readFileSync(`${out}/class-8th.txt`,'utf8')
  await page.goto(base+'/teacher/teach-live?c='+encodeURIComponent(classId),{waitUntil:'domcontentloaded'})
  await page.getByRole('heading',{name:'Teach Live'}).waitFor();await page.screenshot({path:`${out}/${viewport}-workspace.png`,fullPage:true})
