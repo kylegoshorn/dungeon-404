@@ -11,10 +11,10 @@ Branch: `feature/ascension-system`. Code checkpoints: `c56ca70dcc142f69951b4d6c5
 
 ## Verification and safety
 
-- Focused Ascension, Bell Work, CFU, engine and season tests: 41 passed. TypeScript and production build passed. A disposable demo with `DATABASE_URL` and `VERCEL` unset confirmed a fictional student saved +2 Strength and +1 Intelligence, leaving 36 points, and these values persisted on refresh.
+- Focused Ascension, Bell Work, CFU, engine and season tests: 41 passed. TypeScript and production build passed. A disposable demo with `DATABASE_URL` and `VERCEL` unset confirmed a fictional student saved +2 Strength and +1 Intelligence, leaving 36 points, and these values persisted on refresh. The unlocked level-10 appearance selection also persisted on refresh; its missing artwork safely fell back to the base portrait.
 - The first on-time written Bell Work submission for grades 7 and 8 currently awards 5 XP immediately via the existing shared XP engine; revision/retry is deduplicated. CFU and seating-chart rewards also use that engine where configured. Music review does not itself award XP. Existing reward amounts were not changed.
-- Migration 080 has **not** been applied to any hosted database. Apply and verify it first in an isolated test database. Deployment of this code without migration 080 would cause XP/rollover operations that touch Ascension to fail: coordinate a safe migration and rollout before any release. No production migration or deployment was performed.
-- A full regression run was started in the disposable test environment; check its result rather than relying on the prior foundation run. Desktop fictional demo was inspected; tablet/Safari and a real multi-connection PostgreSQL concurrency test remain outstanding.
+- Migrations 080 and 081 have **not** been applied to any hosted database. Apply and verify both first in an isolated test database. Migration 081 enables required row-level security on both Ascension tables. Deployment of this code without migration 080 would cause XP/rollover operations that touch Ascension to fail: coordinate a safe migration and rollout before any release. No production migration or deployment was performed.
+- The first full regression found one failure: missing row-level security on the Ascension tables (338 passed, one failed, one PDF test skipped). Migration 081 fixes it; 13 focused security, Ascension and Bell Work tests pass. A full rerun was started in the disposable environment; check its final result. Desktop fictional demo was inspected; tablet/Safari and a real multi-connection PostgreSQL concurrency test remain outstanding.
 
 ## Remaining work
 
