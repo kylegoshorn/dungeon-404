@@ -9,7 +9,7 @@ import {defaultSchedule,scheduleInput,sessionWindow} from './schedule.ts'
 import {calendarReady} from '../season/server.ts'
 import {isWritten,openingModeOf} from '../curriculum/opening.ts'
 export async function bellReady(q:Queryable){const [r]=await q.query("select to_regclass('public.bell_sessions') is not null as ok");return Boolean(r.ok)}
-export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown){staff(user);await assertClassroom(q,user,classroomId);const c=scheduleInput.parse(raw);await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id]);await audit(q,user.id,'bell.schedule','classroom',classroomId)}
+export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown){staff(user);await assertClassroom(q,user,classroomId);await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[classroomId]);const c=scheduleInput.parse(raw);await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id]);await audit(q,user.id,'bell.schedule','classroom',classroomId)}
 export async function openBell(q:Queryable,user:SessionUser,classroomId:string,day:string){
  staff(user);const cls=await assertClassroom(q,user,classroomId)
  const [season]=await q.query("select id,starts_on::text,ends_on::text from seasons where status='active'");if(!season)throw Error('An active season is required')

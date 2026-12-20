@@ -9,7 +9,7 @@ import { resolveScope, resolveClass, scopeKind, periodLabel, type ScopeClass } f
 import { applyTimer, viewTimer, IDLE, parseClockTime, schoolClockInstant } from '../src/lib/classroom/timer-model.ts'
 import { defaultSchedule, sessionWindow } from '../src/lib/bell-work/schedule.ts'
 import { withDayKind, dayKindOf, bellPreview, DAY_KINDS } from '../src/lib/bell-work/school-day-model.ts'
-import { setSchoolDay } from '../src/lib/bell-work/school-day.ts'
+import { classSchedule, setSchoolDay } from '../src/lib/bell-work/school-day.ts'
 import { openBell, publishWithBell } from '../src/lib/bell-work/server.ts'
 import { saveLesson, saveDisplay, lessonInput } from '../src/lib/classroom/lessons.ts'
 import { mergeQuick, quickOf, saveQuickDisplay, markWritten, type QuickFields } from '../src/lib/classroom/quick-display.ts'
@@ -175,6 +175,7 @@ test('school day: one action updates every authorized class; opened sessions kee
   const t = await saveLesson(db, teacher, l)
   const d = await db.tx(q => saveDisplay(q, teacher, p1.id, 'automatic', l, t.id, 0))
   const s = await db.tx(q => publishWithBell(q, teacher, p1.id, d.version, day))
+  const stale = await classSchedule(db, p2 as never)
   const [before] = await db.query('select deadline, closes_at from bell_sessions where id=$1', [s.sessionId])
   const r = await db.tx(q => setSchoolDay(q, teacher, [p1.id, p2.id, p5.id], day, 'delay'))
   assert.deepEqual(r.map(x => [x.applied, x.existingSession]), [[true, true], [true, false], [false, false]])
@@ -183,6 +184,8 @@ test('school day: one action updates every authorized class; opened sessions kee
   assert.deepEqual(after, before, 'an opened session keeps its historical deadline')
   const [cfg] = await db.query('select config from classroom_schedules where classroom_id=$1', [p2.id])
   assert.equal(cfg.config.overrides[day], 'delay')
+  await assert.rejects(db.tx(q=>setSchoolDay(q,teacher,[p2.id],day,'none',[{id:p2.id,config:stale}])),/changed on another device/)
+  assert.equal((await db.query('select config from classroom_schedules where classroom_id=$1',[p2.id]))[0].config.overrides[day],'delay','a stale tab cannot replace a newer schedule')
   // A session opened afterwards uses the delay bell (P2 delay 11:15 → on time until 11:18 EST).
   await db.tx(q => saveQuickDisplay(q, teacher, [{ classroomId: p2.id, version: 0 }], fields()))
   const opened = await db.tx(q => openBell(q, teacher, p2.id, day))

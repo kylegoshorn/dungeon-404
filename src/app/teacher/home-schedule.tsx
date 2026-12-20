@@ -31,7 +31,7 @@ export function HomeSchedule({day,dateLabel,schedule,classes}:{day:string;dateLa
   if(!chosen||!configured.length||rows.some(r=>!r.valid))return
   if(frozen.length&&!confirm('Existing Bell Work sessions keep their original times. Apply this schedule for sessions not yet prepared today?'))return
   start(async()=>{try{
-   const r=await bellAction('school-day',{classroomIds:configured.map(c=>c.id),day,kind:chosen,todayOnly:true})
+   const r=await bellAction('school-day',{classroomIds:configured.map(c=>c.id),day,kind:chosen,todayOnly:true,expected:configured.map(c=>({id:c.id,config:c.config}))})
    if(!r.ok){setMsg({text:r.error,error:true});return}
    setDraft(null);setMsg({text:'Schedule saved for today. '+(frozen.length?'Existing sessions kept their original deadlines.':'New Bell Work sessions will use the selected times.')});router.refresh()
   }catch{setMsg({text:'Could not confirm the save. Refresh and check the schedule.',error:true})}})
