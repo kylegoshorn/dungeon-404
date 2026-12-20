@@ -8,7 +8,8 @@
       "feature/classroom-acceptance-tests": false,
       "feature/student-ipad-p2": false,
       "feature/morning-setup": false,
-      "feature/teach-live": false
+      "feature/teach-live": false,
+      "feature/unified-teacher-cockpit": false
     }
   }
 }
