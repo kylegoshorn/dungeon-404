@@ -73,7 +73,13 @@ from Actions → `auth-postgres` → Run workflow, on any branch that contains t
 `feature/auth-*` that change authentication files. It has `contents: read` only, no secrets and no deploy step. Vercel
 deployment opt-outs in `vercel.json` are unchanged. Timing assertions (e.g. 30 same-name sign-ins within 1.0 s) were
 calibrated on a 4-vCPU machine. On a slower runner, read the diagnostics before treating a timing failure as a logic
-failure, and do not change the thresholds.
+failure, and do not change the thresholds. A diagnostic step prints the runner's raw hashing floor: 60 hashes at
+concurrency 2, which is the unavoidable part of that test. The mutant and regression steps run even if a timing test fails.
+
+First CI run (`a41f34b`, GitHub-hosted `ubuntu-latest`): TypeScript passed; PostgreSQL auth suite **90/91**. The one
+failure was "30 same-name sign-ins within 1.0 s" (slowest 1192 ms on the runner; 940–956 ms on the 4-vCPU container). Every
+correctness, race, deadlock, recovery and authorization test passed. The flood test showed reads p95 2 ms; 150 at once
+completed in 3036 ms.
 
 **Option B: local, Linux with PostgreSQL 16 server binaries** (Debian/Ubuntu: `apt-get install postgresql-16`):
 ```bash
