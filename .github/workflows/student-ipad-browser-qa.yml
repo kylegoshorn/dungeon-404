@@ -24,6 +24,7 @@ jobs:
       matrix:
         engine: [chromium, webkit]
         viewport: [portrait, landscape]
+        scenario: [bell, interface]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,13 +70,17 @@ jobs:
           env -i PATH="$PATH" HOME="$HOME" QA_TLS_KEY="$RUNNER_TEMP/qa-key.pem" QA_TLS_CERT="$RUNNER_TEMP/qa-cert.pem" node scripts/qa/local-https-proxy.mjs &
           proxy_pid=$!
           trap 'kill "$pid" "$proxy_pid" 2>/dev/null || true' EXIT
-          timeout --signal=TERM --kill-after=10s 240s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" QA_ENGINE="${{ matrix.engine }}" QA_VIEWPORT="${{ matrix.viewport }}" node scripts/qa/student-ipad-browser.mjs
-          timeout --signal=TERM --kill-after=10s 240s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" QA_ENGINE="${{ matrix.engine }}" QA_VIEWPORT="${{ matrix.viewport }}" node scripts/qa/prompt-a-interface.mjs
+          if [ "${{ matrix.scenario }}" = bell ]; then
+            script=scripts/qa/student-ipad-browser.mjs
+          else
+            script=scripts/qa/prompt-a-interface.mjs
+          fi
+          timeout --signal=TERM --kill-after=10s 240s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" QA_ENGINE="${{ matrix.engine }}" QA_VIEWPORT="${{ matrix.viewport }}" node "$script"
       - name: Upload fictional browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: student-ipad-browser-qa-${{ matrix.engine }}-${{ matrix.viewport }}
+          name: student-ipad-browser-qa-${{ matrix.engine }}-${{ matrix.viewport }}-${{ matrix.scenario }}
           path: qa-artifacts/student-ipad-p2
           retention-days: 1
           if-no-files-found: warn

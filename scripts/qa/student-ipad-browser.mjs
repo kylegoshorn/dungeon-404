@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium,webkit} from 'playwright'
 const base='https://localhost:3443', out='qa-artifacts/student-ipad-p2'
 mkdirSync(out,{recursive:true})
-const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['duplicate award prevention','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','copy interaction','keyboard focus order and VoiceOver','reduced-motion behavior','physical iPad Safari']}
+const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['duplicate award prevention','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','keyboard focus order and VoiceOver','reduced-motion behavior','physical iPad Safari']}
 const fixture=mode=>{
  const now=Date.now(), iso=n=>new Date(n).toISOString(), closed=mode==='closed', late=mode==='late'||closed
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
@@ -81,6 +81,10 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
    if(state==='closed'){
     const draft=panel.getByLabel(/Your unsent draft/)
     if(await draft.inputValue()!=='A fictional unsent answer.' || await draft.getAttribute('readonly')===null)throw Error('Closed draft is not readable')
+    await draft.evaluate(el=>{document.addEventListener('copy',()=>{window.__qaCopy=el.value.slice(el.selectionStart,el.selectionEnd)},{once:true})})
+    await draft.selectText();await draft.press('Control+c')
+    if(await page.evaluate(()=>window.__qaCopy)!=='A fictional unsent answer.')throw Error('Closed draft was not selectable through the copy command')
+    run.assertions.push('closed draft copy event contains the full selected response')
     if(await panel.getByRole('button',{name:'Submit Bell Work'}).count())throw Error('Closed draft has a submit button')
    }
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(`Horizontal overflow in ${state}`)
