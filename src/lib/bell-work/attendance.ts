@@ -35,6 +35,12 @@ export async function attendanceAction(q:Queryable,user:SessionUser,raw:unknown)
  }
  return {changes}
 }
+/** Undo a set together: any stale student aborts the enclosing transaction. */
+export async function undoAttendanceAction(q:Queryable,user:SessionUser,raw:unknown){
+ const p=z.object({sessionId:z.uuid(),changes:z.array(z.object({studentId:z.uuid(),before:z.object({status:z.enum(['unconfirmed','present','absent','late arrival']),note:z.string().max(500)}),version:z.string().max(80)})).min(1).max(200)}).parse(raw)
+ const ids=p.changes.map(c=>c.studentId);if(new Set(ids).size!==ids.length)throw Error('Invalid attendance correction')
+ for(const c of [...p.changes].sort((a,b)=>a.studentId.localeCompare(b.studentId)))await attendanceAction(q,user,{sessionId:p.sessionId,ids:[c.studentId],kind:'attendance',value:c.before.status,note:c.before.note,expectedVersion:c.version})
+}
 export async function checkIn(q:Queryable,user:SessionUser,sessionId:string,reason:string){
  if(user.role!=='student')throw Error('Student authorization required')
  if(!['still working','forgot to submit','just arrived','technical problem','need help'].includes(reason))throw Error('Invalid check-in reason')

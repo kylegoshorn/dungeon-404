@@ -85,7 +85,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const undo = () => {
     const last = history[0]; if (!last) return
     start(async () => {
-      const r = await undoRequestAction(last.requestId, [last.id],live?{[last.id]:last.revision}:undefined)
+      const r = await undoRequestAction(last.requestId, [last.id],{[last.id]:last.revision})
       if (r.ok) { setHistory(h => h.slice(1)); setMsg({ t: `Undone: ${last.label}` }); router.refresh() } else setMsg({ t: r.error, err: true })
     })
   }

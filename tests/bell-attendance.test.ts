@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {freshDb} from './helpers.ts'
-import {attendanceAction,nonBellAttendanceAction,checkIn,finalizeRecap} from '../src/lib/bell-work/attendance.ts'
+import {attendanceAction,undoAttendanceAction,nonBellAttendanceAction,checkIn,finalizeRecap} from '../src/lib/bell-work/attendance.ts'
 import {schoolDate} from '../src/lib/season/calendar.ts'
 import {submitBell} from '../src/lib/bell-work/server.ts'
 import type {SessionUser} from '../src/lib/auth.ts'
@@ -15,12 +15,15 @@ test('live attendance, bulk correction, self-report privacy, accommodations, dis
  const apply=(kind:string,value:string,list=ids,extra={})=>db.tx(q=>attendanceAction(q,teacher,{sessionId:s.id,ids:list,kind,value,...extra}))
  // Batch selection preserves notes and changes only explicitly selected students.
  await apply('attendance','present',[ids[0]],{note:'Existing private note'})
- await apply('attendance','absent',[ids[0],ids[1]],{preserveNote:true})
+ const savedBatch=await apply('attendance','absent',[ids[0],ids[1]],{preserveNote:true})
  const batch=await db.query('select student_id,status,note from bell_attendance where session_id=$1',[s.id])
  assert.equal(batch.length,2)
  assert.ok(batch.every(r=>r.status==='absent'))
  assert.equal(batch.find(r=>r.student_id===ids[0])?.note,'Existing private note')
  assert.ok(!batch.some(r=>r.student_id===ids[2]))
+ await apply('attendance','late arrival',[ids[1]])
+ await assert.rejects(()=>db.tx(q=>undoAttendanceAction(q,teacher,{sessionId:s.id,changes:savedBatch.changes})),/changed in another tab/)
+ assert.equal((await db.query('select status from bell_attendance where session_id=$1 and student_id=$2',[s.id,ids[0]]))[0].status,'absent','stale batch undo rolls back every student')
  // Undo must use the server's previous state and revision, including after an ABA change.
  const first=await apply('attendance','present',[ids[0]])
  await apply('attendance','late arrival',[ids[0]])
