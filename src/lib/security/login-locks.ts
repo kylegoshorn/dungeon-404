@@ -32,9 +32,12 @@ export const RESERVE_QUEUE_MAX = 256
 /**
  * Reservation transactions per process open at once. Attempts on one network serialize on its advisory lock anyway; this
  * keeps them queued in memory (no connection held) instead of parking pooled connections on that lock, so unrelated
- * pages and sign-ins on other networks always find a free connection. Well under the pool size (15).
+ * pages, finalization, staff sign-in and sign-ins on other networks always find a free connection.
+ * P2-H Part 4: 2, measured with the production pool (DB_POOL_MAX 5) against 3 and 4 (docs/benchmarks/p2h-pool5.json):
+ * sign-in latency equal or better in every scenario, and at most 4 of 5 connections busy (4 filled the pool: 5 of 5).
+ * Leaves 3 of 5 connections for finalize, staff sign-in and page requests. Hosted connection limits are unchanged.
  */
-export const RESERVE_TX_CONCURRENCY = 4
+export const RESERVE_TX_CONCURRENCY = 2
 
 export const studentBucket = (crawlerName: string) => `student-name:${crawlerName.trim().toLowerCase().slice(0, 20)}`
 const sortedUnique = (xs: string[]) => [...new Set(xs)].sort()
@@ -96,10 +99,12 @@ export async function expireReservations(q: Queryable, buckets: string[]) {
   [sortedUnique(buckets).map(b => PENDING + b), PENDING_TTL_SECONDS])
 }
 
-let reserveTxOpen = 0
+let reserveTxOpen = 0, reserveTxLimit = RESERVE_TX_CONCURRENCY
 const reserveTxQueue: (() => void)[] = []
+/** Benchmark seam only (tests/auth-pool-benchmark.test.ts): compare limits in one process. Never called by the app. */
+export function setReserveTxConcurrencyForBenchmark(n: number) { reserveTxLimit = Math.max(1, Math.floor(n)); return () => { reserveTxLimit = RESERVE_TX_CONCURRENCY } }
 async function reserveTxSlot<T>(fn: () => Promise<T>): Promise<T> {
-  if (reserveTxOpen < RESERVE_TX_CONCURRENCY) reserveTxOpen++
+  if (reserveTxOpen < reserveTxLimit) reserveTxOpen++
   else await new Promise<void>(r => reserveTxQueue.push(r))           // the releasing attempt hands its slot over
   try { return await fn() } finally { const next = reserveTxQueue.shift(); if (next) next(); else reserveTxOpen-- }
 }
