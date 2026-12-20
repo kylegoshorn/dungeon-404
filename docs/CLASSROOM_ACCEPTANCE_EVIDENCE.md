@@ -1,5 +1,9 @@
 # Classroom acceptance evidence matrix
 
+## Morning Setup continuation (December 20, 2026)
+
+Fictional in-memory database tests cover permanent versus today-only expected answers and guidance, exclusion from the public projector payload, denial to an unrelated teacher, two-period grade confirmation and rejection of repeated confirmation while preserving session snapshots. These are partial behavior checks, not classroom acceptance. Three-grade confirmation, database-backed partial failure and retry, existing submitted responses, stale schedule and school closure cases, browser privacy and desktop/tablet screenshots remain pending. Full post-change regression and production-build results must be recorded from completed runs; the earlier Prompt A baseline does not establish Prompt B readiness.
+
 The 50 original scenario IDs from the classroom QA review plus nine additions are preserved below. A passing unit test is partial evidence, not a complete classroom acceptance pass. Status applies to this verification at source f627162 and the corrected test package.
 
 The imported patch itself contains exactly four test files. The QA branch additionally has this evidence document and a branch-specific Vercel configuration disabling automatic deployments for `feature/classroom-acceptance-tests`; other branches retain their existing behavior.

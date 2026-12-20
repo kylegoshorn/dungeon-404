@@ -7,10 +7,14 @@ import { buildFixtureWorkbook, QUARTER } from './fixtures/pacing-workbook.ts'
 import type { Grade } from '../src/lib/curriculum/workbook.ts'
 import { previewImport, applyImport, loadImport, type ImportDecisions } from '../src/lib/curriculum/import.ts'
 import { createPlan } from '../src/lib/curriculum/pacing.ts'
-import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gradeTopThree, gradeProjectorBoard } from '../src/lib/curriculum/grade-display.ts'
+import { gradeDisplay, saveLessonPermanently, saveToday, publishGradeLesson, gradeTopThree, gradeProjectorBoard, lockGradeDay } from '../src/lib/curriculum/grade-display.ts'
 import { applyEdit, mergeWithEdits, workbookView, fieldsOf, sectionsOf, dayLabels, defaultDay, neighbors, rememberValue, rememberedKey, SECTION_KEYS, type EditableContent, type DayItem } from '../src/lib/curriculum/lesson-edit-model.ts'
 import { publicLesson, lessonInput } from '../src/lib/classroom/lesson-model.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
+import { schoolDate } from '../src/lib/season/calendar.ts'
+import { defaultSchedule } from '../src/lib/bell-work/schedule.ts'
+import { withDayKind } from '../src/lib/bell-work/school-day-model.ts'
+import { saveSchedule } from '../src/lib/bell-work/server.ts'
 
 const src = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 const base = (o: Partial<EditableContent> = {}): EditableContent => ({ title: 'Loops', kind: 'lesson', openingMode: 'written-required', openingRoutine: '', bellWork: 'Q1', objective: 'Obj', agenda: 'Plan',
@@ -106,6 +110,51 @@ async function setup() {
   await db.query("update seasons set starts_on='2027-01-04', ends_on='2027-03-12' where status='active'")
   return { db, teacher, cls, p2: p2.id as string, dec, quarterId: r.quarterId }
 }
+
+test('private answer and guidance survive permanent and today-only saves without entering the projector', async () => {
+  const {db, teacher, cls} = await setup()
+  try {
+    const g = await gradeDisplay(db, teacher, '8th', {today:'2027-01-07'})
+    const item = g.item!
+    const fields = {...item.fields, expectedAnswer:'Fictional answer', gradingGuidance:'Fictional guidance', resources:'Fictional link'}
+    await db.tx(q => saveLessonPermanently(q, teacher, item.id, item.version, fields))
+    const [stored] = await db.query('select content from curriculum_items where id=$1', [item.id])
+    assert.equal(stored.content.expectedAnswer, 'Fictional answer')
+    const [tpl] = await db.query('select body from lesson_templates where id=$1', [item.templateId])
+    assert.equal(tpl.body.expectedAnswer, 'Fictional answer')
+    assert.equal(tpl.body.gradingGuidance, 'Fictional guidance')
+    await db.tx(q => saveToday(q, teacher, item.id, [{classroomId:cls['8th'],version:0}], {...fields,expectedAnswer:'Today answer',gradingGuidance:'Today guidance',announcements:''}))
+    const [display] = await db.query('select published, published_source from classroom_lessons where classroom_id=$1', [cls['8th']])
+    assert.equal(display.published_source.body.expectedAnswer, 'Today answer')
+    assert.equal(display.published_source.body.gradingGuidance, 'Today guidance')
+    assert.ok(!('expectedAnswer' in display.published) && !('gradingGuidance' in display.published))
+    const [unchanged] = await db.query('select content from curriculum_items where id=$1', [item.id])
+    assert.equal(unchanged.content.expectedAnswer, 'Fictional answer')
+  } finally { await db.close() }
+})
+
+test('grade confirmation rejects another teacher and repeated confirmation preserves snapshots', async () => {
+  const {db, teacher, cls, p2} = await setup()
+  try {
+    const day=schoolDate(new Date())
+    await db.query("update seasons set starts_on=$1::date - 1, ends_on=$1::date + 1 where status='active'", [day])
+    for (const [id,period] of [[cls['8th'],'1'],[p2,'2']]) {
+      const schedule=defaultSchedule('8th',period)!
+      await db.tx(q=>saveSchedule(q,teacher,id,withDayKind(schedule,day,'normal')))
+    }
+    const grade=await gradeDisplay(db,teacher,'8th',{today:day})
+    const request={grade:'8th',date:day,itemId:grade.item!.id,version:grade.item!.version,custom:null}
+    const [other]=await db.query("insert into app_users(role,username,display_name,password_hash,is_demo) values ('teacher','fictional_other_morning','Other','x',true) returning id")
+    await assert.rejects(()=>db.tx(q=>lockGradeDay(q,{id:other.id,role:'teacher'} as SessionUser,request)))
+    assert.equal((await db.query('select count(*)::int n from bell_sessions'))[0].n,0)
+    const result=await db.tx(q=>lockGradeDay(q,teacher,request))
+    assert.equal(result.length,2)
+    const before=await db.query('select classroom_id,snapshot from bell_sessions order by classroom_id')
+    assert.equal(before.length,2)
+    await assert.rejects(()=>db.tx(q=>lockGradeDay(q,teacher,request)),/already has today/)
+    assert.deepEqual(await db.query('select classroom_id,snapshot from bell_sessions order by classroom_id'),before)
+  } finally {await db.close()}
+})
 
 test('browse, edit permanently, reload, re-import with edits (conflict + explicit reconciliation); history untouched', async () => {
   const { db, teacher, cls, dec } = await setup()
