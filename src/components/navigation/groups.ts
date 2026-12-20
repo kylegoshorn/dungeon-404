@@ -24,7 +24,8 @@ export const teacherToolbar: [label: string, href: string, icon: IconName, class
 export const cockpitToolbar: [label: string, href: string, icon: IconName, classScoped: boolean, short: string][] = [
   ['Morning Setup', '/teacher/display', 'display', false, 'Morning'],
   ['Teach Live', '/teacher/teach-live', 'people', true, 'Teach'],
-  ['Live CFU', '/teacher/cfu', 'check', true, 'CFU'],
+  ['Attention', '/teacher/attention', 'check', true, 'Attention'],
+  ['CFU', '/teacher/cfu', 'check', true, 'CFU'],
   ['Broadcast', '/teacher/broadcast', 'radio', false, 'Music'],
   ['Timer', '/teacher/timer', 'clock', false, 'Timer'],
 ]
@@ -39,6 +40,7 @@ export const teacherGroups: Group[] = [
       ['Command Center', '/teacher', 'Daily preparation, shared projector and classroom tools'],
       ['Today’s Classroom', '/teacher/today', 'Period-specific lesson, Bell Work, attendance and overview'],
       ['Teach Live', '/teacher/teach-live', 'Private live classroom management'],
+      ['Attention', '/teacher/attention', 'Classroom alerts and follow-up'],
       ['Display Control Center', '/teacher/display', 'Prepare all grades and control the extended screen manually'],
       ['Bell Work & Display', '/teacher/bell-display', 'Today’s lesson, display customization and responses'],
       ['Live Bell Work & Attendance', '/teacher/bell-work', 'Live responses, attendance and the recap'],

@@ -84,7 +84,7 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
  }
  return <div className="stack">
  <section className="panel stack" aria-label="Shared projector controls">
-  <div className="row wrap"><h2>Projector controls</h2><span className="spacer"/><a className="btn primary" href="/display/remote" target="_blank" rel="noreferrer">Open shared projector ↗</a></div>
+  <div className="row wrap"><h2>Projector controls</h2><span className="spacer"/><a className="btn primary" href="/display/remote" target="d404-shared-projector">Open shared projector ↗</a></div>
   <p className="small muted">Open the projector once, move it to your extended screen and select Full screen. All Show buttons control that same window.</p>
   <div className="row wrap" role="group" aria-label="Quick projector switch">
    {groups.map(g=><button key={g.grade} type="button" className={'btn '+(active===g.grade?'primary':'ghost')} style={{flex:'1 1 100px',minHeight:52}} aria-pressed={active===g.grade} disabled={!ready(g)} onClick={()=>showGrade(g.grade)} title={ready(g)?'Show '+g.grade+' grade':'Lock today’s lesson first'}>{g.grade} Grade</button>)}

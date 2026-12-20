@@ -1,0 +1,76 @@
+name: Unified cockpit fictional browser QA
+on:
+  push:
+    branches: [feature/unified-teacher-cockpit]
+    paths:
+      - .github/workflows/unified-cockpit-browser.yml
+      - scripts/qa/unified-cockpit-browser.mjs
+      - scripts/qa/seed-morning-fixtures.ts
+      - scripts/qa/seed-teach-live.ts
+      - src/app/teacher/seating/view.tsx
+      - src/app/teacher/seating/seating.tsx
+      - src/app/teacher/seating/live-bulk.tsx
+      - src/app/teacher/teach-live/page.tsx
+      - src/app/actions/teacher.ts
+      - src/app/actions/bell-work.ts
+      - src/app/teacher/attention/page.tsx
+      - src/components/navigation/projector-remote.tsx
+      - src/components/navigation/groups.ts
+      - src/lib/bell-work/attendance.ts
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, tablet]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify isolated environment
+        run: |
+          test -z "${DATABASE_URL:-}" && test -z "${VERCEL:-}" && test ! -e .data
+          test ! -f .env && test ! -f .env.local
+      - run: npm ci
+      - run: npm run build
+      - name: Install pinned browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Seed fictional local database
+        run: env -i PATH="$PATH" HOME="$HOME" QA_FIXTURE_LOCAL=1 node --experimental-strip-types scripts/qa/seed-morning-fixtures.ts
+      - run: env -i PATH="$PATH" HOME="$HOME" QA_FIXTURE_LOCAL=1 node --experimental-strip-types scripts/qa/seed-teach-live.ts
+      - name: Exercise Teach Live
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts/teach-live
+          env -i PATH="$PATH" HOME="$HOME" NODE_ENV=production DEMO_MODE=true NEXT_TELEMETRY_DISABLED=1 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3097 > qa-artifacts/teach-live/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=false
+          for i in $(seq 1 120); do
+            if curl -m 5 -fsS http://127.0.0.1:3097/ >/dev/null; then ready=true; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          $ready || { echo 'Local server not ready'; exit 1; }
+          env -i PATH="$PATH" HOME="$HOME" QA_VIEWPORT="${{ matrix.viewport }}" node scripts/qa/unified-cockpit-browser.mjs
+      - name: Save fictional evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: teach-live-fictional-browser-${{ matrix.viewport }}
+          path: qa-artifacts/teach-live
+          retention-days: 7
+          if-no-files-found: warn

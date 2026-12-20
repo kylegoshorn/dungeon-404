@@ -115,7 +115,7 @@ export function MissionTimer({ classroomId, roomKey, mode, projectorHref }: { cl
           {state !== 'idle' && <><button className="btn" disabled={busy} onClick={() => act({ op: 'extend', ms: 60_000 })}>+1 min</button>
             <button className="btn" disabled={busy} onClick={() => act({ op: 'extend', ms: 5 * 60_000 })}>+5 min</button>
             <button className="btn ghost" disabled={busy} onClick={() => act({ op: 'reset' })}>Reset</button></>}
-          {projectorHref && <a className="btn ghost" href={projectorHref} target="_blank" rel="noreferrer">Projector ↗</a>}
+          {projectorHref && <a className="btn ghost" href={projectorHref} target={projectorHref === '/display/remote' ? 'd404-shared-projector' : '_blank'}>Projector ↗</a>}
         </div>
         {state === 'paused' && <p className="small muted">Paused timers keep their remaining time. Resuming continues from there, so the end time moves later by however long it was paused. To finish at a fixed time instead, use End at time.</p>}
         <div className="seg" role="tablist" aria-label="Timer type">

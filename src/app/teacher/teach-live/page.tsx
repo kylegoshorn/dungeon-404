@@ -8,7 +8,7 @@ import { SeatingView } from '../seating/view'
 export const metadata={title:'Teach Live'}
 export const dynamic='force-dynamic'
 
-export default async function TeachLive({searchParams}:{searchParams:Promise<{c?:string;grade?:string;p?:string;mode?:string}>}){
+export default async function TeachLive({searchParams}:{searchParams:Promise<{c?:string;grade?:string;p?:string;mode?:string;student?:string}>}){
  const sp=await searchParams
  const gate=await classGate('Teach Live',sp,id=>`/teacher/teach-live?c=${id}`)
  if(gate.el)return gate.el

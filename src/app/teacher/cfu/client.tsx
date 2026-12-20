@@ -24,7 +24,7 @@ export function OpenProjector({storageKey}:{storageKey:string}){
  },[storageKey])
  return <div className="row wrap">
   {active&&<button type="button" className="btn sm primary" onClick={()=>{try{clearCfuProjector(storageKey);setError('')}catch{setError('Browser storage is blocked.')}}}>Return to classroom display</button>}
-  <a className="btn sm ghost" href="/display/remote" target="_blank" rel="noreferrer">Open shared projector ↗</a>
+  <a className="btn sm ghost" href="/display/remote" target="d404-shared-projector">Open shared projector ↗</a>
   {error&&<span role="alert">{error}</span>}
  </div>
 }

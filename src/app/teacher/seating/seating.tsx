@@ -18,9 +18,9 @@ type Mode='xp'|'help'|'attendance'|'excuse'
 const shortName=(name:string)=>{const parts=name.trim().split(/\s+/);return parts.length>1?parts[0]+' '+parts[parts.length-1][0]+'.':parts[0]}
 type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; xp_today: number }
 
-export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, nonBellDay=null, project = null, projects = [], freeHelps = 3, initialMode='xp', className='Classroom',live=false }: {
+export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, nonBellDay=null, project = null, projects = [], freeHelps = 3, initialMode='xp', className='Classroom',live=false,focusStudent }: {
   classroomId: string; roster: Student[]; cells: (string | null)[]; version: number; layout: { rows: number; cols: number; seats: number[] }; quick: number[]; maxCustom: number; reasons: string[]
-  info?: Record<string, SeatInfo>; sessionId?: string | null; nonBellDay?:string|null; project?: { id: string; title: string } | null; freeHelps?: number; projects?: {id:string;title:string}[]; initialMode?:Mode; className?:string;live?:boolean
+  info?: Record<string, SeatInfo>; sessionId?: string | null; nonBellDay?:string|null; project?: { id: string; title: string } | null; freeHelps?: number; projects?: {id:string;title:string}[]; initialMode?:Mode; className?:string;live?:boolean;focusStudent?:string
 }) {
   const router = useRouter()
   const [filter,setFilter]=useState<BellFilter>('all')
@@ -33,6 +33,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const actionLock=useRef(false)
   useEffect(()=>{setMode(initialMode)},[initialMode])
   const [studentSeat,setStudentSeat]=useState<number|null>(null)
+  const openedFocus=useRef<string|null>(null)
   useEffect(()=>{setExceptionNote('');setExceptionDeadline('');setExceptionClose('')},[studentSeat])
   const [cells, setCells] = useState(initial)
   const [version, setVersion] = useState(v0)
@@ -52,6 +53,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   useEffect(()=>{setXp(Object.fromEntries(roster.map(r=>[r.user_id,r.xp])))},[roster])
   useEffect(()=>{setLastHelp(null)},[project?.id])
   useEffect(()=>{setLastAttendance(null);setLastBatch([]);setLastExcuse(null);setStudentSeat(null);setAbsenceMode(false);setAbsentIds([])},[sessionId,nonBellDay])
+  useEffect(()=>{if(focusStudent&&openedFocus.current!==focusStudent){const at=initial.indexOf(focusStudent);if(at>=0){openedFocus.current=focusStudent;setStudentSeat(at)}}},[focusStudent,initial])
   useEffect(()=>{if(!dirty&&v0>version){setCells(initial);setVersion(v0)}},[initial,v0,dirty,version])
   const byId = new Map(roster.map(r => [r.user_id, r]))
   const unseated = roster.filter(r => !cells.includes(r.user_id))

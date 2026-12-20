@@ -128,7 +128,7 @@ test('cross-grade home omits classroom selectors and links to closure settings',
 
 
 test('cockpit workflow links reach existing authorized workspaces', () => {
-  assert.deepEqual(cockpitToolbar.map(([label]) => label), ['Morning Setup', 'Teach Live', 'Live CFU', 'Broadcast', 'Timer'])
+  assert.deepEqual(cockpitToolbar.map(([label]) => label), ['Morning Setup', 'Teach Live', 'Attention', 'CFU', 'Broadcast', 'Timer'])
   for (const [, href] of cockpitToolbar) assert.ok(routeExists(href), href)
   assert.equal(cockpitToolbar.find(([label]) => label === 'Teach Live')?.[3], true)
   assert.equal(cockpitToolbar.find(([label]) => label === 'Teach Live')?.[1], '/teacher/teach-live')
