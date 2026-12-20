@@ -54,7 +54,7 @@ jobs:
             sleep 1
           done
           $ready || { echo 'Local server not ready'; exit 1; }
-          env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" node scripts/qa/student-ipad-browser.mjs
+          timeout --signal=TERM --kill-after=10s 240s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" node scripts/qa/student-ipad-browser.mjs
       - name: Upload fictional browser evidence
         if: always()
         uses: actions/upload-artifact@v4
