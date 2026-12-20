@@ -1,3 +1,29 @@
+# P2-F hardening and P2-G administrator network recovery — 2026-12-20
+
+Branch `feature/auth-p2f-implementation`, continuing from `26a4e1d`. Two commits: P2-F hardening (`39941de`) and P2-G.
+**Stop here for independent review before six-digit PIN enforcement.** Not deployed (`vercel.json` keeps this branch's
+Git deployments disabled). No hosted database, environment variable, migration or merge was touched. Fictional data only.
+Details: `docs/AUTH_CONCURRENCY_TESTS.md` (sections "P2-F hardening", "P2-G", "Reproducing", "Integration conflicts").
+
+- **P2-F hardening** (review findings): expired reservations are locked in id order before conversion (deterministic
+  regression reproduced `40P01` on the old statement); hash capacity is claimed after the reservation, so waiting
+  same-name attempts hold none (bounded instead by `RESERVE_QUEUE_MAX` 256 attempts and `RESERVE_TX_CONCURRENCY` 4
+  reservation transactions per process); a refusal after reserving refunds only the attempt's own live rows; a change to a
+  same-name *peer* during verification still prevents the session but no longer charges the matched student's account;
+  `tests/weekly-awards.test.ts` fixture fixed.
+- **P2-G network recovery** (`clearNetworkLockout`, `lockedNetworks` in `security/accounts.ts`; `networkRecoveryAction`
+  in `actions/security.ts`; Account Security page, administrators only): lists student sign-in networks with ≥ 30 counted
+  failures (masked, e.g. `198.51.x.x`; counted failures; Locked / Near limit; estimated recovery). Clearing one network
+  requires a 5–200 character reason and an explicit confirmation, takes the network's sign-in advisory lock and deletes
+  only rows whose bucket is exactly that network. Pending reservations, other networks, student account lockouts and
+  staff failures are never touched; limits unchanged; no clear-all. Audited as `security.network.clear` (admin, time,
+  masked network, reason, number cleared, result). Teachers keep individual lockout recovery only. **No migration.**
+- **Isolated CI**: `.github/workflows/auth-postgres.yml` (Node 22 + PostgreSQL 16 service; manual or on auth changes to
+  `feature/auth-*`; no secrets; deploys nothing). Browser verification: `scripts/network-recovery-e2e.cjs`.
+- **Integration (not done, other branches untouched):** `vercel.json` and `HANDOFF.md` conflict textually with the
+  QA, iPad and Morning Setup branches; `tests/classroom-acceptance-ipad.test.ts` must move from `attemptStudentPin` to
+  `signInStudent` when those branches are merged with this one.
+
 # P2-F authentication security, concurrency and performance — 2026-12-20
 
 Branch `feature/auth-p2f-implementation`, started from `bf6dcb4` (= `f627162` + the P2-F regression harness). Implemented

@@ -4,3 +4,9 @@
   .print-codes { border: 0; background: #fff; color: #111; }
   .print-codes td, .print-codes th { color: #111; border: 1px solid #999; padding: .4rem; }
 }
+
+/* P2-G network recovery: compact inline form under the table */
+.net-recovery-form { display: grid; gap: .6rem; margin-top: .75rem; padding: .75rem; border: 1px solid var(--edge); border-radius: var(--r-sm); max-width: 46rem; }
+.net-recovery-form label { display: grid; gap: .3rem; }
+.net-recovery-form label.row { display: flex; align-items: center; gap: .5rem; }
+.net-recovery-form textarea { width: 100%; resize: vertical; }

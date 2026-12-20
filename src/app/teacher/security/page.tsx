@@ -1,7 +1,7 @@
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { staffClassrooms } from '@/lib/access'
-import { classSecurity, securityReady, teacherAccounts, STUDENT_LOCK } from '@/lib/security/accounts'
+import { classSecurity, lockedNetworks, securityReady, teacherAccounts, NETWORK_LOCK, STUDENT_LOCK } from '@/lib/security/accounts'
 import { SecurityClient } from './client'
 import './security.css'
 
@@ -15,10 +15,11 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   const cls = classes.find(c => c.id === sp.c) ?? classes[0]
   const rows = cls ? await classSecurity(db, user, cls.id) : []
   const teachers = user.role === 'admin' ? await teacherAccounts(db, user) : []
+  const networks = user.role === 'admin' ? await lockedNetworks(db, user) : []
   return <div className="stack">
     <header className="page-head"><div><div className="kicker">Private teacher workspace</div><h1>Sign-in Security</h1>
       <p className="muted">Replace legacy 4–5 digit access codes with random 6-digit codes, and clear sign-in lockouts. Old codes keep working until you replace them. Every change is recorded in the audit log. <a href="/account">Change your own password</a>.</p></div></header>
     <form className="row"><label>Class <select name="c" defaultValue={cls?.id}>{classes.map(c => <option key={c.id} value={c.id}>{c.name} · P{c.period}</option>)}</select></label><button className="btn sm">Show</button></form>
-    <SecurityClient rows={rows} lockMinutes={STUDENT_LOCK.minutes} admin={user.role === 'admin'} teachers={teachers.map(t => ({ id: t.id, name: t.display_name, username: t.username, mustChange: t.must_change_password }))} />
+    <SecurityClient rows={rows} lockMinutes={STUDENT_LOCK.minutes} admin={user.role === 'admin'} networks={networks} networkLock={NETWORK_LOCK} teachers={teachers.map(t => ({ id: t.id, name: t.display_name, username: t.username, mustChange: t.must_change_password }))} />
   </div>
 }

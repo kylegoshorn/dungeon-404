@@ -1,0 +1,59 @@
+# Isolated authentication test run for independent reviewers: Node 22 + a throwaway PostgreSQL 16 service container.
+# Fictional data only: every test creates its own database inside this container and nothing hosted is contacted
+# (no Supabase, no Vercel, no secrets). It deploys nothing. Free for this public repository.
+# Runs on demand (Actions tab → "auth-postgres" → Run workflow) and on pushes to feature/auth-* that touch auth code.
+name: auth-postgres
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/auth-*']
+    paths:
+      - 'src/lib/security/**'
+      - 'src/lib/secrets.ts'
+      - 'src/lib/auth.ts'
+      - 'src/app/actions/auth.ts'
+      - 'src/app/actions/security.ts'
+      - 'tests/auth-*'
+      - 'tests/p2f-reference.ts'
+      - 'tests/network-recovery.test.ts'
+      - 'tests/student-sign-in.test.ts'
+      - '.github/workflows/auth-postgres.yml'
+permissions:
+  contents: read
+concurrency:
+  group: auth-postgres-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pg-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: d404test
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U d404test" --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://d404test@localhost:55432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: PostgreSQL auth suite (production code, one test at a time)
+        run: >-
+          node --experimental-strip-types --test --test-concurrency=1
+          tests/auth-concurrency.test.ts tests/auth-p2f-production.test.ts tests/auth-p2f-hardening.test.ts
+          tests/network-recovery.test.ts tests/student-sign-in.test.ts tests/account-security.test.ts tests/east-time.test.ts
+      - name: Contract mutants (each deliberately broken implementation must be caught)
+        run: node --experimental-strip-types --test --test-concurrency=1 tests/auth-contract-mutants.test.ts
+      - name: Full regression (embedded PGlite)
+        run: env -u TEST_DATABASE_URL npm test

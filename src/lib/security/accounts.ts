@@ -6,7 +6,7 @@ import type { SessionUser } from '../auth.ts'
 import { assertClassroom, assertStudents } from '../access.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { admitHashJobs, hashSecretAsync, NEW_CODE, newAccessCode, tempPassword, verifySecretAsync, weakCode } from '../secrets.ts'
-import { ACCOUNT_LIMIT, lockBuckets, lockStudentAccounts, lockUserRow, studentBucket, WINDOW_MINUTES } from './login-locks.ts'
+import { ACCOUNT_LIMIT, lockBuckets, lockStudentAccounts, lockUserRow, NETWORK_LIMIT, studentBucket, WINDOW_MINUTES } from './login-locks.ts'
 
 // P2-F: every credential change hashes BEFORE its write transaction (prepare*), then changes the credential inside a
 // short transaction that follows the lock order in login-locks.ts. Changing a credential deletes the account's
@@ -48,6 +48,68 @@ export async function clearStudentLockout(q: Queryable, user: SessionUser, stude
   const cleared = await q.query('delete from login_attempts where bucket = $1 returning 1', [studentBucket(s.crawler_name)])
   await audit(q, user.id, 'security.lockout.clear', 'student', studentId, { attempts: cleared.length, reason: why })
   return { cleared: cleared.length }
+}
+
+// ── P2-G: administrator network recovery ───────────────────────────────────────────────────────────────────
+
+/** Student sign-in network buckets are exactly `student:<address>`; account buckets are `student-name:...`. */
+const NETWORK_PREFIX = 'student:'
+/** Networks with at least this many counted failures in the window are listed (a quarter of the limit). */
+export const NETWORK_WATCH = Math.ceil(NETWORK_LIMIT / 4)
+export const NETWORK_LOCK = { max: NETWORK_LIMIT, minutes: WINDOW_MINUTES, watch: NETWORK_WATCH }
+
+/** Display form of a network: never the full address (IPv4 a.b.x.x; IPv6 first two groups; anything else shortened). */
+export function maskNetwork(bucket: string) {
+  const addr = bucket.startsWith(NETWORK_PREFIX) ? bucket.slice(NETWORK_PREFIX.length) : bucket
+  const v4 = addr.match(/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/)
+  if (v4) return `${v4[1]}.${v4[2]}.x.x`
+  if (addr.includes(':')) return `${addr.split(':').slice(0, 2).join(':')}:…`
+  if (addr === 'local' || addr === 'unknown') return addr
+  return addr.length > 4 ? `${addr.slice(0, 4)}…` : '…'
+}
+
+export type NetworkRow = { ref: string; network: string; failures: number; locked: boolean; recoversInMinutes: number | null }
+/**
+ * Administrator view: student sign-in networks with at least NETWORK_WATCH counted failures in the current window.
+ * `ref` is the id of the network's newest counted failure row: an opaque server-side reference (no address is sent to
+ * the browser). Estimated recovery = when the oldest failures leave the window so the count drops below the limit.
+ */
+export async function lockedNetworks(q: Queryable, user: SessionUser): Promise<NetworkRow[]> {
+  admin(user)
+  const rows = await q.query<{ bucket: string; ref: string; failures: number; recovers_in: number | null }>(
+    `with f as (
+       select id, bucket, attempted_at, row_number() over (partition by bucket order by attempted_at, id) as k, count(*) over (partition by bucket) as n
+       from login_attempts where left(bucket, ${NETWORK_PREFIX.length}) = $1 and attempted_at > now() - make_interval(mins => $2::int))
+     select bucket, max(id)::text as ref, n::int as failures,
+       ceil(extract(epoch from (max(case when k = n - $3::int + 1 then attempted_at end) + make_interval(mins => $2::int) - now())) / 60)::int as recovers_in
+     from f group by bucket, n having n >= $4::int order by n desc, bucket limit 20`,
+    [NETWORK_PREFIX, WINDOW_MINUTES, NETWORK_LIMIT, NETWORK_WATCH])
+  return rows.map(r => ({ ref: r.ref, network: maskNetwork(r.bucket), failures: r.failures, locked: r.failures >= NETWORK_LIMIT, recoversInMinutes: r.failures >= NETWORK_LIMIT ? Math.max(1, r.recovers_in ?? 1) : null }))
+}
+
+export type NetworkRecovery = { ref: string; reason: string; confirm: boolean }
+/**
+ * Administrator only: clear the counted failures of ONE student sign-in network. The network is identified by a
+ * reference to one of its own counted failure rows (validated here, server-side). Under the network's sign-in advisory
+ * lock, deletes rows whose bucket is exactly that network: pending reservations (`pending:student:...`), every other
+ * network, individual student account buckets and staff buckets are never matched. The limits are unchanged; there is
+ * no clear-all. Audited with the masked network, the reason, the number cleared and the result.
+ */
+export async function clearNetworkLockout(q: Queryable, user: SessionUser, input: NetworkRecovery) {
+  admin(user)
+  if (input.confirm !== true) throw new GameError('Confirm the network recovery before clearing')
+  const why = typeof input.reason === 'string' ? input.reason.trim() : ''
+  if (why.length < 5 || why.length > 200 || /[\u0000-\u001f\u007f]/.test(why)) throw new GameError('Enter a reason of 5 to 200 characters (recorded in the audit log)')
+  const ref = typeof input.ref === 'string' ? input.ref : ''
+  if (!/^[1-9]\d{0,18}$/.test(ref)) throw new GameError('Choose a network from the list')
+  const [row] = await q.query<{ bucket: string }>(`select bucket from login_attempts where id = $1::bigint and left(bucket, ${NETWORK_PREFIX.length}) = $2`, [ref, NETWORK_PREFIX])
+  if (!row) throw new GameError('That network has no counted sign-in failures now. Refresh the page.', 404)
+  const network = maskNetwork(row.bucket)
+  await lockBuckets(q, [row.bucket])                          // the same lock sign-in reservations take for this network
+  const cleared = (await q.query('delete from login_attempts where bucket = $1 returning 1', [row.bucket])).length
+  const result = cleared ? 'cleared' : 'already-clear'
+  await audit(q, user.id, 'security.network.clear', 'network', network, { network, attempts: cleared, reason: why, result })
+  return { network, cleared, result }
 }
 
 /** New codes, hashed outside any transaction. One entry per distinct student (at most 200). */

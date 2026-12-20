@@ -1,9 +1,131 @@
-# Student sign-in: P2-F implementation, regression harness and benchmarks
+# Student sign-in: P2-F implementation, hardening, P2-G network recovery, regression harness and benchmarks
 
 **P2-F is implemented** on `feature/auth-p2f-implementation` (from `bf6dcb4`, which is `f627162` + the harness). The
 harness now runs against the real application code by default (`AUTH_IMPL` unset → production). Fictional data only; a
 throwaway local PostgreSQL 16 was used; nothing hosted was touched. Sections below "Harness phase" describe the test-only
 work at `bf6dcb4` and are kept as the record of the pre-P2-F measurements.
+
+## P2-G: administrator network recovery
+
+**Problem.** Every student on one school network shares the `student:<address>` bucket (limit 120 counted failures in 10
+minutes). When a classroom fills it, everyone on that network is locked until failures leave the window. Teachers
+can clear an individual student's lockout. Before P2-G nobody could clear a network.
+
+| Piece | Where | Behavior |
+|---|---|---|
+| `lockedNetworks(q, user)` | `src/lib/security/accounts.ts` | Administrator only. Networks with ≥ `NETWORK_WATCH` (30) counted failures in the window, max 20 rows. Address masked (`198.51.x.x`; IPv6 first two groups). Count, Locked / Near limit, and estimated recovery: when the oldest failures leave the window and the count drops below 120. Each row has an opaque `ref` (the id of its newest counted failure row), so no address is sent to the browser. |
+| `clearNetworkLockout(q, user, {ref, reason, confirm})` | same | Administrator only (checked first). `confirm` must be literally `true`. Reason must be 5–200 characters with no control characters. `ref` must be the id of an existing **counted** failure row of a `student:` network. It is validated against `login_attempts`, so pending rows, account rows, staff rows and other buckets are refused. Takes the network's `student-login:<bucket>` advisory lock (step 1 of the lock order, the same lock sign-in reservations take), then `delete … where bucket = $1`. Pending reservations (`pending:student:…`), other networks, `student-name:` accounts and `staff:` / `staff-name:` buckets can never match. Audits `security.network.clear` (actor, time, masked network, reason, number cleared, result `cleared` / `already-clear`). No PIN, password, token or full address is recorded. There is no clear-all. |
+| `networkRecoveryAction(payload)` | `src/app/actions/security.ts` | Separate server action. First statement `assertRole('admin')` from the session cookie. The teacher-allowed `securityAction` cannot reach it. Rate-limited with the other security changes (30 per 10 min per administrator). |
+| UI | `/teacher/security` (Account Security) | A compact "Network sign-in recovery (administrator)" panel, rendered only for administrators. Table of masked networks. "Clear…" opens an inline form: reason (required), confirmation checkbox naming the network and the count. The button stays disabled until both are present. The result message says how many failures were cleared. |
+
+**No migration.** P2-G uses the existing `login_attempts` and `audit_log` tables.
+
+Tests (`tests/network-recovery.test.ts`, real PostgreSQL, fictional accounts, RFC 5737 addresses):
+
+| Required case | Test | Result |
+|---|---|---|
+| Admin clears one locked network | clears 120; a correct sign-in on that network then matches | pass |
+| Teacher cannot / student cannot | teacher, East Time teacher and student refused by the library (403) and cannot list networks | pass |
+| Missing or invalid reason; no confirmation | empty, blank, too short, too long, control character, non-string; `confirm` absent, `false`, `"true"`, `1` | pass |
+| Other networks / individual lockouts / staff unchanged | another locked network (120), an account bucket (8), `staff-name:` (5), `staff:` of the **same address** (4): all unchanged | pass |
+| In-progress reservations survive | attempt paused between verify and finalize while its network is cleared → pending row untouched → **matched** | pass |
+| Concurrent sign-ins safe | 25 correct + 15 wrong attempts racing a clear: outcomes only matched/locked/invalid; network rows = number of `invalid`; no pending left | pass |
+| Expired reservations cannot create sessions | reservation aged past 30 s, network cleared, attempt resumes → `invalid/expired`, no session, counted as failures | pass |
+| Subsequent wrong attempts count normally | after clearing, 120 wrong attempts → network at 120 → locked again | pass |
+| Audit accurate | actor, entity `network` / masked id, `{network, attempts, reason, result}`, timestamp; no address, PIN or token | pass |
+| Concurrent recovery requests consistent | 8 simultaneous clears: exactly one `cleared:120`, others `already-clear:0` or "no counted failures"; audited counts sum to 120 | pass |
+| Forged references | pending row, account row, staff row, `security:` row, nonexistent, `0`, `-1`, SQL text, raw address, too long, number type | pass |
+| No authorization bypass via direct server-action invocation | source structure (admin check first; one call site; teacher path cannot reach it), **and** the browser run below replays the real server-action HTTP request | pass |
+
+Mutation check: removing the library's admin check, or widening the delete to include `pending:` rows, fails 5 of the 11
+tests.
+
+**Browser verification** (`scripts/network-recovery-e2e.cjs`, production build via `next start`, local PostgreSQL,
+fictional data; results in `docs/network-recovery/E2E_RESULTS.md`). Steps:
+1. The admin sees masked networks; the page HTML contains no full address.
+2. The form requires a reason and a confirmation.
+3. Clearing removes exactly 120 rows. Another network (47), two pending reservations, an account lockout (8) and staff rows (5, 4) are unchanged. The audit row is correct.
+4. The teacher page has no network section.
+5. The captured server-action request is replayed directly with no UI. It is refused for a teacher, a student and no session ("Not authorized"). It is also refused for an admin with `confirm:false`, with `confirm:"true"`, with no reason, and with forged references (a pending row, an account row, a raw address). After every refused replay, nothing changed and nothing was audited. The same call as the admin clears 120 and leaves the pending rows.
+
+Screenshots (`docs/network-recovery/`): `admin-network-list-desktop.png`, `admin-network-confirm-desktop.png`,
+`admin-network-result-desktop.png`, `admin-network-list-ipad.png` (iPad viewport in Chromium; **not** a physical iPad or
+Safari), `teacher-security-no-network-section-desktop.png`.
+
+## Final verification (P2-F hardening + P2-G)
+
+| Run | Tests | Pass | Fail | Skipped |
+|---|---|---|---|---|
+| PG auth suite: `auth-concurrency`, `auth-p2f-production`, `auth-p2f-hardening`, `network-recovery`, `student-sign-in`, `account-security`, `east-time` | 91 | **91** | 0 | 0 |
+| Contract mutants (PostgreSQL) | 7 | 7 caught | 0 | 0 |
+| `npm test` (PGlite; PostgreSQL-only tests skip) | 431 | 381 | 0 | 50 |
+| `tsc --noEmit`; `npm run build` | — | exit 0 | — | — |
+| Browser verification (`scripts/network-recovery-e2e.cjs`) | 16 steps | 16 | 0 | — |
+
+## Reproducing the authentication tests (independent reviewers)
+
+All of these use fictional data and a throwaway PostgreSQL. None needs hosted Supabase, Vercel, secrets or real student
+data.
+
+**Option A: GitHub Actions (no local setup).** `.github/workflows/auth-postgres.yml` runs on Node 22 with a `postgres:16`
+service container: TypeScript, the PostgreSQL auth suite, the contract mutants and the full PGlite regression. Start it
+from Actions → `auth-postgres` → Run workflow, on any branch that contains the file. It also runs on pushes to
+`feature/auth-*` that change authentication files. It has `contents: read` only, no secrets and no deploy step. Vercel
+deployment opt-outs in `vercel.json` are unchanged. Timing assertions (e.g. 30 same-name sign-ins within 1.0 s) were
+calibrated on a 4-vCPU machine. On a slower runner, read the diagnostics before treating a timing failure as a logic
+failure, and do not change the thresholds.
+
+**Option B: local, Linux with PostgreSQL 16 server binaries** (Debian/Ubuntu: `apt-get install postgresql-16`):
+```bash
+export PATH=/path/to/node22/bin:$PATH        # Node 22.x (package.json engines)
+npm ci
+scripts/throwaway-postgres.sh start          # initdb in /tmp/d404-throwaway-pg, port 55432, trust auth, localhost only
+export TEST_DATABASE_URL=postgres://d404test@localhost:55432/postgres
+node --experimental-strip-types --test --test-concurrency=1 \
+  tests/auth-concurrency.test.ts tests/auth-p2f-production.test.ts tests/auth-p2f-hardening.test.ts \
+  tests/network-recovery.test.ts tests/student-sign-in.test.ts tests/account-security.test.ts tests/east-time.test.ts
+node --experimental-strip-types --test --test-concurrency=1 tests/auth-contract-mutants.test.ts
+env -u TEST_DATABASE_URL npm test            # whole repository on embedded PGlite
+npx tsc --noEmit && npm run build            # build rewrites 3 art files; `git checkout` them afterwards
+scripts/throwaway-postgres.sh stop && rm -rf /tmp/d404-throwaway-pg
+```
+
+**Option C: local, Docker:** `docker run --rm -d -p 55432:5432 -e POSTGRES_USER=d404test -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16`.
+Then use the same commands as option B, starting from `export TEST_DATABASE_URL=…`.
+
+**Browser verification of P2-G:** follow the usage block at the top of `scripts/network-recovery-e2e.cjs`. It needs a
+local `d404*` database seeded with `npm run db:setup`, a production build, and `next start` with a fictional
+`ADMIN_PASSCODE`. The script refuses any non-local database or server.
+
+`--test-concurrency=1` matters: the timing tests measure one scenario at a time. Each test creates its own database
+(`d404_test_*`) on the throwaway server.
+
+## Integration conflicts (documented only; no other branch was modified)
+
+Checked by trial merges in a scratch worktree (discarded) against the remote branches as of this commit:
+
+| Branch (tip) | Contains | Textual conflicts with this branch | Semantic conflict |
+|---|---|---|---|
+| `feature/classroom-acceptance-tests` (`94fd2d6`) | QA package | `vercel.json` | `tests/classroom-acceptance-ipad.test.ts` imports `attemptStudentPin` |
+| `feature/student-ipad-p2` (`4d6b3a8`) | QA + iPad | `vercel.json`, `HANDOFF.md` | same test file |
+| `feature/morning-setup` (`60f95fd`) | QA + iPad + Morning Setup | `vercel.json`, `HANDOFF.md` | same test file |
+| `feature/teacher-cockpit-redesign` (`f627162`) | base of this branch | none (fast-forward) | none |
+
+Resolution, for whoever integrates:
+1. **`vercel.json`.** Keep the union of every `git.deploymentEnabled` opt-out:
+   - `feature/classroom-acceptance-tests`
+   - `feature/student-ipad-p2`
+   - `feature/morning-setup`
+   - `feature/auth-p2f-implementation`
+
+   Keep `regions: ["iad1"]`.
+2. **`HANDOFF.md`.** Keep both histories in full. Put the most recent work first and delete nothing from either side.
+3. **`tests/classroom-acceptance-ipad.test.ts`.** `attemptStudentPin(db, candidates, pin, net, undefined, gate)` no longer exists.
+   - Rewrite each call as `signInStudent(db, candidates, pin, net, { tokenHash, confirm: gate })`.
+   - The candidates must be **real fictional `app_users` rows**, because finalize re-reads them `FOR SHARE`. Use the pattern in `tests/student-sign-in.test.ts`: `accountsDb()` plus `account(db, name, pin)`.
+   - Result statuses are unchanged (`matched` / `invalid` / `locked` / `busy`, plus `invalid` reasons).
+   - Keep every assertion's meaning; do not weaken any.
+4. No other file changed on those branches overlaps this branch: `auth.ts`, `student-sign-in.ts`, the security pages and the actions are untouched there since `f627162`.
 
 ## P2-F hardening after the independent review (Part 1 of the P2-F hardening / P2-G authorization)
 

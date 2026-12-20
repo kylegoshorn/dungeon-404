@@ -1,13 +1,13 @@
 'use client'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { securityAction } from '@/app/actions/security'
-import type { SecurityRow } from '@/lib/security/accounts'
+import { networkRecoveryAction, securityAction } from '@/app/actions/security'
+import type { NetworkRow, SecurityRow } from '@/lib/security/accounts'
 
 type Code = { id: string; name: string; crawler: string; code: string }
 type Teacher = { id: string; name: string; username: string; mustChange: boolean }
 
-export function SecurityClient({ rows, lockMinutes, admin, teachers }: { rows: SecurityRow[]; lockMinutes: number; admin: boolean; teachers: Teacher[] }) {
+export function SecurityClient({ rows, lockMinutes, admin, teachers, networks = [], networkLock }: { rows: SecurityRow[]; lockMinutes: number; admin: boolean; teachers: Teacher[]; networks?: NetworkRow[]; networkLock?: { max: number; minutes: number; watch: number } }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [msg, setMsg] = useState(''), [err, setErr] = useState('')
@@ -47,6 +47,7 @@ export function SecurityClient({ rows, lockMinutes, admin, teachers }: { rows: S
       </tbody></table></div>
       <p className="dim">Lockouts expire on their own after {lockMinutes} minutes. Clearing one does not reveal or change the student’s code.</p>
     </section>
+    {admin && networkLock && <NetworkRecovery networks={networks} lock={networkLock} />}
     {admin && <section className="panel no-print">
       <div className="panel-title"><h2>Teacher account recovery (administrator)</h2></div>
       <p className="dim">Confirm the teacher’s identity in person or through the district before resetting. The teacher receives a one-time temporary password and must choose a new one at next sign-in. Their sessions are signed out.</p>
@@ -55,4 +56,46 @@ export function SecurityClient({ rows, lockMinutes, admin, teachers }: { rows: S
         <td><button className="btn xs" disabled={pending} onClick={() => { const reason = prompt(`Reset ${t.name}'s password? Enter the reason and how identity was confirmed (audited).`); if (reason) call('recover-teacher', { teacherId: t.id, reason }, r => setTemp(r as { username: string; temporaryPassword: string })) }}>Reset password</button></td></tr>)}</tbody></table></div>
     </section>}
   </div>
+}
+
+/** P2-G: one network at a time, with a required reason and an explicit confirmation. Administrators only. */
+function NetworkRecovery({ networks, lock }: { networks: NetworkRow[]; lock: { max: number; minutes: number; watch: number } }) {
+  const router = useRouter()
+  const [pending, start] = useTransition()
+  const [open, setOpen] = useState<string | null>(null)
+  const [reason, setReason] = useState(''), [confirmed, setConfirmed] = useState(false)
+  const [msg, setMsg] = useState(''), [err, setErr] = useState('')
+  const label = (n: NetworkRow) => `${n.network}${networks.filter(x => x.network === n.network).length > 1 ? ` (${networks.filter(x => x.network === n.network).indexOf(n) + 1})` : ''}`
+  const choose = (ref: string | null) => { setOpen(ref); setReason(''); setConfirmed(false); setErr('') }
+  const submit = (n: NetworkRow) => start(async () => {
+    setErr(''); setMsg('')
+    const r = await networkRecoveryAction({ ref: n.ref, reason, confirm: confirmed })
+    if (!r.ok) { setErr(r.error); return }
+    const out = r.result as { cleared: number; result: string }
+    setMsg(out.cleared ? `Cleared ${out.cleared} counted failure${out.cleared === 1 ? '' : 's'} for network ${label(n)}. Recorded in the audit log.` : `Network ${label(n)} had no counted failures left. Recorded in the audit log.`)
+    choose(null); router.refresh()
+  })
+  const ok = reason.trim().length >= 5 && reason.trim().length <= 200 && confirmed
+  return <section className="panel no-print net-recovery" aria-labelledby="net-recovery-title">
+    <div className="panel-title"><h2 id="net-recovery-title">Network sign-in recovery (administrator)</h2><span className="dim">Limit {lock.max} failures per network in {lock.minutes} min</span></div>
+    <p className="dim">When a whole classroom network is locked out, clear that one network’s counted failures. In-progress sign-ins, individual student lockouts, staff lockouts and other networks are not changed, and the limit stays on. Networks are shown masked.</p>
+    {err && <p className="notice err" role="alert">{err}</p>}
+    {msg && <p className="notice ok" role="status">{msg}</p>}
+    {networks.length === 0 ? <p className="dim">No network has {lock.watch} or more counted failures right now.</p> :
+    <div className="table-wrap"><table><thead><tr><th>Network</th><th>Counted failures</th><th>State</th><th>Estimated recovery</th><th></th></tr></thead><tbody>
+      {networks.map(n => <tr key={n.ref}>
+        <td className="mono">{label(n)}</td>
+        <td>{n.failures} / {lock.max}</td>
+        <td>{n.locked ? <span className="chip warn">Locked</span> : <span className="dim">Near limit</span>}</td>
+        <td>{n.recoversInMinutes ? `About ${n.recoversInMinutes} min` : <span className="dim">Not locked</span>}</td>
+        <td>{open === n.ref ? <button className="btn xs ghost" disabled={pending} onClick={() => choose(null)}>Cancel</button> : <button className="btn xs" disabled={pending} onClick={() => choose(n.ref)}>Clear…</button>}</td>
+      </tr>)}
+    </tbody></table></div>}
+    {networks.filter(n => n.ref === open).map(n => <form key={n.ref} className="net-recovery-form" onSubmit={e => { e.preventDefault(); if (ok) submit(n) }}>
+      <label>Reason (required, recorded in the audit log)
+        <textarea value={reason} maxLength={200} rows={2} required minLength={5} onChange={e => setReason(e.target.value)} placeholder="e.g. Period 3 class shares one school network; verified with the teacher" /></label>
+      <label className="row"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> I confirm clearing {n.failures} counted failure{n.failures === 1 ? '' : 's'} for network <span className="mono">{label(n)}</span> only.</label>
+      <div className="row"><button className="btn sm primary" disabled={pending || !ok}>Clear this network</button><button type="button" className="btn sm ghost" disabled={pending} onClick={() => choose(null)}>Cancel</button></div>
+    </form>)}
+  </section>
 }
