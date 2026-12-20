@@ -1,7 +1,89 @@
-# Student sign-in: P2-F regression harness, reference model and benchmarks
+# Student sign-in: P2-F implementation, regression harness and benchmarks
 
-Test-only work on `feature/auth-concurrency-tests`, based on `f627162`. **No production code changed.**
-Fictional data only. A throwaway local PostgreSQL 16 was used; nothing hosted was touched.
+**P2-F is implemented** on `feature/auth-p2f-implementation` (from `bf6dcb4`, which is `f627162` + the harness). The
+harness now runs against the real application code by default (`AUTH_IMPL` unset → production). Fictional data only; a
+throwaway local PostgreSQL 16 was used; nothing hosted was touched. Sections below "Harness phase" describe the test-only
+work at `bf6dcb4` and are kept as the record of the pre-P2-F measurements.
+
+## P2-F implementation results (2026-12-20, Node 22, PostgreSQL 16, 4-vCPU container)
+
+| Run | Tests | Pass | Fail | Skipped |
+|---|---|---|---|---|
+| `tests/auth-concurrency.test.ts`, real PostgreSQL, **production code** | 38 | **38** | 0 | 0 |
+| P2-F production + existing auth tests on PostgreSQL (`auth-p2f-production`, `student-sign-in`, `account-security`, `east-time`) | 31 | 31 | 0 | 0 |
+| Contract mutants | 7 | 7 caught | 0 | 0 |
+| `npm test` (whole repository, PGlite) | 409 | 378 | 1 (pre-existing flake, below) | 30 (need PostgreSQL) |
+
+The one `npm test` failure is `tests/weekly-awards.test.ts` (untouched since `f627162`): its fixture builds a username
+from `'award-other-' + Math.random()`, which exceeds the 32-character limit about 0.3% of the time. The file passed 3/3
+reruns. Not fixed here (outside P2-F scope).
+
+**Marginal threshold, reported as measured:** "30 same-name sign-ins within 1.0 s" passed in the final run (slowest
+916 ms) and in 6/6 isolated reruns (928–966 ms), but failed once (1132 ms) before the reservation round trips were
+reduced. 60 hashes at two at a time are ~840 ms of unavoidable work on this machine (27.7 ms per hash), so the margin is
+under 160 ms. On one CPU the target is not reachable (about 2.0 s) at any concurrency.
+
+### Production modules
+
+| Module | What it does |
+|---|---|
+| `src/lib/secrets.ts` | `verifySecretAsync`, `hashSecretAsync`: asynchronous scrypt, **at most 2 at once per process** (`SCRYPT_CONCURRENCY`); `admitHashJobs` admits at most 256 hash jobs per process before answering "busy". |
+| `src/lib/security/login-locks.ts` | Lock order, reservations (`pending:` rows in `login_attempts`, no migration), bounded wait outside transactions (3 s, 200 waiters per process), settle by exact row id, 30-second expiry. |
+| `src/lib/security/student-sign-in.ts` | `signInStudent`: reserve → verify (no transaction, lock or connection held) → finalize (candidates re-read `FOR SHARE` in id order, reservation still live, session inserted, reservation settled). The authoritative refund matrix is in its header comment. |
+| `src/lib/security/sessions.ts` | `createVerifiedSession` (staff and East Time accounts), `createDemoSession` (demo cards): the session row is inserted only after an atomic recheck. |
+| `src/lib/security/accounts.ts`, `east-time/core.ts`, `app/actions/teacher.ts`, `intake/enrollment.ts` | Every credential change hashes first (`prepare*`), then a short transaction with ordered locks; deactivation locks the account row first. |
+
+### Lock order (all sign-in and credential transactions)
+
+1. advisory `student-login:<bucket>` locks, sorted (one statement; `unnest` reads a pre-sorted array in order)
+2. `app_users` rows in id order (`FOR UPDATE` to change a credential or status; `FOR SHARE` to create a session)
+3. `sessions` and `login_attempts` rows
+
+No hashing while any of them is held. Deactivations take only step 2 (they never touch attempt counts).
+
+### Multi-instance Vercel: what is per process and what is global
+
+| Limit | Scope | Effect of several instances |
+|---|---|---|
+| 8 failures per account, 120 per network, in 10 minutes | **Database** (advisory locks + rows) | Exact across all instances. Reservations from every instance count. |
+| Pending-reservation expiry (30 s) and "expired attempts cannot sign in" | **Database** (`now()`) | Exact across instances; any instance converts another's expired rows. |
+| Atomic revalidation at session creation | **Database** (row locks) | Exact across instances. |
+| 2 simultaneous hashes, 256 admitted hash jobs | Per process | N instances run up to 2·N hashes at once. This is a CPU and latency bound per instance, not a security control. |
+| 200 waiting sign-ins, 3-second wait | Per process | Each instance waits independently; a busy reply is never counted, so nothing is weakened. |
+
+The database connection pool (`DB_POOL_MAX`, default 5 per instance) is per instance too. Waiting and hashing hold no
+connection, so the pool is used only for the short reserve and finalize transactions.
+
+### Measurements: pre-P2-F code vs P2-F, same machine, same day
+
+Throwaway local PostgreSQL 16, pool 15. "1 CPU" pins the Node process with `taskset -c 0`; PostgreSQL still had all
+four cores. These are **local container measurements, not Vercel or Supabase**. Raw data:
+`docs/benchmarks/p2f-implementation-{4cpu,1cpu}.json`.
+
+| Scenario | Code | 4 CPU: slowest sign-in · unrelated read p95/max · event loop blocked | 1 CPU: slowest · unrelated p95/max · blocked |
+|---|---|---|---|
+| 30 same-name pairs | pre-P2-F | 1971 ms · 990/990 ms · 1800 ms | 1868 ms · 1038/1038 ms · 1684 ms |
+| | **P2-F** | **896 ms · 1/57 ms · 5 ms** | 2055 ms · 5/106 ms · 258 ms |
+| 150 at once | pre-P2-F | 4407 ms · 3995/3995 ms · 3633 ms | 4794 ms · 4263/4263 ms · 4005 ms |
+| | **P2-F** | **2238 ms · 0/232 ms · 21 ms** | 5347 ms · 5/398 ms · 680 ms |
+| 150 over 3 s | pre-P2-F | p95 2039 ms · 517/942 ms | p95 2423 ms · 963/1087 ms |
+| | **P2-F** | **p95 46 ms · 1/9 ms** | p95 1862 ms · 5/16 ms |
+
+Every burst signed in every student. On one CPU P2-F finishes a 150-student burst about 0.55 s later than the old code
+(5.3 s vs 4.8 s: the asynchronous path costs a little CPU), but unrelated pages stay responsive (398 ms worst vs 4.3 s).
+Raw scrypt on this machine today: 884 ms per 60 hashes at limit 2 (4 CPU), ~1.9 s at any limit on 1 CPU; an unbounded
+burst delays other threadpool work by up to 1.9 s on 1 CPU, the bound keeps that to 8 ms.
+
+From the PostgreSQL suite (4 CPU): 400 wrong PINs → exactly 120 counted (120 invalid, 136 locked, 144 busy); 2000 wrong
+PINs → 2.3 s, RSS +4 MB, unrelated reads p95 297 ms; reset races 0/100; deactivation races 0/100; opposite-order bulk
+resets 0 deadlocks (0.47–0.99 s including hashing, write transaction 26 ms for 30 codes); bulk reset vs old-PIN
+sign-ins 0 stale sessions; teacher recovery races 0; killed connection → next attempt 188 ms.
+
+**Saturated network (decision 6, unchanged):** with 115 prior failures, 30 legitimate + 10 wrong attempts at once gave
+exactly 5 more failures; 14 students signed in and 16 were refused as *locked* (never charged, never shown "wrong PIN").
+Once 120 failures are counted, the network is closed for the rest of the 10 minutes; P2-G is the remedy.
+
+# Harness phase (`bf6dcb4`, before P2-F)
 
 ## Files
 
@@ -12,7 +94,8 @@ Fictional data only. A throwaway local PostgreSQL 16 was used; nothing hosted wa
 | `tests/auth-harness.ts` | Implementation selector, fictional enrollment, instrumentation. **Defines the P2-F contract** (exported names). |
 | `tests/p2f-reference.ts` | **Test-only reference model** of P2-F. Proves every requirement is satisfiable and gives measured targets. Never imported by `src/`. |
 | `tests/auth-contract-mutants.test.ts` | Seven deliberately broken reference variants; each must fail the check written for its defect. |
-| `tests/auth-benchmark.test.ts` | Decision-5 benchmark: current vs async scrypt concurrency 2 vs 3 (opt-in, `AUTH_BENCH=1`). |
+| `tests/auth-benchmark.test.ts` | Decision-5 benchmark: production vs reference at concurrency 2 and 3 (opt-in, `AUTH_BENCH=1`). |
+| `tests/auth-p2f-production.test.ts` | Production paths the harness does not cover: expired reservations, individual and East Time resets, staff disable/reset, lockout clear vs reservations, stale own-password change. |
 | `scripts/throwaway-postgres.sh` | Start/stop a throwaway local PostgreSQL (default `/tmp/d404-throwaway-pg`, port 55432). |
 | `docs/benchmarks/p2f-*.json` | Raw benchmark output (4 CPUs and 1 CPU). |
 
@@ -28,7 +111,7 @@ AUTH_BENCH=1 node --experimental-strip-types --test --test-concurrency=1 tests/a
 scripts/throwaway-postgres.sh stop
 ```
 
-`AUTH_IMPL`: `current` (f627162), `reference` (the test-only model), or unset (production P2-F once it exports the
+`AUTH_IMPL`: `current` (f627162; only on a checkout without P2-F, such as `bf6dcb4`), `reference` (the test-only model), or unset (production P2-F once it exports the
 contract, otherwise current). P2-F requirements carry a `todo` marker **only while the current code is under test**;
 against the reference or production P2-F they are ordinary tests and must pass. No marker needs to be removed by hand.
 

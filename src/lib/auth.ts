@@ -1,9 +1,9 @@
 import 'server-only'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { createHash, randomBytes } from 'node:crypto'
 import { getDb } from './db'
 import { adminBinding, adminSessionValid, demoModeEnabled as demoPolicy } from './access-policy'
+import { SESSION_HOURS, pruneSessions, tokenHashOf } from './security/sessions'
 
 export type Role = 'admin' | 'teacher' | 'student' | 'team_teacher'
 /** Where each role lands after sign-in. Core team teachers only ever see the East Time portal. */
@@ -12,9 +12,8 @@ export type SessionUser = { id: string; role: Role; username: string; displayNam
 
 const COOKIE = 'd404_session'
 const ADMIN_COOKIE = 'd404_admin'
-const SESSION_HOURS = 12
 
-const sha = (s: string) => createHash('sha256').update(s).digest('hex')
+const sha = tokenHashOf
 
 export { verifySecret } from './secrets'
 
@@ -33,11 +32,12 @@ export async function rateLimited(bucket: string, max: number, windowMinutes: nu
   return false
 }
 
-export async function createSession(userId: string, opts: { admin?: boolean } = {}) {
-  const token = randomBytes(32).toString('base64url')
-  const db = await getDb()
-  await db.query(`insert into sessions(token_hash, user_id, expires_at) values ($1,$2, now() + make_interval(hours => $3::int))`, [sha(token), userId, SESSION_HOURS])
-  if (Math.random() < 0.1) await db.query('delete from sessions where expires_at < now()')
+/**
+ * Set the cookie for a session row that already exists. P2-F: the row itself is created only by createVerifiedSession,
+ * createDemoSession or signInStudent (security/sessions.ts), each of which revalidates the account atomically.
+ */
+export async function setSessionCookie(token: string, opts: { admin?: boolean } = {}) {
+  await pruneSessions(await getDb())
   const jar = await cookies()
   const cookie = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: SESSION_HOURS * 3600 }
   jar.set(COOKIE, token, cookie)

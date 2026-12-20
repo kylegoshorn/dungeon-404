@@ -39,7 +39,7 @@ export async function setStudentsActive(q: Queryable, user: SessionUser, student
   const ids = await assertStudents(q, user, studentIds)
   if (!active && ids.length > 1 && confirm.trim().toUpperCase() !== `DEACTIVATE ${ids.length}`) throw new GameError(`Type DEACTIVATE ${ids.length} to confirm.`)
   let changed = 0
-  for (const id of ids) if (await setStudentActive(q, user.id, id, active)) changed++
+  for (const id of [...ids].sort()) if (await setStudentActive(q, user.id, id, active)) changed++   // rows locked in id order
   return { changed }
 }
 

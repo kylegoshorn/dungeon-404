@@ -53,7 +53,9 @@ export async function transferStudent(q: Queryable, actorId: string, studentId: 
 
 /** Deactivate (sign-in off, sessions ended, history kept) or restore. Never deletes anything. */
 export async function setStudentActive(q: Queryable, actorId: string, studentId: string, active: boolean, opts: { importId?: string | null } = {}) {
-  const [u] = await q.query<{ active: boolean; classroom_id: string }>('select u.active, s.classroom_id from app_users u join students s on s.user_id = u.id where u.id = $1', [studentId])
+  // P2-F: the account row is locked first (FOR UPDATE), so a sign-in finalizing right now either commits its session
+  // before this (and the delete below removes it) or waits and then sees the account inactive.
+  const [u] = await q.query<{ active: boolean; classroom_id: string }>('select u.active, s.classroom_id from app_users u join students s on s.user_id = u.id where u.id = $1 for update of u', [studentId])
   if (!u || u.active === active) return false
   await q.query('update app_users set active = $2 where id = $1', [studentId, active])
   if (!active) {

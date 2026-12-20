@@ -119,7 +119,8 @@ test('core teacher accounts: individual, temporary password, read-only, team-sco
   await db.tx(q => et.setTeacherAccountActive(q, owner, teacherIds[0], false))
   assert.equal((await db.query<{ active: boolean }>('select active from app_users where id = $1', [u.id]))[0].active, false)
   assert.equal((await db.query('select 1 from sessions where user_id = $1', [u.id])).length, 0)
-  const reset = await db.tx(q => et.resetTeacherAccount(q, owner, teacherIds[0]))
+  const resetPw = await et.prepareTeacherReset()   // P2-F: hashed before the transaction
+  const reset = await db.tx(q => et.resetTeacherAccount(q, owner, teacherIds[0], resetPw))
   const [v] = await db.query<{ active: boolean; must_change_password: boolean; password_hash: string }>('select active, must_change_password, password_hash from app_users where id = $1', [u.id])
   assert.ok(v.active && v.must_change_password && verifySecret(v.password_hash, reset.temporaryPassword))
   // Only approved-domain school addresses.
@@ -297,19 +298,20 @@ test('teacher workspace: history filters, East Time-only access code reset, read
   const acct = await db.tx(q => et.createTeacherAccount(q, owner, teacherIds[0]))
   const [tt] = await db.query<{ id: string }>('select id from app_users where username = $1', [acct.username])
   assert.equal((await et.teamHistory(db, asUser(tt.id, 'team_teacher'), team, '2027-01-01', DAY)).length, 2)
-  await assert.rejects(db.tx(q => et.resetMemberCode(q, asUser(tt.id, 'team_teacher'), team, a.userId)))
+  const memberCode = await et.prepareMemberCode()   // P2-F: hashed before the transaction
+  await assert.rejects(db.tx(q => et.resetMemberCode(q, asUser(tt.id, 'team_teacher'), team, a.userId, memberCode)))
   const [other] = await db.query<{ id: string }>("insert into app_users(role, username, display_name, password_hash, is_demo) values ('teacher','other','Other',$1,true) returning id", [hashSecret('x'.repeat(16))])
   await assert.rejects(et.teamHistory(db, asUser(other.id, 'teacher'), team, '2027-01-01', DAY))
   // New access code: old one stops working, sessions are cleared; CS students are refused (they use Student Accounts).
   await db.query("insert into sessions(token_hash, user_id, expires_at) values ('h1', $1, now() + interval '1 day')", [a.userId])
-  const r = await db.tx(q => et.resetMemberCode(q, owner, team, a.userId))
+  const r = await db.tx(q => et.resetMemberCode(q, owner, team, a.userId, memberCode))
   const [u] = await db.query<{ password_hash: string }>('select password_hash from app_users where id = $1', [a.userId])
   assert.ok(verifySecret(u.password_hash, r.accessCode)); assert.ok(!verifySecret(u.password_hash, a.accessCode) || r.accessCode === a.accessCode)
   assert.equal(r.signInName, a.signInName)
   assert.equal((await db.query('select 1 from sessions where user_id = $1', [a.userId])).length, 0)
   const [cs] = await db.query<{ user_id: string }>('select user_id from students order by crawler_name limit 1')
   await db.tx(q => et.addExistingMember(q, owner, team, cs.user_id))
-  await assert.rejects(db.tx(q => et.resetMemberCode(q, owner, team, cs.user_id)), /East Time-only/)
+  await assert.rejects(db.tx(q => et.resetMemberCode(q, owner, team, cs.user_id, memberCode)), /East Time-only/)
   await db.close()
 })
 

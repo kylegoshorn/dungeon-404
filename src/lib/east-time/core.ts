@@ -9,7 +9,8 @@ import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { GameError, audit } from '../game/engine.ts'
 import { hashSecret } from '../seed.ts'
-import { newAccessCode, tempPassword } from '../secrets.ts'
+import { hashSecretAsync, newAccessCode, tempPassword } from '../secrets.ts'
+import { lockStudentAccounts, lockUserRow } from '../security/login-locks.ts'
 import { schoolDate, validDate, SCHOOL_ZONE } from '../season/calendar.ts'
 import { cleanFirstName, cleanLastInitial, demoNameParts } from '../identity.ts'
 import { notificationText } from './email.ts'
@@ -193,20 +194,24 @@ export async function createTeacherAccount(q: Queryable, user: SessionUser, teac
   return { username, temporaryPassword: temp }
 }
 
-export async function resetTeacherAccount(q: Queryable, user: SessionUser, teacherId: string) {
+/** P2-F: the temporary password is generated and hashed before the write transaction opens. */
+export async function prepareTeacherReset() { const temp = tempPassword(); return { temp, hash: await hashSecretAsync(temp) } }
+
+export async function resetTeacherAccount(q: Queryable, user: SessionUser, teacherId: string, prepared: { temp: string; hash: string }) {
   const e = await ownTeacher(q, user, teacherId)
   if (!e.user_id) throw new GameError('This teacher has no account yet')
-  const temp = tempPassword()
-  const [u] = await q.query<{ username: string }>(`update app_users set password_hash = $2, must_change_password = true, active = true where id = $1 and role = 'team_teacher' returning username`, [e.user_id, hashSecret(temp)])
-  if (!u) throw new GameError('Account not found', 404)
+  const row = await lockUserRow(q, e.user_id)
+  if (!row || row.role !== 'team_teacher') throw new GameError('Account not found', 404)
+  await q.query(`update app_users set password_hash = $2, must_change_password = true, active = true where id = $1`, [e.user_id, prepared.hash])
   await q.query('delete from sessions where user_id = $1', [e.user_id])
   await audit(q, user.id, 'east_time.account.reset', 'app_user', e.user_id)
-  return { username: u.username, temporaryPassword: temp }
+  return { username: row.username, temporaryPassword: prepared.temp }
 }
 
 export async function setTeacherAccountActive(q: Queryable, user: SessionUser, teacherId: string, active: boolean) {
   const e = await ownTeacher(q, user, teacherId)
   if (!e.user_id) throw new GameError('This teacher has no account yet')
+  await lockUserRow(q, e.user_id)
   await q.query(`update app_users set active = $2 where id = $1 and role = 'team_teacher'`, [e.user_id, active])
   if (!active) await q.query('delete from sessions where user_id = $1', [e.user_id])
   await audit(q, user.id, active ? 'east_time.account.enable' : 'east_time.account.disable', 'app_user', e.user_id)
@@ -254,16 +259,19 @@ export async function addNewMember(q: Queryable, user: SessionUser, teamId: stri
 }
 
 /** New access code for an East Time-only student on this team (Computer Science students keep using Student Accounts). Signs them out. */
-export async function resetMemberCode(q: Queryable, user: SessionUser, teamId: string, studentId: string) {
+/** P2-F: the new code is generated and hashed before the write transaction opens. */
+export async function prepareMemberCode() { const code = newAccessCode(); return { code, hash: await hashSecretAsync(code) } }
+
+export async function resetMemberCode(q: Queryable, user: SessionUser, teamId: string, studentId: string, prepared: { code: string; hash: string }) {
   const t = await managedTeam(q, user, teamId)
   const [m] = await q.query<{ username: string }>(`select u.username from east_time_members m join app_users u on u.id = m.user_id and u.role = 'student'
     where m.team_id = $1 and m.user_id = $2 and m.active and not exists (select 1 from students s where s.user_id = m.user_id)`, [t.id, studentId])
   if (!m) throw new GameError('Only East Time-only students on this team can be reset here', 404)
-  const code = newAccessCode()
-  await q.query('update app_users set password_hash = $2 where id = $1', [studentId, hashSecret(code)])
+  await lockStudentAccounts(q, [studentId])
+  await q.query('update app_users set password_hash = $2 where id = $1', [studentId, prepared.hash])
   await q.query('delete from sessions where user_id = $1', [studentId])
   await audit(q, user.id, 'east_time.member.code', 'east_time_team', t.id, { studentId })
-  return { signInName: m.username, accessCode: code }
+  return { signInName: m.username, accessCode: prepared.code }
 }
 
 /** Removing keeps past reports; an East Time-only account is deactivated when it is on no active team. */
@@ -271,6 +279,7 @@ export async function removeMember(q: Queryable, user: SessionUser, teamId: stri
   const t = await managedTeam(q, user, teamId)
   const [r] = await q.query('update east_time_members set active = false where team_id = $1 and user_id = $2 returning 1', [t.id, studentId])
   if (!r) throw new GameError('Student not on this team', 404)
+  await lockUserRow(q, studentId)
   await q.query(`update app_users u set active = false where u.id = $1 and u.role = 'student'
     and not exists (select 1 from students s where s.user_id = u.id)
     and not exists (select 1 from east_time_members m where m.user_id = u.id and m.active)`, [studentId])

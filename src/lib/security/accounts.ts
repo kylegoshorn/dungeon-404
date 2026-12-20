@@ -5,12 +5,16 @@ import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertClassroom, assertStudents } from '../access.ts'
 import { audit, GameError } from '../game/engine.ts'
-import { hashSecret } from '../seed.ts'
-import { newAccessCode, tempPassword, verifySecret } from '../secrets.ts'
+import { admitHashJobs, hashSecretAsync, NEW_CODE, newAccessCode, tempPassword, verifySecretAsync, weakCode } from '../secrets.ts'
+import { ACCOUNT_LIMIT, lockBuckets, lockStudentAccounts, lockUserRow, studentBucket, WINDOW_MINUTES } from './login-locks.ts'
 
-export const STUDENT_LOCK = { max: 8, minutes: 10 }
+// P2-F: every credential change hashes BEFORE its write transaction (prepare*), then changes the credential inside a
+// short transaction that follows the lock order in login-locks.ts. Changing a credential deletes the account's
+// sessions; a sign-in verified against the old credential cannot create a new one (see sessions.ts, student-sign-in.ts).
+
+export const STUDENT_LOCK = { max: ACCOUNT_LIMIT, minutes: WINDOW_MINUTES }
 export const STAFF_LOCK = { max: 10, minutes: 10 }
-export const studentBucket = (crawlerName: string) => `student-name:${crawlerName.trim().toLowerCase().slice(0, 20)}`
+export { studentBucket }
 export const staffBucket = (username: string) => `staff-name:${username.trim().toLowerCase().slice(0, 32)}`
 
 const staff = (u: SessionUser) => { if (u.role !== 'teacher' && u.role !== 'admin') throw new GameError('Staff authorization required', 403) }
@@ -38,59 +42,101 @@ export async function clearStudentLockout(q: Queryable, user: SessionUser, stude
   const why = reason.trim().slice(0, 200)
   if (!why) throw new GameError('Enter a reason for clearing the lockout')
   const [s] = await q.query<{ crawler_name: string }>('select crawler_name from students where user_id = $1', [studentId])
+  // Same advisory lock as sign-in reservations, so a clear and a count never interleave. Deletes counted failures of
+  // this account only: in-flight reservations (pending rows) and every other account and network are untouched.
+  await lockBuckets(q, [studentBucket(s.crawler_name)])
   const cleared = await q.query('delete from login_attempts where bucket = $1 returning 1', [studentBucket(s.crawler_name)])
   await audit(q, user.id, 'security.lockout.clear', 'student', studentId, { attempts: cleared.length, reason: why })
   return { cleared: cleared.length }
 }
 
+/** New codes, hashed outside any transaction. One entry per distinct student (at most 200). */
+export type PreparedCode = { id: string; code: string; hash: string }
+export async function prepareStudentCodes(studentIds: string[]): Promise<PreparedCode[]> {
+  const ids = [...new Set(studentIds)].sort().slice(0, 200)
+  return Promise.all(ids.map(async id => { const code = newAccessCode(); return { id, code, hash: await hashSecretAsync(code) } }))
+}
+
 /**
  * Replace access codes with new random 6-digit codes. Returns each new code once, for the teacher to
  * hand out; only the hash is stored and the audit log never contains a code. Old sessions are signed out.
+ * `prepared` comes from prepareStudentCodes, called before the transaction.
  */
-export async function replaceStudentCodes(q: Queryable, user: SessionUser, studentIds: string[]) {
+export async function replaceStudentCodes(q: Queryable, user: SessionUser, studentIds: string[], prepared: PreparedCode[]) {
   staff(user)
-  const ids = [...new Set(studentIds)].slice(0, 200)
+  const ids = [...new Set(studentIds)].sort().slice(0, 200)
   if (!ids.length) throw new GameError('Choose at least one student')
+  const byId = new Map(prepared.map(p => [p.id, p]))
+  if (ids.some(id => !byId.has(id))) throw new GameError('New codes were not prepared for every student')
   await assertStudents(q, user, ids)
+  const locked = await lockStudentAccounts(q, ids)                      // advisory (sorted), then rows by id
+  const names = await q.query<{ id: string; name: string; crawler: string }>(
+    'select user_id as id, real_name as name, crawler_name as crawler from students where user_id = any($1::uuid[]) order by user_id', [ids])
+  if (names.length !== ids.length || locked.some(r => r.role !== 'student')) throw new GameError('Student not found', 404)
   const out: { id: string; name: string; crawler: string; code: string }[] = []
-  for (const id of ids) {
-    const code = newAccessCode()
-    const [s] = await q.query<{ name: string; crawler: string }>(
-      `update app_users u set password_hash = $2, short_code_seen_at = null, credential_changed_at = now() from students s
-       where u.id = $1 and s.user_id = u.id and u.role = 'student' returning s.real_name as name, s.crawler_name as crawler`, [id, hashSecret(code)])
-    if (!s) throw new GameError('Student not found', 404)
-    await q.query('delete from sessions where user_id = $1', [id])
+  for (const s of names) {
+    const p = byId.get(s.id)!
+    await q.query('update app_users set password_hash = $2, short_code_seen_at = null, credential_changed_at = now() where id = $1', [s.id, p.hash])
+    await q.query('delete from sessions where user_id = $1', [s.id])
     await q.query('delete from login_attempts where bucket = $1', [studentBucket(s.crawler)])
-    out.push({ id, name: s.name, crawler: s.crawler, code })
+    out.push({ id: s.id, name: s.name, crawler: s.crawler, code: p.code })
   }
   await audit(q, user.id, 'security.code.replace', 'student', ids.length === 1 ? ids[0] : 'bulk', { count: ids.length, studentIds: ids })
   return out.sort((a, b) => a.name.localeCompare(b.name))
 }
 
+/** A teacher-chosen code for one student, validated and hashed outside any transaction. */
+export async function prepareStudentCode(code: string) {
+  if (!NEW_CODE.test(code) || weakCode(code)) throw new GameError('New login codes are 6–10 digits and not a simple pattern like 123456')
+  return { hash: await hashSecretAsync(code) }
+}
+/** Individual student code change (Student tools). The caller authorizes; old sessions are signed out. */
+export async function setStudentCode(q: Queryable, studentId: string, prepared: { hash: string }) {
+  const [row] = await lockStudentAccounts(q, [studentId])
+  if (!row || row.role !== 'student') throw new GameError('Student not found', 404)
+  await q.query('update app_users set password_hash = $2 where id = $1', [studentId, prepared.hash])
+  if (await securityReady(q)) await q.query('update app_users set short_code_seen_at = null, credential_changed_at = now() where id = $1', [studentId])
+  await q.query('delete from sessions where user_id = $1', [studentId])
+}
+
+/** One-time temporary password, hashed outside any transaction. */
+export async function prepareTeacherRecovery() { const temp = tempPassword(); return { temp, hash: await hashSecretAsync(temp) } }
+
 /** Administrator-authorized recovery of a teacher account: one-time temporary password, sessions revoked. */
-export async function recoverTeacher(q: Queryable, user: SessionUser, teacherId: string, reason: string) {
+export async function recoverTeacher(q: Queryable, user: SessionUser, teacherId: string, reason: string, prepared: { temp: string; hash: string }) {
   admin(user)
   const why = reason.trim().slice(0, 200)
   if (!why) throw new GameError('Enter the reason and how the teacher’s identity was confirmed')
   if (teacherId === user.id) throw new GameError('Use Change password for your own account')
-  const temp = tempPassword()
-  const [t] = await q.query<{ username: string }>(
-    `update app_users set password_hash = $2, must_change_password = true, credential_changed_at = now() where id = $1 and role = 'teacher' returning username`, [teacherId, hashSecret(temp)])
-  if (!t) throw new GameError('Teacher account not found', 404)
+  const t = await lockUserRow(q, teacherId)
+  if (!t || t.role !== 'teacher') throw new GameError('Teacher account not found', 404)
+  await q.query('update app_users set password_hash = $2, must_change_password = true, credential_changed_at = now() where id = $1', [teacherId, prepared.hash])
   await q.query('delete from sessions where user_id = $1', [teacherId])
   await q.query('delete from login_attempts where bucket = $1', [staffBucket(t.username)])
   await audit(q, user.id, 'security.teacher.recover', 'app_user', teacherId, { reason: why })
-  return { username: t.username, temporaryPassword: temp }
+  return { username: t.username, temporaryPassword: prepared.temp }
 }
 
-/** Staff change their own password (required after recovery). Other sessions are signed out. */
-export async function changeOwnPassword(q: Queryable, user: SessionUser, current: string, next: string, keepToken?: string) {
+/** Own password change, step 1 (no transaction): check the current password and hash the new one. */
+export async function prepareOwnPassword(q: Queryable, user: SessionUser, current: string, next: string) {
   if (user.role !== 'team_teacher') staff(user)
   const [u] = await q.query<{ password_hash: string }>('select password_hash from app_users where id = $1', [user.id])
-  if (!u || !verifySecret(u.password_hash, current)) throw new GameError('Current password is incorrect')
-  if (next.length < 12 || next.length > 200) throw new GameError('Choose a password of at least 12 characters')
-  if (next === current) throw new GameError('Choose a different password')
-  await q.query('update app_users set password_hash = $2, must_change_password = false, credential_changed_at = now() where id = $1', [user.id, hashSecret(next)])
+  const release = admitHashJobs(2)
+  if (!release) throw new GameError('The server is busy. Try again in a few seconds.')
+  try {
+    if (!u || !(await verifySecretAsync(u.password_hash, current))) throw new GameError('Current password is incorrect')
+    if (next.length < 12 || next.length > 200) throw new GameError('Choose a password of at least 12 characters')
+    if (next === current) throw new GameError('Choose a different password')
+    return { verifiedHash: u.password_hash, hash: await hashSecretAsync(next) }
+  } finally { release() }
+}
+/** Own password change, step 2 (short transaction). Refused if the password changed since step 1. Other sessions are signed out. */
+export async function changeOwnPassword(q: Queryable, user: SessionUser, prepared: { verifiedHash: string; hash: string }, keepToken?: string) {
+  if (user.role !== 'team_teacher') staff(user)
+  await lockUserRow(q, user.id)
+  const [u] = await q.query<{ password_hash: string }>('select password_hash from app_users where id = $1 and active', [user.id])
+  if (!u || u.password_hash !== prepared.verifiedHash) throw new GameError('Your password was just changed elsewhere. Sign in again.')
+  await q.query('update app_users set password_hash = $2, must_change_password = false, credential_changed_at = now() where id = $1', [user.id, prepared.hash])
   await q.query('delete from sessions where user_id = $1 and token_hash is distinct from $2', [user.id, keepToken ?? null])
   await audit(q, user.id, 'security.password.change', 'app_user', user.id)
 }

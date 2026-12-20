@@ -1,0 +1,388 @@
+{
+ "cpus": 1,
+ "note": "Measured 2026-12-20 in a 4-vCPU container; 1cpu = Node pinned with taskset -c 0 (PostgreSQL unpinned). Local throwaway PostgreSQL 16, pool 15. Not hosted measurements.",
+ "results": [
+  {
+   "label": "pre-P2-F (bf6dcb4 current code, same day)",
+   "scenario": "burst30pairs",
+   "statuses": {
+    "matched": 30
+   },
+   "wallMs": 1868,
+   "latency": {
+    "p50": 1155,
+    "p95": 1806,
+    "max": 1868
+   },
+   "unrelatedRead": {
+    "p95": 1038,
+    "max": 1038
+   },
+   "threadpoolProbeMaxMs": 8,
+   "eventLoop": {
+    "maxStallMs": 67,
+    "blockedMs": 1684
+   },
+   "cpuMs": 1806,
+   "rssPeakDeltaMB": 2,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "pre-P2-F (bf6dcb4 current code, same day)",
+   "scenario": "burst150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 4795,
+   "latency": {
+    "p50": 4548,
+    "p95": 4793,
+    "max": 4794
+   },
+   "unrelatedRead": {
+    "p95": 4263,
+    "max": 4263
+   },
+   "threadpoolProbeMaxMs": 4,
+   "eventLoop": {
+    "maxStallMs": 47,
+    "blockedMs": 4005
+   },
+   "cpuMs": 4641,
+   "rssPeakDeltaMB": 2,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "pre-P2-F (bf6dcb4 current code, same day)",
+   "scenario": "spread150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 4747,
+   "latency": {
+    "p50": 1728,
+    "p95": 2423,
+    "max": 2454
+   },
+   "unrelatedRead": {
+    "p95": 963,
+    "max": 1087
+   },
+   "threadpoolProbeMaxMs": 34,
+   "eventLoop": {
+    "maxStallMs": 49,
+    "blockedMs": 3949
+   },
+   "cpuMs": 4653,
+   "rssPeakDeltaMB": 2,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "production",
+   "scenario": "burst30pairs",
+   "statuses": {
+    "matched": 30
+   },
+   "wallMs": 2057,
+   "latency": {
+    "p50": 1134,
+    "p95": 1998,
+    "max": 2055
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 106
+   },
+   "threadpoolProbeMaxMs": 15,
+   "eventLoop": {
+    "maxStallMs": 12,
+    "blockedMs": 258
+   },
+   "cpuMs": 2042,
+   "rssPeakDeltaMB": 67,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "reference c=2",
+   "scenario": "burst30pairs",
+   "statuses": {
+    "matched": 30
+   },
+   "wallMs": 1981,
+   "latency": {
+    "p50": 1087,
+    "p95": 1918,
+    "max": 1980
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 89
+   },
+   "threadpoolProbeMaxMs": 16,
+   "eventLoop": {
+    "maxStallMs": 6,
+    "blockedMs": 167
+   },
+   "cpuMs": 1972,
+   "rssPeakDeltaMB": 17,
+   "reservationMaxMs": 1855,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "reference c=3",
+   "scenario": "burst30pairs",
+   "statuses": {
+    "matched": 30
+   },
+   "wallMs": 2028,
+   "latency": {
+    "p50": 1147,
+    "p95": 1999,
+    "max": 2028
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 156
+   },
+   "threadpoolProbeMaxMs": 25,
+   "eventLoop": {
+    "maxStallMs": 10,
+    "blockedMs": 328
+   },
+   "cpuMs": 2020,
+   "rssPeakDeltaMB": 1,
+   "reservationMaxMs": 1822,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "production",
+   "scenario": "burst150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 5348,
+   "latency": {
+    "p50": 2816,
+    "p95": 5132,
+    "max": 5347
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 398
+   },
+   "threadpoolProbeMaxMs": 18,
+   "eventLoop": {
+    "maxStallMs": 14,
+    "blockedMs": 680
+   },
+   "cpuMs": 5320,
+   "rssPeakDeltaMB": 5,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "reference c=2",
+   "scenario": "burst150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 5340,
+   "latency": {
+    "p50": 2910,
+    "p95": 5141,
+    "max": 5338
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 467
+   },
+   "threadpoolProbeMaxMs": 19,
+   "eventLoop": {
+    "maxStallMs": 25,
+    "blockedMs": 698
+   },
+   "cpuMs": 5271,
+   "rssPeakDeltaMB": 2,
+   "reservationMaxMs": 4184,
+   "waited": {
+    "n": 21,
+    "maxMs": 1357
+   },
+   "busy": 0
+  },
+  {
+   "label": "reference c=3",
+   "scenario": "burst150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 5069,
+   "latency": {
+    "p50": 2700,
+    "p95": 4896,
+    "max": 5067
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 608
+   },
+   "threadpoolProbeMaxMs": 19,
+   "eventLoop": {
+    "maxStallMs": 23,
+    "blockedMs": 941
+   },
+   "cpuMs": 5048,
+   "rssPeakDeltaMB": 4,
+   "reservationMaxMs": 3936,
+   "waited": {
+    "n": 18,
+    "maxMs": 1252
+   },
+   "busy": 0
+  },
+  {
+   "label": "production",
+   "scenario": "spread150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 4912,
+   "latency": {
+    "p50": 988,
+    "p95": 1862,
+    "max": 1942
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 16
+   },
+   "threadpoolProbeMaxMs": 21,
+   "eventLoop": {
+    "maxStallMs": 12,
+    "blockedMs": 509
+   },
+   "cpuMs": 4896,
+   "rssPeakDeltaMB": 4,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "reference c=2",
+   "scenario": "spread150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 5164,
+   "latency": {
+    "p50": 1187,
+    "p95": 2094,
+    "max": 2184
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 20
+   },
+   "threadpoolProbeMaxMs": 18,
+   "eventLoop": {
+    "maxStallMs": 17,
+    "blockedMs": 589
+   },
+   "cpuMs": 5124,
+   "rssPeakDeltaMB": 4,
+   "reservationMaxMs": 2182,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "reference c=3",
+   "scenario": "spread150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 5112,
+   "latency": {
+    "p50": 1214,
+    "p95": 2079,
+    "max": 2158
+   },
+   "unrelatedRead": {
+    "p95": 5,
+    "max": 16
+   },
+   "threadpoolProbeMaxMs": 21,
+   "eventLoop": {
+    "maxStallMs": 20,
+    "blockedMs": 785
+   },
+   "cpuMs": 5103,
+   "rssPeakDeltaMB": 2,
+   "reservationMaxMs": 2152,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "raw scrypt limit 1",
+   "wallMs": 1826,
+   "hashesPerSecond": 33,
+   "cpuMs": 1818,
+   "rssPeakDeltaMB": 1,
+   "threadpoolProbeMaxMs": 10
+  },
+  {
+   "label": "raw scrypt limit 2",
+   "wallMs": 1883,
+   "hashesPerSecond": 32,
+   "cpuMs": 1864,
+   "rssPeakDeltaMB": 0,
+   "threadpoolProbeMaxMs": 8
+  },
+  {
+   "label": "raw scrypt limit 3",
+   "wallMs": 1889,
+   "hashesPerSecond": 32,
+   "cpuMs": 1888,
+   "rssPeakDeltaMB": 1,
+   "threadpoolProbeMaxMs": 12
+  },
+  {
+   "label": "raw scrypt limit 4",
+   "wallMs": 1882,
+   "hashesPerSecond": 32,
+   "cpuMs": 1882,
+   "rssPeakDeltaMB": 0,
+   "threadpoolProbeMaxMs": 122
+  },
+  {
+   "label": "raw scrypt limit unbounded",
+   "wallMs": 1895,
+   "hashesPerSecond": 32,
+   "cpuMs": 1884,
+   "rssPeakDeltaMB": 0,
+   "threadpoolProbeMaxMs": 1868
+  }
+ ]
+}

@@ -1,11 +1,12 @@
-// P2-F benchmark (decision 5): bounded asynchronous scrypt at concurrency 2 vs 3, against the current code.
+// P2-F benchmark (decision 5): the production implementation (concurrency 2) against the test-only reference model at
+// concurrency 2 and 3. The pre-P2-F baseline (f627162) was measured at bf6dcb4: docs/benchmarks/p2f-*.json.
 // Diagnostics only. Runs only with AUTH_BENCH=1 and TEST_DATABASE_URL (throwaway local PostgreSQL); fictional data.
 //   AUTH_BENCH=1 TEST_DATABASE_URL=… node --experimental-strip-types --test --test-concurrency=1 tests/auth-benchmark.test.ts
 //   (prefix with `taskset -c 0` to model a one-vCPU serverless instance)
 import { test } from 'node:test'
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
-import { classDb, currentImpl, enroll, pairOf, pct, referenceImpl, tally, unrelatedReads, type Impl } from './auth-harness.ts'
+import { classDb, enroll, IMPL, pairOf, pct, referenceImpl, tally, unrelatedReads, type Impl } from './auth-harness.ts'
 
 const ON = process.env.AUTH_BENCH === '1' && !!process.env.TEST_DATABASE_URL
 const skip = ON ? false : 'benchmark: set AUTH_BENCH=1 and TEST_DATABASE_URL'
@@ -49,7 +50,7 @@ async function measure(label: string, impl: Impl, scenario: 'burst30pairs' | 'bu
 }
 
 for (const scenario of ['burst30pairs', 'burst150', 'spread150'] as const) {
-  for (const [label, make] of [['current', () => currentImpl], ['async c=2', () => referenceImpl({ scryptConcurrency: 2 })], ['async c=3', () => referenceImpl({ scryptConcurrency: 3 })]] as const) {
+  for (const [label, make] of [['production', () => IMPL], ['reference c=2', () => referenceImpl({ scryptConcurrency: 2 })], ['reference c=3', () => referenceImpl({ scryptConcurrency: 3 })]] as const) {
     test(`benchmark ${scenario}: ${label}`, { skip }, async t => { t.diagnostic(JSON.stringify(await measure(label, make(), scenario))) })
   }
 }

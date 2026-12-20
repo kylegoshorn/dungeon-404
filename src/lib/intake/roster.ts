@@ -473,7 +473,7 @@ export async function commitRoster(q: Queryable, user: SessionUser, input: { imp
   }
 
   if (input.deactivateMissing) {
-    for (const m of plan.notInFile) if (await setStudentActive(q, user.id, m.userId, false, { importId: imp.id })) receipt.deactivated++
+    for (const m of [...plan.notInFile].sort((a, b) => a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0)) if (await setStudentActive(q, user.id, m.userId, false, { importId: imp.id })) receipt.deactivated++
   }
   await q.query(`update roster_imports set status = 'committed', request_id = $2, receipt = $3::jsonb, committed_at = now() where id = $1`, [imp.id, input.requestId, j(receipt)])
   await audit(q, user.id, 'roster.commit', 'roster_import', imp.id, { created: receipt.created, transferred: receipt.transferred, returned: receipt.returned, skipped: receipt.skipped, deactivated: receipt.deactivated })

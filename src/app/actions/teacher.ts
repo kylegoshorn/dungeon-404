@@ -15,7 +15,7 @@ import { normalizeConfig } from '@/lib/game/config'
 import { assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent, SEAT_LAYOUT } from '@/lib/teacher-data'
 import { hashSecret, wipeAll, seedAll } from '@/lib/seed'
 import { NEW_CODE, weakCode } from '@/lib/secrets'
-import { securityReady } from '@/lib/security/accounts'
+import { prepareStudentCode, setStudentCode } from '@/lib/security/accounts'
 import { FLOORS } from '@/lib/content/world'
 import { startSeason } from '@/lib/season/rollover'
 import { openEnrollment, transferStudent, setStudentActive } from '@/lib/intake/enrollment'
@@ -170,12 +170,13 @@ export async function createStudentAction(input: { classroomId: string; realName
 }
 
 export async function resetCodeAction(studentId: string, code: string) {
+  // P2-F: validated and hashed before the transaction opens; the change itself locks the account (see setStudentCode).
+  if (!(await assertRole('teacher', 'admin').catch(() => null))) return { ok: false as const, error: 'Your session expired. Please sign in again.' }
+  let prepared: { hash: string }
+  try { prepared = await prepareStudentCode(code) } catch (e) { return { ok: false as const, error: e instanceof Error ? e.message : 'Invalid code' } }
   return run(async (q, user) => {
     await assertStudents(q, user, [studentId])
-    if (!NEW_CODE.test(code) || weakCode(code)) throw new GameError('New login codes are 6–10 digits and not a simple pattern like 123456')
-    await q.query('update app_users set password_hash = $2 where id = $1', [studentId, hashSecret(code)])
-    if (await securityReady(q)) await q.query('update app_users set short_code_seen_at = null, credential_changed_at = now() where id = $1', [studentId])
-    await q.query('delete from sessions where user_id = $1', [studentId])
+    await setStudentCode(q, studentId, prepared)
     await audit(q, user.id, 'student.reset_code', 'student', studentId)
   })
 }

@@ -61,11 +61,19 @@ const staffRow = async (db: Db, username: string) => (await db.query<{ id: strin
 const insertSession = (db: Queryable, tokenHash: string, userId: string) =>
   db.query(`insert into sessions(token_hash, user_id, expires_at) values ($1, $2, now() + make_interval(hours => 12))`, [tokenHash, userId])
 
-/** f627162 as it runs today: attemptStudentPin, then createSession's unconditional insert (src/lib/auth.ts). */
+/**
+ * f627162 as it ran before P2-F: attemptStudentPin, then createSession's unconditional insert. Available only on a
+ * checkout that still has those functions (AUTH_IMPL=current at f627162 or bf6dcb4); P2-F removed them.
+ */
+const legacy = any(signInModule), legacyAccounts = any(accountsModule)
+const missing = () => { throw new Error('AUTH_IMPL=current needs the pre-P2-F code (f627162); this checkout has P2-F') }
+type LegacyAttempt = (db: Db, c: Candidate[], pin: string, net: string, fallback?: string, confirm?: (s: Candidate) => boolean) => Promise<{ status: string; reason?: string; student?: Candidate }>
+type LegacyTx = (q: Queryable, u: SessionUser, ...rest: unknown[]) => Promise<never>
 export const currentImpl: Impl = {
   name: 'current (f627162)', kind: 'current', scryptConcurrency: null, verifySecretAsync: null,
   async signIn(db, candidates, pin, network, opts = {}) {
-    const a = await signInModule.attemptStudentPin(db, candidates, pin, network, opts.fallbackName, opts.confirm)
+    const attempt = (legacy.attemptStudentPin ?? missing) as LegacyAttempt
+    const a = await attempt(db, candidates, pin, network, opts.fallbackName, opts.confirm)
     if (a.status !== 'matched') return { status: a.status, student: null, reason: a.status === 'invalid' ? a.reason : undefined }
     await opts.beforeFinalize?.()
     await insertSession(db, opts.tokenHash ?? newToken(), (a.student as Candidate).id)
@@ -78,8 +86,8 @@ export const currentImpl: Impl = {
     await insertSession(db, newToken(), u.id)
     return true
   },
-  async bulkReplace(db, actor, ids) { return db.tx(q => accountsModule.replaceStudentCodes(q, actor, ids)) },
-  async recover(db, actor, teacherId, reason) { return db.tx(q => accountsModule.recoverTeacher(q, actor, teacherId, reason)) },
+  async bulkReplace(db, actor, ids) { return db.tx(q => (legacyAccounts.replaceStudentCodes as LegacyTx)(q, actor, ids)) },
+  async recover(db, actor, teacherId, reason) { return db.tx(q => (legacyAccounts.recoverTeacher as LegacyTx)(q, actor, teacherId, reason)) },
 }
 
 type P2F = {

@@ -1,3 +1,38 @@
+# P2-F authentication security, concurrency and performance — 2026-12-20
+
+Branch `feature/auth-p2f-implementation`, started from `bf6dcb4` (= `f627162` + the P2-F regression harness). Implemented
+under the P2-F authorization. **Stop here for independent review before P2-G or PIN hardening.** Not deployed: `vercel.json`
+disables Git deployments for this branch. No hosted database, environment variable, migration or merge was touched.
+Fictional data only. Details and measurements: `docs/AUTH_CONCURRENCY_TESTS.md`.
+
+- **Student sign-in** (`security/student-sign-in.ts`, `security/login-locks.ts`): reserve → verify → finalize. Reservations
+  are `pending:` rows in the existing `login_attempts` table (**no migration**). Waiting near a limit happens outside any
+  transaction (≤ 3 s, ≤ 200 per process), then "busy", which records nothing. Asynchronous scrypt, at most 2 at once per
+  process. Finalize re-reads every candidate `FOR SHARE` in id order (PIN hash, active, role, crawler name), requires the
+  reservation to be live (< 30 s), inserts the session and settles by exact row id. Expired reservations are failures
+  and can never be refunded or create a session. Refund matrix as authorized (header of `student-sign-in.ts`).
+- **Sessions** (`security/sessions.ts`): staff, East Time and demo sessions are created only after an atomic recheck
+  (`createVerifiedSession`, `createDemoSession`); `auth.ts` now only sets the cookie (`setSessionCookie`). 12-hour
+  sessions unchanged.
+- **Credential changes hash first, then a short ordered transaction:** bulk code replacement, individual code change
+  (`setStudentCode`), teacher recovery, own password change (`prepareOwnPassword` → `changeOwnPassword`, refused if the
+  password changed in between), East Time teacher reset and member code reset. Deactivations (`setStudentActive`, bulk,
+  roster import, East Time disable/remove) lock the account row first, in id order. Lockout clear takes the bucket's
+  advisory lock and deletes only that account's counted failures.
+- **Unchanged:** limits 8/120 in 10 minutes, oversized-group (> 12) network-only rule, identical-PIN refusal, P1-E demo
+  passcode accounting, crawler-name path (a deployed demo account is still refused without a recorded failure),
+  messages (plus a new "busy, try again" message), Account Security, student and teacher interfaces.
+- **Tests:** 38/38 harness tests on real PostgreSQL against production code; 7 new production tests
+  (`tests/auth-p2f-production.test.ts`); existing tests migrated to the new signatures with assertions unchanged
+  (`student-sign-in`, `account-security`, `east-time`). `npm test`: 409 tests, 378 pass, 30 skipped (PostgreSQL), 1
+  pre-existing random fixture failure in `weekly-awards.test.ts` (passes on rerun). TypeScript and `next build` pass.
+- **Merge note:** `tests/classroom-acceptance-ipad.test.ts` (QA and student-iPad branches) calls `attemptStudentPin`,
+  which P2-F removed; migrate it to `signInStudent` the way `tests/student-sign-in.test.ts` was. `vercel.json` and this
+  file will conflict textually with `feature/student-ipad-p2`.
+- **Not done (by instruction):** P2-G network-wide recovery, six-digit PIN enforcement and replacement, deployed HTTP
+  verification, physical iPad and Safari. Account creation (new students, roster import, East Time accounts) still
+  hashes synchronously inside its transaction (~28 ms per account).
+
 # P1-E demonstration passcode accounting — 2026-12-20
 
 Starting point `664d882` on `feature/teacher-cockpit-redesign` (Claude, while ChatGPT Work is unavailable). Stop here for independent review; P2-F (reserve → verify → refund) is planned but **not** implemented.
