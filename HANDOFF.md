@@ -4,7 +4,7 @@ Branch `feature/ascension-system` is separate from the January release candidate
 
 - Added pure, unconnected evolution milestone/fallback logic and a manifest reusing all 62 registered base portraits; no new artwork was generated.
 - Added pure, unconnected attribute arithmetic. Kyle chose to retain earned points after an XP correction and prevent duplicate points when the level is regained. Persistence, authorization, idempotent transactions, reset audit, classes, specializations, equipment modifiers and student UI are not implemented.
-- Important separate decision: season rollover can intentionally reset level. Confirm how attributes behave across a season reset before wiring high-water calculations into persisted student state.
+- Kyle also chose to retain points across a season reset and award additional points only when a student exceeds their highest level ever reached. Persist and enforce that lifetime high-water mark transactionally before connecting the calculation to student state.
 - Seven focused tests passed. TypeScript and build/full regression status should be checked in the following handoff entry; no migration or production changes occurred.
 
 ---

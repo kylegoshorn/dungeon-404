@@ -26,7 +26,7 @@ Existing classes include Monster Truck Driver, Wi-Fi Wizard and Spreadsheet Sorc
 
 ## Decisions and next implementation steps
 
-1. Confirm how attribute high-water marks interact with the existing optional season rollover that resets level. A teacher XP correction and a deliberate new-season reset are distinct. Do not invent the policy or award points a second time.
+1. Kyle confirmed that points are retained across both XP corrections and season resets. Award new points only after a student exceeds their highest level ever reached. Persist the lifetime high-water mark before wiring progression into the XP engine or rollover, and test that reset and regain cannot duplicate awards.
 2. Design a versioned, additive migration for attribute balances, immutable earning/allocation audit, specialization and unlocked appearance history. Do not apply to production. Reconcile existing levels without duplicate entitlements; lock student and progression records transactionally. A current-level-only fallback cannot represent a historically unlocked appearance after a correction; use persisted entitlement history before UI integration.
 3. Add role/ownership checks and audited teacher corrections, replay-safe allocation and multi-level XP integration; test concurrent retries, corrections, season resets and student isolation with fictional records.
 4. Extend the existing class catalog and seasonal availability without deleting existing classes or races. Define 12 classes and 36 balanced specializations and preserve current selections; add UI only once the authoritative server rules exist.
