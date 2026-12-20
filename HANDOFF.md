@@ -1,3 +1,40 @@
+# P2-H six-digit student PINs and final authentication improvements — 2026-12-20
+
+Branch `feature/auth-p2f-implementation`, continuing from `219d5bc`. **Stop here for independent review before branch
+integration or production preparation.** Not deployed (`vercel.json` keeps this branch's Git deployments disabled). No
+hosted database, environment variable, hosted migration or merge was touched. Fictional data only. Details, procedures
+and measurements: `docs/AUTH_CONCURRENCY_TESTS.md` (section "P2-H").
+
+- **Six-digit PINs** (`3d4dc79`; `security/pin-policy.ts`, `secrets.ts`): every new or reset real student PIN is exactly
+  six digits (leading zeros kept; `crypto.randomInt`; trivial patterns such as `123456`/`000000` refused), validated on
+  the server for: Add student, individual PIN change, bulk replacement, roster import, East Time member add/reset.
+  4–5 digit PINs are refused on creation and reset. Sign-in is unchanged for existing accounts (first name + last
+  initial, or crawler name); an existing 4–5 digit PIN keeps working until it is replaced. The fictional demo PIN
+  `4040` exists only on seeded `is_demo` accounts and is refused for real accounts (browser-verified). Teacher password
+  rules unchanged. No plaintext PIN in the database, audit log or logs.
+- **Legacy replacement workflow**: **migration `080_student_pin_policy.sql`** (additive: one nullable column
+  `pin_six_digit_at` + partial index; local only, **not applied to hosted Supabase**). Status per account: six-digit /
+  legacy 4–5 digit (seen at sign-in) / unknown length (never inferred from the hash; treated as "needs replacement").
+  Sign-in Security shows launch readiness and a PIN column; "Select PINs needing replacement" → confirmation dialog →
+  new PINs shown once. Bulk replacement requires `confirm: true` on the server (replay without it is refused), ends the
+  students' sessions, keeps identity, XP, characters, grades, submissions and attendance, audits without PINs, and is
+  scoped to the teacher's own classes (admins: all).
+- **Same-name race** (`be355bc`; `security/name-group.ts`): a sign-in by name re-reads the whole active name group under
+  a shared advisory group lock before creating the session; every membership change (create, reactivate, rename, roster
+  import) takes the exclusive lock. A new, reactivated or renamed same-name student, an identical PIN, or 12→13 during
+  verification now prevents the session (refund as before). Lock hierarchy gains level 0 (group locks, sorted).
+- **Network recovery** (`b983bff`): clearing a network requires the reviewed failure count; a changed or emptied network
+  is refused ("refresh and review again"). Recovery controls are ≥ 48 px on tablets (measured in the browser).
+- **Pool benchmark** (`e472a81`): `RESERVE_TX_CONCURRENCY` 2 vs 3 vs 4 on the production pool of 5 → **2** (equal or
+  better p95, never fills the pool). **Creation performance** (`3d4dc79`, `50f64d5`): all creation paths hash before
+  the transaction (bounded scrypt queue) and revalidate inside it; 150-student roster import transaction 5.4 s → 0.37 s.
+- **Before classroom launch:** apply migration 080 (with approval) and replace every real student PIN that is not
+  six-digit; the readiness notice must read "all … have six-digit PINs". Procedure: `docs/AUTH_CONCURRENCY_TESTS.md`.
+- **Integration (not done):** `vercel.json` and `HANDOFF.md` conflict textually with the QA, iPad and Morning Setup
+  branches (Morning Setup is now at `c56a6ee`; its new commits touch only `HANDOFF.md` of this branch's files);
+  `tests/classroom-acceptance-ipad.test.ts` must move from `attemptStudentPin` to `signInStudent`. Its account PIN is
+  already six digits (`482915`; `111111` is only typed against an empty candidate list), so it needs no PIN change.
+
 # P2-F hardening and P2-G administrator network recovery — 2026-12-20
 
 Branch `feature/auth-p2f-implementation`, continuing from `26a4e1d`. Two commits: P2-F hardening (`39941de`) and P2-G.

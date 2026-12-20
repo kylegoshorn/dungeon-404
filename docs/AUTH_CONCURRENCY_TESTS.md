@@ -1,9 +1,160 @@
-# Student sign-in: P2-F implementation, hardening, P2-G network recovery, regression harness and benchmarks
+# Student sign-in: P2-F implementation, hardening, P2-G network recovery, P2-H six-digit PINs, regression harness and benchmarks
 
 **P2-F is implemented** on `feature/auth-p2f-implementation` (from `bf6dcb4`, which is `f627162` + the harness). The
 harness now runs against the real application code by default (`AUTH_IMPL` unset → production). Fictional data only; a
 throwaway local PostgreSQL 16 was used; nothing hosted was touched. Sections below "Harness phase" describe the test-only
 work at `bf6dcb4` and are kept as the record of the pre-P2-F measurements.
+
+## P2-H: six-digit PINs, legacy replacement, same-name race, pool and creation performance
+
+Commits: `3d4dc79` (PIN policy, replacement workflow, hashing outside creation transactions), `be355bc` (same-name
+race), `b983bff` (network recovery stale references, 48 px targets), `e472a81` (pool benchmark), `50f64d5` (roster
+benchmark), `05f0b79` (UI copy, browser evidence), plus this documentation commit.
+
+### New authentication requirements
+
+| Requirement | Where enforced |
+|---|---|
+| New/reset real student PIN = exactly 6 digits, leading zeros kept, not `000000`/`123456`-style | `assertStudentPin` (`security/pin-policy.ts`), server side, in `prepareStudentPin` before any transaction |
+| Generated PINs: `crypto.randomInt(0, 1_000_000)` padded to 6 | `newAccessCode` (`secrets.ts`) |
+| Paths: Add student, individual PIN change, bulk replacement, roster import, East Time member add + reset | `createStudentAction`, `prepareStudentCode`, `prepareStudentCodes`, `prepareRosterPins`, `prepareMemberCode` |
+| Existing 4–5 digit PINs still sign in until replaced (no credential is invalidated without the replacement plan) | `signInStudent` unchanged; sign-in form still accepts 4–10 digits |
+| Demo PIN `4040`: only on seeded `is_demo` accounts; refused for real accounts | seed only; no creation/reset path accepts 4 digits; browser step "demo PIN 4040 never works for a real account" |
+| No plaintext PIN stored, audited or logged; length recorded only as "six-digit yes / unknown" | migration 080; audit metadata holds ids and counts only |
+| Teacher passwords | unchanged |
+| Student sessions | 12 hours, unchanged |
+
+### Migration 080 (`db/migrations/080_student_pin_policy.sql`)
+
+Additive only: `app_users.pin_six_digit_at timestamptz null` + partial index `app_users_pin_unknown`. Applied to the
+local throwaway PostgreSQL 16 and PGlite only. **Not applied to hosted Supabase**; it needs approval like every hosted
+migration. Without it the application runs as before: PINs are still validated as six digits, and Sign-in Security says
+"migration 080 requires approval" instead of showing readiness.
+
+Status (`PIN_STATUS_SQL`; never derived from `password_hash`):
+
+| Status | Meaning |
+|---|---|
+| `six-digit` | `pin_six_digit_at` set: PIN generated/validated as six digits after 080, or the student signed in by typing exactly six digits |
+| `legacy-short` | a 4–5 digit PIN was typed successfully (`short_code_seen_at`, migration 070) |
+| `unknown` | neither; treated conservatively as **needs replacement** |
+| `demo` | fictional demo account; excluded from readiness |
+
+### Legacy replacement procedure (staged; teacher or administrator)
+
+1. **Stage 0, before approval:** nothing changes. Hosted accounts keep their PINs.
+2. **Stage 1, apply 080 (approved, read-mostly):** follow the hosted upgrade runbook; the migration only adds the
+   column. All existing real students show "unknown" or "legacy" (none are six-digit until proven).
+3. **Stage 2, passive discovery (optional):** students who sign in with a six-digit PIN are marked six-digit
+   automatically; no PIN is changed.
+4. **Stage 3, replacement per class, at a time students can receive new PINs:** Sign-in Security → class → "Select
+   PINs needing replacement (n)" → "Replace with new 6-digit PINs (n)" → confirm → hand out the new PINs shown once
+   (print or copy; they are not shown again). Individual: student page → "New six-digit PIN" → Set PIN.
+   Effects: sessions of those students end; identity, XP, characters, grades, submissions and attendance are unchanged;
+   audit `security.code.replace` with student ids and counts only. More than one student requires the confirmation
+   (server-enforced). Teachers can replace only students in their own classes; administrators any.
+5. **Stage 4, launch gate:** the readiness notice must read "all N real student accounts … have six-digit PINs" for
+   every class before classroom launch.
+6. **Rollback:** the column is ignorable; replaced PINs cannot be restored (by design), so replace only when new PINs
+   can be handed out.
+
+**Never** run Stage 3 against hosted Supabase or real students without explicit authorization; this branch did not.
+
+### Same-name race (Part 3)
+
+Lock hierarchy (extends P2-F; acquire in this order, release at commit):
+
+0. advisory `student-group:<first>|<initial>` (lowercased), sorted — **exclusive** for membership writes
+   (create, reactivate, rename, roster import), **shared** in sign-in finalize. Roster import takes its roster lock
+   (`404_060`) before level 0.
+1. advisory `student-login:<bucket>`, sorted
+2. `app_users` rows in id order
+3. `sessions` / `login_attempts` rows
+
+Finalize re-reads the full active group (`nameCandidates`, limit 13) under the shared lock; if the group grew past 12
+or contains any account not verified by this attempt, no session is created and the attempt settles as a network-only
+failure (the matched student's account is not charged). Limits 8/120, oversized-group behavior, identical-PIN refusal,
+fail-closed sessions and exact refunds are unchanged. Deterministic tests (`tests/name-group-race.test.ts`, real PG):
+new account, reactivated account, renamed account, identical PIN, 12→13, concurrent roster import + authentication
+(both lock orders, checked through ungranted advisory locks in `pg_locks`), lock-hierarchy source check, and a mutant
+(no group revalidation → the race wins) that the tests catch.
+
+### Pool benchmark (Part 4): `RESERVE_TX_CONCURRENCY` with 5-connection pools
+
+`AUTH_BENCH=1 TEST_DATABASE_URL=… node --experimental-strip-types --test tests/auth-pool-benchmark.test.ts`; raw data
+`docs/benchmarks/p2h-pool5.json`. Median of 3, sign-in p95 ms / peak connections in use:
+
+| Scenario | 2 | 3 | 4 |
+|---|---|---|---|
+| class burst, 60 same-name pairs | 1342 / 3 | 1363 / 4 | 1438 / 5 |
+| 150 sign-ins, one network | 2280 / 4 | 2351 / 5 | 2278 / 5 |
+| 150 sign-ins, three networks | 850 / 4 | 1087 / 4 | 1053 / 3 |
+
+All outcomes identical; unrelated page reads p95 1 ms throughout. **Chosen: 2** — equal or better latency and it
+leaves connections for finalize, staff sign-in and pages (4 filled the pool). Unchanged: scrypt concurrency 2, queue
+bounds 200/256/256, 3 s wait, 30 s pending expiry, hosted connection limits.
+
+### Creation performance (Part 5)
+
+All creation paths (Add student, roster import, East Time member add/reset and teacher account) hash with bounded async scrypt **before** the transaction (chunks of 8, admitted through the same queue as sign-in,
+3 s admission wait, otherwise "busy"), then revalidate authorization, roster state, duplicates and the name group
+inside a short transaction. Atomicity, uniqueness and audit unchanged; scrypt parameters unchanged. (The one-time CLI staff initialization in
+`production.ts` now hashes asynchronously too; it runs before any sign-in traffic exists.)
+`tests/roster-import-benchmark.test.ts` (fictional 150 students, pool 5, page reads every 10 ms, a sign-in every
+100 ms), median of 3:
+
+| | 219d5bc | P2-H |
+|---|---|---|
+| hashing before the transaction | — | 2708 ms |
+| commit transaction | 5388 ms | **365 ms** |
+| longest event-loop stall | 43 ms | **4 ms** |
+| concurrent sign-in p95 | 92 ms | 54 ms |
+| page read p95 | 1 ms | 1 ms |
+
+### Network recovery (Part 6)
+
+`clearNetworkLockout` requires the failure count the administrator reviewed; under the bucket lock it re-checks that
+the reference row still exists in the window and that newest row and count match, otherwise 409 "This network changed
+since the page loaded. Refresh the page and review it again." Admin-only, exact network scope, pending reservations and
+audit unchanged. Buttons, checkbox rows and the reason field are ≥ 48 px (browser-measured on iPad emulation).
+
+### Classroom acceptance-test compatibility
+
+`tests/classroom-acceptance-ipad.test.ts` (QA, iPad, Morning Setup branches) needs only the P2-F rewrite already
+documented below (`attemptStudentPin` → `signInStudent` with real fictional `app_users` rows). Its account PIN
+`482915` is already six digits; `111111` is only typed against an empty candidate list. Any fixture that *creates*
+students through `createStudent`/roster import must supply a six-digit PIN (or use `prepareRosterPins`).
+
+### Hosted verification (to do after approval; read-only first)
+
+1. Confirm the hosted schema version and that 080 is absent (read-only query) before applying it.
+2. After applying 080 with approval: `select count(*) filter (where pin_six_digit_at is null) from app_users where
+   role='student' and not is_demo and active` — expected: all real students (unknown) until Stage 3.
+3. On a preview deployment with a **separate** preview database: repeat `scripts/pin-policy-e2e.cjs` steps manually.
+4. Physical iPad + Safari: sign in with a leading-zero PIN, confirm the numeric keypad and the 48 px recovery controls.
+   **Not done yet** (only Chromium with iPad emulation was used).
+
+### Final verification (P2-H; Node 22.23.5, PostgreSQL 16.15, 2026-12-20)
+
+| Run | Tests | Pass | Fail | Skipped |
+|---|---|---|---|---|
+| `npm test` (PGlite; PostgreSQL-only tests skip) | 463 | 399 | 0 | 64 |
+| Full suite on real PostgreSQL 16 (`TEST_DATABASE_URL`, concurrency 1) | 463 | **441** | 0 | 22 (opt-in benchmarks only) |
+| Auth subset on PostgreSQL (concurrency, mutants, production, hardening, network recovery, sign-in, name-group race, PIN policy, account security, East Time, roster import) | 150 | 128 | 0 | 22 (benchmarks) |
+| Contract mutants (PostgreSQL) | 8 | 8 caught | 0 | 0 |
+| 1 s threshold: 30 simultaneous same-name sign-ins | 1 | max 925 ms (< 1000), reads p95 1 ms | — | — |
+| Benchmarks with `AUTH_BENCH=1` (pool 2/3/4; 150-student roster) | — | run separately, results above | — | — |
+| `tsc --noEmit`; `NEXT_TELEMETRY_DISABLED=1 npm run build` | — | exit 0 | — | — |
+| Browser: `scripts/pin-policy-e2e.cjs` (`docs/pin-policy/`) | 12 steps | 12 | 0 | — |
+| Browser: `scripts/network-recovery-e2e.cjs` (`docs/network-recovery/`) | 18 steps | 18 | 0 | — |
+
+Browsers: Chromium (Playwright) desktop and iPad (gen 7) **emulation**. Not a physical iPad, not Safari.
+
+### Production / preview database separation
+
+Preview deployments must never point at the production Supabase project. Use a separate preview database (or the
+local throwaway PostgreSQL) for any write test; the E2E scripts refuse non-local servers and non-`d404*` databases.
+Production environment variables were not changed. Bulk replacement on production happens only in Stage 3 above.
 
 ## P2-G: administrator network recovery
 
@@ -125,7 +276,7 @@ Checked by trial merges in a scratch worktree (discarded) against the remote bra
 |---|---|---|---|
 | `feature/classroom-acceptance-tests` (`94fd2d6`) | QA package | `vercel.json` | `tests/classroom-acceptance-ipad.test.ts` imports `attemptStudentPin` |
 | `feature/student-ipad-p2` (`4d6b3a8`) | QA + iPad | `vercel.json`, `HANDOFF.md` | same test file |
-| `feature/morning-setup` (`60f95fd`) | QA + iPad + Morning Setup | `vercel.json`, `HANDOFF.md` | same test file |
+| `feature/morning-setup` (`c56a6ee`; was `60f95fd`, its new commits touch no auth file) | QA + iPad + Morning Setup | `vercel.json`, `HANDOFF.md` | same test file |
 | `feature/teacher-cockpit-redesign` (`f627162`) | base of this branch | none (fast-forward) | none |
 
 Resolution, for whoever integrates:

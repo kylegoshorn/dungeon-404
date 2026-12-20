@@ -6,6 +6,8 @@
 
 ## Authentication and sessions
 - Each platform has its own accounts (`app_users`), and Supabase Auth is not used. Staff passwords and student access codes are hashed with **scrypt** using a per-user salt and compared in constant time.
+- **Student PINs (P2-H).** Every new or reset real student PIN is exactly six digits (leading zeros kept), generated with `crypto.randomInt` or validated on the server; 4–5 digit PINs and trivial patterns (`000000`, `123456`) are refused on creation and reset. Existing shorter PINs keep working until a teacher or administrator replaces them through Sign-in Security (confirmation required for more than one student; the students' sessions end; XP, characters, grades, work and attendance are kept). Whether a PIN is known to be six digits is tracked by `app_users.pin_six_digit_at` (migration 080), never inferred from the hash; unknown counts as "needs replacement". **Before classroom launch, every real student account must have a six-digit PIN.** The fictional demo PIN exists only on seeded demo accounts. Procedure: `docs/AUTH_CONCURRENCY_TESTS.md`, section P2-H.
+- **Same-name sign-in** revalidates the whole active first-name + last-initial group under a shared advisory lock before a session is created; adding, reactivating, renaming or importing a student with that name takes the exclusive lock.
 - A session token is 32 random bytes in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production). Only its SHA-256 hash is stored. Sessions expire after 12 hours, and signing out deletes them.
 - **Roles:** `admin`, `teacher`, `student`. Pages call `requireRole`/`requireStaff`/`requireStudent`, and server actions call `assertRole`. Students are redirected away from every `/teacher` and `/display` route, and signed-out visitors are redirected to the login page. `/api/feed` returns 401 without a session.
 - **Rate limits** are stored in the database (`login_attempts`):
@@ -13,7 +15,7 @@
   | Action | Limit |
   |---|---|
   | Staff login | 10 per IP per 10 minutes |
-  | Student login | 20 per IP and 8 per crawler name per 10 minutes |
+  | Student login | 120 per network (IP) and 8 per student account per 10 minutes (counted failures only) |
   | Demo login | 60 per IP per 10 minutes, checked before any passcode |
   | Student actions | 120 per minute |
   | Teacher actions | 600 per minute |
