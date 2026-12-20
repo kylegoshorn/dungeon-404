@@ -43,6 +43,7 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
   return <div className="stack grading">
     <header className="page-head"><div><div className="kicker">Private teacher workspace · Bell Work</div><h1>Weekly Grading Center</h1>
       <p className="muted">Completion counts on-time and late work; quality is graded separately. Suggestions are never grades until you approve them. Nothing is sent anywhere.</p></div></header>
+    <section className="panel"><h2>Weekly workbook workflow</h2><p>Choose a grade and week, download one workbook for its periods, review Gemini suggestions, then approve grades and export your Canvas file.</p><div className="row wrap"><Link className="btn primary" href={exportHref}>Open grade-level workbook workflow</Link><Link className="btn ghost" href="/teacher/grading/canvas-mapping">Canvas grade file</Link></div></section>
 
     <form className="panel grading-filters" aria-label="Grading filters">
       <label>Grade<select name="grade" defaultValue={f.grade ?? ''}><option value="">All</option>{['6th', '7th', '8th'].map(g => <option key={g}>{g}</option>)}</select></label>
@@ -69,7 +70,7 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
       <GradingClient rows={JSON.parse(JSON.stringify(rows))} policy={policy ? { id: policy.id, name: policy.name, version: policy.version, dailyPoints: policyConfig.parse(policy.config).dailyPoints } : null} />
     </>}
 
-    {f.seasonId && <SchoolGeminiCsv seasonId={f.seasonId} periods={[...new Set([...csvPeriods('7th'), ...csvPeriods('8th')])].sort((x, y) => Number(x) - Number(y))} grade={csvGrade} week={f.week} from={f.from} to={f.to} />}
+    {f.seasonId && <details><summary>Other existing CSV export</summary><SchoolGeminiCsv seasonId={f.seasonId} periods={[...new Set([...csvPeriods('7th'), ...csvPeriods('8th')])].sort((x, y) => Number(x) - Number(y))} grade={csvGrade} week={f.week} from={f.from} to={f.to} /></details>}
 
     <PolicyEditor policies={JSON.parse(JSON.stringify(policies))} />
   </div>

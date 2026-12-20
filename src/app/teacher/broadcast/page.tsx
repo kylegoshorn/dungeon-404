@@ -44,6 +44,16 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
     <div className="stack">
       {head}
 
+      <section className="panel stack" aria-label="Classroom presentation controls">
+        <h2>Classroom presentations</h2>
+        <p className="muted">Use the Projector Remote above to show the music review or East Time on the shared display. Lesson announcements are edited with each grade’s daily plan; H.A.L.L. announcements follow the existing classroom events and achievement controls.</p>
+        <div className="row" style={{ flexWrap: 'wrap', gap: '.5rem' }}>
+          <Link className="btn" href="/teacher/display">Lesson announcements</Link>
+          <Link className="btn" href="/teacher/east-time">East Time controls</Link>
+          <Link className="btn" href="/teacher/events">Classroom events</Link>
+        </div>
+      </section>
+
       <section className="panel">
         <div className="panel-title"><h2>New song of the week</h2></div>
         <NewSong />

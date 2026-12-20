@@ -15,7 +15,7 @@ function download(base64: string, name: string) {
 
 export function GeminiWorkflow({ classes, seasons, policies, batches, initial }: { classes: Cls[]; seasons: { id: string; name: string; status: string }[]; policies: { id: string; label: string }[]; batches: Batch[]; initial: Record<string, string | undefined> }) {
   const router = useRouter(), [busy, start] = useTransition(), [msg, setMsg] = useState('')
-  const grades = [...new Set(classes.map(c => c.grade).filter(g=>g==='7th'||g==='8th'))]
+  const grades: string[] = [...new Set(classes.map(c => c.grade).filter(g=>g==='7th'||g==='8th'))]
   const [grade, setGrade] = useState(grades.includes(initial.grade??'') ? initial.grade! : grades.includes(classes.find(c => c.id === initial.c)?.grade??'') ? classes.find(c => c.id === initial.c)!.grade : grades[0] ?? '')
   const chosen = classes.filter(c => c.grade === grade).map(c => c.id)
   const [season, setSeason] = useState(initial.season ?? seasons[0]?.id ?? ''), [week, setWeek] = useState(initial.week ?? ''), [policy, setPolicy] = useState(initial.policy ?? policies[0]?.id ?? ''), [history, setHistory] = useState(true)
