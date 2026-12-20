@@ -11,6 +11,7 @@ on:
       - src/lib/game/engine.ts
       - src/app/actions/teacher.ts
       - src/app/teacher/seating/seating.tsx
+      - src/app/teacher/seating/view.tsx
   workflow_dispatch:
 permissions:
   contents: read
