@@ -34,9 +34,17 @@ test('full schedule saves reject stale tabs and concurrent writers without losin
   await assert.rejects(()=>db.tx(q=>saveSchedule(q,teacher,c.id,winner,winner)),/updated in another tab/,'a stale full save cannot undo a closure')
   await assert.rejects(()=>db.tx(q=>setSchoolDay(q,teacher,[c.id],'2027-01-12','automatic',[{id:c.id,config:winner}])),/updated in another tab/,'a stale tab cannot restore a closed day')
   assert.deepEqual(await classSchedule(db,c as never),closed)
+  const full=withDayKind(closed!,'2027-01-13','delay')
+  const raced=await Promise.allSettled([
+   db.tx(q=>saveSchedule(q,teacher,c.id,full,closed)),
+   db.tx(q=>setSchoolDay(q,teacher,[c.id],'2027-01-14','none',[{id:c.id,config:closed}]))
+  ])
+  assert.equal(raced.filter(r=>r.status==='fulfilled').length,1,'only one concurrent update may commit')
+  assert.equal(raced.filter(r=>r.status==='rejected').length,1)
+  assert.deepEqual(await classSchedule(db,c as never),raced[0].status==='fulfilled'?full:withDayKind(closed!,'2027-01-14','none'))
   assert.equal(sessionWindow(actual,'2027-01-06').deadline.toISOString(),'2027-01-06T15:43:00.000Z')
   const [other]=await db.query("insert into app_users(role,username,display_name,password_hash,is_demo) values ('teacher','fictional_schedule_other','Other','x',true) returning id")
   await assert.rejects(()=>db.tx(q=>saveSchedule(q,{id:other.id,role:'teacher'} as SessionUser,c.id,initial,closed)))
-  assert.deepEqual(await classSchedule(db,c as never),closed)
+  assert.deepEqual(await classSchedule(db,c as never),raced[0].status==='fulfilled'?full:withDayKind(closed!,'2027-01-14','none'))
  }finally{await db.close()}
 })
