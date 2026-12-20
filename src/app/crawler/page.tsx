@@ -198,8 +198,8 @@ export default async function CrawlerInterface() {
           <BroadcastPanel studentId={user.id} />
           {d.ranking && (
             <section className="cx-rank" aria-labelledby="rank-h">
-              <header className="cx-head"><h2 id="rank-h">Class Rankings</h2><span className="cx-k">You · #{d.ranking.rank} of {d.ranking.total}</span></header>
-              <ol>{d.ranking.top.map((r, i) => <li key={r.user_id as string} className={r.user_id === s.user_id ? 'me' : ''}><b>#{i + 1}</b><span>{r.crawler_name as string}</span><em>Lv {r.level as number}</em></li>)}</ol>
+              <header className="cx-head"><h2 id="rank-h">Class Rankings</h2></header>
+              <ol>{d.ranking.map((r, i) => <li key={`${r.tag}-${i}`} className={r.you ? 'me' : ''}><b>#{r.rank}</b><span>{r.tag}</span><em>Lv {r.level} · {r.xp} XP</em></li>)}</ol>
             </section>
           )}
         </div>

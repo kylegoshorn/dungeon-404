@@ -55,12 +55,12 @@ export default async function CrawlerSection({
     if (section === 'rankings')
       body = d.ranking ? (
         <Panel
-          title={'Your rank · ' + d.ranking.rank + ' of ' + d.ranking.total}
+          title="Class Rankings"
         >
           <ol className="list">
-            {d.ranking.top.map((s, i) => (
-              <li key={s.user_id}>
-                #{i + 1} · {s.crawler_name} · Level {s.level}
+            {d.ranking.map((s, i) => (
+              <li key={`${s.tag}-${i}`}>
+                #{s.rank} · {s.tag} · Level {s.level} · {s.xp} XP
               </li>
             ))}
           </ol>
