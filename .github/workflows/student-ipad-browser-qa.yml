@@ -6,6 +6,8 @@ on:
       - '.github/workflows/student-ipad-browser-qa.yml'
       - 'scripts/qa/student-ipad-browser.mjs'
       - 'scripts/qa/seed-browser-fixtures.ts'
+      - 'src/components/announcer.tsx'
+      - 'src/app/system.css'
   workflow_dispatch:
 permissions:
   contents: read

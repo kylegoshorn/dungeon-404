@@ -123,7 +123,7 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
     return () => clearTimeout(t)
   }, [showParty, cur?.key])
 
-  if (!cur) return null
+  if (!cur || hall.isHeld()) return null
   const subtitles = prefs?.subtitles !== false
   const title = s.revealed ? cur.headline : cur.kind === 'achievement' ? 'NEW ACHIEVEMENT: ???' : cur.headline
   const big = cur.tier !== 'toast'

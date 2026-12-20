@@ -505,3 +505,6 @@ progress {
   display: inline-flex;
   align-items: center;
 }
+/* Announcements must not intercept taps intended for the student workspace. */
+.workspace.player .toasts { pointer-events: none; }
+.workspace.player .toasts button { pointer-events: auto; }
