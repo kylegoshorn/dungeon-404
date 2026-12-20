@@ -14,7 +14,8 @@ import type { SessionUser } from '../src/lib/auth.ts'
 import { schoolDate } from '../src/lib/season/calendar.ts'
 import { defaultSchedule } from '../src/lib/bell-work/schedule.ts'
 import { withDayKind } from '../src/lib/bell-work/school-day-model.ts'
-import { saveSchedule } from '../src/lib/bell-work/server.ts'
+import { saveSchedule, submitBell } from '../src/lib/bell-work/server.ts'
+import { confirmMorningGrades } from '../src/lib/classroom/morning-confirm.ts'
 
 const src = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 const base = (o: Partial<EditableContent> = {}): EditableContent => ({ title: 'Loops', kind: 'lesson', openingMode: 'written-required', openingRoutine: '', bellWork: 'Q1', objective: 'Obj', agenda: 'Plan',
@@ -172,6 +173,34 @@ test('sixth grade without bell times cannot be confirmed on a school-wide no-sch
     const g=await gradeDisplay(db,teacher,'6th',{today:day})
     await assert.rejects(()=>db.tx(q=>lockGradeDay(q,teacher,{grade:'6th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null})),/No instruction scheduled/)
     assert.equal((await db.query('select count(*)::int n from classroom_lessons'))[0].n,0)
+  } finally {await db.close()}
+})
+
+test('three-grade confirmation retries only a failed grade and keeps an existing submission', async () => {
+  const {db,teacher}=await setup()
+  try {
+    const day=schoolDate(new Date())
+    await db.query("update seasons set starts_on=$1::date - 1, ends_on=$1::date + 1 where status='active'", [day])
+    const classes=await db.query('select id,campaign_grade,period from classrooms where teacher_id=$1 and active=true',[teacher.id])
+    for(const c of classes){const s=defaultSchedule(c.campaign_grade,c.period??'');if(s)await db.tx(q=>saveSchedule(q,teacher,c.id,withDayKind(s,day,'normal')))}
+    const tasks=await Promise.all(['6th','7th','8th'].map(async grade=>{
+      const g=await gradeDisplay(db,teacher,grade,{today:day})
+      return {grade,locked:false,partial:false,noInstruction:false,plan:{grade,date:day,itemId:g.item!.id,version:g.item!.version,custom:null}}
+    }))
+    const calls:string[]=[]
+    const send=async (plan:typeof tasks[number]['plan'])=>{calls.push(plan.grade);try{await db.tx(q=>lockGradeDay(q,teacher,plan));return {ok:true as const}}catch(e){return {ok:false as const,error:String(e)}}}
+    const first=await confirmMorningGrades(tasks.map(t=>t.grade==='7th'?{...t,plan:{...t.plan,version:t.plan.version+1}}:t),send)
+    assert.deepEqual(first.map(r=>r.status),['confirmed','requires-attention','confirmed'])
+    const [session]=await db.query("select s.id from bell_sessions s join classrooms c on c.id=s.classroom_id where c.campaign_grade='8th' limit 1")
+    const [student]=await db.query('select student_id from bell_roster where session_id=$1 limit 1',[session.id])
+    await db.query("update bell_sessions set opens_at=now()-interval '1 hour',deadline=now()+interval '1 hour',closes_at=now()+interval '2 hours' where id=$1",[session.id])
+    await db.query("update bell_roster set deadline=now()+interval '1 hour',closes_at=now()+interval '2 hours' where session_id=$1",[session.id])
+    await db.tx(q=>submitBell(q,{id:student.student_id,role:'student'} as SessionUser,session.id,'Fictional response',0))
+    const before=await db.query('select session_id,student_id,response,revision from bell_responses')
+    const retry=await confirmMorningGrades(tasks.map(t=>({...t,locked:first.find(r=>r.grade===t.grade)?.status==='confirmed'})),send)
+    assert.deepEqual(retry.map(r=>r.status),['already-confirmed','confirmed','already-confirmed'])
+    assert.deepEqual(calls,['6th','7th','8th','7th'])
+    assert.deepEqual(await db.query('select session_id,student_id,response,revision from bell_responses'),before)
   } finally {await db.close()}
 })
 
