@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium,webkit} from 'playwright'
 const base='http://127.0.0.1:3097', out='qa-artifacts/student-ipad-p2'
 mkdirSync(out,{recursive:true})
-const report={scope:'Local fictional demo login; Bell Work GET response intercepted. No server-side reward or submission checks.', runs:[], pending:['real late submission','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','physical iPad Safari']}
+const report={scope:'Real local fictional Bell Work submission followed by intercepted fictional display states. No remote database.', runs:[], pending:['real late submission','server accepted but response lost','duplicate award prevention','actual check-in retry','real closed-window authorization','music review and H.A.L.L. interactions','live checkpoint behavior','physical iPad Safari']}
 const fixture=mode=>{
  const now=Date.now(), iso=n=>new Date(n).toISOString(), closed=mode==='closed', late=mode==='late'||closed
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
@@ -44,11 +44,20 @@ for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (
     if(await panel.getByRole('button',{name:'Submit Bell Work'}).count())throw Error('Closed draft has a submit button')
    }
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error(`Horizontal overflow in ${state}`)
+   if(state==='open'){
+    const metrics=await page.evaluate(()=>({question:parseFloat(getComputedStyle(document.querySelector('.student-bell-question')).fontSize),input:parseFloat(getComputedStyle(document.querySelector('.student-bell textarea')).fontSize),small:[...document.querySelectorAll('.student-bell button,.workspace-rail button,.workspace-rail a,.workspace-bar button,.workspace-bar a')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<48||r.height<48)}).map(e=>(e.textContent||e.getAttribute('aria-label')||e.tagName).trim())}))
+    if(metrics.question<18||metrics.input<16||metrics.small.length)throw Error(`Touch/font requirements: ${JSON.stringify(metrics)}`)
+    run.assertions.push('visible primary touch targets and text sizes')
+   }
    await panel.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/${engine}-${width}x${height}-${state}.png`})
    run.assertions.push(`intercepted ${state} rendering, no document overflow`)
   }
+  await page.getByRole('button',{name:/sign out/i}).first().click()
+  await page.waitForURL(/\/$/,{timeout:30000})
+  if(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('d404:bell-draft:'))))throw Error('Sign out retained private drafts')
+  run.assertions.push('sign-out clears drafts')
   await context.close()
- } catch(e) {failed=true;run.errors.push(String(e));if(page&&!page.isClosed())try{await page.screenshot({path:`${out}/${engine}-${width}x${height}-failure.png`})}catch{}} finally {if(browser)await browser.close()}
+ } catch(e) {failed=true;run.errors.push(String(e));if(page&&!page.isClosed())try{await page.screenshot({path:`${out}/${engine}-${width}x${height}-failure.png`,timeout:5000})}catch{}} finally {if(browser)await browser.close()}
 }
 writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2))
 console.log(JSON.stringify(report,null,2))
