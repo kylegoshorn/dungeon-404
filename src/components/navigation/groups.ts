@@ -224,3 +224,12 @@ export const studentGroups: Group[] = [
     ],
   },
 ]
+
+// Student entry points reuse existing routes; the full navigation remains available.
+export const studentPrimary = [
+  ['Today', '/crawler'],
+  ['Character', '/crawler/identity'],
+  ['Activities', '/crawler/checkpoint'],
+  ['Collection', '/crawler/inventory'],
+  ['Profile', '/crawler/preferences'],
+] as const

@@ -10,7 +10,7 @@ import { Toast, Button } from '@/components/ui/core'
 import { Modal } from '@/components/ui/dialog'
 import { Icon } from './icon'
 import { SoundControl } from './sound-control'
-import { studentGroups, teacherGroups, cockpitToolbar } from './groups'
+import { studentGroups, teacherGroups, cockpitToolbar, studentPrimary } from './groups'
 import { ProjectorRemote } from './projector-remote'
 import { resolveClass, resolveScope, scopeKind, periodLabel, gradeLabel, SCOPE_COOKIES, type Remembered, type ScopeClass } from '@/lib/scope'
 
@@ -309,6 +309,9 @@ export function WorkspaceShell({
             {controls}
           </div>
         </header>
+        {!teacher && <nav className="student-primary" aria-label="Student quick navigation">
+          {studentPrimary.map(([label, href]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
+        </nav>}
         <main id="main" className="main">
           <nav aria-label="Breadcrumb" className="crumb">
             <Link href={scoped(home)}>{teacher ? 'Teacher' : 'Crawler'}</Link> /{' '}
