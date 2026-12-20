@@ -42,6 +42,11 @@ test('leaderboards: class rule preserved, weekly and season standings, top-N onl
     const hidden = await studentBoard(db, s.user_id, 'class', 'week')
     assert.equal(hidden.youListed, false)
     assert.equal(hidden.hidden, true)
+    const [classmate] = await db.query('select user_id from students where classroom_id=$1 and user_id<>$2 limit 1', [c.id, s.user_id])
+    const [optedOut] = await db.query('select crawler_name from students where user_id=$1', [s.user_id])
+    const classmateBoard = await studentBoard(db, classmate.user_id, 'class', 'season')
+    assert.ok(classmateBoard.rows.every(row => row.tag !== optedOut.crawler_name), 'an opt-out is excluded from classmates’ boards')
+    assert.ok(classmateBoard.rows.every(row => Object.keys(row).sort().join() === 'level,rank,tag,xp,you'))
     assert.equal((await personalProgress(db, s.user_id)).week, 450)
     // Board size setting caps public rows.
     await db.tx(q => setRecognitionSettings(q, teacher, c.id, { board_size: 3 }))

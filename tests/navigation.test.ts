@@ -5,7 +5,9 @@ import path from 'node:path'
 import {
   teacherGroups,
   studentGroups,
+  studentPrimary,
   teacherToolbar,
+  cockpitToolbar,
 } from '../src/components/navigation/groups.ts'
 
 // Every functional destination of the pre-simplification teacher menu (the planned placeholder
@@ -122,4 +124,18 @@ test('cross-grade home omits classroom selectors and links to closure settings',
  assert.ok(shell.includes("path !== '/teacher' && path !== '/teacher/display'"))
  const schedule=readFileSync(path.join(root,'src/app/teacher/home-schedule.tsx'),'utf8')
  assert.ok(schedule.includes('href="/teacher/curriculum/dashboard#missed-days"'))
+})
+
+
+test('cockpit workflow links reach existing authorized workspaces', () => {
+  assert.deepEqual(cockpitToolbar.map(([label]) => label), ['Morning Setup', 'Teach Live', 'Live CFU', 'Broadcast', 'Timer'])
+  for (const [, href] of cockpitToolbar) assert.ok(routeExists(href), href)
+  assert.equal(cockpitToolbar.find(([label]) => label === 'Teach Live')?.[3], true)
+})
+
+
+test('student quick navigation uses existing student routes and preserves the full menu', () => {
+  assert.deepEqual(studentPrimary.map(([label]) => label), ['Today', 'Character', 'Activities', 'Collection', 'Profile'])
+  const destinations = new Set(studentGroups.flatMap(group => group.items.map(([,href]) => href)))
+  assert.ok(studentPrimary.every(([,href]) => destinations.has(href)))
 })

@@ -1,3 +1,58 @@
+# Student iPad safety and cockpit checkpoint — 2026-12-20
+
+Source checkpoint: `da3766b4d7b6ab77f77ed68c6386d13f686c3449` on `feature/teacher-cockpit-redesign`. This remains work in progress, **not classroom-ready**; do not merge or deploy to production.
+
+## Completed in this checkpoint
+- Both dashboard/class-ranking presentations use `studentBoard`, honor existing opt-outs, and no longer show a personal “#N of N”. Public entries show tag, level, XP and board position.
+- Bell Work stores session-scoped drafts keyed by student and session, catches a rejected network request, offers retry, and clears the matching draft only after confirmed save; newer edits are retained. Both student sign-out controls clear Bell Work drafts in that tab. The server remains authoritative about deadlines. Technical-problem state is returned and displayed; excused and not-required students no longer see an inaccurate closed-window message.
+- The existing award transaction returns the actual newly granted Bell Work XP (5 for an eligible first on-time 7th/8th-grade submission; zero when late, duplicate or revised). No XP rules changed.
+- The five student quick links reuse existing routes and preserve the full existing menu. H.A.L.L. narration is held while the Bell Work response field is focused.
+- Fictional desktop browser: student dashboard rendered Bell Work before the character content, the five links, and privacy-safe ranking rows. This is not a physical iPad test.
+
+## Verification
+- Full suite on the source checkpoint: **339 passed, 0 failed, 0 skipped**. Focused draft, navigation, ranking, Bell Work and attendance tests passed. TypeScript and production build passed.
+- Network-failure and retry tests exercise the draft helper with simulated promise failures; actual offline/reconnect behavior, focus/announcement behavior, iPad portrait/landscape and physical Safari remain unverified.
+
+## Remaining blockers and next work
+- Complete the cockpit redesign described in `docs/TEACHER_COCKPIT_REDESIGN.md`: grade confirmation/customization, bulk XP and safe concurrent undo, fully integrated CFU/broadcast/timer, live status, and responsive workflows.
+- Repair student name/PIN rate limiting without weakening brute-force protection: the existing implementation counts successful attempts and can lock all matching-name candidates together or throttle a shared network. Add concurrency, collision and shared-network tests.
+- Complete all Bell Work display states and keyboard/touch behavior; test actual network loss, reload/retry and cutoff transitions. In particular, verify that a preserved unsent draft remains visible when the window closes. Reorder Today so live CFU and required objectives precede optional character content.
+- Run responsive desktop and iPad emulation and the physical school iPad Safari checklist, including keyboard, rotation, airplane mode, retry and sign-out on a shared device.
+- Ascension remains on its separate branch. This branch has no Ascension 080/081 integration and introduces no migration; future integration must guard classroom XP/rewards when those migrations are absent.
+- A protected persistent preview using a verified isolated database is still unavailable. Do not connect the branch to real student data or use the existing unverified preview for record-changing tests. Project help remains at the existing three-free-help policy; the requested two-help policy needs a separate decision.
+
+# Teacher cockpit verification update — 2026-12-20
+
+The source checkpoint at `27f450dfeb5742ac21aa145d12a4e2ca9754e687` passed the full automated suite: **335 passed, 0 failed, 0 skipped**. The focused suite passed 23 tests; TypeScript and production build passed. The repository has no lint script configured.
+
+In an ephemeral, fictional PGlite demonstration, a teacher awarded one XP to a fictional student and undid it, returning the displayed balance to its initial value. Bell Work excuse and undo, grade/projector independence, and the existing timer controls were also exercised. These checks do not establish readiness for real students.
+
+The requested complete cockpit remains unfinished. In particular: grade-wide confirmation and complete customization, multi-student XP, robust concurrent undo, full CFU/broadcast/timer workflows, live status updates, responsive/iPad checks, and a protected hosted preview against a verified isolated database remain outstanding. Do not use the existing preview database until its isolation is established. Existing project-help policy remains three free helps; the requested two is a policy discrepancy. No production data or schema was changed.
+
+# Teacher cockpit redesign — classroom interaction checkpoint, 2026-12-20
+
+Branch `feature/teacher-cockpit-redesign`; this is an incomplete development checkpoint, not a classroom release. See `docs/TEACHER_COCKPIT_REDESIGN.md` for architecture, tests, and exact remaining work.
+
+- Added responsive grade cards with selected-lesson previews and a compact editor, keeping existing lesson lock/scheduling actions.
+- Added seating-chart Bell Work Excused and undo using the existing teacher-authorized disposition action. Attendance is independent; empty seats are disabled. Added read-only status highlights and counts.
+- Fictional browser rehearsal: created a lesson, excused one student, verified the count changed, then undid it. Focused tests: 23 passed. TypeScript and production build passed. A complete post-change regression run was started; check its result.
+- The nonpersistent sandbox used for early work expired; only GitHub checkpoints are durable. The interim full run was interrupted and is not a pass.
+- Remaining: all-grade confirmation, complete locked-lesson previews, modal/permanent editor, fuller desk actions and bulk XP, CFU/Broadcast/Timer design, authenticated end-to-end flows, responsive and physical iPad checks, and a protected isolated preview. Undo across concurrent teacher tabs lacks an optimistic conflict check. Preserve existing three-free-help policy pending Kyle's decision.
+
+---
+
+# Teacher cockpit redesign — initial milestone, 2026-12-20
+
+Branch `feature/teacher-cockpit-redesign`, based on `fdd31396f0a910295ec5872b673cd7cb1f92a8ce`. The requested cockpit is **not complete**. See `docs/TEACHER_COCKPIT_REDESIGN.md` for current architecture, verified behavior and the continuation list.
+
+- Added five daily navigation links, a persistent grade/CFU/Music/East/Timer projector remote and an independent period selector. The Music projector queries only public song fields; no reviews or video URLs are displayed.
+- Baseline: 331 tests passed with zero failures or skips. Focused navigation/projector tests: 14 passed. TypeScript and production build passed. A fictional isolated demo confirmed projector switching and period independence.
+- Existing project-help policy is three free helps; the request says two. No help or grading rules were changed.
+- The full redesigned Morning Setup, unified Teach Live modes, CFU/Broadcast/Timer workspaces, device testing, end-to-end rehearsal and isolated persistent preview remain outstanding. The shared-room timer uses browser storage, not a server-backed cross-device clock.
+- No schema changes, production writes, production deployment, or changes to the separate Ascension branch.
+
+---
+
 # Final release-candidate and character verification — 2026-12-19
 
 Branch `feature/january-classroom-readiness`; started from `4e698632f4c4f1e5c82e6487257002e16f97089b`. Branch comparisons confirmed the latest premium character, premium loot, legendary achievement, teacher command center, intelligent classroom, Gemini integration, East Time and earlier readiness branches are ancestors of this branch. No merge was needed.

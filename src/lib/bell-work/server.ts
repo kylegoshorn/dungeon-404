@@ -44,12 +44,14 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
  // First on-time written submission only. The roster lock serializes revisions;
  // a stable per-student/day UUID also prevents double awards after a class transfer.
  // Award and response commit together. A teacher reversal never makes it earnable again.
+ let xpAwarded=0
  if(!old&&status==='on time'&&['7th','8th'].includes(r.campaign_grade)){
   const h=createHash('sha256').update(`d404:bell-work-on-time:v1:${user.id}:${r.reward_day}`).digest('hex')
   const requestId=`${h.slice(0,8)}-${h.slice(8,12)}-8${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`
-  await awardXp(q,{studentId:user.id,delta:5,reason:'On-Time Bell Work',category:'bell-work',actorId:null,requestId})
+  const award=await awardXp(q,{studentId:user.id,delta:5,reason:'On-Time Bell Work',category:'bell-work',actorId:null,requestId})
+  if(!award.duplicate)xpAwarded=5
  }
- return saved
+ return Object.assign(saved,{xpAwarded})
 }
 /** Publish the previewed classroom display and prepare that day's Bell Work from the same snapshot, in one transaction.
  *  If preparation fails (no question, outside the season, no schedule, already prepared) the publish is rolled back too. */

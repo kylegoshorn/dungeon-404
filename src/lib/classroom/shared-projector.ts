@@ -1,6 +1,6 @@
 import {previewKey} from '../cfu/projector-preview.ts'
 
-export type ProjectorChoice={kind:'lesson'|'timer'|'east-time';grade?:string;team?:string;scale:number}
+export type ProjectorChoice={kind:'lesson'|'timer'|'east-time'|'music';grade?:string;team?:string;scale:number}
 export const PROJECTOR_CHOICE_EVENT='d404-projector-choice'
 export const eastTimeTeamKey=(storageKey:string)=>storageKey+':east-time-team'
 const validTeam=(value:unknown):value is string=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(value)
@@ -41,6 +41,7 @@ export function sharedProjectorSource({cfu,periods,timer,choice,grades,fixedGrad
  const scale=typeof v?.scale==='number'&&[.85,1,1.15,1.3,1.5].includes(v.scale)?v.scale:1
  if(v?.kind==='lesson'&&v.grade&&grades.includes(v.grade))return '/display/lesson?clean=1&grade='+encodeURIComponent(v.grade)+'&scale='+scale
  if(v?.kind==='east-time')return '/display/east-time?clean=1'+(validTeam(v.team)?'&team='+encodeURIComponent(v.team):'')
+ if(v?.kind==='music')return '/display/music'
  if(v?.kind==='timer')return '/display/timer?clean=1&room=1'
  return ''
 }
