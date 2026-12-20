@@ -7,6 +7,7 @@ on:
       - scripts/qa/morning-setup-browser.mjs
       - scripts/qa/seed-morning-fixtures.ts
       - src/lib/curriculum/grade-display.ts
+      - src/app/actions/bell-work.ts
   workflow_dispatch:
 permissions:
   contents: read
