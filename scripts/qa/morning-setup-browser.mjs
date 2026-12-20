@@ -90,8 +90,10 @@ try{
   const publicText=await display.locator('body').textContent()
   const frameUrl=await projector.locator('iframe[title="Classroom display"]').getAttribute('src')
   if(!frameUrl)throw Error('No projector lesson URL')
-  const response=await ctx.request.get(new URL(frameUrl,base).toString())
+  const cookie=(await ctx.cookies()).map(c=>`${c.name}=${c.value}`).join('; ')
+  const response=await ctx.request.get(new URL(frameUrl,base).toString(),{headers:{cookie}})
   if(!response.ok())throw Error('Projector payload was unavailable')
+  if(new URL(response.url()).pathname!=='/display/lesson')throw Error('The server returned a different page instead of the projector payload')
   const payload=await response.text(),privateSentinels=JSON.parse(readFileSync(`${out}/private-sentinels.json`,'utf8'))
   for(const [index,secret] of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels].entries())if(publicText?.includes(secret)||payload.includes(secret)){const pos=payload.indexOf(secret);if(pos>=0)writeFileSync(`${out}/${name}-privacy-context.txt`,payload.slice(Math.max(0,pos-500),pos+500));throw Error(`Private fixture marker ${index} appeared in ${publicText?.includes(secret)?'rendered text':'server payload'}`)}
   await projector.screenshot({path:`${out}/${name}-projector-privacy.png`,fullPage:true})
