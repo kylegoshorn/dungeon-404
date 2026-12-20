@@ -3,25 +3,26 @@ import { Modal } from '@/components/ui/dialog'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { awardXpAction, undoRequestAction, saveSeatingAction, helpRecordAction, helpUndoAction } from '@/app/actions/teacher'
+import { awardXpAction, awardLiveXpAction, undoRequestAction, saveSeatingAction, helpRecordAction, helpUndoAction } from '@/app/actions/teacher'
 import { Icon } from '@/components/navigation/icon'
 import { bellAction } from '@/app/actions/bell-work'
+import { LiveBulk } from './live-bulk'
 import {matchesBellFilter,type BellFilter} from '@/lib/classroom/bell-filter'
 
 /** Private, teacher-only context for one student (never rendered on projector or student screens). */
-export type SeatInfo = { bell: string | null; disposition?: string | null; exceptionNote?: string; responseStatus?:string|null; checkin?:string|null; technical?:boolean; attendance: string | null; attendanceNote?: string; help: { counted: number; freeLeft: number; deduction: number; overridden: boolean; lastId: string | null; exemptAll?: boolean } | null }
+export type SeatInfo = { bell: string | null; disposition?: string | null; exceptionNote?: string; responseStatus?:string|null; response?:string|null; submittedAt?:string|null; revisedAt?:string|null; revision?:number|null; deadline?:string; closesAt?:string; checkin?:string|null; technical?:boolean; attendance: string | null; attendanceNote?: string; help: { counted: number; freeLeft: number; deduction: number; overridden: boolean; lastId: string | null; exemptAll?: boolean } | null }
 
 type Mode='xp'|'help'|'attendance'|'excuse'
 const shortName=(name:string)=>{const parts=name.trim().split(/\s+/);return parts.length>1?parts[0]+' '+parts[parts.length-1][0]+'.':parts[0]}
 type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; xp_today: number }
 
-export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, project = null, projects = [], freeHelps = 3, initialMode='xp', className='Classroom' }: {
+export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, project = null, projects = [], freeHelps = 3, initialMode='xp', className='Classroom',live=false }: {
   classroomId: string; roster: Student[]; cells: (string | null)[]; version: number; layout: { rows: number; cols: number; seats: number[] }; quick: number[]; maxCustom: number; reasons: string[]
-  info?: Record<string, SeatInfo>; sessionId?: string | null; project?: { id: string; title: string } | null; freeHelps?: number; projects?: {id:string;title:string}[]; initialMode?:Mode; className?:string
+  info?: Record<string, SeatInfo>; sessionId?: string | null; project?: { id: string; title: string } | null; freeHelps?: number; projects?: {id:string;title:string}[]; initialMode?:Mode; className?:string;live?:boolean
 }) {
   const router = useRouter()
   const [filter,setFilter]=useState<BellFilter>('all')
-  const [mode,setMode]=useState<Mode>(initialMode),[inspect,setInspect]=useState(false),[exempt,setExempt]=useState(false)
+  const [mode,setMode]=useState<Mode>(initialMode),[inspect,setInspect]=useState(live),[exempt,setExempt]=useState(false)
   const [lastHelp,setLastHelp]=useState<{id:string;sid:string}|null>(null)
   const [lastExcuse,setLastExcuse]=useState<{sid:string;disposition:string;note:string}|null>(null)
   const [lastAttendance,setLastAttendance]=useState<{sid:string;status:string;note:string;version:string}|null>(null)
@@ -40,6 +41,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const [dirty, setDirty] = useState(false)
   const [flash, setFlash] = useState<number | null>(null)
   const [history, setHistory] = useState<{ requestId: string; id: string; label: string }[]>([])
+  const xpRequest=useRef<{key:string;id:string}|null>(null)
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
   const [names, setNames] = useState<'real' | 'crawler'>('real')
   const [pending, start] = useTransition()
@@ -57,18 +59,23 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
       const next = [...cells]; [next[picked], next[i]] = [next[i], next[picked]]; setCells(next); setPicked(null); setDirty(true); return
     }
     if (!sid) return
+    if(live&&!reason.trim()){setMsg({t:'Choose a reason before changing XP.',err:true});return}
     const n = custom ? Math.trunc(Number(custom)) : amount
     if (!n || Math.abs(n) > maxCustom) { setMsg({ t: `Amount must be between -${maxCustom} and ${maxCustom}`, err: true }); return }
-    const requestId = crypto.randomUUID() // one id per tap: a double-submit can never double-award
+    const key=JSON.stringify([sid,n,reason]);if(!live||xpRequest.current?.key!==key)xpRequest.current={key,id:crypto.randomUUID()}
+    const requestId = xpRequest.current.id
     setXp(x => ({ ...x, [sid]: Math.max(0, (x[sid] ?? 0) + n) }))
     setFlash(i); setTimeout(() => setFlash(f => (f === i ? null : f)), 600)
     const label = `${n > 0 ? '+' : ''}${n} → ${byId.get(sid)?.real_name}`
     start(async () => {
-      const r = await awardXpAction({ studentIds: [sid], delta: n, reason, requestId })
+      try {
+      const r = await (live ? awardLiveXpAction : awardXpAction)({ studentIds: [sid], delta: n, reason, requestId })
       if (!r.ok) { setMsg({ t: r.error, err: true }); setXp(x => ({ ...x, [sid]: (x[sid] ?? 0) - n })); return }
+      xpRequest.current=null
       setXp(x => ({ ...x, [sid]: r.data[0].xp }))
       setHistory(h => [{ requestId, id: sid, label }, ...h].slice(0, 10))
       setMsg({ t: label + (r.data[0].levelsGained ? ' · LEVEL UP!' : '') })
+      } catch { setXp(x => ({ ...x, [sid]: Math.max(0,(x[sid] ?? 0) - n) }));setMsg({t:'Could not confirm the award. Retry the same action to avoid a duplicate.',err:true}) }
     })
   }
   const undo = () => {
@@ -134,8 +141,8 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
     setMsg(r.ok?{t:'Help entry undone for '+shortName(byId.get(sid)?.real_name??'Student')+'.'}:{t:r.error,err:true})
     if(r.ok){setLastHelp(null);router.refresh()}
   })
-  function changeProject(id:string){if(dirty){setMsg({t:'Save the seating chart before changing projects.',err:true});return}const prefix=location.pathname==='/teacher/xp'?'/teacher/xp?tab=seating&':'/teacher/seating?';router.push(prefix+new URLSearchParams({c:classroomId,mode:'help',p:id}))}
-  const seatAction=(i:number)=>{const sid=cells[i];if(arrange){tap(i);return}if(!sid||pending||dirty)return;if(absenceMode){toggleAbsent(sid);return}if(inspect||mode==='attendance'){setStudentSeat(i);return}if(mode==='excuse'){excuseBell(sid);return}if(mode==='help'){recordHelp(sid,exempt);return}tap(i)}
+  function changeProject(id:string){if(dirty){setMsg({t:'Save the seating chart before changing projects.',err:true});return}const prefix=live?'/teacher/teach-live?':location.pathname==='/teacher/xp'?'/teacher/xp?tab=seating&':'/teacher/seating?';router.push(prefix+new URLSearchParams({c:classroomId,mode:'help',p:id}))}
+  const seatAction=(i:number)=>{const sid=cells[i];if(arrange){tap(i);return}if(!sid||pending||dirty)return;if(absenceMode){toggleAbsent(sid);return}if(live||inspect||mode==='attendance'){setStudentSeat(i);return}if(mode==='excuse'){excuseBell(sid);return}if(mode==='help'){recordHelp(sid,exempt);return}tap(i)}
   const seatStudent = studentSeat !== null ? cells[studentSeat] : null
   const seatInfo = seatStudent ? info[seatStudent] : undefined
 
@@ -146,9 +153,10 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
         {studentSeat!==null && seatStudent && <div className="stack seat-tools">
           <strong>{byId.get(seatStudent)?.real_name}</strong><span className="small muted">{byId.get(seatStudent)?.crawler_name} · {xp[seatStudent]} XP</span>
           {(mode==='xp'||inspect)&&<section className="stack"><h3>Award XP</h3><div className="row"><button className="btn primary" disabled={pending} onClick={()=>tap(studentSeat)}>Award {custom || amount} XP{reason ? ` · ${reason}` : ''}</button><span className="small muted">Change the amount in the bar above the chart.</span></div></section>}
-          <section className="stack"><h3>Today’s Bell Work</h3>{sessionId ? <p>{seatInfo?.bell ?? 'Not on today’s roster'}</p> : <p className="small muted">No Bell Work session today.</p>}</section>
+          <section className="stack"><h3>Today’s Bell Work</h3>{sessionId ? <><p>{seatInfo?.bell ?? 'Not on today’s roster'}</p>{seatInfo?.response&&<p>{seatInfo.response}</p>}{seatInfo?.submittedAt&&<p className="small muted">Submitted {new Date(seatInfo.submittedAt).toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis'})}{seatInfo.revision&&seatInfo.revision>1?` · Revision ${seatInfo.revision}`:''}</p>}{seatInfo?.deadline&&<p className="small muted">Individual deadline: {new Date(seatInfo.deadline).toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis'})}</p>}{seatInfo?.checkin&&<p>Student check-in: {seatInfo.checkin}</p>}{seatInfo?.technical&&<p>Technical issue reported</p>}</> : <p className="small muted">No Bell Work session today.</p>}</section>
           {sessionId && seatInfo?.attendance != null && <section className="stack"><h3>Attendance (classroom record)</h3><p>Now: <strong>{seatInfo.attendance}</strong></p>
             <div className="row">{['present','absent','late arrival','unconfirmed'].map(v => <button key={v} className="btn sm" aria-pressed={seatInfo.attendance === v} disabled={pending||seatInfo.attendance === v} onClick={()=>markAttendance(seatStudent, v)}>{v === 'late arrival' ? 'Late arrival' : v[0].toUpperCase() + v.slice(1)}</button>)}</div></section>}
+          {live&&sessionId&&seatInfo?.disposition==='required'&&<button className="btn sm" disabled={pending} onClick={()=>excuseBell(seatStudent)}>Excuse Bell Work</button>}
           {(mode==='help'||inspect)&&project && seatInfo?.help && <section className="stack"><h3>Project help · {project.title}</h3>
             <p>{seatInfo.help.counted} counted · {seatInfo.help.freeLeft} of {freeHelps} free left · private deduction <strong>{seatInfo.help.deduction}</strong> point{seatInfo.help.deduction === 1 ? '' : 's'}{seatInfo.help.overridden ? ' (teacher override)' : ''}</p>
             {seatInfo.help.freeLeft === 0 && <p className="small notice warn">The next counted request adds a 1-point project deduction (for you to apply in Canvas). Use “Exempt” for a teacher exception.</p>}
@@ -158,6 +166,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
           {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
         </div>}
       </Modal>
+      {live&&<LiveBulk roster={roster} cells={cells} info={info} reasons={reasons}/>}
       <div className="oasis-control-panel">
         {arrange?<p><strong>Arrange seats:</strong> tap two seats to swap. Tap an unseated student to place them.</p>:mode==='xp'?<><span className="oasis-control-label">XP PER TAP</span><div className="row wrap">{quick.map(n=><button key={n} className={'btn oasis-xp'+(!custom&&amount===n?' active':'')} aria-pressed={!custom&&amount===n} onClick={()=>{setAmount(n);setCustom('')}}>+{n}</button>)}<label>Custom<input aria-label="Custom amount" inputMode="numeric" placeholder={String(amount)} value={custom} onChange={e=>setCustom(e.target.value.replace(/[^\d-]/g,''))} style={{width:90}}/></label><label>Reason<select value={reason} onChange={e=>setReason(e.target.value)}><option value="">(none)</option>{reasons.map(r=><option key={r}>{r}</option>)}</select></label></div></>:mode==='help'?<><div className="row wrap"><label>Project<select value={project?.id??''} disabled={pending||!projects.length} onChange={e=>changeProject(e.target.value)}>{!projects.length&&<option value="">No projects configured</option>}{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label><label className="row"><input type="checkbox" checked={exempt} disabled={pending} onChange={e=>setExempt(e.target.checked)}/> Exempt requests</label></div><p className="small muted">{project?exempt?'Tap a student to record exempt help.':'Tap a student to record help. '+freeHelps+' free requests; additional counted requests create private Canvas deductions.':'Create a project before recording help.'}</p></>:mode==='excuse'?<p className="small muted">{sessionId?'Tap an assigned student to excuse Bell Work. This does not mark the student absent or change attendance.':'No written Bell Work session is available for this period.'}</p>:<div className="stack">
           <p className="small muted">{sessionId?'Bell Work attendance only. Official school attendance is unchanged.':'No written Bell Work session today. Attendance is unavailable in this mode (including 6th-grade Typing.com days).'}</p>
@@ -181,7 +190,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
           const style={gridRow:layout.rows-row,gridColumn:visualCol+1+Math.floor(visualCol/2)}
           const label=s?(names==='real'?shortName(s.real_name):s.crawler_name):'Empty'
           const attendance=details?.attendance,help=details?.help,selectedAbsent=!!sid&&absentIds.includes(sid)
-          const value=mode==='xp'?(s?Number(xp[s.user_id]??s.xp).toLocaleString()+' XP':''):mode==='help'?help?(help.exemptAll?'Exempt':help.counted+'/'+freeHelps+' used'):'No project':mode==='excuse'?(details?.bell??'Unavailable'):selectedAbsent?'Absent · unsaved':attendance?attendance[0].toUpperCase()+attendance.slice(1):'Unavailable'
+          const value=live&&s&&!arrange&&!selectedAbsent?[attendance??'unconfirmed',details?.bell??'no Bell Work',details?.checkin?'check-in':null,details?.technical?'technical':null].filter(Boolean).join(' · '):mode==='xp'?(s?Number(xp[s.user_id]??s.xp).toLocaleString()+' XP':''):mode==='help'?help?(help.exemptAll?'Exempt':help.counted+'/'+freeHelps+' used'):'No project':mode==='excuse'?(details?.bell??'Unavailable'):selectedAbsent?'Absent · unsaved':attendance?attendance[0].toUpperCase()+attendance.slice(1):'Unavailable'
           return <button key={i} type="button" style={style} className={`oasis-seat ${s?'occupied':'empty'} ${s&&filter!=='all'&&!matchesBellFilter(filter,details)?'cockpit-dimmed':''} ${flash===i?'flash':''} ${picked===i?'picked':''} ${mode==='attendance'&&attendance?'attendance-'+attendance.replace(' ','-'):''} ${selectedAbsent?'absence-selected':''}`} aria-pressed={absenceMode&&s?selectedAbsent:undefined} disabled={pending||(!arrange&&(!s||dirty))||(mode==='excuse'&&!arrange&&(!sessionId||!details?.disposition))||(absenceMode&&(!attendance||attendance==='absent'))} onClick={()=>seatAction(i)} aria-label={s?label+', '+value+'. '+(arrange?'Select to swap':absenceMode?'Toggle absence selection':inspect?'Open student tools':mode==='xp'?'Award XP':mode==='help'?'Record help':mode==='excuse'?'Excuse Bell Work':'Review attendance'):'Empty seat '+(row+1)+'-'+(col+1)}>
            <span className="oasis-seat-number">{row+1}·{col+1}</span>{s&&mode==='xp'&&!arrange&&!inspect&&<span className="oasis-seat-award">{Number(custom||amount)>0?'+':''}{custom||amount}</span>}
            <span className="oasis-seat-name">{label}</span>{s&&<span className="oasis-seat-value">{value}</span>}
@@ -192,7 +201,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
         <div className="oasis-board">FRONT / BOARD · YOUR VIEW</div>
         <div className="oasis-door" aria-hidden><span>▯</span><small>DOOR</small></div>
       </div><p className="oasis-room-caption">Teacher view · Front of room is at the bottom · {layout.seats.length} seats · Swipe sideways on smaller screens.</p></div>
-      <div className="row wrap">{mode==='xp'&&<button className="btn ghost" disabled={pending||!history.length} onClick={undo}>Undo last XP</button>}{mode==='excuse'&&<button className="btn ghost" disabled={pending||!lastExcuse} onClick={undoExcuse}>Undo last Bell Work excuse</button>}{mode==='help'&&<><button className="btn ghost" disabled={pending||!lastHelp} onClick={()=>lastHelp&&undoHelp(lastHelp.sid,lastHelp.id)}>Undo last help</button><Link className="btn ghost" href={'/teacher/help?c='+classroomId+(project?'&p='+project.id:'')}>Help overrides & history</Link></>}{mode==='attendance'&&!absenceMode&&<><button className="btn ghost" disabled={pending||!lastAttendance} onClick={undoAttendance}>Undo last attendance</button><Link className="btn ghost" href={'/teacher/bell-work?c='+classroomId+'#attendance'}>Bell Work recap & exceptions</Link></>}</div>
+      <div className="row wrap">{mode==='xp'&&!live&&<button className="btn ghost" disabled={pending||!history.length} onClick={undo}>Undo last XP</button>}{mode==='excuse'&&!live&&<button className="btn ghost" disabled={pending||!lastExcuse} onClick={undoExcuse}>Undo last Bell Work excuse</button>}{mode==='help'&&<><button className="btn ghost" disabled={pending||!lastHelp} onClick={()=>lastHelp&&undoHelp(lastHelp.sid,lastHelp.id)}>Undo last help</button><Link className="btn ghost" href={'/teacher/help?c='+classroomId+(project?'&p='+project.id:'')}>Help overrides & history</Link></>}{mode==='attendance'&&!absenceMode&&<><button className="btn ghost" disabled={pending||!lastAttendance} onClick={undoAttendance}>Undo last attendance</button><Link className="btn ghost" href={'/teacher/bell-work?c='+classroomId+'#attendance'}>Bell Work recap & exceptions</Link></>}</div>
       {unseated.length === 0 && <p className="muted">Not seated · 0</p>}
       {unseated.length > 0 && <section className="panel"><div className="panel-title"><h2>Not seated ({unseated.length})</h2></div>
         <div className="row">{unseated.map(s => arrange ? <button key={s.user_id} className="btn sm" onClick={() => place(s.user_id)}>{s.real_name}</button> : absenceMode ? <button key={s.user_id} className={'btn '+(absentIds.includes(s.user_id)?'oasis-absence-start':'ghost')} aria-pressed={absentIds.includes(s.user_id)} disabled={pending||!info[s.user_id]?.attendance||info[s.user_id]?.attendance==='absent'} onClick={()=>toggleAbsent(s.user_id)}>{shortName(s.real_name)}{absentIds.includes(s.user_id)?' · selected':info[s.user_id]?.attendance==='absent'?' · absent':''}</button> : <span key={s.user_id} className="chip">{s.real_name}</span>)}</div>

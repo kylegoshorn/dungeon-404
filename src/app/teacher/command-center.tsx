@@ -31,7 +31,7 @@ export async function CommandCenter({searchParams}:{searchParams:Promise<{c?:str
   const [cal]=ready&&season?await db.query<{config:Calendar}>('select config from season_calendars where season_id=$1 and grade=$2',[season.id,cls.campaign_grade]):[]
   const state=cal?calendarState(cal.config,new Date()):null
   const href=(path:string)=>path+(path.includes('?')?'&':'?')+'c='+cls.id
-  const actions=[['Live Bell Work & recap','/teacher/bell-work'],['Today’s lesson','/teacher/pacing'],['Lesson Library','/teacher/lessons'],['Lesson projector','/display/lesson'],['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
+  const actions=[['Teach Live','/teacher/teach-live'],['Live Bell Work & recap','/teacher/bell-work'],['Today’s lesson','/teacher/pacing'],['Lesson Library','/teacher/lessons'],['Lesson projector','/display/lesson'],['Seating workspace','/teacher/seating'],['Start CFU','/teacher/cfu'],['Project assistance','/teacher/seating?mode=help'],['Verify objectives','/teacher/objectives'],['Import weekly XP','/teacher/xp-import'],['Broadcast Room','/teacher/broadcast'],['Projector controls','/display'],['Automation Center','/teacher/season-control']]
   return <div className="command-center stack">
     <TodayClassroom db={db} user={user} classes={classes as never} cls={cls as never} base="/teacher/today"/>
     <details className="more"><summary>Class overview, recent rewards and all shortcuts · {cls.name}</summary><div className="stack">

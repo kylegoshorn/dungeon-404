@@ -62,6 +62,13 @@ export async function awardXpAction(input: { studentIds: string[]; delta: number
   })
 }
 
+/** Teach Live awards always require a reason and retain the classroom limit. */
+export async function awardLiveXpAction(input: { studentIds: string[]; delta: number; reason?: string; requestId: string }) {
+  if (!Number.isInteger(input.delta) || !input.delta || Math.abs(input.delta)>100) return {ok:false as const,error:'XP must be between -100 and 100 and not zero.'}
+  if (!input.reason?.trim()) return {ok:false as const,error:'Choose a reason before changing XP.'}
+  return awardXpAction(input)
+}
+
 export async function undoXpAction(eventId: string) {
   return run(async (q, user) => {
     if (!/^\d{1,18}$/.test(eventId)) throw new GameError('Invalid entry')
