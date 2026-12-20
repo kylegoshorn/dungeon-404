@@ -9,8 +9,12 @@ const fixture=mode=>{
  const s={id:'fictional-session',date:'2027-01-04',question:'What is one way to keep an account secure?',title:'Fictional Bell Work',optional:false,location:'',opensAt:iso(now-600000),deadline:iso(now+(late?-180000:180000)),closesAt:iso(now+(closed?-60000:2400000)),disposition:'required',technicalProblem:false,response:mode==='submitted'?'A strong passphrase.':'',revision:mode==='submitted'?1:0,status:mode==='submitted'?'on time':'not yet submitted',submittedAt:mode==='submitted'?iso(now-60000):null,checkinReason:null,needsCheckin:mode==='late'}
  return {studentId:'fictional-student',now:iso(now),sessions:[s],session:s}
 }
+const requestedEngine=process.env.QA_ENGINE,requestedViewport=process.env.QA_VIEWPORT
+if(!['chromium','webkit'].includes(requestedEngine)||!['portrait','landscape'].includes(requestedViewport))throw Error('Explicit supported QA_ENGINE and QA_VIEWPORT are required')
+const engines=requestedEngine==='chromium'?[['chromium',chromium]]:[['webkit',webkit]]
+const dimensions=requestedViewport==='portrait'?[[768,1024]]:[[1024,768]]
 let failed=false, accountIndex=0
-for (const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]) for (const [width,height] of (engine==='webkit'?[[1024,768],[768,1024]]:[[768,1024],[1024,768]])) {
+for (const [engine,launcher] of engines) for (const [width,height] of dimensions) {
  const run={engine,width,height,assertions:[],errors:[],pageErrors:[],apiEvents:[],requests:0};report.runs.push(run)
  let browser, page
  try {
