@@ -15,6 +15,7 @@ export type LedgerFilter = {
 export type DayStatus = 'on time' | 'late' | 'makeup submitted' | 'missing' | 'open' | 'excused' | 'not required'
 export type Day = {
   sessionId: string; studentId: string; date: string; week: number; lesson: string; question: string
+  expectedAnswer?: string; gradingGuidance?: string
   opensAt: string; deadline: string; closesAt: string; status: DayStatus
   responseId: string | null; original: string | null; response: string | null; revision: number; submittedAt: string | null; revisedAt: string | null
   revisions: { revision: number; response: string; submitted_at: string; status: string; deadline: string }[]
@@ -107,6 +108,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
     const revision = r.revision ?? 0
     const day: Day = {
       sessionId: r.session_id, studentId: r.student_id, date: r.date, week: r.week, lesson: r.snapshot?.title ?? '', question: r.snapshot?.body?.bellWork ?? '',
+      expectedAnswer: r.snapshot?.body?.expectedAnswer ?? '', gradingGuidance: r.snapshot?.body?.gradingGuidance ?? '',
       opensAt: new Date(r.opens_at).toISOString(), deadline: new Date(r.deadline).toISOString(), closesAt: new Date(r.closes_at).toISOString(), status,
       responseId: r.response_id, original: r.original_response, response: r.response, revision, submittedAt: r.submitted_at ? new Date(r.submitted_at).toISOString() : null,
       revisedAt: r.revised_at ? new Date(r.revised_at).toISOString() : null, revisions: r.revisions ?? [],

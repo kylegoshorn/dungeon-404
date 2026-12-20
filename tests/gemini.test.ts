@@ -37,6 +37,7 @@ test('weekly workbook: pseudonymous, chronological, exact text, missing rows, pr
     await openWindow(db, sessions[0]); await submit(db, sessions[0], a, '=1+1 is two'); await submit(db, sessions[0], b, 'B first'); await closeWindow(db, sessions[0])
     await openWindow(db, sessions[1]); await submit(db, sessions[1], a, 'A day 2'); await submit(db, sessions[1], a, 'A day 2 revised', 1); await submit(db, sessions[1], b, 'B day 2'); await closeWindow(db, sessions[1])
     await closeWindow(db, sessions[2]) // nobody answered day 3 → missing rows
+    await db.query("update bell_sessions set snapshot=jsonb_set(jsonb_set(snapshot,'{body,expectedAnswer}',to_jsonb('Fictional expected answer'::text),true),'{body,gradingGuidance}',to_jsonb('Fictional grading guidance'::text),true) where id=$1", [sessions[0]])
     const policy = await savePolicy(db, teacher, { name: 'Fictional', config })
     const out = await db.tx(q => createBatch(q, teacher, { classroomIds: [cls.id], seasonId: season, week: 5, policyId: policy.id, includeHistory: true }))
     // The batch list (Gemini Workflow page) counts the snapshot's daily rows on real Postgres too.
@@ -55,6 +56,9 @@ test('weekly workbook: pseudonymous, chronological, exact text, missing rows, pr
     const wb = files.get('xl/workbook.xml')!
     for (const name of ['Instructions &amp; Rubric', 'Weekly Questions', 'Student Responses', 'Weekly Summary', 'Progress History', 'Review Flags']) assert.ok(wb.includes(`name="${name}"`), name)
     const responses = files.get('xl/worksheets/sheet3.xml')!
+    const questions = files.get('xl/worksheets/sheet2.xml')!
+    const questionRow = questions.match(/<row\b[^>]*>[\s\S]*?<\/row>/g)?.find(row => row.includes('Question 1: explain a fictional idea.'))
+    assert.ok(questionRow?.includes('Fictional expected answer') && questionRow.includes('Fictional grading guidance'), 'the actual workbook associates the original private guidance with its question')
     assert.ok(responses.includes('=1+1 is two'), 'student text is exact')
     assert.ok(!/<f>/.test([...files.values()].join('')), 'no formulas anywhere')
     assert.ok(files.get('xl/styles.xml')!.includes('quotePrefix="1"'))
