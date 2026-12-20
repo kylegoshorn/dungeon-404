@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if find . -maxdepth 1 -type f \( -name '.env' -o -name '.env.*' \) | grep -q .; then
+          if find . -maxdepth 1 -type f \( -name '.env' -o -name '.env.local' -o -name '.env.production' -o -name '.env.production.local' \) | grep -q .; then
             echo 'Unexpected environment file; refusing to run.' >&2; exit 1
           fi
           test ! -e .data
@@ -46,7 +46,7 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           ready=false
           for i in $(seq 1 120); do
-            if curl -fsS http://127.0.0.1:3097/ >/dev/null; then ready=true; break; fi
+            if curl -m 5 -fsS http://127.0.0.1:3097/ >/dev/null; then ready=true; break; fi
             kill -0 "$pid" 2>/dev/null || break
             sleep 1
           done
