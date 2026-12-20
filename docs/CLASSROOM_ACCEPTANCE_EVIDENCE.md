@@ -69,3 +69,5 @@ Categories: **Partial behavior** = some automated assertions pass; **Static only
 | GRAD-09 | Stale grading result rejection | Partial behavior |
 
 No row is marked fully passed: classroom-wide workflows, device behavior and hosted isolation were not all exercised here. Gemini scoring behavior for GRAD-05 requires a separate school-approved Gemini validation; sanitization alone is not evidence of automatic grading flags.
+
+The source review's DAY-09 wording mentions marking an empty seat absent. That is not an accepted policy: attendance actions apply to assigned students and must not create records for unassigned seats. The partial automated check uses an assigned fictional student and does not establish the entire seating-chart workflow.
