@@ -202,6 +202,26 @@ test('concurrent school closure and grade confirmation preserve session and curr
  }finally{await db.close()}
 })
 
+test('concurrent grade confirmations create only one session per period',async()=>{
+ const {db,teacher,cls,p2}=await setup()
+ try{
+  const day=schoolDate(new Date())
+  await db.query("update seasons set starts_on=$1::date-1,ends_on=$1::date+1 where status='active'",[day])
+  for(const [id,period] of [[cls['8th'],'1'],[p2,'2']]){
+   const initial=defaultSchedule('8th',period)!
+   await db.tx(q=>saveSchedule(q,teacher,id,withDayKind(initial,day,'normal'),initial))
+  }
+  const g=await gradeDisplay(db,teacher,'8th',{today:day})
+  const request={grade:'8th',date:day,itemId:g.item!.id,version:g.item!.version,custom:null}
+  const result=await Promise.allSettled([db.tx(q=>lockGradeDay(q,teacher,request)),db.tx(q=>lockGradeDay(q,teacher,request))])
+  assert.equal(result.filter(r=>r.status==='fulfilled').length,1)
+  assert.equal(result.filter(r=>r.status==='rejected').length,1)
+  const sessions=await db.query('select classroom_id from bell_sessions where classroom_id in ($1,$2)',[cls['8th'],p2])
+  assert.equal(sessions.length,2)
+  assert.equal(new Set(sessions.map(s=>s.classroom_id)).size,2)
+ }finally{await db.close()}
+})
+
 test('three-grade confirmation retries only a failed grade and keeps an existing submission', async () => {
   const {db,teacher}=await setup()
   try {
