@@ -2,10 +2,10 @@
 
 Branch `feature/ascension-system` is separate from the January release candidate. See `docs/ASCENSION_CONTINUATION.md` for the verified catalog audit, remaining architecture and safe continuation plan.
 
-- Added pure, unconnected evolution milestone/fallback logic and a manifest reusing all 62 registered base portraits; no new artwork was generated.
+- Added pure, unconnected evolution milestone/fallback logic and a manifest reusing all 62 registered base portraits. Four slime-boy evolution proof-of-concept portraits are registered and validated but not connected to the student UI.
 - Added pure, unconnected attribute arithmetic. Kyle chose to retain earned points after an XP correction and prevent duplicate points when the level is regained. Persistence, authorization, idempotent transactions, reset audit, classes, specializations, equipment modifiers and student UI are not implemented.
 - Kyle also chose to retain points across a season reset and award additional points only when a student exceeds their highest level ever reached. Persist and enforce that lifetime high-water mark transactionally before connecting the calculation to student state.
-- Seven focused tests passed. TypeScript and build/full regression status should be checked in the following handoff entry; no migration or production changes occurred.
+- Seven focused tests passed. TypeScript, build and the earlier full regression passed; final verification after artwork registration is being run separately. No migration or production changes occurred.
 
 ---
 
