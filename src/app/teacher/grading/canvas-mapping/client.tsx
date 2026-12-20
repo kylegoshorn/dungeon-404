@@ -1,11 +1,12 @@
 'use client'
 // Runs entirely in the browser: files are read with FileReader and results are downloaded as Blobs.
-// There is deliberately no fetch, server action, localStorage or sessionStorage in this component.
+// Only the selected season and week are sent to load saved approvals; Canvas data stays local.
 import { useMemo, useState } from 'react'
 import {
-  buildCanvasCsv, cleanGrade, mappingFile, matchGemini, parseGeminiMarkdown, parseGradebook, readMappingFile, suggestMappings,
+  approvedCanvasRows, buildCanvasCsv, mappingFile, parseGradebook, readMappingFile, suggestMappings,
   type DungeonStudent, type Gradebook, type MappingEntry,
 } from '@/lib/grading/canvas-local'
+import { loadApprovedGrades } from './approved'
 
 const readFile = (f: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsText(f) })
 function download(name: string, text: string, type: string) {
@@ -14,18 +15,15 @@ function download(name: string, text: string, type: string) {
 }
 const label = (d: DungeonStudent) => `${d.firstName} ${d.lastInitial}. · ${d.grade} P${d.period}`
 
-export function CanvasMapping({ roster, week }: { roster: DungeonStudent[]; week: number }) {
+export function CanvasMapping({ roster, week, seasonId }: { roster: DungeonStudent[]; week: number; seasonId: string }) {
   const [grade, setGrade] = useState<'7th' | '8th'>('8th')
   const [gb, setGb] = useState<Gradebook | null>(null)
   const [assignment, setAssignment] = useState('')
   const [map, setMap] = useState<Record<string, string>>({})          // canvasId → dungeonId (teacher-confirmed)
-  const [gemini, setGemini] = useState('')
-  const [grades, setGrades] = useState<Record<string, { grade: string; approved: boolean }>>({}) // dungeonId →
   const [err, setErr] = useState('')
   const people = useMemo(() => roster.filter(d => d.grade === grade), [roster, grade])
   const byId = useMemo(() => new Map(roster.map(d => [d.id, d])), [roster])
   const suggestions = useMemo(() => (gb ? suggestMappings(gb, people) : []), [gb, people])
-  const geminiRows = useMemo(() => { try { return matchGemini(parseGeminiMarkdown(gemini), people, grade) } catch { return [] } }, [gemini, people, grade])
   const canvasFor = useMemo(() => new Map(Object.entries(map).map(([c, d]) => [d, c])), [map])
   const used = new Set(Object.values(map))
 
@@ -51,17 +49,14 @@ export function CanvasMapping({ roster, week }: { roster: DungeonStudent[]; week
     })
     download(`Dungeon404_Canvas_Mapping_${grade}.json`, JSON.stringify(mappingFile(entries), null, 2), 'application/json')
   })
-  const applyGemini = () => setGrades(g => {
-    const next = { ...g }
-    for (const r of geminiRows) if (r.dungeonId && !next[r.dungeonId]?.approved) { try { next[r.dungeonId] = { grade: cleanGrade(r.row.grade), approved: false } } catch { /* shown in the table */ } }
-    return next
-  })
-  const approvedRows = Object.entries(grades).filter(([id, g]) => g.approved && canvasFor.has(id) && byId.get(id)?.grade === grade)
-  const exportCsv = guard(() => {
+  const exportCsv = guard(async () => {
     if (!gb) throw new Error('Load the Canvas gradebook first')
     if (!assignment) throw new Error('Choose the Bell Work assignment column')
-    if (!approvedRows.length) throw new Error('Approve at least one grade first')
-    const csv = buildCanvasCsv(gb, assignment, approvedRows.map(([id, g]) => ({ canvasId: canvasFor.get(id)!, grade: g.grade })))
+    const current = await loadApprovedGrades(seasonId, week)
+    const {rows, blocked} = approvedCanvasRows(map, current, grade)
+    if (blocked.length) throw new Error(`${blocked.length} mapped student(s) cannot be exported: ${[...new Set(blocked)].join('; ')}. Review the Weekly Grading Center and mapping.`)
+    if (!rows.length) throw new Error('Map at least one student with a current approved weekly grade')
+    const csv = buildCanvasCsv(gb, assignment, rows)
     download(`Canvas_Bell_Work_Week_${week}_Grade_${grade[0]}.csv`, csv, 'text/csv;charset=utf-8')
   })
 
@@ -70,7 +65,7 @@ export function CanvasMapping({ roster, week }: { roster: DungeonStudent[]; week
     <section className="panel stack" aria-labelledby="cm1">
       <h2 id="cm1">1 · Canvas gradebook (stays on this computer)</h2>
       <div className="row" style={{ gap: '.8rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-        <label>Grade <select value={grade} onChange={e => { setGrade(e.target.value as '7th' | '8th'); setMap({}); setGrades({}) }}><option value="7th">7th grade</option><option value="8th">8th grade</option></select></label>
+        <label>Grade <select value={grade} onChange={e => { setGrade(e.target.value as '7th' | '8th'); setMap({}) }}><option value="7th">7th grade</option><option value="8th">8th grade</option></select></label>
         <label>Gradebook export (.csv) <input type="file" accept=".csv,text/csv" onChange={e => loadGradebook(e.target.files?.[0])} /></label>
         {gb && <label>Assignment <select value={assignment} onChange={e => setAssignment(e.target.value)}><option value="">Choose…</option>{gb.assignments.map(a => <option key={a}>{a}</option>)}</select></label>}
       </div>
@@ -98,32 +93,13 @@ export function CanvasMapping({ roster, week }: { roster: DungeonStudent[]; week
     </section>}
 
     <section className="panel stack" aria-labelledby="cm3">
-      <h2 id="cm3">3 · Gemini results and your review</h2>
-      <p className="muted">Paste Gemini&apos;s Markdown grading table (Student, Period, Days Completed, Canvas grade out of 10 or EX, flags). Gemini only saw first names and last initials, so it cannot know missing or excused students. Compare its days with Dungeon 404&apos;s own counts below. Flags are prompts for your review, not proof of misconduct.</p>
-      <textarea rows={6} value={gemini} onChange={e => setGemini(e.target.value)} placeholder="| Student | Period | Days Completed | Canvas Grade | Effort / Integrity Flags |" aria-label="Gemini Markdown table" />
-      <div><button className="btn" type="button" onClick={applyGemini} disabled={!geminiRows.length}>Use Gemini suggestions as drafts</button></div>
-      {geminiRows.some(r => !r.dungeonId) && <ul className="notice warn">{geminiRows.filter(r => !r.dungeonId).map(r => <li key={r.row.line}>{r.row.student} (period {r.row.period}): {r.problem}. Not used.</li>)}</ul>}
-      <table className="table"><thead><tr><th>Student</th><th>Period</th><th>Dungeon 404 (submitted / required · excused)</th><th>Gemini</th><th>Grade /10 or EX</th><th>Approve</th><th>Canvas</th></tr></thead><tbody>
-        {people.map(d => {
-          const gr = geminiRows.find(r => r.dungeonId === d.id)
-          const g = grades[d.id] ?? { grade: '', approved: false }
-          let bad = ''; if (g.grade) { try { cleanGrade(g.grade) } catch (e) { bad = (e as Error).message } }
-          const mismatch = gr && gr.row.daysCompleted && !gr.row.daysCompleted.startsWith(String(d.submitted))
-          return <tr key={d.id}>
-            <td>{d.firstName} {d.lastInitial}.</td><td>{d.period}</td>
-            <td>{d.submitted}/{d.required}{d.excused ? ` · ${d.excused} excused` : ''}{d.required === 0 && d.excused ? ' (consider EX)' : ''}{!gr && d.required > 0 ? ' · not in Gemini output' : ''}</td>
-            <td>{gr ? <>{gr.row.daysCompleted} · {gr.row.grade}{gr.row.flags && <div className="muted">⚑ {gr.row.flags}</div>}{mismatch && <div className="notice warn">Days differ from Dungeon 404</div>}</> : '—'}</td>
-            <td><input aria-label={`Grade for ${d.firstName} ${d.lastInitial}.`} value={g.grade} style={{ width: '4.5rem' }} onChange={e => setGrades(x => ({ ...x, [d.id]: { grade: e.target.value, approved: false } }))} />{bad && <div className="notice err">{bad}</div>}</td>
-            <td><input type="checkbox" aria-label={`Approve grade for ${d.firstName} ${d.lastInitial}.`} checked={g.approved} disabled={!g.grade || Boolean(bad)} onChange={e => setGrades(x => ({ ...x, [d.id]: { grade: cleanGrade(g.grade), approved: e.target.checked } }))} /></td>
-            <td>{canvasFor.has(d.id) ? '✔ mapped' : <span className="muted">not mapped</span>}</td>
-          </tr>
-        })}
-      </tbody></table>
+      <h2 id="cm3">3 · Saved weekly grades</h2>
+      <p>Review and approve grades in the Weekly Grading Center. This export checks the saved approvals again when you download; stale, missing, ambiguous or non-10-point grades must be resolved there first. Student and assignment mappings are confirmed on this page. No second grade approval is needed.</p>
     </section>
 
     <section className="panel stack" aria-labelledby="cm4">
       <h2 id="cm4">4 · Canvas import file ({grade})</h2>
-      <p className="muted">Contains Student, ID, SIS User ID, SIS Login ID, Section and the chosen assignment column, a Points Possible row of 10, and only the {approvedRows.length} grade(s) you approved, sorted by last name as in Canvas. Import it into Canvas yourself; nothing is published automatically.</p>
+      <p className="muted">Contains Student, ID, SIS User ID, SIS Login ID, Section and the chosen assignment column, a Points Possible row of 10, and only current saved weekly approvals for mapped students, sorted by last name as in Canvas. Import it into Canvas yourself; nothing is published automatically.</p>
       <div><button className="btn primary" type="button" onClick={exportCsv}>Download Canvas CSV</button></div>
     </section>
   </div>

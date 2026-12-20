@@ -6,6 +6,7 @@ import { attendanceAction } from '../src/lib/bell-work/attendance.ts'
 import { savePolicy, getPolicy, completionPoints, policyConfig } from '../src/lib/grading/policy.ts'
 import { weeklyLedger, suggestedWeek, approveDaily, approveWeek, addFlag, resolveFlag, completionSummary } from '../src/lib/grading/ledger.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
+import { approvedGradesForCanvas } from '../src/lib/grading/canvas-approved.ts'
 
 const config = { dailyPoints: 2, weeklyMax: null, late: { mode: 'percent of daily', value: 50 }, makeup: { mode: 'full credit', value: 0 }, excused: 'exclude from denominator', rubric: 'Fictional rubric: complete sentence, on topic.', levels: [] }
 
@@ -64,6 +65,10 @@ test('weekly ledger: on time, late, missing, open, excused; completion separate 
     await db.tx(q => approveDaily(q, teacher, { sessionId: sessions[0], studentId: a, policyId: p1.id, points: 1.5, comment: 'Good start' }))
     const wk = await db.tx(q => approveWeek(q, teacher, { classroomId: cls.id, seasonId: season, week: 5, studentId: a, policyId: p1.id, points: 3, comment: 'Fictional' }))
     assert.deepEqual(wk, { points: 3, maxPoints: 6, completion: '2/3*' })
+    const canvasSnapshot = await approvedGradesForCanvas(db, teacher, season, 5)
+    assert.deepEqual(canvasSnapshot.find(x => x.id === a) && {points: canvasSnapshot.find(x => x.id === a)!.points, maxPoints: canvasSnapshot.find(x => x.id === a)!.maxPoints, stale: canvasSnapshot.find(x => x.id === a)!.stale}, {points:3, maxPoints:6, stale:false})
+    assert.equal(canvasSnapshot.find(x => x.id === b)!.points, null)
+    await assert.rejects(() => approvedGradesForCanvas(db, {id:a,role:'student'} as SessionUser, season, 5))
     await assert.rejects(() => db.tx(q => approveWeek(q, teacher, { classroomId: cls.id, seasonId: season, week: 5, studentId: a, policyId: p1.id, points: 7 })))
 
     // A new policy version leaves the approved grade on v1.

@@ -54,7 +54,7 @@ function WeekApproval({ r, policy }: { r: Row; policy: NonNullable<PolicyRef> })
     <span className="muted small">Completion-based suggestion {r.suggested?.points ?? '—'}/{max}{r.suggested?.undecided ? ` (${r.suggested.undecided} need your decision)` : ''} · approved daily total {r.approvedDailyPoints} ({r.approvedDailyCount} days)</span>
     <label>Weekly points (0–{max})<input type="number" min="0" max={max} step="0.25" value={pts} onChange={e => setPts(e.target.value)} /></label>
     <label className="grow">Teacher comment (appears on parent report)<input value={comment} maxLength={1000} onChange={e => setComment(e.target.value)} /></label>
-    <button className="btn primary" disabled={busy || pts === '' || !max} onClick={() => act('week', { classroomId: r.classroomId, seasonId: r.seasonId, week: r.week, studentId: r.studentId, policyId: policy.id, points: Number(pts), comment }, 'Weekly grade approved.')}>Approve week</button>
+    <button className="btn primary" disabled={busy || pts === '' || !max} onClick={() => { if (r.weekGrade && (Number(pts) !== r.weekGrade.points || comment !== r.weekGrade.comment) && !window.confirm('Replace the saved weekly grade or comment? This change is recorded in the audit log.')) return; act('week', { classroomId: r.classroomId, seasonId: r.seasonId, week: r.week, studentId: r.studentId, policyId: policy.id, points: Number(pts), comment }, 'Weekly grade approved.') }}>{r.weekGrade ? 'Update weekly approval' : 'Approve week'}</button>
     {msg && <span className="small" role="status">{msg}</span>}
   </div>
 }

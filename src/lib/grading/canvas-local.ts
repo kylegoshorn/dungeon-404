@@ -6,7 +6,7 @@ export const CANVAS_IDENTITY = ['Student', 'ID', 'SIS User ID', 'SIS Login ID', 
 export const POINTS_POSSIBLE = 10
 
 export type CanvasStudent = { student: string; id: string; sisUser: string; sisLogin: string; section: string; firstName: string; lastName: string; lastInitial: string }
-export type Gradebook = { header: string[]; assignments: string[]; students: CanvasStudent[] }
+export type Gradebook = { header: string[]; assignments: string[]; students: CanvasStudent[]; pointsPossible: Record<string, string> }
 export type DungeonStudent = { id: string; firstName: string; lastInitial: string; grade: string; period: string; submitted: number; required: number; excused: number; missing: number }
 export type MappingEntry = { canvasId: string; sisUser: string; sisLogin: string; student: string; section: string; dungeonId: string }
 export type MappingFile = { kind: 'd404-canvas-mapping'; version: 1; savedAt: string; entries: MappingEntry[] }
@@ -48,6 +48,8 @@ export function parseGradebook(text: string): Gradebook {
   const header = rows[0].map(h => h.trim())
   CANVAS_IDENTITY.forEach((h, i) => { if (header[i] !== h) throw new Error(`Not a Canvas gradebook export: column ${i + 1} should be "${h}"`) })
   const assignments = header.slice(5).filter(h => /\(\d+\)\s*$/.test(h))
+  const pointsRow = rows.slice(1).find(r => /^points possible$/i.test((r[0] ?? '').trim()))
+  const pointsPossible = Object.fromEntries(assignments.map(a => [a, (pointsRow?.[header.indexOf(a)] ?? '').trim()]))
   const students: CanvasStudent[] = []
   const seen = new Set<string>()
   for (const r of rows.slice(1)) {
@@ -59,7 +61,7 @@ export function parseGradebook(text: string): Gradebook {
     seen.add(id)
     students.push({ student, id, sisUser: (r[2] ?? '').trim(), sisLogin: (r[3] ?? '').trim(), section: (r[4] ?? '').trim(), ...splitCanvasName(student) })
   }
-  return { header, assignments, students }
+  return { header, assignments, students, pointsPossible }
 }
 
 /** Whole-number period mentioned in a Canvas section name ("Period 3", "P03 Computer Science", "3rd Period"). */
@@ -160,6 +162,7 @@ export function matchGemini(rows: GeminiRow[], roster: DungeonStudent[], grade: 
  */
 export function buildCanvasCsv(gb: Gradebook, assignment: string, approved: { canvasId: string; grade: string }[]) {
   if (!gb.assignments.includes(assignment)) throw new Error('Choose an assignment column from this gradebook')
+  if (gb.pointsPossible[assignment] === '' || Number(gb.pointsPossible[assignment]) !== POINTS_POSSIBLE) throw new Error('The selected Canvas assignment must have a verified 10-point maximum')
   const byId = new Map(gb.students.map(s => [s.id, s]))
   const seen = new Set<string>()
   const rows = approved.map(a => {
@@ -172,4 +175,21 @@ export function buildCanvasCsv(gb: Gradebook, assignment: string, approved: { ca
   const lines = [[...CANVAS_IDENTITY, assignment], ['Points Possible', '', '', '', '', String(POINTS_POSSIBLE)],
     ...rows.map(({ s, grade }) => [s.student, s.id, s.sisUser, s.sisLogin, s.section, grade])]
   return lines.map(l => l.map(csvCell).join(',')).join('\r\n') + '\r\n'
+}
+
+/** Select only current persisted approvals. Never infer or rescale grades to fit Canvas. */
+export function approvedCanvasRows(map: Record<string, string>, grades: {id:string;classroomId:string;grade:string;points:number|null;maxPoints:number|null;stale:boolean}[], grade: string) {
+  const rows: {canvasId:string;grade:string}[] = [], blocked: string[] = []
+  const ids = Object.values(map)
+  for (const [canvasId, studentId] of Object.entries(map)) {
+    if (ids.filter(id => id === studentId).length !== 1) { blocked.push('Student is mapped more than once'); continue }
+    const matches = grades.filter(g => g.id === studentId && g.grade === grade)
+    if (matches.length !== 1) { blocked.push('Student mapping is missing or ambiguous'); continue }
+    const g = matches[0]
+    if (g.points == null || g.maxPoints == null) { blocked.push('Weekly grade is not approved'); continue }
+    if (g.stale) { blocked.push('Weekly grade must be re-approved'); continue }
+    if (g.maxPoints !== POINTS_POSSIBLE) { blocked.push('Weekly maximum must match the 10-point Canvas assignment'); continue }
+    try { rows.push({canvasId, grade: cleanGrade(String(g.points))}) } catch { blocked.push('Approved grade is invalid') }
+  }
+  return {rows, blocked}
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   parseGradebook, suggestMappings, validateMapping, mappingFile, readMappingFile, parseGeminiMarkdown, matchGemini,
-  buildCanvasCsv, cleanGrade, sectionPeriod, splitCanvasName, type DungeonStudent,
+  approvedCanvasRows, buildCanvasCsv, cleanGrade, sectionPeriod, splitCanvasName, type DungeonStudent,
 } from '../src/lib/grading/canvas-local.ts'
 
 const GB = [
@@ -71,9 +71,26 @@ test('Canvas CSV: exact identity columns, original assignment header, Points Pos
   assert.throws(() => buildCanvasCsv(parseGradebook(GB), 'Current Score', []), /assignment/)
 })
 
-test('the mapping page never sends Canvas data anywhere (no fetch, server action or browser storage)', () => {
+test('only persisted, current, unambiguous 10-point approvals are eligible for Canvas export', () => {
+  const row = {id:'s1',classroomId:'c1',grade:'8th',points:8,maxPoints:10,stale:false}
+  assert.deepEqual(approvedCanvasRows({'1001':'s1'}, [row], '8th'), {rows:[{canvasId:'1001',grade:'8'}],blocked:[]})
+  for (const candidate of [{...row,stale:true},{...row,points:null},{...row,maxPoints:20}]) {
+    assert.equal(approvedCanvasRows({'1001':'s1'}, [candidate], '8th').rows.length, 0)
+    assert.equal(approvedCanvasRows({'1001':'s1'}, [candidate], '8th').blocked.length, 1)
+  }
+  assert.equal(approvedCanvasRows({'1001':'s1'}, [row,{...row,classroomId:'c2'}], '8th').blocked.length, 1)
+  assert.equal(approvedCanvasRows({'1001':'s1'}, [row], '7th').rows.length, 0)
+  assert.equal(approvedCanvasRows({'1001':'s1','1002':'s1'}, [row], '8th').rows.length, 0)
+  const mismatch = parseGradebook(GB.replace('Points Possible,,,,,10,', 'Points Possible,,,,,20,'))
+  assert.throws(() => buildCanvasCsv(mismatch, 'Bell Work Week 3 (90123)', [{canvasId:'1001',grade:'8'}]), /10-point/)
+})
+
+test('Canvas files and mappings stay local; only season and week request saved approvals', () => {
   const client = readFileSync('src/app/teacher/grading/canvas-mapping/client.tsx', 'utf8')
   const lib = readFileSync('src/lib/grading/canvas-local.ts', 'utf8')
-  for (const src of [client, lib]) assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|'use server'|@\/app\/actions/)
+  for (const src of [client, lib]) assert.doesNotMatch(src.replace(/\/\/.*$/gm, ''), /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB/)
+  assert.doesNotMatch(client, /@\/app\/actions/ )
+  assert.match(client, /loadApprovedGrades\(seasonId, week\)/)
+  assert.equal((client.match(/loadApprovedGrades\(/g) ?? []).length, 1)
   assert.doesNotMatch(lib, /^import /m)
 })
