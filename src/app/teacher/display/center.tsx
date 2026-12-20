@@ -1,31 +1,39 @@
 'use client'
-import {useEffect,useState,useTransition} from 'react'
+import {useCallback,useEffect,useRef,useState,useTransition} from 'react'
 import {useRouter} from 'next/navigation'
 import {gradeLessonAction} from '@/app/actions/grade-display'
+import {confirmMorningGrades,type MorningResult} from '@/lib/classroom/morning-confirm'
 import type {LessonFields} from '@/lib/curriculum/lesson-edit-model'
 import {MissionTimer} from '@/components/mission-timer'
 import {setRoomProjector,roomProjectorKey,ROOM_PROJECTOR_EVENT} from '@/lib/classroom/timer-projector'
 import {readCfuProjector,clearCfuProjector,CFU_PROJECTOR_EVENT,PROJECTOR_CHOICE_EVENT,type ProjectorChoice} from '@/lib/classroom/shared-projector'
 import {showEastTimeProjector} from '@/lib/classroom/east-time-projector'
-type Option={id:string;key:string;version:number;label:string;fields:LessonFields;openingMode:string}
-type Group={grade:string;options:Option[];selected:string;lastLesson:{label:string;date:string}|null;locked:boolean;partial:boolean;periods:{id:string;label:string;title:string|null}[]}
+type Option={id:string;key:string;version:number;label:string;fields:LessonFields;openingMode:string;gradingGuidance:string;resources:string}
+type Group={grade:string;options:Option[];selected:string;lastLesson:{label:string;date:string}|null;locked:boolean;partial:boolean;noInstruction:boolean;instructionalWeek:number|null;periods:{id:string;label:string;version:number;title:string|null}[]}
 type Revision={fields:LessonFields&{announcements:string};openingMode:string;canEditOpening:boolean;versions:{id:string;version:number}[]}
 type Choice=ProjectorChoice
+type LockPlan={grade:string;date:string;itemId:string|null;version:number|null;custom:(LessonFields&{announcements:string})|null;openingMode?:string}
 const EMPTY:LessonFields={title:'',objective:'',opening:'',agenda:'',successCriteria:'',standards:'',turnIn:'',location:'',teacherNotes:''}
 const scales=[.85,1,1.15,1.3,1.5]
 const fmt=(iso:string)=>new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})
-function GradeCard({g,today,show,showing}:{g:Group;today:string;show:()=>void;showing:boolean}){
+function GradeCard({g,today,show,showing,onPlan,onConfirmed,batchBusy,batchDone}:{g:Group;today:string;show:()=>void;showing:boolean;onPlan:(grade:string,plan:LockPlan|null)=>void;onConfirmed:(grade:string)=>void;batchBusy:boolean;batchDone:boolean}){
  const router=useRouter(),[id,setId]=useState(g.selected),[custom,setCustom]=useState(!g.options.length),[f,setF]=useState<LessonFields>(g.options.find(x=>x.id===g.selected)?.fields??EMPTY),[mode,setMode]=useState(g.options.find(x=>x.id===g.selected)?.openingMode??(g.grade==='6th'?'typing':'written-required')),[ann,setAnn]=useState(''),[msg,setMsg]=useState(''),[done,setDone]=useState(false),[revision,setRevision]=useState<Revision|null>(null),[busy,start]=useTransition()
- const opt=g.options.find(x=>x.id===id),locked=g.locked||done,index=g.options.findIndex(x=>x.id===id)
+ const opt=g.options.find(x=>x.id===id),locked=g.locked||done||batchDone,index=g.options.findIndex(x=>x.id===id)
+ useEffect(()=>{onPlan(g.grade,(custom?!f.title.trim():!opt)?null:{grade:g.grade,date:today,itemId:opt?.id??null,version:opt?.version??null,custom:custom?{...f,announcements:ann}:null,openingMode:custom?mode:undefined})},[g.grade,today,opt,custom,f,ann,mode,onPlan])
  const pick=(value:string)=>{setId(value);const next=g.options.find(x=>x.id===value);setF(next?.fields??EMPTY);setMode(next?.openingMode??(g.grade==='6th'?'typing':'written-required'))}
  const lock=()=>{if(custom&&!f.title.trim()){setMsg('Enter a lesson title.');return}if(!custom&&!opt){setMsg('Choose a lesson.');return}if(!confirm('Lock today’s '+g.grade+' grade activity for '+g.periods.map(p=>p.label).join(', ')+'? Existing Bell Work cannot be replaced.'))return
  start(async()=>{const r=await gradeLessonAction('lock',{grade:g.grade,date:today,itemId:opt?.id??null,version:opt?.version??null,custom:custom?{...f,announcements:ann}:null,openingMode:custom?mode:undefined})
- if(!r.ok){setMsg(r.error);return}setDone(true);setMsg(r.result.map((p:{label:string;deadline:string|null})=>p.label+': '+(p.deadline?'on time until '+fmt(p.deadline):'display only')).join(' · '));router.refresh()})
+ if(!r.ok){setMsg(r.error);return}setDone(true);onConfirmed(g.grade);setMsg(r.result.map((p:{label:string;deadline:string|null})=>p.label+': '+(p.deadline?'on time until '+fmt(p.deadline):'display only')).join(' · '));router.refresh()})
+ }
+ const saveEdit=(permanent:boolean)=>{if(!opt||locked||busy||batchBusy)return
+  if(permanent&&!confirm('Save this lesson permanently for future use? Published work and existing submissions remain unchanged.'))return
+  start(async()=>{const r=await gradeLessonAction(permanent?'permanent':'today',permanent?{itemId:opt.id,version:opt.version,fields:f}:{itemId:opt.id,targets:g.periods.map(p=>({classroomId:p.id,version:p.version})),fields:{...f,announcements:ann}})
+   if(!r.ok){setMsg(r.error);return}setMsg(permanent?'Lesson saved permanently.':'Display saved for today only; curriculum unchanged.');router.refresh()})
  }
  const unlock=()=>start(async()=>{setMsg('');const r=await gradeLessonAction('unlock',{grade:g.grade,date:today});if(!r.ok){setMsg(r.error);return}setRevision(r.result as Revision)})
  const relock=()=>{if(!revision)return;start(async()=>{const r=await gradeLessonAction('relock',{grade:g.grade,date:today,fields:revision.fields,versions:revision.versions});if(!r.ok){setMsg(r.error);return}setRevision(null);setMsg('Saved and locked again. The projector will refresh automatically.');router.refresh()})}
- return <section id={'prepare-'+g.grade} className="panel stack" style={{scrollMarginTop:96}}><div className="row"><h2>{g.grade} Grade</h2><span className="spacer"/><strong>{revision?'Unlocked for editing':locked?'Locked for today':'Not locked'}</strong>{locked&&!revision&&<button className="btn ghost" disabled={busy} onClick={unlock}>Unlock</button>}</div>
- <p className="small muted">{g.periods.map(p=>p.label+(p.title?' · '+p.title:'')).join(' | ')}</p>
+ return <section id={'prepare-'+g.grade} className="panel stack" style={{scrollMarginTop:96}}><div className="row"><h2>{g.grade} Grade</h2><span className="spacer"/><strong>{revision?'Unlocked for editing':g.noInstruction?'No instruction scheduled':g.partial?'Requires attention':locked?'Confirmed':'Ready to review'}</strong>{locked&&!revision&&<button className="btn ghost" disabled={busy||batchBusy} onClick={unlock}>Unlock</button>}</div>
+ <p className="small muted">{g.instructionalWeek?`Instructional week ${g.instructionalWeek} · `:'Week not configured · '}{g.periods.map(p=>p.label+(p.title?' · '+p.title:'')).join(' | ')}</p>
  {g.partial&&<p className="notice warn">Some periods were already prepared separately. Review those sessions in Bell Work; this screen will not overwrite them.</p>}
  {g.lastLesson&&<p className="small muted">Last locked curriculum lesson: <strong>{g.lastLesson.label}</strong> · {g.lastLesson.date}</p>}
  {revision?<div className="stack qd-form"><p className="notice">Editing today only. The published display stays active until you save. Existing submission deadlines, responses, XP and grades are preserved.</p><p className="small muted">{revision.canEditOpening?'You can correct the opening activity before the written submission window opens.':'The opening activity is protected because Bell Work has opened or differs between periods. You can edit the other fields.'}</p><label>Title<input value={revision.fields.title} disabled={busy} onChange={e=>setRevision({...revision,fields:{...revision.fields,title:e.target.value}})}/></label>{([['opening',g.grade==='6th'?'Typing.com / opening':'Bell Work / opening'],['objective','Learning objective'],['agenda','Today’s Plan'],['successCriteria','Success Looks Like'],['standards','Standards'],['turnIn','Turn In'],['location','Location'],['announcements','Announcement']] as [keyof Revision['fields'],string][]).map(([k,l])=><label key={k}>{l}<textarea rows={k==='announcements'?1:2} value={revision.fields[k]} disabled={busy||(k==='opening'&&!revision.canEditOpening)} onChange={e=>setRevision({...revision,fields:{...revision.fields,[k]:e.target.value}})}/></label>)}<div className="row"><button className="btn primary" disabled={busy} onClick={relock}>{busy?'Saving…':'Save & lock again'}</button><button className="btn ghost" disabled={busy} onClick={()=>{setRevision(null);setMsg('Editing cancelled. Published lesson unchanged.')}}>Cancel</button></div></div>:<><div className="row"><button className="btn" aria-label={`Previous ${g.grade} grade lesson`} disabled={locked||busy||index<=0} onClick={()=>pick(g.options[index-1].id)}>‹ Prev</button><label style={{flex:1,minWidth:"min(100%,240px)"}}>Instructional day<select value={id} disabled={locked||busy} onChange={e=>pick(e.target.value)}><option value="">Custom / no lesson</option>{g.options.map(o=><option value={o.id} key={o.id}>{o.label}</option>)}</select></label><button className="btn" aria-label={`Next ${g.grade} grade lesson`} disabled={locked||busy||index>=g.options.length-1} onClick={()=>pick(g.options[index+1].id)}>Next ›</button><label className="row"><input type="checkbox" checked={custom} disabled={locked||busy} onChange={e=>setCustom(e.target.checked)}/>Custom</label></div>
@@ -37,13 +45,17 @@ function GradeCard({g,today,show,showing}:{g:Group;today:string;show:()=>void;sh
   <p><strong>Standards:</strong> {f.standards||'Not provided'}</p>
   <p><strong>Turn in:</strong> {f.turnIn||'Not provided'}</p>
   {custom&&<p><strong>Announcement:</strong> {ann||'Not provided'}</p>}
+  {opt&&<details><summary>Private lesson guidance and resources</summary><p><strong>Grading guidance:</strong> {opt.gradingGuidance||'Not provided'}</p><p><strong>Resource links:</strong> {opt.resources||'Not provided'}</p><p><strong>Teacher notes:</strong> {f.teacherNotes||'Not provided'}</p><a href="/teacher/lessons">Open Lesson Library for grading guidance</a></details>}
  </div>}
  {custom&&!locked&&<details className="cockpit-custom"><summary>Customize today’s lesson</summary><div className="stack qd-form"><p className="small muted">Custom days do not move the remembered curriculum lesson.</p><label>Title<input value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label>{g.grade!=='6th'&&<label>Opening type<select value={mode} onChange={e=>setMode(e.target.value)}><option value="written-required">Required Bell Work</option><option value="written-optional">Optional Bell Work</option><option value="other">Other opening</option><option value="none">No Bell Work</option></select></label>}
  {([['opening',g.grade==='6th'?'Typing.com / opening':'Bell Work / opening'],['objective','Learning objective'],['agenda','Today’s Plan'],['successCriteria','Success Looks Like'],['standards','Standards'],['turnIn','Turn In'],['location','Location']] as [keyof LessonFields,string][]).map(([k,l])=><label key={k}>{l}<textarea rows={2} value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}
- <label>Announcement<textarea rows={1} value={ann} onChange={e=>setAnn(e.target.value)}/></label></div></details>}
- <div className="row"><button className="btn primary" disabled={locked||busy} onClick={lock}>{busy?'Saving…':custom?'Save & lock today':'Lock in today'}</button><button type="button" className="btn ghost" aria-pressed={showing} onClick={show} disabled={!locked&&!g.periods.some(p=>p.title)}>{showing?'Showing ':'Show '}{g.grade} Grade on projector</button></div></>}{msg&&<p role="status">{msg}</p>}</section>
+ <label>Private teacher notes<textarea rows={2} value={f.teacherNotes} onChange={e=>setF({...f,teacherNotes:e.target.value})}/></label><label>Announcement<textarea rows={1} value={ann} onChange={e=>setAnn(e.target.value)}/></label>{opt&&<div className="row wrap"><button type="button" className="btn ghost" disabled={busy||batchBusy||g.noInstruction||g.partial} onClick={()=>saveEdit(false)}>Save for Today Only</button><button type="button" className="btn ghost" disabled={busy||batchBusy||g.noInstruction||g.partial} onClick={()=>saveEdit(true)}>Save Lesson Permanently</button></div>}</div></details>}
+ <div className="row"><button className="btn primary" disabled={locked||busy||batchBusy||g.noInstruction||g.partial} onClick={lock}>{busy?'Saving…':custom?'Save & lock today':'Lock in today'}</button><button type="button" className="btn ghost" aria-pressed={showing} onClick={show} disabled={!locked&&!g.periods.some(p=>p.title)}>{showing?'Showing ':'Show '}{g.grade} Grade on projector</button></div></>}{msg&&<p role="status">{msg}</p>}</section>
 }
 export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:string;storageKey:string}){
+ const router=useRouter(),[plans,setPlans]=useState<Record<string,LockPlan|null>>({}),[completed,setCompleted]=useState<Record<string,boolean>>({}),[batchResults,setBatchResults]=useState<MorningResult[]>([]),[batchBusy,setBatchBusy]=useState(false),batchGuard=useRef(false)
+ const onPlan=useCallback((grade:string,plan:LockPlan|null)=>setPlans(current=>({...current,[grade]:plan})),[])
+ const onConfirmed=useCallback((grade:string)=>setCompleted(current=>({...current,[grade]:true})),[])
  const [tab,setTab]=useState<'lesson'|'timer'>('lesson'),[choice,setChoice]=useState<Choice|null>(null),[scale,setScale]=useState(1),[error,setError]=useState(''),[timerShowing,setTimerShowing]=useState(false),[cfuShowing,setCfuShowing]=useState(false)
  const roomKey=storageKey+':room-timer'
  useEffect(()=>{
@@ -58,7 +70,16 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
  const showGrade=(grade:string)=>{if(send({kind:'lesson',grade,scale})){try{clearCfuProjector(storageKey)}catch{}present(false)}}
  const showEast=()=>{try{setChoice(showEastTimeProjector(storageKey));setError('')}catch{setError('Browser storage is blocked. Use the same browser for your projector.')}}
  const active=cfuShowing?'cfu':timerShowing||choice?.kind==='timer'?'timer':choice?.kind==='east-time'?'east-time':choice?.grade
- const ready=(g:Group)=>g.locked||g.periods.some(p=>!!p.title)
+ const ready=(g:Group)=>g.locked||Boolean(completed[g.grade])||g.periods.some(p=>!!p.title)
+ const confirmAll=async()=>{
+  if(batchGuard.current)return
+  if(!confirm('Confirm today’s prepared lessons for each eligible grade? Existing student work is preserved.'))return
+  batchGuard.current=true;setBatchBusy(true);setBatchResults([])
+  const results=await confirmMorningGrades(groups.map(g=>({grade:g.grade,locked:g.locked||Boolean(completed[g.grade]),partial:g.partial,noInstruction:g.noInstruction,plan:plans[g.grade]??null})),async plan=>{
+   const r=await gradeLessonAction('lock',plan);if(r.ok){setCompleted(previous=>({...previous,[plan.grade]:true}));return {ok:true as const}}return {ok:false as const,error:r.error}
+  })
+  setBatchResults(results);setBatchBusy(false);batchGuard.current=false;router.refresh()
+ }
  return <div className="stack">
  <section className="panel stack" aria-label="Shared projector controls">
   <div className="row wrap"><h2>Projector controls</h2><span className="spacer"/><a className="btn primary" href="/display/remote" target="_blank" rel="noreferrer">Open shared projector ↗</a></div>
@@ -79,7 +100,11 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
   </div>
   <p className="small muted">Prepare or edit lessons and timer settings below. Changing the settings tab does not change what students see. Starting a timer automatically shows it.</p>
  </section>
- <div className="cockpit-grade-grid" hidden={tab!=='lesson'} style={tab!=='lesson'?{display:'none'}:undefined}>{groups.map(g=><GradeCard key={g.grade+today} g={g} today={today} showing={active===g.grade} show={()=>showGrade(g.grade)}/>)}</div>
+ <section className="panel row wrap" aria-label="Morning lesson confirmation" hidden={tab!=='lesson'}>
+  <div><h2>Morning Setup</h2><p className="small muted">Prepare each grade once; its periods keep separate rosters and deadlines.</p></div><span className="spacer"/><button className="btn primary" type="button" disabled={batchBusy||!groups.length} onClick={()=>void confirmAll()}>{batchBusy?'Confirming…':'Confirm All Lessons'}</button>
+  {batchResults.length>0&&<div role="status" className="stack">{batchResults.map(r=><p key={r.grade}><strong>{r.grade}:</strong> {r.message}</p>)}</div>}
+ </section>
+ <div className="cockpit-grade-grid" hidden={tab!=='lesson'} style={tab!=='lesson'?{display:'none'}:undefined}>{groups.map(g=><GradeCard key={g.grade+today} g={g} today={today} showing={active===g.grade} show={()=>showGrade(g.grade)} onPlan={onPlan} onConfirmed={onConfirmed} batchBusy={batchBusy} batchDone={Boolean(completed[g.grade])}/>)}</div>
  <section className="panel stack" hidden={tab!=='timer'} style={tab!=='timer'?{display:'none'}:undefined}>
   <p className="small muted">One classroom timer. Starting it automatically shows the countdown on the shared projector. Reset returns to the last selected classroom display. You can switch to a grade or East Time without stopping the timer.</p>
   <MissionTimer roomKey={roomKey} mode="control"/>

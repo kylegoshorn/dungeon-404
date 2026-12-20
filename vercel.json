@@ -6,7 +6,8 @@
   "git": {
     "deploymentEnabled": {
       "feature/classroom-acceptance-tests": false,
-      "feature/student-ipad-p2": false
+      "feature/student-ipad-p2": false,
+      "feature/morning-setup": false
     }
   }
 }
