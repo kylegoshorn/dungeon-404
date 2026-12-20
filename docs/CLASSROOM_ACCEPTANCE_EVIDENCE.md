@@ -84,3 +84,9 @@ The source review's DAY-09 wording mentions marking an empty seat absent. That i
 ## Student iPad P2 checkpoint
 
 IPAD-16 has local helper tests for rejected requests, retrying the same reason, and suppressing concurrent sends. IPAD-17 has local tests for clock boundaries, accommodations, offline draft preservation, newer edits, and sign-out cleanup. The component now renders a read-only draft after closing, but this UI behavior and physical-device interaction still need browser verification; neither scenario is marked fully passed.
+
+## Browser matrix checkpoint — 2026-12-20
+
+GitHub Actions run [50662865551](https://github.com/kylegoshorn/dungeon-404/actions/runs/50662865551) passed separate Chromium and WebKit jobs at 768 × 1024 and 1024 × 768 with isolated fictional PGlite records. Each job exercised a real on-time submission and receipt, draft cleanup at sign-out, the H.A.L.L. hold during Bell Work input, selected target and text dimensions, and document overflow. Open, submitted, late and closed display-state screenshots used intercepted GET fixtures; a read-only closed draft was checked, but clipboard interaction and server-side late/closed behavior were not. Reduced motion was enabled but not independently asserted. These checks do not complete the 59 acceptance scenarios or replace physical iPad and isolated hosted testing.
+
+Still pending: real late and offline submissions, lost successful response, duplicate protection in a browser, check-in retry, music review hold, live checkpoint, accessibility focus order and VoiceOver, and physical iPad Safari. The 14 TODO tests remain pending.
