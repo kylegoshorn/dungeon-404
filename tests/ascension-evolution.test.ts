@@ -32,8 +32,10 @@ test('previous unlocked stages and optional visual themes are explicit, with saf
 test('manifest reuses registered starter portraits without inventing additional artwork', async () => {
   const { appearanceManifest } = await import('../src/lib/ascension/manifest.ts')
   const entries = appearanceManifest()
-  assert.equal(entries.length, 62)
+  assert.equal(entries.length, 66)
   assert.equal(entries.filter(e => e.raceId === 'crawler-recruit').length, 2)
-  assert.equal(new Set(entries.map(e => e.path)).size, 62)
-  assert.ok(entries.every(e => e.stage === 'initiate' && e.availability === 'available' && e.path.startsWith('/art/crawl/')))
+  assert.equal(new Set(entries.map(e => e.path)).size, 66)
+  assert.equal(entries.filter(e => e.stage === 'initiate').length, 62)
+  assert.ok(entries.every(e => e.availability === 'available' && e.path.startsWith('/art/crawl/')))
+  assert.equal(resolveEvolutionAppearance(entries, {raceId:'race-slime',variant:'boy',level:20,fallbackPath:'/base.webp'}).path, '/art/crawl/race-slime-boy-ascended.webp')
 })
