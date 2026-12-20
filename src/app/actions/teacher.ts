@@ -48,13 +48,13 @@ const subId = (requestId: string, sid: string) => {
 export async function awardXpAction(input: { studentIds: string[]; delta: number; reason?: string; requestId: string }) {
   return run(async (q, user) => {
     if (!UUID.test(input.requestId)) throw new GameError('Invalid request')
-    const cfg = await getConfig(q)
-    const delta = Math.trunc(Number(input.delta))
-    if (!delta || Math.abs(delta) > Math.max(cfg.maxCustomXp, ...cfg.bulkXp, ...cfg.quickXp)) throw new GameError(`XP must be between -${cfg.maxCustomXp} and ${cfg.maxCustomXp}`)
+    const delta = Number(input.delta)
+    if (!Number.isInteger(delta) || !delta || Math.abs(delta) > 100) throw new GameError('XP must be between -100 and 100 and not zero.')
+    if (typeof input.reason !== 'string' || !input.reason.trim()) throw new GameError('Choose a reason before changing XP.')
     const ids = (await assertStudents(q, user, input.studentIds)).sort()
     const results: { studentId: string; xp: number; level: number; levelsGained: number; duplicate: boolean; revision:XpRevision }[] = []
     for (const sid of ids) {
-      const r = await awardXp(q, { studentId: sid, delta, reason: input.reason?.slice(0, 200) || null, actorId: user.id, requestId: ids.length === 1 ? input.requestId : subId(input.requestId, sid) })
+      const r = await awardXp(q, { studentId: sid, delta, reason: input.reason.trim().slice(0, 200), actorId: user.id, requestId: ids.length === 1 ? input.requestId : subId(input.requestId, sid) })
       results.push({ studentId: sid, ...r,revision:await xpRevision(q,sid) })
     }
     if (ids.length > 1) await audit(q, user.id, 'xp.bulk', 'students', String(ids.length), { delta, reason: input.reason ?? null })

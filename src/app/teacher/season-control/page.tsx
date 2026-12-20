@@ -156,6 +156,7 @@ export default async function SeasonControl({
         key={cls.campaign_grade}
         grade={cls.campaign_grade}
         initial={initial}
+        initialSaved={row?.config??null}
         name={season.name}
         start={season.starts_on}
         end={season.ends_on}

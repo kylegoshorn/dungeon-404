@@ -12,7 +12,7 @@ import { LiveBulk } from './live-bulk'
 import {matchesBellFilter,type BellFilter} from '@/lib/classroom/bell-filter'
 
 /** Private, teacher-only context for one student (never rendered on projector or student screens). */
-export type SeatInfo = { bell: string | null; disposition?: string | null; exceptionNote?: string; responseStatus?:string|null; response?:string|null; submittedAt?:string|null; revisedAt?:string|null; revision?:number|null; deadline?:string; closesAt?:string; recentXp?:{delta:number;reason:string}[]; checkin?:string|null; technical?:boolean; attendance: string | null; attendanceNote?: string; help: { counted: number; freeLeft: number; deduction: number; overridden: boolean; lastId: string | null; exemptAll?: boolean } | null }
+export type SeatInfo = { bell: string | null; disposition?: string | null; exceptionNote?: string; responseStatus?:string|null; response?:string|null; submittedAt?:string|null; revisedAt?:string|null; revision?:number|null; deadline?:string; closesAt?:string; recentXp?:{delta:number;reason:string}[]; checkin?:string|null; technical?:boolean; attendance: string | null; attendanceNote?: string; attendanceVersion?:string|null; help: { counted: number; freeLeft: number; deduction: number; overridden: boolean; lastId: string | null; exemptAll?: boolean } | null }
 
 type Mode='xp'|'help'|'attendance'|'excuse'
 const shortName=(name:string)=>{const parts=name.trim().split(/\s+/);return parts.length>1?parts[0]+' '+parts[parts.length-1][0]+'.':parts[0]}
@@ -28,7 +28,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const [lastHelp,setLastHelp]=useState<{id:string;sid:string}|null>(null)
   const [lastExcuse,setLastExcuse]=useState<{sid:string;disposition:string;note:string}|null>(null)
   const [lastAttendance,setLastAttendance]=useState<{sid:string;status:string;note:string;version:string}|null>(null)
-  const [absenceMode,setAbsenceMode]=useState(false),[absentIds,setAbsentIds]=useState<string[]>([])
+  const [absenceMode,setAbsenceMode]=useState(false),[absentIds,setAbsentIds]=useState<string[]>([]),[absentVersions,setAbsentVersions]=useState<Record<string,string|null>>({}),[lastBatch,setLastBatch]=useState<any[]>([])
   const [exceptionNote,setExceptionNote]=useState(''),[exceptionDeadline,setExceptionDeadline]=useState(''),[exceptionClose,setExceptionClose]=useState('')
   const actionLock=useRef(false)
   useEffect(()=>{setMode(initialMode)},[initialMode])
@@ -51,7 +51,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
   const [pending, start] = useTransition()
   useEffect(()=>{setXp(Object.fromEntries(roster.map(r=>[r.user_id,r.xp])))},[roster])
   useEffect(()=>{setLastHelp(null)},[project?.id])
-  useEffect(()=>{setLastAttendance(null);setLastExcuse(null);setStudentSeat(null);setAbsenceMode(false);setAbsentIds([])},[sessionId,nonBellDay])
+  useEffect(()=>{setLastAttendance(null);setLastBatch([]);setLastExcuse(null);setStudentSeat(null);setAbsenceMode(false);setAbsentIds([])},[sessionId,nonBellDay])
   useEffect(()=>{if(!dirty&&v0>version){setCells(initial);setVersion(v0)}},[initial,v0,dirty,version])
   const byId = new Map(roster.map(r => [r.user_id, r]))
   const unseated = roster.filter(r => !cells.includes(r.user_id))
@@ -113,14 +113,15 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
    if(r.ok){setLastAttendance(null);router.refresh();setMsg({t:'Attendance restored.'})}else setMsg({t:r.error,err:true})
   })}
   const canBatch=!!(sessionId||nonBellDay)&&roster.some(s=>info[s.user_id]?.attendance!=null)
-  const toggleAbsent=(sid:string)=>{if(info[sid]?.attendance==null||info[sid]?.attendance==='absent')return;setAbsentIds(ids=>ids.includes(sid)?ids.filter(id=>id!==sid):[...ids,sid])}
+  const toggleAbsent=(sid:string)=>{if(info[sid]?.attendance==null||info[sid]?.attendance==='absent')return;setAbsentVersions(v=>({...v,[sid]:info[sid]?.attendanceVersion??null}));setAbsentIds(ids=>ids.includes(sid)?ids.filter(id=>id!==sid):[...ids,sid])}
   const beginAbsence=()=>{setAbsentIds([]);setStudentSeat(null);setInspect(false);setMsg(null);setAbsenceMode(true)}
   const cancelAbsence=()=>{setAbsenceMode(false);setAbsentIds([]);setMsg({t:'Unsaved absence selections cleared.'})}
   const saveAbsences=()=>{if((!sessionId&&!nonBellDay)||!absentIds.length||!absenceMode)return;const ids=[...absentIds];runPrivate(async()=>{
-   const r=await saveAttendance({ids,value:'absent',preserveNote:true})
+   const r=await saveAttendance({ids,value:'absent',preserveNote:true,...(nonBellDay?{expectedVersions:Object.fromEntries(ids.map(id=>[id,absentVersions[id]??null]))}:{})})
    if(!r.ok){setMsg({t:r.error,err:true});return}
-   setAbsentIds([]);setAbsenceMode(false);setLastAttendance(null);setMsg({t:ids.length+' classroom '+(ids.length===1?'absence':'absences')+' saved. Other students and official school attendance are unchanged.'});router.refresh()
+   setAbsentIds([]);setAbsenceMode(false);setLastAttendance(null);setLastBatch(nonBellDay?(r.result?.changes??[]):[]);setMsg({t:ids.length+' classroom '+(ids.length===1?'absence':'absences')+' saved. Other students and official school attendance are unchanged.'});router.refresh()
   })}
+  const undoBatch=()=>{if(!nonBellDay||!lastBatch.length)return;runPrivate(async()=>{const r=await bellAction('non-bell-attendance-undo',{classroomId,day:nonBellDay,changes:lastBatch});setMsg(r.ok?{t:'Attendance restored.'}:{t:r.error,err:true});if(r.ok){setLastBatch([]);router.refresh()}})}
   const excuseBell=(sid:string)=>{const previous=info[sid];if(!sessionId||!previous?.disposition||previous.disposition==='excused')return;runPrivate(async()=>{
     const r=await bellAction('attendance',{sessionId,ids:[sid],kind:'disposition',value:'excused',note:previous.exceptionNote??''})
     if(!r.ok){setMsg({t:r.error,err:true});return}
@@ -213,7 +214,7 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
         <div className="oasis-board">FRONT / BOARD · YOUR VIEW</div>
         <div className="oasis-door" aria-hidden><span>▯</span><small>DOOR</small></div>
       </div><p className="oasis-room-caption">Teacher view · Front of room is at the bottom · {layout.seats.length} seats · Swipe sideways on smaller screens.</p></div>
-      <div className="row wrap">{mode==='xp'&&<button className="btn ghost" disabled={pending||!history.length} onClick={undo}>Undo last XP</button>}{mode==='excuse'&&!live&&<button className="btn ghost" disabled={pending||!lastExcuse} onClick={undoExcuse}>Undo last Bell Work excuse</button>}{mode==='help'&&<><button className="btn ghost" disabled={pending||!lastHelp} onClick={()=>lastHelp&&undoHelp(lastHelp.sid,lastHelp.id)}>Undo last help</button><Link className="btn ghost" href={'/teacher/help?c='+classroomId+(project?'&p='+project.id:'')}>Help overrides & history</Link></>}{mode==='attendance'&&!absenceMode&&<><button className="btn ghost" disabled={pending||!lastAttendance} onClick={undoAttendance}>Undo last attendance</button><Link className="btn ghost" href={'/teacher/bell-work?c='+classroomId+'#attendance'}>Bell Work recap & exceptions</Link></>}</div>
+      <div className="row wrap">{mode==='xp'&&<button className="btn ghost" disabled={pending||!history.length} onClick={undo}>Undo last XP</button>}{mode==='excuse'&&!live&&<button className="btn ghost" disabled={pending||!lastExcuse} onClick={undoExcuse}>Undo last Bell Work excuse</button>}{mode==='help'&&<><button className="btn ghost" disabled={pending||!lastHelp} onClick={()=>lastHelp&&undoHelp(lastHelp.sid,lastHelp.id)}>Undo last help</button><Link className="btn ghost" href={'/teacher/help?c='+classroomId+(project?'&p='+project.id:'')}>Help overrides & history</Link></>}{mode==='attendance'&&!absenceMode&&<>{lastBatch.length>0&&<button className="btn ghost" disabled={pending} onClick={undoBatch}>Undo batch attendance</button>}<button className="btn ghost" disabled={pending||!lastAttendance} onClick={undoAttendance}>Undo last attendance</button><Link className="btn ghost" href={'/teacher/bell-work?c='+classroomId+'#attendance'}>Bell Work recap & exceptions</Link></>}</div>
       {unseated.length === 0 && <p className="muted">Not seated · 0</p>}
       {unseated.length > 0 && <section className="panel"><div className="panel-title"><h2>Not seated ({unseated.length})</h2></div>
         <div className="row">{unseated.map(s => arrange ? <button key={s.user_id} className="btn sm" onClick={() => place(s.user_id)}>{s.real_name}</button> : absenceMode ? <button key={s.user_id} className={'btn '+(absentIds.includes(s.user_id)?'oasis-absence-start':'ghost')} aria-pressed={absentIds.includes(s.user_id)} disabled={pending||!info[s.user_id]?.attendance||info[s.user_id]?.attendance==='absent'} onClick={()=>toggleAbsent(s.user_id)}>{shortName(s.real_name)}{absentIds.includes(s.user_id)?' · selected':info[s.user_id]?.attendance==='absent'?' · absent':''}</button> : <span key={s.user_id} className="chip">{s.real_name}</span>)}</div>

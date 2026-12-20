@@ -54,20 +54,29 @@ export async function finalizeRecap(q:Queryable,user:SessionUser,sessionId:strin
 
 /** Classroom attendance for sixth-grade periods, without creating a Bell Work session. */
 export async function nonBellAttendanceAction(q:Queryable,user:SessionUser,raw:unknown){
- const p=z.object({classroomId:z.uuid(),day:z.iso.date(),ids:z.array(z.uuid()).min(1).max(200),value:z.enum(['unconfirmed','present','absent','late arrival']),note:z.string().trim().max(500).default(''),preserveNote:z.boolean().optional(),expectedVersion:z.string().max(80).optional()}).parse(raw)
+ const p=z.object({classroomId:z.uuid(),day:z.iso.date(),ids:z.array(z.uuid()).min(1).max(200),value:z.enum(['unconfirmed','present','absent','late arrival']),note:z.string().trim().max(500).default(''),preserveNote:z.boolean().optional(),expectedVersion:z.string().max(80).optional(),expectedVersions:z.record(z.string(),z.string().max(80).nullable()).optional()}).parse(raw)
  staff(user);const cls=await assertClassroom(q,user,p.classroomId)
  if(cls.campaign_grade!=='6th')throw Error('Use the Bell Work attendance record for this class.')
  const {schoolDate}=await import('../season/calendar.ts')
  if(p.day!==schoolDate(new Date()))throw Error('The school date changed. Refresh before saving attendance.')
  const ids=[...new Set(p.ids)].sort();if(p.expectedVersion&&ids.length!==1)throw Error('Invalid attendance correction')
+ if(ids.length>1&&(!p.expectedVersions||Object.keys(p.expectedVersions).length!==ids.length||ids.some(id=>!Object.hasOwn(p.expectedVersions!,id))))throw Error('Refresh attendance before saving this selection.')
  const changes:{studentId:string;before:{status:string;note:string};version:string}[]=[]
  for(const id of ids){
+  const expected=p.expectedVersions? p.expectedVersions[id] : p.expectedVersion
   const [student]=await q.query('select s.user_id from students s join app_users u on u.id=s.user_id and u.active where s.user_id=$1 and s.classroom_id=$2 for update of s',[id,cls.id]);if(!student)throw Error('Student is not in this classroom')
-  const [before]=await q.query('select status,note,updated_at=$4::timestamptz as matches from classroom_non_bell_attendance where classroom_id=$1 and instructional_date=$2 and student_id=$3',[cls.id,p.day,id,p.expectedVersion??null])
-  if(p.expectedVersion&&!before?.matches)throw Error('Attendance changed in another tab. Refresh before correcting it.')
+  const [before]=await q.query('select status,note,updated_at=$4::timestamptz as matches from classroom_non_bell_attendance where classroom_id=$1 and instructional_date=$2 and student_id=$3',[cls.id,p.day,id,expected??null])
+  if((p.expectedVersions&&((expected===null&&before)||(expected!==null&&!before?.matches)))||(!p.expectedVersions&&p.expectedVersion&&!before?.matches))throw Error('Attendance changed in another tab. Refresh before correcting it.')
   const [saved]=await q.query(`insert into classroom_non_bell_attendance(classroom_id,instructional_date,student_id,status,note,updated_by) values($1,$2,$3,$4,$5,$6) on conflict(classroom_id,instructional_date,student_id) do update set status=excluded.status,note=excluded.note,updated_by=excluded.updated_by,updated_at=greatest(clock_timestamp(),classroom_non_bell_attendance.updated_at + interval '1 microsecond') returning updated_at::text as version`,[cls.id,p.day,id,p.value,p.preserveNote?(before?.note??''):p.note,user.id])
   changes.push({studentId:id,before:{status:before?.status??'unconfirmed',note:before?.note??''},version:saved.version})
   await audit(q,user.id,'classroom.attendance','classroom',cls.id,{studentId:id,day:p.day,before:before??{status:'unconfirmed'},value:p.value})
  }
  return {changes}
+}
+
+/** Restore a non-Bell Work attendance batch atomically. */
+export async function undoNonBellAttendanceAction(q:Queryable,user:SessionUser,raw:unknown){
+ const p=z.object({classroomId:z.uuid(),day:z.iso.date(),changes:z.array(z.object({studentId:z.uuid(),before:z.object({status:z.enum(['unconfirmed','present','absent','late arrival']),note:z.string().max(500)}),version:z.string().max(80)})).min(1).max(200)}).parse(raw)
+ if(new Set(p.changes.map(c=>c.studentId)).size!==p.changes.length)throw Error('Invalid attendance correction')
+ for(const c of [...p.changes].sort((a,b)=>a.studentId.localeCompare(b.studentId)))await nonBellAttendanceAction(q,user,{classroomId:p.classroomId,day:p.day,ids:[c.studentId],value:c.before.status,note:c.before.note,expectedVersion:c.version})
 }

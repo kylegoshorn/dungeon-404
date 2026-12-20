@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {freshDb} from './helpers.ts'
-import {attendanceAction,undoAttendanceAction,nonBellAttendanceAction,checkIn,finalizeRecap} from '../src/lib/bell-work/attendance.ts'
+import {attendanceAction,undoAttendanceAction,nonBellAttendanceAction,undoNonBellAttendanceAction,checkIn,finalizeRecap} from '../src/lib/bell-work/attendance.ts'
 import {schoolDate} from '../src/lib/season/calendar.ts'
 import {submitBell} from '../src/lib/bell-work/server.ts'
 import type {SessionUser} from '../src/lib/auth.ts'
@@ -78,5 +78,34 @@ test('sixth-grade attendance stays period-specific without a Bell Work session a
   assert.equal((await db.query('select count(*)::int n from bell_sessions where classroom_id=$1 and instructional_date=$2',[cls.id,day]))[0].n,0)
   const [other]=await db.query("insert into app_users(role,username,display_name) values('teacher','sixth-attendance-other','Other') returning id")
   await assert.rejects(()=>db.tx(q=>nonBellAttendanceAction(q,{id:other.id,role:'teacher'} as SessionUser,{classroomId:cls.id,day,ids,value:'present'})))
+ }finally{await db.close()}
+})
+
+
+test('sixth-grade batch rejects stale selections and restores atomically',async()=>{
+ const db=await freshDb();try{
+  const [cls]=await db.query("select * from classrooms where campaign_grade='6th' order by id limit 1")
+  const students=await db.query('select user_id from students where classroom_id=$1 order by user_id limit 2',[cls.id]);assert.equal(students.length,2)
+  const teacher={id:cls.teacher_id,role:'teacher'} as SessionUser,day=schoolDate(new Date()),ids=students.map(s=>s.user_id),expectedVersions=Object.fromEntries(ids.map(id=>[id,null]))
+  await db.tx(q=>nonBellAttendanceAction(q,teacher,{classroomId:cls.id,day,ids:[ids[1]],value:'present'}))
+  await assert.rejects(()=>db.tx(q=>nonBellAttendanceAction(q,teacher,{classroomId:cls.id,day,ids,value:'absent',expectedVersions})),/changed in another tab/)
+  assert.equal((await db.query('select count(*)::int n from classroom_non_bell_attendance where classroom_id=$1 and student_id=$2',[cls.id,ids[0]]))[0].n,0)
+  const [one]=await db.query('select updated_at::text version from classroom_non_bell_attendance where classroom_id=$1 and student_id=$2',[cls.id,ids[1]])
+  const batch=await db.tx(q=>nonBellAttendanceAction(q,teacher,{classroomId:cls.id,day,ids,value:'absent',expectedVersions:{[ids[0]]:null,[ids[1]]:one.version}}))
+  await db.tx(q=>nonBellAttendanceAction(q,teacher,{classroomId:cls.id,day,ids:[ids[1]],value:'late arrival'}))
+  await assert.rejects(()=>db.tx(q=>undoNonBellAttendanceAction(q,teacher,{classroomId:cls.id,day,changes:batch.changes})),/changed in another tab/)
+  assert.equal((await db.query('select status from classroom_non_bell_attendance where classroom_id=$1 and student_id=$2',[cls.id,ids[0]]))[0].status,'absent')
+  assert.equal((await db.query('select count(*)::int n from bell_sessions where classroom_id=$1 and instructional_date=$2',[cls.id,day]))[0].n,0)
+ }finally{await db.close()}
+})
+
+test('simultaneous sixth-grade batch attendance admits only one stale baseline',async()=>{
+ const db=await freshDb();try{
+  const [cls]=await db.query("select * from classrooms where campaign_grade='6th' order by id limit 1")
+  const students=await db.query('select user_id from students where classroom_id=$1 order by user_id limit 2',[cls.id]);const ids=students.map(s=>s.user_id),expectedVersions=Object.fromEntries(ids.map(id=>[id,null]))
+  const teacher={id:cls.teacher_id,role:'teacher'} as SessionUser,day=schoolDate(new Date())
+  const result=await Promise.allSettled(['absent','present'].map(value=>db.tx(q=>nonBellAttendanceAction(q,teacher,{classroomId:cls.id,day,ids,value,expectedVersions}))))
+  assert.equal(result.filter(r=>r.status==='fulfilled').length,1);assert.equal(result.filter(r=>r.status==='rejected').length,1)
+  const rows=await db.query('select status from classroom_non_bell_attendance where classroom_id=$1 and instructional_date=$2',[cls.id,day]);assert.equal(rows.length,2);assert.equal(new Set(rows.map(r=>r.status)).size,1)
  }finally{await db.close()}
 })

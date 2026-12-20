@@ -13,6 +13,7 @@ import {
 export function SeasonControls({
   grade,
   initial,
+  initialSaved,
   name,
   start,
   end,
@@ -20,6 +21,7 @@ export function SeasonControls({
 }: {
   grade: string
   initial: Calendar
+  initialSaved: Calendar | null
   name: string
   start: string
   end: string
@@ -29,17 +31,20 @@ export function SeasonControls({
     [info, setInfo] = useState({ name, start, end }),
     [text, setText] = useState(''),
     [busy, begin] = useTransition()
+  const [baseline,setBaseline]=useState<Calendar|null>(initialSaved)
+  const [baselineInfo,setBaselineInfo]=useState({name,start,end})
   const router = useRouter()
   const holidays = config.holidays.join('\n')
   const save = () =>
     begin(async () => {
-      const result = await saveCalendar(grade, config, admin ? info : undefined)
+      const result = await saveCalendar(grade, config, admin ? info : undefined, {calendar:baseline,info:baselineInfo})
       setText(result.ok ? 'Calendar saved.' : result.error)
-      if (result.ok) router.refresh()
+      if (result.ok) {setBaseline(result.config);setBaselineInfo(info);router.refresh()}
     })
   return (
     <section className="panel stack">
       <h2>Instructional calendar</h2>
+      {text.includes('another tab')&&<button type="button" className="btn ghost" onClick={()=>window.location.reload()}>Reload calendar</button>}
       <p className="muted">
         Eastern time · Five instructional days per generated week. Enter breaks
         before generating, then adjust any week directly. Changes affect this
