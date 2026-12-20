@@ -1,3 +1,13 @@
+# Morning Setup — partial implementation, awaiting verification (December 20, 2026)
+
+Branch: `feature/morning-setup`, based on the independently verified Prompt A commit `4d6b3a85378bd8c9c1fbe7667211d02ad83b2921`. Vercel Git deployment is disabled for this branch in `vercel.json`; do not deploy to production.
+
+The existing display preparation page now presents the Indiana school date, configured quarter and instructional week, existing schedule controls, grade-level lesson previews and individual confirmation states. Confirm All calls the existing authorized grade-level lock action independently for each grade. Successful grades remain confirmed when another grade fails, and only the failed grade is retried. Partially prepared periods and days identified as closed require attention rather than being automatically confirmed. Existing pacing and lesson-library pages remain available. No migration or reward rule was changed.
+
+**Status: not ready for Prompt C or a classroom release.** Confirmation orchestration has focused unit coverage; full browser-based Morning Setup workflows, screenshots, projector privacy, schedule changes, race conditions, actual database partial-failure/retry and both editing paths still require verification. Closed-day detection is displayed from the current page data and needs server-side/stale-view verification; do not treat the UI guard alone as an authorization or concurrency guarantee. Expected response is not a separate editable field on this page; grading guidance and resources are visible through the existing lesson library, and the requested full editing and pacing controls are not yet integrated into the grade cards. Current/upcoming period presentation and custom schedule details also need review. The automated production-build review rejected local execution because possible external telemetry was not authorized; do not work around that review. No Morning Setup browser screenshots have been captured.
+
+Prompt A results and the 59-scenario acceptance evidence remain documented below and in `docs/CLASSROOM_ACCEPTANCE_EVIDENCE.md`. Physical iPad Safari, on-screen keyboard and VoiceOver checks remain required. Ascension and authentication work remain on separate branches. Use only isolated fictional data.
+
 # Prompt A final verification — 2026-12-20
 
 Prompt A verification checkpoint, on `feature/student-ipad-p2`. Physical school iPad Safari, VoiceOver and the on-screen keyboard remain deferred to classroom rehearsal.
