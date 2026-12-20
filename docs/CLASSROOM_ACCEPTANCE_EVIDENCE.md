@@ -71,3 +71,12 @@ Categories: **Partial behavior** = some automated assertions pass; **Static only
 No row is marked fully passed: classroom-wide workflows, device behavior and hosted isolation were not all exercised here. Gemini scoring behavior for GRAD-05 requires a separate school-approved Gemini validation; sanitization alone is not evidence of automatic grading flags.
 
 The source review's DAY-09 wording mentions marking an empty seat absent. That is not an accepted policy: attendance actions apply to assigned students and must not create records for unassigned seats. The partial automated check uses an assigned fictional student and does not establish the entire seating-chart workflow.
+
+## Independent verification results (Node 22.24.0)
+
+- P1-E baseline at `f627162535bf783e669db68fca913a109195ccc2`: 346 passed, 0 failed, 0 skipped, 0 TODO. TypeScript and production build passed.
+- Corrected combined regression: 372 tests, 358 passed, 0 failed, 0 skipped, 14 TODO. TypeScript and production build passed. The 14 TODO entries are not passes.
+- The four QA files contain 26 test cases: 12 passing cases (including mixed/static checks) and 14 TODO cases. These are test-case counts, not 59 completed acceptance scenarios. The Bell Work test checks both persisted XP and the reward ledger.
+- P1-E accounting, matched-account isolation, lock enforcement and oversized-group protection passed local fictional service-level checks. The deployed HTTP authentication flow was not independently exercised; no hosted database was contacted.
+- Physical iPad/Safari and isolated hosted-preview checks remain outstanding. All fixtures used local embedded fictional data.
+- Automatic Vercel deployment is disabled for this QA branch; no deployment is required for these tests. Ascension remains separate.
