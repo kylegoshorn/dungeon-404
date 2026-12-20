@@ -40,8 +40,8 @@ Categories: **Partial behavior** = some automated assertions pass; **Static only
 | IPAD-13 | Collections / Inventory / Loot | Physical iPad |
 | IPAD-14 | Rankings & Privacy | Partial behavior; physical iPad pending |
 | IPAD-15 | Accessibility & Touch Targets | Physical iPad |
-| IPAD-16 | Offline check-in protection | Upcoming |
-| IPAD-17 | Closed-window draft visibility and countdown | Upcoming |
+| IPAD-16 | Offline check-in protection | Partial behavior; UI/browser and physical iPad pending |
+| IPAD-17 | Closed-window draft visibility and countdown | Partial behavior; UI/browser and physical iPad pending |
 | IPAD-18 | Student sign-in lockout protection | Partial behavior |
 | TCHR-01 | Change grade or period | Pending |
 | TCHR-02 | Launch and confirm all three grades | Upcoming |
@@ -80,3 +80,7 @@ The source review's DAY-09 wording mentions marking an empty seat absent. That i
 - P1-E accounting, matched-account isolation, lock enforcement and oversized-group protection passed local fictional service-level checks. The deployed HTTP authentication flow was not independently exercised; no hosted database was contacted.
 - Physical iPad/Safari and isolated hosted-preview checks remain outstanding. All fixtures used local embedded fictional data.
 - Automatic Vercel deployment is disabled for this QA branch; no deployment is required for these tests. Ascension remains separate.
+
+## Student iPad P2 checkpoint
+
+IPAD-16 has local helper tests for rejected requests, retrying the same reason, and suppressing concurrent sends. IPAD-17 has local tests for clock boundaries, accommodations, offline draft preservation, newer edits, and sign-out cleanup. The component now renders a read-only draft after closing, but this UI behavior and physical-device interaction still need browser verification; neither scenario is marked fully passed.

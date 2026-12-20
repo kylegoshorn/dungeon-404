@@ -1,3 +1,15 @@
+# Student iPad P2 implementation checkpoint — 2026-12-20
+
+Branch `feature/student-ipad-p2`; application baseline `f627162535bf783e669db68fca913a109195ccc2`; QA baseline `94fd2d66cc50a02aced270c42cf2548372a7b11f`. This is **not ready for classroom use or Prompt B implementation before independent review**.
+
+- Bell Work check-in catches connection failures, retains the selected reason, offers a retry, and uses an in-flight guard; the existing server-side conflict protection remains authoritative. H.A.L.L. is held during focused Bell Work interactions and pending submissions.
+- The student panel uses the existing server-corrected clock and student-specific opening, deadline and closing timestamps, displayed in Indiana time. It identifies waiting, on-time, late, submitted, closed, excused and not-required states. A stored unsent draft remains visible and selectable after the window closes; existing server authorization still determines whether a response can be submitted. Existing sign-out draft clearing and race-safe successful-submission clearing remain in place.
+- Added student touch sizing, input and Bell Work question sizing. These styles and the UI have **not** been visually validated across devices and do not establish complete WCAG or VoiceOver compliance.
+- Node 22.24.0 full suite: **375 tests, 361 passed, 0 failed, 0 skipped, 14 TODO**. TypeScript and `next build --webpack` passed. Six focused draft/check-in/clock tests passed. The QA evidence matrix records partial IPAD-16 and IPAD-17 coverage; physical iPad and hosted-preview scenarios remain pending.
+- A local fictional Chromium test was attempted but could not start: `/usr/bin/chromium` points to the unavailable `/usr/lib/chromium/chromium` executable. No screenshots, portrait/landscape browser, network-disconnection UI, on-screen keyboard, VoiceOver, physical iPad or Safari claims are made. Repeat those checks in an environment with a working browser and on a physical iPad before classroom testing.
+- No auth implementation, Ascension, migrations, production data, hosted database or deployment was changed. Branch-specific Vercel automatic deployment is disabled. The checked `feature/auth-concurrency-tests` branch has four test/harness files and no file overlap with this implementation; recheck when integrating newer auth work.
+- Remaining: independent review; working-browser validation for real check-in failure/retry, open/submitted/late/closed-draft views and checkpoint order; touch/keyboard/VoiceOver/reduced-motion checks; fictional isolated hosted testing; physical iPad Safari; all 14 tracked TODOs. Do not start Prompt B until the requested review.
+
 # P1-E demonstration passcode accounting — 2026-12-20
 
 Starting point `664d882` on `feature/teacher-cockpit-redesign` (Claude, while ChatGPT Work is unavailable). Stop here for independent review; P2-F (reserve → verify → refund) is planned but **not** implemented.
