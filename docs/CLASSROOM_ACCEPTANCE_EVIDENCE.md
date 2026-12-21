@@ -1,5 +1,108 @@
 # Classroom acceptance evidence matrix
 
+## January release candidate results (December 21, 2026)
+
+Integrated branch `feature/january-release-candidate`: Unified Teacher Cockpit `b9d49ca` + Authentication `b59c065` + Ascension `1806d75`, Next.js 16.4.6. All runs used Node 22 with fictional data only, on isolated PostgreSQL 16 (16.15, throwaway, port 55432) or PGlite, against a local production build. No hosted database, no deployment and no external Gemini service were used.
+
+**Result key:** **Pass**: the behavior is exercised against the integrated application by DB-backed tests and/or a real browser. **Partial**: part of the behavior is automated, and the rest is a physical or hosted gate. **Physical**: only the January 4 rehearsal can verify it. **Hosted**: needs separately authorized hosted access. A Pass here is automated evidence, not classroom acceptance. Physical iPad Safari, the projector, school Wi-Fi and classroom audio were **not** tested.
+
+Browser runs (local, Playwright 1.63, Chromium and WebKit 26.6):
+- student-ipad-browser and prompt-a-interface: portrait/landscape × 2 engines (8/8 pass);
+- morning-setup, teach-live and unified-cockpit: desktop/tablet × 2 engines (12/12 pass);
+- lockout-recovery: tablet × 2 engines (2/2 pass);
+- Ascension e2e: 10/10 scenarios × 2 engines.
+
+The CI workflow `release-candidate-browser.yml` runs the same matrix.
+
+Note: student-ipad-browser submits for real against the local server. Its late and closed screens use intercepted fictional display responses. The real late and closed rules come from the DB-backed tests named in each row.
+
+| ID | RC result | Evidence on the integrated branch | Remaining |
+|---|---|---|---|
+| DAY-01 | Pass | current-period.test; cockpit browser opens in the detected period, with manual override | Real bell times on Jan 4 |
+| DAY-02 | Pass | morning-confirm.test; morning-setup-browser (confirm and lock today's lesson) | — |
+| DAY-03 | Pass | shared-projector.test; cockpit browser (one projector window reused) | Physical projector |
+| DAY-04 | Partial | student-sign-in, auth-concurrency (119/119 auth tests); student-ipad-browser sign-in | Physical iPad, school Wi-Fi |
+| DAY-05 | Pass | bell-clock.test, bell-work.test (server windows, standard/Wednesday/delay/DST) | — |
+| DAY-06 | Pass | bell-work.test; student-ipad-browser on-time submission; RC grading round trip | — |
+| DAY-07 | Pass | bell-work.test; student-ipad-browser late state; RC grading round trip (late classified) | — |
+| DAY-08 | Pass | grading.test, RC grading round trip (missing after close, never auto-absent) | — |
+| DAY-09 | Pass | bell-attendance.test; teach-live-browser (two absences via seating chart, undo) | — |
+| DAY-10 | Pass | teach-live-browser (late arrival saved) | — |
+| DAY-11 | Pass | teach-live-browser (technical issue recorded) | — |
+| DAY-12 | Pass | bell-attendance.test; teach-live-browser (timing exception and makeup) | — |
+| DAY-13 | Pass | student-ipad-p2.test (check-in retry, concurrent taps once); teach-live-browser (check-in visible) | Physical iPad |
+| DAY-14 | Pass | cfu tests; cockpit browser CFU mode; shared-projector.test (hidden answers before reveal, overrides) | Physical projector, audio |
+| DAY-15 | Pass | cockpit browser (mode switches, close/reopen, "connection unknown" after reload) | Physical projector |
+| DAY-16 | Partial | bell-attendance.test (sixth-grade attendance without Bell Work); cockpit browser | Hosted schedule change |
+| DAY-17 | Pass | morning-confirm.test (failed grade retried alone); morning-setup-browser partial failure | — |
+| IPAD-01 | Partial | classroom-acceptance-ipad (rewritten to signInStudent; same assertions plus session checks); lockout-recovery-browser (leading-zero PIN) | Physical Safari keyboard and zoom |
+| IPAD-02 | Partial | student-ipad-browser portrait/landscape screenshots | Physical iPad |
+| IPAD-03 | Physical | Layout checked in emulation only | Physical iPad |
+| IPAD-04 | Physical | — | Physical iPad keyboard |
+| IPAD-05 | Pass | student-ipad-p2.test (draft kept); student-ipad-browser | — |
+| IPAD-06 | Partial | student-ipad-browser lost-response retry; student-ipad-p2.test offline draft | Real offline on an iPad |
+| IPAD-07 | Pass | student-ipad-browser reload keeps draft and status | — |
+| IPAD-08 | Pass | student-ipad-browser "Submitted successfully"; duplicate submission protected (bell-work.test) | — |
+| IPAD-09 | Pass | prompt-a-interface (Live Checkpoint appears once between Bell Work and character) | — |
+| IPAD-10 | Partial | ascension-e2e (character page, Ascension, 48 px, portrait fallback) both engines | Physical iPad |
+| IPAD-11 | Partial | navigation.test; student-ipad-browser rail/bar targets ≥ 48 px | Physical iPad |
+| IPAD-12 | Partial | prompt-a-interface (music review accessible; H.A.L.L. holds while typing) | Physical iPad, audio |
+| IPAD-13 | Partial | engine.test (boxes, inventory, crafting) | Physical iPad |
+| IPAD-14 | Pass | leaderboards.test (rankings privacy, class setting) | — |
+| IPAD-15 | Partial | 48 px targets (student-ipad-browser, ascension-e2e); reduced motion (prompt-a-interface) | VoiceOver on an iPad |
+| IPAD-16 | Pass | student-ipad-p2.test | Physical iPad |
+| IPAD-17 | Pass | student-ipad-p2.test; student-ipad-browser closed-window state | — |
+| IPAD-18 | Pass | classroom-acceptance-ipad; auth mutants 8/8; starved CPU 6/6; lockout-recovery-browser | — |
+| TCHR-01 | Pass | current-period.test; cockpit period picker | — |
+| TCHR-02 | Pass | morning-confirm.test; morning-setup-browser confirmation | — |
+| TCHR-03 | Pass | shared-projector.test, timer-projector.test; cockpit browser | Physical projector |
+| TCHR-04 | Pass | bell-attendance.test; teach-live-browser (attendance, Bell Work excused) | — |
+| TCHR-05 | Pass | bell-attendance.test (atomic undo, stale undo refused); teach-live-browser undo | — |
+| TCHR-06 | Pass | account-security.test; **new** lockout-recovery-browser (both engines) | — |
+| TCHR-07 | Partial | classroom-acceptance-teacher-grading; schedule-concurrency.test; morning-setup-browser schedule conflict | Hosted schedule change |
+| TCHR-08 | Pass | morning-setup-browser closure preview and apply | — |
+| TCHR-09 | Pass | classroom-acceptance-teacher-grading; morning-setup-browser pacing | — |
+| TCHR-10 | Pass | teach-live-browser private desk shows the live answer; bulk XP review/undo | — |
+| TCHR-11 | Pass | RC grading round trip: one six-sheet workbook per grade, two periods, 8th and 7th | — |
+| TCHR-12 | Pass | engine.test (stale XP undo, concurrent award/undo); cockpit browser two-tab stale undo | — |
+| TCHR-13 | Pass | classroom-acceptance-teacher-grading; ascension-acceptance scenario 6; RC grading cross-teacher refusal | — |
+| TCHR-14 | Pass | classroom-acceptance-teacher-grading (3 free, 1 point deduction, undo) | Canvas adjustment is manual |
+| TCHR-15 | Physical | — | School laptop and iPad |
+| GRAD-01 | Pass | RC grading round trip (exact six sheets, no names, pseudonymous refs) | — |
+| GRAD-02 | Pass | RC grading round trip (excused and not-required rows excluded) | — |
+| GRAD-03 | Pass | RC grading round trip (missing rows exported; points for missing refused) | — |
+| GRAD-04 | Pass | RC grading round trip (late classified; revision after export refused) | — |
+| GRAD-05 | Pass | RC grading round trip (instruction-like text exported verbatim, flagged, reviewed); gemini.test | — |
+| GRAD-06 | Partial | bell-attendance.test (timing exception); makeup classification in the RC round trip | An accommodated deadline inside a graded week is not a separate grading test |
+| GRAD-07 | Pass | gemini.test (history included and omitted) | — |
+| GRAD-08 | Partial | RC grading round trip (Canvas CSV exact output; stale approvals blocked) | Real Canvas sandbox import |
+| GRAD-09 | Pass | RC grading round trip; friday-grading.test; gemini.test (guidance changes) | — |
+
+Totals: 43 Pass, 13 Partial, 3 Physical. None failed.
+
+**The 14 earlier TODO tests:**
+- Seven were **automation gaps**, now covered by the behavioral evidence above:
+  - IPAD-16;
+  - IPAD-17;
+  - IPAD-15 (touch targets and reduced motion);
+  - DAY-17/TCHR-02/TCHR-08;
+  - TCHR-06/TCHR-10;
+  - TCHR-12;
+  - TCHR-03/DAY-15.
+- **Eight remain TODO** as launch gates that cannot be automated (`tests/classroom-acceptance-upcoming.test.ts`). The VoiceOver part of IPAD-15 was split out as its own TODO.
+  - **Launch-critical for January 4:** IPAD-01, IPAD-03/04, IPAD-06, DAY-16/TCHR-07.
+  - **Record on January 4, not blocking:** IPAD-15 VoiceOver, IPAD-10–13, TCHR-15.
+  - **Before the first grading Friday:** GRAD-08 Canvas.
+
+**Integrated Ascension:**
+- Concurrent Teach Live XP awards and corrections: ascension-acceptance scenario 1 on PG16.
+- Stale teacher-tab correction refusal: engine.test plus the cockpit two-tab run.
+- Live level-up and allocation, and lost-response retries: ascension-idempotency plus e2e.
+- Lifetime progression after level-lowering corrections: scenario 3 plus e2e S3.
+- Season resets: scenario 4 plus e2e S4.
+- Cross-teacher authorization: scenario 6 and ascension-integration isolation.
+- Teacher respec is verified **at the server level only**. No teacher respec screen exists, and none was added (out of scope).
+
 ## Unified cockpit development evidence (December 20, 2026)
 
 The six primary workspaces reuse Morning Setup, Teach Live, CFU, broadcast and timer components, with a new read-only Attention queue and shared projector remote. The existing classroom timer synchronizes windows in the same browser; authoritative cross-device timing is not established. A selected manual classroom persists; current-period detection is a suggestion when no selection exists. Project help remains a manual Canvas adjustment. These are not complete classroom acceptance.

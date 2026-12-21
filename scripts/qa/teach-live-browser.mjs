@@ -7,7 +7,7 @@ const engineName=process.env.QA_ENGINE??'chromium'
 if(!['chromium','webkit'].includes(engineName))throw Error('QA_ENGINE must be chromium or webkit')
 const base=process.env.QA_BASE??'http://127.0.0.1:3097'
 if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
-const out='qa-artifacts/teach-live'+(engineName==='webkit'?'/webkit':''),viewport=process.env.QA_VIEWPORT
+const fixtures='qa-artifacts/teach-live',out=fixtures+(engineName==='webkit'?'/webkit':''),viewport=process.env.QA_VIEWPORT
 if(!['desktop','tablet'].includes(viewport))throw Error('Choose a viewport')
 mkdirSync(out,{recursive:true})
 const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true})
@@ -16,7 +16,7 @@ try{
  page.on('dialog',dialog=>dialog.accept())
  await page.goto(base,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Enter as Teacher'}).click();await page.waitForURL('**/teacher**')
  if(!(await page.getByRole('link',{name:'Teach Live',exact:true}).first().getAttribute('href'))?.startsWith('/teacher/teach-live'))throw Error('Teach Live shortcut does not open the live workspace')
- const classId=readFileSync(`${out}/class-8th.txt`,'utf8')
+ const classId=readFileSync(`${fixtures}/class-8th.txt`,'utf8')
  await page.goto(base+'/teacher/teach-live?c='+encodeURIComponent(classId),{waitUntil:'domcontentloaded'})
  await page.getByRole('heading',{name:'Teach Live'}).waitFor();await page.screenshot({path:`${out}/${viewport}-workspace.png`,fullPage:true})
  const seats=page.locator('.oasis-seat.occupied');if(await seats.count()<2)throw Error('Fictional seats missing')
@@ -30,13 +30,13 @@ try{
  await page.route('**/teacher/teach-live?*',async route=>{if(route.request().method()!=='POST'){await route.continue();return}posts++;const response=await route.fetch();if(posts===1){await route.abort('failed');return}const body=await response.text();duplicate=body.includes('"duplicate":true');await route.fulfill({response,body})})
  await page.getByRole('button',{name:'Confirm award'}).click();await page.getByText('Could not confirm the award. Retry the same selection to avoid duplicate awards.').waitFor();await page.getByRole('button',{name:'Confirm award'}).click();await page.getByRole('status').filter({hasText:'Awarded +2 XP'}).waitFor();if(posts!==2||!duplicate)throw Error('Retry did not return duplicate-protected server results');await page.unroute('**/teacher/teach-live?*')
  await page.getByText('Classroom recap',{exact:true}).click();await page.screenshot({path:`${out}/${viewport}-recap.png`,fullPage:true})
- const studentId=readFileSync(`${out}/student-id.txt`,'utf8'),historyUrl=base+'/teacher/student/'+studentId+'?c='+encodeURIComponent(classId),secondTab=await context.newPage()
+ const studentId=readFileSync(`${fixtures}/student-id.txt`,'utf8'),historyUrl=base+'/teacher/student/'+studentId+'?c='+encodeURIComponent(classId),secondTab=await context.newPage()
  await page.goto(historyUrl,{waitUntil:'domcontentloaded'});await secondTab.goto(historyUrl,{waitUntil:'domcontentloaded'})
  const history=page.locator('section').filter({has:page.getByRole('heading',{name:'XP history'})}),staleHistory=secondTab.locator('section').filter({has:secondTab.getByRole('heading',{name:'XP history'})})
  await history.getByRole('heading',{name:'XP history'}).waitFor();await staleHistory.getByRole('heading',{name:'XP history'}).waitFor()
  if(await staleHistory.getByRole('button',{name:'Undo',exact:true}).count()<2)throw Error('Fictional XP history needs two awards')
  await history.getByRole('button',{name:'Undo',exact:true}).first().click();await history.getByText('Undone',{exact:true}).waitFor();await staleHistory.getByRole('button',{name:'Undo',exact:true}).last().click();await staleHistory.getByText('XP changed in another tab. Refresh before correcting it.').waitFor();await secondTab.close()
- const sixth=readFileSync(`${out}/class-6th.txt`,'utf8');await page.goto(base+'/teacher/teach-live?c='+encodeURIComponent(sixth),{waitUntil:'domcontentloaded'});await page.getByText('Sixth grade has no Bell Work.').waitFor();await page.locator('.oasis-seat.occupied').first().click();const sixthPanel=page.getByRole('dialog',{name:'Private student tools'});await sixthPanel.getByRole('button',{name:'Absent',exact:true}).click();await sixthPanel.getByText(/absent saved/).waitFor();await page.screenshot({path:`${out}/${viewport}-sixth-attendance.png`,fullPage:true})
+ const sixth=readFileSync(`${fixtures}/class-6th.txt`,'utf8');await page.goto(base+'/teacher/teach-live?c='+encodeURIComponent(sixth),{waitUntil:'domcontentloaded'});await page.getByText('Sixth grade has no Bell Work.').waitFor();await page.locator('.oasis-seat.occupied').first().click();const sixthPanel=page.getByRole('dialog',{name:'Private student tools'});await sixthPanel.getByRole('button',{name:'Absent',exact:true}).click();await sixthPanel.getByText(/absent saved/).waitFor();await page.screenshot({path:`${out}/${viewport}-sixth-attendance.png`,fullPage:true})
  const studentContext=await browser.newContext({ignoreHTTPSErrors:base.startsWith('https://')}),studentPage=await studentContext.newPage();await studentPage.goto(base,{waitUntil:'domcontentloaded'});await studentPage.locator('details.ld-all summary').click();await studentPage.getByLabel('Demonstration crawler').selectOption({index:0});await studentPage.locator('details.ld-all').getByRole('button',{name:'Enter',exact:true}).click();await studentPage.waitForURL('**/crawler**');await studentPage.goto(base+'/teacher/teach-live?c='+encodeURIComponent(classId),{waitUntil:'domcontentloaded'});if(!new URL(studentPage.url()).pathname.startsWith('/crawler'))throw Error('Student reached private Teach Live workspace');await studentContext.close()
  await context.close()
 }finally{await browser.close()}

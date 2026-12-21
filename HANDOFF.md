@@ -1,3 +1,52 @@
+# January release candidate (December 21, 2026)
+
+Branch `feature/january-release-candidate`. It integrates Unified Teacher Cockpit `b9d49ca` (which already contains Student iPad `4d6b3a8`, Morning Setup `cc14605` and Teach Live `be4e841`), Authentication `b59c065` and Ascension `1806d75`.
+- Not merged into `main`. No deployment, no preview, no hosted database access.
+- Vercel Git deployments are disabled for all eight feature branches, including this one.
+- Full write-up: `docs/JANUARY_RELEASE_CANDIDATE.md`. Migrations: `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md`. Scenario results: `docs/CLASSROOM_ACCEPTANCE_EVIDENCE.md`.
+- Checklists: `docs/release-candidate/`.
+
+## Status
+- **Release candidate:** ready for independent review.
+- **Hosted release:** BLOCKED on:
+  1. an authorized read-only migration-history check of the shared hosted database. Ascension `090`/`091` numbering is provisional until then;
+  2. the January 4 physical rehearsal;
+  3. explicit authorization for hosted activity.
+- No new Gemini reviews were attached to this request. Only the earlier authentication review was available.
+
+## Changes beyond the merges
+- IPAD-01/18 acceptance test moved to `signInStudent`. Every assertion was kept, and session assertions were added.
+- Ascension migrations renamed to `090`/`091` (content unchanged). The runner refuses old-name histories.
+- `next` 16.3.0 → 16.4.6. Unused image optimizer disabled.
+- Ascension touch targets: 48 px.
+- New test: two-grade, two-period grading round trip (`tests/release-candidate-grading-roundtrip.test.ts`).
+- New browser scenario: `scripts/qa/lockout-recovery-browser.mjs` (TCHR-06).
+- Fixed stale QA scripts:
+  - the Morning Setup period lookup;
+  - fixture paths for both engines;
+  - a WebKit-only navigation race retry.
+- 7 of the 14 TODOs were reclassified with behavioral evidence. 8 physical/hosted TODOs remain.
+- New CI: `release-candidate-verification.yml` and `release-candidate-browser.yml`.
+
+## Verification (Node 22, fictional data, local)
+| Check | Result |
+|---|---|
+| Full regression, isolated PostgreSQL 16.15 | 552 tests: 522 pass, 0 fail, 22 skipped (opt-in `AUTH_BENCH` benchmarks), 8 TODO |
+| New RC grading round trip + migration suite, PG16 | 18 tests: 10 pass, 0 fail, 8 TODO |
+| Full regression, PGlite | 554 tests: 477 pass, 0 fail, 69 skipped (PostgreSQL-only), 8 TODO |
+| Pre-migration (no Ascension tables) compatibility | 53/53 |
+| Authentication suite, PG16 | 119/119 |
+| Authentication mutants | 8/8 caught |
+| Starved CPU (1 core) | 6/6 |
+| Migration fresh install and 4 upgrade paths + old-name refusal | 8/8 (PG16 and PGlite) |
+| TypeScript | pass |
+| Production build, telemetry disabled | pass (Next.js 16.4.6) |
+| `npm audit --omit=dev` / `npm audit` | 0 / 0 vulnerabilities |
+| Browser matrix, Chromium + WebKit | 22/22 jobs (student portrait/landscape, teacher desktop/tablet, lockout) |
+| Ascension browser e2e | 10/10 scenarios in Chromium and in WebKit |
+
+Not verified: physical iPad Safari, VoiceOver, physical projector, school Wi-Fi, classroom audio, hosted schedule changes, real Canvas import. These are reserved for January 4 or for authorized hosted checks.
+
 # Prompt D — unified cockpit development checkpoint (December 20, 2026)
 
 Branch `feature/unified-teacher-cockpit` descends from approved Teach Live `be4e841b303da3ad9c05a30a6b7a72eaf831786d` and retains the branch-specific Vercel deployment opt-out. The primary workflow now links Morning Setup, Teach Live, Attention, CFU, Broadcast and Timer. The Attention queue reads existing classroom records and routes to the existing private student panel. The shared projector remote uses a named window and existing display routes; its status deliberately distinguishes an open window from an actually verified display connection. The existing classroom timer is scoped to the same browser and is not a server-authoritative cross-device timer. Current-period suggestions use configured schedules and existing sessions; a previously selected manual class remains selected until changed.

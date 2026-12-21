@@ -33,6 +33,7 @@ jobs:
           - { script: teach-live-browser, seed: teacher, viewport: tablet }
           - { script: unified-cockpit-browser, seed: teacher, viewport: desktop }
           - { script: unified-cockpit-browser, seed: teacher, viewport: tablet }
+          - { script: lockout-recovery-browser, seed: lockout, viewport: tablet }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,6 +60,7 @@ jobs:
             student) seed seed-browser-fixtures.ts ;;
             morning) seed seed-morning-fixtures.ts ;;
             teacher) seed seed-morning-fixtures.ts; seed seed-teach-live.ts ;;
+            lockout) seed seed-morning-fixtures.ts; seed seed-lockout.ts ;;
           esac
       - name: Run ${{ matrix.job.script }} (${{ matrix.engine }}, ${{ matrix.job.viewport }})
         shell: bash

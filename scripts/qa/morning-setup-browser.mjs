@@ -7,7 +7,7 @@ const engineName=process.env.QA_ENGINE??'chromium'
 if(!['chromium','webkit'].includes(engineName))throw Error('QA_ENGINE must be chromium or webkit')
 const base=process.env.QA_BASE??'http://127.0.0.1:3097'
 if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
-const out='qa-artifacts/morning-setup'+(engineName==='webkit'?'/webkit':'')
+const fixtures='qa-artifacts/morning-setup',out=fixtures+(engineName==='webkit'?'/webkit':'')
 mkdirSync(out,{recursive:true})
 const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true})
 try{
@@ -19,10 +19,12 @@ try{
   await page.goto(base,{waitUntil:'domcontentloaded'})
   await page.getByRole('button',{name:'Enter as Teacher'}).click()
   await page.waitForURL('**/teacher**')
+  // The cockpit hides its period picker on Morning Setup, Timer and Broadcast (grade-wide pages), so read the
+  // detected period from the teacher home first.
+  const classId=await page.getByLabel('Active class period').inputValue()
   await page.goto(base+'/teacher/display',{waitUntil:'domcontentloaded'})
   await page.getByRole('heading',{name:'Morning Setup',exact:true}).first().waitFor()
   const shot=async label=>page.screenshot({path:`${out}/${name}-${label}.png`,fullPage:true})
-  const classId=await page.getByLabel('Active class period').inputValue()
   if(!classId)throw Error('No fictional classroom selected')
   const tabA=await ctx.newPage(),tabB=await ctx.newPage()
   for(const t of [tabA,tabB]){await t.goto(base+'/teacher/bell-work?c='+encodeURIComponent(classId),{waitUntil:'domcontentloaded'});await t.getByText('Class schedule · school time (ET)').click()}
@@ -100,7 +102,7 @@ try{
   const response=await ctx.request.get(new URL(frameUrl,base).toString(),{headers:{cookie}})
   if(!response.ok())throw Error('Projector payload was unavailable')
   if(new URL(response.url()).pathname!=='/display/lesson')throw Error('The server returned a different page instead of the projector payload')
-  const payload=await response.text(),privateSentinels=JSON.parse(readFileSync(`${out}/private-sentinels.json`,'utf8'))
+  const payload=await response.text(),privateSentinels=JSON.parse(readFileSync(`${fixtures}/private-sentinels.json`,'utf8'))
   for(const [index,secret] of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels].entries())if(publicText?.includes(secret)||payload.includes(secret)){const pos=payload.indexOf(secret);if(pos>=0)writeFileSync(`${out}/${name}-privacy-context.txt`,payload.slice(Math.max(0,pos-500),pos+500));throw Error(`Private fixture marker ${index} appeared in ${publicText?.includes(secret)?'rendered text':'server payload'}`)}
   await projector.screenshot({path:`${out}/${name}-projector-privacy.png`,fullPage:true})
   await projector.close()
@@ -125,7 +127,8 @@ try{
   await shot('closure-preview')
   await closure.getByRole('button',{name:'Apply missed day'}).click()
   await page.getByText('Missed day saved for 8th grade.').waitFor()
-  await page.goto(base+'/teacher/curriculum/dashboard?d=2027-01-07',{waitUntil:'domcontentloaded'})
+  // Saving a missed day refreshes /teacher/display; WebKit can still be finishing that navigation. Retry only that race.
+  for(let i=0;;i++){try{await page.goto(base+'/teacher/curriculum/dashboard?d=2027-01-07',{waitUntil:'domcontentloaded'});break}catch(e){if(i>=2||!/interrupted by another navigation/.test(String(e)))throw e;await page.waitForLoadState('domcontentloaded')}}
   const eightDay=page.locator('.track-check').filter({hasText:'8th Grade'}).first()
   await eightDay.getByText('No lesson scheduled').waitFor()
   await page.goto(base+'/teacher/display',{waitUntil:'domcontentloaded'})
