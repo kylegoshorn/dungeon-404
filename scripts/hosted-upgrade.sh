@@ -98,7 +98,18 @@ fingerprint() {
 }
 tables_in() { printf '%s' "$1" | wc -w | tr -d ' '; }
 
-pre_state() {   # migrations|non_demo|base_tables|new_tables|pin_column|pin_index|cols070|no_rls|grants
+# East Time teacher portal accounts (role team_teacher) take their username from the teacher's school e-mail, so
+# they never start with "demo." even when the team owner is the demo teacher. They are refused like any other
+# account the guard counts. The one exception: an explicit acknowledgement of the exact number (from the read-only
+# assessment) of portal accounts that are ALL of: is_demo, disabled, without sessions, linked from exactly one East
+# Time teacher entry whose owner is a demo.* teacher or admin. They are not changed here; the production
+# conversion (npm run prod:convert) removes them with every other demo record.
+PORTAL_OK="u.role = 'team_teacher' and u.is_demo and u.username !~ '^demo\.'
+  and (select count(*) from east_time_teachers e join app_users o on o.id = e.owner_id
+       where e.user_id = u.id and o.is_demo and o.username ~ '^demo\.' and o.role in ('teacher','admin')) = 1"
+PORTAL_IDLE="not u.active and not exists (select 1 from sessions x where x.user_id = u.id)"
+
+pre_state() {   # migrations|non_demo|base_tables|new_tables|pin_column|pin_index|cols070|no_rls|grants|real|portal_linked|portal_ready
   q "$1" "select concat_ws('|',
     (select string_agg(name, ',' order by name) from schema_migrations),
     (select count(*) from app_users where not is_demo or (username !~ '^demo\.' and role <> 'student')),
@@ -108,19 +119,35 @@ pre_state() {   # migrations|non_demo|base_tables|new_tables|pin_column|pin_inde
     (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='app_users_pin_unknown'),
     (select count(*) from information_schema.columns where table_schema='public' and table_name='app_users' and column_name in ('short_code_seen_at','must_change_password','credential_changed_at')),
     (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity and c.relname<>'schema_migrations'),
-    (select count(*) from information_schema.role_table_grants where table_schema='public' and grantee in ('anon','authenticated')))"
+    (select count(*) from information_schema.role_table_grants where table_schema='public' and grantee in ('anon','authenticated')),
+    (select count(*) from app_users where not is_demo),
+    (select count(*) from app_users u where $PORTAL_OK),
+    (select count(*) from app_users u where $PORTAL_OK and $PORTAL_IDLE))"
+}
+
+check_accounts() {   # $1 label, $2 counted by the guard, $3 not is_demo, $4 portal accounts (linked), $5 of those disabled and idle
+  local ack=${ACK_EAST_TIME_PORTAL_ACCOUNTS:-}
+  if [ "$2" = 0 ]; then
+    [ -z "$ack" ] || die "$1: ACK_EAST_TIME_PORTAL_ACCOUNTS=$ack is set, but there are no East Time portal accounts. Unset it."
+    ok "$1: every account is a fictional demo account"; return
+  fi
+  [ "$3" = 0 ] || die "$1: $2 non-demo account(s) found. This upgrade is approved for the fictional demo database only."
+  [ "$4" = "$2" ] || die "$1: $2 non-demo account(s) found ($4 of them East Time portal accounts of the demo teacher). This upgrade is approved for the fictional demo database only."
+  [ "$5" = "$4" ] || die "$1: $4 East Time teacher portal account(s) found; $(( $4 - $5 )) still enabled or signed in. Disable each one first (Teams → Teachers → Disable account), then run this again."
+  [ -n "$ack" ] || die "$1: $4 East Time teacher portal account(s) found (disabled, created by the demo teacher). They are removed only by the production conversion. If that is intended, run again with ACK_EAST_TIME_PORTAL_ACCOUNTS=$4 in front of the command."
+  [ "$ack" = "$4" ] || die "$1: ACK_EAST_TIME_PORTAL_ACCOUNTS=$ack, but $4 East Time teacher portal account(s) were found. Stop and compare with the read-only assessment."
+  ok "$1: no non-demo accounts; $4 East Time teacher portal account(s) acknowledged (disabled, no sessions, created by the demo teacher; removed later by the production conversion)"
 }
 
 check_baseline() {   # $1 url, $2 label: refuses anything but the exact verified 17-migration state
-  local st migs nondemo base new pincol pinidx cols norls grants
+  local st migs nondemo base new pincol pinidx cols norls grants real portal ready
   st=$(pre_state "$1")
-  IFS='|' read -r migs nondemo base new pincol pinidx cols norls grants <<<"$st"
+  IFS='|' read -r migs nondemo base new pincol pinidx cols norls grants real portal ready <<<"$st"
   case ",$migs," in *,080_ascension_progression.sql,*|*,081_ascension_row_security.sql,*)
     die "$2: the pre-integration Ascension names are recorded. Follow docs/MIGRATION_AND_DEPLOYMENT_READINESS.md §6; never rename an applied migration.";; esac
   [ "$migs" = "$BASE_MIGRATIONS" ] || die "$2: migration history is '$migs', expected exactly the 17 verified baseline files (001–014, 050, 060, 070)."
   ok "$2: migration history is exactly the verified 17-file baseline"
-  [ "$nondemo" = 0 ] || die "$2: $nondemo non-demo account(s) found. This upgrade is approved for the fictional demo database only."
-  ok "$2: every account is a fictional demo account"
+  check_accounts "$2" "$nondemo" "$real" "$portal" "$ready"
   [ "$base" = "$BASE_TABLE_COUNT" ] && [ "$cols" = 3 ] || die "$2: baseline schema incomplete ($base of $BASE_TABLE_COUNT baseline tables, $cols of 3 account columns)."
   ok "$2: baseline schema present ($BASE_TABLE_COUNT tables from 005–014 and 050–070, 3 account columns)"
   [ "$new" = 0 ] && [ "$pincol" = 0 ] && [ "$pinidx" = 0 ] || die "$2: objects from 015/016/080/090/091 exist without a recorded migration ($new new tables, pin column=$pincol, pin index=$pinidx). Something ran by hand: compare the schema with the files before anything else."
@@ -134,7 +161,7 @@ check_applied() {   # $1 the runner's line, $2 label: exactly the five approved 
   ok "$2: applied exactly 015, 016, 080, 090, 091; none of the 17 baseline migrations ran again"
 }
 
-post_verify() {   # $1 url, $2 expected fingerprint, $3 label
+post_verify() {   # $1 url, $2 expected fingerprint, $3 label, $4 forced password changes before the upgrade
   local s migs base new norls grants pols pincol pinidx pinset cols forced students asc
   s=$(q "$1" "select concat_ws('|',
     (select string_agg(name, ',' order by name) from schema_migrations),
@@ -159,14 +186,18 @@ post_verify() {   # $1 url, $2 expected fingerprint, $3 label
   ok "$3: RLS on every table (new ones included), 0 Data API grants, 0 policies"
   [ "$pincol" = 1 ] && [ "$pinidx" = 1 ] && [ "$pinset" = 0 ] || die "$3: PIN policy check failed (column=$pincol, index=$pinidx, accounts marked six-digit=$pinset)."
   ok "$3: six-digit PIN tracking present; no existing PIN assumed six digits and no credential invalidated"
-  [ "$cols" = 3 ] && [ "$forced" = 0 ] || die "$3: account columns=$cols, forced password changes=$forced."
-  ok "$3: 3 account-security columns, 0 forced password changes"
+  # Accounts already waiting for a first-sign-in password change before the upgrade (unused East Time portal
+  # accounts) keep that state; the upgrade must not add any. The fingerprint above proves every account row unchanged.
+  [ "$cols" = 3 ] && [ "$forced" = "$4" ] || die "$3: account columns=$cols, forced password changes=$forced (before the upgrade: $4)."
+  ok "$3: 3 account-security columns; forced password changes unchanged by the upgrade ($forced before and after)"
   [ "$students" = "$asc" ] || die "$3: $students students but $asc Ascension progress rows."
   ok "$3: Ascension progress backfilled for every student ($asc/$students)"
   local f; f=$(fingerprint "$1")
   [ "$f" = "$2" ] || die "$3: existing records changed (content fingerprint differs)."
   ok "$3: every existing table identical, row by row ($(tables_in "$f") tables, credentials included)"
 }
+
+forced_changes() { q "$1" "select count(*) from app_users where must_change_password"; }
 
 run_migrate() {   # $1 url → prints the runner's "Applied migrations:" line
   (cd "$ROOT" && env -u AUTO_MIGRATE DATABASE_URL="$1" AUTO_MIGRATE=false npm run -s db:migrate 2>>"$RUN/migrate-stderr.log" | grep '^Applied migrations:')
@@ -213,10 +244,11 @@ prepare() {
 
   say "  rehearsal on the restored copy:"
   check_baseline "$L" "rehearsal copy"
+  local forced0; forced0=$(forced_changes "$L")
   local a; a=$(run_migrate "$L") || die "rehearsal migration failed on the restored copy."
   say "    $a"
   check_applied "$a" "rehearsal"
-  post_verify "$L" "$f1" "rehearsal"
+  post_verify "$L" "$f1" "rehearsal" "$forced0"
   a=$(run_migrate "$L"); [ "$a" = "Applied migrations: (none pending)" ] || die "repeat run applied something: $a"
   ok "rehearsal: repeat run applies nothing"
 
@@ -240,6 +272,7 @@ migrate_hosted() {
   [ "$now" = "$f1" ] || die "hosted data changed since the verified backup. Run prepare again so the backup is current."
   ok "hosted data unchanged since the verified backup ($(basename "$RUN"))"
   check_baseline "$DB" "hosted (re-checked before writing)"
+  local forced0; forced0=$(forced_changes "$DB")
   if [ "$TARGET" = hosted ]; then
     say ""; say "This applies 015, 016, 080, 090 and 091 (and nothing else) to project $PROJECT_REF."
     local c; read -r -p "Type  MIGRATE $PROJECT_REF  to continue: " c
@@ -249,7 +282,7 @@ migrate_hosted() {
   a=$(run_migrate "$DB") || die "the migration run failed. It ran in one transaction, so nothing was applied. Do not retry; send this to Claude."
   say "  $a  ($(( $(date +%s) - t0 )) s)"
   check_applied "$a" "hosted"
-  post_verify "$DB" "$f1" "hosted"
+  post_verify "$DB" "$f1" "hosted" "$forced0"
   a=$(run_migrate "$DB"); [ "$a" = "Applied migrations: (none pending)" ] || die "repeat run applied something: $a"
   ok "hosted: repeat run applies nothing"
   psql "$DB" -X -q -A -F' ' -f "$ROOT/db/ops/rc-hosted-postcheck.sql" > "$RUN/postcheck.txt" || true

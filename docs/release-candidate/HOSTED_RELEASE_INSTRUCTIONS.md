@@ -55,7 +55,7 @@ bash scripts/d404-backup.sh backup pre-release
 
 Optional, recommended once on the Mac before the real run (local throwaway PostgreSQL only, never the hosted database):
 ```
-bash scripts/rehearse-hosted-upgrade.sh     # must end: 28 passed, 0 failed
+bash scripts/rehearse-hosted-upgrade.sh     # must end: 47 passed, 0 failed
 ```
 
 Then:
@@ -68,6 +68,10 @@ bash scripts/hosted-upgrade.sh migrate      # asks you to type  MIGRATE jlcadmjg
 
 - Success ends with `MIGRATION APPLIED AND VERIFIED (22 migrations)`. Any line starting `✘ STOPPED` means nothing further was done: keep the output and do not retry by hand.
 - `prepare` refuses any history other than the 17 files, any non-demo account, and any object a pending file would create. If it refuses, stop and send the message to Claude.
+- **East Time teacher portal accounts.** A portal account takes its username from the teacher's school e-mail, so it never starts with `demo.` and the account guard counts it (the read-only check on 21 Dec 2026 found 5). They are not migrated away or edited by the script; the production conversion (`npm run prod:convert`) removes them with every other demo record. To proceed with them present:
+  1. As the demo teacher, disable each one in the app (East Time → Teams → Teachers → **Disable account**). This also signs them out.
+  2. Run both commands with the exact number from the read-only assessment in front: `ACK_EAST_TIME_PORTAL_ACCOUNTS=5 bash scripts/hosted-upgrade.sh prepare` (and the same for `migrate`).
+  The script still refuses if any account is not `is_demo`, if the number differs, if any portal account is enabled or has a session, or if any counted account is not linked from exactly one East Time teacher entry owned by a `demo.*` teacher or admin. Accounts already waiting for a first password change keep that state; the upgrade must not add any.
 
 - Use **only** the app's runner, which the script calls as `npm run db:migrate`. Never use the Supabase dashboard's migration tool or `apply_migration`: those record history in a different table.
 - All pending files run in **one transaction** under an advisory lock. A failure records nothing and changes nothing. If it fails: stop, keep the output, do not retry by hand.

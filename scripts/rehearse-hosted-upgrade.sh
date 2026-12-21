@@ -66,7 +66,44 @@ psql "$B" -X -q -c "alter table schema_migrations enable row level security" -c 
 check "stand-in holds exactly the 17-file hosted baseline" 0 "17|001_dungeon_core.sql,002_live_checkpoint.sql,003_broadcast_room.sql,004_weekly_xp_import.sql,005_season_automation.sql,006_classroom_quiet.sql,007_lesson_library.sql,008_bell_work.sql,009_bell_attendance.sql,010_bell_grading.sql,011_curriculum_engine.sql,012_mission_timer.sql,013_student_identity_minimization.sql,014_east_time.sql,050_hall_of_legends.sql,060_crawler_intake.sql,070_account_security.sql" psql "$B" -X -At -c "select count(*) || '|' || string_agg(name, ',' order by name) from schema_migrations"
 [ "$FAIL" = 0 ] || { echo "Stand-in setup failed; stopping."; exit 1; }
 # Copies for the refusal cases, then the main stand-in.
-for d in standin phase1only oldnames manual realacct; do psql "$ADMIN" -X -q -c "create database $d template base17" >/dev/null; done
+for d in standin phase1only oldnames manual realacct portal; do psql "$ADMIN" -X -q -c "create database $d template base17" >/dev/null; done
+# East Time teacher portal accounts as found on hosted on 21 Dec 2026: five teachers of a team owned by the demo
+# teacher, each with a portal account (username from the teacher's e-mail, so not "demo."), one of them signed in.
+# Created and later disabled with the East Time code of that time (b38c650). Fictional names and example.org only.
+cat > "$T/portal.ts" <<'TS'
+const [, , codeRoot, url, mode] = process.argv
+const { openDb } = await import(`${codeRoot}/src/lib/db.ts`)
+const et = await import(`${codeRoot}/src/lib/east-time/core.ts`)
+const db = await openDb({ url })
+const r = await db.tx(async (q: any) => {
+  const [t] = await q.query(`select id, username, display_name from app_users where username = 'demo.teacher'`)
+  const user = { id: t.id, role: 'teacher', username: t.username, displayName: t.display_name, isDemo: true }
+  if (mode === 'create') {
+    await et.saveMailSettings(q, user, { domain: 'example.org', approved: false, note: '', enabled: false })
+    const team = await et.createTeam(q, user, 'Rehearsal East Time Team')
+    const names = ['Fictional Owner Teacher', 'Fictional Math Teacher', 'Fictional ELA Teacher', 'Fictional Science Teacher', 'Fictional Social Studies Teacher']
+    const subjects = [null, 'Math', 'English/Language Arts', 'Science', 'Social Studies']
+    const out = []
+    for (let i = 0; i < 5; i++) {
+      const id = await et.saveTeacher(q, user, { name: names[i], email: `fictional.portal${i + 1}@example.org` })
+      if (subjects[i]) await et.assignTeacher(q, user, team, subjects[i], id)
+      const a = await et.createTeacherAccount(q, user, id)
+      out.push(a.username)
+    }
+    const [own] = await q.query(`select id from app_users where username = $1`, [out[0]])
+    await q.query(`update app_users set must_change_password = false where id = $1`, [own.id])
+    await q.query(`insert into sessions(token_hash, user_id, expires_at) values (md5(random()::text), $1, now() + interval '7 days')`, [own.id])
+    return `created ${out.length} portal accounts (${out.join(', ')}); one signed in`
+  }
+  const ids = await q.query(`select id from east_time_teachers where user_id is not null order by created_at`)
+  const n = mode === 'disable-some' ? 4 : ids.length
+  for (const e of ids.slice(0, n)) await et.setTeacherAccountActive(q, user, e.id, false)
+  return `disabled ${n} portal account(s)`
+})
+console.log(`Portal fixture: ${r}`)
+await db.close()
+TS
+portal() { (cd "$T/b38c650" && node --experimental-strip-types "$T/portal.ts" "$T/b38c650" "$(on portal)" "$1"); }
 
 echo "== fail-closed before connecting (checkout checks) =="
 check "non-local test URL refused" fail "must point at localhost" env D404_TEST_DATABASE_URL=postgresql://postgres@db.example.com:5432/x $UP prepare
@@ -98,6 +135,23 @@ psql "$(on realacct)" -X -q -c "update app_users set is_demo = false where id = 
 check "non-demo account refused" fail "non-demo account(s) found" env D404_TEST_DATABASE_URL="$(on realacct)" $UP prepare
 check "refusals changed nothing (still 17 recorded)" 0 "17" psql "$(on manual)" -X -At -c "select count(*) from schema_migrations"
 
+echo "== East Time teacher portal accounts (hosted: 5 accounts, none prefixed demo.) =="
+check "five portal accounts created with the East Time code of that time; one signed in" 0 "created 5 portal accounts" portal create
+PU="env D404_TEST_DATABASE_URL=$(on portal) $UP"
+check "enabled portal accounts refused (not disabled, one signed in)" fail "5 East Time teacher portal account(s) found; 5 still enabled or signed in" $PU prepare
+check "the acknowledgement does not bypass that refusal" fail "still enabled or signed in" env ACK_EAST_TIME_PORTAL_ACCOUNTS=5 $PU prepare
+check "four of five disabled in the app (Teams → Teachers → Disable account)" 0 "disabled 4 portal account(s)" portal disable-some
+check "one still enabled: refused" fail "1 still enabled or signed in" env ACK_EAST_TIME_PORTAL_ACCOUNTS=5 $PU prepare
+check "the fifth disabled in the app" 0 "disabled 5 portal account(s)" portal disable
+check "disabling removed every portal sign-in session" 0 "0" psql "$(on portal)" -X -At -c "select count(*) from sessions s join app_users u on u.id = s.user_id where u.role = 'team_teacher'"
+check "disabled portal accounts still refused without the acknowledgement" fail "run again with ACK_EAST_TIME_PORTAL_ACCOUNTS=5" $PU prepare
+check "a wrong acknowledged number refused" fail "ACK_EAST_TIME_PORTAL_ACCOUNTS=4, but 5" env ACK_EAST_TIME_PORTAL_ACCOUNTS=4 $PU prepare
+check "acknowledgement refused where there are no portal accounts" fail "there are no East Time portal accounts" env ACK_EAST_TIME_PORTAL_ACCOUNTS=5 env D404_TEST_DATABASE_URL="$(on manual)" $UP prepare
+psql "$(on realacct)" -X -q -c "update app_users set is_demo = true" -c "insert into app_users(role, username, display_name, is_demo, active) values ('team_teacher', 'unlinked.teacher', 'Fictional Unlinked', true, false)" >/dev/null
+check "an unlinked staff account (not created by the demo teacher's East Time) still refused" fail "1 non-demo account(s) found (0 of them East Time portal accounts" env ACK_EAST_TIME_PORTAL_ACCOUNTS=1 env D404_TEST_DATABASE_URL="$(on realacct)" $UP prepare
+psql "$(on realacct)" -X -q -c "delete from app_users where username = 'unlinked.teacher'" -c "update app_users set is_demo = false where id = (select id from app_users where role = 'student' order by id limit 1)" >/dev/null
+check "a real (not is_demo) account still refused even with an acknowledgement" fail "1 non-demo account(s) found. This upgrade is approved" env ACK_EAST_TIME_PORTAL_ACCOUNTS=1 env D404_TEST_DATABASE_URL="$(on realacct)" $UP prepare
+
 echo "== release-candidate upgrade from the 17-file baseline =="
 check "migrate refused without a prepare" fail "no successful 'prepare' run" $UP migrate
 check "prepare (checks, backup, restore match, rehearsal)" 0 "PREPARE PASSED" $UP prepare
@@ -121,6 +175,17 @@ check "Ascension progress for every student" 0 "t" sql "select (select count(*) 
 check "app runner applies nothing more" 0 "(none pending)" bash -c "cd '$ROOT' && DATABASE_URL='$D404_TEST_DATABASE_URL' AUTO_MIGRATE=false npm run -s db:migrate"
 check "migrate refused on a used prepare" fail "already used" $UP migrate
 check "prepare refused once upgraded (history is no longer the baseline)" fail "expected exactly the 17 verified baseline files" $UP prepare
+
+echo "== upgrade with the five acknowledged portal accounts, then the production conversion removes them =="
+PH0=$(fp "$(on portal)")
+check "prepare with ACK_EAST_TIME_PORTAL_ACCOUNTS=5" 0 "PREPARE PASSED" env ACK_EAST_TIME_PORTAL_ACCOUNTS=5 $PU prepare
+R=$(ls -1d "$D404_BACKUP_DIR"/run-* | tail -1)
+check "the report states the acknowledgement for hosted and for the restored copy" 0 "2" bash -c "grep -c '5 East Time teacher portal account(s) acknowledged' '$R/report.txt'"
+check "migrate refused if the acknowledgement is dropped" fail "run again with ACK_EAST_TIME_PORTAL_ACCOUNTS=5" $PU migrate
+check "migrate with the acknowledgement (applies 015, 016, 080, 090, 091 and verifies)" 0 "MIGRATION APPLIED AND VERIFIED (22 migrations)" env ACK_EAST_TIME_PORTAL_ACCOUNTS=5 $PU migrate
+check "every existing table identical after the upgrade (portal accounts unchanged and still disabled)" 0 "same|5|0" bash -c '[ "$1" = "$2" ] && [ -n "$1" ] && printf "same|%s" "$3"' _ "$PH0" "$(fp "$(on portal)")" "$(psql "$(on portal)" -X -At -c "select count(*) || '|' || count(*) filter (where active) from app_users where role = 'team_teacher'")"
+check "the production conversion (prod:convert) succeeds on the upgraded copy" 0 "Temporary passwords" bash -c "cd '$ROOT' && DATABASE_URL='$(on portal)' DEMO_MODE=false CONFIRM='CONVERT portal' INIT_ADMIN_USERNAME=rehearsal.admin INIT_ADMIN_NAME='Rehearsal Admin' INIT_TEACHER_USERNAME=rehearsal.teacher INIT_TEACHER_NAME='Rehearsal Teacher' npm run -s prod:convert"
+check "it removed the portal accounts, East Time teachers and every demo account (portal|teachers|demo|staff)" 0 "0|0|0|2" psql "$(on portal)" -X -At -c "select concat_ws('|', (select count(*) from app_users where role = 'team_teacher'), (select count(*) from east_time_teachers), (select count(*) from app_users where is_demo), (select count(*) from app_users))"
 
 echo ""; echo "== report of the final migrate (as the teacher would see it) =="
 grep -E '✔|Applied|APPLIED' "$R/report.txt" 2>/dev/null | sed 's/^/  /' || true

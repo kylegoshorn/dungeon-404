@@ -150,16 +150,17 @@ The teacher confirmed the Phase 2 and Phase 3 activations on 21 Dec 2026, so the
 - exactly 22 recorded, and the runner reports only the five files as applied;
 - the 46 + 4 tables exist, all with RLS, no client grants and no policies;
 - `app_users.pin_six_digit_at` and its index exist, set on 0 accounts (no PIN is assumed six digits);
-- the account-security columns are present, with no forced changes;
+- the account-security columns are present, and the number of forced password changes is the same as before the upgrade (unused East Time portal accounts keep theirs; none is added);
 - an Ascension progress row exists for every student (the `090` backfill);
 - every pre-existing table is identical, row by row (content fingerprint, excluding only the new column).
 
 It refuses to run `migrate` without a fresh `prepare`, after a content-only edit, or a second time on a used prepare. Once upgraded, `prepare` refuses (the history is no longer the baseline). Read-only pre/post checks: `db/ops/rc-hosted-precheck.sql`, `db/ops/rc-hosted-postcheck.sql`.
 
-**Rehearsal (`scripts/rehearse-hosted-upgrade.sh`, isolated PostgreSQL 17, 21 Dec 2026): 28 passed, 0 failed.**
+**Rehearsal (`scripts/rehearse-hosted-upgrade.sh`, isolated PostgreSQL 17, 21 Dec 2026): 47 passed, 0 failed.**
 - The stand-in was built the way hosted was: `001`–`013` state, fictional classroom history from the Phase 1 fixture pinned at `b38c650`, then `014`/`050`/`060`/`070` to the exact 17 files, with RLS on `schema_migrations` as on hosted.
 - Checkout refusals: non-local test URL, edited `090`, edited already-applied `013`, extra `092`, missing `091`, old colliding filename.
 - History refusals: 13-file history, recorded old Ascension name, unrecorded manual object, non-demo account; afterwards the stand-in still held its 17 records.
+- East Time teacher portal accounts (hosted: 5, usernames from school e-mails, not `demo.`), created and disabled with the East Time code of `b38c650`: refused while enabled or signed in (also with an acknowledgement), refused while one is still enabled, refused without `ACK_EAST_TIME_PORTAL_ACCOUNTS` and with a wrong number, an acknowledgement refused where there are none, an unlinked staff account and a real (not `is_demo`) account still refused with an acknowledgement. With all five disabled and `ACK_EAST_TIME_PORTAL_ACCOUNTS=5`: prepare and migrate pass, every existing table is identical row by row, and `prod:convert` then removes the portal accounts, the East Time teacher entries and every demo account.
 - Upgrade: exactly the five files applied; every existing table identical row by row; the 17 baseline rows of `schema_migrations` (name and `applied_at`) unchanged, so nothing already applied ran again; 22 recorded; `pin_six_digit_at` on 0 accounts; Ascension rows = students; the app runner then reports nothing pending; a reused prepare and a second prepare are refused.
 
 ## 9. Deployment safety in this branch
