@@ -1,3 +1,37 @@
+# Final authentication checkpoint (review corrections) — 2026-12-21
+
+Branch `feature/auth-p2f-implementation`, continuing from `551681b`. **Final authentication checkpoint. Stop here: no
+integration until explicitly authorized.** Not deployed (`vercel.json` keeps this branch's Git deployments disabled).
+No hosted database, environment variable, hosted migration, credential or merge was touched. Fictional data only.
+Other branches untouched: `feature/ascension-release-readiness` `655ebf0`, `feature/unified-teacher-cockpit` `b9d49ca`.
+Details: `docs/AUTH_CONCURRENCY_TESTS.md`, section "Final authentication corrections".
+
+- **M-1 CI coverage** (`7bc1580`): `pin-policy` and `name-group-race` run on real PostgreSQL 16 in
+  `auth-postgres.yml`; triggers cover intake, East Time, teacher/intake/east-time actions, migration 080 and their tests;
+  a gate requires exactly **8** caught mutants (7 contract + name-group); a 1-core step runs the limit tests.
+- **M-2 CPU-sensitive tests** (`7bc1580`): root cause verified at 1 CPU (112–116 counted, every "busy" after the 3 s
+  wait, late legitimate refunds). The mixed test asserts exact accounting and that any shortfall is all-"busy", then a
+  deterministic top-up reaches exactly 120 and the next attempt is refused unverified; new sequential saturation test.
+  The 30-pair timing test checks overhead beyond the measured hash floor (< 250 ms) everywhere; the absolute 1.0 s
+  target is enforced with `AUTH_PERF_STRICT=1` / workflow input `perf_strict` on a calibrated host. Nothing relaxed in
+  production.
+- **L-1** (`1133803`): `notePinLength`/`noteStudentCode` update only while `password_hash` equals the verified hash, so
+  a stale legacy sign-in cannot overwrite a newer six-digit replacement's status. Behavioral regression test (fails
+  without the guard).
+- **Integration notes (not resolved):** migration 080 collides with Ascension 080/081 → proposed Ascension **090/091**
+  only after verifying persistent migration history (`schema_migrations`, read-only) on every database that ran the
+  Ascension branch; `src/app/actions/teacher.ts` and `src/app/teacher/student/[id]/tools.tsx` change on both auth and
+  the Unified Teacher Cockpit (different hunks; auto-merge; semantic review needed); cockpit
+  `tests/classroom-acceptance-ipad.test.ts` must move from `attemptStudentPin` to `signInStudent`; `vercel.json`
+  opt-outs must be unioned (never dropped); `HANDOFF.md` keeps every section.
+- **Hosted migrations:** final allowlist and full SHA-256 values for 011–016, 080 and Ascension 080/081 (→ 090/091)
+  are in the auth doc; `scripts/hosted-upgrade.sh` is unchanged (still the Sprint 17 set, run from `181190b`).
+- **Verification:** PGlite 401/0 fail (65 skipped); PostgreSQL 16 full suite 444/0 fail (22 opt-in benchmarks);
+  auth suite 115/115; mutants 8/8; 1-CPU limit tests pass; `tsc`, build exit 0; GitHub Actions run
+  [50708896491](https://github.com/kylegoshorn/dungeon-404/actions/runs/50708896491) success.
+- **Legacy PINs:** unchanged staged procedure (apply 080 with approval → passive discovery → per-class replacement with
+  confirmation → launch gate "all … six-digit"). No credential invalidated.
+
 # P2-H six-digit student PINs and final authentication improvements — 2026-12-20
 
 Branch `feature/auth-p2f-implementation`, continuing from `219d5bc`. **Stop here for independent review before branch

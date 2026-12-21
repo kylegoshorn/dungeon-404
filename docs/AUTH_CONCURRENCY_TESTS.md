@@ -5,6 +5,142 @@ harness now runs against the real application code by default (`AUTH_IMPL` unset
 throwaway local PostgreSQL 16 was used; nothing hosted was touched. Sections below "Harness phase" describe the test-only
 work at `bf6dcb4` and are kept as the record of the pre-P2-F measurements.
 
+## Final authentication corrections (review of `551681b`, 2026-12-21)
+
+Independent review verdict: PASS, conditional on findings M-1, M-2, M-3, L-1–L-3 and I-1. Commits `1133803` (L-1) and
+`7bc1580` (M-1, M-2). Production limits, timeouts, hashing cost, session durations, six-digit PIN rules, name-group
+locks and administrator network recovery are unchanged. Cross-branch conflicts are documented, not resolved.
+
+### M-1: PostgreSQL CI coverage (`.github/workflows/auth-postgres.yml`)
+
+- The real-PostgreSQL step now also runs `tests/pin-policy.test.ts` and `tests/name-group-race.test.ts` (race 6 needs
+  real concurrent transactions and was previously exercised only locally).
+- Push triggers additionally cover `src/lib/intake/**`, `src/lib/east-time/**`, `src/app/actions/teacher.ts`,
+  `src/app/actions/intake.ts`, `src/app/actions/east-time.ts`, `db/migrations/080*` and the PIN-policy, name-group,
+  account-security and East Time tests.
+- New gate "All eight deliberately broken variants are caught": the 7 contract mutants plus the name-group mutant; the
+  step fails unless the TAP summary is exactly `pass 8`, `fail 0`, `skipped 0` (I-1: the count is 8, not 7).
+- New step "Starved CPU (1 core)": the limit tests (12 on one account, 400 on one network, mixed above the limit,
+  sequential saturation, burst at the edge) and name-group race 6 under `taskset -c 0`.
+- Existing steps (TypeScript, hashing floor, contract mutants, full PGlite regression) are kept.
+
+### M-2: hardware-sensitive tests, root cause verified independently
+
+Reproduced on this 4-vCPU container pinned with `taskset` (PostgreSQL 16.15, Node 22.23.5), with per-request timing:
+
+| CPUs | Counted (mixed: 30 legitimate + 200 wrong) | "busy" answers | "busy" after the 3 s wait | Legitimate matched finishing after 3 s | Exact accounting (invalid = counted, 0 pending, 0 charged) |
+|---|---|---|---|---|---|
+| 1 | 112, 116, 116, 112, 115, 112, 115, 115 | 84–105 | **all** | yes (max 4.4–5.1 s) | yes, every run |
+| 2 | 120 ×5 | 0 | — | — | yes |
+| 4 | 120 ×3 | 0 | — | — | yes |
+| GitHub runner, full | 120 | 96 | all | — | yes |
+| GitHub runner, `taskset -c 0` | 111 | 98 | all | — | yes |
+
+Gemini's explanation holds: on a starved CPU, bots near the limit wait (outside any transaction) for in-flight
+legitimate attempts; a legitimate success that completes after `WAIT_MAX_MS` refunds its reservation after those
+bots already answered "busy". "busy" records nothing and verifies nothing, so the shortfall is safe, not a leak.
+
+Timing: the slowest of 30 same-name pairs is bounded below by "60 scrypt verifications at concurrency 2" on the same
+machine (the **hash floor**). Measured floor vs slowest sign-in: 1 CPU 1696–1792 / 1817–1956 ms; 2 CPUs 868–938 /
+888–951 ms; 4 CPUs 826–935 / 881–965 ms. The overhead P2-F adds above the floor was **2–196 ms** in every run.
+
+Test changes (no threshold relaxed, no production change):
+
+- **Mixed above the limit** now asserts, every run: `invalid` answers === counted network failures; ≤ 120; 0 pending
+  rows; no legitimate student shown "wrong PIN" or charged; ≤ 8 failures on any account; exactly one session per
+  legitimate "matched" and none for bots, "busy" or "locked"; scrypt calls === matched + invalid (busy/locked verify
+  nothing) and carry no account. If fewer than 120 are counted: nothing was "locked" (a lock is decided from committed
+  failures only, which are never removed) and **every uncounted bot answered "busy"**. Then a deterministic follow-up
+  tops the network up one attempt at a time to **exactly 120**, and the next attempt (correct PIN) is `locked`, never
+  verified, creates no session and charges nothing.
+- **New: "network saturation, one attempt at a time"**: 120 sequential wrong PINs → exactly 120; the 121st (correct
+  PIN) is refused unverified; each account charged once.
+- **30 same-name sign-ins**: everywhere, overhead beyond the hash floor measured in the same test must be < 250 ms and
+  unrelated reads < 150 ms (unchanged). The absolute 1.0 s target is enforced, unchanged, with `AUTH_PERF_STRICT=1`
+  (workflow_dispatch input `perf_strict`) on a calibrated host; a host whose floor is ≥ 1.0 s fails that mode with
+  "not calibrated" rather than a misleading timing error. This container (floor 854–887 ms) passes strict mode 3/3.
+
+### L-1: stale PIN-length metadata
+
+`notePinLength` and `noteStudentCode` run after the session transaction. Both now update only
+`where id = $1 and password_hash = $2`, with the hash the PIN was verified against (`attempt.student.password_hash` at
+both sign-in paths). Every credential replacement writes a new salted hash, so a slow legacy sign-in finishing after a
+six-digit replacement is a no-op. Regression: `tests/pin-policy.test.ts` "L-1: …" drives the production sign-in, both
+replacement paths, the stale notes and a control with the current hash; it **fails with the guard removed** (verified).
+
+### L-2, L-3 (not changed; recorded)
+
+- L-2 `pinPolicyReady` caches `true` per process (same pattern as `securityReady`): after migration 080 is applied, a
+  running instance picks it up on its next cold start; until then PIN-length notes are skipped (no error, no wrong
+  status). Apply 080 before deploying code that depends on it, as the runbook already requires.
+- L-3 `createStudent` takes the name-group lock only when identity minimization is on (`minimal`): only then does the
+  new row get `first_name`/`last_initial`, which is what name sign-in groups by (`nameCandidates`; a non-minimal real
+  account has neither and never joins a name group; demo rows come only from the seed). Unchanged.
+
+### Integration notes (documented only; nothing resolved)
+
+| Item | Finding | Plan (after authorization) |
+|---|---|---|
+| Migration 080 collision | Auth `080_student_pin_policy.sql` and Ascension `080_ascension_progression.sql` + `081_ascension_row_security.sql` share prefixes; `tests/migrations.test.ts` requires unique ids (fails when combined: 19 ids / 20 files) | Keep auth 080. Proposed: rename Ascension to **090/091**, but **only after verifying persistent migration history** (`schema_migrations` on every database that has run the Ascension branch, read-only). A database that already applied the 080/081 Ascension files must not see renamed files (re-run fails: "relation ascension_progress already exists"); the 090/091 rename was probed on fresh databases and with auth 080 applied first |
+| Shared teacher actions | `src/app/actions/teacher.ts` and `src/app/teacher/student/[id]/tools.tsx` changed on both auth (six-digit PIN creation/reset via `prepareStudentPin`/`createStudent`/`setStudentCode`) and Unified Teacher Cockpit `b9d49ca` (XP revision checks, `awardLiveXpAction`) | Different hunks; `git merge-tree` auto-merges both files. Review semantically: keep auth's PIN paths and the cockpit's XP revision/undo paths; rerun pin-policy and cockpit acceptance tests after merging |
+| Acceptance tests | Cockpit `tests/classroom-acceptance-ipad.test.ts` imports `attemptStudentPin`, which P2-F removed | Rewrite to `signInStudent(db, candidates, pin, network, { tokenHash, confirm })` with real fictional `app_users` rows; PIN `482915` is already six digits |
+| Deployment opt-outs | `vercel.json` conflicts textually with cockpit (5 branches) and Ascension (1 branch) | Union of every `deploymentEnabled: false` entry, including `feature/auth-p2f-implementation`; never drop an opt-out |
+| `HANDOFF.md` | Textual conflict on both branches | Keep every section, newest first |
+
+### Final hosted migration allowlist and checksum requirements (documentation; the script is unchanged)
+
+`scripts/hosted-upgrade.sh` deliberately approves only the Sprint 17 set (005–010, 050, 060, 070) and must still be run
+from `181190b`; 011/012 go through the separately approved activation. Adding files to its allowlist is an approval
+decision for the integration step, so this branch does not change it (Gemini M-3). Every file below is byte-identical
+on the auth, cockpit and Ascension branches where it exists. Before any hosted run: read-only check of
+`schema_migrations`, then compare full SHA-256 values (the script uses the first 12 characters).
+
+| File | SHA-256 | Creates | Source |
+|---|---|---|---|
+| `011_curriculum_engine.sql` | `750fe6685e9aede9240e491c3ce3f33b81c586b4eb3b9b02b4b09c24755f6cc4` | curriculum_imports, curriculum_quarters, curriculum_items, curriculum_item_versions, pacing_plans, pacing_entries, curriculum_links | all three branches |
+| `012_mission_timer.sql` | `6c7610173f761bc8bcc1b5180346dabfe4f08424f327510cf53bf38d9b9f3c60` | mission_timers | all three |
+| `013_student_identity_minimization.sql` | `40e12b1b5438587392b5f6620a2a5fab8060c764a38cf735d93e7183ae73c54d` | identity_policy; columns first_name, last_initial | all three |
+| `014_east_time.sql` | `60ca07de39540ff914bc683f80bb11fcfbaab7cc70ecbffbfd55f648c9e47560` | east_time_teams, east_time_teachers, east_time_team_teachers, east_time_members, east_time_reports, east_time_notifications, east_time_mail, east_time_nonces | all three |
+| `015_bell_guidance_history.sql` | `6eafe1d6435a6e22d6aa68398c4c3883d931f1de64300d867979be398b11aa8b` | bell_guidance_revisions | cockpit only |
+| `016_non_bell_attendance.sql` | `9055ae5755c6d19bd751c02f24ac2177427dbe266078f68abf65b4c87ada45fe` | classroom_non_bell_attendance | cockpit only |
+| `080_student_pin_policy.sql` | `f9b5b0ec116049e62319e8fb1df55af6b884aafa932529ae85d96c3f6b0b5e91` | column app_users.pin_six_digit_at (+ partial index) | auth |
+| Ascension `080_ascension_progression.sql` → proposed `090_…` | `905d5fd550f09f1ab99f43dc2e4b7468124b64a1b1b40ccb5e6604acf48b4df7` (content; a rename does not change it) | ascension_progress, ascension_events | Ascension `655ebf0` |
+| Ascension `081_ascension_row_security.sql` → proposed `091_…` | `9a069567ab7a746662139a4a36f519a1a1ed244ab31637fd6f8306e124573c17` | row security only | Ascension |
+
+The already-approved 005–010, 050, 060, 070 keep their recorded prefixes (unchanged, identical on all three branches).
+
+### Final verification (Node 22.23.5, PostgreSQL 16.15, 4-vCPU container; GitHub `ubuntu-latest`)
+
+| Run | Tests | Pass | Fail | Skipped |
+|---|---|---|---|---|
+| `npm test` (PGlite; PostgreSQL-only tests skip) | 466 | 401 | 0 | 65 |
+| Full suite on PostgreSQL 16 (`TEST_DATABASE_URL`, concurrency 1) | 466 | **444** | 0 | 22 (opt-in `AUTH_BENCH` benchmarks) |
+| CI's PostgreSQL auth suite, locally (9 files incl. pin-policy, name-group-race) | 115 | 115 | 0 | 0 |
+| All eight mutants (7 contract + name-group) | 8 | 8 caught | 0 | 0 |
+| 1 CPU (`taskset -c 0`) limit tests + race 6, two runs | 6 | 6 | 0 | 0 |
+| Burst at the edge, 1 CPU, 8 runs | 1 | 8/8 | 0 | — |
+| 30 same-name sign-ins, `AUTH_PERF_STRICT=1`, 4 vCPU (floor 854–887 ms) | 3 runs | 3 (max 880–965 ms < 1000) | 0 | — |
+| Same, 1 CPU (floor 1873 ms) | 1 | — | refused: "not calibrated" (intended) | — |
+| `tsc --noEmit`; `NEXT_TELEMETRY_DISABLED=1 npm run build` | — | exit 0 | — | — |
+| **GitHub Actions `auth-postgres` run [50708896491](https://github.com/kylegoshorn/dungeon-404/actions/runs/50708896491) on `7bc1580`** | all steps | **success** | — | — |
+
+CI details: runner hash floor 1134–1307 ms; 30 same-name sign-ins max 1260 ms (overhead 130 ms; the absolute 1.0 s
+target is not reachable on this runner and is reported only); PostgreSQL auth suite 115/115; mutants 8/8; 1-core step
+6/6 (burst 111 counted, every uncounted bot "busy" after 3 s, then exactly 120 and refused); PGlite regression 400 pass,
+0 fail, 66 skipped. `perf_strict` was not dispatched on GitHub: its runner's floor exceeds 1.0 s, so strict mode would
+report "not calibrated" by design. The calibrated 1.0 s target is met on this container (above).
+
+Hardware-dependent limitations: the absolute 1.0 s target depends on scrypt speed (hash floor) and is only meaningful
+on a host whose floor is under 1.0 s; how many failures a burst counts on a starved CPU (111–120) depends on scheduling,
+while the accounting invariants and the deterministic saturation do not. Not tested on a physical iPad or Safari.
+
+### Legacy PIN replacement procedure
+
+Unchanged from P2-H (below, "Legacy replacement procedure"): Stage 0 nothing changes → Stage 1 apply 080 with approval →
+Stage 2 passive discovery → Stage 3 per-class replacement with confirmation, new PINs shown once → Stage 4 launch gate
+"all … have six-digit PINs". L-1 makes Stage 2 and 3 safe to overlap: a legacy sign-in in flight during a replacement
+cannot mark the new PIN as legacy. No existing credential is invalidated without that approved plan.
+
 ## P2-H: six-digit PINs, legacy replacement, same-name race, pool and creation performance
 
 Commits: `3d4dc79` (PIN policy, replacement workflow, hashing outside creation transactions), `be355bc` (same-name
