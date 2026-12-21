@@ -1,0 +1,47 @@
+{
+  "engine": "chromium",
+  "version": "158.0.8127.88",
+  "log": [
+    [
+      "A1 character page shows Ascension (desktop)",
+      "lifetime 14; Allocate attributes · 39 points available; overflow 0 px"
+    ],
+    [
+      "S2 live level-up then allocation",
+      "level 14 → 18; Allocate attributes · 51 points available; STR +2 saved"
+    ],
+    [
+      "L-1 lost response retried in the browser applies once",
+      "dropped 1; retry replayed; DEX 1, one event, version +1"
+    ],
+    [
+      "L-1 stale tab refused, then recovers without a manual reload",
+      "stale allocation refused; fresh values loaded; next allocation saved"
+    ],
+    [
+      "evolution selection uses the unlocked artwork",
+      "/art/crawl/race-slime-boy-vanguard.webp"
+    ],
+    [
+      "S3 level-lowering correction keeps progress",
+      "XP level now 14; lifetime 18, allocations and vanguard kept"
+    ],
+    [
+      "S4 season reset preserves lifetime progression",
+      "xp/level/floor 0/1/1; lifetime 18; vanguard kept"
+    ],
+    [
+      "S5 / L-2 either Ascension table missing: page renders without the panel; restored: panel returns",
+      "ascension_events missing: page ok, panel hidden, XP award ok (xp 10); ascension_progress missing: page ok, panel hidden, XP award ok (xp 20); restored: panel shown"
+    ],
+    [
+      "S7 portrait fallback for a race without evolution art",
+      "portrait /art/crawl/race-tiny-dinosaur-girl.webp with notice"
+    ],
+    [
+      "tablet layout (iPad Pro 11 emulation)",
+      "overflow 0 px; smallest button side 44 px (18 buttons)"
+    ]
+  ],
+  "errs": []
+}

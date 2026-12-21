@@ -1,3 +1,6 @@
+import { copyFileSync, mkdtempSync, readdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { openDb, migrate, type Db } from '../src/lib/db.ts'
 import { seedAll } from '../src/lib/seed.ts'
 
@@ -8,7 +11,7 @@ import { seedAll } from '../src/lib/seed.ts'
  */
 export async function freshDb(): Promise<Db> {
   const db = await emptyDb()
-  await migrate(db)
+  await migrate(db, process.env.D404_TEST_WITHOUT_ASCENSION === '1' ? withoutAscensionDir() : undefined)
   await db.tx(q => seedAll(q))
   return db
 }
@@ -50,4 +53,17 @@ export async function newStudent(db: Db) {
  */
 export async function legacyIdentity(db: { query: (sql: string, params?: unknown[]) => Promise<unknown> }) {
   await db.query('insert into identity_policy(id, legacy_identity) values (true, true) on conflict (id) do update set legacy_identity = true')
+}
+
+/**
+ * Acceptance scenario 5 (Ascension rollout before migration): D404_TEST_WITHOUT_ASCENSION=1 makes freshDb() apply every
+ * migration EXCEPT the Ascension ones, so existing feature suites (Bell Work, CFU, weekly import, awards, XP engine,
+ * season) can run against a deployment whose Ascension tables do not exist yet. Test-only; off by default.
+ */
+let noAscension: string | null = null
+function withoutAscensionDir() {
+  if (noAscension) return noAscension
+  const dir = mkdtempSync(path.join(tmpdir(), 'd404-no-ascension-'))
+  for (const f of readdirSync('db/migrations').filter(f => f.endsWith('.sql') && !/^\d{3}_ascension_/.test(f))) copyFileSync(path.join('db/migrations', f), path.join(dir, f))
+  return (noAscension = dir)
 }
