@@ -1,10 +1,18 @@
 # Isolated authentication test run for independent reviewers: Node 22 + a throwaway PostgreSQL 16 service container.
 # Fictional data only: every test creates its own database inside this container and nothing hosted is contacted
 # (no Supabase, no Vercel, no secrets). It deploys nothing. Free for this public repository.
-# Runs on demand (Actions tab → "auth-postgres" → Run workflow) and on pushes to feature/auth-* that touch auth code.
+# Runs on demand (Actions tab → "auth-postgres" → Run workflow) and on pushes to feature/auth-* that touch auth code,
+# student-credential code (intake, East Time, PIN policy, name groups) or their tests.
+# Timing: deterministic security assertions run everywhere; the absolute 1.0 s sign-in target is enforced only when the
+# run is started with perf_strict on a calibrated runner (see docs/AUTH_CONCURRENCY_TESTS.md, "Final corrections").
 name: auth-postgres
 on:
   workflow_dispatch:
+    inputs:
+      perf_strict:
+        description: 'Calibrated benchmark: also enforce the absolute 1.0 s target (AUTH_PERF_STRICT=1)'
+        type: boolean
+        default: false
   push:
     branches: ['feature/auth-*']
     paths:
@@ -17,6 +25,16 @@ on:
       - 'tests/p2f-reference.ts'
       - 'tests/network-recovery.test.ts'
       - 'tests/student-sign-in.test.ts'
+      - 'src/lib/intake/**'
+      - 'src/lib/east-time/**'
+      - 'src/app/actions/teacher.ts'
+      - 'src/app/actions/intake.ts'
+      - 'src/app/actions/east-time.ts'
+      - 'db/migrations/080*'
+      - 'tests/pin-policy.test.ts'
+      - 'tests/name-group-race.test.ts'
+      - 'tests/account-security.test.ts'
+      - 'tests/east-time.test.ts'
       - '.github/workflows/auth-postgres.yml'
 permissions:
   contents: read
@@ -39,6 +57,7 @@ jobs:
           --health-cmd "pg_isready -U d404test" --health-interval 5s --health-timeout 5s --health-retries 30
     env:
       TEST_DATABASE_URL: postgres://d404test@localhost:55432/postgres
+      AUTH_PERF_STRICT: ${{ inputs.perf_strict && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,15 +72,27 @@ jobs:
           node --experimental-strip-types -e "import('./src/lib/seed.ts').then(async ({ hashSecret }) => {
           const { verifySecretAsync } = await import('./src/lib/secrets.ts'); const h = hashSecret('482915');
           for (let r = 0; r < 3; r++) { const t = performance.now(); await Promise.all(Array.from({ length: 60 }, () => verifySecretAsync(h, '000000')));
-          console.log('60 hashes at concurrency 2:', Math.round(performance.now() - t), 'ms (the 30-pair test allows 1000 ms in total)') } })"
+          console.log('60 hashes at concurrency 2:', Math.round(performance.now() - t), 'ms (the 30-pair test allows this floor + 250 ms; 1000 ms absolute only with perf_strict)') } })"
       - name: PostgreSQL auth suite (production code, one test at a time)
         run: >-
           node --experimental-strip-types --test --test-concurrency=1
           tests/auth-concurrency.test.ts tests/auth-p2f-production.test.ts tests/auth-p2f-hardening.test.ts
           tests/network-recovery.test.ts tests/student-sign-in.test.ts tests/account-security.test.ts tests/east-time.test.ts
-      - name: Contract mutants (each deliberately broken implementation must be caught)
+          tests/pin-policy.test.ts tests/name-group-race.test.ts
+      - name: All eight deliberately broken variants are caught (7 contract mutants + the name-group mutant)
         if: ${{ !cancelled() }}
-        run: node --experimental-strip-types --test --test-concurrency=1 tests/auth-contract-mutants.test.ts
+        run: |
+          node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern='mutant' \
+            tests/auth-contract-mutants.test.ts tests/name-group-race.test.ts | tee mutants.tap
+          grep -E '^# (pass|fail|skipped|todo) ' mutants.tap
+          grep -qx '# pass 8' mutants.tap && grep -qx '# fail 0' mutants.tap && grep -qx '# skipped 0' mutants.tap \
+            || { echo 'expected exactly 8 caught mutants, none failing or skipped'; exit 1; }
+      - name: Starved CPU (1 core) — deterministic accounting holds when "busy" appears
+        if: ${{ !cancelled() }}
+        run: >-
+          taskset -c 0 node --experimental-strip-types --test --test-concurrency=1
+          --test-name-pattern='mixed above the limit|network saturation|12 simultaneous wrong PINs|400 simultaneous wrong PINs|burst at the edge|race 6'
+          tests/auth-concurrency.test.ts tests/name-group-race.test.ts
       - name: Full regression (embedded PGlite)
         if: ${{ !cancelled() }}
         run: env -u TEST_DATABASE_URL npm test
