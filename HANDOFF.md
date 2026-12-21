@@ -1,3 +1,25 @@
+# Ascension release readiness — 2026-12-21
+
+Branch `feature/ascension-release-readiness` (from `feature/ascension-system` `ee5a6ab`). **Stop here: feature branches
+are not combined.** No deployment (Git deployments disabled for this branch), no hosted database access, no merge,
+fictional data only. Full report: `docs/ASCENSION_RELEASE_READINESS.md`.
+
+- **Defect fixed (`a9b540d`):** XP awards, corrections and season resets failed wherever migration 080 (Ascension) was
+  not applied, because the XP engine called the Ascension tables unconditionally. Hooks are now no-ops until both
+  tables exist; the migration's backfill captures current levels when applied later.
+- **Tests:** 10 new database-backed behavioral tests (`tests/ascension-integration.test.ts`): rollout without the
+  migration, late backfill, XP corrections and regain, duplicate XP requests, unchanged character/inventory/
+  equipment/companion/achievement records, isolation, season reset, and three real-PostgreSQL concurrency races.
+  Full suite: 350/350 on PostgreSQL 16; 347 + 3 skipped on PGlite; `tsc` and production build pass.
+- **Unified cockpit `b9d49ca`:** `engine.ts` merges cleanly with the right order (stale-correction check → lifetime
+  sync → XP update); a scratch merge passes the full suite (402 pass, 0 fail, 14 todo placeholders).
+- **Migration 080 collision with auth:** runtime-safe (names tracked in full), but the unique-id test fails when both
+  branches are combined. Recommended: after a read-only check that no persistent database recorded the Ascension
+  files, rename them to `090_/091_`; never rename a recorded migration (renaming an applied one fails the next migrate
+  run, reproduced). Details, integration plan, limitations and classroom acceptance scenarios in the report.
+
+---
+
 # Ascension Part II — checkpoint, 2026-12-20
 
 Branch: `feature/ascension-system`. Code checkpoints: `c56ca70dcc142f69951b4d6c52bbb4ec801efdcf` (server and migration), `84b86f21d05485f4c3e51377b69f5cf9638853a2` (student panel). This is **in progress**, not a release-ready completion.
