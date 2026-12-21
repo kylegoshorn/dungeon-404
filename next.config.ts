@@ -23,6 +23,9 @@ const NOINDEX = process.env.VERCEL_ENV === 'preview' ? [{ key: 'X-Robots-Tag', v
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // RC security review: the app renders plain <img> tags and never uses next/image or next/og. Turning the optimizer
+  // off removes the /_next/image endpoint (the code path behind several 2026 Next.js advisories) from the attack surface.
+  images: { unoptimized: true },
   serverExternalPackages: ['@electric-sql/pglite', 'fontkit'],
   // Hosted deployments require DATABASE_URL; embedded PGlite is for local development only.
   // Do not package its WASM database in every serverless function.
