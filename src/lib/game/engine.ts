@@ -1,6 +1,7 @@
 // Dungeon 404 game engine. Every function takes a transaction handle and performs authoritative,
 // server-side state changes. Callers are responsible for authorization (see src/lib/auth.ts).
 import { incident } from './incidents.ts'
+import { syncLifetimeLevel } from '../ascension/server.ts'
 import { academicEligibility, checkpointMilestones } from './academic.ts'
 import { randomInt } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
@@ -115,6 +116,7 @@ export async function awardXp(q: Queryable, input: XpInput) {
   if (actual === 0) return { xp: s.xp, duplicate: false, levelsGained: 0, level: s.level }
   const oldLevel = levelFromXp(s.xp, cfg.levelThresholds)
   const newLevel = levelFromXp(newXp, cfg.levelThresholds)
+  await syncLifetimeLevel(q, s.user_id, Math.max(oldLevel, newLevel))
   await q.query('update students set xp = $2, lifetime_xp = greatest(0, lifetime_xp + $3), level = $4, updated_at = now() where user_id = $1', [s.user_id, newXp, actual, newLevel])
   const reason = (input.reason ?? '').trim().slice(0, 200) || null
   await q.query('insert into xp_events(student_id, delta, resulting_xp, reason, category, actor_id, request_id) values ($1,$2,$3,$4,$5,$6,$7)',
@@ -161,6 +163,7 @@ export async function undoXp(q: Queryable, eventId: string, actorId: string, exp
   if(expected){const current=await xpRevision(q,ev.student_id);if(current.xp!==expected.xp||current.events!==expected.events||current.undone!==expected.undone)throw new GameError('XP changed in another tab. Refresh before correcting it.')}
   const newXp = Math.max(0, s.xp - ev.delta)
   const actual = newXp - s.xp
+  await syncLifetimeLevel(q, s.user_id, Math.max(levelFromXp(s.xp, cfg.levelThresholds), levelFromXp(newXp, cfg.levelThresholds)))
   await q.query('update xp_events set undone_at = now() where id = $1::bigint', [eventId])
   if (actual !== 0) {
     await q.query('update students set xp = $2, lifetime_xp = greatest(0, lifetime_xp + $3), level = $4, updated_at = now() where user_id = $1', [s.user_id, newXp, actual, levelFromXp(newXp, cfg.levelThresholds)])

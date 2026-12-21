@@ -295,6 +295,87 @@ Branch `feature/teacher-cockpit-redesign`, based on `fdd31396f0a910295ec5872b673
 - Existing project-help policy is three free helps; the request says two. No help or grading rules were changed.
 - The full redesigned Morning Setup, unified Teach Live modes, CFU/Broadcast/Timer workspaces, device testing, end-to-end rehearsal and isolated persistent preview remain outstanding. The shared-room timer uses browser storage, not a server-backed cross-device clock.
 - No schema changes, production writes, production deployment, or changes to the separate Ascension branch.
+# Ascension final corrections — 2026-12-21
+
+Branch `feature/ascension-release-readiness` (continues `655ebf0`). **Stop here: awaiting explicit authorization before
+final integration.** No merge, no deployment, no hosted database access, no migration renumbering, fictional data only.
+Authentication `b59c065` and unified cockpit `b9d49ca` untouched. Full report: `docs/ASCENSION_RELEASE_READINESS.md`
+sections 8–10.
+
+- **L-1 idempotency:** allocation and evolution request ids are keyed by (kind, version, canonical payload)
+  (`src/lib/ascension/request-keys.ts`). Identical retries after a lost response replay once; changed payloads and new
+  versions get new ids; stale versions are refused and the panel reloads current values; controls never wedge.
+- **L-2 readiness:** the character page uses `ascensionReady()` (both tables). Either table missing → no panel; XP,
+  corrections and season resets keep working.
+- **Touch targets:** panel buttons are at least 44 px.
+- **Acceptance:** scenarios 1–7 plus lost-response, desktop and tablet layouts pass in tests and in Chromium and
+  WebKit 26.6 (10/10 steps each, no browser errors). Screenshots in `docs/ascension/`. Pending integration: Teach Live
+  and the cockpit's stale correction refusal (scenario 1), teacher respec screen (scenario 6). Physical iPad / iOS
+  Safari **not** tested.
+- **Verification (Node 22.23.5, PostgreSQL 16.15):** full suite 366/366 on PostgreSQL 16; PGlite 362 + 4 skipped;
+  Ascension suites 35/35; pre-migration compatibility 51/51; `tsc` and production build (telemetry disabled) pass.
+- **Integration still required:** `080` collision → `090/091` only after a read-only history check; `engine.ts` order
+  with `b9d49ca`; `vercel.json` union; rerun scenario 1 through Teach Live.
+
+---
+
+# Ascension release readiness — 2026-12-21
+
+Branch `feature/ascension-release-readiness` (from `feature/ascension-system` `ee5a6ab`). **Stop here: feature branches
+are not combined.** No deployment (Git deployments disabled for this branch), no hosted database access, no merge,
+fictional data only. Full report: `docs/ASCENSION_RELEASE_READINESS.md`.
+
+- **Defect fixed (`a9b540d`):** XP awards, corrections and season resets failed wherever migration 080 (Ascension) was
+  not applied, because the XP engine called the Ascension tables unconditionally. Hooks are now no-ops until both
+  tables exist; the migration's backfill captures current levels when applied later.
+- **Tests:** 10 new database-backed behavioral tests (`tests/ascension-integration.test.ts`): rollout without the
+  migration, late backfill, XP corrections and regain, duplicate XP requests, unchanged character/inventory/
+  equipment/companion/achievement records, isolation, season reset, and three real-PostgreSQL concurrency races.
+  Full suite: 350/350 on PostgreSQL 16; 347 + 3 skipped on PGlite; `tsc` and production build pass.
+- **Unified cockpit `b9d49ca`:** `engine.ts` merges cleanly with the right order (stale-correction check → lifetime
+  sync → XP update); a scratch merge passes the full suite (402 pass, 0 fail, 14 todo placeholders).
+- **Migration 080 collision with auth:** runtime-safe (names tracked in full), but the unique-id test fails when both
+  branches are combined. Recommended: after a read-only check that no persistent database recorded the Ascension
+  files, rename them to `090_/091_`; never rename a recorded migration (renaming an applied one fails the next migrate
+  run, reproduced). Details, integration plan, limitations and classroom acceptance scenarios in the report.
+
+---
+
+# Ascension Part II — checkpoint, 2026-12-20
+
+Branch: `feature/ascension-system`. Code checkpoints: `c56ca70dcc142f69951b4d6c52bbb4ec801efdcf` (server and migration), `84b86f21d05485f4c3e51377b69f5cf9638853a2` (student panel). This is **in progress**, not a release-ready completion.
+
+## Implemented
+
+- Migration 080 adds lifetime high-water progress, allocated points, stage choice, versioning and idempotent event history. It backfills the current level only; historical peaks that were already reduced before migration cannot be inferred reliably.
+- XP awards and undo synchronize lifetime levels transactionally; season rollover captures existing levels before reset. Points are retained on corrections and season resets, and regained levels do not re-award points.
+- Authenticated students can review and allocate points and select previously unlocked evolution stages. Retry IDs, versions, server-side ownership, point limits and level locks are enforced. A scoped, audited teacher reset action exists but has no teacher-facing UI.
+- Appearance resolution uses the existing manifest and base-art fallback; no new artwork was generated. The existing identity studio and equipment slots are preserved.
+
+## Verification and safety
+
+- Focused Ascension, Bell Work, CFU, engine and season tests: 41 passed. TypeScript and production build passed. A disposable demo with `DATABASE_URL` and `VERCEL` unset confirmed a fictional student saved +2 Strength and +1 Intelligence, leaving 36 points, and these values persisted on refresh. The unlocked level-10 appearance selection also persisted on refresh; its missing artwork safely fell back to the base portrait.
+- The first on-time written Bell Work submission for grades 7 and 8 currently awards 5 XP immediately via the existing shared XP engine; revision/retry is deduplicated. CFU and seating-chart rewards also use that engine where configured. Music review does not itself award XP. Existing reward amounts were not changed.
+- Migrations 080 and 081 have **not** been applied to any hosted database. Apply and verify both first in an isolated test database. Migration 081 enables required row-level security on both Ascension tables. Deployment of this code without migration 080 would cause XP/rollover operations that touch Ascension to fail: coordinate a safe migration and rollout before any release. No production migration or deployment was performed.
+- The first full regression found one failure: missing row-level security on the Ascension tables (338 passed, one failed, one PDF test skipped). Migration 081 fixes it; 13 focused security, Ascension and Bell Work tests pass. The complete rerun on the corrected code passed all 340 tests, with zero failures and zero skips. Desktop fictional demo was inspected; tablet/Safari and a real multi-connection PostgreSQL concurrency test remain outstanding.
+
+## Remaining work
+
+- Implement configurable seasonal race availability with existing ownership and unlock protections; preserve all 30 races.
+- Extend the existing classes with the requested 12 balanced class bonuses and 36 specializations, persistence, selection, authorization and UI. Add compatible equipment modifiers without changing existing slots.
+- Add a teacher-facing correction/reset workflow, milestone celebrations and next-milestone presentation. Audit and test announcement deduplication when levels are regained after corrections: existing loot boxes are deduplicated, but repeated H.A.L.L. level notices may still occur.
+- Complete authorization and real multi-connection concurrency tests, remaining XP-source verification, artwork fallback and iPad tests; rerun the full suite on future final code. No production rollout or merge is authorized by this work.
+
+---
+
+# Ascension System — foundation in progress, 2026-12-19
+
+Branch `feature/ascension-system` is separate from the January release candidate. See `docs/ASCENSION_CONTINUATION.md` for the verified catalog audit, remaining architecture and safe continuation plan.
+
+- Added pure, unconnected evolution milestone/fallback logic and a manifest reusing all 62 registered base portraits. Four slime-boy evolution proof-of-concept portraits are registered and validated but not connected to the student UI.
+- Added pure, unconnected attribute arithmetic. Kyle chose to retain earned points after an XP correction and prevent duplicate points when the level is regained. Persistence, authorization, idempotent transactions, reset audit, classes, specializations, equipment modifiers and student UI are not implemented.
+- Kyle also chose to retain points across a season reset and award additional points only when a student exceeds their highest level ever reached. Persist and enforce that lifetime high-water mark transactionally before connecting the calculation to student state.
+- Final verification after artwork registration: all 338 automated tests passed with no failures or skips; TypeScript and the production build passed. Seven focused Ascension tests passed. The four images passed pixel checks, and malformed and duplicate images were rejected. No migration or production changes occurred.
 
 ---
 
