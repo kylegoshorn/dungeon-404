@@ -16,3 +16,4 @@ test-results
 *.xls
 backups/
 exports/
+qa-artifacts/
