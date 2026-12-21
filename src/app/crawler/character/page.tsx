@@ -4,7 +4,7 @@ import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { CharacterSelect } from './select'
 import { AscensionPanel } from './ascension'
 import { getDb } from '@/lib/db'
-import { ownProgress } from '@/lib/ascension/server'
+import { ascensionReady, ownProgress } from '@/lib/ascension/server'
 import { appearanceManifest } from '@/lib/ascension/manifest'
 import { resolveEvolutionAppearance } from '@/lib/ascension/evolution'
 import { crawlerPortraitPath } from '@/lib/art/painted'
@@ -19,8 +19,8 @@ export default async function CharacterPage() {
   const strip = (r: Record<string, unknown>) => ({ id: r.id as string, kind: r.kind as string, name: r.name as string, rarity: r.rarity as string, description: r.description as string, data: r.data as Record<string, unknown>, available: r.available as boolean, requirement: r.requirement as string })
   const appearance = appearanceFromPrefs(c.s.prefs)
   const db = await getDb()
-  const [ready] = await db.query("select to_regclass('public.ascension_progress') is not null as ok")
-  const progress = ready?.ok ? await db.tx(q => ownProgress(q,user)) : null
+  // Review L-2: both Ascension tables (080) must exist; otherwise the panel is simply not shown (XP is unaffected).
+  const progress = (await ascensionReady(db)) ? await db.tx(q => ownProgress(q,user)) : null
   const fallbackPath = crawlerPortraitPath((c.race?.data?.art as string) ?? null, appearance) ?? null
   const preview = progress && isAppearance(appearance) && c.s.race_id && fallbackPath ? resolveEvolutionAppearance(appearanceManifest(), {raceId:c.s.race_id,variant:appearance,level:progress.highestLevel,fallbackPath,requestedStage:progress.selectedStage ?? undefined}) : null
   return (

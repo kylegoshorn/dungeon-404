@@ -1,26 +1,39 @@
 'use client'
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { allocateAttributesAction, selectEvolutionAction } from '@/app/actions/ascension'
 import { ATTRIBUTE_KEYS, emptyAllocation, type Attributes } from '@/lib/ascension/attributes'
 import { EVOLUTION_STAGES, type EvolutionStage } from '@/lib/ascension/evolution'
+import { allocationInput, createRequestKeys } from '@/lib/ascension/request-keys'
 type Data = { highestLevel:number; allocated:Attributes; unspent:number; version:number; selectedStage:EvolutionStage|null }
 type Props = { initial:Data; level:number; xp:number; race:string; klass:string; portrait:string|null; actualStage:EvolutionStage; fallback:boolean }
+const LOST='The connection dropped before the answer arrived. Nothing is applied twice: press the button again to retry.'
 const labels: Record<string,string> = {str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'}
 export function AscensionPanel({initial,level,xp,race,klass,portrait,actualStage,fallback}: Props) {
  const router=useRouter()
  const [data,setData]=useState(initial), [draft,setDraft]=useState<Attributes>(emptyAllocation()), [msg,setMsg]=useState(''), [pending,start]=useTransition()
- const allocationId=useRef<string|null>(null), stageId=useRef<string|null>(null)
+ // Review L-1: one request id per (kind, version, canonical payload). An identical retry after a lost response reuses
+ // it (applied once); a changed allocation or stage, or a repeat after the version moved, gets a new one.
+ const keys=useRef(createRequestKeys())
+ // Fresh server data (after router.refresh) replaces stale local data, so "Progress changed" never wedges the panel.
+ useEffect(()=>{ if(initial.version>data.version) setData(initial) },[initial,data.version])
  const total=ATTRIBUTE_KEYS.reduce((sum,k)=>sum+draft[k],0)
+ function refused(error:string){ setMsg(/^Progress changed/.test(error)?'Your progress changed in another tab or by your teacher. The latest values are loaded; review and confirm again.':error); router.refresh() }
  function allocate() {
-  allocationId.current ??= crypto.randomUUID()
-  const key=allocationId.current
-  start(async()=>{const r=await allocateAttributesAction(draft,data.version,key);if(r.ok){setData(r.data);setDraft(emptyAllocation());allocationId.current=null;setMsg('Attribute points saved.');router.refresh()}else setMsg(r.error)})
+  const input=allocationInput(draft), version=data.version, key=keys.current.keyFor('allocate',version,input)
+  start(async()=>{
+   try{const r=await allocateAttributesAction(input,version,key);keys.current.settle('allocate',version,input)
+    if(r.ok){setData(r.data);setDraft(emptyAllocation());setMsg('Attribute points saved.');router.refresh()}else refused(r.error)}
+   catch{setMsg(LOST)}
+  })
  }
  function select(stage:EvolutionStage) {
-  stageId.current ??= crypto.randomUUID()
-  const key=stageId.current
-  start(async()=>{const r=await selectEvolutionAction(stage,data.version,key);if(r.ok){setData(r.data);stageId.current=null;setMsg('Evolution selection saved.');router.refresh()}else setMsg(r.error)})
+  const input={stage}, version=data.version, key=keys.current.keyFor('appearance',version,input)
+  start(async()=>{
+   try{const r=await selectEvolutionAction(stage,version,key);keys.current.settle('appearance',version,input)
+    if(r.ok){setData(r.data);setMsg('Evolution selection saved.');router.refresh()}else refused(r.error)}
+   catch{setMsg(LOST)}
+  })
  }
  return <section className="panel stack" aria-labelledby="ascension-title">
   <div><p className="kicker">CHARACTER PROGRESSION</p><h2 id="ascension-title">Ascension</h2><p>Level {level} · {xp} XP · {race} · {klass}</p></div>

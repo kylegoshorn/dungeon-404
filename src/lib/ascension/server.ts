@@ -4,6 +4,7 @@ import type { SessionUser } from '../auth.ts'
 import { assertStudents } from '../access.ts'
 import { allocateAttributes, emptyAllocation, reconcileAttributeLevel, unspentPoints, type Attributes } from './attributes.ts'
 import { EVOLUTION_STAGES, type EvolutionStage } from './evolution.ts'
+import { canonical } from './request-keys.ts'
 
 type Progress = { student_id: string; highest_level: number; allocated: Attributes; version: number; selected_stage: EvolutionStage | null }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -59,13 +60,6 @@ export async function ownProgress(q: Queryable, user: SessionUser) {
 }
 
 function keyCheck(requestId: string) { if (!UUID.test(requestId)) throw new Error('Invalid request ID') }
-function canonical(value: unknown): string {
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    const o = value as Record<string, unknown>
-    return JSON.stringify(Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]])))
-  }
-  return JSON.stringify(value)
-}
 async function replay(q: Queryable, requestId: string, studentId: string, kind: string, input: unknown) {
   const [prior] = await q.query<{ student_id:string; kind:string; payload:{ input:unknown } }>('select student_id,kind,payload from ascension_events where request_id=$1', [requestId])
   if (!prior) return false
