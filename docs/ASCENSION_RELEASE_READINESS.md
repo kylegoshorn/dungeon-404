@@ -129,45 +129,92 @@ objectives. The season reset still returns students to Floor 1 (unchanged). Evol
 worlds (3) — a product decision to confirm, not a defect. The `ascended` stage is reachable only at the maximum level
 20 of the default thresholds; schools with custom thresholds of fewer levels cannot reach later stages.
 
-## 8. Verification on this branch (Node 22.23.5, PostgreSQL 16.15)
+## 8. Verification on this branch (Node 22.23.5, PostgreSQL 16.15) — final corrections
 
-| Run | Tests | Pass | Fail | Skipped / todo |
+| Run | Tests | Pass | Fail | Skipped |
 |---|---|---|---|---|
-| Ascension tests on PostgreSQL 16 (`ascension-integration`, `ascension-server`) | 12 | 12 | 0 | 0 |
-| `npm test` (PGlite) | 350 | 347 | 0 | 3 skipped (real-PostgreSQL concurrency tests) |
-| Full suite on PostgreSQL 16 (`TEST_DATABASE_URL`, concurrency 1) | 350 | **350** | 0 | 0 |
+| Ascension suites on PostgreSQL 16 (`tests/ascension-*.test.ts`: acceptance, attributes, evolution, idempotency, integration, server) | 35 | **35** | 0 | 0 |
+| Full suite on PostgreSQL 16 (`TEST_DATABASE_URL`, concurrency 1) | 366 | **366** | 0 | 0 |
+| `npm test` (PGlite) | 366 | 362 | 0 | 4 (real-PostgreSQL concurrency tests) |
+| Pre-migration compatibility: Bell Work, CFU, weekly XP/awards, engine, season suites with `D404_TEST_WITHOUT_ASCENSION=1` (schema without 080/081) | 51 | **51** | 0 | 0 |
+| Browser acceptance, Chromium (Playwright 1.63, local production server) | 10 steps | **10** | 0 | no browser errors |
+| Browser acceptance, WebKit 26.6 (Playwright 1.63, same server) | 10 steps | **10** | 0 | no browser errors |
 | `tsc --noEmit`; `NEXT_TELEMETRY_DISABLED=1 npm run build` | — | exit 0 | — | — |
-| Scratch merge with unified cockpit `b9d49ca`: full suite on PostgreSQL 16 | 416 | 402 | 0 | 14 todo (the cockpit's pending physical-iPad / hosted acceptance placeholders) |
-| Scratch merge with auth `551681b`: `tests/migrations.test.ts` | 2 | 1 | **1** (duplicate `080` id, expected; section 6) | — |
 
-The rollout-safety test failed on `ee5a6ab` before the fix (`relation "ascension_progress" does not exist`) and passes
-after it. `npm run build` rewrites two generated art-review files; they were restored, not committed.
+Earlier runs (checkpoint `655ebf0`): scratch merge with unified cockpit `b9d49ca` 402 pass / 0 fail / 14 todo; scratch
+merge with auth `551681b` fails only the expected duplicate-`080` test (section 6). `npm run build` rewrites generated
+art-review files; they were restored, not committed.
 
-## 9. Known limitations and remaining classroom acceptance scenarios
+## 9. Final Ascension corrections (review findings L-1, L-2) and classroom acceptance
 
-Limitations (not fixed; Ascension-specific but outside "verified defect" scope or needing product decisions):
+The Gemini Ascension review file was not among this session's attachments; L-1 and L-2 were implemented from the
+assignment's description of them.
 
-- Teacher respec exists only as a server action; there is no teacher screen.
-- Opening the character page runs `ownProgress` in a transaction that locks the student row (`FOR UPDATE`) and may
-  insert the progress row. Contention with a simultaneous XP award is brief, but a read path takes a write lock.
-- After "Progress changed. Reload…" the panel keeps its stale version until the page is reloaded (the message says
-  so). The client keeps one request id per attempt, so a retry after a lost response is replayed safely.
-- Lifetime peaks reached and then lost *before* migration 080 cannot be reconstructed (the backfill uses the current
-  level). Run the migration before a season reset.
-- Within one season, regaining a level after a correction can repeat the H.A.L.L. "level up" announcement (existing
-  engine behavior; loot boxes and Ascension points are not duplicated).
-- Attributes have no gameplay effect yet; only the slime-boy evolution art exists (other races fall back to their
-  current portrait); stage buttons show raw stage ids.
-- Not tested on a physical iPad or Safari; no browser pass was run in this assignment.
+### L-1 — request ids keyed by canonical payload
 
-Classroom acceptance scenarios still to run (fictional class, before release):
+- `src/lib/ascension/request-keys.ts`: the request id is a function of (kind, progress version, canonical payload).
+  Same payload at the same version → same id; a changed allocation or stage, or a new version → a new id.
+- The id is settled (forgotten) only after a definitive server answer. A lost response keeps it, so pressing the
+  button again replays the stored result instead of applying twice. Controls never stay disabled: the panel shows
+  "The connection dropped… press the button again to retry."
+- Stale versions are still refused by the server; the panel then reloads current values
+  (`router.refresh()`) and asks the student to review and confirm again. The server checks replay before version, so
+  an identical retry still replays after the version moved.
+- Tests (`tests/ascension-idempotency.test.ts`, 11 + browser): lost allocation retried once; changed allocation after
+  a loss gets a new id and a stale refusal, then recovers; deliberate repeat applies twice; pre-fix id reuse refused;
+  evolution lost/changed/retried; lost response followed by a level-up.
 
-1. Teach Live: award +XP to a whole class while several students have the character page open and allocate points;
-   then correct one award from the cockpit (stale-tab refusal must still work).
-2. A student levels up in Teach Live, then opens Ascension: points = 3 × (lifetime level − 1); allocate and refresh.
-3. Teacher correction lowers a level: the student keeps points and the unlocked appearance.
-4. Start a new season without carrying XP: lifetime level, points and appearance survive; floors return to World 1.
-5. Deploy the code before migration 080 on a preview database: XP, Bell Work, CFU and weekly import work; the
-   Ascension panel is hidden. Apply 080/081: the panel appears with current levels.
-6. Teacher of another class cannot reset; respec is recorded with a reason.
-7. iPad (Safari): allocation buttons, appearance selection and the portrait fallback.
+### L-2 — readiness
+
+- The character page calls `ascensionReady()` (both `ascension_progress` and `ascension_events`) instead of checking
+  one table. With either missing, the page renders without the panel; XP awards, corrections and season resets still
+  work (unit tests drop each table; the browser run renames each table in turn and restores it).
+
+### Touch targets
+
+- Stage, −/+ and Confirm buttons are now at least 44 × 44 px (they were 29 px on tablet emulation). Asserted in the
+  browser run.
+
+### Acceptance scenarios (fictional seed data, isolated local database)
+
+| # | Scenario | Result | Where verified |
+|---|---|---|---|
+| 1 | Concurrent class XP awards and corrections while students allocate | **Pass** (8 students, 3 bulk rounds racing allocations, then an undo; exact XP, no overspend, lifetime kept) | `ascension-acceptance` on PostgreSQL 16. **Pending integration:** Teach Live UI and the cockpit's stale-tab correction refusal (`undoXp` `expected` revision) exist only on `b9d49ca` |
+| 2 | Live level-up, then allocation | **Pass** (14 → 18; 51 points; allocation saved) | test + Chromium + WebKit |
+| 3 | Level-lowering correction | **Pass** (XP level 14, lifetime 18, allocations and appearance kept) | test + Chromium + WebKit |
+| 4 | Season reset keeps lifetime progression | **Pass** (XP/level/floor 0/1/1; lifetime 18; vanguard kept) | test + Chromium + WebKit |
+| 5 | Pre-migration compatibility | **Pass** (51 suites' tests without 080/081; browser: either table missing → panel hidden, XP works; restored → panel returns) | PGlite + Chromium + WebKit. Applying to a hosted preview database was not done (no hosted access) |
+| 6 | Cross-teacher authorization; respec reason recorded | **Pass at server/database level** | `ascension-acceptance`. **Pending:** no teacher respec screen exists (server action only) |
+| 7 | Character portrait fallback | **Pass** (tiny-dinosaur girl, adventurer stage → earlier portrait with notice) | Chromium + WebKit |
+| — | Lost-response retries | **Pass** (first POST aborted in the browser; retry replayed; one event; version +1) | test + Chromium + WebKit |
+| — | Desktop (1440 × 900) and tablet (iPad Pro 11 emulation) layouts | **Pass** (no horizontal overflow; smallest control 44 px) | Chromium + WebKit |
+
+**Not verified:** physical iPad, iOS Safari. WebKit 26.6 in Playwright on Linux is the Safari engine, not Safari on
+iPadOS; touch, on-screen keyboard and iPadOS font rendering were not exercised.
+
+### Acceptance runs (how to repeat)
+
+1. Throwaway PostgreSQL 16; create a `d404…` database, migrate and seed; set JellyNinja94 to `race-slime` with
+   `avatarAppearance` `boy` and CosmicYeti71 to `girl`.
+2. `npm run build`; `DATABASE_URL=<that db> DEMO_MODE=true npx next start -p 3415`.
+3. `node scripts/ascension-e2e-tls.cjs` (local self-signed HTTPS on 3416: the production session cookie is Secure,
+   and WebKit does not treat `http://localhost` as secure).
+4. `E2E_BASE=https://localhost:3416 E2E_DATABASE_URL=<that db> E2E_BROWSER=chromium|webkit node scripts/ascension-e2e.cjs`.
+   The script refuses any database that is not a local `d404…` database. Reset the database between engines.
+
+Screenshots (`docs/ascension/`, `chromium-*` and `webkit-*`): `desktop-panel`, `lost-response`, `evolution-vanguard`,
+`after-season-reset`, `portrait-fallback`, `tablet-character`, `tablet-panel`, plus `*-results.json`.
+
+## 10. Known limitations and remaining integration requirements
+
+- Migration `080` collision with auth (`080_student_pin_policy.sql`): rename the Ascension files to `090_/091_` only
+  after a read-only check that no persistent database recorded them (section 6). Not renumbered here.
+- Unified cockpit `b9d49ca`: keep the order stale-correction check → lifetime sync → XP update in `engine.ts`
+  (section 4–5); rerun acceptance scenario 1 through Teach Live after integration.
+- `vercel.json`: union of both branches' entries at integration.
+- Teacher respec has no screen (server action only).
+- Opening the character page takes the student row lock briefly (`ownProgress`).
+- Lifetime peaks lost before migration 080 cannot be reconstructed; apply 080 before a season reset.
+- Regaining a level within a season can repeat the H.A.L.L. level-up announcement (no duplicate loot or points).
+- Attributes have no gameplay effect yet; only slime-boy evolution art exists; stage buttons show raw stage ids.
+- Physical iPad / Safari not tested.

@@ -4,6 +4,8 @@
 //      CosmicYeti71 to girl (see docs/ASCENSION_RELEASE_READINESS.md "Acceptance runs").
 //   2. DATABASE_URL=<that db> DEMO_MODE=true npx next start -p 3415
 //   3. E2E_DATABASE_URL=<that db> E2E_BROWSER=chromium|webkit node scripts/ascension-e2e.cjs
+// WebKit refuses the production session cookie (Secure) over plain http://localhost, so for WebKit put a
+// local TLS proxy in front (scripts/ascension-e2e-tls.cjs) and set E2E_BASE=https://localhost:3416.
 // XP awards, corrections and the season reset go through the real engine (scripts/ascension-e2e-ops.ts).
 const pw = require('playwright')
 const fs = require('fs'), path = require('path')
@@ -16,9 +18,14 @@ fs.mkdirSync(OUT, { recursive: true })
 const sql = q => execFileSync('psql', [DBURL, '-tAc', q]).toString().trim()
 const ops = (...a) => execFileSync(process.execPath, ['--experimental-strip-types', path.resolve(__dirname, 'ascension-e2e-ops.ts'), ...a], { env: { ...process.env, E2E_DATABASE_URL: DBURL } }).toString().trim()
 const log = [], errs = []
-const step = async (name, fn) => { try { const r = await fn(); log.push([name, r ?? 'ok']) } catch (e) { log.push([name, 'FAILED: ' + e.message.split('\n')[0]]); throw e } }
+let current = 'sign-in'
+const step = async (name, fn) => { current = name; try { const r = await fn(); log.push([name, r ?? 'ok']) } catch (e) { log.push([name, 'FAILED: ' + e.message.split('\n')[0]]); throw e } }
 const check = (cond, msg) => { if (!cond) throw new Error(msg) }
-const wire = p => { p.on('pageerror', e => errs.push(`pageerror ${e.message}`)); p.on('console', m => { if (m.type() === 'error' && !/Content Security Policy|Report Only|Failed to fetch|net::ERR_FAILED|Failed to load resource/i.test(m.text())) errs.push(`console ${m.text().slice(0, 160)}`) }) }
+// In-flight request count per page, so a step never navigates away while the page's own fetches are pending
+// (WebKit reports a cancelled fetch as a page error "... due to access control checks").
+const inflight = new WeakMap()
+const quiet = async p => { for (let idle = 0, t = 0; idle < 5 && t < 150; t++) { await new Promise(r => setTimeout(r, 100)); idle = (inflight.get(p) ?? 0) === 0 ? idle + 1 : 0 } }
+const wire = p => { inflight.set(p, 0); const d = n => inflight.set(p, Math.max(0, inflight.get(p) + n)); p.on('request', () => d(1)); p.on('requestfinished', () => d(-1)); p.on('requestfailed', () => d(-1)); p.on('pageerror', e => errs.push(`[${current}] pageerror ${e.message}`)); p.on('console', m => { if (m.type() === 'error' && !/Content Security Policy|Report Only|Failed to fetch|net::ERR_FAILED|Failed to load resource/i.test(m.text())) errs.push(`[${current}] console ${m.text().slice(0, 160)}`) }) }
 const overflow = p => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 const panel = p => p.locator('section[aria-labelledby="ascension-title"]')
 const status = p => panel(p).locator('[role=status]')
@@ -26,14 +33,23 @@ const progress = id => JSON.parse(sql(`select coalesce((select json_build_object
 const events = (id, kind) => Number(sql(`select count(*) from ascension_events where student_id='${id}' and kind='${kind}'`))
 
 async function signIn(browser, ctxOpts, userId) {
-  const c = await browser.newContext(ctxOpts); const p = await c.newPage(); wire(p)
+  const c = await browser.newContext({ ignoreHTTPSErrors: B.startsWith('https://localhost'), ...ctxOpts }); const p = await c.newPage(); wire(p)
   for (let i = 0; i < 40; i++) { try { await p.goto(B); break } catch { await new Promise(r => setTimeout(r, 1000)) } }
   await p.locator('details.ld-all summary').click()
   await p.locator('select[aria-label="Demonstration crawler"]').selectOption(userId)
   await p.locator('details.ld-all form button').click(); await p.waitForURL('**/crawler**')
+  // Let the home page's own fetches finish: leaving mid-load cancels them, which WebKit reports as
+  // "... due to access control checks" page errors (verified: 3 errors when leaving at once, 0 after idle).
+  await p.waitForLoadState('networkidle'); await quiet(p)
   return { c, p }
 }
-const open = async p => { await p.goto(B + '/crawler/character'); await p.waitForLoadState('networkidle') }
+// WebKit can still be finishing the panel's own router.refresh() when the next step navigates; Playwright then
+// reports the goto as interrupted by a navigation to the same URL. Retry that case only.
+const open = async p => {
+  await quiet(p)
+  for (let i = 0; ; i++) { try { await p.goto(B + '/crawler/character'); break } catch (e) { if (i > 2 || !/interrupted by another navigation/.test(e.message)) throw e } }
+  await p.waitForLoadState('networkidle')
+}
 async function add(p, attr, n) { for (let i = 0; i < n; i++) await panel(p).locator(`button[aria-label="Add one ${attr} point"]`).click() }
 const confirm = p => panel(p).locator('button:has-text("Confirm allocation")').click()
 const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test(document.querySelector('section[aria-labelledby="ascension-title"] [role=status]')?.textContent ?? ''), re.source, { timeout: 15000 })
