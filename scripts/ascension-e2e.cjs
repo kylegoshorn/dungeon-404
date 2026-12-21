@@ -171,7 +171,7 @@ const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test(document
     await t.screenshot({ path: OUT + `${tag}-tablet-character.png`, fullPage: false })
     await panel(t).screenshot({ path: OUT + `${tag}-tablet-panel.png` })
     check(ov <= 0, `horizontal overflow ${ov} px`)
-    check(Math.min(...small) >= 44, `touch target ${Math.min(...small)} px < 44`)
+    check(Math.min(...small) >= 48, `touch target ${Math.min(...small)} px < 48`)
     return `overflow ${ov} px; smallest button side ${Math.min(...small)} px (${small.length} buttons)`
   })
 

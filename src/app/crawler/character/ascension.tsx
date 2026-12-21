@@ -7,8 +7,8 @@ import { EVOLUTION_STAGES, type EvolutionStage } from '@/lib/ascension/evolution
 import { allocationInput, createRequestKeys } from '@/lib/ascension/request-keys'
 type Data = { highestLevel:number; allocated:Attributes; unspent:number; version:number; selectedStage:EvolutionStage|null }
 type Props = { initial:Data; level:number; xp:number; race:string; klass:string; portrait:string|null; actualStage:EvolutionStage; fallback:boolean }
-// Tablet touch targets: at least 44 × 44 px (the shared .btn.sm is 36 px tall and "−"/"+" were 29 px wide).
-const TOUCH={minHeight:44,minWidth:44}
+// Touch targets: at least 48 × 48 px, the student iPad accessibility rule (the shared .btn.sm is 36 px tall and "−"/"+" were 29 px wide).
+const TOUCH={minHeight:48,minWidth:48}
 const LOST='The connection dropped before the answer arrived. Nothing is applied twice: press the button again to retry.'
 const labels: Record<string,string> = {str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'}
 export function AscensionPanel({initial,level,xp,race,klass,portrait,actualStage,fallback}: Props) {
