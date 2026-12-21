@@ -2,7 +2,7 @@
 // The full rehearsal on a real Postgres server is scripts/rehearse-migrations.ts (see docs/MIGRATION_REHEARSAL.md).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, copyFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, copyFileSync, readdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { emptyDb } from './helpers.ts'
@@ -41,5 +41,55 @@ test('migrations: upgrade from the hosted state (001–004) preserves records; r
     assert.deepEqual(await snap(), before)
     assert.equal((await db.query<{ n: number }>(`select count(*)::int n from enrollment_history where reason='initial' and ended_at is null`))[0].n, before.s)
     assert.deepEqual(await migrate(db, dirWith(ALL)), [])
+  } finally { await db.close() }
+})
+
+// ── Release candidate: final migration set, upgrades from representative older schemas, renamed-file refusal ─────
+const PHASE1 = ['001_dungeon_core.sql', '002_live_checkpoint.sql', '003_broadcast_room.sql', '004_weekly_xp_import.sql',
+  '005_season_automation.sql', '006_classroom_quiet.sql', '007_lesson_library.sql', '008_bell_work.sql', '009_bell_attendance.sql',
+  '010_bell_grading.sql', '050_hall_of_legends.sql', '060_crawler_intake.sql', '070_account_security.sql']
+
+test('migrations RC: the final set is the expected 22 files in this order', () => {
+  assert.deepEqual(ALL.slice(-4), ['070_account_security.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'])
+  assert.equal(ALL.length, 22)
+  assert.ok(!ALL.some(f => /^08[01]_ascension_/.test(f)), 'no Ascension file keeps its colliding 080/081 name')
+})
+
+for (const [label, base] of [
+  ['hosted 001–004', ALL.filter(f => f < '005')],
+  ['hosted Phase 1 (13 files)', PHASE1],
+  ['cockpit 001–016 + 050–070', ALL.filter(f => f < '080')],
+  ['authentication 080 already applied', ALL.filter(f => f < '090')],
+] as const) {
+  test(`migrations RC: upgrade from ${label} preserves records and reaches the full set; a repeat run is a no-op`, async () => {
+    const db = await emptyDb()
+    try {
+      await migrate(db, dirWith(base))
+      await db.tx(q => seedAll(q))
+      const snap = async () => (await db.query(`select (select count(*) from students)::int s, (select count(*) from xp_events)::int x, (select coalesce(sum(xp),0) from students)::int xp, (select count(*) from app_users)::int u, (select string_agg(password_hash, ',' order by id) from app_users) h`))[0]
+      const before = await snap()
+      const applied = await migrate(db, dirWith(ALL))
+      assert.deepEqual(applied, ALL.filter(f => !base.includes(f)))
+      assert.deepEqual(await snap(), before, 'students, XP, accounts and credentials unchanged')
+      const t = (await db.query<{ p: string | null; e: string | null }>(`select to_regclass('public.ascension_progress')::text p, to_regclass('public.ascension_events')::text e`))[0]
+      assert.ok(t.p && t.e, 'both Ascension tables exist')
+      assert.equal((await db.query(`select 1 from information_schema.columns where table_name='app_users' and column_name='pin_six_digit_at'`)).length, 1)
+      assert.deepEqual(await migrate(db, dirWith(ALL)), [])
+    } finally { await db.close() }
+  })
+}
+
+test('migrations RC: a database that recorded the old Ascension 080/081 names is refused before anything changes', async () => {
+  const db = await emptyDb()
+  try {
+    const legacy = { '080_ascension_progression.sql': readFileSync(path.join('db/migrations', '090_ascension_progression.sql'), 'utf8'),
+      '081_ascension_row_security.sql': readFileSync(path.join('db/migrations', '091_ascension_row_security.sql'), 'utf8') }
+    await migrate(db, dirWith(ALL.filter(f => f < '080'), legacy))
+    const names = async () => (await db.query<{ name: string }>('select name from schema_migrations order by name')).map(r => r.name)
+    const before = await names()
+    const err = await migrate(db, dirWith(ALL)).then(() => 'ran', e => (e as Error).message)
+    assert.match(err, /pre-integration name/)
+    assert.deepEqual(await names(), before, 'nothing recorded')
+    assert.equal((await db.query(`select 1 from information_schema.columns where table_name='app_users' and column_name='pin_six_digit_at'`)).length, 0, '080_student_pin_policy was not applied either')
   } finally { await db.close() }
 })
