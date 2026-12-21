@@ -8,6 +8,19 @@ import { EVOLUTION_STAGES, type EvolutionStage } from './evolution.ts'
 type Progress = { student_id: string; highest_level: number; allocated: Attributes; version: number; selected_stage: EvolutionStage | null }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+/**
+ * Rollout safety: the XP engine and season rollover call into Ascension, so the code can be deployed before
+ * migrations 080/081 (ascension tables). Until both tables exist the hooks below are no-ops and XP behaves
+ * exactly as before; the migration's backfill then records each student's current level. Uncached on purpose
+ * (same convention as bellReady/timer readiness): a migration applied later takes effect without a restart.
+ */
+export async function ascensionReady(q: Queryable) {
+  const [r] = await q.query<{ ok: boolean }>("select to_regclass('public.ascension_progress') is not null and to_regclass('public.ascension_events') is not null as ok")
+  return !!r?.ok
+}
+export const NOT_READY = 'Ascension is not available yet. Your teacher has not enabled it.'
+async function requireReady(q: Queryable) { if (!(await ascensionReady(q))) throw new Error(NOT_READY) }
+
 /** Always call inside the caller's transaction; student row lock is the global lock order. */
 async function lockProgress(q: Queryable, studentId: string): Promise<Progress> {
   const [student] = await q.query<{ level: number }>('select level from students where user_id=$1 for update', [studentId])
@@ -19,6 +32,7 @@ async function lockProgress(q: Queryable, studentId: string): Promise<Progress> 
 
 /** Internal XP hook. The level is calculated by the existing engine, never accepted from a browser. */
 export async function syncLifetimeLevel(q: Queryable, studentId: string, observedLevel: number) {
+  if (!(await ascensionReady(q))) return
   const p = await lockProgress(q, studentId)
   const next = reconcileAttributeLevel({ highestLevel: p.highest_level, allocated: p.allocated }, observedLevel)
   if (next.highestLevel > p.highest_level) {
@@ -29,6 +43,7 @@ export async function syncLifetimeLevel(q: Queryable, studentId: string, observe
 
 /** Before a bulk season reset, capture current levels even for students without a progress row. */
 export async function preserveLevelsBeforeReset(q: Queryable) {
+  if (!(await ascensionReady(q))) return
   await q.query('select user_id from students order by user_id for update')
   await q.query(`insert into ascension_progress(student_id,highest_level) select user_id,greatest(1,level) from students
     on conflict(student_id) do update set highest_level=greatest(ascension_progress.highest_level,excluded.highest_level),
@@ -38,6 +53,7 @@ export async function preserveLevelsBeforeReset(q: Queryable) {
 
 export async function ownProgress(q: Queryable, user: SessionUser) {
   if (user.role !== 'student') throw new Error('Student authorization required')
+  await requireReady(q)
   const p = await lockProgress(q, user.id)
   return { highestLevel:p.highest_level, allocated:p.allocated, unspent:unspentPoints({highestLevel:p.highest_level,allocated:p.allocated}), version:p.version, selectedStage:p.selected_stage }
 }
@@ -60,6 +76,7 @@ async function replay(q: Queryable, requestId: string, studentId: string, kind: 
 export async function allocateOwn(q: Queryable, user: SessionUser, additions: Attributes, expectedVersion: number, requestId: string) {
   if (user.role !== 'student') throw new Error('Student authorization required')
   keyCheck(requestId)
+  await requireReady(q)
   const p = await lockProgress(q, user.id)
   // Reconstruct in canonical order, and validate even when replaying.
   const input = { str:additions?.str, dex:additions?.dex, con:additions?.con, int:additions?.int, wis:additions?.wis, cha:additions?.cha }
@@ -78,6 +95,7 @@ export async function resetForStudent(q: Queryable, user: SessionUser, studentId
   await assertStudents(q,user,[studentId])
   if (typeof reason !== 'string' || reason.trim().length < 3 || reason.trim().length > 300) throw new Error('Provide a correction reason')
   keyCheck(requestId)
+  await requireReady(q)
   const p = await lockProgress(q, studentId)
   const input = { reason:reason.trim() }
   if (await replay(q,requestId,studentId,'reset',input)) return { duplicate:true }
@@ -89,6 +107,7 @@ export async function resetForStudent(q: Queryable, user: SessionUser, studentId
 export async function selectOwnStage(q: Queryable, user: SessionUser, stage: EvolutionStage, expectedVersion: number, requestId: string) {
   if (user.role !== 'student') throw new Error('Student authorization required')
   keyCheck(requestId)
+  await requireReady(q)
   const p = await lockProgress(q,user.id)
   const found = EVOLUTION_STAGES.find(s => s.id === stage)
   if (!found || found.minLevel > p.highest_level) throw new Error('That evolution is not unlocked')
