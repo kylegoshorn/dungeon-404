@@ -2,12 +2,17 @@
 
 Branch: `feature/january-release-candidate` (not merged; not deployed). Student launch: **January 5, 2027**. Teacher workday rehearsal: **January 4, 2027**.
 
-**Verdict:**
-- **Ready for independent review as a release candidate.**
-- **Not ready for hosted release.** Blockers:
-  1. migration-history verification needs separate authorization;
-  2. the January 4 physical rehearsal;
-  3. authorization for any hosted activity.
+**Verdict (21 Dec 2026, release preparation):**
+- **Release candidate approved.** Gemini's independent review approved `2391243` with zero mandatory code corrections.
+- **Release preparation complete.** This covers the three review polish items, the regression coverage, the hosted release instructions and the read-only migration-history inspection.
+- **Development is frozen** pending explicit hosted-release authorization.
+- **Not yet released.** Remaining gates (exact list in `HANDOFF.md`):
+  1. teacher confirmation of the `011`–`014` hosted activations, then the reviewed `hosted-upgrade.sh` allowlist commit;
+  2. verified encrypted backup and migration, run by the teacher;
+  3. production conversion before any real roster;
+  4. main and deployment authorization;
+  5. the January 4 physical rehearsal;
+  6. staged PIN replacement for any real legacy accounts.
 
 ## 1. Source checkpoints (verified on the remote before integration)
 
@@ -74,7 +79,16 @@ No lower-severity advisories remain to document.
 
 ## 5. Migrations
 
-See `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md`. Status: **numbering provisional; hosted readiness BLOCKED** until the read-only queries in §5 of that document are authorized and run.
+See `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §3a. The authorized read-only inspection (21 Dec) found:
+- nothing recorded at or above `071`;
+- no Ascension tables and no PIN column;
+- **17** recorded migrations: `001`–`014`, `050`, `060`, `070`.
+
+The numbering is **confirmed**: `080_student_pin_policy`, `090` and `091` are kept.
+
+The pending set is `015`, `016`, `080`, `090` and `091`, tested from that exact state. The `hosted-upgrade.sh` allowlist is **held**, because `011`–`014` were not expected by the reviewed plan. It fails closed meanwhile.
+
+Hosted release steps: `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md`.
 
 ## 6. Verification totals
 
@@ -94,10 +108,34 @@ Every acceptance scenario is in `docs/CLASSROOM_ACCEPTANCE_EVIDENCE.md`: 43 Pass
 - January 4 rehearsal: `docs/release-candidate/JANUARY_4_REHEARSAL_CHECKLIST.md`
 - January 5 launch: `docs/release-candidate/JANUARY_5_LAUNCH_CHECKLIST.md`
 - Rollback and recovery: `docs/release-candidate/ROLLBACK_AND_RECOVERY.md`
+- Hosted release instructions (backup, restore check, migrations, deployment, PIN replacement, failure recovery): `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md`
 - Screenshots: `docs/release-candidate/screenshots/` (teacher workspaces, Morning Setup, student iPad and lockout, in Chromium and WebKit) and `docs/ascension/` (Ascension in both engines)
 
-## 8. Known minor observations (not fixed; out of scope or cosmetic)
+## 8. Independent-review polish (21 Dec 2026)
 
-- In the Teach Live seating-chart header, one outlined button's label has very low contrast in the screenshots. It is cosmetic. Review it on the projector and laptop on January 4.
-- The Sign-in Security chip says "1 PIN need replacing" (grammar).
-- QA script fixes: the Morning Setup browser script read the cockpit period picker on a page where the cockpit deliberately hides it. That was a stale script, already failing at `b9d49ca`, and it was fixed in the script, not the app. A WebKit-only navigation race after "Apply missed day" is now retried only for Playwright's "interrupted by another navigation" error. No assertions were changed.
+The three observations from Gemini's review, fixed without redesign:
+1. **"Student tools: on" contrast.**
+   - Cause: a pressed `.btn.ghost` lost its pressed background, because the transparent ghost rule came later in `system.css`, and kept dark text on the dark page (1.08:1).
+   - Fix: pressed ghost toggles now use the standard pressed colours.
+   - The same fix applies to every pressed ghost toggle, for example the teacher sidebar toggle.
+   - `teach-live-browser` asserts at least 4.5:1.
+2. **Landscape iPad.**
+   - Navigation: on tablets and larger, the student quick navigation is now part of the sticky header, so it can no longer sit half-hidden under it. Phones and staff layouts are unchanged.
+   - H.A.L.L.: an open Bell Work with an unsent typed answer now holds H.A.L.L., using the same mechanism as the existing typing hold. A student who taps outside the box to close the keyboard never finds the announcement covering **Submit Bell Work**. Announcements wait and are not lost; H.A.L.L. resumes after submission.
+   - New `scripts/qa/bell-hall-landscape-browser.mjs` covers both, in Chromium and WebKit, landscape and portrait.
+3. **PIN grammar.**
+   - "1 PIN needs replacing", "1 of 1 real student account … still needs".
+   - "the 1 real student account … has a six-digit PIN".
+   - "Replace 1 student PIN with a new 6-digit PIN?" and "Replace with a new 6-digit PIN (1)".
+
+Each new assertion was shown to fail with its fix reverted:
+- overlap detected on Submit;
+- navigation clipped after scrolling;
+- contrast 1.08:1.
+
+Physical iPad Safari and the school laptop have **not** been tested; they are rows 20–21 of the January 4 checklist.
+
+Earlier QA script notes are unchanged:
+- **Morning Setup script.** The Morning Setup browser script read the cockpit period picker on a page where the cockpit deliberately hides it. That was a stale script, already failing at `b9d49ca`, and it was fixed in the script, not the app.
+- **WebKit navigation race.** A WebKit-only navigation race after "Apply missed day" is retried only for Playwright's "interrupted by another navigation" error.
+- No assertions were changed.

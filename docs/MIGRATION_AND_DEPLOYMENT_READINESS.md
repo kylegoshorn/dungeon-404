@@ -1,8 +1,12 @@
 # Migration and deployment readiness · January release candidate
 
-Branch: `feature/january-release-candidate`. Last updated: 21 December 2026.
+Branch: `feature/january-release-candidate`. Last updated: 21 December 2026 (after the read-only hosted inspection).
 
-**Status: migration numbering and hosted release readiness are BLOCKED** until an authorized read-only check of the persistent database's migration history is done. Everything below was done on isolated, throwaway PostgreSQL 16 and PGlite only. This work did not access or change any hosted database.
+**Status (21 Dec 2026, after the authorized read-only inspection):**
+- **Migration numbering: CONFIRMED SAFE.** `080_student_pin_policy.sql`, `090_ascension_progression.sql` and `091_ascension_row_security.sql` are retained. None of the `08x` files, nor the old Ascension names, is recorded anywhere hosted.
+- **`hosted-upgrade.sh` allowlist: HELD.** The hosted history holds four migrations (`011`–`014`) that this document expected to be absent, and that the repository's activation records still describe as "not applied anywhere hosted". They match the repository's files and pinned hashes, and the schema matches them exactly. The release brief says to stop on unexpected history, so the allowlist commit waits until the teacher confirms that they ran the Phase 2 and Phase 3 activations (§3a).
+
+No hosted write, migration or schema change was made. No student record, grade, credential, PIN or personal information was queried.
 
 ## 1. Filename collision found during integration
 
@@ -31,6 +35,49 @@ The runner (`src/lib/db.ts → migrate`) applies files in lexical order and reco
 
 **Conclusion:** the evidence strongly suggests that neither `080_ascension_progression.sql`, `081_ascension_row_security.sql` nor `080_student_pin_policy.sql` has been applied to any persistent database. However, this has **not been directly verified** after 15 December. A teacher or an administrator could have run a migration by hand. Until the query below is run with authorization, the numbering stays provisional.
 
+## 3a. Authorized read-only inspection (21 Dec 2026)
+
+**Identity.**
+- Supabase project `jlcadmjgqupqjjjfajma`: us-east-1, PostgreSQL 17, created 13 Dec 2026.
+- Its dashboard name is the account default ("…'s Project"), not "Dungeon 404". Identity was established from four sources:
+  - the ref pinned in `scripts/hosted-upgrade.sh`, `scripts/activate.sh` and every runbook;
+  - Vercel `DATABASE_URL` created the same day;
+  - the `AUTO_MIGRATE` note "Seeding done 2026-12-13";
+  - its schema, which is the Dungeon 404 migration set.
+- The only other project in the account is `miller-bell-work`. It was not queried. OASIS is not in this account and was not touched.
+
+**Method.** Single read-only `select` statements through the Supabase connector:
+- schema_migrations names and dates;
+- `to_regclass` and `information_schema` checks;
+- table counts and the row-security flag;
+- whether the `settings` table carries a comment (the production marker), checked as `is not null` only.
+
+Nothing else was read.
+
+| Check | Result |
+|---|---|
+| `schema_migrations` where name ≥ `071` | **no rows** |
+| `ascension_progress`, `ascension_events` | both **null** |
+| `app_users.pin_six_digit_at`; index `app_users_pin_unknown` | **absent**; **absent** |
+| Recorded migrations | **17**: `001`–`010` (13–15 Dec), **`011`, `012` (16 Dec 00:17 UTC), `013`, `014` (16 Dec 00:20 UTC)**, `050`, `060`, `070` |
+| Schema vs history | Consistent. 85 public tables = 68 (Phase 1) + 7 (`011`) + 1 (`012`) + 1 (`013`) + 8 (`014`). `students.first_name`/`last_initial` present. `015`/`016` tables absent. No table without row security. No `ascension*` table. Nothing present but unrecorded. |
+| Production marker on `settings` | **absent**: still the demo database, not converted to production |
+| Repository files `011`–`014` | SHA-256 equal to the hashes pinned in `scripts/activate.sh` (`PHASE2_HASHES`, `PHASE3_HASHES`) |
+
+**Production vs Preview.** Vercel holds two `DATABASE_URL` entries, one for Production and one for Preview. Both were created in the same action (identical creation timestamp) and never edited. That strongly indicates one shared database, as HANDOFF.md has recorded since Sprint 3. It cannot be proven without decrypting the values, which is not authorized. The teacher can confirm it in Vercel → Settings → Environment Variables, by comparing only the host part (`…jlcadmjgqupqjjjfajma…`) of the two values.
+
+**Other persistent Dungeon 404 databases.**
+- None found. The account holds two Supabase projects (Dungeon 404 and Miller Bell Work).
+- The Vercel project has `DATABASE_URL` only for Production and Preview, with no Development entry.
+- Local and CI databases are throwaway.
+
+**Why `011`–`014` count as unexpected.** §5 expected `13` recorded migrations. `ACTIVATION.md` still says Phase 2 is "waiting for its own approval", and `docs/ACTIVATION_PHASE3.md` says Phase 3 is "not applied anywhere hosted". The timing (two separate transactions three minutes apart) matches `scripts/activate.sh phase2 migrate` followed by `phase3 migrate`, which verify those exact hashes. This is very likely the teacher's own activation, simply not recorded in the repository. It is still not something an agent observed or was told about.
+
+**Effect on the plan.**
+- The numbering decision is unaffected (first row of §6).
+- The pending set from the hosted state is now exactly `015`, `016`, `080`, `090`, `091`.
+- This set is verified on isolated PostgreSQL 16 and PGlite by `tests/migrations.test.ts`, case "hosted 21 Dec 2026 (17 files)": data, XP, accounts and credential hashes unchanged; a repeat run is a no-op.
+
 ## 4. Databases that require inspection
 
 1. The hosted Supabase database behind the Vercel `DATABASE_URL` (Production and Preview share it).
@@ -51,7 +98,7 @@ select count(*) as recorded from schema_migrations;
 rollback;
 ```
 
-Expected result if nothing new was applied: no rows from the first query, two `null` values, no column and `13` recorded.
+Expected result if nothing new was applied: no rows from the first query, two `null` values, no column and `13` recorded. **Actual (21 Dec): no rows, two `null`, no column, `17` recorded (see §3a).**
 
 ## 6. Decision table after inspection
 
@@ -69,6 +116,7 @@ Expected result if nothing new was applied: no rows from the first query, two `n
 * fresh install of all 22 files in order (the last four are `070`, `080_student_pin_policy`, `090`, `091`);
 * upgrade from the hosted `001`–`004` baseline;
 * upgrade from the hosted Phase 1 set (13 files);
+* upgrade from the exact hosted state found on 21 Dec 2026 (17 files) — pending set asserted to be exactly `015`, `016`, `080`, `090`, `091`;
 * upgrade from the unified cockpit schema (before `080`);
 * upgrade from the authentication checkpoint (`080_student_pin_policy` applied).
 
@@ -76,9 +124,24 @@ Each upgrade preserves students, XP, accounts and password hashes, creates both 
 
 `tests/ascension-integration.test.ts` (`D404_TEST_WITHOUT_ASCENSION=1` path) also confirms that XP awards, corrections and season resets keep working before the Ascension migrations exist (rollout safety).
 
-## 8. hosted-upgrade.sh allowlist
+## 8. hosted-upgrade.sh allowlist (held; proposed values below)
 
-**Not updated on purpose.** `APPROVED` still ends at `070_account_security.sql`. Following `docs/PROMPT_D_INTEGRATION_PLAN.md`, checksums are added only after the migration plan is verified, so that a provisional filename can never be approved. On this branch the script therefore **stops at its hash check** ("unapproved migration file(s) present") before connecting to anything, so it cannot apply `080`/`090`/`091` by accident.
+**Not changed in this commit.** `APPROVED` still ends at `070_account_security.sql`. The script still stops at its hash check ("unapproved migration file(s) present") before connecting to anything. Fail-closed behaviour is preserved.
+
+**It will be updated once the teacher confirms the `011`–`014` activations (§3a).** The reviewed commit must:
+1. Change the baseline from `001`–`004` to the 17 hosted files (`BASE_MIGRATIONS`). The script's `prepare` refuses any history other than its baseline, and the rehearsal asserts the exact applied set.
+2. Add to `APPROVED` (SHA-256, first 12 hex characters, computed from this commit):
+   - `015_bell_guidance_history.sql:6eafe1d6435a`
+   - `016_non_bell_attendance.sql:9055ae5755c6`
+   - `080_student_pin_policy.sql:f9b5b0ec1160`
+   - `090_ascension_progression.sql:905d5fd550f0`
+   - `091_ascension_row_security.sql:9a069567ab7a`
+   
+   It keeps the hashes of the already-applied `011`–`014` (`750fe6685e9a`, `6c7610173f76`, `40e12b1b5438`, `60ca07de3954`) as baseline checks.
+3. Extend `NEW_TABLES` with:
+   - `bell_guidance_revisions`, `classroom_non_bell_attendance`, `ascension_progress` and `ascension_events`;
+   - post-checks for `app_users.pin_six_digit_at` and 22 recorded migrations.
+4. Be rehearsed with `D404_TEST_DATABASE_URL` on isolated PostgreSQL 17, starting from the exact 17-file state, and from an unexpected history to prove it still refuses.
 
 ## 9. Deployment safety in this branch
 

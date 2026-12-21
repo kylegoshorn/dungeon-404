@@ -1,7 +1,11 @@
 # January 4, 2027 · Teacher workday classroom rehearsal checklist
 
 Purpose: the physical checks that automated tests cannot replace. Use fictional demo accounts only; no real student names, PINs or work.
-Prerequisite: the hosted release has been separately authorized, the migration-history check in `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §5 is done, and a verified backup exists (`docs/BACKUP_AND_RECOVERY.md`).
+Prerequisites:
+- the hosted release has been separately authorized;
+- the read-only migration-history check is done (21 Dec 2026: 17 migrations, `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §3a);
+- the teacher has confirmed the `011`–`014` activations, and the reviewed `hosted-upgrade.sh` allowlist commit exists;
+- a verified encrypted backup exists, and the migrations and staging build follow `HOSTED_RELEASE_INSTRUCTIONS.md` §A–§C.
 Mark each line Pass / Fail / Not tried, with a note. Any Fail in the "Launch-critical" column means do not launch students on January 5 without a fix or a workaround.
 
 | # | Check (device) | Acceptance ID | Launch-critical |
@@ -25,5 +29,8 @@ Mark each line Pass / Fail / Not tried, with a note. Any Fail in the "Launch-cri
 | 17 | Hosted schedule change (Wednesday or two-hour delay) shows the right Bell Work window on the iPad. Needs the authorized hosted database. | DAY-16, TCHR-07 | Yes |
 | 18 | Canvas: export the fictional weekly grades CSV and import it into a Canvas sandbox or test course (never a real gradebook during rehearsal). | GRAD-08 | No (before first grading Friday) |
 | 19 | Teacher school laptop and iPad general usability; note anything confusing. | TCHR-15 | No (record) |
+| 20 | Classroom iPad in **landscape**. While H.A.L.L.'s orientation is on screen, type a Bell Work answer, then tap outside the box (or press the keyboard's hide key) to close the keyboard. H.A.L.L. stays away and nothing covers **Submit Bell Work**. Tap Submit: the answer saves, and H.A.L.L. returns afterwards. Scroll: the Today/Character/Activities/Collection/Profile bar never hides half under the header. (Automated in Chromium and WebKit by `bell-hall-landscape-browser`; physical iPad Safari not yet tested.) | IPAD-02, IPAD-03 | Yes |
+| 21 | School laptop, Teach Live: **Student tools: on** is clearly readable (yellow button, dark text). | TCHR-15 | No (record) |
+| 22 | Sign-in Security: if any real account is listed, do the staged six-digit PIN replacement (`HOSTED_RELEASE_INSTRUCTIONS.md` §D) until the banner says every real account has a six-digit PIN. | IPAD-01 | Yes (if real accounts exist) |
 
 After the rehearsal: record the results in `docs/CLASSROOM_ACCEPTANCE_EVIDENCE.md` (Physical column) and delete any fictional rehearsal accounts that should not stay.

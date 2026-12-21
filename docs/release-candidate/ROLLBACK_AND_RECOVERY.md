@@ -3,7 +3,7 @@
 Every action here is taken by the teacher (or with their explicit authorization). Agents do not deploy, promote, roll back or touch hosted data.
 
 ## 1. Application rollback (no data change)
-- The release candidate contains no destructive migration and no change to existing columns. Every new migration only adds things (`080_student_pin_policy`, `090`, `091`).
+- The release candidate contains no destructive migration and no change to existing columns. Every new migration only adds things. From the hosted state found on 21 Dec 2026 (17 recorded), the pending set is `015`, `016`, `080_student_pin_policy`, `090` and `091`.
 - To roll back the app: in Vercel, use **Instant Rollback** to the previous production deployment. The previous code ignores the added columns and tables.
 - Student PINs: the authentication changes keep existing credential hashes. No student credential is invalidated by deploying or rolling back. Legacy PIN replacement is a separate, teacher-driven workflow, and none was performed.
 
@@ -21,3 +21,5 @@ Every action here is taken by the teacher (or with their explicit authorization)
 
 ## 4. Migration-name safety
 - If `schema_migrations` records the old Ascension names (`080_ascension_progression.sql`, `081_ascension_row_security.sql`), the app's migration runner refuses to run and changes nothing. Follow `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §6.
+
+Exact step-by-step commands for backup, restore check, migration, deployment, PIN replacement and failure recovery are in [`HOSTED_RELEASE_INSTRUCTIONS.md`](HOSTED_RELEASE_INSTRUCTIONS.md).

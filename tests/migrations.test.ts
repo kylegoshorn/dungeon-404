@@ -49,6 +49,15 @@ const PHASE1 = ['001_dungeon_core.sql', '002_live_checkpoint.sql', '003_broadcas
   '005_season_automation.sql', '006_classroom_quiet.sql', '007_lesson_library.sql', '008_bell_work.sql', '009_bell_attendance.sql',
   '010_bell_grading.sql', '050_hall_of_legends.sql', '060_crawler_intake.sql', '070_account_security.sql']
 
+// Exactly what the hosted demo database recorded at the authorized read-only check on 21 Dec 2026
+// (docs/MIGRATION_AND_DEPLOYMENT_READINESS.md §3): Phase 1 plus 011–014 (Phase 2 and Phase 3 activations).
+const HOSTED_2026_12_21 = [...PHASE1, '011_curriculum_engine.sql', '012_mission_timer.sql', '013_student_identity_minimization.sql', '014_east_time.sql'].sort()
+
+test('migrations RC: from the hosted 21 Dec state exactly 015, 016, 080, 090 and 091 are pending', () => {
+  assert.equal(HOSTED_2026_12_21.length, 17)
+  assert.deepEqual(ALL.filter(f => !HOSTED_2026_12_21.includes(f)), ['015_bell_guidance_history.sql', '016_non_bell_attendance.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'])
+})
+
 test('migrations RC: the final set is the expected 22 files in this order', () => {
   assert.deepEqual(ALL.slice(-4), ['070_account_security.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'])
   assert.equal(ALL.length, 22)
@@ -58,6 +67,7 @@ test('migrations RC: the final set is the expected 22 files in this order', () =
 for (const [label, base] of [
   ['hosted 001–004', ALL.filter(f => f < '005')],
   ['hosted Phase 1 (13 files)', PHASE1],
+  ['hosted 21 Dec 2026 (17 files)', HOSTED_2026_12_21],
   ['cockpit 001–016 + 050–070', ALL.filter(f => f < '080')],
   ['authentication 080 already applied', ALL.filter(f => f < '090')],
 ] as const) {

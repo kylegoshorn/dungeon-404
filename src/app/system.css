@@ -74,6 +74,13 @@ h2 {
 .btn.ghost {
   background: transparent;
 }
+/* A pressed ghost toggle (e.g. Teach Live "Student tools: on") keeps the standard pressed colours; the
+   transparent ghost background above would otherwise leave dark pressed text on the dark page. */
+.btn.ghost[aria-pressed='true'] {
+  background: var(--hazard);
+  border-color: var(--hazard);
+  color: #211b14;
+}
 .btn.sm {
   min-height: 44px;
 }
@@ -508,3 +515,21 @@ progress {
 /* Announcements must not intercept taps intended for the student workspace. */
 .workspace.player .toasts { pointer-events: none; }
 .workspace.player .toasts button { pointer-events: auto; }
+
+/* Student header + quick navigation stay together on tablets and larger, so the navigation is never half-hidden
+   under the sticky header (landscape iPad). Phones keep the original single sticky header. Staff layouts are
+   unchanged: the wrapper is display: contents for them. */
+.workspace-top { display: contents; }
+@media (min-width: 641px) {
+  .workspace.player .workspace-top {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--edge);
+  }
+  .workspace.player .workspace-top > .workspace-bar { position: static; }
+  html:has(.workspace.player) { scroll-padding-top: 8.5rem; }
+}
+

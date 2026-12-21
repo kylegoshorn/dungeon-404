@@ -25,7 +25,7 @@ export function SecurityClient({ rows, lockMinutes, admin, teachers, networks = 
   const needs = rows.filter(r => r.pin === 'legacy-short' || r.pin === 'unknown')
   const replace = () => {
     const n = chosen.length
-    if (!confirm(`Replace ${n} student PIN${n === 1 ? '' : 's'} with new 6-digit PINs?\n\nThe old PIN${n === 1 ? ' stops' : 's stop'} working immediately and ${n === 1 ? 'that student is' : 'those students are'} signed out on every device. XP, characters, grades and work are not changed. The new PINs are shown once on this page.`)) return
+    if (!confirm(`Replace ${n} student PIN${n === 1 ? ' with a new 6-digit PIN' : 's with new 6-digit PINs'}?\n\nThe old PIN${n === 1 ? ' stops' : 's stop'} working immediately and ${n === 1 ? 'that student is' : 'those students are'} signed out on every device. XP, characters, grades and work are not changed. The new PINs are shown once on this page.`)) return
     call('replace-codes', { studentIds: chosen, confirm: true }, r => { setCodes(r as Code[]); setChosen([]) })
   }
   return <div className="stack">
@@ -37,12 +37,12 @@ export function SecurityClient({ rows, lockMinutes, admin, teachers, networks = 
       <div className="table-wrap"><table><thead><tr><th>Student</th><th>Crawler name</th><th>New PIN</th></tr></thead><tbody>{codes.map(c => <tr key={c.id}><td>{c.name}</td><td className="mono">{c.crawler}</td><td className="mono"><strong>{c.code}</strong></td></tr>)}</tbody></table></div>
     </section>}
     <section className="panel no-print">
-      <div className="panel-title"><h2>Student PINs and lockouts</h2><span className={needs.length ? 'chip warn' : 'chip ok'} data-testid="pin-readiness">{needs.length ? `${needs.length} PIN${needs.length === 1 ? '' : 's'} need replacing` : 'Every PIN is six digits'}</span></div>
+      <div className="panel-title"><h2>Student PINs and lockouts</h2><span className={needs.length ? 'chip warn' : 'chip ok'} data-testid="pin-readiness">{needs.length ? `${needs.length} PIN${needs.length === 1 ? ' needs' : 's need'} replacing` : 'Every PIN is six digits'}</span></div>
       <p className="dim">Student PINs must be exactly six digits before classroom launch. “Needs replacing” means a 4–5 digit PIN was seen at sign-in, or the length is not known yet (never guessed from the stored hash).</p>
       <div className="row">
         <button className="btn sm ghost" onClick={() => setChosen(needs.map(r => r.id))}>Select PINs needing replacement ({needs.length})</button>
         <button className="btn sm ghost" onClick={() => setChosen([])}>Clear selection</button>
-        <button className="btn sm primary" disabled={pending || !chosen.length} onClick={replace}>Replace with new 6-digit PINs ({chosen.length})</button>
+        <button className="btn sm primary" disabled={pending || !chosen.length} onClick={replace}>{chosen.length === 1 ? 'Replace with a new 6-digit PIN (1)' : `Replace with new 6-digit PINs (${chosen.length})`}</button>
       </div>
       <div className="table-wrap"><table><thead><tr><th></th><th>Student</th><th>Crawler name</th><th>PIN</th><th>Sign-in</th><th></th></tr></thead><tbody>
         {rows.map(r => <tr key={r.id}>

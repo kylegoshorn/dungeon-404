@@ -34,6 +34,8 @@ jobs:
           - { script: unified-cockpit-browser, seed: teacher, viewport: desktop }
           - { script: unified-cockpit-browser, seed: teacher, viewport: tablet }
           - { script: lockout-recovery-browser, seed: lockout, viewport: tablet }
+          - { script: bell-hall-landscape-browser, seed: student, viewport: landscape }
+          - { script: bell-hall-landscape-browser, seed: student, viewport: portrait }
     steps:
       - uses: actions/checkout@v4
         with:

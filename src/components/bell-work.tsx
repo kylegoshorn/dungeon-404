@@ -20,6 +20,10 @@ export function BellWork(){
  useEffect(()=>{if(chosen)void refresh()},[chosen])
  useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),1000);return()=>clearInterval(timer)},[])
  useEffect(()=>()=>hall.hold('bell-work-typing',false),[])
+ // An open Bell Work with an unsent typed answer keeps H.A.L.L. waiting, so a student who taps outside the box to
+ // close the iPad keyboard never finds the announcement covering Submit Bell Work. Announcements wait; none are lost.
+ useEffect(()=>{const s=data?.session;let unsent=false;if(s&&!data.unavailable&&text.trim()&&text!==(s.response??'')){const at=Date.parse(data.now)+Math.max(0,(tick||data.clientAt)-data.clientAt),state=bellClock(at,Date.parse(s.deadline),Date.parse(s.opensAt),Date.parse(s.closesAt)).state;unsent=(state==='open'||state==='late')&&(s.disposition==='required'||s.optional)}hall.hold('bell-work-unsent',unsent)},[data,text,tick])
+ useEffect(()=>()=>hall.hold('bell-work-unsent',false),[])
  useEffect(()=>{hall.hold('bell-work-submission',busy||checking);return()=>hall.hold('bell-work-submission',false)},[busy,checking])
  if(!data||data.unavailable||!data.session)return null
  const s=data.session;sessionRef.current=s.id

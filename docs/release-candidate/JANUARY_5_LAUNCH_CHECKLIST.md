@@ -1,10 +1,19 @@
 # January 5, 2027 · Student launch checklist
 
-Only after: the independent review, explicit authorization for hosted release activity, the migration-history check, a verified backup and a passed January 4 rehearsal (every launch-critical line).
+Only after all of the following:
+- the independent review (Gemini, 21 Dec: approved, no code corrections);
+- explicit authorization for hosted release activity;
+- the migration-history check (done 21 Dec, read-only);
+- the allowlist commit;
+- a verified backup;
+- the migrations applied by the teacher (`HOSTED_RELEASE_INSTRUCTIONS.md`);
+- a passed January 4 rehearsal (every launch-critical line).
 
 ## Before school
 - [ ] Production shows the approved release commit (Vercel deployment page), promoted by the teacher, not by an agent.
 - [ ] `DEMO_MODE` and real-student settings match `docs/PRODUCTION_DATABASE_PLAN.md`. No environment variables were changed by agents.
+- [ ] Real students only after the production conversion (`PRODUCTION_DATABASE_PLAN.md` §5). On 21 Dec the hosted database was still the shared demo database (no production marker); previews must not reach real student data.
+- [ ] Sign-in Security banner: every real student account has a six-digit PIN (staged replacement done on January 4; new PIN cards printed).
 - [ ] A fresh verified backup from this morning: `bash scripts/d404-backup.sh backup weekly`.
 - [ ] The teacher can sign in, and Account Security shows no unexpected lockouts.
 - [ ] Morning Setup: today's lessons confirmed for 6th, 7th and 8th grade; the schedule type is correct (standard, Wednesday or delay).

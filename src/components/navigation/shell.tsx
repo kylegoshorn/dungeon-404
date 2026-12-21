@@ -249,6 +249,7 @@ export function WorkspaceShell({
         {menu(false)}
       </aside>
       <div className="workspace-body">
+        <div className="workspace-top">
         <header className="workspace-bar">
           <Button
             className="drawer-trigger"
@@ -315,6 +316,7 @@ export function WorkspaceShell({
         {!teacher && <nav className="student-primary" aria-label="Student quick navigation">
           {studentPrimary.map(([label, href]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
         </nav>}
+        </div>
         <main id="main" className="main">
           <nav aria-label="Breadcrumb" className="crumb">
             <Link href={scoped(home)}>{teacher ? 'Teacher' : 'Crawler'}</Link> /{' '}
