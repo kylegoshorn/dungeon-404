@@ -1,0 +1,150 @@
+name: January release candidate browser QA
+# Chromium and WebKit, desktop/tablet (teacher) and portrait/landscape (student), against a production build with
+# a fresh fictional local database per job. WebKit runs through a loopback-only TLS proxy because production session
+# cookies are Secure. No secrets, no hosted database, no deployment.
+on:
+  push:
+    branches: [feature/january-release-candidate]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rc-browser-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  DO_NOT_TRACK: '1'
+jobs:
+  workflows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        job:
+          - { script: student-ipad-browser, seed: student, viewport: portrait }
+          - { script: student-ipad-browser, seed: student, viewport: landscape }
+          - { script: prompt-a-interface, seed: student, viewport: portrait }
+          - { script: prompt-a-interface, seed: student, viewport: landscape }
+          - { script: morning-setup-browser, seed: morning, viewport: desktop }
+          - { script: morning-setup-browser, seed: morning, viewport: tablet }
+          - { script: teach-live-browser, seed: teacher, viewport: desktop }
+          - { script: teach-live-browser, seed: teacher, viewport: tablet }
+          - { script: unified-cockpit-browser, seed: teacher, viewport: desktop }
+          - { script: unified-cockpit-browser, seed: teacher, viewport: tablet }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify isolation
+        run: |
+          set -euo pipefail
+          test -z "${DATABASE_URL:-}" && test -z "${VERCEL:-}" && test ! -e .data
+          for f in .env .env.local .env.production .env.production.local; do test ! -e "$f"; done
+      - run: npm ci --no-audit --no-fund
+      - run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npm run build
+      - name: Install pinned browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Seed fictional local database
+        run: |
+          set -euo pipefail
+          seed() { env -i PATH="$PATH" HOME="$HOME" QA_FIXTURE_LOCAL=1 node --experimental-strip-types "scripts/qa/$1"; }
+          case "${{ matrix.job.seed }}" in
+            student) seed seed-browser-fixtures.ts ;;
+            morning) seed seed-morning-fixtures.ts ;;
+            teacher) seed seed-morning-fixtures.ts; seed seed-teach-live.ts ;;
+          esac
+      - name: Run ${{ matrix.job.script }} (${{ matrix.engine }}, ${{ matrix.job.viewport }})
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qa-artifacts
+          env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" NODE_ENV=production DEMO_MODE=true NEXT_TELEMETRY_DISABLED=1 \
+            node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3097 > qa-artifacts/server.log 2>&1 &
+          pid=$!
+          ready=false
+          for i in $(seq 1 120); do
+            if curl -m 5 -fsS http://127.0.0.1:3097/ >/dev/null; then ready=true; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          $ready || { echo 'Local server not ready'; exit 1; }
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/k.pem" -out "$RUNNER_TEMP/c.pem" >/dev/null 2>&1
+          env -i PATH="$PATH" HOME="$HOME" QA_TLS_KEY="$RUNNER_TEMP/k.pem" QA_TLS_CERT="$RUNNER_TEMP/c.pem" node scripts/qa/local-https-proxy.mjs &
+          proxy=$!
+          trap 'kill "$pid" "$proxy" 2>/dev/null || true' EXIT
+          base=""; [ "${{ matrix.engine }}" = webkit ] && base="https://127.0.0.1:3443"
+          timeout --signal=TERM --kill-after=10s 600s env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
+            QA_ENGINE="${{ matrix.engine }}" QA_VIEWPORT="${{ matrix.job.viewport }}" ${base:+QA_BASE=$base} \
+            node "scripts/qa/${{ matrix.job.script }}.mjs"
+      - name: Save fictional evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc-${{ matrix.job.script }}-${{ matrix.engine }}-${{ matrix.job.viewport }}
+          path: qa-artifacts
+          retention-days: 7
+          if-no-files-found: warn
+
+  ascension:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: d404test
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U d404test" --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npm run build
+      - name: Install pinned browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Fictional Ascension database (local service only)
+        run: |
+          set -euo pipefail
+          DB=postgres://d404test@localhost:55432/d404asc
+          psql postgres://d404test@localhost:55432/postgres -qc 'create database d404asc'
+          env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types -e "import('./src/lib/db.ts').then(async ({openDb,migrate})=>{const {seedAll}=await import('./src/lib/seed.ts');const db=await openDb({url:'$DB'});await migrate(db);await db.tx(q=>seedAll(q));await db.close()})"
+          psql "$DB" -qc "update students set race_id='race-slime', prefs=coalesce(prefs,'{}'::jsonb)||'{\"avatarAppearance\":\"boy\"}' where crawler_name='JellyNinja94'; update students set prefs=coalesce(prefs,'{}'::jsonb)||'{\"avatarAppearance\":\"girl\"}' where crawler_name='CosmicYeti71'"
+      - name: Ascension acceptance (${{ matrix.engine }})
+        run: |
+          set -euo pipefail
+          DB=postgres://d404test@localhost:55432/d404asc
+          env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="$DB" DEMO_MODE=true NEXT_TELEMETRY_DISABLED=1 node node_modules/next/dist/bin/next start -p 3415 > ascension-server.log 2>&1 &
+          pid=$!
+          env -i PATH="$PATH" HOME="$HOME" node scripts/ascension-e2e-tls.cjs &
+          tls=$!
+          trap 'kill "$pid" "$tls" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do curl -m 5 -fsS http://localhost:3415/ >/dev/null && break; sleep 1; done
+          env -i PATH="$PATH" HOME="$HOME" E2E_BASE=https://localhost:3416 E2E_BROWSER=${{ matrix.engine }} E2E_DATABASE_URL="$DB" node scripts/ascension-e2e.cjs
+      - name: Save fictional evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc-ascension-${{ matrix.engine }}
+          path: docs/ascension
+          retention-days: 7
+          if-no-files-found: warn

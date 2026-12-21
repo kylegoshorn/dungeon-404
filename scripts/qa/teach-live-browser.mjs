@@ -1,12 +1,18 @@
 /** Verify a private Teach Live workspace using fictional local data. */
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
 import {mkdirSync,readFileSync} from 'node:fs'
-const base='http://127.0.0.1:3097',out='qa-artifacts/teach-live',viewport=process.env.QA_VIEWPORT
+// QA_ENGINE=webkit needs QA_BASE=https://127.0.0.1:3443 (scripts/qa/local-https-proxy.mjs): production session cookies are
+// Secure and WebKit, unlike Chromium, does not treat plain-http loopback as secure.
+const engineName=process.env.QA_ENGINE??'chromium'
+if(!['chromium','webkit'].includes(engineName))throw Error('QA_ENGINE must be chromium or webkit')
+const base=process.env.QA_BASE??'http://127.0.0.1:3097'
+if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
+const out='qa-artifacts/teach-live'+(engineName==='webkit'?'/webkit':''),viewport=process.env.QA_VIEWPORT
 if(!['desktop','tablet'].includes(viewport))throw Error('Choose a viewport')
 mkdirSync(out,{recursive:true})
-const browser=await chromium.launch({headless:true})
+const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true})
 try{
- const context=await browser.newContext({viewport:viewport==='desktop'?{width:1440,height:900}:{width:1024,height:768}}),page=await context.newPage()
+ const context=await browser.newContext({ignoreHTTPSErrors:base.startsWith('https://'),viewport:viewport==='desktop'?{width:1440,height:900}:{width:1024,height:768}}),page=await context.newPage()
  page.on('dialog',dialog=>dialog.accept())
  await page.goto(base,{waitUntil:'domcontentloaded'});await page.getByRole('button',{name:'Enter as Teacher'}).click();await page.waitForURL('**/teacher**')
  if(!(await page.getByRole('link',{name:'Teach Live',exact:true}).first().getAttribute('href'))?.startsWith('/teacher/teach-live'))throw Error('Teach Live shortcut does not open the live workspace')
@@ -31,6 +37,6 @@ try{
  if(await staleHistory.getByRole('button',{name:'Undo',exact:true}).count()<2)throw Error('Fictional XP history needs two awards')
  await history.getByRole('button',{name:'Undo',exact:true}).first().click();await history.getByText('Undone',{exact:true}).waitFor();await staleHistory.getByRole('button',{name:'Undo',exact:true}).last().click();await staleHistory.getByText('XP changed in another tab. Refresh before correcting it.').waitFor();await secondTab.close()
  const sixth=readFileSync(`${out}/class-6th.txt`,'utf8');await page.goto(base+'/teacher/teach-live?c='+encodeURIComponent(sixth),{waitUntil:'domcontentloaded'});await page.getByText('Sixth grade has no Bell Work.').waitFor();await page.locator('.oasis-seat.occupied').first().click();const sixthPanel=page.getByRole('dialog',{name:'Private student tools'});await sixthPanel.getByRole('button',{name:'Absent',exact:true}).click();await sixthPanel.getByText(/absent saved/).waitFor();await page.screenshot({path:`${out}/${viewport}-sixth-attendance.png`,fullPage:true})
- const studentContext=await browser.newContext(),studentPage=await studentContext.newPage();await studentPage.goto(base,{waitUntil:'domcontentloaded'});await studentPage.locator('details.ld-all summary').click();await studentPage.getByLabel('Demonstration crawler').selectOption({index:0});await studentPage.locator('details.ld-all').getByRole('button',{name:'Enter',exact:true}).click();await studentPage.waitForURL('**/crawler**');await studentPage.goto(base+'/teacher/teach-live?c='+encodeURIComponent(classId),{waitUntil:'domcontentloaded'});if(!new URL(studentPage.url()).pathname.startsWith('/crawler'))throw Error('Student reached private Teach Live workspace');await studentContext.close()
+ const studentContext=await browser.newContext({ignoreHTTPSErrors:base.startsWith('https://')}),studentPage=await studentContext.newPage();await studentPage.goto(base,{waitUntil:'domcontentloaded'});await studentPage.locator('details.ld-all summary').click();await studentPage.getByLabel('Demonstration crawler').selectOption({index:0});await studentPage.locator('details.ld-all').getByRole('button',{name:'Enter',exact:true}).click();await studentPage.waitForURL('**/crawler**');await studentPage.goto(base+'/teacher/teach-live?c='+encodeURIComponent(classId),{waitUntil:'domcontentloaded'});if(!new URL(studentPage.url()).pathname.startsWith('/crawler'))throw Error('Student reached private Teach Live workspace');await studentContext.close()
  await context.close()
 }finally{await browser.close()}

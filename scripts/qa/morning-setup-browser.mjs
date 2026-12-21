@@ -1,14 +1,20 @@
 /** Chromium browser evidence using only the fictional local fixture. */
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
-const base='http://127.0.0.1:3097',out='qa-artifacts/morning-setup'
+// QA_ENGINE=webkit needs QA_BASE=https://127.0.0.1:3443 (scripts/qa/local-https-proxy.mjs): production session cookies are
+// Secure and WebKit, unlike Chromium, does not treat plain-http loopback as secure.
+const engineName=process.env.QA_ENGINE??'chromium'
+if(!['chromium','webkit'].includes(engineName))throw Error('QA_ENGINE must be chromium or webkit')
+const base=process.env.QA_BASE??'http://127.0.0.1:3097'
+if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
+const out='qa-artifacts/morning-setup'+(engineName==='webkit'?'/webkit':'')
 mkdirSync(out,{recursive:true})
-const browser=await chromium.launch({headless:true})
+const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true})
 try{
  const viewport=process.env.QA_VIEWPORT
  if(!['desktop','tablet'].includes(viewport))throw Error('Choose an explicit QA_VIEWPORT')
  for(const [name,width,height] of (viewport==='desktop'?[['desktop',1440,900]]:[['tablet',1024,768]])){
-  const ctx=await browser.newContext({viewport:{width,height}}),page=await ctx.newPage()
+  const ctx=await browser.newContext({ignoreHTTPSErrors:base.startsWith('https://'),viewport:{width,height}}),page=await ctx.newPage()
   page.on('dialog',dialog=>dialog.accept())
   await page.goto(base,{waitUntil:'domcontentloaded'})
   await page.getByRole('button',{name:'Enter as Teacher'}).click()
@@ -98,7 +104,7 @@ try{
   for(const [index,secret] of ['Fictional example answer','Fictional private guidance','Fictional private teacher notes','Fictional revised answer','Fictional revised guidance',...privateSentinels].entries())if(publicText?.includes(secret)||payload.includes(secret)){const pos=payload.indexOf(secret);if(pos>=0)writeFileSync(`${out}/${name}-privacy-context.txt`,payload.slice(Math.max(0,pos-500),pos+500));throw Error(`Private fixture marker ${index} appeared in ${publicText?.includes(secret)?'rendered text':'server payload'}`)}
   await projector.screenshot({path:`${out}/${name}-projector-privacy.png`,fullPage:true})
   await projector.close()
-  const studentContext=await browser.newContext({viewport:{width,height}}),studentPage=await studentContext.newPage()
+  const studentContext=await browser.newContext({ignoreHTTPSErrors:base.startsWith('https://'),viewport:{width,height}}),studentPage=await studentContext.newPage()
   await studentPage.goto(base,{waitUntil:'domcontentloaded'})
   await studentPage.locator('details.ld-all summary').click()
   await studentPage.getByLabel('Demonstration crawler').selectOption({index:0})

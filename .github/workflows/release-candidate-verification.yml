@@ -1,0 +1,123 @@
+name: January release candidate verification
+# Fictional data only, on throwaway PostgreSQL 16 service containers and embedded PGlite. No secrets, no hosted
+# database, no deployment. Every test step runs under `env -i` so no runner variable (and no credential) leaks in.
+on:
+  push:
+    branches: [feature/january-release-candidate]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rc-verification-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  DO_NOT_TRACK: '1'
+jobs:
+  isolation-and-static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refuse hosted configuration and confirm the deployment opt-outs
+        run: |
+          set -euo pipefail
+          test -z "${DATABASE_URL:-}" && test -z "${VERCEL:-}" && test ! -e .data
+          for f in .env .env.local .env.production .env.production.local; do test ! -e "$f"; done
+          node -e "const g=require('./vercel.json').git.deploymentEnabled;const need=['feature/classroom-acceptance-tests','feature/student-ipad-p2','feature/morning-setup','feature/teach-live','feature/unified-teacher-cockpit','feature/auth-p2f-implementation','feature/ascension-release-readiness','feature/january-release-candidate'];const bad=need.filter(b=>g[b]!==false);if(bad.length){console.error('deployment opt-out missing:',bad);process.exit(1)}console.log('opt-outs ok:',need.length)"
+      - run: npm ci --no-audit --no-fund
+      - name: Production dependency audit (fails on high or critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: TypeScript
+        run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npm run typecheck
+      - name: Production build (telemetry disabled)
+        run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npm run build
+
+  postgres-full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fictional_qa
+          POSTGRES_PASSWORD: fictional_local_only
+          POSTGRES_DB: fictional_qa
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U fictional_qa" --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Full regression on PostgreSQL 16 (one file at a time)
+        run: env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://fictional_qa:fictional_local_only@127.0.0.1:5432/fictional_qa NEXT_TELEMETRY_DISABLED=1 node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts
+
+  auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: d404test
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U d404test" --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: PostgreSQL authentication suite
+        run: >-
+          env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://d404test@localhost:55432/postgres
+          node --experimental-strip-types --test --test-concurrency=1
+          tests/auth-concurrency.test.ts tests/auth-p2f-production.test.ts tests/auth-p2f-hardening.test.ts
+          tests/network-recovery.test.ts tests/student-sign-in.test.ts tests/account-security.test.ts tests/east-time.test.ts
+          tests/pin-policy.test.ts tests/name-group-race.test.ts tests/classroom-acceptance-ipad.test.ts
+      - name: All eight deliberately broken variants are caught
+        if: ${{ !cancelled() }}
+        run: |
+          env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://d404test@localhost:55432/postgres \
+            node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern='mutant' \
+            tests/auth-contract-mutants.test.ts tests/name-group-race.test.ts | tee mutants.tap
+          grep -qx '# pass 8' mutants.tap && grep -qx '# fail 0' mutants.tap && grep -qx '# skipped 0' mutants.tap \
+            || { echo 'expected exactly 8 caught mutants, none failing or skipped'; exit 1; }
+      - name: Starved CPU (1 core)
+        if: ${{ !cancelled() }}
+        run: >-
+          env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=postgres://d404test@localhost:55432/postgres
+          taskset -c 0 node --experimental-strip-types --test --test-concurrency=1
+          --test-name-pattern='mixed above the limit|network saturation|12 simultaneous wrong PINs|400 simultaneous wrong PINs|burst at the edge|race 6'
+          tests/auth-concurrency.test.ts tests/name-group-race.test.ts
+
+  pglite-full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Full regression on embedded PGlite
+        run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 npm test
+      - name: Pre-migration compatibility (schema without the Ascension migrations)
+        run: env -i PATH="$PATH" HOME="$HOME" D404_TEST_WITHOUT_ASCENSION=1 node --experimental-strip-types --test --test-concurrency=1 tests/bell-work*.test.ts tests/cfu*.test.ts tests/weekly-*.test.ts tests/engine*.test.ts tests/season*.test.ts
