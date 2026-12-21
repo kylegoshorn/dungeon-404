@@ -4,7 +4,7 @@ Purpose: the physical checks that automated tests cannot replace. Use fictional 
 Prerequisites:
 - the hosted release has been separately authorized;
 - the read-only migration-history check is done (21 Dec 2026: 17 migrations, `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §3a);
-- the teacher has confirmed the `011`–`014` activations, and the reviewed `hosted-upgrade.sh` allowlist commit exists;
+- the `011`–`014` activations are confirmed (16 Dec) and `scripts/hosted-upgrade.sh` is finalized for the 17-file baseline (done 21 Dec);
 - a verified encrypted backup exists, and the migrations and staging build follow `HOSTED_RELEASE_INSTRUCTIONS.md` §A–§C.
 Mark each line Pass / Fail / Not tried, with a note. Any Fail in the "Launch-critical" column means do not launch students on January 5 without a fix or a workaround.
 

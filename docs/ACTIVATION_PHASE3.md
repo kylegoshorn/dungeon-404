@@ -1,12 +1,12 @@
 # Phase 3 activation on your Mac: migrations 013 and 014
 
-**Status:** prepared and rehearsed. **Not applied anywhere hosted.** It needs its own approval, and only after Phase 2 is complete.
+**Status (21 Dec 2026): APPLIED on 16 Dec 2026, 00:20 UTC** (teacher-confirmed; the read-only check on 21 Dec found `013` and `014` recorded with matching hashes and schema). Do not run it again. The next hosted step is `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md`. The text below is the historical record.
 
 | Phase | Applies | Runs from | Approval |
 |---|---|---|---|
 | 1 · Sprint 17 | 005–010, 050, 060, 070 | `181190b` | ✅ applied 15 Dec 2026 |
-| 2 · Sprint 18 | **011 and 012 only** | `576a381` | needs its own approval (`ACTIVATION.md`) |
-| **3 · identity + East Time** | **013** (structured names: `students.first_name`, `students.last_initial`, `identity_policy`) and **014** (8 `east_time_*` tables; the `team_teacher` role) | commit **`b38c650`** (pinned; checked out in its own temporary worktree) | **needs its own, separate approval** |
+| 2 · Sprint 18 | **011 and 012 only** | `576a381` | ✅ applied 16 Dec 2026 (00:18 UTC) |
+| **3 · identity + East Time** | **013** (structured names: `students.first_name`, `students.last_initial`, `identity_policy`) and **014** (8 `east_time_*` tables; the `team_teacher` role) | commit **`b38c650`** (pinned; checked out in its own temporary worktree) | ✅ applied 16 Dec 2026 (00:20 UTC) |
 
 Phase 2 is unchanged and still pinned to `576a381`. That commit holds exactly 15 migration files, so **Phase 2 cannot apply 013 or 014**. Phase 3 refuses to start until the hosted database holds exactly those 15.
 

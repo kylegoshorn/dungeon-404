@@ -1,10 +1,11 @@
 # Migration and deployment readiness · January release candidate
 
-Branch: `feature/january-release-candidate`. Last updated: 21 December 2026 (after the read-only hosted inspection).
+Branch: `feature/january-release-candidate`. Last updated: 21 December 2026 (allowlist finalized after the teacher confirmed the `011`–`014` activations).
 
 **Status (21 Dec 2026, after the authorized read-only inspection):**
 - **Migration numbering: CONFIRMED SAFE.** `080_student_pin_policy.sql`, `090_ascension_progression.sql` and `091_ascension_row_security.sql` are retained. None of the `08x` files, nor the old Ascension names, is recorded anywhere hosted.
-- **`hosted-upgrade.sh` allowlist: HELD.** The hosted history holds four migrations (`011`–`014`) that this document expected to be absent, and that the repository's activation records still describe as "not applied anywhere hosted". They match the repository's files and pinned hashes, and the schema matches them exactly. The release brief says to stop on unexpected history, so the allowlist commit waits until the teacher confirms that they ran the Phase 2 and Phase 3 activations (§3a).
+- **Hosted baseline: 17 migrations, VERIFIED.** `001`–`014`, `050`, `060`, `070`. The read-only inspection found `011`–`014` recorded; the teacher then confirmed from the 15–16 December conversation records that they ran the Phase 2 activation (`011`+`012`, 16 Dec 00:18 UTC, total 15) and the Phase 3 activation (`013`+`014`, 16 Dec 00:20 UTC, total 17). Files, hashes and schema all match (§3a). `011`–`014` are preserved as already applied and are never run again.
+- **`hosted-upgrade.sh` allowlist: FINALIZED (§8).** It applies exactly `015`, `016`, `080`, `090` and `091` on top of that baseline and refuses anything else. Rehearsed on isolated PostgreSQL 17 from the exact 17-file state: 28 checks passed, 0 failed. It has **not** been run against the hosted database.
 
 No hosted write, migration or schema change was made. No student record, grade, credential, PIN or personal information was queried.
 
@@ -124,24 +125,42 @@ Each upgrade preserves students, XP, accounts and password hashes, creates both 
 
 `tests/ascension-integration.test.ts` (`D404_TEST_WITHOUT_ASCENSION=1` path) also confirms that XP awards, corrections and season resets keep working before the Ascension migrations exist (rollout safety).
 
-## 8. hosted-upgrade.sh allowlist (held; proposed values below)
+## 8. hosted-upgrade.sh allowlist (finalized; not run against hosted)
 
-**Not changed in this commit.** `APPROVED` still ends at `070_account_security.sql`. The script still stops at its hash check ("unapproved migration file(s) present") before connecting to anything. Fail-closed behaviour is preserved.
+The teacher confirmed the Phase 2 and Phase 3 activations on 21 Dec 2026, so the script now targets the verified 17-file baseline. Nothing was run against the hosted database.
 
-**It will be updated once the teacher confirms the `011`–`014` activations (§3a).** The reviewed commit must:
-1. Change the baseline from `001`–`004` to the 17 hosted files (`BASE_MIGRATIONS`). The script's `prepare` refuses any history other than its baseline, and the rehearsal asserts the exact applied set.
-2. Add to `APPROVED` (SHA-256, first 12 hex characters, computed from this commit):
-   - `015_bell_guidance_history.sql:6eafe1d6435a`
-   - `016_non_bell_attendance.sql:9055ae5755c6`
-   - `080_student_pin_policy.sql:f9b5b0ec1160`
-   - `090_ascension_progression.sql:905d5fd550f0`
-   - `091_ascension_row_security.sql:9a069567ab7a`
-   
-   It keeps the hashes of the already-applied `011`–`014` (`750fe6685e9a`, `6c7610173f76`, `40e12b1b5438`, `60ca07de3954`) as baseline checks.
-3. Extend `NEW_TABLES` with:
-   - `bell_guidance_revisions`, `classroom_non_bell_attendance`, `ascension_progress` and `ascension_events`;
-   - post-checks for `app_users.pin_six_digit_at` and 22 recorded migrations.
-4. Be rehearsed with `D404_TEST_DATABASE_URL` on isolated PostgreSQL 17, starting from the exact 17-file state, and from an unexpected history to prove it still refuses.
+**What the script checks before it connects (checkout):**
+- SHA-256 (first 12 hex) of all 22 files: the 17 already applied (including `011` `750fe6685e9a`, `012` `6c7610173f76`, `013` `40e12b1b5438`, `014` `60ca07de3954`) and the five approved:
+  - `015_bell_guidance_history.sql:6eafe1d6435a`
+  - `016_non_bell_attendance.sql:9055ae5755c6`
+  - `080_student_pin_policy.sql:f9b5b0ec1160`
+  - `090_ascension_progression.sql:905d5fd550f0`
+  - `091_ascension_row_security.sql:9a069567ab7a`
+- No missing file and no extra file in `db/migrations` (an old `080_ascension_progression.sql` / `081_ascension_row_security.sql` is refused as an extra file).
+
+**What `prepare` checks on the database (read-only, then on a local restored copy):**
+- `schema_migrations` holds exactly the 17 baseline names; old Ascension names are refused.
+- Only demo accounts exist.
+- All 46 baseline tables exist (Phase 1's 29, `011`'s 7, `mission_timers`, `identity_policy`, the 8 `east_time_*` tables).
+- None of the four new tables and no `pin_six_digit_at` column exists yet (an unrecorded manual object is refused).
+- Every public table has RLS, `anon`/`authenticated` hold no grants and no policies exist.
+- It takes its own backup, restores it locally, compares a per-table content fingerprint, then applies the five files to the restored copy and verifies the result.
+
+**What `migrate` checks after the app's runner applies the files:**
+- exactly 22 recorded, and the runner reports only the five files as applied;
+- the 46 + 4 tables exist, all with RLS, no client grants and no policies;
+- `app_users.pin_six_digit_at` and its index exist, set on 0 accounts (no PIN is assumed six digits);
+- the account-security columns are present, with no forced changes;
+- an Ascension progress row exists for every student (the `090` backfill);
+- every pre-existing table is identical, row by row (content fingerprint, excluding only the new column).
+
+It refuses to run `migrate` without a fresh `prepare`, after a content-only edit, or a second time on a used prepare. Once upgraded, `prepare` refuses (the history is no longer the baseline). Read-only pre/post checks: `db/ops/rc-hosted-precheck.sql`, `db/ops/rc-hosted-postcheck.sql`.
+
+**Rehearsal (`scripts/rehearse-hosted-upgrade.sh`, isolated PostgreSQL 17, 21 Dec 2026): 28 passed, 0 failed.**
+- The stand-in was built the way hosted was: `001`–`013` state, fictional classroom history from the Phase 1 fixture pinned at `b38c650`, then `014`/`050`/`060`/`070` to the exact 17 files, with RLS on `schema_migrations` as on hosted.
+- Checkout refusals: non-local test URL, edited `090`, edited already-applied `013`, extra `092`, missing `091`, old colliding filename.
+- History refusals: 13-file history, recorded old Ascension name, unrecorded manual object, non-demo account; afterwards the stand-in still held its 17 records.
+- Upgrade: exactly the five files applied; every existing table identical row by row; the 17 baseline rows of `schema_migrations` (name and `applied_at`) unchanged, so nothing already applied ran again; 22 recorded; `pin_six_digit_at` on 0 accounts; Ascension rows = students; the app runner then reports nothing pending; a reused prepare and a second prepare are refused.
 
 ## 9. Deployment safety in this branch
 

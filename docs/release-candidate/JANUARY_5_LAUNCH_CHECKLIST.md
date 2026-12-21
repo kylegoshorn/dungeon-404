@@ -4,7 +4,7 @@ Only after all of the following:
 - the independent review (Gemini, 21 Dec: approved, no code corrections);
 - explicit authorization for hosted release activity;
 - the migration-history check (done 21 Dec, read-only);
-- the allowlist commit;
+- the finalized `hosted-upgrade.sh` (done 21 Dec, rehearsed 28/28);
 - a verified backup;
 - the migrations applied by the teacher (`HOSTED_RELEASE_INSTRUCTIONS.md`);
 - a passed January 4 rehearsal (every launch-critical line).

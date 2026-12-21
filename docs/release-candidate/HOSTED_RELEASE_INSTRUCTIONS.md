@@ -21,7 +21,7 @@ Sources reviewed for this document:
 | Release candidate | Both `main` and `staging` are ancestors, so either can be **fast-forwarded** to the release candidate. No merge commit is needed. |
 | Vercel variables | `DATABASE_URL` has separate Production and Preview entries, created in the same action and never edited. `AUTO_MIGRATE=false` and `DEMO_MODE=true` apply to both. |
 
-**Gate before any of this:** the migration allowlist in `scripts/hosted-upgrade.sh` is not updated yet (`docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §8). The script refuses to run until it is. Step B cannot start before that reviewed commit exists.
+**Migration script status:** `scripts/hosted-upgrade.sh` is finalized for this exact 17-file baseline (the teacher confirmed the 16 Dec Phase 2 and Phase 3 activations) and rehearsed on isolated PostgreSQL 17: 28 checks passed, 0 failed (`docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §8). It has not been run against the hosted database. Running it needs the teacher's own written approval.
 
 ## A. Verified encrypted backup (teacher's Mac, ≈ 5 minutes, outside class time)
 
@@ -51,12 +51,12 @@ bash scripts/d404-backup.sh backup pre-release
    `verify` checks the checksum, decrypts, restores and compares with the fingerprint saved at backup time.
 3. Keep this backup for at least 30 days. Never copy the decrypted dump outside the encrypted image. Never upload it anywhere.
 
-## B. Apply the approved migrations (only after B0 and a written approval)
+## B. Apply the approved migrations (only after step A and a written approval)
 
-**B0.** A reviewed commit updates `scripts/hosted-upgrade.sh` for the 17-migration hosted baseline:
-- `APPROVED`: add `015`, `016`, `080`, `090` and `091` with their SHA-256 prefixes (`docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §8);
-- `ALL_MIGRATIONS` and `NEW_TABLES` updated to match;
-- rehearsed on isolated PostgreSQL 17 from the exact hosted set.
+Optional, recommended once on the Mac before the real run (local throwaway PostgreSQL only, never the hosted database):
+```
+bash scripts/rehearse-hosted-upgrade.sh     # must end: 28 passed, 0 failed
+```
 
 Then:
 
@@ -65,6 +65,9 @@ cd ~/dungeon-404 && git checkout <approved release commit>
 bash scripts/hosted-upgrade.sh prepare      # verifies hashes, takes its own verified backup, restore-tests, rehearses locally
 bash scripts/hosted-upgrade.sh migrate      # asks you to type  MIGRATE jlcadmjgqupqjjjfajma
 ```
+
+- Success ends with `MIGRATION APPLIED AND VERIFIED (22 migrations)`. Any line starting `✘ STOPPED` means nothing further was done: keep the output and do not retry by hand.
+- `prepare` refuses any history other than the 17 files, any non-demo account, and any object a pending file would create. If it refuses, stop and send the message to Claude.
 
 - Use **only** the app's runner, which the script calls as `npm run db:migrate`. Never use the Supabase dashboard's migration tool or `apply_migration`: those record history in a different table.
 - All pending files run in **one transaction** under an advisory lock. A failure records nothing and changes nothing. If it fails: stop, keep the output, do not retry by hand.

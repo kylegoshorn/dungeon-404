@@ -1,5 +1,7 @@
 # Activating the hosted demo database: two phases
 
+**Update (21 Dec 2026): Phases 1, 2 and 3 are all complete.** The teacher confirmed from the conversation records that Phase 2 (`011`+`012`, 16 Dec 00:18 UTC, 15 recorded) and Phase 3 (`013`+`014`, 16 Dec 00:20 UTC, 17 recorded) were applied. An authorized read-only check on 21 Dec found exactly those 17 migrations, with files, hashes and schema matching. The next (and only) hosted step is the January release candidate upgrade in `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md`. Do not run `scripts/activate.sh` phases again. The text below is the historical record.
+
 **Status (15 Dec 2026): Phase 1 is complete.** The teacher ran `phase1 prepare` and `phase1 migrate`. A read-only check by Claude confirms the hosted demo database (Supabase project `jlcadmjgqupqjjjfajma`) holds exactly the 13 Sprint 17 migrations: 68 tables, RLS everywhere, no Data API grants, 75/75 enrollment history.
 
 **Phase 2 is ready and waiting for its own approval.** The Sprint 18 features (curriculum engine, Mission Timer) show "Unavailable · migration … requires approval" until then. In the rehearsal, Phase 2 runs over real-looking classroom history:

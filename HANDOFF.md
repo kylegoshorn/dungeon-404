@@ -1,3 +1,43 @@
+# January release preparation — FINAL checkpoint and development freeze (December 21, 2026)
+
+Branch `feature/january-release-candidate`, on top of the approved checkpoint `2391243` (Gemini independent review: approved, no mandatory code corrections). **Dungeon 404 development is now frozen.** Not merged into `main`. No deployment or preview. No hosted write or migration.
+
+## What this release preparation did
+- **Review polish (Gemini L-1, L-2, I-1):**
+  - Student tools toggle has a visible pressed state (contrast checked ≥ 4.5:1 in the browser test).
+  - Landscape iPad: the student nav stays on top while scrolling, and H.A.L.L. toasts are held while a Bell Work answer is unsent, so they never cover Submit (`scripts/qa/bell-hall-landscape-browser.mjs`).
+  - Singular/plural grammar on the PIN replacement page.
+- **Read-only hosted inspection (Supabase `jlcadmjgqupqjjjfajma`, still the demo database):** 17 recorded migrations (`001`–`014`, `050`, `060`, `070`); nothing at or above `071`; no Ascension tables; no PIN column; 85 public tables, all with RLS. No student record, PIN or credential was queried.
+- **Hosted baseline confirmed by the teacher:** Phase 2 (`011`+`012`, 16 Dec 00:18 UTC) and Phase 3 (`013`+`014`, 16 Dec 00:20 UTC). Preserved as already applied.
+- **`scripts/hosted-upgrade.sh` finalized** for that 17-file baseline. It applies only `015`, `016`, `080_student_pin_policy`, `090_ascension_progression` and `091_ascension_row_security`, after SHA-256 checks of all 22 files, and refuses any other history, extra/missing/edited file, non-demo account or unrecorded object. Details: `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §8.
+- **Hosted release instructions:** `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md` (backup, migrate, deploy, staged PIN replacement, recovery).
+
+## Verification (Node 22, fictional data, local)
+| Check | Result |
+|---|---|
+| Hosted-upgrade rehearsal from the exact 17-file state, isolated PostgreSQL 17 (`scripts/rehearse-hosted-upgrade.sh`) | 28 passed, 0 failed (6 checkout refusals, 4 history refusals, exactly 5 applied, none of the 17 re-run, every existing table identical row by row) |
+| Full regression, isolated PostgreSQL 16 | 556 tests: 526 pass, 0 fail, 22 skipped (opt-in benchmarks), 8 TODO |
+| Full regression, PGlite | 556 tests: 479 pass, 0 fail, 69 skipped (PostgreSQL-only), 8 TODO |
+| Migration suite incl. "hosted 21 Dec 2026 (17 files)" upgrade | 10/10 (PG16 and PGlite) |
+| Authentication suite, PG16 | 119/119 |
+| Authentication mutants | 8/8 caught |
+| Starved CPU (1 core) | 6/6 |
+| TypeScript / production build (telemetry disabled) | pass / pass |
+| `npm audit --omit=dev --audit-level=high` / `npm audit` | 0 / 0 vulnerabilities |
+| Browser matrix, Chromium + WebKit | 26/26 jobs (student iPad portrait/landscape, prompt A, morning, teach live, unified cockpit, lockout, landscape Bell Work + H.A.L.L.) |
+
+Not verified: physical iPad Safari, VoiceOver, physical projector, school Wi-Fi, classroom audio, real Canvas import. These are for the January 4 rehearsal.
+
+## Remaining operational gates (each needs the teacher's explicit approval)
+1. Authorization for hosted release activity.
+2. Verified encrypted backup on the teacher's Mac (`HOSTED_RELEASE_INSTRUCTIONS.md` §A).
+3. The teacher runs `bash scripts/hosted-upgrade.sh prepare` then `migrate` (§B). Claude does not run it.
+4. `main` / staging fast-forward and deployment authorization (§C).
+5. Production conversion (separate database) before any real roster (`docs/PRODUCTION_DATABASE_PLAN.md`).
+6. The January 4 physical rehearsal (`docs/release-candidate/JANUARY_4_REHEARSAL_CHECKLIST.md`).
+7. Staged replacement of any real legacy PINs (§D); never all at once.
+8. `npm audit signatures` on the teacher's Mac (this container cannot reach the signature endpoint).
+
 # January release candidate (December 21, 2026)
 
 Branch `feature/january-release-candidate`. It integrates Unified Teacher Cockpit `b9d49ca` (which already contains Student iPad `4d6b3a8`, Morning Setup `cc14605` and Teach Live `be4e841`), Authentication `b59c065` and Ascension `1806d75`.

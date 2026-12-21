@@ -4,11 +4,11 @@ Branch: `feature/january-release-candidate` (not merged; not deployed). Student 
 
 **Verdict (21 Dec 2026, release preparation):**
 - **Release candidate approved.** Gemini's independent review approved `2391243` with zero mandatory code corrections.
-- **Release preparation complete.** This covers the three review polish items, the regression coverage, the hosted release instructions and the read-only migration-history inspection.
+- **Release preparation complete.** This covers the three review polish items, the regression coverage, the hosted release instructions, the read-only migration-history inspection and the finalized `hosted-upgrade.sh` (17-file baseline confirmed by the teacher; rehearsed on isolated PostgreSQL 17, 28/28).
 - **Development is frozen** pending explicit hosted-release authorization.
 - **Not yet released.** Remaining gates (exact list in `HANDOFF.md`):
-  1. teacher confirmation of the `011`–`014` hosted activations, then the reviewed `hosted-upgrade.sh` allowlist commit;
-  2. verified encrypted backup and migration, run by the teacher;
+  1. explicit authorization for hosted release activity;
+  2. verified encrypted backup and migration (`hosted-upgrade.sh prepare` / `migrate`), run by the teacher;
   3. production conversion before any real roster;
   4. main and deployment authorization;
   5. the January 4 physical rehearsal;
@@ -86,7 +86,7 @@ See `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §3a. The authorized read-only 
 
 The numbering is **confirmed**: `080_student_pin_policy`, `090` and `091` are kept.
 
-The pending set is `015`, `016`, `080`, `090` and `091`, tested from that exact state. The `hosted-upgrade.sh` allowlist is **held**, because `011`–`014` were not expected by the reviewed plan. It fails closed meanwhile.
+The teacher confirmed that `011`–`014` came from the Phase 2 and Phase 3 activations of 16 Dec (00:18 and 00:20 UTC); they are preserved as already applied. The pending set is `015`, `016`, `080`, `090` and `091`. `scripts/hosted-upgrade.sh` is finalized for exactly that step and rehearsed from the exact 17-file state on isolated PostgreSQL 17 (`scripts/rehearse-hosted-upgrade.sh`: 28 passed, 0 failed; no already-applied migration ran again). It has not been run against the hosted database.
 
 Hosted release steps: `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md`.
 

@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
-# Dungeon 404 · guarded hosted upgrade (docs/HOSTED_UPGRADE_RUNBOOK.md).
+# Dungeon 404 · guarded hosted upgrade for the January release candidate
+# (docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md).
+#
+# Baseline: the 17 migrations recorded on the hosted demo database at the authorized read-only check of
+# 21 Dec 2026: 001–014, 050, 060, 070 (Phase 1 on 15 Dec; Phase 2 and Phase 3 on 16 Dec UTC, confirmed by the
+# teacher). See docs/MIGRATION_AND_DEPLOYMENT_READINESS.md §3a. This script applies exactly five additive files
+# on top of that baseline and refuses any other history:
+#   015_bell_guidance_history, 016_non_bell_attendance, 080_student_pin_policy,
+#   090_ascension_progression, 091_ascension_row_security.
+# Phase 1 used the earlier version of this script, pinned at 181190b by scripts/activate.sh; that is unchanged.
 #
 # Run by the teacher, on their own computer, from the repository checkout of the approved commit.
 #   bash scripts/hosted-upgrade.sh prepare   # checks, backup, local restore + fingerprint match, rehearsal
@@ -8,15 +17,25 @@
 # The connection string is typed at a hidden prompt, kept only in this process, never printed, never written
 # to disk. Backups go to ~/dungeon404-backups (outside the repository), readable only by you.
 # Needs: PostgreSQL 17 tools (pg_dump, pg_restore, psql, initdb, pg_ctl), Node 22 and `npm ci` already run.
+# Rehearsal on throwaway local PostgreSQL: bash scripts/rehearse-hosted-upgrade.sh
 set -euo pipefail
 umask 077   # everything this script writes is readable only by you
 
 PROJECT_REF=jlcadmjgqupqjjjfajma
 OASIS_REF=atizmtqwmhjtdhqqduya
-APPROVED="005_season_automation.sql:45241b51b25d 006_classroom_quiet.sql:c0d86b0c135a 007_lesson_library.sql:920a7f8f32ad 008_bell_work.sql:6f15c97e8bcd 009_bell_attendance.sql:5c022f278f58 010_bell_grading.sql:0e49a6d01948 050_hall_of_legends.sql:a4247b276b27 060_crawler_intake.sql:c41a7aadb777 070_account_security.sql:087a416d058d"
-BASE_MIGRATIONS="001_dungeon_core.sql,002_live_checkpoint.sql,003_broadcast_room.sql,004_weekly_xp_import.sql"
-ALL_MIGRATIONS="$BASE_MIGRATIONS,005_season_automation.sql,006_classroom_quiet.sql,007_lesson_library.sql,008_bell_work.sql,009_bell_attendance.sql,010_bell_grading.sql,050_hall_of_legends.sql,060_crawler_intake.sql,070_account_security.sql"
-NEW_TABLES="'season_calendars','season_deliveries','classroom_presentation','lesson_templates','classroom_lessons','classroom_schedules','bell_sessions','bell_roster','bell_responses','bell_response_revisions','bell_attendance','bell_checkins','bell_makeups','grading_policies','bell_evaluations','bell_week_grades','bell_review_flags','grading_batches','bell_suggestions','canvas_exports','recognition_settings','recognition_prefs','weekly_awards','recognition_dismissals','showcase_entries','enrollment_history','student_contacts','roster_imports','quarter_plans'"
+# Already applied on hosted (SHA-256, first 12 hex). Checked so the checkout matches what the database recorded.
+BASELINE_HASHES="001_dungeon_core.sql:1b103f6a3224 002_live_checkpoint.sql:8acc9e9dd67b 003_broadcast_room.sql:183fb2e4bdf3 004_weekly_xp_import.sql:25a2b0faed58 005_season_automation.sql:45241b51b25d 006_classroom_quiet.sql:c0d86b0c135a 007_lesson_library.sql:920a7f8f32ad 008_bell_work.sql:6f15c97e8bcd 009_bell_attendance.sql:5c022f278f58 010_bell_grading.sql:0e49a6d01948 011_curriculum_engine.sql:750fe6685e9a 012_mission_timer.sql:6c7610173f76 013_student_identity_minimization.sql:40e12b1b5438 014_east_time.sql:60ca07de3954 050_hall_of_legends.sql:a4247b276b27 060_crawler_intake.sql:c41a7aadb777 070_account_security.sql:087a416d058d"
+# The only files this script may apply.
+APPROVED="015_bell_guidance_history.sql:6eafe1d6435a 016_non_bell_attendance.sql:9055ae5755c6 080_student_pin_policy.sql:f9b5b0ec1160 090_ascension_progression.sql:905d5fd550f0 091_ascension_row_security.sql:9a069567ab7a"
+BASE_MIGRATIONS="001_dungeon_core.sql,002_live_checkpoint.sql,003_broadcast_room.sql,004_weekly_xp_import.sql,005_season_automation.sql,006_classroom_quiet.sql,007_lesson_library.sql,008_bell_work.sql,009_bell_attendance.sql,010_bell_grading.sql,011_curriculum_engine.sql,012_mission_timer.sql,013_student_identity_minimization.sql,014_east_time.sql,050_hall_of_legends.sql,060_crawler_intake.sql,070_account_security.sql"
+PENDING_MIGRATIONS="015_bell_guidance_history.sql,016_non_bell_attendance.sql,080_student_pin_policy.sql,090_ascension_progression.sql,091_ascension_row_security.sql"
+ALL_MIGRATIONS="001_dungeon_core.sql,002_live_checkpoint.sql,003_broadcast_room.sql,004_weekly_xp_import.sql,005_season_automation.sql,006_classroom_quiet.sql,007_lesson_library.sql,008_bell_work.sql,009_bell_attendance.sql,010_bell_grading.sql,011_curriculum_engine.sql,012_mission_timer.sql,013_student_identity_minimization.sql,014_east_time.sql,015_bell_guidance_history.sql,016_non_bell_attendance.sql,050_hall_of_legends.sql,060_crawler_intake.sql,070_account_security.sql,080_student_pin_policy.sql,090_ascension_progression.sql,091_ascension_row_security.sql"
+# Tables the baseline must already have: Phase 1 (29) + 011 (7) + 012 (1) + 013 (1) + 014 (8) = 46.
+BASE_TABLES="'season_calendars','season_deliveries','classroom_presentation','lesson_templates','classroom_lessons','classroom_schedules','bell_sessions','bell_roster','bell_responses','bell_response_revisions','bell_attendance','bell_checkins','bell_makeups','grading_policies','bell_evaluations','bell_week_grades','bell_review_flags','grading_batches','bell_suggestions','canvas_exports','recognition_settings','recognition_prefs','weekly_awards','recognition_dismissals','showcase_entries','enrollment_history','student_contacts','roster_imports','quarter_plans','curriculum_imports','curriculum_quarters','curriculum_items','curriculum_item_versions','pacing_plans','pacing_entries','curriculum_links','mission_timers','identity_policy','east_time_teams','east_time_teachers','east_time_team_teachers','east_time_members','east_time_reports','east_time_notifications','east_time_mail','east_time_nonces'"
+BASE_TABLE_COUNT=46
+# Tables the five approved files create: none may exist before, all must exist after.
+NEW_TABLES="'bell_guidance_revisions','classroom_non_bell_attendance','ascension_progress','ascension_events'"
+NEW_TABLE_COUNT=4
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${D404_BACKUP_DIR:-$HOME/dungeon404-backups}
@@ -36,15 +55,16 @@ check_tools() {
 }
 
 check_hashes() {
-  local f h actual
-  for pair in $APPROVED; do
+  local f h actual pair
+  for pair in $BASELINE_HASHES $APPROVED; do
     f=${pair%%:*}; h=${pair##*:}
+    [ -f "$ROOT/db/migrations/$f" ] || die "$f is missing from this checkout."
     actual=$( (sha256sum "$ROOT/db/migrations/$f" 2>/dev/null || shasum -a 256 "$ROOT/db/migrations/$f") | cut -c1-12)
     [ "$actual" = "$h" ] || die "$f hash $actual does not match the approved $h."
   done
-  local extra; extra=$(ls "$ROOT/db/migrations" | grep -E '\.sql$' | grep -vE "^(${BASE_MIGRATIONS//,/|}|${ALL_MIGRATIONS//,/|})$" || true)
+  local extra; extra=$(ls "$ROOT/db/migrations" | grep -E '\.sql$' | grep -vxE "${ALL_MIGRATIONS//,/|}" || true)
   [ -z "$extra" ] || die "unapproved migration file(s) present: $extra"
-  ok "the 9 approved migration files match their SHA-256 prefixes; no other pending files"
+  ok "the 17 applied baseline files and the 5 approved files match their SHA-256 prefixes; no other migration files"
 }
 
 ask_url() {
@@ -64,57 +84,88 @@ ask_url() {
 
 q() { PGCONNECT_TIMEOUT=15 psql "$1" -X -q -At -v ON_ERROR_STOP=1 -c "$2"; }
 
-# One line describing the data that must never change: counts and checksums of the existing records,
-# including account credentials (so existing sign-ins keep working).
-FINGERPRINT_SQL="select concat_ws(' ',
-  'users=' || (select count(*) from app_users),
-  'students=' || (select count(*) from students),
-  'classrooms=' || (select count(*) from classrooms),
-  'xp_events=' || (select count(*) from xp_events),
-  'inventory=' || (select count(*) from inventory),
-  'achievements=' || (select count(*) from achievements_earned),
-  'live_responses=' || (select count(*) from live_responses),
-  'content=' || (select count(*) from content),
-  'students_md5=' || (select md5(string_agg(concat_ws('|', user_id, real_name, crawler_name, classroom_id, xp, lifetime_xp, level, student_code), ',' order by user_id)) from students),
-  'xp_md5=' || (select md5(string_agg(concat_ws('|', id, student_id, delta, resulting_xp), ',' order by id)) from xp_events),
-  'accounts_md5=' || (select md5(string_agg(concat_ws('|', id, role, username, password_hash, is_demo, active), ',' order by id)) from app_users))"
-fingerprint() { q "$1" "$FINGERPRINT_SQL"; }
+# The data that must never change: for every table that exists before the upgrade, its row count and a checksum
+# of the full contents of every row (account credentials included, so existing sign-ins keep working). The one
+# column the upgrade adds to an existing table (app_users.pin_six_digit_at, null for existing rows) is left out
+# so before and after compare like for like. The four new tables are not part of it.
+FP_ROW="md5((to_jsonb(t) - 'pin_six_digit_at')::text)"
+fingerprint() {
+  local sel
+  sel=$(q "$1" "select string_agg(format('select %L || ''='' || count(*) || '':'' || coalesce(md5(string_agg(%s, '''' order by %s)), ''-'') from public.%I t', tablename, \$r\$$FP_ROW\$r\$, \$r\$$FP_ROW\$r\$, tablename), ' union all ' order by tablename)
+    from pg_tables where schemaname='public' and tablename <> 'schema_migrations' and tablename not in ($NEW_TABLES)")
+  [ -n "$sel" ] || die "could not list the existing tables."
+  q "$1" "set timezone to 'UTC'; set datestyle to 'ISO, YMD'; set intervalstyle to 'postgres'; set extra_float_digits to 3; select string_agg(x, ' ' order by x) from ($sel) f(x)"
+}
+tables_in() { printf '%s' "$1" | wc -w | tr -d ' '; }
 
-pre_state() {   # migrations|non_demo|new_tables|cols070|no_rls|grants
+pre_state() {   # migrations|non_demo|base_tables|new_tables|pin_column|pin_index|cols070|no_rls|grants
   q "$1" "select concat_ws('|',
     (select string_agg(name, ',' order by name) from schema_migrations),
     (select count(*) from app_users where not is_demo or (username !~ '^demo\.' and role <> 'student')),
+    (select count(*) from pg_tables where schemaname='public' and tablename in ($BASE_TABLES)),
     (select count(*) from pg_tables where schemaname='public' and tablename in ($NEW_TABLES)),
+    (select count(*) from information_schema.columns where table_schema='public' and table_name='app_users' and column_name='pin_six_digit_at'),
+    (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='app_users_pin_unknown'),
     (select count(*) from information_schema.columns where table_schema='public' and table_name='app_users' and column_name in ('short_code_seen_at','must_change_password','credential_changed_at')),
     (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity and c.relname<>'schema_migrations'),
     (select count(*) from information_schema.role_table_grants where table_schema='public' and grantee in ('anon','authenticated')))"
 }
 
+check_baseline() {   # $1 url, $2 label: refuses anything but the exact verified 17-migration state
+  local st migs nondemo base new pincol pinidx cols norls grants
+  st=$(pre_state "$1")
+  IFS='|' read -r migs nondemo base new pincol pinidx cols norls grants <<<"$st"
+  case ",$migs," in *,080_ascension_progression.sql,*|*,081_ascension_row_security.sql,*)
+    die "$2: the pre-integration Ascension names are recorded. Follow docs/MIGRATION_AND_DEPLOYMENT_READINESS.md §6; never rename an applied migration.";; esac
+  [ "$migs" = "$BASE_MIGRATIONS" ] || die "$2: migration history is '$migs', expected exactly the 17 verified baseline files (001–014, 050, 060, 070)."
+  ok "$2: migration history is exactly the verified 17-file baseline"
+  [ "$nondemo" = 0 ] || die "$2: $nondemo non-demo account(s) found. This upgrade is approved for the fictional demo database only."
+  ok "$2: every account is a fictional demo account"
+  [ "$base" = "$BASE_TABLE_COUNT" ] && [ "$cols" = 3 ] || die "$2: baseline schema incomplete ($base of $BASE_TABLE_COUNT baseline tables, $cols of 3 account columns)."
+  ok "$2: baseline schema present ($BASE_TABLE_COUNT tables from 005–014 and 050–070, 3 account columns)"
+  [ "$new" = 0 ] && [ "$pincol" = 0 ] && [ "$pinidx" = 0 ] || die "$2: objects from 015/016/080/090/091 exist without a recorded migration ($new new tables, pin column=$pincol, pin index=$pinidx). Something ran by hand: compare the schema with the files before anything else."
+  ok "$2: none of the 015, 016, 080, 090, 091 objects exist yet"
+  [ "$norls" = 0 ] && [ "$grants" = 0 ] || die "$2: security baseline failed (no RLS=$norls, grants=$grants)."
+  ok "$2: security baseline: RLS everywhere, 0 Data API grants"
+}
+
+check_applied() {   # $1 the runner's line, $2 label: exactly the five approved files, none of the 17 again
+  [ "$1" = "Applied migrations: $PENDING_MIGRATIONS" ] || [ "$1" = "Applied migrations: ${PENDING_MIGRATIONS//,/, }" ] || die "$2: the runner applied an unexpected set: $1"
+  ok "$2: applied exactly 015, 016, 080, 090, 091; none of the 17 baseline migrations ran again"
+}
+
 post_verify() {   # $1 url, $2 expected fingerprint, $3 label
-  local s; s=$(q "$1" "select concat_ws('|',
+  local s migs base new norls grants pols pincol pinidx pinset cols forced students asc
+  s=$(q "$1" "select concat_ws('|',
     (select string_agg(name, ',' order by name) from schema_migrations),
+    (select count(*) from pg_tables where schemaname='public' and tablename in ($BASE_TABLES)),
     (select count(*) from pg_tables where schemaname='public' and tablename in ($NEW_TABLES)),
     (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity and c.relname<>'schema_migrations'),
     (select count(*) from information_schema.role_table_grants where table_schema='public' and grantee in ('anon','authenticated')),
     (select count(*) from pg_policies where schemaname='public'),
+    (select count(*) from information_schema.columns where table_schema='public' and table_name='app_users' and column_name='pin_six_digit_at'),
+    (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='app_users_pin_unknown'),
+    (select count(*) from app_users where pin_six_digit_at is not null),
     (select count(*) from information_schema.columns where table_schema='public' and table_name='app_users' and column_name in ('short_code_seen_at','must_change_password','credential_changed_at')),
     (select count(*) from app_users where must_change_password),
     (select count(*) from students),
-    (select count(*) from enrollment_history where ended_at is null))")
-  IFS='|' read -r migs tables norls grants pols cols forced students enrolled <<<"$s"
-  [ "$migs" = "$ALL_MIGRATIONS" ] || die "$3: migration history is '$migs', expected all 13."
-  ok "$3: all 13 migrations recorded"
-  [ "$tables" = 29 ] || die "$3: $tables of the 29 new tables exist."
-  ok "$3: 29 new tables present"
+    (select count(*) from ascension_progress))")
+  IFS='|' read -r migs base new norls grants pols pincol pinidx pinset cols forced students asc <<<"$s"
+  [ "$migs" = "$ALL_MIGRATIONS" ] || die "$3: migration history is '$migs', expected all 22."
+  ok "$3: all 22 migrations recorded"
+  [ "$base" = "$BASE_TABLE_COUNT" ] && [ "$new" = "$NEW_TABLE_COUNT" ] || die "$3: $base of $BASE_TABLE_COUNT baseline tables and $new of $NEW_TABLE_COUNT new tables exist."
+  ok "$3: $BASE_TABLE_COUNT baseline tables kept; 4 new tables (Bell guidance history, non-Bell attendance, Ascension progress and events)"
   [ "$norls" = 0 ] && [ "$grants" = 0 ] && [ "$pols" = 0 ] || die "$3: security check failed (tables without RLS=$norls, Data API grants=$grants, policies=$pols)."
-  ok "$3: RLS on every table, 0 Data API grants, 0 policies"
+  ok "$3: RLS on every table (new ones included), 0 Data API grants, 0 policies"
+  [ "$pincol" = 1 ] && [ "$pinidx" = 1 ] && [ "$pinset" = 0 ] || die "$3: PIN policy check failed (column=$pincol, index=$pinidx, accounts marked six-digit=$pinset)."
+  ok "$3: six-digit PIN tracking present; no existing PIN assumed six digits and no credential invalidated"
   [ "$cols" = 3 ] && [ "$forced" = 0 ] || die "$3: account columns=$cols, forced password changes=$forced."
   ok "$3: 3 account-security columns, 0 forced password changes"
-  [ "$students" = "$enrolled" ] || die "$3: $enrolled open enrollments for $students students."
-  ok "$3: enrollment backfill $enrolled/$students"
+  [ "$students" = "$asc" ] || die "$3: $students students but $asc Ascension progress rows."
+  ok "$3: Ascension progress backfilled for every student ($asc/$students)"
   local f; f=$(fingerprint "$1")
-  [ "$f" = "$2" ] || die "$3: existing records changed. before: $2  after: $f"
-  ok "$3: existing records and sign-in credentials identical (counts and checksums)"
+  [ "$f" = "$2" ] || die "$3: existing records changed (content fingerprint differs)."
+  ok "$3: every existing table identical, row by row ($(tables_in "$f") tables, credentials included)"
 }
 
 run_migrate() {   # $1 url → prints the runner's "Applied migrations:" line
@@ -132,21 +183,12 @@ prepare() {
   REPORT="$RUN/report.txt"; exec > >(tee -a "$REPORT") 2>&1
   say "run folder: $RUN"
 
-  local st; st=$(pre_state "$DB")
-  IFS='|' read -r migs nondemo tables cols norls grants <<<"$st"
-  [ "$migs" = "$BASE_MIGRATIONS" ] || die "hosted migration history is '$migs', expected exactly 001–004."
-  ok "migration history: 001–004 only"
-  [ "$nondemo" = 0 ] || die "$nondemo non-demo account(s) found. This approval covers fictional data only."
-  ok "every account is a fictional demo account"
-  [ "$tables" = 0 ] && [ "$cols" = 0 ] || die "partial upgrade detected ($tables new tables, $cols new columns)."
-  ok "no new tables or columns yet"
-  [ "$norls" = 0 ] && [ "$grants" = 0 ] || die "security baseline failed (no RLS=$norls, grants=$grants)."
-  ok "security baseline: RLS everywhere, 0 Data API grants"
-  psql "$DB" -X -q -A -F' ' -f "$ROOT/db/ops/hosted-precheck.sql" > "$RUN/precheck.txt" || die "pre-check SQL failed."
+  check_baseline "$DB" "hosted"
+  psql "$DB" -X -q -A -F' ' -f "$ROOT/db/ops/rc-hosted-precheck.sql" > "$RUN/precheck.txt" || die "pre-check SQL failed."
   ok "pre-check output saved"
 
   local f1 f1b; f1=$(fingerprint "$DB")
-  say "  hosted fingerprint: $f1"
+  ok "hosted content fingerprint taken ($(tables_in "$f1") tables)"
   pg_dump "$DB" -Fc --no-owner --no-privileges --schema=public -f "$RUN/backup.dump" || die "pg_dump failed."
   chmod 600 "$RUN/backup.dump"
   f1b=$(fingerprint "$DB")
@@ -166,13 +208,14 @@ prepare() {
   pg_restore --no-owner --no-privileges -d "$L" "$RUN/backup.dump" 2>"$RUN/restore-errors.txt" || die "pg_restore reported errors (see $RUN/restore-errors.txt)."
   ok "backup restored into an isolated local PostgreSQL $(postgres --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1 || echo 17)"
   local f2; f2=$(fingerprint "$L")
-  [ "$f2" = "$f1" ] || die "restored copy does not match hosted. hosted: $f1  restored: $f2"
-  ok "restored copy matches hosted exactly (counts and checksums)"
+  [ "$f2" = "$f1" ] || die "restored copy does not match hosted (content fingerprint differs)."
+  ok "restored copy matches hosted exactly (every table, row by row)"
 
   say "  rehearsal on the restored copy:"
+  check_baseline "$L" "rehearsal copy"
   local a; a=$(run_migrate "$L") || die "rehearsal migration failed on the restored copy."
   say "    $a"
-  [ "$a" = "Applied migrations: ${ALL_MIGRATIONS#"$BASE_MIGRATIONS,"}" ] || [ "$a" = "Applied migrations: $(echo "${ALL_MIGRATIONS#"$BASE_MIGRATIONS,"}" | sed 's/,/, /g')" ] || die "rehearsal applied an unexpected set: $a"
+  check_applied "$a" "rehearsal"
   post_verify "$L" "$f1" "rehearsal"
   a=$(run_migrate "$L"); [ "$a" = "Applied migrations: (none pending)" ] || die "repeat run applied something: $a"
   ok "rehearsal: repeat run applies nothing"
@@ -187,6 +230,7 @@ prepare() {
 migrate_hosted() {
   say "== Dungeon 404 · MIGRATE (writes to the hosted demo database) =="
   RUN=$(latest_run); [ -n "$RUN" ] && [ -f "$RUN/PREPARED" ] || die "no successful 'prepare' run found in $WORK. Run prepare first."
+  [ ! -f "$RUN/MIGRATED" ] || die "the last prepare was already used by a migrate run. Run prepare again."
   local age=$(( $(date +%s) - $(date -r "$RUN/PREPARED" +%s) ))
   [ "$age" -lt 86400 ] || die "the last prepare is more than 24 hours old. Run prepare again."
   REPORT="$RUN/report.txt"; exec > >(tee -a "$REPORT") 2>&1
@@ -195,21 +239,22 @@ migrate_hosted() {
   local now; now=$(fingerprint "$DB")
   [ "$now" = "$f1" ] || die "hosted data changed since the verified backup. Run prepare again so the backup is current."
   ok "hosted data unchanged since the verified backup ($(basename "$RUN"))"
-  [ "$(pre_state "$DB" | cut -d'|' -f1)" = "$BASE_MIGRATIONS" ] || die "hosted migration history changed since prepare."
+  check_baseline "$DB" "hosted (re-checked before writing)"
   if [ "$TARGET" = hosted ]; then
-    say ""; say "This applies 005, 006, 007, 008, 009, 010, 050, 060 and 070 to project $PROJECT_REF."
+    say ""; say "This applies 015, 016, 080, 090 and 091 (and nothing else) to project $PROJECT_REF."
     local c; read -r -p "Type  MIGRATE $PROJECT_REF  to continue: " c
     [ "$c" = "MIGRATE $PROJECT_REF" ] || die "confirmation not typed; nothing applied."
   fi
   local t0 a; t0=$(date +%s)
   a=$(run_migrate "$DB") || die "the migration run failed. It ran in one transaction, so nothing was applied. Do not retry; send this to Claude."
   say "  $a  ($(( $(date +%s) - t0 )) s)"
+  check_applied "$a" "hosted"
   post_verify "$DB" "$f1" "hosted"
   a=$(run_migrate "$DB"); [ "$a" = "Applied migrations: (none pending)" ] || die "repeat run applied something: $a"
   ok "hosted: repeat run applies nothing"
-  psql "$DB" -X -q -A -F' ' -f "$ROOT/db/ops/hosted-postcheck.sql" > "$RUN/postcheck.txt" || true
+  psql "$DB" -X -q -A -F' ' -f "$ROOT/db/ops/rc-hosted-postcheck.sql" > "$RUN/postcheck.txt" || true
   touch "$RUN/MIGRATED"
-  say ""; say "MIGRATION APPLIED AND VERIFIED. AUTO_MIGRATE was not changed. No content sync was run."
+  say ""; say "MIGRATION APPLIED AND VERIFIED (22 migrations). AUTO_MIGRATE was not changed. No content sync was run."
   say "Report (no secrets in it): $REPORT  — paste it to Claude."
 }
 
