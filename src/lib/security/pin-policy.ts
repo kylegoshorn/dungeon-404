@@ -45,11 +45,16 @@ export async function markSixDigit(q: Queryable, userIds: string[]) {
 /**
  * After a SUCCESSFUL sign-in, the typed PIN's length is known (it matched). Six digits: the account is compliant.
  * Anything else: legacy (also flagged by short_code_seen_at for 4–5 digits). Nothing about the PIN itself is stored.
+ *
+ * `verifiedHash` is the stored hash the typed PIN was verified against (P2-H review L-1). This runs after the session
+ * transaction, so a teacher may have replaced the PIN in between; every replacement writes a new salted hash, so the
+ * `password_hash = verifiedHash` guard makes a stale sign-in a no-op instead of overwriting the newer credential's
+ * metadata (e.g. clearing pin_six_digit_at that markSixDigit just set for a new six-digit PIN).
  */
-export async function notePinLength(q: Queryable, userId: string, typed: string) {
+export async function notePinLength(q: Queryable, userId: string, typed: string, verifiedHash: string) {
   if (!(await pinPolicyReady(q))) return
-  if (STUDENT_PIN.test(typed)) await q.query('update app_users set pin_six_digit_at = coalesce(pin_six_digit_at, now()) where id = $1', [userId])
-  else await q.query('update app_users set pin_six_digit_at = null where id = $1', [userId])
+  if (STUDENT_PIN.test(typed)) await q.query('update app_users set pin_six_digit_at = coalesce(pin_six_digit_at, now()) where id = $1 and password_hash = $2', [userId, verifiedHash])
+  else await q.query('update app_users set pin_six_digit_at = null where id = $1 and password_hash = $2', [userId, verifiedHash])
 }
 
 export type PinStatus = 'six-digit' | 'legacy-short' | 'unknown' | 'demo'

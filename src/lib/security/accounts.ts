@@ -22,8 +22,13 @@ const staff = (u: SessionUser) => { if (u.role !== 'teacher' && u.role !== 'admi
 const admin = (u: SessionUser) => { if (u.role !== 'admin') throw new GameError('Administrator authorization required', 403) }
 
 /** Called after a successful student sign-in. Records (never blocks) a legacy short code. */
-export async function noteStudentCode(q: Queryable, userId: string, code: string) {
-  if (code.length < 6) await q.query('update app_users set short_code_seen_at = coalesce(short_code_seen_at, now()) where id = $1', [userId])
+/**
+ * After a successful sign-in with a short code. `verifiedHash` is the stored hash the code was verified against: the
+ * marker is written only while the account still has THAT credential, so a slow legacy sign-in that finishes after a
+ * teacher replaced the PIN cannot flag the new credential (P2-H review L-1; every replacement writes a new salted hash).
+ */
+export async function noteStudentCode(q: Queryable, userId: string, code: string, verifiedHash: string) {
+  if (code.length < 6) await q.query('update app_users set short_code_seen_at = coalesce(short_code_seen_at, now()) where id = $1 and password_hash = $2', [userId, verifiedHash])
 }
 
 export type SecurityRow = { id: string; name: string; crawler: string; shortCode: boolean; locked: boolean; attempts: number; pin: PinStatus }

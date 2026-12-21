@@ -28,9 +28,9 @@ test('legacy short codes keep working until a teacher replaces them; replacement
     // Signing in with a 4-digit code is still allowed and only recorded.
     const [u0] = await db.query('select password_hash from app_users where id=$1', [s.id])
     assert.ok(verifySecret(u0.password_hash, '4821'))
-    await noteStudentCode(db, s.id, '4821')
+    await noteStudentCode(db, s.id, '4821', u0.password_hash)
     assert.equal((await classSecurity(db, teacher, cls.id)).find(r => r.id === s.id)!.shortCode, true)
-    await noteStudentCode(db, s.id, '482193') // a long code never clears or sets the marker by itself
+    await noteStudentCode(db, s.id, '482193', u0.password_hash) // a long code never clears or sets the marker by itself
     assert.equal((await classSecurity(db, teacher, cls.id)).find(r => r.id === s.id)!.shortCode, true)
 
     const codes = await prepareStudentCodes([s.id])   // P2-F: hashed before the transaction

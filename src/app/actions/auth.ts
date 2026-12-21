@@ -71,8 +71,9 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   if (attempt.status === 'busy') return BUSY
   if (attempt.status === 'ineligible') return { error: DEMO_ACCOUNT_MESSAGE }
   if (attempt.status === 'invalid') return attempt.reason === 'expired' ? SLOW : { error: 'Crawler name or access code not recognized.' }
-  if (await securityReady(db)) await noteStudentCode(db, attempt.student.id, code)
-  await notePinLength(db, attempt.student.id, code)
+  // Guarded by the verified hash: a PIN replaced since verification keeps its own metadata (P2-H review L-1).
+  if (await securityReady(db)) await noteStudentCode(db, attempt.student.id, code, attempt.student.password_hash)
+  await notePinLength(db, attempt.student.id, code, attempt.student.password_hash)
   return finish(attempt.student.id, 'student', token)
 }
 
@@ -98,8 +99,8 @@ async function studentNameLogin(form:FormData,code:string):Promise<LoginState>{
  if(attempt.status==='ineligible')return invalid
  if(attempt.status==='invalid')return attempt.reason==='confirm'?{error:'A fictional demo account also requires the demonstration passcode. You can use the demo cards below.'}:attempt.reason==='expired'?SLOW:invalid
  const u=attempt.student
- if(await securityReady(db))await noteStudentCode(db,u.id,code)
- await notePinLength(db,u.id,code)
+ if(await securityReady(db))await noteStudentCode(db,u.id,code,u.password_hash)
+ await notePinLength(db,u.id,code,u.password_hash)
  return finish(u.id,'student',token)
 }
 

@@ -142,16 +142,69 @@ test('P2-H: account status is never inferred from the hash; unknown length is tr
     const ins = async (name: string, pin: string) => (await db.query<{ id: string }>(`with u as (insert into app_users(role, username, display_name, password_hash, is_demo) values ('student', $1, $1, $2, false) returning id)
       insert into students(user_id, classroom_id, real_name, crawler_name) select id, $3, $4, $1 from u returning user_id as id`, [name, hashSecret(pin), cls.id, `Legacy ${name}`]))[0].id
     const short = await ins('FictionalShort', '4821'), unknown = await ins('FictionalUnknown', '739164'), six = await ins('FictionalSix', '502817')
-    await noteStudentCode(db, short, '4821'); await notePinLength(db, short, '4821')        // a legacy sign-in
-    await notePinLength(db, six, '502817')                                                   // a six-digit sign-in
+    const h = async (id: string) => (await pinRow(db, id)).password_hash
+    await noteStudentCode(db, short, '4821', await h(short)); await notePinLength(db, short, '4821', await h(short))   // a legacy sign-in
+    await notePinLength(db, six, '502817', await h(six))                                                               // a six-digit sign-in
     const status = Object.fromEntries((await classSecurity(db, teacher, cls.id)).filter(r => [short, unknown, six].includes(r.id)).map(r => [r.id, r.pin]))
     assert.deepEqual(status, { [short]: 'legacy-short', [unknown]: 'unknown', [six]: 'six-digit' })
     const ready = await pinReadiness(db, teacher)
     assert.deepEqual({ ls: ready!.legacyShort, u: ready!.unknown, n: ready!.needsReplacement }, { ls: 1, u: 1, n: 2 })
     // A later 4-digit sign-in on a six-digit-marked account is impossible in practice, but if the stored PIN were short
     // the marker is cleared, never kept.
-    await notePinLength(db, six, '5028'); assert.equal((await pinRow(db, six)).pin_six_digit_at, null)
+    await notePinLength(db, six, '5028', await h(six)); assert.equal((await pinRow(db, six)).pin_six_digit_at, null)
   } finally { await db.close() }
+})
+
+// P2-H review L-1: the PIN-length notes run AFTER the session transaction commits, so a teacher can replace the PIN in
+// between. A stale legacy sign-in must not overwrite the replacement's metadata (pin_six_digit_at, short_code_seen_at).
+test('L-1: a slow legacy sign-in that finishes after a six-digit replacement cannot overwrite the new PIN status', async () => {
+  const db = await freshDb()
+  try {
+    const { cls, teacher } = await setup(db)
+    const legacyStudent = async (crawler: string) => (await db.query<{ id: string; password_hash: string; crawler_name: string }>(`with u as (insert into app_users(role, username, display_name, password_hash, is_demo) values ('student', $1, $1, $2, false) returning id, password_hash)
+      insert into students(user_id, classroom_id, real_name, crawler_name) select id, $3, $4, $1 from u returning user_id as id, (select password_hash from u), crawler_name`, [crawler, hashSecret('4821'), cls.id, `Legacy ${crawler}`]))[0]
+    const statusOf = async (id: string) => (await classSecurity(db, teacher, cls.id)).find(r => r.id === id)!.pin
+    // Exactly what the sign-in actions do after a successful sign-in: note the code with the hash it was verified against.
+    const notes = async (id: string, code: string, verifiedHash: string) => { await noteStudentCode(db, id, code, verifiedHash); await notePinLength(db, id, code, verifiedHash) }
+
+    for (const path of ['replace', 'set'] as const) {
+      const s = await legacyStudent(`FictionalSlow${path}`)
+      // 1. The legacy 4-digit sign-in verifies and commits its session (production sign-in path).
+      const attempt = await signInStudent(db, [s], '4821', `student:fictional-l1-${path}`, { tokenHash: token() })
+      assert.equal(attempt.status, 'matched')
+      const verified = (attempt as { student: { password_hash: string } }).student.password_hash
+      // 2. Before its post-sign-in notes run, the teacher replaces the PIN with a six-digit one (both production paths).
+      const newPin = newStudentPin()
+      const prepared = await prepareStudentPin(newPin)
+      if (path === 'replace') await db.tx(q => replaceStudentCodes(q, teacher, [s.id], [{ id: s.id, code: newPin, hash: prepared.hash }]))
+      else await db.tx(q => setStudentCode(q, s.id, prepared))
+      const fresh = await pinRow(db, s.id)
+      assert.notEqual(fresh.pin_six_digit_at, null); assert.equal(fresh.short_code_seen_at, null); assert.equal(await statusOf(s.id), 'six-digit')
+      // 3. The stale notes finally run: they change nothing.
+      await notes(s.id, '4821', verified)
+      const after = await pinRow(db, s.id)
+      assert.deepEqual(after.pin_six_digit_at, fresh.pin_six_digit_at, `${path}: six-digit marker kept`)
+      assert.equal(after.short_code_seen_at, null, `${path}: not re-flagged as a short code`)
+      assert.equal(await statusOf(s.id), 'six-digit', `${path}: still counted as replaced`)
+      // Control: the same notes with the CURRENT hash do apply, so the guard is what made step 3 a no-op.
+      await notes(s.id, '4821', after.password_hash)
+      assert.equal((await pinRow(db, s.id)).pin_six_digit_at, null)
+      assert.equal(await statusOf(s.id), 'legacy-short')
+    }
+    // A non-stale legacy sign-in still records the account as legacy-short.
+    const t = await legacyStudent('FictionalOnTime')
+    const ok = await signInStudent(db, [t], '4821', 'student:fictional-l1-on-time', { tokenHash: token() })
+    assert.equal(ok.status, 'matched'); await notes(t.id, '4821', (ok as { student: { password_hash: string } }).student.password_hash)
+    assert.equal(await statusOf(t.id), 'legacy-short')
+  } finally { await db.close() }
+})
+
+test('L-1: both student sign-in actions pass the verified hash to the post-sign-in notes', () => {
+  const src = readFileSync(new URL('../src/app/actions/auth.ts', import.meta.url), 'utf8')
+  assert.equal((src.match(/noteStudentCode\(db, ?attempt\.student\.id, ?code, ?attempt\.student\.password_hash\)|noteStudentCode\(db,u\.id,code,u\.password_hash\)/g) ?? []).length, 2)
+  assert.equal((src.match(/notePinLength\(db, ?attempt\.student\.id, ?code, ?attempt\.student\.password_hash\)|notePinLength\(db,u\.id,code,u\.password_hash\)/g) ?? []).length, 2)
+  const policy = readFileSync(new URL('../src/lib/security/pin-policy.ts', import.meta.url), 'utf8')
+  assert.equal((policy.match(/where id = \$1 and password_hash = \$2/g) ?? []).length, 2, 'both notePinLength updates are guarded')
 })
 
 test('P2-H: bulk replacement needs server-side confirmation, keeps every record, signs out, and audits without PINs', async () => {
@@ -159,7 +212,7 @@ test('P2-H: bulk replacement needs server-side confirmation, keeps every record,
   try {
     const { cls, teacher, stranger } = await setup(db)
     const ids = (await db.query<{ id: string }>('select s.user_id as id from students s where s.classroom_id = $1 order by s.user_id limit 3', [cls.id])).map(r => r.id)
-    for (const id of ids) { await db.query('update app_users set password_hash = $2, is_demo = false where id = $1', [id, hashSecret('4821')]); await noteStudentCode(db, id, '4821') }
+    for (const id of ids) { const legacy = hashSecret('4821'); await db.query('update app_users set password_hash = $2, is_demo = false where id = $1', [id, legacy]); await noteStudentCode(db, id, '4821', legacy) }
     for (const id of ids) await db.query("insert into sessions(token_hash, user_id, expires_at) values ($1, $2, now() + interval '12 hours')", [`fictional-${id}`, id])
     // Identity, XP, characters, grades (objective progress), work and attendance rows: compared before and after.
     const snapshot = async () => db.query(`select s.user_id, s.real_name, s.crawler_name, s.classroom_id, s.xp, s.lifetime_xp, s.race_id, s.class_id,
