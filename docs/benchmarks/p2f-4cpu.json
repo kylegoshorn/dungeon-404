@@ -1,0 +1,306 @@
+{
+ "cpus": 4,
+ "results": [
+  {
+   "label": "current",
+   "scenario": "burst30pairs",
+   "statuses": {
+    "matched": 30
+   },
+   "wallMs": 1569,
+   "latency": {
+    "p50": 955,
+    "p95": 1519,
+    "max": 1568
+   },
+   "unrelatedRead": {
+    "p95": 851,
+    "max": 851
+   },
+   "threadpoolProbeMaxMs": 3,
+   "eventLoop": {
+    "maxStallMs": 49,
+    "blockedMs": 1404
+   },
+   "cpuMs": 1562,
+   "rssPeakDeltaMB": 1,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "async c=2",
+   "scenario": "burst30pairs",
+   "statuses": {
+    "matched": 30
+   },
+   "wallMs": 826,
+   "latency": {
+    "p50": 462,
+    "p95": 800,
+    "max": 826
+   },
+   "unrelatedRead": {
+    "p95": 1,
+    "max": 48
+   },
+   "threadpoolProbeMaxMs": 5,
+   "eventLoop": {
+    "maxStallMs": 5,
+    "blockedMs": 7
+   },
+   "cpuMs": 1666,
+   "rssPeakDeltaMB": 65,
+   "reservationMaxMs": 752,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "async c=3",
+   "scenario": "burst30pairs",
+   "statuses": {
+    "matched": 30
+   },
+   "wallMs": 560,
+   "latency": {
+    "p50": 310,
+    "p95": 545,
+    "max": 560
+   },
+   "unrelatedRead": {
+    "p95": 2,
+    "max": 48
+   },
+   "threadpoolProbeMaxMs": 4,
+   "eventLoop": {
+    "maxStallMs": 3,
+    "blockedMs": 8
+   },
+   "cpuMs": 1602,
+   "rssPeakDeltaMB": 0,
+   "reservationMaxMs": 476,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "current",
+   "scenario": "burst150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 3653,
+   "latency": {
+    "p50": 3527,
+    "p95": 3652,
+    "max": 3652
+   },
+   "unrelatedRead": {
+    "p95": 3312,
+    "max": 3312
+   },
+   "threadpoolProbeMaxMs": 3,
+   "eventLoop": {
+    "maxStallMs": 22,
+    "blockedMs": 2884
+   },
+   "cpuMs": 3620,
+   "rssPeakDeltaMB": 3,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "async c=2",
+   "scenario": "burst150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 1937,
+   "latency": {
+    "p50": 1026,
+    "p95": 1860,
+    "max": 1937
+   },
+   "unrelatedRead": {
+    "p95": 0,
+    "max": 181
+   },
+   "threadpoolProbeMaxMs": 4,
+   "eventLoop": {
+    "maxStallMs": 7,
+    "blockedMs": 9
+   },
+   "cpuMs": 4031,
+   "rssPeakDeltaMB": 4,
+   "reservationMaxMs": 1519,
+   "waited": {
+    "n": 19,
+    "maxMs": 452
+   },
+   "busy": 0
+  },
+  {
+   "label": "async c=3",
+   "scenario": "burst150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 1344,
+   "latency": {
+    "p50": 715,
+    "p95": 1274,
+    "max": 1343
+   },
+   "unrelatedRead": {
+    "p95": 3,
+    "max": 264
+   },
+   "threadpoolProbeMaxMs": 7,
+   "eventLoop": {
+    "maxStallMs": 8,
+    "blockedMs": 51
+   },
+   "cpuMs": 3879,
+   "rssPeakDeltaMB": 4,
+   "reservationMaxMs": 987,
+   "waited": {
+    "n": 18,
+    "maxMs": 356
+   },
+   "busy": 0
+  },
+  {
+   "label": "current",
+   "scenario": "spread150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 3679,
+   "latency": {
+    "p50": 412,
+    "p95": 862,
+    "max": 894
+   },
+   "unrelatedRead": {
+    "p95": 123,
+    "max": 327
+   },
+   "threadpoolProbeMaxMs": 1,
+   "eventLoop": {
+    "maxStallMs": 23,
+    "blockedMs": 2922
+   },
+   "cpuMs": 3684,
+   "rssPeakDeltaMB": 3,
+   "reservationMaxMs": null,
+   "waited": null,
+   "busy": null
+  },
+  {
+   "label": "async c=2",
+   "scenario": "spread150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 3008,
+   "latency": {
+    "p50": 26,
+    "p95": 30,
+    "max": 40
+   },
+   "unrelatedRead": {
+    "p95": 0,
+    "max": 5
+   },
+   "threadpoolProbeMaxMs": 2,
+   "eventLoop": {
+    "maxStallMs": 6,
+    "blockedMs": 8
+   },
+   "cpuMs": 3888,
+   "rssPeakDeltaMB": 4,
+   "reservationMaxMs": 36,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "async c=3",
+   "scenario": "spread150",
+   "statuses": {
+    "matched": 150
+   },
+   "wallMs": 3007,
+   "latency": {
+    "p50": 27,
+    "p95": 30,
+    "max": 36
+   },
+   "unrelatedRead": {
+    "p95": 0,
+    "max": 3
+   },
+   "threadpoolProbeMaxMs": 3,
+   "eventLoop": {
+    "maxStallMs": 4,
+    "blockedMs": 8
+   },
+   "cpuMs": 3942,
+   "rssPeakDeltaMB": 4,
+   "reservationMaxMs": 33,
+   "waited": {
+    "n": 0,
+    "maxMs": 0
+   },
+   "busy": 0
+  },
+  {
+   "label": "raw scrypt limit 1",
+   "wallMs": 1484,
+   "hashesPerSecond": 40,
+   "cpuMs": 1521,
+   "rssPeakDeltaMB": 1,
+   "threadpoolProbeMaxMs": 1
+  },
+  {
+   "label": "raw scrypt limit 2",
+   "wallMs": 723,
+   "hashesPerSecond": 83,
+   "cpuMs": 1458,
+   "rssPeakDeltaMB": 0,
+   "threadpoolProbeMaxMs": 4
+  },
+  {
+   "label": "raw scrypt limit 3",
+   "wallMs": 504,
+   "hashesPerSecond": 119,
+   "cpuMs": 1464,
+   "rssPeakDeltaMB": 0,
+   "threadpoolProbeMaxMs": 4
+  },
+  {
+   "label": "raw scrypt limit 4",
+   "wallMs": 377,
+   "hashesPerSecond": 159,
+   "cpuMs": 1452,
+   "rssPeakDeltaMB": 0,
+   "threadpoolProbeMaxMs": 19
+  },
+  {
+   "label": "raw scrypt limit unbounded",
+   "wallMs": 371,
+   "hashesPerSecond": 162,
+   "cpuMs": 1456,
+   "rssPeakDeltaMB": 0,
+   "threadpoolProbeMaxMs": 348
+  }
+ ]
+}

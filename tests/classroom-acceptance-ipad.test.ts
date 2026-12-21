@@ -14,7 +14,8 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { emptyDb, freshDb } from './helpers.ts'
-import { studentSignInName, attemptStudentPin } from '../src/lib/security/student-sign-in.ts'
+import { studentSignInName, signInStudent } from '../src/lib/security/student-sign-in.ts'
+import { randomBytes } from 'node:crypto'
 import { studentBucket } from '../src/lib/security/accounts.ts'
 import { hashSecret } from '../src/lib/seed.ts'
 import { submitWithDraft, clearBellDrafts, clearSubmittedDraft } from '../src/lib/bell-work/draft.ts'
@@ -28,41 +29,59 @@ test('IPAD-01 / IPAD-18: Sign-in normalization, P1-E demo passcode lockout, same
   assert.deepEqual(studentSignInName('  Jordan ', 'k.'), { first: 'jordan', initial: 'k' })
   assert.throws(() => studentSignInName('Jordan', 'Keller'))
 
-  const db = await emptyDb()
+  // Integration: the approved contract is signInStudent (reservation → hash → finalize with a session row), so the
+  // fictional accounts are real migrated rows and a successful sign-in must actually create a session.
+  const db = await freshDb()
   try {
-    await db.exec('create table login_attempts(bucket text not null, attempted_at timestamptz not null default now())')
-    const demo = { id: 'demo-1', crawler_name: 'FictionalDemo1', password_hash: hashSecret('482915'), is_demo: true }
-    const sameName = { id: 'demo-2', crawler_name: 'FictionalDemo2', password_hash: hashSecret('673824'), is_demo: true }
+    const [cls] = await db.query<{ id: string }>('select id from classrooms order by name limit 1')
+    const account = async (crawler: string, pin: string) => {
+      const [u] = await db.query<{ id: string }>(`insert into app_users(role, username, display_name, password_hash, is_demo) values ('student',$1,$1,$2,true) returning id`, [crawler, hashSecret(pin)])
+      await db.query('insert into students(user_id, classroom_id, real_name, crawler_name) values ($1,$2,$3,$4)', [u.id, cls.id, 'Fictional Student', crawler])
+      return { id: u.id, crawler_name: crawler, password_hash: hashSecret(pin), is_demo: true }
+    }
+    const demo = await account('FictionalDemo1', '482915')
+    const sameName = await account('FictionalDemo2', '673824')
+    // Candidates carry the stored hash (finalize re-reads it and must see it unchanged).
+    for (const c of [demo, sameName]) c.password_hash = (await db.query<{ h: string }>('select password_hash as h from app_users where id=$1', [c.id]))[0].h
     const net = 'student:fictional-school-net'
     const count = async (b: string) => (await db.query<{ n: number }>('select count(*)::int as n from login_attempts where bucket=$1', [b]))[0].n
+    const sessions = async (id: string) => (await db.query<{ n: number }>('select count(*)::int as n from sessions where user_id=$1', [id]))[0].n
+    const token = () => randomBytes(32).toString('hex')
 
     // Model the deployed demo gate with fictional values; this is not a hosted login.
     const deployedDemo = { VERCEL: '1', DEMO_MODE: 'true' }
     let suppliedPass = 'wrong-fictional-pass'
     const gate = (candidate: { is_demo: boolean }) => passwordLoginAllowed(candidate.is_demo, deployedDemo) ||
       (demoModeEnabled(deployedDemo) && safeEqual(suppliedPass, 'correct-fictional-pass'))
+    const attempt = (cands: typeof demo[], pin: string, network: string) => signInStudent(db, cands, pin, network, { confirm: gate, tokenHash: token() })
     // 8 wrong demo passcodes lock matched demo account & network, never charging other same-name student
     for (let i = 0; i < 8; i++) {
-      const res = await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, gate)
+      const res = await attempt([demo, sameName], '482915', net)
       assert.deepEqual(res, { status: 'invalid', reason: 'confirm' })
     }
     assert.equal(await count(studentBucket(demo.crawler_name)), 8)
     assert.equal(await count(net), 8)
     assert.equal(await count(studentBucket(sameName.crawler_name)), 0)
+    assert.equal(await sessions(demo.id), 0)
 
     // Correct credentials cannot bypass lockout
     suppliedPass = 'correct-fictional-pass'
-    assert.equal((await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, gate)).status, 'locked')
+    assert.equal((await attempt([demo, sameName], '482915', net)).status, 'locked')
+    assert.equal(await sessions(demo.id), 0)
     await db.query('delete from login_attempts where bucket=$1', [studentBucket(demo.crawler_name)])
-    assert.equal((await attemptStudentPin(db, [demo, sameName], '482915', net, undefined, gate)).status, 'matched')
+    assert.equal((await attempt([demo, sameName], '482915', net)).status, 'matched')
+    assert.equal(await sessions(demo.id), 1, 'a successful sign-in creates exactly one session')
     assert.equal(await count(studentBucket(demo.crawler_name)), 0)
     assert.equal(await count(net), 8, 'successful sign-in consumes no network failure')
 
-    // Oversized collision group (>12 -> empty candidates) still increments network bucket
-    assert.equal((await attemptStudentPin(db, [], '111111', 'student:oversized-net')).status, 'invalid')
+    // Oversized collision group (>12 candidates) is never resolved by PIN and still increments the network bucket
+    const crowd = Array.from({ length: 13 }, (_, i) => ({ ...sameName, id: `${sameName.id}`, crawler_name: `FictionalCrowd${i}` }))
+    assert.equal((await attempt(crowd, '673824', 'student:oversized-net')).status, 'invalid')
     assert.equal(await count('student:oversized-net'), 1)
+    assert.equal(await count(studentBucket('FictionalCrowd0')), 0, 'oversized groups charge only the network')
+    assert.equal(await sessions(sameName.id), 0)
     await db.query("insert into login_attempts(bucket) select 'student:oversized-net' from generate_series(1,119)")
-    assert.equal((await attemptStudentPin(db, [], '111111', 'student:oversized-net')).status, 'locked')
+    assert.equal((await attempt(crowd, '673824', 'student:oversized-net')).status, 'locked')
     assert.equal(await count('student:oversized-net'), 120, 'oversized groups cannot bypass the network threshold')
   } finally {
     await db.close()

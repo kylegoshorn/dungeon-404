@@ -9,7 +9,10 @@
       "feature/student-ipad-p2": false,
       "feature/morning-setup": false,
       "feature/teach-live": false,
-      "feature/unified-teacher-cockpit": false
+      "feature/unified-teacher-cockpit": false,
+      "feature/auth-p2f-implementation": false,
+      "feature/ascension-release-readiness": false,
+      "feature/january-release-candidate": false
     }
   }
 }

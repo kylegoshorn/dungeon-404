@@ -1,10 +1,23 @@
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {studentSignInName,uniquePinMatch,attemptStudentPin} from '../src/lib/security/student-sign-in.ts'
+import {studentSignInName,uniquePinMatch,signInStudent,type StudentCandidate} from '../src/lib/security/student-sign-in.ts'
 import {hashSecret} from '../src/lib/seed.ts'
 import {emptyDb} from './helpers.ts'
+import {migrate,type Db} from '../src/lib/db.ts'
 import {studentBucket} from '../src/lib/security/accounts.ts'
+
+// P2-F: signInStudent re-reads every candidate account before it creates a session, so these tests use real (fictional)
+// student accounts in a migrated database instead of in-memory candidates. The assertions are unchanged from P1-E.
+let tokens=0
+async function accountsDb():Promise<Db>{const db=await emptyDb();await migrate(db);return db}
+async function account(db:Db,name:string,pin:string,is_demo=true):Promise<StudentCandidate&{is_demo:boolean}>{
+ const password_hash=hashSecret(pin)
+ const [u]=await db.query<{id:string}>(`insert into app_users(role,username,display_name,password_hash,is_demo) values ('student',$1,$1,$2,$3) returning id`,[name,password_hash,is_demo])
+ return {id:u.id,crawler_name:name,password_hash,is_demo}
+}
+const attemptStudentPin=<T extends StudentCandidate>(db:Db,candidates:T[],pin:string,network:string,fallbackName?:string,confirm?:(s:T)=>boolean)=>
+ signInStudent(db,candidates,pin,network,{fallbackName,confirm,tokenHash:`fictional-test-token-${++tokens}`})
 
 test('first name and last initial normalize without a surname',()=>{
  assert.deepEqual(studentSignInName('  ALEX  ','g.'),{first:'alex',initial:'g'})
@@ -19,17 +32,16 @@ test('PIN distinguishes same-name students; ambiguous identical PINs never log i
 })
 
 test('student sign-in records only failures and enforces existing per-account limits',async()=>{
- const db=await emptyDb()
+ const db=await accountsDb()
  try{
-  await db.exec('create table login_attempts(bucket text not null, attempted_at timestamptz not null default now())')
-  const a={id:'a',crawler_name:'CrawlerA',password_hash:hashSecret('482915')}
-  const b={id:'b',crawler_name:'CrawlerB',password_hash:hashSecret('673824')}
+  const a=await account(db,'CrawlerA','482915')
+  const b=await account(db,'CrawlerB','673824')
   const count=async(bucket:string)=>(await db.query<{n:number}>('select count(*)::int as n from login_attempts where bucket=$1',[bucket]))[0].n
   for(let i=0;i<10;i++)assert.equal((await attemptStudentPin(db,[a,b],'482915','student:fictional-network')).status,'matched')
   assert.equal(await count(studentBucket(a.crawler_name)),0)
   assert.equal(await count(studentBucket(b.crawler_name)),0)
   assert.equal(await count('student:fictional-network'),0)
-  const duplicate={id:'c',crawler_name:'CrawlerC',password_hash:hashSecret('482915')}
+  const duplicate=await account(db,'CrawlerC','482915')
   assert.equal((await attemptStudentPin(db,[a,duplicate],'482915','student:fictional-network')).status,'invalid')
   assert.equal(await count(studentBucket(a.crawler_name)),0)
   assert.equal(await count(studentBucket(duplicate.crawler_name)),0)
@@ -49,16 +61,15 @@ test('student sign-in records only failures and enforces existing per-account li
 })
 
 test('unmatched PINs count against both same-name candidates, as explicitly selected',async()=>{
- const db=await emptyDb()
+ const db=await accountsDb()
  try{
-  await db.exec('create table login_attempts(bucket text not null, attempted_at timestamptz not null default now())')
-  const a={crawler_name:'Alpha',password_hash:hashSecret('482915')},b={crawler_name:'Beta',password_hash:hashSecret('673824')}
+  const a=await account(db,'Alpha','482915'),b=await account(db,'Beta','673824')
   for(let i=0;i<8;i++)assert.equal((await attemptStudentPin(db,[a,b],'111111','student:test-network')).status,'invalid')
   const rows=await db.query<{bucket:string;n:number}>('select bucket,count(*)::int as n from login_attempts group by bucket')
   assert.equal(rows.find(r=>r.bucket===studentBucket('Alpha'))?.n,8)
   assert.equal(rows.find(r=>r.bucket===studentBucket('Beta'))?.n,8)
   assert.equal((await attemptStudentPin(db,[a,b],'482915','student:test-network')).status,'locked')
-  const c={crawler_name:'Concurrent',password_hash:hashSecret('192837')}
+  const c=await account(db,'Concurrent','192837')
   const attempts=await Promise.all(Array.from({length:12},()=>attemptStudentPin(db,[c],'111111','student:another-network',c.crawler_name)))
   assert.equal(attempts.filter(r=>r.status==='invalid').length,8)
   assert.equal(attempts.filter(r=>r.status==='locked').length,4)
@@ -66,11 +77,10 @@ test('unmatched PINs count against both same-name candidates, as explicitly sele
 })
 
 test('P1-E: a wrong demonstration passcode after a correct demo PIN is a counted failure',async()=>{
- const db=await emptyDb()
+ const db=await accountsDb()
  try{
-  await db.exec('create table login_attempts(bucket text not null, attempted_at timestamptz not null default now())')
-  const demo={id:'d',crawler_name:'DemoCrawler',password_hash:hashSecret('482915'),is_demo:true}
-  const twin={id:'t',crawler_name:'DemoTwin',password_hash:hashSecret('673824'),is_demo:true}
+  const demo=await account(db,'DemoCrawler','482915')
+  const twin=await account(db,'DemoTwin','673824')
   const net='student:fictional-demo-network'
   const count=async(bucket:string)=>(await db.query<{n:number}>('select count(*)::int as n from login_attempts where bucket=$1',[bucket]))[0].n
   let passcode='wrong-guess'
@@ -98,10 +108,9 @@ test('P1-E: a wrong demonstration passcode after a correct demo PIN is a counted
 })
 
 test('P1-E: simultaneous wrong demonstration passcodes cannot exceed the account limit',async()=>{
- const db=await emptyDb()
+ const db=await accountsDb()
  try{
-  await db.exec('create table login_attempts(bucket text not null, attempted_at timestamptz not null default now())')
-  const demo={id:'d',crawler_name:'DemoRace',password_hash:hashSecret('482915'),is_demo:true}
+  const demo=await account(db,'DemoRace','482915')
   const results=await Promise.all(Array.from({length:12},()=>attemptStudentPin(db,[demo],'482915','student:race-network',undefined,()=>false)))
   assert.equal(results.filter(r=>r.status==='invalid').length,8)
   assert.equal(results.filter(r=>r.status==='locked').length,4)
@@ -111,7 +120,7 @@ test('P1-E: simultaneous wrong demonstration passcodes cannot exceed the account
 test('P1-E: name sign-in routes the demonstration passcode through the counted check',()=>{
  const src=readFileSync(new URL('../src/app/actions/auth.ts',import.meta.url),'utf8')
  const body=src.slice(src.indexOf('async function studentNameLogin'),src.indexOf('export async function demoLogin'))
- assert.match(body,/await attemptStudentPin\(db,.*,undefined,demoGate\)\n/)
+ assert.match(body,/await signInStudent\(db,candidates,code,.*\{confirm:demoGate,tokenHash,group:name\}\)\n/)
  assert.equal((body.match(/DEMO_PASSCODE/g)??[]).length,1,'the passcode is read once, only for the counted gate')
  assert.doesNotMatch(body.slice(body.indexOf("const u=attempt.student")),/demoPasscode|safeEqual/,'no uncounted passcode check after a match')
 })

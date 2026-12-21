@@ -1,0 +1,241 @@
+{
+  "measuredAt": "2026-12-20T21:54:02.459Z",
+  "node": "v22.23.5",
+  "cpus": 4,
+  "results": [
+    {
+      "pool": 5,
+      "limit": 2,
+      "scenario": "class-burst-60-pairs",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 60
+        },
+        {
+          "matched": 60
+        },
+        {
+          "matched": 60
+        }
+      ],
+      "wallMs": 1373,
+      "p50": 936,
+      "p95": 1342,
+      "max": 1373,
+      "staffP95": 1230,
+      "staffMax": 1230,
+      "readP95": 1,
+      "readMax": 7,
+      "peakActive": 3
+    },
+    {
+      "pool": 5,
+      "limit": 3,
+      "scenario": "class-burst-60-pairs",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 60
+        },
+        {
+          "matched": 60
+        },
+        {
+          "matched": 60
+        }
+      ],
+      "wallMs": 1395,
+      "p50": 949,
+      "p95": 1363,
+      "max": 1394,
+      "staffP95": 1250,
+      "staffMax": 1250,
+      "readP95": 1,
+      "readMax": 7,
+      "peakActive": 4
+    },
+    {
+      "pool": 5,
+      "limit": 4,
+      "scenario": "class-burst-60-pairs",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 60
+        },
+        {
+          "matched": 60
+        },
+        {
+          "matched": 60
+        }
+      ],
+      "wallMs": 1469,
+      "p50": 1004,
+      "p95": 1438,
+      "max": 1468,
+      "staffP95": 1329,
+      "staffMax": 1329,
+      "readP95": 1,
+      "readMax": 10,
+      "peakActive": 5
+    },
+    {
+      "pool": 5,
+      "limit": 2,
+      "scenario": "burst-150-one-network",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        }
+      ],
+      "wallMs": 2400,
+      "p50": 1233,
+      "p95": 2280,
+      "max": 2398,
+      "staffP95": 1241,
+      "staffMax": 1241,
+      "readP95": 1,
+      "readMax": 8,
+      "peakActive": 4
+    },
+    {
+      "pool": 5,
+      "limit": 3,
+      "scenario": "burst-150-one-network",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        }
+      ],
+      "wallMs": 2457,
+      "p50": 1238,
+      "p95": 2351,
+      "max": 2455,
+      "staffP95": 1199,
+      "staffMax": 1199,
+      "readP95": 1,
+      "readMax": 16,
+      "peakActive": 5
+    },
+    {
+      "pool": 5,
+      "limit": 4,
+      "scenario": "burst-150-one-network",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        }
+      ],
+      "wallMs": 2390,
+      "p50": 1249,
+      "p95": 2278,
+      "max": 2388,
+      "staffP95": 1189,
+      "staffMax": 1189,
+      "readP95": 1,
+      "readMax": 12,
+      "peakActive": 5
+    },
+    {
+      "pool": 5,
+      "limit": 2,
+      "scenario": "school-150-three-networks",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        }
+      ],
+      "wallMs": 2376,
+      "p50": 474,
+      "p95": 850,
+      "max": 886,
+      "staffP95": 872,
+      "staffMax": 872,
+      "readP95": 1,
+      "readMax": 8,
+      "peakActive": 4
+    },
+    {
+      "pool": 5,
+      "limit": 3,
+      "scenario": "school-150-three-networks",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        }
+      ],
+      "wallMs": 2646,
+      "p50": 694,
+      "p95": 1087,
+      "max": 1156,
+      "staffP95": 992,
+      "staffMax": 992,
+      "readP95": 1,
+      "readMax": 6,
+      "peakActive": 4
+    },
+    {
+      "pool": 5,
+      "limit": 4,
+      "scenario": "school-150-three-networks",
+      "reps": 3,
+      "statuses": [
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        },
+        {
+          "matched": 150
+        }
+      ],
+      "wallMs": 2588,
+      "p50": 618,
+      "p95": 1053,
+      "max": 1097,
+      "staffP95": 835,
+      "staffMax": 835,
+      "readP95": 1,
+      "readMax": 6,
+      "peakActive": 3
+    }
+  ]
+}

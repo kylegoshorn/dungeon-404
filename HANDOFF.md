@@ -89,6 +89,137 @@ Branch `feature/student-ipad-p2`; application baseline `f627162535bf783e669db68f
 - A local fictional Chromium test was attempted but could not start: `/usr/bin/chromium` points to the unavailable `/usr/lib/chromium/chromium` executable. No screenshots, portrait/landscape browser, network-disconnection UI, on-screen keyboard, VoiceOver, physical iPad or Safari claims are made. Repeat those checks in an environment with a working browser and on a physical iPad before classroom testing.
 - No auth implementation, Ascension, migrations, production data, hosted database or deployment was changed. Branch-specific Vercel automatic deployment is disabled. The checked `feature/auth-concurrency-tests` branch has four test/harness files and no file overlap with this implementation; recheck when integrating newer auth work.
 - Remaining: independent review; working-browser validation for real check-in failure/retry, open/submitted/late/closed-draft views and checkpoint order; touch/keyboard/VoiceOver/reduced-motion checks; fictional isolated hosted testing; physical iPad Safari; all 14 tracked TODOs. Do not start Prompt B until the requested review.
+# Final authentication checkpoint (review corrections) — 2026-12-21
+
+Branch `feature/auth-p2f-implementation`, continuing from `551681b`. **Final authentication checkpoint. Stop here: no
+integration until explicitly authorized.** Not deployed (`vercel.json` keeps this branch's Git deployments disabled).
+No hosted database, environment variable, hosted migration, credential or merge was touched. Fictional data only.
+Other branches untouched: `feature/ascension-release-readiness` `655ebf0`, `feature/unified-teacher-cockpit` `b9d49ca`.
+Details: `docs/AUTH_CONCURRENCY_TESTS.md`, section "Final authentication corrections".
+
+- **M-1 CI coverage** (`7bc1580`): `pin-policy` and `name-group-race` run on real PostgreSQL 16 in
+  `auth-postgres.yml`; triggers cover intake, East Time, teacher/intake/east-time actions, migration 080 and their tests;
+  a gate requires exactly **8** caught mutants (7 contract + name-group); a 1-core step runs the limit tests.
+- **M-2 CPU-sensitive tests** (`7bc1580`): root cause verified at 1 CPU (112–116 counted, every "busy" after the 3 s
+  wait, late legitimate refunds). The mixed test asserts exact accounting and that any shortfall is all-"busy", then a
+  deterministic top-up reaches exactly 120 and the next attempt is refused unverified; new sequential saturation test.
+  The 30-pair timing test checks overhead beyond the measured hash floor (< 250 ms) everywhere; the absolute 1.0 s
+  target is enforced with `AUTH_PERF_STRICT=1` / workflow input `perf_strict` on a calibrated host. Nothing relaxed in
+  production.
+- **L-1** (`1133803`): `notePinLength`/`noteStudentCode` update only while `password_hash` equals the verified hash, so
+  a stale legacy sign-in cannot overwrite a newer six-digit replacement's status. Behavioral regression test (fails
+  without the guard).
+- **Integration notes (not resolved):** migration 080 collides with Ascension 080/081 → proposed Ascension **090/091**
+  only after verifying persistent migration history (`schema_migrations`, read-only) on every database that ran the
+  Ascension branch; `src/app/actions/teacher.ts` and `src/app/teacher/student/[id]/tools.tsx` change on both auth and
+  the Unified Teacher Cockpit (different hunks; auto-merge; semantic review needed); cockpit
+  `tests/classroom-acceptance-ipad.test.ts` must move from `attemptStudentPin` to `signInStudent`; `vercel.json`
+  opt-outs must be unioned (never dropped); `HANDOFF.md` keeps every section.
+- **Hosted migrations:** final allowlist and full SHA-256 values for 011–016, 080 and Ascension 080/081 (→ 090/091)
+  are in the auth doc; `scripts/hosted-upgrade.sh` is unchanged (still the Sprint 17 set, run from `181190b`).
+- **Verification:** PGlite 401/0 fail (65 skipped); PostgreSQL 16 full suite 444/0 fail (22 opt-in benchmarks);
+  auth suite 115/115; mutants 8/8; 1-CPU limit tests pass; `tsc`, build exit 0; GitHub Actions run
+  [50708896491](https://github.com/kylegoshorn/dungeon-404/actions/runs/50708896491) success.
+- **Legacy PINs:** unchanged staged procedure (apply 080 with approval → passive discovery → per-class replacement with
+  confirmation → launch gate "all … six-digit"). No credential invalidated.
+
+# P2-H six-digit student PINs and final authentication improvements — 2026-12-20
+
+Branch `feature/auth-p2f-implementation`, continuing from `219d5bc`. **Stop here for independent review before branch
+integration or production preparation.** Not deployed (`vercel.json` keeps this branch's Git deployments disabled). No
+hosted database, environment variable, hosted migration or merge was touched. Fictional data only. Details, procedures
+and measurements: `docs/AUTH_CONCURRENCY_TESTS.md` (section "P2-H").
+
+- **Six-digit PINs** (`3d4dc79`; `security/pin-policy.ts`, `secrets.ts`): every new or reset real student PIN is exactly
+  six digits (leading zeros kept; `crypto.randomInt`; trivial patterns such as `123456`/`000000` refused), validated on
+  the server for: Add student, individual PIN change, bulk replacement, roster import, East Time member add/reset.
+  4–5 digit PINs are refused on creation and reset. Sign-in is unchanged for existing accounts (first name + last
+  initial, or crawler name); an existing 4–5 digit PIN keeps working until it is replaced. The fictional demo PIN
+  `4040` exists only on seeded `is_demo` accounts and is refused for real accounts (browser-verified). Teacher password
+  rules unchanged. No plaintext PIN in the database, audit log or logs.
+- **Legacy replacement workflow**: **migration `080_student_pin_policy.sql`** (additive: one nullable column
+  `pin_six_digit_at` + partial index; local only, **not applied to hosted Supabase**). Status per account: six-digit /
+  legacy 4–5 digit (seen at sign-in) / unknown length (never inferred from the hash; treated as "needs replacement").
+  Sign-in Security shows launch readiness and a PIN column; "Select PINs needing replacement" → confirmation dialog →
+  new PINs shown once. Bulk replacement requires `confirm: true` on the server (replay without it is refused), ends the
+  students' sessions, keeps identity, XP, characters, grades, submissions and attendance, audits without PINs, and is
+  scoped to the teacher's own classes (admins: all).
+- **Same-name race** (`be355bc`; `security/name-group.ts`): a sign-in by name re-reads the whole active name group under
+  a shared advisory group lock before creating the session; every membership change (create, reactivate, rename, roster
+  import) takes the exclusive lock. A new, reactivated or renamed same-name student, an identical PIN, or 12→13 during
+  verification now prevents the session (refund as before). Lock hierarchy gains level 0 (group locks, sorted).
+- **Network recovery** (`b983bff`): clearing a network requires the reviewed failure count; a changed or emptied network
+  is refused ("refresh and review again"). Recovery controls are ≥ 48 px on tablets (measured in the browser).
+- **Pool benchmark** (`e472a81`): `RESERVE_TX_CONCURRENCY` 2 vs 3 vs 4 on the production pool of 5 → **2** (equal or
+  better p95, never fills the pool). **Creation performance** (`3d4dc79`, `50f64d5`): all creation paths hash before
+  the transaction (bounded scrypt queue) and revalidate inside it; 150-student roster import transaction 5.4 s → 0.37 s.
+- **Before classroom launch:** apply migration 080 (with approval) and replace every real student PIN that is not
+  six-digit; the readiness notice must read "all … have six-digit PINs". Procedure: `docs/AUTH_CONCURRENCY_TESTS.md`.
+- **Integration (not done):** `vercel.json` and `HANDOFF.md` conflict textually with the QA, iPad and Morning Setup
+  branches (Morning Setup is now at `c56a6ee`; its new commits touch only `HANDOFF.md` of this branch's files);
+  `tests/classroom-acceptance-ipad.test.ts` must move from `attemptStudentPin` to `signInStudent`. Its account PIN is
+  already six digits (`482915`; `111111` is only typed against an empty candidate list), so it needs no PIN change.
+
+# P2-F hardening and P2-G administrator network recovery — 2026-12-20
+
+Branch `feature/auth-p2f-implementation`, continuing from `26a4e1d`. Two commits: P2-F hardening (`39941de`) and P2-G.
+**Stop here for independent review before six-digit PIN enforcement.** Not deployed (`vercel.json` keeps this branch's
+Git deployments disabled). No hosted database, environment variable, migration or merge was touched. Fictional data only.
+Details: `docs/AUTH_CONCURRENCY_TESTS.md` (sections "P2-F hardening", "P2-G", "Reproducing", "Integration conflicts").
+
+- **P2-F hardening** (review findings): expired reservations are locked in id order before conversion (deterministic
+  regression reproduced `40P01` on the old statement); hash capacity is claimed after the reservation, so waiting
+  same-name attempts hold none (bounded instead by `RESERVE_QUEUE_MAX` 256 attempts and `RESERVE_TX_CONCURRENCY` 4
+  reservation transactions per process); a refusal after reserving refunds only the attempt's own live rows; a change to a
+  same-name *peer* during verification still prevents the session but no longer charges the matched student's account;
+  `tests/weekly-awards.test.ts` fixture fixed.
+- **P2-G network recovery** (`clearNetworkLockout`, `lockedNetworks` in `security/accounts.ts`; `networkRecoveryAction`
+  in `actions/security.ts`; Account Security page, administrators only): lists student sign-in networks with ≥ 30 counted
+  failures (masked, e.g. `198.51.x.x`; counted failures; Locked / Near limit; estimated recovery). Clearing one network
+  requires a 5–200 character reason and an explicit confirmation, takes the network's sign-in advisory lock and deletes
+  only rows whose bucket is exactly that network. Pending reservations, other networks, student account lockouts and
+  staff failures are never touched; limits unchanged; no clear-all. Audited as `security.network.clear` (admin, time,
+  masked network, reason, number cleared, result). Teachers keep individual lockout recovery only. **No migration.**
+- **Isolated CI**: `.github/workflows/auth-postgres.yml` (Node 22 + PostgreSQL 16 service; manual or on auth changes to
+  `feature/auth-*`; no secrets; deploys nothing). Browser verification: `scripts/network-recovery-e2e.cjs`.
+- **Integration (not done, other branches untouched):** `vercel.json` and `HANDOFF.md` conflict textually with the
+  QA, iPad and Morning Setup branches; `tests/classroom-acceptance-ipad.test.ts` must move from `attemptStudentPin` to
+  `signInStudent` when those branches are merged with this one.
+
+# P2-F authentication security, concurrency and performance — 2026-12-20
+
+Branch `feature/auth-p2f-implementation`, started from `bf6dcb4` (= `f627162` + the P2-F regression harness). Implemented
+under the P2-F authorization. **Stop here for independent review before P2-G or PIN hardening.** Not deployed: `vercel.json`
+disables Git deployments for this branch. No hosted database, environment variable, migration or merge was touched.
+Fictional data only. Details and measurements: `docs/AUTH_CONCURRENCY_TESTS.md`.
+
+- **Student sign-in** (`security/student-sign-in.ts`, `security/login-locks.ts`): reserve → verify → finalize. Reservations
+  are `pending:` rows in the existing `login_attempts` table (**no migration**). Waiting near a limit happens outside any
+  transaction (≤ 3 s, ≤ 200 per process), then "busy", which records nothing. Asynchronous scrypt, at most 2 at once per
+  process. Finalize re-reads every candidate `FOR SHARE` in id order (PIN hash, active, role, crawler name), requires the
+  reservation to be live (< 30 s), inserts the session and settles by exact row id. Expired reservations are failures
+  and can never be refunded or create a session. Refund matrix as authorized (header of `student-sign-in.ts`).
+- **Sessions** (`security/sessions.ts`): staff, East Time and demo sessions are created only after an atomic recheck
+  (`createVerifiedSession`, `createDemoSession`); `auth.ts` now only sets the cookie (`setSessionCookie`). 12-hour
+  sessions unchanged.
+- **Credential changes hash first, then a short ordered transaction:** bulk code replacement, individual code change
+  (`setStudentCode`), teacher recovery, own password change (`prepareOwnPassword` → `changeOwnPassword`, refused if the
+  password changed in between), East Time teacher reset and member code reset. Deactivations (`setStudentActive`, bulk,
+  roster import, East Time disable/remove) lock the account row first, in id order. Lockout clear takes the bucket's
+  advisory lock and deletes only that account's counted failures.
+- **Unchanged:** limits 8/120 in 10 minutes, oversized-group (> 12) network-only rule, identical-PIN refusal, P1-E demo
+  passcode accounting, crawler-name path (a deployed demo account is still refused without a recorded failure),
+  messages (plus a new "busy, try again" message), Account Security, student and teacher interfaces.
+- **Tests:** 38/38 harness tests on real PostgreSQL against production code; 7 new production tests
+  (`tests/auth-p2f-production.test.ts`); existing tests migrated to the new signatures with assertions unchanged
+  (`student-sign-in`, `account-security`, `east-time`). `npm test`: 409 tests, 378 pass, 30 skipped (PostgreSQL), 1
+  pre-existing random fixture failure in `weekly-awards.test.ts` (passes on rerun). TypeScript and `next build` pass.
+- **Merge note:** `tests/classroom-acceptance-ipad.test.ts` (QA and student-iPad branches) calls `attemptStudentPin`,
+  which P2-F removed; migrate it to `signInStudent` the way `tests/student-sign-in.test.ts` was. `vercel.json` and this
+  file will conflict textually with `feature/student-ipad-p2`.
+- **Not done (by instruction):** P2-G network-wide recovery, six-digit PIN enforcement and replacement, deployed HTTP
+  verification, physical iPad and Safari. Account creation (new students, roster import, East Time accounts) still
+  hashes synchronously inside its transaction (~28 ms per account).
 
 # P1-E demonstration passcode accounting — 2026-12-20
 

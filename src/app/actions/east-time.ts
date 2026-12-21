@@ -25,19 +25,23 @@ export async function eastTimeAction(_: EtState, f: FormData): Promise<EtState> 
   const kind = s(f, 'kind'), team = s(f, 'team')
   const db = await getDb()
   try {
+    // P2-F: new credentials are hashed before the transaction opens (no hashing while holding locks or a connection).
+    const resetPw = kind === 'account.reset' ? await et.prepareTeacherReset() : null
+    const memberCode = kind === 'member.code' || kind === 'member.new' ? await et.prepareMemberCode() : null
+    const newAccount = kind === 'account.create' ? await et.prepareTeacherAccount() : null
     const out = await db.tx<EtState>(async q => {
       switch (kind) {
         case 'team.create': await et.createTeam(q, user, f.get('name')); return { ok: 'Team created.' }
         case 'team.update': await et.updateTeam(q, user, team, { name: f.get('name'), weekdays: f.getAll('weekdays').join(','), holidays: f.get('holidays'), deadline: f.get('deadline'), notifyTime: f.get('notifyTime'), copyOwner: f.get('copyOwner') === 'on', emailEnabled: f.get('emailEnabled') === 'on', active: f.get('active') === 'on' }); return { ok: 'Team settings saved.' }
         case 'teacher.save': await et.saveTeacher(q, user, { id: f.get('id'), name: f.get('name'), email: f.get('email') }); return { ok: 'Teacher saved.' }
         case 'team.assign': for (const subj of et.CORE_SUBJECTS) await et.assignTeacher(q, user, team, subj, f.get(`t:${subj}`)); return { ok: 'Core teachers assigned.' }
-        case 'account.create': { const r = await et.createTeacherAccount(q, user, s(f, 'teacher')); return { ok: 'Account created. Give these to the teacher privately; the password must be changed at first sign-in and is not shown again.', secrets: [{ label: 'Username', value: r.username }, { label: 'Temporary password', value: r.temporaryPassword }] } }
-        case 'account.reset': { const r = await et.resetTeacherAccount(q, user, s(f, 'teacher')); return { ok: 'Password reset; the teacher’s sessions were signed out.', secrets: [{ label: 'Username', value: r.username }, { label: 'Temporary password', value: r.temporaryPassword }] } }
+        case 'account.create': { const r = await et.createTeacherAccount(q, user, s(f, 'teacher'), newAccount!); return { ok: 'Account created. Give these to the teacher privately; the password must be changed at first sign-in and is not shown again.', secrets: [{ label: 'Username', value: r.username }, { label: 'Temporary password', value: r.temporaryPassword }] } }
+        case 'account.reset': { const r = await et.resetTeacherAccount(q, user, s(f, 'teacher'), resetPw!); return { ok: 'Password reset; the teacher’s sessions were signed out.', secrets: [{ label: 'Username', value: r.username }, { label: 'Temporary password', value: r.temporaryPassword }] } }
         case 'account.disable': await et.setTeacherAccountActive(q, user, s(f, 'teacher'), false); return { ok: 'Account disabled and signed out.' }
         case 'account.enable': await et.setTeacherAccountActive(q, user, s(f, 'teacher'), true); return { ok: 'Account enabled.' }
         case 'member.existing': await et.addExistingMember(q, user, team, s(f, 'student'), { firstName: f.get('firstName') || undefined, lastInitial: f.get('lastInitial') || undefined }); return { ok: 'Student added to East Time.' }
-        case 'member.new': { const r = await et.addNewMember(q, user, team, f.get('firstName'), f.get('lastInitial')); return { ok: 'East Time-only account created. The student signs in on the main page with these.', secrets: [{ label: 'Sign-in name', value: r.signInName }, { label: 'Access code', value: r.accessCode }] } }
-        case 'member.code': { const r = await et.resetMemberCode(q, user, team, s(f, 'student')); return { ok: 'New access code issued; the student was signed out. Give it to them privately.', secrets: [{ label: 'Sign-in name', value: r.signInName }, { label: 'Access code', value: r.accessCode }] } }
+        case 'member.new': { const r = await et.addNewMember(q, user, team, f.get('firstName'), f.get('lastInitial'), memberCode!); return { ok: 'East Time-only account created. The student signs in on the main page with these.', secrets: [{ label: 'Sign-in name', value: r.signInName }, { label: 'Access code', value: r.accessCode }] } }
+        case 'member.code': { const r = await et.resetMemberCode(q, user, team, s(f, 'student'), memberCode!); return { ok: 'New access code issued; the student was signed out. Give it to them privately.', secrets: [{ label: 'Sign-in name', value: r.signInName }, { label: 'Access code', value: r.accessCode }] } }
         case 'member.remove': await et.removeMember(q, user, team, s(f, 'student')); return { ok: 'Student removed. Past reports are kept.' }
         case 'notify.queue': await et.queueNotification(q, user, team, s(f, 'date'), await origin(), false); return { ok: 'Queued. It is sent at the next Apps Script run.' }
         case 'notify.simulate': { const m = await et.queueNotification(q, user, team, s(f, 'date'), await origin(), true); return { ok: `Simulated — nothing was sent. Would go to: ${m.recipients.join(', ') || '(no core teachers assigned)'}`, secrets: [{ label: 'Subject', value: m.subject }, { label: 'Body', value: m.body }] } }
