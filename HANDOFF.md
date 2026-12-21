@@ -11,6 +11,7 @@ Branch `feature/january-release-candidate`, on top of the approved checkpoint `2
 - **Hosted baseline confirmed by the teacher:** Phase 2 (`011`+`012`, 16 Dec 00:18 UTC) and Phase 3 (`013`+`014`, 16 Dec 00:20 UTC). Preserved as already applied.
 - **`scripts/hosted-upgrade.sh` finalized** for that 17-file baseline. It applies only `015`, `016`, `080_student_pin_policy`, `090_ascension_progression` and `091_ascension_row_security`, after SHA-256 checks of all 22 files, and refuses any other history, extra/missing/edited file, non-demo account or unrecorded object. Details: `docs/MIGRATION_AND_DEPLOYMENT_READINESS.md` §8.
 - **Hosted release instructions:** `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md` (backup, migrate, deploy, staged PIN replacement, recovery).
+- **One defect found by CI's pinned browser (Chromium 134, Playwright 1.51.1), fixed:** the Submit button keeps focus while it is disabled during a save. Older Chromium sends no `blur` for that, so the Bell Work typing hold stayed on and H.A.L.L. stayed paused after a successful submission (announcements waited, none were lost). A successful submission now releases that hold (`src/components/bell-work.tsx`, one line). Caught by `scripts/qa/bell-hall-landscape-browser.mjs`.
 
 ## Verification (Node 22, fictional data, local)
 | Check | Result |
@@ -24,7 +25,8 @@ Branch `feature/january-release-candidate`, on top of the approved checkpoint `2
 | Starved CPU (1 core) | 6/6 |
 | TypeScript / production build (telemetry disabled) | pass / pass |
 | `npm audit --omit=dev --audit-level=high` / `npm audit` | 0 / 0 vulnerabilities |
-| Browser matrix, Chromium + WebKit | 26/26 jobs (student iPad portrait/landscape, prompt A, morning, teach live, unified cockpit, lockout, landscape Bell Work + H.A.L.L.) |
+| Browser matrix, Chromium + WebKit (Playwright 1.63) | 26/26 jobs before the Bell Work fix; the 12 student jobs rerun after it: 12/12 |
+| Browser matrix, CI's pinned Chromium 134 (Playwright 1.51.1), after the fix | 13/13 jobs |
 
 Not verified: physical iPad Safari, VoiceOver, physical projector, school Wi-Fi, classroom audio, real Canvas import. These are for the January 4 rehearsal.
 
