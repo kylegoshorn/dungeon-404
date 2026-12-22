@@ -160,6 +160,8 @@ test('school day: Automatic, Normal, Wednesday, Delay and No school map onto the
 // ── Database: school-day controls, display editor and sound policy ─────────────────────────────────────────
 async function world() {
   const db = await freshDb()
+  // Explicit season covering the fixed test day (2026-12-14); the seeded season follows the real date.
+  await db.query("update seasons set starts_on='2026-11-30', ends_on='2027-01-29' where status='active'")
   const [p1] = await db.query("select * from classrooms where campaign_grade='8th' and period='1'")
   const [p5] = await db.query("select * from classrooms where campaign_grade='6th'")
   const [p2] = await db.query("insert into classrooms(name,grade,period,campaign_grade,teacher_id) values('8th Grade · Period 2','8th','2','8th',$1) returning *", [p1.teacher_id])
