@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { staffClassrooms, teacherScope } from '@/lib/teacher-data'
+import { chooseClass } from '@/lib/classroom/class-choice'
 import { gradeLabel, periodLabel } from '@/lib/scope'
 import { WorkspaceHead, Help } from '../workspace-ui'
 import { WORLD_GROUPS, TEACHER_NAME, STUDENT_NAME, teachingPoint, questionLabel, isUuid, type TeacherNotes, type BankKind, type Variant } from '@/lib/cfu/model'
@@ -13,14 +14,21 @@ import './cfu.css'
 export const metadata = { title: TEACHER_NAME }
 const GRADE_NUMBER: Record<string, number> = { '6th': 6, '7th': 7, '8th': 8 }
 
-export default async function CfuPage({ searchParams }: { searchParams: Promise<{ c?: string; grade?: string; g?: string; l?: string; q?: string; archived?: string; tab?: string }> }) {
+export default async function CfuPage({ searchParams }: { searchParams: Promise<{ c?: string; auto?: string; grade?: string; g?: string; l?: string; q?: string; archived?: string; tab?: string }> }) {
   const user = await requireStaff()
   const sp = await searchParams
   const db = await getDb()
   await ensureCurriculum(db)
   const classes = await staffClassrooms(db, user)
   // Grade-first: the question library is browsed for a whole grade; launching a live check needs one class period.
-  const scope = await teacherScope(classes, sp)
+  // Phase G: with no class or grade in the URL, CFU picks the scheduled class (and its grade) automatically. The
+  // choice is pinned (?auto=1) so an open CFU page never moves to another class by itself; the teacher can change
+  // the grade or class at any time (manual override) and return to automatic.
+  const automatic = (!sp.c && !sp.grade) || (sp.auto === '1' && !!sp.c)
+  const choice = automatic ? await chooseClass(db, classes, sp, async () => null) : null
+  const effective = choice?.cls && choice.mode === 'auto' ? { ...sp, c: String(choice.cls.id), grade: undefined } : sp
+  const mode: 'auto' | 'manual' | 'fallback' = choice?.cls && choice.mode === 'auto' ? 'auto' : automatic && !sp.c ? 'fallback' : 'manual'
+  const scope = await teacherScope(classes, effective)
   if (!scope) return <p>No classes.</p>
   const cls = scope.all && scope.gradeClasses.length > 1 ? null : scope.cls
   const grade = GRADE_NUMBER[scope.grade] ?? 8
@@ -46,7 +54,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
       and objective_set_id is not null
     order by created_at desc,coalesce(curriculum_order,0) asc,id desc limit 1`,[cls.id,lesson.id]) : []
   const latestByQuestion=new Map(recent.map(r=>[r.cfu_question_id,r]))
-  const where: Record<string, string> = cls ? { c: cls.id } : { grade: scope.grade }
+  const where: Record<string, string> = cls ? { c: cls.id, ...(mode === 'auto' ? { auto: '1' } : {}) } : { grade: scope.grade }
   const cid = cls?.id ?? ''
   const storageKey='d404.projector.v1:'+user.id
   const base = { ...where, g: group, ...(lesson ? { l: lesson.id } : {}), ...(showArchived ? { archived: '1' } : {}) }
@@ -56,7 +64,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
     <div className="stack ws cfu">
       <WorkspaceHead title="Check for Understanding" scope={cls ? `${gradeLabel(scope.grade)} · ${periodLabel(cls)}` : `${gradeLabel(scope.grade)} question library`}><OpenProjector storageKey={storageKey}/></WorkspaceHead>
       <nav className="cfu-tabs" aria-label="CFU workspace">{tabs.map(([key,label])=><Link key={key} href={href({tab:key})} aria-current={tab===key?'page':undefined}><span>{label}</span>{key==='live'&&active.length>0&&<span className="cfu-live-dot" aria-label="Activity available"/>}</Link>)}</nav>
-      <CfuScopePicker grade={scope.grade} grades={scope.grades} period={cid} periods={scope.gradeClasses.map(k=>({id:k.id,label:periodLabel(k)}))} tab={tab} group={group} lessonId={lesson?.id??''} showArchived={showArchived}/>
+      <CfuScopePicker mode={mode} pinned={sp.auto === '1' && !!sp.c} activeCount={active.length} auto={choice?.auto.row ? { id: String(choice.auto.row.id), label: String(choice.auto.row.name), state: choice.auto.state, start: choice.auto.start, end: choice.auto.end } : { id: null, label: null, state: choice?.auto.state ?? 'none', start: null, end: null }} changed={!!choice?.changed} grade={scope.grade} grades={scope.grades} period={cid} periods={scope.gradeClasses.map(k=>({id:k.id,label:periodLabel(k)}))} tab={tab} group={group} lessonId={lesson?.id??''} showArchived={showArchived}/>
       {tab==='live' && (cls ? <section className="panel cfu-live-panel">
         <div className="row wrap"><h2 className="panel-title">Live control</h2><span className="spacer"/>{sp.q&&active.length>0&&<Link className="btn sm ghost" href={href({tab:'live',q:''})}>Return to current check</Link>}<Link className="btn sm ghost" href={href({tab:'bank'})}>Choose another question</Link></div>
         {watching ? <LivePanel key={watching} id={watching} /> : <div className="cfu-empty"><h3>Ready when you are.</h3><p>No check is running for {periodLabel(cls)}.</p><Link className="btn primary" href={href({tab:'bank'})}>Open question bank</Link></div>}
@@ -69,7 +77,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
           <Link className="btn sm ghost" href={href({ archived: showArchived ? '' : '1' })}>{showArchived ? 'Hide archived' : 'Show archived'}</Link>
         </nav>
         {!lessons.length ? <p className="muted">No lessons in this world group.</p> : (
-          <LessonPicker key={scope.grade+'-'+group+'-'+(lesson?.id??'')} value={lesson?.id??''} options={lessons.map(l=>({id:l.id,label:`L${l.lesson_number} (${String(l.pacing_day).startsWith('Day')?'':'Day '}${l.pacing_day}) — ${l.lesson_title}${l.archived?' [archived]':''}`}))} classroomId={cid} grade={scope.grade} group={group} showArchived={showArchived}/>
+          <LessonPicker auto={mode === 'auto'} key={scope.grade+'-'+group+'-'+(lesson?.id??'')} value={lesson?.id??''} options={lessons.map(l=>({id:l.id,label:`L${l.lesson_number} (${String(l.pacing_day).startsWith('Day')?'':'Day '}${l.pacing_day}) — ${l.lesson_title}${l.archived?' [archived]':''}`}))} classroomId={cid} grade={scope.grade} group={group} showArchived={showArchived}/>
         )}
         <div id="question-bank"/>
         {lesson && (

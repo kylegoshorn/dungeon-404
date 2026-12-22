@@ -2,7 +2,8 @@ import Link from 'next/link'
 import {currentInstructionalWeek} from '@/lib/season/server'
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
-import { staffClassrooms, pickClass } from '@/lib/teacher-data'
+import { staffClassrooms } from '@/lib/teacher-data'
+import { displayClass } from '@/lib/classroom/display-class'
 import { SystemFace, FloorScene, ContentArt, Corp } from '@/components/art'
 import { AutoRefresh } from './refresh'
 import { locationLabel } from '@/lib/worlds'
@@ -17,7 +18,7 @@ export default async function Display({ searchParams }: { searchParams: Promise<
   const { c } = await searchParams
   const db = await getDb()
   const classes = await staffClassrooms(db, user)
-  const cls = await pickClass(classes, c)
+  const cls = await displayClass(db, classes, c)
   if (!cls) return <p>No classes.</p>
   const [[season], events, feed, ad] = await Promise.all([
     db.query<Row>(`select id, name from seasons where status = 'active'`),

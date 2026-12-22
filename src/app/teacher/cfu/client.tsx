@@ -28,26 +28,36 @@ export function OpenProjector({storageKey}:{storageKey:string}){
   {error&&<span role="alert">{error}</span>}
  </div>
 }
-export function CfuScopePicker({grade,grades,period,periods,tab,group,lessonId,showArchived}:{grade:string;grades:string[];period:string;periods:{id:string;label:string}[];tab:string;group:string;lessonId:string;showArchived:boolean}){
+type AutoInfo={id:string|null;label:string|null;state:'in session'|'next'|'overlap'|'none';start:string|null;end:string|null}
+const etTime=(iso:string|null)=>iso?new Intl.DateTimeFormat('en-US',{timeZone:'America/Indiana/Indianapolis',hour:'numeric',minute:'2-digit'}).format(new Date(iso)):''
+export function CfuScopePicker({grade,grades,period,periods,tab,group,lessonId,showArchived,mode='manual',pinned=false,activeCount=0,auto,changed=false}:{grade:string;grades:string[];period:string;periods:{id:string;label:string}[];tab:string;group:string;lessonId:string;showArchived:boolean;mode?:'auto'|'manual'|'fallback';pinned?:boolean;activeCount?:number;auto?:AutoInfo;changed?:boolean}){
  const router=useRouter(),[pending,start]=useTransition()
- const go=(g:string,c:string,keep:boolean)=>{
+ // Pin an automatic choice so a refresh never moves this page to another class.
+ useEffect(()=>{if(mode==='auto'&&!pinned&&period){const q=new URLSearchParams(location.search);q.set('c',period);q.delete('grade');q.set('auto','1');router.replace('/teacher/cfu?'+q)}},[mode,pinned,period]) // eslint-disable-line react-hooks/exhaustive-deps
+ const guard=()=>activeCount===0||confirm('A live check is open for this class. It keeps running for its students; switching only changes what you are viewing. Switch anyway?')
+ const go=(g:string,c:string,keep:boolean,autoMode=false)=>{
+  if(!guard())return
   const q=new URLSearchParams({tab:keep?tab:'bank',g:group})
-  q.set(c?'c':'grade',c||g)
+  if(autoMode){q.set('auto','1');if(c)q.set('c',c)}else q.set(c?'c':'grade',c||g)
   if(keep&&lessonId)q.set('l',lessonId)
   if(showArchived)q.set('archived','1')
   start(()=>router.push('/teacher/cfu?'+q))
  }
+ const autoText=!auto?'':auto.state==='in session'?`${auto.label} is in session (${etTime(auto.start)}–${etTime(auto.end)}).`:auto.state==='next'?`Next class: ${auto.label} at ${etTime(auto.start)}.`:auto.state==='overlap'?'Two classes overlap right now.':'No class is scheduled right now.'
  return <section className="panel cfu-scope" aria-label="Grade and class period">
   <div className="row wrap"><strong>Grade</strong>{grades.map(g=><button key={g} type="button" className={'btn sm '+(g===grade?'primary':'ghost')} aria-pressed={g===grade} disabled={pending} onClick={()=>go(g,'',false)}>{g} Grade</button>)}
    <label className="cfu-period">Class period <select value={period} disabled={pending} onChange={e=>go(grade,e.target.value,true)}>{!period&&<option value="">Choose a period</option>}{periods.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+   {mode==='auto'?<span className="class-mode auto" role="status">Automatic</span>:mode==='manual'?<><span className="class-mode manual" role="status">Manual override</span><button type="button" className="btn sm" disabled={pending} onClick={()=>go(grade,'',true,true)}>Return to automatic</button></>:<span className="class-mode manual" role="status">Not scheduled now</span>}
+   {autoText&&<span className="small muted">{autoText}</span>}
    {pending&&<span role="status" className="dim">Updating…</span>}
   </div>
+  {changed&&auto?.id&&<p className="notice warn" role="alert">{auto.label} is now in session.{activeCount>0?' A live check is still open for this class.':''} <button type="button" className="btn sm primary" disabled={pending} onClick={()=>go(grade,auto.id!,false,true)}>Switch to {auto.label}</button></p>}
  </section>
 }
-export function LessonPicker({value,options,classroomId,grade,group,showArchived}:{value:string;options:{id:string;label:string}[];classroomId:string;grade:string;group:string;showArchived:boolean}){
+export function LessonPicker({value,options,classroomId,grade,group,showArchived,auto=false}:{value:string;options:{id:string;label:string}[];classroomId:string;grade:string;group:string;showArchived:boolean;auto?:boolean}){
  const router=useRouter(),[pending,start]=useTransition()
  return <div className="cfu-lesson-picker"><label>Lesson <select value={value} disabled={pending} onChange={e=>{
-  const q=new URLSearchParams({g:group,tab:'bank',l:e.target.value});q.set(classroomId?'c':'grade',classroomId||grade);if(showArchived)q.set('archived','1');start(()=>router.push('/teacher/cfu?'+q))
+  const q=new URLSearchParams({g:group,tab:'bank',l:e.target.value});q.set(classroomId?'c':'grade',classroomId||grade);if(auto&&classroomId)q.set('auto','1');if(showArchived)q.set('archived','1');start(()=>router.push('/teacher/cfu?'+q))
  }}>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>{pending&&<span role="status" className="dim">Loading lesson and questions…</span>}</div>
 }
 

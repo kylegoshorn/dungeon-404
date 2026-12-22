@@ -16,7 +16,7 @@ export const teacherToolbar: [label: string, href: string, icon: IconName, class
   ['Display', '/teacher/display', 'display', false, 'Display'],
   ['Bell Work', '/teacher/bell-display?tab=responses', 'book', true, 'Bell'],
   ['XP', '/teacher/xp', 'star', true, 'XP'],
-  ['CFU', '/teacher/cfu', 'check', true, 'CFU'],
+  ['CFU', '/teacher/cfu', 'check', false, 'CFU'], // selects the scheduled grade and class itself (Phase G)
   ['Curriculum', '/teacher/curriculum/dashboard', 'map', false, 'Curric'],
   ['East Time', '/teacher/east-time', 'clock', false, 'East'], // East Time teams are independent of the CS class period
 ]
@@ -24,7 +24,7 @@ export const teacherToolbar: [label: string, href: string, icon: IconName, class
 export const cockpitToolbar: [label: string, href: string, icon: IconName, classScoped: boolean, short: string][] = [
   ['Morning Setup', '/teacher/display', 'display', false, 'Morning'],
   ['Teach Live', '/teacher/teach-live', 'people', false, 'Teach'], // selects the scheduled class itself (Phase G)
-  ['CFU', '/teacher/cfu', 'check', true, 'CFU'],
+  ['CFU', '/teacher/cfu', 'check', false, 'CFU'], // selects the scheduled grade and class itself (Phase G)
   ['Broadcast', '/teacher/broadcast', 'radio', false, 'Music'],
   ['Timer', '/teacher/timer', 'clock', false, 'Timer'],
 ]

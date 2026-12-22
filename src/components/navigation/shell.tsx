@@ -276,7 +276,7 @@ export function WorkspaceShell({
               <Corp /> <b>404</b>
             </Link>
           )}
-          {teacher && projectorKey && <ProjectorRemote storageKey={projectorKey} grades={[...new Set(classes.map(c => c.grade))]} classroomId={scope?.cls?.id ?? null} />}
+          {teacher && projectorKey && <ProjectorRemote storageKey={projectorKey} grades={[...new Set(classes.map(c => c.grade))]} classroomId={(['/teacher/cfu','/teacher/teach-live'].includes(path) ? params.get('c') : null) ?? scope?.cls?.id ?? currentClassId ?? null} />}
           {teacher ? (
             <nav className="daily-tools" aria-label="Daily tools">
               {cockpitToolbar.map(([label, href, icon, classScoped, short]) => (
