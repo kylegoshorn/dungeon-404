@@ -1,0 +1,59 @@
+/* The Anarchist's Cookbook (Phase D). Touch targets ≥ 44–48px; status always has a text label, never color alone. */
+.cookbook .cb-sub { margin: .1rem 0 0; font-style: italic; opacity: .85; }
+.cb-grades { display: flex; gap: .5rem; flex-wrap: wrap; }
+.cb-grades .btn { min-height: 48px; }
+.cb-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+.cb-layout > .notice, .cb-backup { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .cb-layout { grid-template-columns: 1fr; } }
+.cb-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.cb-head h2 { margin: 0; }
+.cb-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.cb-filters label { display: flex; flex-direction: column; font-size: .78rem; gap: 2px; }
+.cb-filters select, .cb-filters input { min-height: 44px; }
+.cb-search { flex: 1 1 180px; }
+.cb-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; max-height: 70vh; overflow: auto; }
+.cb-row { display: grid; grid-template-columns: 44px 2.2em minmax(0, 1fr) auto auto auto auto; align-items: center; gap: .4rem; padding: 4px 6px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); }
+.cb-row.frozen { opacity: .7; background: transparent; border-style: dashed; }
+.cb-row.sel { box-shadow: 0 0 0 2px #81c7ff inset; }
+.cb-row.today { border-color: rgba(255, 179, 71, .7); }
+.cb-row.dragging { opacity: .5; }
+.cb-row.drop { box-shadow: 0 -3px 0 #81c7ff; }
+.cb-handle { min-width: 44px; min-height: 44px; border: 0; border-radius: 6px; background: rgba(255,255,255,.06); color: inherit; font-size: 1.2rem; cursor: grab; touch-action: none; }
+.cb-handle.locked { display: grid; place-items: center; background: transparent; cursor: default; font-size: .9rem; }
+.cb-handle:focus-visible { outline: 3px solid #fff; }
+.cb-pos { font-variant-numeric: tabular-nums; opacity: .7; text-align: right; }
+.cb-title { text-align: left; background: none; border: 0; color: inherit; font: inherit; min-height: 44px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; padding: 0; }
+.cb-name { font-weight: 600; }
+.cb-meta { font-size: .72rem; display: flex; gap: .4rem; }
+.cb-date { font-size: .82rem; white-space: nowrap; }
+.cb-status { font-size: .72rem; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); white-space: nowrap; }
+.cb-status.s-completed { background: rgba(102, 187, 106, .2); }
+.cb-status.s-published { background: rgba(129, 199, 255, .2); }
+.cb-status.s-skipped { text-decoration: line-through; }
+.cb-flags { display: flex; gap: 4px; }
+.cb-ud { display: flex; gap: 2px; }
+.cb-ud .btn { min-width: 44px; min-height: 44px; }
+@media (max-width: 700px) { .cb-row { grid-template-columns: 44px minmax(0, 1fr) auto; } .cb-pos, .cb-flags, .cb-status { display: none; } .cb-date { grid-column: 2; } .cb-ud { grid-column: 3; grid-row: 1 / span 2; } }
+.cb-reorder { margin-top: .75rem; border-color: rgba(129, 199, 255, .6); }
+.cb-scope { border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: .5rem .75rem; display: flex; flex-direction: column; gap: .35rem; margin: .5rem 0; }
+.cb-scope label { min-height: 36px; display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+.cb-targets, .cb-qchoice { margin-left: 1.5rem; display: flex; flex-direction: column; gap: .25rem; }
+.cb-preview ul, .cb-history ul { margin: .25rem 0 .5rem; padding-left: 1.2rem; font-size: .85rem; }
+.cb-history li { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.cb-editor h3 { margin: 1rem 0 .4rem; }
+.cb-private { border: 2px solid rgba(255, 179, 71, .55); background: rgba(255, 179, 71, .07); border-radius: 10px; padding: .75rem; }
+.cb-private h3 { margin-top: 0; }
+.cb-private h3 small { display: block; font-weight: 400; font-size: .78rem; opacity: .85; }
+.cb-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .5rem; margin-bottom: .5rem; }
+.cb-notes label, .cb-fields label { display: flex; flex-direction: column; gap: 3px; font-size: .82rem; }
+.cb-notes textarea, .cb-fields textarea, .cb-fields input, .cb-reflect textarea { width: 100%; font: inherit; }
+.cb-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .6rem; }
+.cb-fields label.private { background: rgba(255, 179, 71, .06); border-radius: 6px; padding: 4px; }
+.tag.private { background: rgba(255, 179, 71, .3); }
+.cb-display-preview { margin-top: .75rem; padding: 1rem; border-radius: 10px; background: #0b1020; border: 1px solid rgba(129, 199, 255, .4); font-size: 1.05rem; }
+.cb-sec { margin: .4rem 0; }
+.cb-sec p { margin: .1rem 0; white-space: pre-wrap; }
+.cb-restore { display: flex; flex-direction: column; gap: .25rem; margin-top: .75rem; font-size: .85rem; }
+.small { font-size: .8rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

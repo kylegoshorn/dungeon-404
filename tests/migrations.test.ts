@@ -56,7 +56,7 @@ const HOSTED_2026_12_21 = [...PHASE1, '011_curriculum_engine.sql', '012_mission_
 // The approved production release ab6e745: the hosted 21 Dec state plus 015, 016, 080, 090 and 091 (22 files).
 const RELEASE_AB6E745 = [...HOSTED_2026_12_21, '015_bell_guidance_history.sql', '016_non_bell_attendance.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'].sort()
 // Classroom experience sprint (feature/classroom-experience-launch): additive migrations pending on production.
-const CLASSROOM_EXPERIENCE = ['100_student_registration.sql', '101_academic_calendar.sql']
+const CLASSROOM_EXPERIENCE = ['100_student_registration.sql', '101_academic_calendar.sql', '102_cookbook.sql']
 
 test('migrations RC: from the hosted 21 Dec state exactly 015, 016, 080, 090 and 091 were pending (plus the sprint files)', () => {
   assert.equal(HOSTED_2026_12_21.length, 17)

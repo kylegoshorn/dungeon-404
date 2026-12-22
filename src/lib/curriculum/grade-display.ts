@@ -19,6 +19,7 @@ import { applyEdit, dayLabels, defaultDay, fieldsOf, type DayItem, type LessonFi
 import { rankRows } from '../recognition/leaderboards.ts'
 import { recognitionReady } from '../recognition/awards.ts'
 import { classSchedule } from '../bell-work/school-day.ts'
+import { quarterContent, withContent } from '../cookbook/quarter-content.ts'
 import { bellPreview as previewSchoolDay } from '../bell-work/school-day-model.ts'
 
 const t = z.string().max(6000).default('')
@@ -109,11 +110,13 @@ export async function gradeDisplay(q: Queryable, user: SessionUser, grade: strin
       const [d] = await q.query('select published from classroom_lessons where classroom_id=$1', [shown[0].id])
       lesson = d.published as DisplayLesson
       source = { published: shown.map(c => c.label) }
-    } else if (it.templateId) {
-      const [tpl] = await q.query('select * from lesson_templates where id=$1', [it.templateId])
-      if (tpl) lesson = publicLesson(rowLesson(tpl))
+    } else {
+      const [tpl] = it.templateId ? await q.query('select * from lesson_templates where id=$1', [it.templateId]) : []
+      const base = tpl ? rowLesson(tpl) : templateFor(grade as never, it.key, it.content, 1, it.sequence)
+      // A Cookbook "current quarter" version (for the first shown period's quarter) is what will be published.
+      const qc = scope.length ? await quarterContent(q, it.id, scope[0].id) : null
+      lesson = publicLesson(qc ? withContent(base, qc) : base)
     }
-    if (!lesson) lesson = publicLesson(templateFor(grade as never, it.key, it.content, 1, it.sequence))
     const open = scope.filter(c => c.sessionToday).map(c => c.id)
     if (open.length && source) {
       const [s] = await q.query(`select snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id=$1 and instructional_date=$2`, [open[0], today])
@@ -170,7 +173,9 @@ async function lessonFor(q: Queryable, it: Row, classroomId: string): Promise<Le
   const week = weekFor(cal?.dates ?? [], schoolDate(new Date())) ?? undefined
   const [tpl] = it.template_id ? await q.query('select * from lesson_templates where id=$1', [it.template_id]) : []
   const l = tpl ? rowLesson(tpl) : templateFor(it.grade, it.curriculum_key, it.content, 1, it.sequence)
-  return week ? { ...l, week } : l
+  const qc = await quarterContent(q, String(it.id), classroomId)
+  const out = qc ? withContent(l, qc) : l
+  return week ? { ...out, week } : out
 }
 function overlay(l: LessonInput, base: ItemContent, f: z.infer<typeof todayInput>): LessonInput {
   const { content } = applyEdit(base as unknown as EditableContent, f, '', '')

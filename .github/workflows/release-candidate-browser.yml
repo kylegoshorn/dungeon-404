@@ -38,6 +38,10 @@ jobs:
           - { script: bell-hall-landscape-browser, seed: student, viewport: portrait }
           - { script: enrollment-browser, seed: enrollment, viewport: portrait }
           - { script: enrollment-browser, seed: enrollment, viewport: landscape }
+          - { script: classrooms-browser, seed: enrollment, viewport: portrait }
+          - { script: calendar-browser, seed: morning, viewport: landscape }
+          - { script: cookbook-browser, seed: morning, viewport: portrait }
+          - { script: cookbook-browser, seed: morning, viewport: landscape }
     steps:
       - uses: actions/checkout@v4
         with:

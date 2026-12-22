@@ -72,6 +72,15 @@ export type Op =
   | { op: 'move'; id: string; to: string }
   | { op: 'to-flex'; id: string }
   | { op: 'closure'; date: string }
+  | { op: 'reorder'; order: string[] }
+
+/** Index of the first entry that may be reordered: everything after the last completed, skipped or published entry. */
+export function movableFrom(entries: Entry[]) {
+  const o = ordered(entries)
+  let last = -1
+  o.forEach((e, i) => { if (frozen(e)) last = i })
+  return last + 1
+}
 
 /** Compute the plan after `op`, without saving anything. */
 export function previewOp(input: Entry[], dates: string[], op: Op): Preview {
@@ -133,6 +142,20 @@ export function previewOp(input: Entry[], dates: string[], op: Op): Preview {
       const i = find(after, op.id), e = after[i]
       guard(e, 'converted')
       after[i] = { ...e, kind: 'flex', label: `Flex day (was: ${describe(e)})` }
+      break
+    }
+    case 'reorder': {
+      // Only the upcoming part of the sequence (after the last taught, skipped or published entry) can be reordered.
+      // Entry identities never change: Bell Work, CFU links, resources, notes and history stay attached.
+      const start = movableFrom(after), tail = after.slice(start)
+      const ids = new Set(tail.map(e => e.id))
+      if (op.order.length !== tail.length || new Set(op.order).size !== op.order.length || op.order.some(id => !ids.has(id)))
+        throw Error('Only upcoming lessons can be reordered, and every upcoming lesson must be listed once. Refresh and try again.')
+      const byId = new Map(tail.map(e => [e.id, e]))
+      const next = op.order.map((id, k) => { const e = byId.get(id)!; return k > 0 && tail[k - 1]?.id === op.order[k - 1] && tail[k]?.id === id ? e : { ...e, sameDay: false } })
+      const first = next.findIndex((e, k) => e.id !== tail[k].id)
+      after = renumber([...after.slice(0, start), ...next])
+      if (first >= 0) after = apply(after, start + first, dates)
       break
     }
     case 'closure': {

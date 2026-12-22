@@ -2,6 +2,7 @@
 // and changed only through previewed operations. See pacing-model.ts for the scheduling rules.
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
+import { quarterContent, withContent } from '../cookbook/quarter-content.ts'
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertClassroom } from '../access.ts'
@@ -88,6 +89,7 @@ const opSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('move'), id: z.uuid(), to: z.iso.date() }),
   z.object({ op: z.literal('to-flex'), id: z.uuid() }),
   z.object({ op: z.literal('closure'), date: z.iso.date() }),
+  z.object({ op: z.literal('reorder'), order: z.array(z.uuid()).max(600) }),
 ])
 export type PacingOpInput = z.input<typeof opSchema>
 
@@ -151,7 +153,8 @@ export async function loadEntryToDisplay(q: Queryable, user: SessionUser, classr
   if (e.template_id && e.kind !== 'flex') {
     const [t] = await q.query('select * from lesson_templates where id=$1', [e.template_id])
     if (!t) throw Error('The lesson template for this entry is missing.')
-    return saveDisplay(q, user, classroomId, mode, rowLesson(t), t.id, version, { week })
+    const qc = await quarterContent(q, e.item_id, classroomId)
+    return saveDisplay(q, user, classroomId, qc ? 'customized' : mode, qc ? withContent(rowLesson(t), qc) : rowLesson(t), t.id, version, { week })
   }
   // Inserted flex / makeup / review days (and flex conversions) have no template: a plain display with no Bell Work.
   const l = lessonInput.parse({ grade: cls.campaign_grade, course: 'Computer Science', week: week ?? 1, lessonNumber: e.position, instructionalDay: Math.min(99, e.position), title: e.label.slice(0, 300),

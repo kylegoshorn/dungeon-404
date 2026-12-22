@@ -17,6 +17,7 @@ import { defaultDay, rememberedKey, rememberValue, type DayItem } from '../src/l
 import { previewImport, applyImport } from '../src/lib/curriculum/import.ts'
 import { createPlan, loadPlan } from '../src/lib/curriculum/pacing.ts'
 import { planAcademicCalendar, academicCalendar } from '../src/lib/calendar/academic.ts'
+import { cookbookView } from '../src/lib/cookbook/server.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
 const pin = (iso: string) => mock.timers.enable({ apis: ['Date'], now: new Date(iso) })
@@ -125,7 +126,7 @@ for (const [label, now, today, first] of [
   ['January 4, 2027 (teacher workday)', '2027-01-04T14:00:00Z', '2027-01-04', 'next'],
   ['January 5, 2027 (first instructional day)', '2027-01-05T14:00:00Z', '2027-01-05', 'today'],
 ] as const) {
-  test(`pinned clock · ${label}: pacing and calendar agree on "today"`, async () => {
+  test(`pinned clock · ${label}: pacing, calendar and Cookbook agree on "today"`, async () => {
     pin(now)
     const { db, teacher, classes } = await setup()
     try {
@@ -136,6 +137,9 @@ for (const [label, now, today, first] of [
       else { assert.equal(plan.standing!.today.length, 0); assert.equal(plan.standing!.next?.plannedDate, '2027-01-05') }
       const cal = (await academicCalendar(db, teacher))!
       assert.equal(cal.today, today)
+      const cb = (await cookbookView(db, teacher, '8th'))!
+      assert.equal(cb.today, today)
+      assert.ok(cb.sequence.every(s => s.movable), 'nothing taught yet')
       // Marking Jan 4 as a teacher workday: allowed before it, refused once it has passed.
       const input = { changes: [{ day: '2027-01-04', kind: 'teacher-workday', label: 'Workday' }] }
       if (today < '2027-01-04' || today === '2027-01-04') {
