@@ -16,7 +16,7 @@ No hosted database, production system or real student information was used.
 | Production build (`next build`, telemetry disabled) | pass |
 | `npm audit --omit=dev --audit-level=high` / `npm audit` | 0 / 0 vulnerabilities |
 | Full suite on PGlite (`node --test tests/*.test.ts`, 113 files) | **619 tests: 541 pass, 0 fail, 70 skipped, 8 todo** |
-| Full suite on PostgreSQL 17, file by file | running at this checkpoint; result in the final commit |
+| Full suite on PostgreSQL 17, file by file | **619 tests: 589 pass, 0 fail, 22 skipped (opt-in benchmarks only), 8 physical-only TODO**; all 48 PostgreSQL-only tests ran (113 files, one database per test) |
 | Launch migration rehearsal (`scripts/rehearse-hosted-upgrade-launch.sh`, PG17) | **33 passed, 0 failed** |
 | Release-candidate migration rehearsal from `ab6e745` (PG17) | **47 passed, 0 failed** |
 | Browser matrix, first pass (15 scripts × engines × viewports) | **69 / 76 runs passed** |

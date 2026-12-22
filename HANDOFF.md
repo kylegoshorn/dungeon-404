@@ -23,7 +23,9 @@ Branch `feature/classroom-experience-launch`, built on the approved release cand
 | Launch migration procedure (100–102) | `84b07ed` | `PRODUCTION_MIGRATION_100_102.md` |
 | K part 1: guides, security review, matrix | `c1abbab` | see below |
 | J fixes found by the regression matrix | `4eda0ad` | `TEST_RESULTS.md` |
-| J/K final: results, screenshots, handoff, review package | branch head | this section |
+| J/K: results, screenshots, handoff; checklist layout fix | `7eaff4b` | `TEST_RESULTS.md`, `screenshots/` |
+| Review-package scanner fix | `61d6d8e` | `scripts/build-review-package.sh` |
+| Final: PostgreSQL 17 results | branch head | this section |
 
 ## Where everything is (`docs/classroom-experience/`)
 - **Teacher guides:**
@@ -48,7 +50,7 @@ Branch `feature/classroom-experience-launch`, built on the approved release cand
 | TypeScript / production build | pass / pass |
 | `npm audit` (production and all) | 0 / 0 |
 | PGlite full suite | 619 tests: 541 pass, 0 fail, 70 skipped (48 PostgreSQL-only, 22 opt-in benchmarks), 8 physical-only TODO |
-| PostgreSQL 17 full suite (file by file) | running at this checkpoint; result in the final commit |
+| PostgreSQL 17 full suite (file by file) | **619 tests: 589 pass, 0 fail, 22 skipped (opt-in benchmarks only), 8 physical-only TODO**; all 48 PostgreSQL-only tests ran (113 files, one database per test) |
 | Launch migration rehearsal / RC rehearsal (PG17) | 33/0 and 47/0 |
 | Browser matrix: 15 scripts, Chromium + WebKit, iPad portrait 768×1024 and landscape 1024×768 (+ desktop) | first pass 69/76; after fixing 1 product defect and 1 test race, 76/76; 2 intermittent failures recorded |
 
