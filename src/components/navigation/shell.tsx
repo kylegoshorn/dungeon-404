@@ -309,10 +309,10 @@ export function WorkspaceShell({
           >
             <Icon name="menu" /> <span className="menu-word">Menu</span>
           </Button>
-          <div className="workspace-name">
-            Crawler interface
-            <small>{identity}</small>
-          </div>
+          <Link className="workspace-name player-brand" href="/crawler" aria-label={'Dungeon 404 · ' + identity}>
+            <Corp />
+            <span>Dungeon <b>404</b><small>{identity}</small></span>
+          </Link>
           <div className="shell-controls">
             {controls}
           </div>

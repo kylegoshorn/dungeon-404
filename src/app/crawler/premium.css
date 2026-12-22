@@ -1,0 +1,43 @@
+/* ═══ Premium Experience · student design layer ═══════════════════════════════════════════════════════════
+   Apple Arcade polish on Dungeon 404's own world: the artwork, H.A.L.L., races and worlds lead; this layer
+   only refines chrome, navigation, surfaces and states. Scoped to .workspace.player. */
+.workspace.player {
+  --p-hair: rgba(255, 255, 255, .09); --p-glass: rgba(14, 18, 26, .78); --p-cyan: #67e8f9; --p-cyan-soft: rgba(103, 232, 249, .16);
+  --p-rad: 18px; --p-ease: cubic-bezier(.2, .8, .2, 1);
+}
+/* Header: glass bar with the game's mark and the crawler's name */
+.workspace.player .workspace-bar { background: var(--p-glass); -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px); border-bottom-color: var(--p-hair); }
+.workspace.player .player-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; min-height: 44px; margin-right: auto; }
+.workspace.player .player-brand > span { display: block; white-space: nowrap; line-height: 1.15; font-weight: 750; letter-spacing: -.01em; }
+.workspace.player .player-brand b { color: var(--hazard); }
+.workspace.player .player-brand small { display: block; font-size: .78rem; font-weight: 600; color: var(--dim); letter-spacing: .01em; }
+/* Primary tabs: a lit pill under the active world of the app */
+.workspace.player .student-primary { gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--p-hair); background: rgba(10, 14, 20, .55); }
+.workspace.player .student-primary a { position: relative; border-radius: 12px; font-weight: 650; letter-spacing: .01em; transition: background .18s var(--p-ease), color .18s var(--p-ease); }
+.workspace.player .student-primary a:hover { background: rgba(255, 255, 255, .05); color: #e6f3ff; }
+.workspace.player .student-primary a[aria-current=page] { background: linear-gradient(180deg, rgba(103, 232, 249, .24), rgba(103, 232, 249, .07)); color: #e3fcff; box-shadow: inset 0 0 0 1px rgba(103, 232, 249, .38); }
+.workspace.player .student-primary a[aria-current=page]::after { content: ''; position: absolute; left: 28%; right: 28%; bottom: 3px; height: 2px; border-radius: 2px; background: var(--p-cyan); box-shadow: 0 0 10px var(--p-cyan); }
+/* Surfaces */
+.workspace.player .panel { border-radius: var(--p-rad); border-color: var(--p-hair); }
+/* Empty states read as part of the world, not as missing pages */
+.workspace.player .empty-state { display: grid; justify-items: center; gap: 8px; padding: 32px 20px; border-radius: var(--p-rad); border: 1px dashed rgba(103, 232, 249, .32); background: radial-gradient(120% 140% at 50% 0%, rgba(103, 232, 249, .08), transparent 60%), rgba(255, 255, 255, .02); color: #cfe6f2; text-align: center; font-weight: 600; }
+.workspace.player .empty-state::before { content: ''; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(103, 232, 249, .55); box-shadow: 0 0 0 6px rgba(103, 232, 249, .08), 0 0 24px rgba(103, 232, 249, .25) inset; animation: p-pulse 2.4s var(--p-ease) infinite; }
+@keyframes p-pulse { 50% { box-shadow: 0 0 0 12px rgba(103, 232, 249, 0), 0 0 24px rgba(103, 232, 249, .35) inset; } }
+/* Buttons: tactile */
+.workspace.player .btn { transition: transform .12s var(--p-ease), filter .12s var(--p-ease); }
+.workspace.player .btn:active:not(:disabled) { transform: scale(.97); }
+/* H.A.L.L. transmissions sit over the bottom of the page: leave room so nothing beneath is unreachable. */
+body:has(.workspace.player .toasts .toast) .workspace.player .main { padding-bottom: 15rem; }
+@media (min-width: 900px) { body:has(.workspace.player .toasts .toast) .workspace.player .main { padding-bottom: 12rem; } }
+/* Tablet: a compact transmission card so less of the page sits under it (still Skip-able, voice and parts unchanged). */
+@media (min-width: 601px) and (max-width: 1100px) {
+  .workspace.player .toasts { width: min(400px, calc(100vw - 2rem)); }
+  .workspace.player .toast.hall.tx { padding: .6rem .8rem .7rem; gap: .5rem .7rem; }
+  .workspace.player .toast.hall.tx .hall-face svg, .workspace.player .toast.hall.tx .tx-portrait { width: 56px; height: 56px; }
+  .workspace.player .toast.hall.tx .h { font-size: 1rem; }
+  .workspace.player .toast.hall.tx .b { font-size: .88rem; line-height: 1.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace.player .empty-state::before { animation: none; }
+  .workspace.player .btn:active:not(:disabled) { transform: none; }
+}

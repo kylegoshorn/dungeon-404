@@ -9,6 +9,7 @@ import { getDb } from '@/lib/db'
 import { activeSeasonId } from '@/lib/game/engine'
 import { redirect } from 'next/navigation'
 import { eastTimeReady, studentMembership } from '@/lib/east-time/core'
+import './premium.css'
 
 export const dynamic = 'force-dynamic'
 

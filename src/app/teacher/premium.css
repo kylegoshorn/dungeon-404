@@ -201,3 +201,90 @@
 @media (prefers-reduced-motion: reduce) {
   .pc-pop, .workspace.staff .cockpit-projector-preview { animation: none; }
 }
+
+/* ═══ Phase N · workspace surfaces ═══════════════════════════════════════════════════════════════════════
+   One consistent material for every teacher page. Structure and behaviour of the pages are unchanged. */
+.workspace.staff h1 { font-size: clamp(1.5rem, 2.1vw, 1.95rem); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; }
+.workspace.staff h2 { font-size: var(--t-lg); font-weight: 700; letter-spacing: -.012em; }
+.workspace.staff h3 { font-size: var(--t-base); font-weight: 700; letter-spacing: -.005em; }
+.workspace.staff .kicker, .workspace.staff .eyebrow { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.workspace.staff .main > * + * { margin-top: var(--s4); }
+.workspace.staff .main > .crumb + * { margin-top: 0; }
+
+/* Panels: hairline, soft top light, generous padding */
+.workspace.staff .panel {
+  border-radius: var(--rad-lg); border-color: var(--hair);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .028), rgba(255, 255, 255, .008) 40%), var(--panel);
+  padding: clamp(var(--s4), 1.6vw, var(--s6)); box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset;
+}
+.workspace.staff .panel .panel { background: var(--fill-1); box-shadow: none; }
+.workspace.staff .panel-title h2 { color: var(--text); font-size: var(--t-lg); }
+
+/* Buttons: calm by default, one clear primary */
+.workspace.staff .btn {
+  border-radius: var(--rad-sm); border-color: var(--hair-strong); background: var(--fill-1); font-weight: 650; letter-spacing: .003em;
+  transition: background var(--quick) var(--ease), border-color var(--quick) var(--ease), color var(--quick) var(--ease), transform var(--quick) var(--ease);
+}
+.workspace.staff .btn:hover:not(:disabled) { filter: none; background: var(--fill-3); border-color: rgba(255, 255, 255, .22); }
+.workspace.staff .btn:active:not(:disabled) { transform: scale(.98); }
+.workspace.staff .btn.ghost { background: transparent; }
+.workspace.staff .btn.ghost:hover:not(:disabled) { background: var(--fill-2); }
+.workspace.staff .btn.primary, .workspace.staff .btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 6px 18px rgba(255, 170, 70, .16); }
+.workspace.staff .btn.primary:hover:not(:disabled), .workspace.staff .btn[aria-pressed='true']:hover:not(:disabled) { background: #ffcd92; }
+.workspace.staff .btn.danger { background: rgba(255, 137, 150, .16); color: #ffd3d9; border-color: rgba(255, 137, 150, .45); }
+.workspace.staff .btn.danger:hover:not(:disabled) { background: rgba(255, 137, 150, .26); }
+.workspace.staff .btn:disabled { opacity: .42; }
+
+/* Fields */
+.workspace.staff input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+.workspace.staff select, .workspace.staff textarea {
+  border-radius: var(--rad-sm); border: 1px solid var(--hair-strong); background-color: rgba(0, 0, 0, .22); color: var(--text);
+  transition: border-color var(--quick) var(--ease), box-shadow var(--quick) var(--ease);
+}
+.workspace.staff input:not([type='checkbox']):not([type='radio']):not([type='range']):hover, .workspace.staff select:hover, .workspace.staff textarea:hover { border-color: rgba(255, 255, 255, .24); }
+.workspace.staff input:focus-visible, .workspace.staff select:focus-visible, .workspace.staff textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 193, 119, .28); }
+.workspace.staff input[type='checkbox'], .workspace.staff input[type='radio'] { accent-color: var(--accent); }
+.workspace.staff label { font-weight: 600; }
+
+/* Notices and states: quieter, still unmistakable */
+.workspace.staff .notice { border-left-width: 3px; border-radius: var(--rad-md); padding: var(--s3) var(--s4); background: rgba(152, 206, 246, .08); }
+.workspace.staff .notice.warn { background: rgba(255, 193, 119, .09); }
+.workspace.staff .notice.ok { background: rgba(111, 219, 164, .09); }
+.workspace.staff .notice.err { background: rgba(255, 137, 150, .10); }
+.workspace.staff .demo-banner { display: flex; align-items: center; gap: var(--s2); width: fit-content; max-width: 100%; padding: 6px 12px; border: 1px solid rgba(255, 193, 119, .28); border-left-width: 1px; border-radius: 999px; font-size: var(--t-sm); color: #f3dcbc; background: rgba(255, 193, 119, .07); }
+.workspace.staff .demo-banner::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+.workspace.staff .empty-state { border: 1px dashed var(--hair-strong); border-radius: var(--rad-md); padding: var(--s6); text-align: center; color: var(--muted); background: var(--fill-1); }
+.workspace.staff .ds-skeleton i { background: linear-gradient(90deg, var(--fill-1), var(--fill-3), var(--fill-1)); background-size: 200% 100%; animation: sk-shimmer 1.4s linear infinite; border-radius: var(--rad-xs); }
+@keyframes sk-shimmer { to { background-position: -200% 0; } }
+
+/* Tables */
+.workspace.staff .table-wrap { border-radius: var(--rad-md); border: 1px solid var(--hair); }
+.workspace.staff th { font-size: var(--t-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); background: var(--fill-1); }
+.workspace.staff th, .workspace.staff td { border-color: var(--hair); }
+.workspace.staff tbody tr { transition: background var(--quick) var(--ease); }
+.workspace.staff tbody tr:hover { background: var(--fill-1); }
+
+/* Tabs and secondary navigation */
+.workspace.staff .subnav { border-bottom-color: var(--hair); }
+.workspace.staff .subnav a { font-size: var(--t-md); border-bottom-width: 2px; }
+.workspace.staff .subnav a[aria-current='page'] { border-bottom-color: var(--accent); }
+.workspace.staff .tabs { gap: 2px; padding: 3px; border-radius: var(--rad-md); background: var(--fill-1); border: 1px solid var(--hair); width: fit-content; max-width: 100%; flex-wrap: wrap; }
+.workspace.staff .tabs .btn, .workspace.staff .tabs button, .workspace.staff .tabs a { border: 0; border-radius: var(--rad-sm); min-height: calc(var(--hit) - 2px); background: transparent; box-shadow: none; }
+.workspace.staff .tabs [aria-selected='true'], .workspace.staff .tabs [aria-pressed='true'], .workspace.staff .tabs [aria-current='page'] { background: var(--fill-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--hair-strong); }
+
+/* Disclosure */
+.workspace.staff details > summary { cursor: pointer; border-radius: var(--rad-xs); }
+.workspace.staff details > summary:hover { color: var(--text); }
+
+/* Scope selectors above pages */
+.workspace.staff .scope-choice select, .workspace.staff .class-switcher select { min-height: var(--hit); font-size: var(--t-md); font-weight: 600; }
+.workspace.staff .class-switcher { border-radius: var(--rad-md); border-color: var(--hair); background: var(--fill-1); }
+
+/* Focus: one ring everywhere */
+.workspace.staff :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace.staff .btn, .workspace.staff .tb .daily-tools a { transition: none; }
+  .workspace.staff .btn:active:not(:disabled) { transform: none; }
+  .workspace.staff .ds-skeleton i { animation: none; }
+}

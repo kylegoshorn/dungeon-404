@@ -56,9 +56,8 @@ export default async function TeacherLayout({
       }
     >
       {user.isDemo && (
-        <p className="notice warn">
-          Demonstration environment: every student here is fictional. Canvas
-          remains the official gradebook.
+        <p className="demo-banner" role="note">
+          Demonstration environment · every student here is fictional · Canvas remains the official gradebook
         </p>
       )}
       {children}
