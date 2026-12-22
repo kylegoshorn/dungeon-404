@@ -8,6 +8,7 @@ import {bellReady} from '@/lib/bell-work/server'
 import {gradeItems,gradeClasses} from '@/lib/curriculum/grade-display'
 import {dayLabels,defaultDay,fieldsOf,type EditableContent} from '@/lib/curriculum/lesson-edit-model'
 import {DisplayCenter} from './center'
+import {cookbookReady} from '@/lib/cookbook/server'
 import {classSchedule,bellPreview} from '@/lib/bell-work/school-day'
 import {SchoolDay,type DayClass} from '../bell-display/school-day'
 import {loadPlan} from '@/lib/curriculum/pacing'
@@ -23,7 +24,15 @@ export default async function Page(){
  const groups=await Promise.all(['6th','7th','8th'].filter(g=>classes.some(c=>c.campaign_grade===g)).map(async grade=>{
    const [items,periods]=await Promise.all([gradeItems(db,user.id,grade),gradeClasses(db,user,grade,today)])
    const labels=dayLabels(items)
-   const options=items.map(i=>({id:i.id,key:i.key,version:i.version,label:labels.get(i.key)!,fields:fieldsOf(i.content as unknown as EditableContent),openingMode:i.content.openingMode,gradingGuidance:String(i.content.gradingGuidance??''),resources:String(i.content.resources??'')}))
+   // Cookbook (migration 102): this quarter's lesson versions and the teacher's private notes, when installed.
+   const cb=await cookbookReady(db)
+   const quarterRows=cb&&periods[0]?await db.query<{item_id:string;content:EditableContent;version:number}>('select ql.item_id::text,ql.content,ql.version from cookbook_quarter_lessons ql join pacing_plans p on p.quarter_id=ql.quarter_id where p.classroom_id=$1',[periods[0].id]):[]
+   const qv=new Map(quarterRows.map(r=>[r.item_id,r]))
+   const noteRows=cb?await db.query<{key:string;notes:Record<string,string>;version:number}>('select curriculum_key as key,notes,version from cookbook_notes where owner_id=$1 and grade=$2',[user.id,grade]):[]
+   const nv=new Map(noteRows.map(r=>[r.key,r]))
+   const options=items.map(i=>{const qc=qv.get(i.id),content=(qc?.content??i.content) as unknown as EditableContent
+     return {id:i.id,key:i.key,version:i.version,label:labels.get(i.key)!,fields:fieldsOf(content),openingMode:i.content.openingMode,gradingGuidance:String(content.gradingGuidance??''),resources:String(content.resources??''),
+       quarterVersion:qc?Number(qc.version):null,notes:nv.get(i.key)?.notes??null,notesVersion:Number(nv.get(i.key)?.version??0)}})
    const locks=await Promise.all(periods.map(async p=>{
      const [r]=await db.query("select version,published_source->'body'->>'dailyLockDate' as day from classroom_lessons where classroom_id=$1",[p.id])
      return {locked:p.sessionToday||r?.day===today,version:Number(r?.version??0)}
@@ -55,5 +64,5 @@ export default async function Page(){
  })
  const quarters=await db.query("select id,name,starts_on::text as starts_on,ends_on::text as ends_on from curriculum_quarters where owner_id=$1 order by created_at desc",[user.id])
  const dateLabel=new Date(today+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
- return <div className="stack"><h1>Morning Setup</h1><p className="muted">{dateLabel} · {quarter?.name??'Quarter not configured'} · Prepare each grade once.</p><div className="row wrap"><Link className="btn ghost" href="/teacher/curriculum/dashboard">Curriculum checklist / mark taught</Link><Link className="btn ghost" href="/teacher/curriculum/quarter-setup">Quarter Setup</Link></div><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><details className="panel curriculum pacing curriculum-home"><summary>Curriculum progress and pacing controls</summary>{tracking.length?<CurriculumTracking key={today} classes={JSON.parse(JSON.stringify(tracking))} quarters={JSON.parse(JSON.stringify(quarters))} day={today} today={today}/>:<p className="notice">No authorized grades have been assigned.</p>}</details><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(preparedGroups))}/></div>
+ return <div className="stack"><h1>Morning Setup</h1><p className="muted">{dateLabel} · {quarter?.name??'Quarter not configured'} · Prepare each grade once.</p><div className="row wrap"><Link className="btn ghost" href="/teacher/curriculum/dashboard">Curriculum checklist / mark taught</Link><Link className="btn ghost" href="/teacher/curriculum/quarter-setup">Quarter Setup</Link></div><SchoolDay classes={JSON.parse(JSON.stringify(schedules))} today={today}/><details className="panel curriculum pacing curriculum-home"><summary>Curriculum progress and pacing controls</summary>{tracking.length?<CurriculumTracking key={today} classes={JSON.parse(JSON.stringify(tracking))} quarters={JSON.parse(JSON.stringify(quarters))} day={today} today={today}/>:<p className="notice">No authorized grades have been assigned.</p>}</details><DisplayCenter key={today} today={today} storageKey={'d404.projector.v1:'+user.id} groups={JSON.parse(JSON.stringify(preparedGroups))} cookbook={await cookbookReady(db)}/></div>
 }

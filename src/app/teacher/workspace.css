@@ -173,3 +173,12 @@ details.more > summary { cursor: pointer; font-weight: 600; padding: .6rem 0; mi
 .cockpit-projector [role=status]{font-size:.7rem;color:#bacce0;padding:0 .35rem}
 .cockpit-projector-preview{position:fixed;z-index:100;right:1rem;bottom:1rem;width:min(650px,90vw);height:min(390px,60vh);background:#101b29;border:1px solid #6a819a;box-shadow:0 12px 35px #000a}
 .cockpit-projector-preview iframe{width:100%;height:100%;border:0}
+/* Phase E: Morning Setup private notes and scoped edits */
+.morning-notes{border:2px solid rgba(255,179,71,.55);background:rgba(255,179,71,.07);border-radius:.6rem;padding:.6rem .75rem;display:flex;flex-direction:column;gap:.35rem}
+.morning-notes .btn.small{min-height:40px}
+.morning-notes-list{margin:0;display:grid;gap:.3rem}
+.morning-notes-list dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.morning-notes-list dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.morning-notes textarea,.morning-reflect textarea{width:100%}
+.morning-scope{border:1px solid #30415c;border-radius:.5rem;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.35rem}
+.morning-scope label{min-height:36px}

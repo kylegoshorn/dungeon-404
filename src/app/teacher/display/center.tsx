@@ -8,7 +8,12 @@ import {MissionTimer} from '@/components/mission-timer'
 import {setRoomProjector,roomProjectorKey,ROOM_PROJECTOR_EVENT} from '@/lib/classroom/timer-projector'
 import {readCfuProjector,clearCfuProjector,CFU_PROJECTOR_EVENT,PROJECTOR_CHOICE_EVENT,type ProjectorChoice} from '@/lib/classroom/shared-projector'
 import {showEastTimeProjector} from '@/lib/classroom/east-time-projector'
-type Option={id:string;key:string;version:number;label:string;fields:LessonFields;openingMode:string;gradingGuidance:string;resources:string}
+import {saveLessonAction} from '@/app/actions/cookbook'
+import {MorningNotes} from './morning-notes'
+type Option={id:string;key:string;version:number;label:string;fields:LessonFields;openingMode:string;gradingGuidance:string;resources:string;quarterVersion?:number|null;notes?:Record<string,string>|null;notesVersion?:number}
+type Scope='today'|'quarter'|'permanent'
+const SCOPE_TEXT:Record<Scope,string>={today:'Today only',quarter:'Current quarter',permanent:'Permanent curriculum'}
+const sameFields=(a:LessonFields,b:LessonFields)=>(Object.keys({...a,...b}) as (keyof LessonFields)[]).every(k=>(a[k]??'')===(b[k]??''))
 type Group={grade:string;options:Option[];selected:string;lastLesson:{label:string;date:string}|null;locked:boolean;partial:boolean;noInstruction:boolean;instructionalWeek:number|null;periods:{id:string;label:string;version:number;title:string|null}[]}
 type Revision={fields:LessonFields&{announcements:string};openingMode:string;canEditOpening:boolean;curriculumKey:string|null;versions:{id:string;version:number}[]}
 type Choice=ProjectorChoice
@@ -16,14 +21,24 @@ type LockPlan={grade:string;date:string;itemId:string|null;version:number|null;c
 const EMPTY:LessonFields={title:'',objective:'',opening:'',agenda:'',successCriteria:'',standards:'',turnIn:'',location:'',teacherNotes:''}
 const scales=[.85,1,1.15,1.3,1.5]
 const fmt=(iso:string)=>new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})
-function GradeCard({g,today,show,showing,onPlan,onConfirmed,batchBusy,batchDone}:{g:Group;today:string;show:()=>void;showing:boolean;onPlan:(grade:string,plan:LockPlan|null)=>void;onConfirmed:(grade:string)=>void;batchBusy:boolean;batchDone:boolean}){
+function GradeCard({g,today,show,showing,onPlan,onConfirmed,batchBusy,batchDone,cookbook}:{g:Group;today:string;show:()=>void;showing:boolean;onPlan:(grade:string,plan:LockPlan|null)=>void;onConfirmed:(grade:string)=>void;batchBusy:boolean;batchDone:boolean;cookbook?:boolean}){
  const router=useRouter(),[id,setId]=useState(g.selected),[custom,setCustom]=useState(!g.options.length),[f,setF]=useState<LessonFields>(g.options.find(x=>x.id===g.selected)?.fields??EMPTY),[mode,setMode]=useState(g.options.find(x=>x.id===g.selected)?.openingMode??(g.grade==='6th'?'typing':'written-required')),[ann,setAnn]=useState(''),[msg,setMsg]=useState(''),[done,setDone]=useState(false),[revision,setRevision]=useState<Revision|null>(null),[busy,start]=useTransition()
  const [savedItems,setSavedItems]=useState<Record<string,{version:number;fields:LessonFields}>>({})
+ const [scope,setScope]=useState<Scope>('today'),[quarterChoice,setQuarterChoice]=useState<'apply'|'keep'|''>('')
  const source=g.options.find(x=>x.id===id),local=source&&savedItems[source.id],opt=useMemo(()=>source&&local&&local.version>=source.version?{...source,...local}:source,[source,local]),locked=g.locked||done||batchDone,index=g.options.findIndex(x=>x.id===id)
- useEffect(()=>{onPlan(g.grade,(custom?!f.title.trim():!opt)?null:{grade:g.grade,date:today,itemId:opt?.id??null,version:opt?.version??null,custom:custom?{...f,announcements:ann}:null,openingMode:custom?mode:undefined})},[g.grade,today,opt,custom,f,ann,mode,onPlan])
+ // Edits to a curriculum lesson (not the Custom one-off): saved with the chosen scope when the day is locked.
+ const edited=!custom&&!!opt&&!sameFields(f,opt.fields)
+ useEffect(()=>{onPlan(g.grade,(custom?!f.title.trim():!opt)||(edited&&scope!=='today')?null:{grade:g.grade,date:today,itemId:opt?.id??null,version:opt?.version??null,custom:custom||edited?{...f,announcements:ann}:null,openingMode:custom?mode:edited?opt?.openingMode:undefined})},[g.grade,today,opt,custom,f,ann,mode,onPlan,edited,scope])
  const pick=(value:string)=>{setId(value);const next=g.options.find(x=>x.id===value);setF(next?.fields??EMPTY);setMode(next?.openingMode??(g.grade==='6th'?'typing':'written-required'))}
- const lock=()=>{if(custom&&!f.title.trim()){setMsg('Enter a lesson title.');return}if(!custom&&!opt){setMsg('Choose a lesson.');return}if(!confirm('Lock today’s '+g.grade+' grade activity for '+g.periods.map(p=>p.label).join(', ')+'? Existing Bell Work cannot be replaced.'))return
- start(async()=>{const r=await gradeLessonAction('lock',{grade:g.grade,date:today,itemId:opt?.id??null,version:opt?.version??null,custom:custom?{...f,announcements:ann}:null,openingMode:custom?mode:undefined})
+ const lock=()=>{if(custom&&!f.title.trim()){setMsg('Enter a lesson title.');return}if(!custom&&!opt){setMsg('Choose a lesson.');return}
+ if(edited&&!f.title.trim()){setMsg('Enter a lesson title.');return}
+ if(edited&&scope==='permanent'&&opt?.quarterVersion&&!quarterChoice){setMsg('Choose whether this quarter’s version should follow the permanent change.');return}
+ if(!confirm('Lock today’s '+g.grade+' grade activity for '+g.periods.map(p=>p.label).join(', ')+'?'+(edited?' Your edits are saved as: '+SCOPE_TEXT[scope]+'.':'')+' Existing Bell Work cannot be replaced.'))return
+ start(async()=>{
+  let lockVersion=opt?.version??null
+  if(edited&&scope!=='today'){const s=await saveLessonAction({itemId:opt!.id,scope,fields:f,version:scope==='permanent'?opt!.version:(opt!.quarterVersion??0),quarterChoice:quarterChoice||'apply'});if(!s.ok){setMsg(s.error);return}if(scope==='permanent')lockVersion=Number((s.data as {version:number}).version)}
+  const asCustom=custom||(edited&&scope==='today')
+  const r=await gradeLessonAction('lock',{grade:g.grade,date:today,itemId:opt?.id??null,version:lockVersion,custom:asCustom?{...f,announcements:ann}:null,openingMode:custom?mode:asCustom?opt?.openingMode:undefined})
  if(!r.ok){setMsg(r.error);return}setDone(true);onConfirmed(g.grade);setMsg(r.result.map((p:{label:string;deadline:string|null})=>p.label+': '+(p.deadline?'on time until '+fmt(p.deadline):'display only')).join(' · '));router.refresh()})
  }
  const saveEdit=(permanent:boolean)=>{if(!opt||locked||busy||batchBusy)return
@@ -35,6 +50,7 @@ function GradeCard({g,today,show,showing,onPlan,onConfirmed,batchBusy,batchDone}
  const relock=()=>{if(!revision)return;start(async()=>{const r=await gradeLessonAction('relock',{grade:g.grade,date:today,fields:revision.fields,versions:revision.versions});if(!r.ok){setMsg(r.error);return}setRevision(null);setMsg('Saved and locked again. The projector will refresh automatically.');router.refresh()})}
  const saveGuidancePermanently=()=>{if(!revision)return;const original=g.options.find(o=>o.key===revision.curriculumKey),local=original&&savedItems[original.id],item=original&&local&&local.version>=original.version?{...original,...local}:original;if(!item){setMsg('This confirmed lesson has no matching reusable curriculum item.');return}if(!confirm('Save only the expected answer and grading guidance permanently for future uses? Today’s session and its historical criteria will not change.'))return;start(async()=>{const r=await gradeLessonAction('permanent',{itemId:item.id,version:item.version,fields:{...item.fields,expectedAnswer:revision.fields.expectedAnswer,gradingGuidance:revision.fields.gradingGuidance}});if(!r.ok){setMsg(r.error);return}setSavedItems(old=>({...old,[item.id]:{version:r.result.version,fields:{...item.fields,expectedAnswer:revision.fields.expectedAnswer,gradingGuidance:revision.fields.gradingGuidance}}}));setMsg('Future curriculum guidance saved. To revise today’s grading guidance too, select Save & lock again.');router.refresh()})}
  return <section id={'prepare-'+g.grade} className="panel stack" style={{scrollMarginTop:96}}><div className="row"><h2>{g.grade} Grade</h2><span className="spacer"/><strong>{revision?'Unlocked for editing':g.noInstruction?'No instruction scheduled':g.partial?'Requires attention':locked?'Confirmed':'Ready to review'}</strong>{locked&&!revision&&<button className="btn ghost" disabled={busy||batchBusy} onClick={unlock}>Unlock</button>}</div>
+ {cookbook&&opt&&!custom&&<MorningNotes key={opt.id} grade={g.grade} itemId={opt.id} lessonKey={opt.key} notes={opt.notes??null} version={opt.notesVersion??0} onSaved={()=>router.refresh()}/>}
  <p className="small muted">{g.instructionalWeek?`Instructional week ${g.instructionalWeek} · `:'Week not configured · '}{g.periods.map(p=>p.label+(p.title?' · '+p.title:'')).join(' | ')}</p>
  {g.partial&&<p className="notice warn">Some periods were already prepared separately. Review those sessions in Bell Work; this screen will not overwrite them.</p>}
  {g.lastLesson&&<p className="small muted">Last locked curriculum lesson: <strong>{g.lastLesson.label}</strong> · {g.lastLesson.date}</p>}
@@ -49,12 +65,26 @@ function GradeCard({g,today,show,showing,onPlan,onConfirmed,batchBusy,batchDone}
   {custom&&<p><strong>Announcement:</strong> {ann||'Not provided'}</p>}
   {opt&&<details><summary>Private lesson guidance and resources</summary><p><strong>Expected answer:</strong> {f.expectedAnswer||'Not provided'}</p><p><strong>Grading guidance:</strong> {f.gradingGuidance||'Not provided'}</p><p><strong>Resource links:</strong> {f.resources||'Not provided'}</p><p><strong>Teacher notes:</strong> {f.teacherNotes||'Not provided'}</p></details>}
  </div>}
+ {!custom&&!locked&&opt&&<details className="cockpit-custom morning-edit" open={edited||undefined}><summary>Edit display content{edited?' · unsaved changes':''}</summary><div className="stack qd-form">
+  <p className="small muted">Edit what students see, then choose where the change applies. It is saved when you lock in today. Expected answer and grading guidance are private.</p>
+  <label>Title<input value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label>
+  {([['opening',g.grade==='6th'?'Typing.com / opening':'Bell Work / opening'],['expectedAnswer','Expected answer · private'],['gradingGuidance','Grading guidance · private'],['objective','Learning objective'],['agenda','Today’s Plan'],['successCriteria','Success Looks Like'],['standards','Standards'],['turnIn','Turn In'],['location','Location'],['resources','Resource links']] as [keyof LessonFields,string][]).map(([k,l])=><label key={k}>{l}<textarea rows={2} value={f[k]??''} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}
+  <fieldset className="morning-scope"><legend>Save these edits as</legend>
+   <label><input type="radio" name={'scope-'+g.grade} checked={scope==='today'} onChange={()=>setScope('today')}/> <strong>Today only</strong>: today’s displays for {g.grade} grade; the curriculum does not change.</label>
+   <label><input type="radio" name={'scope-'+g.grade} checked={scope==='quarter'} onChange={()=>setScope('quarter')}/> <strong>Current quarter</strong>: every {g.grade} grade class for the rest of this quarter.</label>
+   <label><input type="radio" name={'scope-'+g.grade} checked={scope==='permanent'} onChange={()=>setScope('permanent')}/> <strong>Permanent curriculum</strong>: future quarters and years. Published work, Bell Work and student work keep their copies.</label>
+   {scope==='permanent'&&opt.quarterVersion?<div role="group" aria-label={g.grade+' this quarter'} className="stack"><span className="small">This lesson has a version edited for this quarter. What should the rest of this quarter use?</span>
+    <label><input type="radio" name={'qc-'+g.grade} checked={quarterChoice==='apply'} onChange={()=>setQuarterChoice('apply')}/> Also use the permanent change this quarter</label>
+    <label><input type="radio" name={'qc-'+g.grade} checked={quarterChoice==='keep'} onChange={()=>setQuarterChoice('keep')}/> Keep this quarter’s version</label></div>:null}
+  </fieldset>
+  <div className="row"><button type="button" className="btn ghost" disabled={!edited} onClick={()=>setF(opt.fields)}>Reset edits</button>{edited&&<span className="small muted">Preview above shows your edits.</span>}</div>
+ </div></details>}
  {custom&&!locked&&<details className="cockpit-custom"><summary>Edit lesson and choose how to save</summary><div className="stack qd-form"><p className="small muted">Save for today only keeps the curriculum unchanged. Save permanently updates the curriculum for future use. Existing student submissions are preserved.</p><label>Title<input value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label>{g.grade!=='6th'&&<label>Opening type<select value={mode} onChange={e=>setMode(e.target.value)}><option value="written-required">Required Bell Work</option><option value="written-optional">Optional Bell Work</option><option value="other">Other opening</option><option value="none">No Bell Work</option></select></label>}
  {([['opening',g.grade==='6th'?'Typing.com / opening':'Bell Work / opening'],['expectedAnswer','Expected answer · private'],['objective','Learning objective'],['agenda','Today’s Plan'],['successCriteria','Success Looks Like'],['standards','Standards'],['turnIn','Turn In'],['location','Location'],['resources','Resource links'],['gradingGuidance','Grading guidance · private']] as [keyof LessonFields,string][]).map(([k,l])=><label key={k}>{l}<textarea rows={2} value={f[k]??''} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}
  <label>Private teacher notes<textarea rows={2} value={f.teacherNotes} onChange={e=>setF({...f,teacherNotes:e.target.value})}/></label><label>Announcement<textarea rows={1} value={ann} onChange={e=>setAnn(e.target.value)}/></label>{opt&&<div className="row wrap"><button type="button" className="btn ghost" disabled={busy||batchBusy||g.noInstruction||g.partial} onClick={()=>saveEdit(false)}>Save for Today Only</button><button type="button" className="btn ghost" disabled={busy||batchBusy||g.noInstruction||g.partial} onClick={()=>saveEdit(true)}>Save Lesson Permanently</button></div>}</div></details>}
- <div className="row"><button className="btn primary" disabled={locked||busy||batchBusy||g.noInstruction||g.partial} onClick={lock}>{busy?'Saving…':custom?'Save & lock today':'Lock in today'}</button><button type="button" className="btn ghost" aria-pressed={showing} onClick={show} disabled={!locked&&!g.periods.some(p=>p.title)}>{showing?'Showing ':'Show '}{g.grade} Grade on projector</button></div></>}{msg&&<p role="status">{msg}</p>}</section>
+ <div className="row"><button className="btn primary" disabled={locked||busy||batchBusy||g.noInstruction||g.partial} onClick={lock}>{busy?'Saving…':custom?'Save & lock today':edited?'Save ('+SCOPE_TEXT[scope]+') & lock in today':'Lock in today'}</button><button type="button" className="btn ghost" aria-pressed={showing} onClick={show} disabled={!locked&&!g.periods.some(p=>p.title)}>{showing?'Showing ':'Show '}{g.grade} Grade on projector</button></div></>}{msg&&<p role="status">{msg}</p>}</section>
 }
-export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:string;storageKey:string}){
+export function DisplayCenter({groups,today,storageKey,cookbook}:{groups:Group[];today:string;storageKey:string;cookbook?:boolean}){
  const router=useRouter(),[plans,setPlans]=useState<Record<string,LockPlan|null>>({}),[completed,setCompleted]=useState<Record<string,boolean>>({}),[batchResults,setBatchResults]=useState<MorningResult[]>([]),[batchBusy,setBatchBusy]=useState(false),batchGuard=useRef(false)
  const onPlan=useCallback((grade:string,plan:LockPlan|null)=>setPlans(current=>({...current,[grade]:plan})),[])
  const onConfirmed=useCallback((grade:string)=>setCompleted(current=>({...current,[grade]:true})),[])
@@ -106,7 +136,7 @@ export function DisplayCenter({groups,today,storageKey}:{groups:Group[];today:st
   <div><h2>Morning Setup</h2><p className="small muted">Prepare each grade once; its periods keep separate rosters and deadlines.</p></div><span className="spacer"/><button className="btn primary" type="button" disabled={batchBusy||!groups.length} onClick={()=>void confirmAll()}>{batchBusy?'Confirming…':'Confirm All Lessons'}</button>
   {batchResults.length>0&&<div role="status" className="stack">{batchResults.map(r=><p key={r.grade}><strong>{r.grade}:</strong> {r.message}</p>)}</div>}
  </section>
- <div className="cockpit-grade-grid" hidden={tab!=='lesson'} style={tab!=='lesson'?{display:'none'}:undefined}>{groups.map(g=><GradeCard key={g.grade+today} g={g} today={today} showing={active===g.grade} show={()=>showGrade(g.grade)} onPlan={onPlan} onConfirmed={onConfirmed} batchBusy={batchBusy} batchDone={Boolean(completed[g.grade])}/>)}</div>
+ <div className="cockpit-grade-grid" hidden={tab!=='lesson'} style={tab!=='lesson'?{display:'none'}:undefined}>{groups.map(g=><GradeCard key={g.grade+today} g={g} today={today} cookbook={cookbook} showing={active===g.grade} show={()=>showGrade(g.grade)} onPlan={onPlan} onConfirmed={onConfirmed} batchBusy={batchBusy} batchDone={Boolean(completed[g.grade])}/>)}</div>
  <section className="panel stack" hidden={tab!=='timer'} style={tab!=='timer'?{display:'none'}:undefined}>
   <p className="small muted">One classroom timer. Starting it automatically shows the countdown on the shared projector. Reset returns to the last selected classroom display. You can switch to a grade or East Time without stopping the timer.</p>
   <MissionTimer roomKey={roomKey} mode="control"/>
