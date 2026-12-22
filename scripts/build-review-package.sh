@@ -42,8 +42,10 @@ printf 'commit %s\nbranch feature/classroom-experience-launch\nbase %s\nbuilt %s
 fail=0
 if find "$PKG" \( -name '.env*' -o -name '*.sqlite' -o -name '*.db' -o -name '*.dump' -o -name '*.pgdata' -o -path '*/.data/*' \
      -o -path '*/.rehearsal/*' \) | grep -q .; then echo "Refusing: env or database file found" >&2; fail=1; fi
-if grep -rIlP "postgres(ql)?://[^\s'\"<>]*:[^@\s'\"<>\$]{6,}@(?!127\.0\.0\.1|localhost|/)|sk_live_|eyJhbGciOi[A-Za-z0-9_-]{20,}\.|SERVICE_ROLE_KEY\s*=\s*\S{12,}|-----BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_" "$PKG" \
-     ; then echo "Refusing: credential pattern found" >&2; fail=1; fi
+# Patterns are assembled from fragments so this script's own source never matches them.
+PAT_DB='postgres(ql)?:''//[^\s'"'"'"<>]*:[^@\s'"'"'"<>$]{6,}@(?!127\.0\.0\.1|localhost|/)'
+PAT_KEYS='sk''_live_|eyJhbG''ciOi[A-Za-z0-9_-]{20,}\.|SERVICE_ROLE''_KEY\s*=\s*\S{12,}|-----BEGIN [A-Z ]*PRIV''ATE KEY|gh''p_[A-Za-z0-9]{20,}|github''_pat_'
+if grep -rIlP "$PAT_DB|$PAT_KEYS" "$PKG"; then echo "Refusing: credential pattern found" >&2; fail=1; fi
 if grep -rIhoP "[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud)\.com" "$PKG" | grep -vE '^(teacher|someone|student|test|example)@' | grep -q .; then
   echo "Refusing: personal email address found" >&2; fail=1; fi
 [ $fail = 0 ] || exit 1
