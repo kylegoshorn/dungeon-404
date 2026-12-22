@@ -4,7 +4,7 @@ name: January release candidate browser QA
 # cookies are Secure. No secrets, no hosted database, no deployment.
 on:
   push:
-    branches: [feature/january-release-candidate]
+    branches: [feature/january-release-candidate, feature/classroom-experience-launch]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +36,8 @@ jobs:
           - { script: lockout-recovery-browser, seed: lockout, viewport: tablet }
           - { script: bell-hall-landscape-browser, seed: student, viewport: landscape }
           - { script: bell-hall-landscape-browser, seed: student, viewport: portrait }
+          - { script: enrollment-browser, seed: enrollment, viewport: portrait }
+          - { script: enrollment-browser, seed: enrollment, viewport: landscape }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,6 +65,7 @@ jobs:
             morning) seed seed-morning-fixtures.ts ;;
             teacher) seed seed-morning-fixtures.ts; seed seed-teach-live.ts ;;
             lockout) seed seed-morning-fixtures.ts; seed seed-lockout.ts ;;
+            enrollment) seed seed-enrollment.ts ;;
           esac
       - name: Run ${{ matrix.job.script }} (${{ matrix.engine }}, ${{ matrix.job.viewport }})
         shell: bash

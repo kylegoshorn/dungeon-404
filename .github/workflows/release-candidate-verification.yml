@@ -3,7 +3,7 @@ name: January release candidate verification
 # database, no deployment. Every test step runs under `env -i` so no runner variable (and no credential) leaks in.
 on:
   push:
-    branches: [feature/january-release-candidate]
+    branches: [feature/january-release-candidate, feature/classroom-experience-launch]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           test -z "${DATABASE_URL:-}" && test -z "${VERCEL:-}" && test ! -e .data
           for f in .env .env.local .env.production .env.production.local; do test ! -e "$f"; done
-          node -e "const g=require('./vercel.json').git.deploymentEnabled;const need=['feature/classroom-acceptance-tests','feature/student-ipad-p2','feature/morning-setup','feature/teach-live','feature/unified-teacher-cockpit','feature/auth-p2f-implementation','feature/ascension-release-readiness','feature/january-release-candidate'];const bad=need.filter(b=>g[b]!==false);if(bad.length){console.error('deployment opt-out missing:',bad);process.exit(1)}console.log('opt-outs ok:',need.length)"
+          node -e "const g=require('./vercel.json').git.deploymentEnabled;const need=['feature/classroom-acceptance-tests','feature/student-ipad-p2','feature/morning-setup','feature/teach-live','feature/unified-teacher-cockpit','feature/auth-p2f-implementation','feature/ascension-release-readiness','feature/january-release-candidate','feature/classroom-experience-launch'];const bad=need.filter(b=>g[b]!==false);if(bad.length){console.error('deployment opt-out missing:',bad);process.exit(1)}console.log('opt-outs ok:',need.length)"
       - run: npm ci --no-audit --no-fund
       - name: Production dependency audit (fails on high or critical)
         run: npm audit --omit=dev --audit-level=high

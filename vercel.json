@@ -12,7 +12,8 @@
       "feature/unified-teacher-cockpit": false,
       "feature/auth-p2f-implementation": false,
       "feature/ascension-release-readiness": false,
-      "feature/january-release-candidate": false
+      "feature/january-release-candidate": false,
+      "feature/classroom-experience-launch": false
     }
   }
 }
