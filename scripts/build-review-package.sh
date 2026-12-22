@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the sanitized independent-review ZIP for the classroom experience sprint.
+# Builds a sanitized independent-review ZIP. Defaults reproduce the classroom experience sprint package;
+# the premium sprint uses: SPRINT=premium-experience BASE=2471c04 DOCS=docs/premium-experience BRANCH=feature/premium-unified-experience
 # Contents come only from committed files at HEAD (git archive), so nothing untracked (.env*, .data, .rehearsal,
 # qa-artifacts, local databases) can be included. Optional evidence (test logs, browser summaries) is copied from
 # EVIDENCE_DIR and scanned like everything else. The script refuses to finish if a scan finds a credential pattern,
@@ -9,9 +10,12 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 BASE=${BASE:-ab6e745}
+SPRINT=${SPRINT:-classroom-experience}
+DOCS=${DOCS:-docs/classroom-experience}
+BRANCH=${BRANCH:-feature/classroom-experience-launch}
 OUT=${1:-review-package}
 SHA=$(git rev-parse --short=12 HEAD)
-NAME=dungeon-404-classroom-experience-review-$SHA
+NAME=dungeon-404-$SPRINT-review-$SHA
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 PKG=$WORK/$NAME
@@ -22,20 +26,20 @@ if ! git diff --quiet HEAD -- src db tests scripts docs HANDOFF.md package.json;
 fi
 
 # 1. Source at HEAD (tracked files only).
-git archive --format=tar HEAD -- src db tests scripts docs/classroom-experience HANDOFF.md package.json package-lock.json \
+git archive --format=tar HEAD -- src db tests scripts docs/classroom-experience $([ "$DOCS" != docs/classroom-experience ] && echo "$DOCS") HANDOFF.md package.json package-lock.json \
   tsconfig.json next.config.ts .github/workflows .gitignore | tar -x -C "$PKG"
 
 # 2. The sprint's change set as one reviewable patch (binary art excluded), plus the commit list.
 git log --format='%h %ad %s' --date=short "$BASE"..HEAD > "$PKG/COMMITS.txt"
 git diff --stat "$BASE"..HEAD > "$PKG/CHANGES.stat.txt"
-git diff "$BASE"..HEAD -- . ':(exclude)public' ':(exclude)package-lock.json' ':(exclude)*.png' > "$PKG/CHANGES.patch"
+git diff "$BASE"..HEAD -- . ':(exclude)public' ':(exclude)package-lock.json' ':(exclude)*.png' ':(exclude)*.jpg' > "$PKG/CHANGES.patch"
 
 # 3. Optional evidence.
 if [ -n "${EVIDENCE_DIR:-}" ] && [ -d "$EVIDENCE_DIR" ]; then cp -R "$EVIDENCE_DIR"/. "$PKG/evidence/"; fi
 
 # 4. Review brief at the top level.
-cp docs/classroom-experience/GEMINI_REVIEW_PACKAGE.md "$PKG/README_FOR_REVIEWER.md"
-printf 'commit %s\nbranch feature/classroom-experience-launch\nbase %s\nbuilt %s\n' "$(git rev-parse HEAD)" \
+cp "$DOCS/GEMINI_REVIEW_PACKAGE.md" "$PKG/README_FOR_REVIEWER.md"
+printf 'commit %s\nbranch '"$BRANCH"'\nbase %s\nbuilt %s\n' "$(git rev-parse HEAD)" \
   "$(git rev-parse "$BASE")" "$(date -u +%FT%TZ)" > "$PKG/PACKAGE_INFO.txt"
 
 # 5. Sanitization scans (fail closed).

@@ -1,0 +1,39 @@
+# Premium Experience Sprint: test results (December 22, 2026)
+
+**Emulation vs physical:**
+- Every browser result below is Playwright emulation (Chromium 158 and WebKit 26.6 on Linux) at desktop 1440×900, iPad portrait 768×1024 and iPad landscape 1024×768.
+- WebKit runs through a local HTTPS proxy so that Secure cookies work.
+- None of this is a physical iPad, iPad Safari, VoiceOver, school Wi‑Fi, the projector or classroom audio. Those are in `PHYSICAL_ACCEPTANCE_CHECKLIST.md` and remain **unverified**.
+
+| Check | Result | Baseline at 2471c04 |
+|---|---|---|
+| TypeScript `tsc --noEmit` | clean | clean |
+| `next build` | success | success |
+| `npm audit` (all and `--omit=dev`) | 0 vulnerabilities | 0 |
+| PGlite full suite (`npm test`, 114 files) | **621 tests: 543 pass, 0 fail, 70 skipped, 8 todo** | 619: 541 / 0 / 70 / 8 |
+| PostgreSQL 17 full suite (file by file, one database per test) | **621 tests: 591 pass, 0 fail, 22 skipped (opt‑in benchmarks), 8 todo** | 619: 589 / 0 / 22 / 8 |
+| Browser matrix (15 scripts × engines × viewports) | **76 / 76 after rerun; 75 / 76 on first pass (1 intermittent, below)** | 76 / 76 after fixes |
+| Before/after capture (20 views × 4 configurations) | 80 / 80 before, 80 / 80 after | — |
+
+The 2 new tests are in `tests/premium-toolbar.test.ts`: the display‑link states; and toolbar structure with all channels kept.
+Skips and TODOs are unchanged: PostgreSQL‑only tests on PGlite, opt‑in benchmarks, and physical‑only TODOs.
+
+## Test changes (none weakened)
+- **TCHR‑03** (`tests/classroom-acceptance-teacher-grading.test.ts`).
+  - Before: a regex for the literal `onClick={()=>show('music')}>Music</button>`.
+  - After: the Music control is an entry of the channel list (`['music','Music',`), and the list renders `onClick={()=>{show(id)`.
+  - It checks the same control with the same strength.
+- **`scripts/qa/unified-cockpit-browser.mjs`.**
+  - Channels are chosen through the "On screen" popover; "Open Projector" became "Open Display".
+  - All assertions are kept: one reused window, correct display route per channel, no extra window, the toolbar shows the current channel, and closed‑window detection.
+  - **Strengthened:** after reloading the teacher page with the display open, the status must now read "Display live". The old check accepted "Projector connection unknown".
+
+## Intermittent failures (investigated)
+| Where | Symptom | Investigation | Conclusion |
+|---|---|---|---|
+| `morning-setup-browser`, Chromium desktop (matrix first pass) | `Confirm All Lessons` click (line 79, right after a reload) timed out at 30 s. Playwright had found the button visible, enabled and stable and dispatched the click. | Solo reruns: 3 / 3 pass. The other 5 configurations of this script passed in the same matrix. The matrix ran concurrently with the PG17 suite, so CPU was saturated. No overlay intercepted the click, which Playwright would have reported. The page under test (Morning Setup) has no premium change apart from shared CSS. | Load‑related server‑action latency, not a UI defect. The test was not changed. |
+| `unified-cockpit-browser`, WebKit desktop (during development) | `waitForFunction` timeout at the timer step (line 48). | An identical rerun passed, and the full matrix run passed in all 6 configurations. | Intermittent timing under load. Watch it; the test was not changed. |
+
+## Files
+- Matrix summary and per‑run logs, PGlite and PG17 summaries: in the review package under `evidence/`.
+- Before/after: `evidence/screenshots/{before,after}/<config>/*.jpg`; curated side‑by‑sides in `docs/premium-experience/screenshots/`.

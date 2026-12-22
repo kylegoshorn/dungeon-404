@@ -1,3 +1,30 @@
+# Premium Experience Sprint — handoff (December 22, 2026)
+
+Branch `feature/premium-unified-experience`, started from the preserved functional checkpoint
+`2471c04bd2e7bc0741aa68eaab0a50d598a9f909` (`feature/classroom-experience-launch`, untouched; its review ZIP
+SHA-256 `2884775bb65d82e281e39c4ccbee364f890f6d93d47bf86a07ed46fedc03d3c9`).
+
+- UI/UX only: not merged, not deployed, no migrations (100–102 unchanged), no server or permission changes.
+- No credentials, hosted database or real student data were used.
+- **The Phase L–R specification text was not available to this session.** The phases were derived from the authorization; see `docs/premium-experience/PHASE_PLAN.md`.
+
+| Phase | Commit | Write-up (`docs/premium-experience/`) |
+|---|---|---|
+| L baseline capture, audit, tokens; M two-group toolbar + projector control | `32b3237` | `DESIGN_SYSTEM.md` §1 |
+| N teacher surfaces; O student chrome; P accessibility/motion | `c158e95` | `DESIGN_SYSTEM.md` §1–3 |
+| Q/R regression, docs, package | branch head | `TEST_RESULTS.md`, `KNOWN_LIMITATIONS.md`, `PHYSICAL_ACCEPTANCE_CHECKLIST.md`, `GEMINI_REVIEW_PACKAGE.md` |
+
+What the teacher sees:
+- One horizontal bar (two rows on iPad portrait).
+  - Left: Morning Setup · Teach Live · CFU · Broadcast · Timer.
+  - Right: preview · On screen ▾ (all seven channels) · Open Display · live status · ⋯ (Reconnect, Full screen, Preview, Display settings) · Sound · account.
+- Switching teacher pages never touches the projector.
+
+**All browser verification is emulation** (Playwright Chromium and WebKit at desktop and iPad sizes).
+Real iPads, VoiceOver, school Wi-Fi, the projector and audio go through `PHYSICAL_ACCEPTANCE_CHECKLIST.md` at the January 4 rehearsal.
+
+---
+
 # Classroom Experience and January Launch sprint — handoff (December 22, 2026)
 
 Branch `feature/classroom-experience-launch`, built on the approved release candidate `ab6e745` (`origin/main` and `origin/staging` both point there, so this branch fast-forwards with no merge commit).
