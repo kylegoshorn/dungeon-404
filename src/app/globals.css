@@ -319,3 +319,9 @@ main.display .floor-scene img { max-height: 30vh; }
 .world-heading { list-style: none; padding: .4rem 0 .2rem; border-bottom: 1px solid #ffffff14; }
 /* Character appearance picker */
 .appearance-card[aria-checked='true'] { box-shadow: 0 0 0 3px var(--hazard), 0 12px 30px -8px var(--rg, #000); transform: translateY(-3px); }
+
+/* Phase H: CFU countdown on the teacher view, projector and student iPads */
+.cfu-countdown{font-variant-numeric:tabular-nums;font-weight:700}
+.cfu-countdown.large{font-size:1.35rem;padding:.3rem .8rem}
+.cfu-countdown.ending{background:#7c2d12;color:#fff}
+.cfu-countdown.expired{background:#334155;color:#f8fafc}

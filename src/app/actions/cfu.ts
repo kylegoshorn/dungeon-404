@@ -6,7 +6,7 @@ import { getDb, type Queryable } from '@/lib/db'
 import { assertRole, rateLimited, type SessionUser } from '@/lib/auth'
 import { GameError } from '@/lib/game/engine'
 import { assertClassroom } from '@/lib/access'
-import { isUuid, validateConfig } from '@/lib/cfu/model'
+import { isUuid, validateConfig, timerSeconds } from '@/lib/cfu/model'
 import {
   launchAdhoc, launchFromBank, control, controlSet, submit, updateQuestion, saveTeacherNotes, setArchived, addQuestion,
   CONTROL_ACTIONS, SET_ACTIONS, type ControlAction,
@@ -37,18 +37,22 @@ async function ownQuestion(q: Queryable, user: SessionUser, id: string) {
   await assertClassroom(q, user, row.classroom_id)
 }
 
-export async function launchLessonAction(input: { classroomId: string; lessonId: string; questionId: string | null; ready?: number; review?: number }) {
+export async function launchLessonAction(input: { classroomId: string; lessonId: string; questionId: string | null; ready?: number; review?: number; seconds?: number }) {
   return staff(async (q, user) => {
     await assertClassroom(q, user, input.classroomId)
     if (!isUuid(input.lessonId) || (input.questionId !== null && !isUuid(input.questionId))) throw new GameError('Invalid selection')
-    return launchFromBank(q, user.id, input.classroomId, input.lessonId, input.questionId, { ready: input.ready, review: input.review })
+    let seconds: number | undefined
+    try { seconds = timerSeconds(input.seconds) } catch (e) { throw new GameError((e as Error).message) }
+    return launchFromBank(q, user.id, input.classroomId, input.lessonId, input.questionId, { ready: input.ready, review: input.review, seconds })
   })
 }
 
-export async function launchAdhocAction(input: { classroomId: string; config: unknown }) {
+export async function launchAdhocAction(input: { classroomId: string; config: unknown; seconds?: number }) {
   return staff(async (q, user) => {
     await assertClassroom(q, user, input.classroomId)
-    return launchAdhoc(q, user.id, input.classroomId, validateConfig(input.config))
+    let seconds: number | undefined
+    try { seconds = timerSeconds(input.seconds) } catch (e) { throw new GameError((e as Error).message) }
+    return launchAdhoc(q, user.id, input.classroomId, validateConfig(input.config), seconds)
   })
 }
 

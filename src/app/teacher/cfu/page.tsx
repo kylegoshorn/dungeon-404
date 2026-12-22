@@ -9,6 +9,7 @@ import { WORLD_GROUPS, TEACHER_NAME, STUDENT_NAME, teachingPoint, questionLabel,
 import { ensureCurriculum } from '@/lib/cfu/curriculum'
 import { lessons as listLessons, lessonQuestions, currentActivity, history } from '@/lib/cfu/server'
 import { BankQuestion, LaunchSet, AdhocForm, LivePanel, CfuScopePicker, LessonPicker, OpenProjector, type BankRow } from './client'
+import { TimerPresets } from './countdown'
 import './cfu.css'
 
 export const metadata = { title: TEACHER_NAME }
@@ -63,6 +64,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="stack ws cfu">
       <WorkspaceHead title="Check for Understanding" scope={cls ? `${gradeLabel(scope.grade)} · ${periodLabel(cls)}` : `${gradeLabel(scope.grade)} question library`}><OpenProjector storageKey={storageKey}/></WorkspaceHead>
+      <TimerPresets/>
       <nav className="cfu-tabs" aria-label="CFU workspace">{tabs.map(([key,label])=><Link key={key} href={href({tab:key})} aria-current={tab===key?'page':undefined}><span>{label}</span>{key==='live'&&active.length>0&&<span className="cfu-live-dot" aria-label="Activity available"/>}</Link>)}</nav>
       <CfuScopePicker mode={mode} pinned={sp.auto === '1' && !!sp.c} activeCount={active.length} auto={choice?.auto.row ? { id: String(choice.auto.row.id), label: String(choice.auto.row.name), state: choice.auto.state, start: choice.auto.start, end: choice.auto.end } : { id: null, label: null, state: choice?.auto.state ?? 'none', start: null, end: null }} changed={!!choice?.changed} grade={scope.grade} grades={scope.grades} period={cid} periods={scope.gradeClasses.map(k=>({id:k.id,label:periodLabel(k)}))} tab={tab} group={group} lessonId={lesson?.id??''} showArchived={showArchived}/>
       {tab==='live' && (cls ? <section className="panel cfu-live-panel">

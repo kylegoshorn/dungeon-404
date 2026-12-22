@@ -15,9 +15,9 @@ import {
 } from './model.ts'
 
 const GRADE_NUMBER: Record<string, number> = { '6th': 6, '7th': 7, '8th': 8 }
-export const CONTROL_ACTIONS = ['close', 'reopen', 'reveal', 'hide', 'archive', 'reset', 'clear_cards', 'remove', 'approve'] as const
+export const CONTROL_ACTIONS = ['close', 'reopen', 'reveal', 'reveal_now', 'hide', 'archive', 'reset', 'clear_cards', 'remove', 'approve'] as const
 export type ControlAction = typeof CONTROL_ACTIONS[number]
-export const SET_ACTIONS = ['close', 'reopen', 'reset', 'archive', 'reveal', 'hide'] as const
+export const SET_ACTIONS = ['close', 'reopen', 'reset', 'archive', 'reveal', 'reveal_now', 'hide'] as const
 
 async function requireSeason(q: Queryable) {
   const season = await activeSeasonId(q)
@@ -67,17 +67,32 @@ async function insertLaunch(q: Queryable, r: InsertRow) {
   return row.id
 }
 
+/** A second tap of the same launch (double tap, retry after a lost response, two devices) within a few seconds
+ *  returns the launch already running instead of archiving it and starting a duplicate session. */
+async function recentLaunch(q: Queryable, teacherId: string, classroomId: string, match: { questionId?: string | null; setLessonId?: string | null; question?: string; kind?: string; mode?: string }) {
+  const [row] = await q.query<{ id: string }>(`select id from live_questions where teacher_id = $1 and classroom_id = $2 and status = 'open'
+      and created_at > clock_timestamp() - interval '8 seconds'
+      and (($3::uuid is not null and cfu_question_id = $3::uuid and objective_set_id is null)
+        or ($4::uuid is not null and cfu_lesson_id = $4::uuid and objective_set_id is not null)
+        or ($3::uuid is null and $4::uuid is null and cfu_question_id is null and question = $5 and kind = $6 and mode = $7))
+    order by created_at asc, coalesce(curriculum_order, 0) asc limit 1`,
+  [teacherId, classroomId, match.questionId ?? null, match.setLessonId ?? null, match.question ?? '', match.kind ?? '', match.mode ?? ''])
+  return row?.id ?? null
+}
+
 async function archiveCurrent(q: Queryable, classroomId: string) {
   await q.query(`update live_questions set status = 'archived', updated_at = clock_timestamp() where classroom_id = $1 and status <> 'archived'`, [classroomId])
 }
 
 /** Ad-hoc Live Check / Live Poll (OASIS live_launch). Confidence 10 s, everything else 30 s. */
-export async function launchAdhoc(q: Queryable, teacherId: string, classroomId: string, cfg: LaunchConfig) {
+export async function launchAdhoc(q: Queryable, teacherId: string, classroomId: string, cfg: LaunchConfig, timer?: number) {
   await classroom(q, classroomId)
   await lockClass(q, classroomId)
   const seasonId = await requireSeason(q)
+  const again = await recentLaunch(q, teacherId, classroomId, { question: cfg.question, kind: cfg.kind, mode: cfg.mode })
+  if (again) return again
   await archiveCurrent(q, classroomId)
-  const id = await insertLaunch(q, { teacherId, classroomId, seasonId, ...cfg, seconds: cfg.kind === 'confidence' ? SECONDS.confidence : SECONDS.objective })
+  const id = await insertLaunch(q, { teacherId, classroomId, seasonId, ...cfg, seconds: timer ?? (cfg.kind === 'confidence' ? SECONDS.confidence : SECONDS.objective) })
   await audit(q, teacherId, 'cfu.launch', 'live_question', id, { classroom_id: classroomId, mode: cfg.mode, kind: cfg.kind })
   return id
 }
@@ -96,6 +111,8 @@ export async function launchFromBank(q: Queryable, teacherId: string, classroomI
   if (GRADE_NUMBER[c.grade] !== l.grade) throw new GameError('Choose a class for this grade')
   const seasonId = await requireSeason(q)
   const set = questionId === null
+  const again = await recentLaunch(q, teacherId, classroomId, set ? { setLessonId: l.id } : { questionId })
+  if (again) return again
   const rows = await q.query<Row>(`select * from cfu_questions where lesson_id = $1 and not archived and
       (($2::uuid is not null and id = $2::uuid) or ($2::uuid is null and variant = 'primary' and question_order between 1 and 3 and kind <> 'short'))
     order by question_order for share`, [l.id, questionId])
@@ -119,7 +136,8 @@ export async function launchFromBank(q: Queryable, teacherId: string, classroomI
 
 /** Persist the deadline. Reflections with a bonus window stay open until the teacher ends them. */
 export async function expire(q: Queryable, id: string) {
-  const changed=await q.query(`update live_questions set status = 'closed', revealed = case when cfu_question_id is not null and mode='check' and kind in ('multiple','boolean') then true else revealed end, updated_at = clock_timestamp()
+  // Phase H: scored checks (saved or quick) reveal their results automatically when the countdown ends.
+  const changed=await q.query(`update live_questions set status = 'closed', revealed = case when mode='check' and kind in ('multiple','boolean') then true else revealed end, updated_at = clock_timestamp()
     where id = $1 and status = 'open' and reflection_bonus_xp = 0 and expires_at <= clock_timestamp() returning id`, [id])
   if(changed.length) {
     const roster=await q.query<{student_id:string}>('select student_id from live_roster where question_id=$1 order by student_id',[id])
@@ -149,6 +167,9 @@ export async function control(q: Queryable, teacherId: string, id: string, actio
     case 'reveal':
       if (lq.mode === 'check' && lq.status === 'open') throw new GameError('End responses before revealing results')
       await q.query('update live_questions set revealed = true where id = $1', [id]); break
+    case 'reveal_now': // early reveal: end responses now and show the results in one step
+      if (lq.status === 'archived') throw new GameError('Launch another question for the current class')
+      await q.query(`update live_questions set status = case when status = 'open' then 'closed' else status end, revealed = true where id = $1`, [id]); break
     case 'hide': await q.query('update live_questions set revealed = false, show_live = false where id = $1', [id]); break
     case 'archive': await q.query(`update live_questions set status = 'archived' where id = $1`, [id]); break
     case 'reset': await q.query(`update live_questions set ${restart}, round = round + 1, attempt = 1, status = 'open', revealed = false, show_live = false where id = $1`, [id]); break
@@ -165,7 +186,7 @@ export async function control(q: Queryable, teacherId: string, id: string, actio
     }
   }
   await q.query('update live_questions set updated_at = clock_timestamp() where id = $1', [id])
-  if(['close','archive'].includes(action)) {
+  if(['close','archive','reveal_now'].includes(action)) {
     const roster=await q.query<{student_id:string}>('select student_id from live_roster where question_id=$1 order by student_id',[id])
     for(const member of roster) await checkAchievements(q,member.student_id,['academic'])
   }

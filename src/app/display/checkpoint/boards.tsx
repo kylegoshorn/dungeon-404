@@ -40,7 +40,7 @@ export function ProjectorBoards({ classroomId }: { classroomId: string }) {
       {data.boards.map(b => (
         <section key={b.id} className="panel cfu-projector-question">
           <div className="row">{b.setOrder ? <strong>Q{b.setOrder}</strong> : null}<span className="chip">{b.mode === 'poll' ? 'Poll' : 'Checkpoint'}</span>
-            <Countdown expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} /><span className="chip">{b.responded}/{b.expected} answered</span>{b.status !== 'open' && <span className="chip">Closed</span>}</div>
+            <Countdown large expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} /><span className="chip">{b.responded}/{b.expected} answered</span>{b.status !== 'open' && <span className="chip">Closed</span>}</div>
           <h2>{b.question}</h2>
           {b.choices.length>0&&<div className="cfu-projector-choices">{b.choices.map((c,i)=><div key={i} className={'cfu-projector-choice'+(b.revealed&&b.correctChoice===i?' correct':'')}><div className="row"><strong>{String.fromCharCode(65+i)}.</strong><span>{c}{b.revealed&&b.correctChoice===i?' ✓':''}</span>{b.counts&&<strong>{b.counts[i]}</strong>}</div>{b.counts&&<progress max={Math.max(1,b.responded)} value={b.counts[i]} aria-label={c}/>}</div>)}</div>}
           {b.revealed && b.classPercent !== null && <p>Class: {b.classPercent}% · {b.understanding}</p>}

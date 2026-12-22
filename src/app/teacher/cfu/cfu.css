@@ -40,3 +40,4 @@
 .cfu-inline-results .cfu-metrics{margin-top:4px}
 .cfu-data-chip{color:#a6eaf2;border-color:#356878;background:#163440}
 @media(max-width:700px){.cfu-inline-results{padding:10px}}
+.cfu-timer-presets{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}

@@ -15,6 +15,17 @@ export const TEACHER_NAME = 'Check for Understanding'
 
 // OASIS timers (seconds), checked against the database clock on submission.
 export const SECONDS = { objective: 30, confidence: 10, reflection: 60, set: 90 } as const
+/** Phase H countdown presets for single questions and quick checks; 30 s is the default. Objective sets (90 s for
+ *  three questions) and reflections (60 s bonus window, open until the teacher ends them) keep their own timing
+ *  unless the teacher picks a preset. */
+export const CFU_TIMER_PRESETS = [15, 30, 45, 60] as const
+export const DEFAULT_CFU_SECONDS = 30
+export function timerSeconds(raw: unknown): number | undefined {
+  if (raw === undefined || raw === null || raw === '') return undefined
+  const n = Number(raw)
+  if (!(CFU_TIMER_PRESETS as readonly number[]).includes(n)) throw new Error('Choose a 15, 30, 45 or 60 second timer')
+  return n
+}
 // OASIS XP rules: +2 participation, +5 correct objective answer, reflections +2 and +5 within 60 s.
 export const XP = { participation: 2, correct: 5, reflectionBonus: 5 } as const
 

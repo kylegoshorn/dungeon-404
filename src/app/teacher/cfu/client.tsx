@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import {
   launchLessonAction, launchAdhocAction, controlAction, updateQuestionAction, saveNotesAction, archiveAction, addQuestionAction,
 } from '@/app/actions/cfu'
-import { Countdown } from './countdown'
+import { Countdown, TimerPresets, useTimerChoice } from './countdown'
 import {CFU_PROJECTOR_EVENT,cfuProjectorKey,readCfuProjector,setCfuProjector,clearCfuProjector} from '@/lib/classroom/shared-projector'
 
 type RecentLaunch={id:string;status:string}
@@ -113,6 +113,7 @@ const NOTE_FIELDS: [string, string][] = [['use_after', 'When to use'], ['student
 
 export function BankQuestion({ storageKey,classroomId, lessonId, row, label, point, latest }: { storageKey:string;classroomId: string; lessonId: string; row: BankRow; label: string; point: string;latest:RecentLaunch|null }) {
   const { act, pending, note } = useAct()
+  const [timer] = useTimerChoice()
   const [launched,setLaunched]=useState<string|null>(null)
   const liveId=launched??latest?.id
   const [mode, setMode] = useState<'view' | 'edit' | 'notes'>('view')
@@ -137,7 +138,7 @@ export function BankQuestion({ storageKey,classroomId, lessonId, row, label, poi
           {NOTE_FIELDS.map(([k, l]) => row.teacher_notes?.[k] ? <p key={k}><strong>{l}:</strong> {String(row.teacher_notes[k])}</p> : null)}</details> : null}
         <div className="row">
           <button type="button" className="btn sm ghost" disabled={!classroomId||row.archived} onClick={()=>setPreviewMessage(showProjector(storageKey,classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Browser storage is blocked. Use the shared projector in this browser.')}>Preview on projector</button>
-          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{if(typeof id==='string'){setLaunched(id);setExpanded(true)}setPreviewMessage('');return showProjector(storageKey,classroomId)})}>{liveId?'Launch again':'Launch '+label} · {row.kind==='short'?'60s':'30s'}</button>
+          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t, seconds: timer }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{if(typeof id==='string'){setLaunched(id);setExpanded(true)}setPreviewMessage('');return showProjector(storageKey,classroomId)})}>{liveId?'Launch again':'Launch '+label} · {row.kind==='short'?'60s':'30s'}</button>
           <span className="spacer" />
           <details className="cfu-options"><summary>Question options</summary><div className="row wrap">{row.kind !== 'short' && <Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} />}
           <button className="btn xs ghost" onClick={() => setMode('edit')}>Edit</button>
@@ -173,13 +174,14 @@ export function BankQuestion({ storageKey,classroomId, lessonId, row, label, poi
 
 export function AdhocForm({ storageKey,classroomId }: { storageKey:string;classroomId: string }) {
   const { act, pending, note } = useAct()
+  const [timer] = useTimerChoice()
   const [liveId,setLiveId]=useState<string|null>(null)
   const [expanded,setExpanded]=useState(false)
   const [f, setF] = useState({ mode: 'check', kind: 'multiple', question: '', choices: 'A\nB\nC\nD', correct: '0', showLive: false, ready: 80, review: 60 })
   const choices = f.kind === 'boolean' ? ['True', 'False'] : f.choices.split('\n').map(s => s.trim()).filter(Boolean)
   const scored = f.mode === 'check' && (f.kind === 'multiple' || f.kind === 'boolean')
   return (
-    <div className="stack"><form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null } }), 'Launched.',id=>{if(typeof id==='string'){setLiveId(id);setExpanded(true)}return showProjector(storageKey,classroomId)}) }}>
+    <div className="stack"><form className="stack" onSubmit={e => { e.preventDefault(); act(() => launchAdhocAction({ classroomId, config: { ...f, choices, correct: scored ? f.correct : null }, seconds: timer }), 'Launched.',id=>{if(typeof id==='string'){setLiveId(id);setExpanded(true)}return showProjector(storageKey,classroomId)}) }}>
       <div className="row">
         <label>Mode <select value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option value="check">Live Check (scored)</option><option value="poll">Live Poll (unscored)</option></select></label>
         <label>Type <select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option value="multiple">Multiple choice</option><option value="boolean">True / False</option><option value="short">Short response</option><option value="confidence">Confidence (10 s)</option></select></label>
@@ -247,7 +249,7 @@ export function LivePanel({ id,embedded=false }: { id: string;embedded?:boolean 
         <span className="dim"> · {view.set.summary.questions.map(x => `Q${x.order}: ${x.responded}/${x.expected}${x.percent !== null ? ` ${x.percent}%` : ''}`).join(' · ')}</span></p>}
       <div className="row">
         <span className="chip">{q.mode === 'poll' ? 'Live Poll' : 'Check for Understanding'}</span><span className="chip">{q.status}</span>
-        <Countdown expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} />
+        <Countdown large expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} onExpire={() => setTimeout(() => load(), 600)} />
         <span className="chip">{p.responded}/{p.expected} responded</span>
         {q.round > 1 && <label>Round <select value={round ?? q.round} onChange={e => setRound(Number(e.target.value))}>{Array.from({ length: q.round }, (_, i) => i + 1).map(r => <option key={r} value={r}>{r}{r === q.round ? ' (current)' : ''}</option>)}</select></label>}
         <span className="dim">{q.status==='archived'?'Archived session · not on projector':'Projector: '+(b.revealed?'results shown':b.counts?'live results shown':'results hidden')}</span>
@@ -262,6 +264,7 @@ export function LivePanel({ id,embedded=false }: { id: string;embedded?:boolean 
       {canControl && <div className="row">
         <button className="btn sm primary" disabled={pending || q.status !== 'open'} onClick={() => ctl('close')}>End responses</button>
         <button className="btn sm" disabled={pending || (q.mode === 'check' && q.status === 'open')} onClick={() => ctl('reveal')}>Reveal results</button>
+        {q.status === 'open' && <button className="btn sm" disabled={pending} onClick={() => ctl('reveal_now', {}, !!view.set)}>Reveal now (ends responses)</button>}
         <details className="cfu-options"><summary>More controls</summary><div className="row wrap"><button className="btn sm ghost" disabled={pending} onClick={() => ctl('hide')}>Hide results</button>
         <button className="btn sm ghost" disabled={pending || q.status !== 'closed'} onClick={() => ctl('reopen')}>Reopen (same round)</button>
         <button className="btn sm ghost" disabled={pending} onClick={() => ctl('reset')}>Reset (new round)</button>

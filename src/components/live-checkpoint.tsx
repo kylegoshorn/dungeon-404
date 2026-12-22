@@ -42,7 +42,7 @@ export function LiveCheckpoint({standalone=false}:{standalone?:boolean}={}) {
     <section className="panel hazard" aria-labelledby="lc-h">
       <div className="row"><h2 id="lc-h" style={{ margin: 0 }}>Live Checkpoint</h2>
         {items.length > 1 && items.map((it, i) => <button key={it.board.id} className={`btn xs ${i === idx ? '' : 'ghost'}`} onClick={() => { setIdx(i); setMsg(null) }}>Q{it.board.setOrder ?? i + 1}{it.own ? ' ✓' : ''}</button>)}
-        <span className="spacer" /><Countdown expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} />
+        <span className="spacer" /><Countdown large expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} />
         {!open && <span className="chip">Closed</span>}
       </div>
       {b.lesson && <p className="dim">{b.lesson.title}</p>}
