@@ -11,6 +11,7 @@ import { logout } from '@/app/actions/auth'
 import { PrefsMenu } from '@/components/prefs'
 import { WorkspaceShell } from '@/components/navigation/shell'
 import './workspace.css'
+import './premium.css'
 export const maxDuration=60
 export const dynamic = 'force-dynamic'
 export default async function TeacherLayout({

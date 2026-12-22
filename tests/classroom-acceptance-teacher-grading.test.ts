@@ -42,7 +42,9 @@ test('[partial behavior + static inspection] TCHR-03: Existing Music projector s
   const base = { cfu: null, periods: ['p1'], timer: false, choice: { kind: 'music' as const, scale: 1 }, grades: ['6th', '7th', '8th'] }
   assert.equal(sharedProjectorSource(base), '/display/music')
   const remoteSrc = readFileSync(new URL('../src/components/navigation/projector-remote.tsx', import.meta.url), 'utf8')
-  assert.match(remoteSrc, /onClick=\{\(\)=>show\('music'\)\}>Music<\/button>/)
+  // Premium Experience: channels are a list rendered as buttons; Music is one of them and its button calls show('music').
+  assert.match(remoteSrc, /\['music','Music',/)
+  assert.match(remoteSrc, /onClick=\{\(\)=>\{show\(id\)/)
 })
 
 test('TCHR-07 / TCHR-09: School schedule overrides and grade-level curriculum pacing across shared periods', () => {

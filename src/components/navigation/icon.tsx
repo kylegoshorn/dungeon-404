@@ -25,6 +25,11 @@ const paths = {
   sound: 'M3 9h4l5-4v14l-5-4H3z M16 9q2 3 0 6 M19 6q4 6 0 12',
   mute: 'M3 9h4l5-4v14l-5-4H3z M16 9l5 6 M21 9l-5 6',
   exit: 'M10 3H4v18h6 M9 12h12 M16 7l5 5-5 5',
+  more: 'M5 12h.01 M12 12h.01 M19 12h.01',
+  external: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
+  refresh: 'M20 11a8 8 0 0 0-14.7-4.4L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.7 4.4L20 16 M20 20v-4h-4',
+  expand: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21c0-5 16-5 16 0',
 }
 export type IconName = keyof typeof paths
 export function Icon({ name }: { name: IconName }) {

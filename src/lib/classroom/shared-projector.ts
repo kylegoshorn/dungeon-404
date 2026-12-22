@@ -45,3 +45,24 @@ export function sharedProjectorSource({cfu,periods,timer,choice,grades,fixedGrad
  if(v?.kind==='timer')return '/display/timer?clean=1&room=1'
  return ''
 }
+
+// Display link (Premium Experience): the open display window reports that it is alive, so the teacher toolbar can
+// show an honest connection state that survives a reload of the teacher's page. Same browser, same device only.
+export const displayAliveKey=(storageKey:string)=>storageKey+':display-alive'
+export const displayCommandKey=(storageKey:string)=>storageKey+':display-command'
+export const DISPLAY_ALIVE_MS=2000,DISPLAY_STALE_MS=6000
+export type DisplayLink='live'|'closed'|'blocked'|'none'
+/** Pure: what the toolbar says about the display window. A heartbeat newer than DISPLAY_STALE_MS means live. */
+export function displayLink(aliveAt:number|null,now:number,windowState:'unknown'|'open'|'closed'|'blocked'):DisplayLink{
+ if(aliveAt!==null&&Number.isFinite(aliveAt)&&now-aliveAt>=0&&now-aliveAt<DISPLAY_STALE_MS)return 'live'
+ if(windowState==='blocked')return 'blocked'
+ if(windowState==='closed')return 'closed'
+ return 'none'
+}
+export const DISPLAY_LINK_LABEL:Record<DisplayLink,string>={live:'Display live',closed:'Display closed',blocked:'Popup blocked',none:'Not connected'}
+export const DISPLAY_LINK_HELP:Record<DisplayLink,string>={
+ live:'The display window is open in this browser and responding.',
+ closed:'The display window was closed. Open Display to bring it back.',
+ blocked:'The browser blocked the display window. Allow pop-ups for this site, then Open Display.',
+ none:'No display window is responding in this browser. Open Display, or Reconnect if it is already open.',
+}

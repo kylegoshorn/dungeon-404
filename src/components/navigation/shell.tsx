@@ -12,6 +12,9 @@ import { Icon } from './icon'
 import { SoundControl } from './sound-control'
 import { studentGroups, teacherGroups, cockpitToolbar, studentPrimary } from './groups'
 import { ProjectorRemote } from './projector-remote'
+import { usePopover } from './popover'
+
+const initials = (name: string) => name.replace(/\(.*?\)/g, '').trim().split(/[\s.]+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('') || '•'
 import { resolveClass, resolveScope, scopeKind, periodLabel, gradeLabel, SCOPE_COOKIES, type Remembered, type ScopeClass } from '@/lib/scope'
 
 type Classroom = ScopeClass
@@ -130,6 +133,7 @@ export function WorkspaceShell({
     try { localStorage.setItem('d404.sidebar', next ? 'collapsed' : 'open') } catch {}
   }
   const toolActive = (href: string) => matches(href) >= 0
+  const account = usePopover()
   // Progressive disclosure: only the workspace you are in starts expanded.
   useEffect(() => {
     if (current?.group) setOpen(current.group)
@@ -250,6 +254,52 @@ export function WorkspaceShell({
       </aside>
       <div className="workspace-body">
         <div className="workspace-top">
+        {teacher ? (
+        <header className="workspace-bar tb">
+          {/* Top left: my teaching workspaces. Top right: what students see. Below: the full-width workspace. */}
+          <div className="tb-left">
+            <Button className="drawer-trigger" aria-label="Menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+              <Icon name="menu" /> <span className="menu-word">Menu</span>
+            </Button>
+            <button type="button" className="rail-toggle tb-icon" aria-pressed={collapsed} aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'} title={collapsed ? 'Show sidebar' : 'Hide sidebar'} onClick={toggleRail}>
+              <Icon name="sidebar" />
+            </button>
+            <Link className="bar-brand" href={scoped(home)} aria-label="Dungeon 404 · Today’s Classroom">
+              <Corp /> <b>404</b>
+            </Link>
+            <nav className="daily-tools" aria-label="Daily tools">
+              {cockpitToolbar.map(([label, href, icon, classScoped, short]) => (
+                <Link key={href} href={classScoped ? scoped(href) : href} prefetch={false} aria-current={toolActive(href) ? 'page' : undefined} onClick={() => setDrawer(false)}>
+                  <Icon name={icon} />
+                  <span className="t-long">{label}</span>
+                  <span className="t-short" aria-hidden="true">{short}</span>
+                </Link>
+              ))}
+            </nav>
+            {classes.length > 0 && !['/teacher/display','/teacher/timer','/teacher/broadcast','/teacher/teach-live'].includes(path) && <label className="cockpit-period">
+              <span className="sr-only">Active class period</span>
+              <select aria-label="Active class period" value={scope?.cls?.id ?? ''} onChange={e => choose(e.target.value)}>
+                <option value="" disabled>Choose period</option>
+                {classes.map(c => <option key={c.id} value={c.id}>{gradeLabel(c.grade)} · {periodLabel(c)}</option>)}
+              </select>
+            </label>}
+          </div>
+          <div className="tb-right">
+            {projectorKey && <ProjectorRemote storageKey={projectorKey} grades={[...new Set(classes.map(c => c.grade))]} classroomId={(['/teacher/cfu','/teacher/teach-live'].includes(path) ? params.get('c') : null) ?? scope?.cls?.id ?? currentClassId ?? null} />}
+            {classes.length > 0 && <SoundControl classes={classes.map((c) => ({ id: c.id, label: `${gradeLabel(c.grade)} · ${periodLabel(c)}` }))} current={scope?.cls?.id ?? null} />}
+            <div className="tb-account" ref={account.root}>
+              <button type="button" className="tb-icon tb-avatar" aria-label="Account" aria-haspopup="dialog" aria-expanded={account.open} onClick={account.toggle} title={identity}>
+                <span aria-hidden="true">{initials(identity)}</span>
+              </button>
+              <div className="pc-pop tb-account-pop" role="dialog" aria-label="Account" hidden={!account.open}>
+                <p className="pc-pop-title">Signed in</p>
+                <p className="tb-identity">{identity}</p>
+                <div className="tb-account-actions">{controls}</div>
+              </div>
+            </div>
+          </div>
+        </header>
+        ) : (
         <header className="workspace-bar">
           <Button
             className="drawer-trigger"
@@ -259,59 +309,15 @@ export function WorkspaceShell({
           >
             <Icon name="menu" /> <span className="menu-word">Menu</span>
           </Button>
-          {teacher && (
-            <button
-              type="button"
-              className="rail-toggle btn sm ghost"
-              aria-pressed={collapsed}
-              aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-              title={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-              onClick={toggleRail}
-            >
-              <Icon name="sidebar" />
-            </button>
-          )}
-          {teacher && (
-            <Link className="bar-brand" href={scoped(home)} aria-label="Dungeon 404 · Today’s Classroom">
-              <Corp /> <b>404</b>
-            </Link>
-          )}
-          {teacher && projectorKey && <ProjectorRemote storageKey={projectorKey} grades={[...new Set(classes.map(c => c.grade))]} classroomId={(['/teacher/cfu','/teacher/teach-live'].includes(path) ? params.get('c') : null) ?? scope?.cls?.id ?? currentClassId ?? null} />}
-          {teacher ? (
-            <nav className="daily-tools" aria-label="Daily tools">
-              {cockpitToolbar.map(([label, href, icon, classScoped, short]) => (
-                <Link
-                  key={href}
-                  href={classScoped ? scoped(href) : href}
-                  prefetch={false}
-                  aria-current={toolActive(href) ? 'page' : undefined}
-                  onClick={() => setDrawer(false)}
-                >
-                  <Icon name={icon} />
-                  <span className="t-long">{label}</span>
-                  <span className="t-short" aria-hidden="true">{short}</span>
-                </Link>
-              ))}
-            </nav>
-          ) : (
-            <div className="workspace-name">
-              Crawler interface
-              <small>{identity}</small>
-            </div>
-          )}
-          {teacher && classes.length > 0 && !['/teacher/display','/teacher/timer','/teacher/broadcast','/teacher/teach-live'].includes(path) && <label className="cockpit-period">
-            <span className="sr-only">Active class period</span>
-            <select aria-label="Active class period" value={scope?.cls?.id ?? ''} onChange={e => choose(e.target.value)}>
-              <option value="" disabled>Choose period</option>
-              {classes.map(c => <option key={c.id} value={c.id}>{gradeLabel(c.grade)} · {periodLabel(c)}</option>)}
-            </select>
-          </label>}
+          <div className="workspace-name">
+            Crawler interface
+            <small>{identity}</small>
+          </div>
           <div className="shell-controls">
-            {teacher && classes.length > 0 && <SoundControl classes={classes.map((c) => ({ id: c.id, label: `${gradeLabel(c.grade)} · ${periodLabel(c)}` }))} current={scope?.cls?.id ?? null} />}
-            {teacher && <small className="shell-identity">{identity}</small>}
             {controls}
           </div>
         </header>
+        )}
         {!teacher && <nav className="student-primary" aria-label="Student quick navigation">
           {studentPrimary.map(([label, href]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
         </nav>}

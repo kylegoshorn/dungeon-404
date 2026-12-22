@@ -19,3 +19,4 @@ exports/
 qa-artifacts/
 .rehearsal
 review-package/
+scripts/qa/.local/

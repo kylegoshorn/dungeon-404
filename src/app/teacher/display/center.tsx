@@ -124,7 +124,7 @@ export function DisplayCenter({groups,today,storageKey,cookbook}:{groups:Group[]
   <p role="status"><strong>{active==='cfu'?'Selected projector: Live Checkpoint':active==='timer'?'Selected projector: Timer':active==='east-time'?'Selected projector: East Time':active?'Selected projector: '+active+' Grade':'Choose a grade, East Time or Timer.'}</strong> <span className="muted">· Switch anytime without closing the projector.</span></p>
   {error&&<p role="alert" className="notice warn">{error}</p>}
   <hr/>
-  <div className="row wrap" role="group" aria-label="Display settings">
+  <div className="row wrap" role="group" aria-label="Display settings" id="display-settings">
    <button type="button" className={'btn '+(tab==='lesson'?'primary':'ghost')} aria-pressed={tab==='lesson'} onClick={()=>setTab('lesson')}>Lesson setup</button>
    <button type="button" className={'btn '+(tab==='timer'?'primary':'ghost')} aria-pressed={tab==='timer'} onClick={()=>setTab('timer')}>Timer settings</button>
    <a className="btn ghost" href="/teacher/east-time?tab=display">East Time settings</a>
