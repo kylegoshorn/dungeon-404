@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Builds the sanitized independent-review ZIP for the classroom experience sprint.
+# Contents come only from committed files at HEAD (git archive), so nothing untracked (.env*, .data, .rehearsal,
+# qa-artifacts, local databases) can be included. Optional evidence (test logs, browser summaries) is copied from
+# EVIDENCE_DIR and scanned like everything else. The script refuses to finish if a scan finds a credential pattern,
+# a real email address, an env file or a database file.
+#
+#   bash scripts/build-review-package.sh [output-dir]      (default: ./review-package, git-ignored)
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+BASE=${BASE:-ab6e745}
+OUT=${1:-review-package}
+SHA=$(git rev-parse --short=12 HEAD)
+NAME=dungeon-404-classroom-experience-review-$SHA
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+PKG=$WORK/$NAME
+mkdir -p "$PKG/evidence" "$OUT"
+
+if ! git diff --quiet HEAD -- src db tests scripts docs HANDOFF.md package.json; then
+  echo "Refusing: uncommitted changes. The package must match a commit." >&2; exit 1
+fi
+
+# 1. Source at HEAD (tracked files only).
+git archive --format=tar HEAD -- src db tests scripts docs/classroom-experience HANDOFF.md package.json package-lock.json \
+  tsconfig.json next.config.ts .github/workflows .gitignore | tar -x -C "$PKG"
+
+# 2. The sprint's change set as one reviewable patch (binary art excluded), plus the commit list.
+git log --format='%h %ad %s' --date=short "$BASE"..HEAD > "$PKG/COMMITS.txt"
+git diff --stat "$BASE"..HEAD > "$PKG/CHANGES.stat.txt"
+git diff "$BASE"..HEAD -- . ':(exclude)public' ':(exclude)package-lock.json' ':(exclude)*.png' > "$PKG/CHANGES.patch"
+
+# 3. Optional evidence.
+if [ -n "${EVIDENCE_DIR:-}" ] && [ -d "$EVIDENCE_DIR" ]; then cp -R "$EVIDENCE_DIR"/. "$PKG/evidence/"; fi
+
+# 4. Review brief at the top level.
+cp docs/classroom-experience/GEMINI_REVIEW_PACKAGE.md "$PKG/README_FOR_REVIEWER.md"
+printf 'commit %s\nbranch feature/classroom-experience-launch\nbase %s\nbuilt %s\n' "$(git rev-parse HEAD)" \
+  "$(git rev-parse "$BASE")" "$(date -u +%FT%TZ)" > "$PKG/PACKAGE_INFO.txt"
+
+# 5. Sanitization scans (fail closed).
+fail=0
+if find "$PKG" \( -name '.env*' -o -name '*.sqlite' -o -name '*.db' -o -name '*.dump' -o -name '*.pgdata' -o -path '*/.data/*' \
+     -o -path '*/.rehearsal/*' \) | grep -q .; then echo "Refusing: env or database file found" >&2; fail=1; fi
+if grep -rIlP "postgres(ql)?://[^\s'\"<>]*:[^@\s'\"<>\$]{6,}@(?!127\.0\.0\.1|localhost|/)|sk_live_|eyJhbGciOi[A-Za-z0-9_-]{20,}\.|SERVICE_ROLE_KEY\s*=\s*\S{12,}|-----BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_" "$PKG" \
+     ; then echo "Refusing: credential pattern found" >&2; fail=1; fi
+if grep -rIhoP "[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud)\.com" "$PKG" | grep -vE '^(teacher|someone|student|test|example)@' | grep -q .; then
+  echo "Refusing: personal email address found" >&2; fail=1; fi
+[ $fail = 0 ] || exit 1
+
+( cd "$WORK" && zip -qr -X "$NAME.zip" "$NAME" )
+mv "$WORK/$NAME.zip" "$OUT/"
+sha256sum "$OUT/$NAME.zip" | tee "$OUT/$NAME.zip.sha256"
+echo "Files: $(cd "$WORK" && find "$NAME" -type f | wc -l)  Size: $(du -h "$OUT/$NAME.zip" | cut -f1)"
