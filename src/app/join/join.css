@@ -1,0 +1,19 @@
+.join .ld-logo { font-size: clamp(2.2rem, 6vw, 4.2rem); }
+.join-hall { display: flex; gap: .8rem; align-items: flex-start; margin: 1rem 0; max-width: 36rem; }
+.join-hall p { margin: 0; line-height: 1.45; }
+.join-rules { margin: .4rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; max-width: 36rem; }
+.join-panel { width: 100%; }
+.join-panel label { display: grid; gap: .3rem; font-weight: 700; }
+.join-panel input { width: 100%; min-height: 48px; font-size: 1.1rem; }
+.join-name { display: grid; grid-template-columns: 1fr 7.5rem; gap: .6rem; }
+.join-code { letter-spacing: .3em; text-transform: uppercase; font-family: var(--font-mono, monospace); }
+.join-show { display: flex !important; grid-template-columns: none; align-items: center; gap: .5rem; font-weight: 400 !important; }
+.join-show input { width: 24px !important; min-height: 24px !important; }
+.join-hint { margin: 0; font-size: .85rem; }
+.join-back { text-align: center; }
+.join-status { display: grid; gap: .8rem; text-align: center; }
+.join-status .big { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 900; letter-spacing: .04em; }
+.join-pulse { width: 18px; height: 18px; border-radius: 50%; background: #ffcf5c; margin: 0 auto; animation: join-pulse 1.6s ease-in-out infinite; }
+@keyframes join-pulse { 50% { opacity: .25; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .join-pulse { animation: none; } }
+@media (max-width: 520px) { .join-name { grid-template-columns: 1fr 5.5rem; } }

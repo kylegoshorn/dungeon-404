@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { getDb } from '@/lib/db'
 import { assertRole, rateLimited } from '@/lib/auth'
 import { GameError } from '@/lib/game/engine'
-import { chooseAppearance, chooseTag, finishOnboarding } from '@/lib/intake/onboarding'
+import { chooseAppearance, chooseTag, finishOnboarding, markOnboarding } from '@/lib/intake/onboarding'
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 async function run<T>(fn: (uid: string) => Promise<T>): Promise<Result<T>> {
@@ -28,4 +28,8 @@ export async function finishOnboardingAction(state: 'done' | 'skipped') {
 /** Avatar appearance (boy or girl character art). Free, any time, only for the signed-in student. */
 export async function chooseAppearanceAction(appearance: string) {
   return run(async uid => (await getDb()).tx(q => chooseAppearance(q, uid, String(appearance))))
+}
+/** Resume marker during character creation ('welcomed' or 'keep' the given crawler name). */
+export async function markOnboardingAction(mark: 'welcomed' | 'keep') {
+  return run(async uid => (await getDb()).tx(q => markOnboarding(q, uid, mark === 'keep' ? 'keep' : 'welcomed')))
 }

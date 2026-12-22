@@ -5,7 +5,7 @@ import type { Queryable, Row } from '../db.ts'
 import { audit } from '../game/engine.ts'
 import { lockGroupsOf } from '../security/name-group.ts'
 
-export type EnrollReason = 'initial' | 'import' | 'returning' | 'transfer' | 'manual' | 'deactivated'
+export type EnrollReason = 'initial' | 'import' | 'returning' | 'transfer' | 'manual' | 'deactivated' | 'registration'
 export type EndReason = 'transfer' | 'deactivated' | 'import'
 
 export async function hasEnrollment(q: Queryable) {

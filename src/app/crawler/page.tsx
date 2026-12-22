@@ -1,5 +1,6 @@
 import {BellWork} from '@/components/bell-work'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import './cinematic.css'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
@@ -29,6 +30,9 @@ const due = (d: unknown) => (d ? new Date(String(d) + 'T12:00').toLocaleDateStri
 export default async function CrawlerInterface() {
   const user = await requireStudent()
   const c = (await getCrawler(user.id))!
+  // A self-registered crawler creates their character first (resumable; skipping it is always possible there).
+  const startPrefs = (c.s.prefs ?? {}) as Record<string, unknown>
+  if (startPrefs.createCharacter === true && startPrefs.onboarding === 'pending') redirect('/crawler/welcome')
   const d = await getDashboard(c)
   const s = c.s
   const week = weekForFloor(c.floor), world = worldForFloor(c.floor)

@@ -16,6 +16,8 @@ export function StudentLogin({demo=false}:{demo?:boolean} = {}) {
       {demo&&method==='name'&&<details><summary className="dim">Testing with a fictional demo student?</summary><label>Demonstration passcode<input name="demoPasscode" type="password" autoComplete="off"/></label></details>}
       {state.error && <p className="notice err" role="alert">{state.error}</p>}
       <button className="btn portal" disabled={pending}>{pending ? 'Authenticating…' : 'Enter the Dungeon'}</button>
+      <a className="btn create-crawler" href="/join" aria-describedby="create-crawler-hint">Create Your Crawler</a>
+      <p id="create-crawler-hint" className="dim" style={{ margin: '-.3rem 0 0', fontSize: '.85rem', textAlign: 'center' }}>New this quarter? Use the class code your teacher shows on the board.</p>
       <button className="btn ghost" type="button" disabled={pending} onClick={()=>setMethod(m=>m==='name'?'crawler':'name')}>{method==='name'?'Use crawler name / East Time sign-in instead':'Use first name and last initial instead'}</button>
     </form>
   )

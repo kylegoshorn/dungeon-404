@@ -50,7 +50,7 @@ const orientedKey = (u: string) => {
 // appears within seconds; once one is open, the checkpoint panel polls it directly.
 const FEED_MS = 15000, FEED_CFU_MS = 5000
 
-export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: string; userKey: string; seasonKey: string | null }) {
+export function Announcer({ crawlerName, userKey, seasonKey, hold = false }: { crawlerName: string; userKey: string; seasonKey: string | null; hold?: boolean }) {
   const s = useHall()
   const prefs = usePrefs()
   const cursor = useRef('0')
@@ -58,16 +58,20 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
   const pathname = usePathname()
   const [party, setParty] = useState(false)
 
+  // A self-registered crawler's character creator is its own guided orientation (hold, from the server): H.A.L.L.'s
+  // orientation and greeting wait until it is finished or set aside, then play once on the next page.
+  const inCreator = hold
   useEffect(() => {
     hall.install()
     // Load only this crawler's (and this season's) history; a different crawler on this device is cleared first.
     hall.setIdentity(userKey, seasonKey)
+    if (inCreator) return
     try {
       // Orientation repeats on each visit until it has actually played (or been skipped) once.
       if (!localStorage.getItem(orientedKey(userKey))) { hall.daysAwayAndTouch(); hall.enqueue([orientation(crawlerName)]) }
       else hall.enqueue([greeting(crawlerName, new Date(), { daysAway: hall.daysAwayAndTouch() })])
     } catch { /* storage blocked: skip greetings */ }
-  }, [crawlerName, userKey, seasonKey])
+  }, [crawlerName, userKey, seasonKey, inCreator])
   useEffect(() => {
     if (!s.history.some(h => h.key === orientation(crawlerName).key)) return
     try {

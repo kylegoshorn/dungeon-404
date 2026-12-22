@@ -42,8 +42,19 @@ export async function chooseTag(q: Queryable, studentId: string, tag: string) {
   return { tag }
 }
 
+/**
+ * Resume markers for character creation (students.prefs): 'welcomed' after the first card, 'keep' when the student keeps
+ * the crawler name they were given (that uses up the one free rename, like choosing a new one). Signed-in student only.
+ */
+export async function markOnboarding(q: Queryable, studentId: string, mark: 'welcomed' | 'keep') {
+  const patch = mark === 'welcomed' ? '{"welcomed":true}' : '{"welcomed":true,"tagChosen":true}'
+  const rows = await q.query(`update students set prefs = prefs || $2::jsonb where user_id = $1 and prefs->>'onboarding' = 'pending' returning user_id`, [studentId, patch])
+  return { saved: rows.length === 1 }
+}
+
 export async function finishOnboarding(q: Queryable, studentId: string, state: 'done' | 'skipped') {
-  await q.query(`update students set prefs = prefs || jsonb_build_object('onboarding', $2::text) where user_id = $1`, [studentId, state])
+  // Finishing (or skipping) also ends the first-sign-in character creation redirect for self-registered crawlers.
+  await q.query(`update students set prefs = (prefs - 'createCharacter') || jsonb_build_object('onboarding', $2::text) where user_id = $1`, [studentId, state])
   return { state }
 }
 

@@ -50,6 +50,8 @@ p { margin: 0 0 .7em; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn.primary { background: linear-gradient(180deg, #ffd84a, #ffae1f); color: #1a1205; border-color: #ffe48a; }
 .btn.portal { background: linear-gradient(180deg, #a873ff, #7a3cf0); border-color: #c9a6ff; }
+.btn.create-crawler { display: flex; justify-content: center; text-decoration: none; min-height: 48px; background: linear-gradient(180deg, #2b1f45, #1a1230); border: 2px solid #ffcf5c; color: #ffe9b0; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 0 0 1px #0006, 0 0 18px #ffcf5c33; }
+.btn.create-crawler:hover, .btn.create-crawler:focus-visible { background: linear-gradient(180deg, #3a2a5d, #22173f); color: #fff; }
 .btn.term { background: linear-gradient(180deg, #59d66a, #2f9e46); color: #06150a; border-color: #8ff09c; }
 .btn.danger { background: linear-gradient(180deg, #ff6b7c, #d93b52); border-color: #ff9aa6; }
 .btn.ghost { background: transparent; }

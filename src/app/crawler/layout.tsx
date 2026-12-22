@@ -55,7 +55,7 @@ export default async function CrawlerLayout({
       }
     >
       {children}
-      <Announcer crawlerName={c.s.crawler_name} userKey={user.id} seasonKey={season} />
+      <Announcer crawlerName={c.s.crawler_name} userKey={user.id} seasonKey={season} hold={(c.s.prefs as Record<string, unknown> | null)?.createCharacter === true && (c.s.prefs as Record<string, unknown>)?.onboarding === 'pending'} />
     </WorkspaceShell>
   )
 }

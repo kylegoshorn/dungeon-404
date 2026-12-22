@@ -53,14 +53,22 @@ const PHASE1 = ['001_dungeon_core.sql', '002_live_checkpoint.sql', '003_broadcas
 // (docs/MIGRATION_AND_DEPLOYMENT_READINESS.md §3): Phase 1 plus 011–014 (Phase 2 and Phase 3 activations).
 const HOSTED_2026_12_21 = [...PHASE1, '011_curriculum_engine.sql', '012_mission_timer.sql', '013_student_identity_minimization.sql', '014_east_time.sql'].sort()
 
-test('migrations RC: from the hosted 21 Dec state exactly 015, 016, 080, 090 and 091 are pending', () => {
+// The approved production release ab6e745: the hosted 21 Dec state plus 015, 016, 080, 090 and 091 (22 files).
+const RELEASE_AB6E745 = [...HOSTED_2026_12_21, '015_bell_guidance_history.sql', '016_non_bell_attendance.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'].sort()
+// Classroom experience sprint (feature/classroom-experience-launch): additive migrations pending on production.
+const CLASSROOM_EXPERIENCE = ['100_student_registration.sql']
+
+test('migrations RC: from the hosted 21 Dec state exactly 015, 016, 080, 090 and 091 were pending (plus the sprint files)', () => {
   assert.equal(HOSTED_2026_12_21.length, 17)
-  assert.deepEqual(ALL.filter(f => !HOSTED_2026_12_21.includes(f)), ['015_bell_guidance_history.sql', '016_non_bell_attendance.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'])
+  assert.deepEqual(ALL.filter(f => !HOSTED_2026_12_21.includes(f)), ['015_bell_guidance_history.sql', '016_non_bell_attendance.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql', ...CLASSROOM_EXPERIENCE])
 })
 
-test('migrations RC: the final set is the expected 22 files in this order', () => {
-  assert.deepEqual(ALL.slice(-4), ['070_account_security.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'])
-  assert.equal(ALL.length, 22)
+test('migrations RC: the release ab6e745 set is the expected 22 files in this order; only the sprint files follow it', () => {
+  assert.equal(RELEASE_AB6E745.length, 22)
+  assert.deepEqual(ALL.slice(0, 22), RELEASE_AB6E745)
+  assert.deepEqual(RELEASE_AB6E745.slice(-4), ['070_account_security.sql', '080_student_pin_policy.sql', '090_ascension_progression.sql', '091_ascension_row_security.sql'])
+  assert.deepEqual(ALL.slice(22), CLASSROOM_EXPERIENCE)
+  assert.ok(CLASSROOM_EXPERIENCE.every(f => f > '091'), 'sprint migrations sort after every released file')
   assert.ok(!ALL.some(f => /^08[01]_ascension_/.test(f)), 'no Ascension file keeps its colliding 080/081 name')
 })
 
