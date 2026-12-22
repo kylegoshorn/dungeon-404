@@ -17,3 +17,4 @@ test-results
 backups/
 exports/
 qa-artifacts/
+.rehearsal

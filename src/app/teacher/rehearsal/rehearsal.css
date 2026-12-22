@@ -1,0 +1,7 @@
+.rehearsal-banner{background:#3b2f00;color:#fde68a;border:2px dashed #facc15;border-radius:10px;padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.rehearsal-banner strong{letter-spacing:.04em}
+.rehearsal-form label{display:flex;flex-direction:column;gap:.2rem}
+.rehearsal-form input,.rehearsal-form select{min-height:44px}
+.rehearsal-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.rehearsal .pre{white-space:pre-wrap}
+.rehearsal-grid>section{align-content:start;justify-content:start}

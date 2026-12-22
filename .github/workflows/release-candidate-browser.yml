@@ -35,6 +35,8 @@ jobs:
           - { script: unified-cockpit-browser, seed: teacher, viewport: tablet }
           - { script: cfu-timer-browser, seed: teacher, viewport: portrait }
           - { script: cfu-timer-browser, seed: teacher, viewport: landscape }
+          - { script: rehearsal-browser, seed: teacher, viewport: portrait }
+          - { script: rehearsal-browser, seed: teacher, viewport: landscape }
           - { script: lockout-recovery-browser, seed: lockout, viewport: tablet }
           - { script: bell-hall-landscape-browser, seed: student, viewport: landscape }
           - { script: bell-hall-landscape-browser, seed: student, viewport: portrait }

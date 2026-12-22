@@ -122,7 +122,9 @@ export async function migrate(db: Db, dir = migrationsDir()) {
 
 export async function openDb(options: { url?: string; dataDir?: string; memory?: boolean } = {}) {
   if (options.url) return createPostgres(options.url)
-  return createPglite(options.memory ? undefined : options.dataDir ?? path.join(process.cwd(), '.data', 'pglite'))
+  // LOCAL_PGLITE_DIR lets the local rehearsal sandbox keep its fictional data apart from ./.data. It only applies to
+  // the embedded local database; a hosted DATABASE_URL never reaches this line.
+  return createPglite(options.memory ? undefined : options.dataDir ?? (process.env.LOCAL_PGLITE_DIR ? path.resolve(process.env.LOCAL_PGLITE_DIR) : path.join(process.cwd(), '.data', 'pglite')))
 }
 
 type Holder = { promise?: Promise<Db> }
