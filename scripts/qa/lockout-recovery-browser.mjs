@@ -9,7 +9,7 @@ if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a lo
 const viewport=process.env.QA_VIEWPORT??'tablet'
 const out='qa-artifacts/lockout'+(engineName==='webkit'?'/webkit':'');mkdirSync(out,{recursive:true})
 const classId=readFileSync('qa-artifacts/lockout/class.txt','utf8')
-const size=viewport==='desktop'?{width:1440,height:900}:{width:1024,height:768}
+const size=viewport==='desktop'?{width:1440,height:900}:viewport==='portrait'?{width:768,height:1024}:{width:1024,height:768}
 const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true})
 try{
  const student=await browser.newContext({ignoreHTTPSErrors:base.startsWith('https://'),viewport:size,hasTouch:true}),sp=await student.newPage()

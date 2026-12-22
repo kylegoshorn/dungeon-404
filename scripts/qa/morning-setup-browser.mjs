@@ -12,8 +12,8 @@ mkdirSync(out,{recursive:true})
 const browser=await (engineName==='webkit'?webkit:chromium).launch({headless:true})
 try{
  const viewport=process.env.QA_VIEWPORT
- if(!['desktop','tablet'].includes(viewport))throw Error('Choose an explicit QA_VIEWPORT')
- for(const [name,width,height] of (viewport==='desktop'?[['desktop',1440,900]]:[['tablet',1024,768]])){
+ if(!['desktop','tablet','landscape','portrait'].includes(viewport))throw Error('Choose an explicit QA_VIEWPORT') // tablet = iPad landscape
+ for(const [name,width,height] of (viewport==='desktop'?[['desktop',1440,900]]:viewport==='portrait'?[['portrait',768,1024]]:[['tablet',1024,768]])){
   const ctx=await browser.newContext({ignoreHTTPSErrors:base.startsWith('https://'),viewport:{width,height}}),page=await ctx.newPage()
   page.on('dialog',dialog=>dialog.accept())
   await page.goto(base,{waitUntil:'domcontentloaded'})

@@ -10,7 +10,8 @@ export function EnrollmentReview({ sessionId, joined, departed }: { sessionId: s
   const router = useRouter(), [busy, start] = useTransition(), [message, setMessage] = useState('')
   const [add, setAdd] = useState<Record<string, 'skip' | 'required' | 'not required'>>({})
   const [release, setRelease] = useState<string[]>([])
-  if (!joined.length && !departed.length) return null
+  // After the last change is applied the refreshed lists are empty; keep the teacher's confirmation on screen.
+  if (!joined.length && !departed.length) return message ? <p className="notice" role="status">{message}</p> : null
   const chosen = Object.entries(add).filter(([, v]) => v !== 'skip').map(([id, disposition]) => ({ id, disposition }))
   const apply = () => start(async () => {
     const r = await bellAction('enrollment', { sessionId, add: chosen, release })
