@@ -11,4 +11,5 @@
 .cm-tpl { width: 100%; border-collapse: collapse; }
 .cm-tpl td, .cm-tpl th { padding: .3rem .4rem; text-align: left; }
 .cm-tpl input, .cm-tpl select { min-height: 44px; }
-.cm-steps li { margin-bottom: .35rem; }
+.list.cm-steps li { display: list-item; margin: 0 0 .35rem 1.4rem; line-height: 1.5; } /* prose steps: the shared .list rule makes li a flex row, which split each sentence into columns */
+.list.cm-steps { list-style: decimal; padding-left: .2rem; }

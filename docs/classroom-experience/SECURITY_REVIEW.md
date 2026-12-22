@@ -56,7 +56,7 @@ No new route handler (`route.ts`) or API endpoint was added.
 - The upgrade was rehearsed from the production-shaped state:
   - launch: **33/0**;
   - release candidate: **47/0**.
-- Repeat runs are refused or are no-ops.
+- A repeat run applies nothing, and a 17-file baseline is refused until the RC upgrade has run.
 - See `PRODUCTION_MIGRATION_100_102.md`.
 
 ## Timing integrity (CFU)

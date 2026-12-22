@@ -1,3 +1,75 @@
+# Classroom Experience and January Launch sprint — handoff (December 22, 2026)
+
+Branch `feature/classroom-experience-launch`, built on the approved release candidate `ab6e745` (`origin/main` and `origin/staging` both point there, so this branch fast-forwards with no merge commit).
+
+- Not merged and not deployed.
+- No hosted database access, production data or credentials used; no environment variables changed.
+- Vercel Git deployments stay disabled for this branch.
+- The final commit SHA is the branch head. It is recorded in the review package's `PACKAGE_INFO.txt` and in the final report.
+
+## Phase checkpoints
+| Phase | Commit | Write-up |
+|---|---|---|
+| A Self-registration, Enrollment workspace, character creation | `4794779` (+ `f5aa708` deploy opt-out) | `docs/classroom-experience/PHASE_A_ENROLLMENT.md` |
+| B Classroom Management, six-class template, quarter authority | `eec8781` | `PHASE_B_CLASSROOMS_AND_PERMISSIONS.md` |
+| C Academic Calendar | `eb74457` | `PHASE_C_ACADEMIC_CALENDAR.md` |
+| Deterministic date tests | `ff3e900` | — |
+| D The Anarchist's Cookbook | `39f77b3` | `PHASE_D_COOKBOOK.md`, `COOKBOOK_FORMAT.md` |
+| E Morning Setup | `55d6118` | `PHASE_E_MORNING_SETUP.md` |
+| F Teach Live | `af997b7` | `PHASE_F_TEACH_LIVE.md` |
+| G Automatic class selection | `9927b2d`, `54e9e2a` | `PHASE_G_AUTOMATIC_CLASS.md` |
+| H CFU countdown and library verification | `61d63e8` | `PHASE_H_CFU_TIMER.md` |
+| I Rehearsal mode | `1535f58` | `PHASE_I_REHEARSAL.md` |
+| Launch migration procedure (100–102) | `84b07ed` | `PRODUCTION_MIGRATION_100_102.md` |
+| K part 1: guides, security review, matrix | `c1abbab` | see below |
+| J fixes found by the regression matrix | `4eda0ad` | `TEST_RESULTS.md` |
+| J/K final: results, screenshots, handoff, review package | branch head | this section |
+
+## Where everything is (`docs/classroom-experience/`)
+- **Teacher guides:**
+  - `TEACHER_QUICK_START.md`
+  - `FIRST_DAY_ENROLLMENT.md`
+  - `QUARTERLY_TRANSITION.md`
+  - `CURRICULUM_AND_COOKBOOK.md`
+- **Acceptance:** `ACCEPTANCE_GUIDE.md` has three layers: automated (emulated), teacher, and physical iPad / Wi-Fi / projector.
+- **Results:**
+  - `TEST_RESULTS.md`
+  - `REQUIREMENT_MATRIX.md` (done / partial / blocked / unverified)
+  - `screenshots/` (38 images, browser emulation)
+- **Security:** `SECURITY_REVIEW.md`.
+- **Release:**
+  - `PRODUCTION_MIGRATION_100_102.md` (rehearsed 33/0 and 47/0, with repeat-run checks and rollback / forward recovery)
+  - `DEPLOYMENT.md` (migrate, staging, then production fast-forward; rollback)
+- **Independent review:** `GEMINI_REVIEW_PACKAGE.md` (brief). `bash scripts/build-review-package.sh` builds the sanitized ZIP.
+
+## Verification summary
+| Check | Result |
+|---|---|
+| TypeScript / production build | pass / pass |
+| `npm audit` (production and all) | 0 / 0 |
+| PGlite full suite | 619 tests: 541 pass, 0 fail, 70 skipped (48 PostgreSQL-only, 22 opt-in benchmarks), 8 physical-only TODO |
+| PostgreSQL 17 full suite (file by file) | running at this checkpoint; result in the final commit |
+| Launch migration rehearsal / RC rehearsal (PG17) | 33/0 and 47/0 |
+| Browser matrix: 15 scripts, Chromium + WebKit, iPad portrait 768×1024 and landscape 1024×768 (+ desktop) | first pass 69/76; after fixing 1 product defect and 1 test race, 76/76; 2 intermittent failures recorded |
+
+**Browser results are emulation, not physical devices.** Physical iPad Safari, VoiceOver, school Wi-Fi, the projector, classroom audio and a real Canvas import are still to be checked at the January 4 rehearsal (`ACCEPTANCE_GUIDE.md` §C).
+
+## Decisions and limitations to know
+- **Race selection:** races still unlock at level 3. An administrator can set **Race unlock level** to 1; the setting stays administrator-only, as instructed.
+- **Migrations:** `100` and `101` are preserved byte for byte since their phase commits; `102` is new. All three are additive, with row-level security on and no grants.
+- **Repeat runs:** a repeat run of the launch script applies nothing (checked in the rehearsal). A database still at the 17-file baseline is refused until the RC upgrade has run.
+- **Rollback:** `db/ops/rollback-100-102.sql` refuses while the new tables hold data.
+- **Rehearsal:** the read-only preview works anywhere. Live practice with fictional students uses the local sandbox (`scripts/rehearsal-sandbox.sh`); no hosted sandbox was bought.
+- **Morning Setup:** save and lock are two actions (reported on screen if the lock fails).
+- **Cookbook:** drag is disabled while filtered.
+
+## Operational gates (each needs the teacher's explicit authorization)
+1. Verified encrypted backup (`docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md` §A).
+2. Run the migration per `PRODUCTION_MIGRATION_100_102.md`: the RC step only if the database still has 17 files, then the launch step.
+3. Fast-forward `staging`, run the ★ acceptance checks, then fast-forward `main` (`DEPLOYMENT.md`).
+4. The January 4 physical rehearsal (`ACCEPTANCE_GUIDE.md` §C).
+5. Send the review ZIP to Gemini and address its findings before step 3.
+
 # January release preparation — FINAL checkpoint and development freeze (December 21, 2026)
 
 Branch `feature/january-release-candidate`, on top of the approved checkpoint `2391243` (Gemini independent review: approved, no mandatory code corrections). **Dungeon 404 development is now frozen.** Not merged into `main`. No deployment or preview. No hosted write or migration.
