@@ -1,0 +1,39 @@
+/* Academic Calendar (Phase C). Touch targets are at least 48px; status is never shown by color alone (tags + labels). */
+.cal-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+.cal-layout > .notice, .cal-layout > .cal-preview, .cal-layout > section:last-child { grid-column: 1 / -1; }
+@media (max-width: 900px) { .cal-layout { grid-template-columns: 1fr; } }
+.cal-nav { align-items: center; gap: .5rem; flex-wrap: wrap; }
+.cal-nav h2 { margin: 0 auto 0 0; min-width: 10ch; order: -1; }
+.cal-grid { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.cal-grid th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #9aa4b2); font-weight: 600; }
+.cal-grid td { padding: 0; }
+.cal-day { width: 100%; min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 2px;
+  padding: 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.cal-day:disabled { cursor: default; }
+.cal-day.weekend { background: transparent; border-style: dashed; opacity: .55; }
+.cal-day.past { opacity: .45; }
+.cal-day.outside:not(.weekend) { background: rgba(255,255,255,.015); }
+.cal-day.closure { background: rgba(239, 83, 80, .16); border-color: rgba(239, 83, 80, .55); }
+.cal-day.modified { background: rgba(255, 179, 71, .14); border-color: rgba(255, 179, 71, .6); }
+.cal-day.changed { outline: 2px dashed rgba(129, 199, 255, .9); outline-offset: -3px; }
+.cal-day.sel { box-shadow: 0 0 0 3px #81c7ff inset; background: rgba(129, 199, 255, .2); }
+.cal-day.today .cal-num { background: #81c7ff; color: #0b1020; border-radius: 999px; padding: 0 .4em; }
+.cal-day:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.cal-num { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cal-tag { font-size: .68rem; line-height: 1.1; opacity: .9; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: 0; margin: 0; font-size: .82rem; }
+.cal-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; border: 1px solid rgba(255,255,255,.3); }
+.cal-swatch.school { background: rgba(255,255,255,.08); }
+.cal-swatch.closure { background: rgba(239, 83, 80, .5); }
+.cal-swatch.modified { background: rgba(255, 179, 71, .55); }
+.cal-swatch.weekend { background: transparent; border-style: dashed; }
+.cal-swatch.changed { background: transparent; border: 2px dashed #81c7ff; }
+.cal-range { gap: .5rem; align-items: end; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+.cal-range legend { padding: 0; margin-bottom: .25rem; }
+.cal-changes li, .cal-exc li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.cal-exc li.closure { border-left: 4px solid rgba(239, 83, 80, .8); padding-left: .5rem; }
+.cal-exc li.modified { border-left: 4px solid rgba(255, 179, 71, .8); padding-left: .5rem; }
+.cal-terms, .cal-moves { width: 100%; border-collapse: collapse; }
+.cal-terms td, .cal-terms th, .cal-moves td, .cal-moves th { padding: .35rem .4rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); }
+.cal-terms input { min-height: 44px; }
+.cal-layout button.btn, .cal-layout select, .cal-layout input { min-height: 44px; }

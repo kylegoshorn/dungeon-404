@@ -56,6 +56,7 @@ export const teacherGroups: Group[] = [
     hub: '/teacher/workspace/classes',
     items: [
       ['Classroom Management', '/teacher/classrooms', 'Your class periods: six-class template, rename, archive, quarterly transition'],
+      ['Academic Calendar', '/teacher/calendar', 'Holidays, breaks, closures, Wednesday schedules and two-hour delays; lessons move with a preview'],
       ['Student Enrollment', '/teacher/enrollment', 'Class codes, open or lock registration, approve new crawlers'],
       ['Class Rosters', '/teacher/rosters', 'Who is in each class period'],
       ['Student Management', '/teacher/students', 'Add, move, edit or deactivate students'],

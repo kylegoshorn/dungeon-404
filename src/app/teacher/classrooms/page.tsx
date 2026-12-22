@@ -26,7 +26,7 @@ export default async function ClassroomsPage() {
           <li><strong>Plan the new quarter</strong> in <Link href="/teacher/quarter-setup">Quarterly Setup</Link>: name, dates and holidays, which classes continue, new classes (use the six-class template), then preview. Nothing changes until you type the confirmation.</li>
           <li><strong>Prepare classes</strong> here: archive classes that ended, create or restore the ones you teach next.</li>
           <li><strong>Rosters</strong>: open registration with a fresh code for each class on the first day, or import a roster file (optional) in <Link href="/teacher/roster-import">Roster Import</Link>.</li>
-          <li><strong>Calendar and pacing</strong>: check the academic calendar and each grade&apos;s pacing before the first day.</li>
+          <li><strong>Calendar and pacing</strong>: mark holidays, breaks and schedule changes in the <Link href="/teacher/calendar">Academic Calendar</Link>, then check each grade&apos;s pacing before the first day.</li>
         </ol>
       </section>
     </div>
