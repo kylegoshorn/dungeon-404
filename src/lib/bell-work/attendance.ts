@@ -80,3 +80,36 @@ export async function undoNonBellAttendanceAction(q:Queryable,user:SessionUser,r
  if(new Set(p.changes.map(c=>c.studentId)).size!==p.changes.length)throw Error('Invalid attendance correction')
  for(const c of [...p.changes].sort((a,b)=>a.studentId.localeCompare(b.studentId)))await nonBellAttendanceAction(q,user,{classroomId:p.classroomId,day:p.day,ids:[c.studentId],value:c.before.status,note:c.before.note,expectedVersion:c.version})
 }
+
+/** Teach Live "Bell Work Excused": excuse only the selected students. Nobody else changes (no one is marked present),
+ *  accommodation/exception notes are kept, and a student who already submitted is never excused (grading protection).
+ *  Returns the previous requirement of each changed student so the batch can be undone together. */
+export async function excuseBatch(q:Queryable,user:SessionUser,raw:unknown){
+ const p=z.object({sessionId:z.uuid(),ids:z.array(z.uuid()).min(1).max(200)}).parse(raw)
+ const s=await sessionStaff(q,user,p.sessionId)
+ if(s.recap_finalized_at)throw Error('This Bell Work recap is finalized. Reopen it on the Bell Work page before excusing students.')
+ const changes:{studentId:string;before:{disposition:string;note:string}}[]=[],skipped:{studentId:string;reason:string}[]=[]
+ for(const id of [...new Set(p.ids)].sort()){
+  const [r]=await q.query('select r.disposition,r.exception_note,b.status from bell_roster r left join bell_responses b on b.session_id=r.session_id and b.student_id=r.student_id where r.session_id=$1 and r.student_id=$2 for update of r',[s.id,id])
+  if(!r)throw Error('Student is not in this session roster')
+  if(r.status){skipped.push({studentId:id,reason:'already submitted'});continue}
+  if(r.disposition!=='required'){skipped.push({studentId:id,reason:'already '+r.disposition});continue}
+  await q.query("update bell_roster set disposition='excused' where session_id=$1 and student_id=$2",[s.id,id])
+  changes.push({studentId:id,before:{disposition:String(r.disposition),note:String(r.exception_note??'')}})
+  await audit(q,user.id,'bell.disposition','bell-session',s.id,{studentId:id,before:r,change:{kind:'disposition',value:'excused',batch:true}})
+ }
+ return {changes,skipped}
+}
+/** Undo an excuse batch together; a student changed since (another tab or device) aborts the whole undo. */
+export async function undoExcuseBatch(q:Queryable,user:SessionUser,raw:unknown){
+ const p=z.object({sessionId:z.uuid(),changes:z.array(z.object({studentId:z.uuid(),before:z.object({disposition:z.enum(['required','not required']),note:z.string().max(500)})})).min(1).max(200)}).parse(raw)
+ const s=await sessionStaff(q,user,p.sessionId)
+ if(s.recap_finalized_at)throw Error('This Bell Work recap is finalized.')
+ for(const c of p.changes){
+  const [r]=await q.query('select disposition from bell_roster where session_id=$1 and student_id=$2 for update',[s.id,c.studentId])
+  if(r?.disposition!=='excused')throw Error('A student changed in another tab. Refresh before undoing.')
+  await q.query('update bell_roster set disposition=$3,exception_note=$4 where session_id=$1 and student_id=$2',[s.id,c.studentId,c.before.disposition,c.before.note])
+  await audit(q,user.id,'bell.disposition','bell-session',s.id,{studentId:c.studentId,change:{kind:'disposition',value:c.before.disposition,undo:true}})
+ }
+ return {restored:p.changes.length}
+}

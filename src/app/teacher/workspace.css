@@ -182,3 +182,13 @@ details.more > summary { cursor: pointer; font-weight: 600; padding: .6rem 0; mi
 .morning-notes textarea,.morning-reflect textarea{width:100%}
 .morning-scope{border:1px solid #30415c;border-radius:.5rem;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.35rem}
 .morning-scope label{min-height:36px}
+/* Phase F/G: classroom selector above the seating chart and CFU */
+.class-switcher{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;border:1px solid #30415c;border-radius:.6rem;padding:.5rem .75rem;background:#0f1a28}
+.class-switcher select{min-height:44px;font-size:1rem}
+.class-mode{font-weight:700;border-radius:999px;padding:.15rem .6rem;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.class-mode.auto{background:#14532d;color:#d1fae5}
+.class-mode.manual{background:#7c2d12;color:#ffedd5}
+.class-changed{flex-basis:100%;margin:0}
+.teach-attention .teach-attention-group{display:flex;flex-direction:column;gap:.25rem;min-width:min(100%,180px)}
+.oasis-seat.needs-help{outline:3px solid #f59e0b;outline-offset:-3px}
+.oasis-seat.tech-issue{box-shadow:inset 0 0 0 3px #ef4444}

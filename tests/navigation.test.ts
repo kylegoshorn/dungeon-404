@@ -128,9 +128,11 @@ test('cross-grade home omits classroom selectors and links to closure settings',
 
 
 test('cockpit workflow links reach existing authorized workspaces', () => {
-  assert.deepEqual(cockpitToolbar.map(([label]) => label), ['Morning Setup', 'Teach Live', 'Attention', 'CFU', 'Broadcast', 'Timer'])
+  assert.deepEqual(cockpitToolbar.map(([label]) => label), ['Morning Setup', 'Teach Live', 'CFU', 'Broadcast', 'Timer'])
   for (const [, href] of cockpitToolbar) assert.ok(routeExists(href), href)
-  assert.equal(cockpitToolbar.find(([label]) => label === 'Teach Live')?.[3], true)
+  // Phase G: Teach Live chooses the scheduled class itself (automatic selection); the toolbar link carries no class.
+  // A carried ?c= would read as a manual override. Manual choice and return to automatic: tests/auto-class.test.ts.
+  assert.equal(cockpitToolbar.find(([label]) => label === 'Teach Live')?.[3], false)
   assert.equal(cockpitToolbar.find(([label]) => label === 'Teach Live')?.[1], '/teacher/teach-live')
 })
 

@@ -5,7 +5,7 @@ import {awardLiveXpAction,undoRequestAction} from '@/app/actions/teacher'
 import type {SeatInfo} from './seating'
 
 type Student={user_id:string;real_name:string}
-export function LiveBulk({roster,cells,info,reasons}:{roster:Student[];cells:(string|null)[];info:Record<string,SeatInfo>;reasons:string[]}){
+export function LiveBulk({roster,cells,info,reasons,sixth=false}:{roster:Student[];cells:(string|null)[];info:Record<string,SeatInfo>;reasons:string[];sixth?:boolean}){
  const router=useRouter(),[selected,setSelected]=useState<string[]>([]),[amount,setAmount]=useState(2),[reason,setReason]=useState(''),[review,setReview]=useState(false),[message,setMessage]=useState(''),[pending,start]=useTransition()
  const request=useRef<{key:string;id:string}|null>(null)
  const [last,setLast]=useState<{id:string;ids:string[];expected:Record<string,{xp:number;events:number;undone:number}>}|null>(null)
@@ -19,7 +19,7 @@ export function LiveBulk({roster,cells,info,reasons}:{roster:Student[];cells:(st
  }
  const undo=()=>{if(!last)return;start(async()=>{const r=await undoRequestAction(last.id,last.ids,last.expected);setMessage(r.ok?'Bulk award corrected.':r.error);if(r.ok){setLast(null);router.refresh()}})}
  return <details className="panel"><summary>Bulk XP</summary><div className="stack"><p>Select students and review the total before awarding XP.</p>
-  <div className="row wrap"><button className="btn sm" onClick={()=>select('all')}>All seated</button><button className="btn sm" onClick={()=>select('present')}>Present</button><button className="btn sm" onClick={()=>select('ontime')}>On-time Bell Work</button><button className="btn sm ghost" onClick={()=>{setSelected([]);setReview(false)}}>Clear</button></div>
+  <div className="row wrap"><button className="btn sm" onClick={()=>select('all')}>All seated</button>{!sixth&&<><button className="btn sm" onClick={()=>select('present')}>Present</button><button className="btn sm" onClick={()=>select('ontime')}>On-time Bell Work</button></>}<button className="btn sm ghost" onClick={()=>{setSelected([]);setReview(false)}}>Clear</button></div>
   <div className="row wrap">{seated.map(s=><label key={s.user_id}><input type="checkbox" checked={selected.includes(s.user_id)} onChange={e=>{setReview(false);setSelected(ids=>e.target.checked?[...ids,s.user_id]:ids.filter(id=>id!==s.user_id))}}/> {s.real_name}</label>)}</div>
   <div className="row wrap">{[2,5,10,25].map(n=><button className="btn sm" key={n} aria-pressed={amount===n} onClick={()=>{setAmount(n);setReview(false)}}>+{n}</button>)}<label>Reason <select value={reason} onChange={e=>{setReason(e.target.value);setReview(false)}}><option value="">Choose a reason</option>{reasons.map(r=><option key={r}>{r}</option>)}</select></label><button className="btn" disabled={!selected.length||!reason||pending} onClick={()=>setReview(true)}>Review award</button></div>
   {review&&<div className="notice"><p>+{amount} XP to {chosen.length} students · {amount*chosen.length} total XP · {reason}</p><p>{chosen.map(s=>s.real_name).join(', ')}</p><button className="btn primary" disabled={pending} onClick={save}>Confirm award</button> <button className="btn ghost" disabled={pending} onClick={()=>setReview(false)}>Cancel</button></div>}
