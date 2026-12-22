@@ -9,6 +9,7 @@ import { GameError, audit } from '../game/engine.ts'
 import { validDate, generateWeeks, validateCalendar } from '../season/calendar.ts'
 import { calendarReady } from '../season/server.ts'
 import { startSeason, rolloverPreview } from '../season/rollover.ts'
+import { quarterAuthority } from '../season/authority.ts'
 
 export const GRADES = ['6th', '7th', '8th'] as const
 export type NewClass = { name: string; grade: string; period: string; teacherId: string }
@@ -29,7 +30,16 @@ export const emptyConfig = (): QuarterConfig => ({
   integrations: { lessonTemplates: null, schedule: null, rubrics: null },
 })
 
-const admin = (user: SessionUser) => { if (user.role !== 'admin') throw new GameError('Only an administrator can set up a quarter', 403) }
+// An administrator, or the only teacher with active classes (the season is school-wide; src/lib/season/authority.ts).
+const admin = async (q: Queryable, user: SessionUser) => {
+  await quarterAuthority(q, user).catch(e => { throw new GameError(`Only an administrator can set up a quarter here. ${(e as Error).message}`, 403) })
+}
+/** A teacher plans only their own classes: new classes are theirs, and only their classes can be kept. */
+async function scope(q: Queryable, user: SessionUser, config: QuarterConfig) {
+  if (user.role === 'admin') return config
+  const own = new Set((await q.query<{ id: string }>('select id from classrooms where teacher_id = $1', [user.id])).map(r => r.id))
+  return { ...config, keepClassrooms: config.keepClassrooms.filter(id => own.has(id)), newClassrooms: config.newClassrooms.map(c => ({ ...c, teacherId: user.id })) }
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
@@ -63,8 +73,9 @@ export function normalizeConfig(raw: unknown): { config: QuarterConfig; problems
 }
 
 export async function saveQuarterDraft(q: Queryable, user: SessionUser, input: { id?: string | null; config: unknown }) {
-  admin(user)
-  const { config, problems } = normalizeConfig(input.config)
+  await admin(q, user)
+  const n = normalizeConfig(input.config), problems = n.problems
+  const config = await scope(q, user, n.config)
   const name = config.name.length >= 2 ? config.name : 'Untitled quarter'
   if (input.id) {
     if (!UUID.test(input.id)) throw new GameError('Invalid plan')
@@ -79,7 +90,7 @@ export async function saveQuarterDraft(q: Queryable, user: SessionUser, input: {
 }
 
 export async function cancelQuarterDraft(q: Queryable, user: SessionUser, id: string) {
-  admin(user)
+  await admin(q, user)
   if (!UUID.test(id)) throw new GameError('Invalid plan')
   const [p] = await q.query<{ id: string }>(`update quarter_plans set status = 'cancelled', updated_at = now() where id = $1 and status = 'draft' returning id`, [id])
   if (!p) throw new GameError('That plan is no longer a draft.', 409)
@@ -87,15 +98,16 @@ export async function cancelQuarterDraft(q: Queryable, user: SessionUser, id: st
 }
 
 export async function quarterPlans(q: Queryable, user: SessionUser) {
-  admin(user)
+  await admin(q, user)
   return q.query<Row>(`select p.id, p.name, p.config, p.status, p.created_at, p.updated_at, p.activated_at, s.name as season_name
     from quarter_plans p left join seasons s on s.id = p.activated_season_id order by (p.status = 'draft') desc, p.updated_at desc limit 20`)
 }
 
 /** Everything the administrator needs to review before activation. Read-only. */
 export async function previewQuarter(q: Queryable, user: SessionUser, raw: unknown) {
-  admin(user)
-  const { config, problems } = normalizeConfig(raw)
+  await admin(q, user)
+  const n = normalizeConfig(raw), problems = n.problems
+  const config = await scope(q, user, n.config)
   let weeks: { start: string; end: string }[] = []
   if (validDate(config.startsOn) && config.holidays.every(validDate)) {
     try { weeks = generateWeeks(config.startsOn, config.holidays) } catch (e) { problems.push(`Step 2: ${(e as Error).message}`) }
@@ -121,7 +133,7 @@ export async function previewQuarter(q: Queryable, user: SessionUser, raw: unkno
  * (so nothing changed since review), and a request id (replays return the first result).
  */
 export async function activateQuarter(q: Queryable, user: SessionUser, input: { planId: string; requestId: string; previewHash: string; confirm: string }) {
-  admin(user)
+  await admin(q, user)
   if (!UUID.test(input.planId) || !UUID.test(input.requestId)) throw new GameError('Invalid request')
   await q.query('select pg_advisory_xact_lock($1)', [404_061])
   const [done] = await q.query<{ id: string; activated_season_id: string }>(`select id, activated_season_id from quarter_plans where request_id = $1`, [input.requestId])

@@ -266,7 +266,8 @@ export async function setFloorBossAction(grade: string, floor: number, bossId: s
 // ------------------------------------------------------------------ seasons (admin)
 export async function createSeasonAction(input: { name: string; theme: string; startsOn: string; endsOn: string; copyObjectives: boolean; carryXp: boolean }) {
   // Shared with the Quarterly Setup Wizard; the rules live in src/lib/season/rollover.ts (unchanged).
-  return run(async (q, user) => ({ id: (await startSeason(q, user, input)).id }), { admin: true })
+  // Administrator, or the only teacher with active classes (enforced in startSeason: src/lib/season/authority.ts).
+  return run(async (q, user) => ({ id: (await startSeason(q, user, input)).id }))
 }
 
 // ------------------------------------------------------------------ events

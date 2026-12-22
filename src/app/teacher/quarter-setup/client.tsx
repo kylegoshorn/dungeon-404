@@ -11,6 +11,7 @@ type Cls = { id: string; name: string; grade: string; period: string; teacher: s
 type Preview = Extract<Awaited<ReturnType<typeof previewQuarterAction>>, { ok: true }>['data']
 const STEPS = ['Name', 'Dates & holidays', 'Grade levels', 'Classes', 'Rosters', 'Returning students', 'Starting conditions', 'Preview', 'Activate']
 const GRADES = ['6th', '7th', '8th']
+const SIX: [string, string][] = [['8th', '1'], ['8th', '2'], ['7th', '3'], ['7th', '4'], ['6th', '5'], ['6th', '6']]
 
 export function QuarterWizard({ planId: initialId, initial, classes, teachers }: { planId: string | null; initial: QuarterConfig; classes: Cls[]; teachers: { id: string; display_name: string }[] }) {
   const router = useRouter()
@@ -95,7 +96,16 @@ export function QuarterWizard({ planId: initialId, initial, classes, teachers }:
               <select aria-label="Teacher" value={c.teacherId} onChange={e => set('newClassrooms', cfg.newClassrooms.map((x, n) => n === i ? { ...x, teacherId: e.target.value } : x))}><option value="">Teacher…</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select>
               <button type="button" className="btn xs ghost" onClick={() => set('newClassrooms', cfg.newClassrooms.filter((_, n) => n !== i))}>Remove</button>
             </div>)}
-            <div><button type="button" className="btn sm" onClick={() => set('newClassrooms', [...cfg.newClassrooms, { name: '', grade: '7th', period: '', teacherId: teachers[0]?.id ?? '' }])}>Add a class</button></div>
+            <div className="row" style={{ gap: '.4rem', flexWrap: 'wrap' }}>
+              <button type="button" className="btn sm" onClick={() => set('newClassrooms', [...cfg.newClassrooms, { name: '', grade: '7th', period: '', teacherId: teachers[0]?.id ?? '' }])}>Add a class</button>
+              <button type="button" className="btn sm" onClick={() => {
+                // Six-class template (8.1, 8.2, 7.3, 7.4, 6.5, 6.6): adds the rows that are not already planned or kept.
+                const taken = (g: string, p: string) => cfg.newClassrooms.some(c => c.grade === g && c.period === p) || classes.some(c => cfg.keepClassrooms.includes(c.id) && c.grade === g && String(c.period).toUpperCase() === p)
+                const rows = SIX.filter(([g, p]) => !taken(g, p)).map(([g, p]) => ({ name: `${g.slice(0, 1)}.${p}`, grade: g, period: p, teacherId: teachers[0]?.id ?? '' }))
+                set('newClassrooms', [...cfg.newClassrooms, ...rows])
+              }}>Use the six-class template</button>
+              <Link className="btn sm ghost" href="/teacher/classrooms">Classroom Management</Link>
+            </div>
           </fieldset>
         </>}
         {step === 4 && <div className="stack">

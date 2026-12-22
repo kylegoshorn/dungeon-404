@@ -21,13 +21,40 @@ const totals = (db: Db) => db.query<Record<string, number>>(`select (select coun
   (select count(*)::int from inventory) inv, (select coalesce(sum(lifetime_xp),0)::int from students) lifetime, (select count(*)::int from students) students,
   (select count(*)::int from objective_progress) progress, (select count(*)::int from seasons) seasons`).then(r => r[0])
 
-test('quarter: only administrators can draft, preview or activate', async () => {
+// Classroom experience Phase B: the season is school-wide, so a teacher may run the quarterly transition only when no
+// other teacher has active classes (src/lib/season/authority.ts). With a second teacher's active class present, a
+// teacher is refused exactly as before; the sole-teacher path is covered by the next test.
+test('quarter: with another teacher\'s active classes, only administrators can draft, preview or activate', async () => {
   const db = await freshDb()
   try {
     const { teacher, teacherId } = await people(db)
+    const [o] = await db.query<{ id: string }>(`insert into app_users(role,username,display_name) values ('teacher','qs-other','Other') returning id`)
+    await db.query(`insert into classrooms(name,grade,period,campaign_grade,teacher_id) values ('Other 8','8th','7','8th',$1)`, [o.id])
     await assert.rejects(() => db.tx(q => saveQuarterDraft(q, teacher, { config: cfg(teacherId) })), /administrator/)
     await assert.rejects(() => db.tx(q => previewQuarter(q, teacher, cfg(teacherId))), /administrator/)
     await assert.rejects(() => db.tx(q => activateQuarter(q, teacher, { planId: uuid(), requestId: uuid(), previewHash: '', confirm: '' })), /administrator/)
+  } finally { await db.close() }
+})
+
+test('quarter: the only teacher with active classes can plan and activate; new classes are always their own', async () => {
+  const db = await freshDb()
+  try {
+    const { teacher, teacherId } = await people(db)
+    const [admin] = await db.query<{ id: string }>(`select id from app_users where role='admin' limit 1`)
+    const before = await totals(db)
+    // A draft naming another staff account as the teacher of a new class is rewritten to the planning teacher.
+    const draft = await db.tx(q => saveQuarterDraft(q, teacher, { config: cfg(admin.id) }))
+    const p = await db.tx(q => previewQuarter(q, teacher, cfg(admin.id)))
+    assert.deepEqual(p.problems, [])
+    assert.equal(p.config.newClassrooms[0].teacherId, teacherId)
+    assert.deepEqual(await totals(db), before, 'drafts and previews change nothing')
+    await assert.rejects(() => db.tx(q => activateQuarter(q, teacher, { planId: draft.id, requestId: uuid(), previewHash: p.hash, confirm: 'START' })), /Type START/)
+    const r = await db.tx(q => activateQuarter(q, teacher, { planId: draft.id, requestId: uuid(), previewHash: p.hash, confirm: p.confirmPhrase }))
+    assert.equal(r.classesCreated, 1)
+    const [c] = await db.query<{ teacher_id: string }>(`select teacher_id from classrooms where name = 'New Seventh P9'`)
+    assert.equal(c.teacher_id, teacherId)
+    const audits = await db.query<{ actor_id: string }>(`select actor_id from audit_log where action = 'quarter.activate'`)
+    assert.deepEqual(audits.map(a => a.actor_id), [teacherId])
   } finally { await db.close() }
 })
 

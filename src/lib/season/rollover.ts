@@ -12,11 +12,13 @@ import { GameError, audit, activeSeasonId } from '../game/engine.ts'
 import { FLOORS } from '../content/world.ts'
 import { closeSeasonSongs } from '../broadcast.ts'
 import { preserveLevelsBeforeReset } from '../ascension/server.ts'
+import { quarterAuthority } from './authority.ts'
 
 export type SeasonInput = { name: string; theme: string; startsOn: string; endsOn: string; copyObjectives: boolean; carryXp: boolean }
 
 export async function startSeason(q: Queryable, user: SessionUser, input: SeasonInput) {
-  if (user.role !== 'admin') throw new GameError('Only an administrator can start a season', 403)
+  // An administrator, or the only teacher with active classes (the season is school-wide): src/lib/season/authority.ts.
+  await quarterAuthority(q, user).catch(e => { throw new GameError(`Only an administrator can start a season here. ${(e as Error).message}`, 403) })
   const name = input.name.trim()
   if (name.length < 2 || name.length > 80) throw new GameError('Season name must be 2–80 characters')
   for (const d of [input.startsOn, input.endsOn]) if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new GameError('Dates are required')

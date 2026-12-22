@@ -1,5 +1,6 @@
 'use server'
-// Sprint 13 · Quarterly Setup Wizard actions. Administrator only. Drafts and previews never change season data.
+// Sprint 13 · Quarterly Setup Wizard actions. Administrator, or the only teacher with active classes (rule enforced in the
+// library: src/lib/season/authority.ts). Drafts and previews never change season data.
 import { revalidatePath } from 'next/cache'
 import { getDb, type Queryable } from '@/lib/db'
 import { assertRole, rateLimited, type SessionUser } from '@/lib/auth'
@@ -10,7 +11,7 @@ type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 
 async function admin<T>(bucket: string, max: number, fn: (q: Queryable, user: SessionUser) => Promise<T>, revalidate = false): Promise<Result<T>> {
   try {
-    const user = await assertRole('admin')
+    const user = await assertRole('teacher', 'admin')
     if (await rateLimited(`${bucket}:${user.id}`, max, 1)) return { ok: false, error: 'Too many requests in one minute.' }
     const db = await getDb()
     const [ready] = await db.query<{ ok: boolean }>(`select to_regclass('public.quarter_plans') is not null as ok`)
@@ -21,7 +22,7 @@ async function admin<T>(bucket: string, max: number, fn: (q: Queryable, user: Se
     return { ok: true, data }
   } catch (e) {
     if (e instanceof GameError) return { ok: false, error: e.message }
-    if ((e as Error).message === 'Not authorized') return { ok: false, error: 'Only an administrator can set up a quarter.' }
+    if ((e as Error).message === 'Not authorized') return { ok: false, error: 'Your session expired. Please sign in again.' }
     console.error('[quarter action]', e)
     return { ok: false, error: 'Something went wrong. Nothing was changed.' }
   }

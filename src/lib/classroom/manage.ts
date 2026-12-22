@@ -30,3 +30,72 @@ export async function createClassroom(q: Queryable, user: SessionUser, input: Ne
   return { id: c.id, name }
 }
 
+/** Six-class quarter template (configurable in the UI before creating): grades share curriculum, rosters stay separate. */
+export const SIX_CLASS_TEMPLATE: { grade: Grade; period: string }[] = [
+  { grade: '8th', period: '1' }, { grade: '8th', period: '2' }, { grade: '7th', period: '3' },
+  { grade: '7th', period: '4' }, { grade: '6th', period: '5' }, { grade: '6th', period: '6' },
+]
+
+/** Creates the template classes the teacher does not already have (same grade + period, active). Idempotent. */
+export async function createFromTemplate(q: Queryable, user: SessionUser, rows: { grade: string; period: string; name?: string }[]) {
+  if (!Array.isArray(rows) || !rows.length || rows.length > 12) throw new GameError('Choose 1–12 classes')
+  const created: { id: string; name: string }[] = [], skipped: string[] = []
+  for (const r of rows) {
+    const period = String(r.period ?? '').trim()
+    const [dup] = await q.query('select 1 from classrooms where teacher_id = $1 and active and campaign_grade = $2 and lower(period) = lower($3)', [user.id, r.grade, period])
+    if (dup) { skipped.push(periodLabel(String(r.grade), period)); continue }
+    created.push(await createClassroom(q, user, { grade: r.grade, period, name: r.name }))
+  }
+  return { created, skipped }
+}
+
+export type ClassRow = { id: string; name: string; grade: string; period: string; active: boolean; students: number; pending: number; seated: number; isOpen: boolean }
+
+/** The teacher's classes (an administrator sees all), active first, with counts. Read-only. */
+export async function classroomList(q: Queryable, user: SessionUser) {
+  if (!['teacher', 'admin'].includes(user.role)) throw new GameError('Staff only', 403)
+  const reg = (await q.query<{ ok: boolean }>(`select to_regclass('public.classroom_registration') is not null as ok`))[0]?.ok
+  return q.query<ClassRow>(`select c.id, c.name, c.campaign_grade as grade, c.period, c.active,
+      (select count(*)::int from students s join app_users u on u.id = s.user_id and u.active where s.classroom_id = c.id) as students,
+      ${reg ? `(select count(*)::int from student_registrations r where r.classroom_id = c.id and r.status = 'pending')` : '0'} as pending,
+      (select count(*)::int from seating_charts sc cross join lateral jsonb_array_elements_text(sc.cells) as cell(v)
+         join students s on s.user_id::text = cell.v join app_users u on u.id = s.user_id and u.active
+        where sc.classroom_id = c.id and s.classroom_id = c.id) as seated,
+      ${reg ? `coalesce((select r.is_open and (r.open_until is null or r.open_until > now()) from classroom_registration r where r.classroom_id = c.id), false)` : 'false'} as "isOpen"
+    from classrooms c where ($1 or c.teacher_id = $2) order by c.active desc, c.campaign_grade desc, c.period`, [user.role === 'admin', user.id])
+}
+
+async function ownClass(q: Queryable, user: SessionUser, id: string) {
+  const [c] = await q.query<{ id: string; teacher_id: string; active: boolean; campaign_grade: string; period: string }>('select id, teacher_id, active, campaign_grade, period from classrooms where id = $1 for update', [id])
+  if (!c || (user.role !== 'admin' && c.teacher_id !== user.id)) throw new GameError('Class not found', 404)
+  return c
+}
+
+/** Rename or change the period. Grade is fixed (it decides curriculum and progression); create a new class instead. */
+export async function updateClassroom(q: Queryable, user: SessionUser, id: string, input: { name?: string; period?: string }) {
+  const c = await ownClass(q, user, id)
+  const name = input.name === undefined ? undefined : String(input.name).trim().replace(/\s+/g, ' ')
+  if (name !== undefined && (name.length < 2 || name.length > 60)) throw new GameError('Class name must be 2–60 characters')
+  const period = input.period === undefined ? undefined : String(input.period).trim()
+  if (period !== undefined && !/^[0-9A-Za-z]{1,4}$/.test(period)) throw new GameError('Period: 1–4 letters or numbers')
+  if (period !== undefined && c.active) {
+    const [dup] = await q.query('select 1 from classrooms where teacher_id = $1 and active and campaign_grade = $2 and lower(period) = lower($3) and id <> $4', [c.teacher_id, c.campaign_grade, period, id])
+    if (dup) throw new GameError(`Another active ${c.campaign_grade} grade class already uses period ${period}.`)
+  }
+  await q.query('update classrooms set name = coalesce($2, name), period = coalesce($3, period) where id = $1', [id, name ?? null, period ?? null])
+  await audit(q, user.id, 'classroom.update', 'classroom', id, { name: name !== undefined, period: period ?? null })
+}
+
+/** Archive (hide from daily tools, lock registration) or restore. Nothing is deleted; students keep their accounts. */
+export async function setClassroomActive(q: Queryable, user: SessionUser, id: string, active: boolean) {
+  const c = await ownClass(q, user, id)
+  if (c.active === active) return
+  if (active) {
+    const [dup] = await q.query('select 1 from classrooms where teacher_id = $1 and active and campaign_grade = $2 and lower(period) = lower($3) and id <> $4', [c.teacher_id, c.campaign_grade, c.period, id])
+    if (dup) throw new GameError(`Another active ${c.campaign_grade} grade class already uses period ${c.period}. Change one period first.`)
+  }
+  await q.query('update classrooms set active = $2 where id = $1', [id, active])
+  if (!active && (await q.query<{ ok: boolean }>(`select to_regclass('public.classroom_registration') is not null as ok`))[0]?.ok)
+    await q.query('update classroom_registration set is_open = false, open_until = null, changed_by = $2, changed_at = now() where classroom_id = $1', [id, user.id])
+  await audit(q, user.id, active ? 'classroom.restore' : 'classroom.archive', 'classroom', id)
+}

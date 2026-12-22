@@ -4,6 +4,7 @@ import {assertGrade} from '../access.ts'
 import {calendarReady} from './server.ts'
 import {validateCalendar,validDate,type Calendar} from './calendar.ts'
 import {activeSeasonId,audit} from '../game/engine.ts'
+import {quarterAuthority} from './authority.ts'
 
 export async function saveCalendarRecord(q:Queryable,user:SessionUser,grade:string,raw:Calendar,info?:{name:string;start:string;end:string},expected?:{calendar:Calendar|null;info:{name:string;start:string;end:string}}){
   if(user.role!=='teacher'&&user.role!=='admin')throw Error('Staff authorization required')
@@ -53,10 +54,9 @@ export async function saveCalendarRecord(q:Queryable,user:SessionUser,grade:stri
       )
         throw Error('The calendar must fit inside the season dates.')
       if (info) {
-        if (user.role !== 'admin')
-          throw Error(
-            'Only an administrator can edit season-wide dates and name.',
-          )
+        // Season-wide name and dates follow the quarterly transition rule: an administrator, or the only teacher with
+        // active classes (src/lib/season/authority.ts).
+        await quarterAuthority(q, user).catch(() => { throw Error('Only an administrator (or the only teacher with active classes) can edit season-wide dates and name.') })
         if (
           !info.name.trim() ||
           info.name.length > 90 ||
