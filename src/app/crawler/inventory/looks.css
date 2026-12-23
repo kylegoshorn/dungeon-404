@@ -1,0 +1,16 @@
+.looks{margin:.9rem 0 0;padding:0;border:0;text-align:left}
+.looks legend{margin-bottom:.4rem;font-weight:800;font-size:.95rem}
+.looks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.look{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:104px;padding:8px 6px;border:2px solid #3a3350;border-radius:12px;background:#17131f;color:#efeaf8;font:inherit;font-size:.82rem;line-height:1.2;text-align:center;cursor:pointer}
+.look[aria-pressed=true]{border-color:#ffd23f;background:#2b2536}
+.look:disabled{cursor:not-allowed;color:#aaa3bb}
+.look:disabled .look-art{opacity:.4}
+.look small{margin-top:auto;color:#c9c2d8;font-size:.76rem}
+.look[aria-pressed=true] small{color:#ffd23f;font-weight:800}
+.look-art{width:44px;height:44px;border-radius:12px;background:#241d33}
+.look-border .look-art{border:5px solid var(--look);box-shadow:0 0 10px color-mix(in srgb,var(--look) 55%,transparent)}
+.look-scene .look-art{width:100%;background:linear-gradient(120deg,#5a3d1a,#134c46 55%,#3d2468) center/cover}
+.look-scene.scene-the-void .look-art,.cx-backdrop.scene-the-void{background:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 34% 68%,#cfd8ff,transparent),radial-gradient(2px 2px at 58% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 72% 54%,#e2ccff,transparent),radial-gradient(2px 2px at 88% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 46% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 24% 88%,#fff,transparent),radial-gradient(ellipse at 70% 45%,#3a1766 0,#140a2e 42%,#04030a 78%)}
+.look-more{margin-top:.9rem;text-align:left}
+.look-more summary{min-height:44px;line-height:44px;cursor:pointer}
+.look-more fieldset{border:0;padding:0}

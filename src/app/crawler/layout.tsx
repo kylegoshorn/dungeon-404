@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { appearanceFromPrefs } from '@/lib/art/appearance'
+import { borderOf } from '@/lib/art/customize'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler } from '@/lib/crawler-data'
 import { Avatar } from '@/components/art'
@@ -48,6 +49,7 @@ export default async function CrawlerLayout({
               raceArt={(c.race?.data?.art as string) ?? null}
               appearance={appearanceFromPrefs(c.s.prefs)}
               palette={c.s.palette}
+              border={borderOf(c.s.prefs).color}
               frameArt={c.equipped.frame?.data?.art as string}
               backgroundArt={c.equipped.background?.data?.art as string}
               size={42}

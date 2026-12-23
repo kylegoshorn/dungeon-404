@@ -1,4 +1,5 @@
 import 'server-only'
+import { looksAfter } from './art/customize'
 import {currentInstructionalWeek} from './season/server'
 import { getDb, type Row } from './db'
 import { getConfig, raceAvailable, classAvailable, comboDescription, DEFAULT_OWNED } from './game/engine'
@@ -59,6 +60,7 @@ export async function getDashboard(c: Crawler) {
   if (L < cfg.classUnlockLevel) upcoming.push({ label: 'Class selection', at: cfg.classUnlockLevel })
   for (const r of nextRaces) upcoming.push({ label: `Race: ${r.name}`, at: r.level })
   for (const k of nextClasses) upcoming.push({ label: `Class: ${k.name}`, at: k.level })
+  upcoming.push(...looksAfter(c.s.level))
   upcoming.sort((a, b) => a.at - b.at)
   return { achievements, objectives, announcements, collection: collection[0] as { total: number; owned: number }, events, ad: ads[0], ranking, upcoming: upcoming.slice(0, 5) }
 }

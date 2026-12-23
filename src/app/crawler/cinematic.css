@@ -276,3 +276,8 @@ html[data-contrast='high'] .cx-haze { background: rgba(0, 0, 0, 0.82); }
 .me-gear li{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--cx-line);border-radius:12px;background:rgba(255,255,255,.03)}
 .me-gear-art{flex:0 0 56px;height:56px;display:grid;place-items:center;overflow:hidden}.me-gear em{font-size:1.5rem;color:#7d879a}
 .me-gear li>span:last-child{display:grid;min-width:0}.me-gear small{color:#b9c3d2}.me-gear strong{overflow-wrap:anywhere;font-size:.95rem}
+/* The student's chosen border also lights the pedestal and frames the portrait card. */
+.cx-hero .cx-pedestal i{border-color:color-mix(in srgb,var(--border,var(--world)) 80%,transparent)}
+.me-gear-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2rem;align-items:center}
+.me-card{display:grid;justify-items:center;gap:.4rem}
+@media(max-width:620px){.me-gear-row{grid-template-columns:1fr}}

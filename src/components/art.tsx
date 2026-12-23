@@ -73,20 +73,24 @@ export function escapeText(s: string) {
 }
 
 export type AvatarProps = {
-  raceArt?: string | null; palette?: string | null; frameArt?: string | null; backgroundArt?: string | null
+  raceArt?: string | null; palette?: string | null; border?: string | null; frameArt?: string | null; backgroundArt?: string | null
   headwear?: ContentLike | null; accessory?: ContentLike | null; size?: number; label?: string
   /** Avatar appearance preference ('boy' | 'girl'); art only. */
   appearance?: string | null
 }
 
 /** Layered crawler portrait: background → race portrait → headwear → accessory badge → frame. */
-export function Avatar({ raceArt, palette, frameArt, backgroundArt, headwear, accessory, size = 120, label, appearance }: AvatarProps) {
+export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, headwear, accessory, size = 120, label, appearance }: AvatarProps) {
   const color = paletteHex(palette)
   const bg = (BACKGROUNDS[backgroundArt ?? ''] ?? BACKGROUNDS['holding-cell'])()
   // Equipment docks preserve independent cosmetics without obscuring nonhuman heads.
   const hat = headwear ? `<g data-slot="headwear" transform="translate(106 12)"><circle cx="12" cy="12" r="14" fill="#1d1730" stroke="${INK}" stroke-width="2.5"/><g transform="translate(1 1) scale(.34)">${glyphSvg(str(headwear.data?.glyph, 'cap'), safeHex(headwear.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const acc = accessory ? `<g transform="translate(98 92)"><circle cx="16" cy="16" r="17" fill="#1d1730" stroke="${INK}" stroke-width="3"/><g transform="translate(2 2) scale(.44)">${glyphSvg(str(accessory.data?.glyph, 'badge'), safeHex(accessory.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
-  const frame = (FRAMES[frameArt ?? ''] ?? FRAMES['standard-issue'])(color)
+  // The chosen border colours the standard frame; a collected frame keeps its own look and gets the colour as an outline.
+  const ink = border ? safeHex(border, '#7d7692') : null, own = frameArt && frameArt !== 'standard-issue' && FRAMES[frameArt]
+  const frame = (own || FRAMES['standard-issue'])(color) + (!ink ? '' : own
+    ? `<rect x="1.5" y="1.5" width="137" height="137" rx="30" fill="none" stroke="${ink}" stroke-width="3"/>`
+    : `<rect x="6" y="6" width="128" height="128" rx="26" fill="none" stroke="${ink}" stroke-width="12" opacity=".3"/><rect x="6" y="6" width="128" height="128" rx="26" fill="none" stroke="${ink}" stroke-width="6"/>`)
   const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance)}</g></g>${frame}${hat}${acc}`, '0 0 140 140')
   return <Svg size={size} className="avatar" label={(label ?? 'Crawler portrait') + (headwear ? ' · Headwear: '+headwear.name : '') + (accessory ? ' · Accessory: '+accessory.name : '')} html={html} />
 }

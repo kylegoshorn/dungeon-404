@@ -1,5 +1,6 @@
 // Dungeon 404 game engine. Every function takes a transaction handle and performs authoritative,
 // server-side state changes. Callers are responsible for authorization (see src/lib/auth.ts).
+import { LOOKS, LOOK_PREF, type Look, type LookKind } from '../art/customize.ts'
 import { incident } from './incidents.ts'
 import { syncLifetimeLevel } from '../ascension/server.ts'
 import { academicEligibility, checkpointMilestones } from './academic.ts'
@@ -422,6 +423,18 @@ export async function equip(q: Queryable, studentId: string, slot: EquipSlot, co
   }
   await checkAchievements(q, studentId, ['companion', 'equip', 'title'])
   return { equipped }
+}
+
+/** Level-unlocked border or background. Cosmetic only: no inventory row, loot, salvage or XP is involved. A look that
+ *  was chosen stays chosen if XP is later corrected downward; only choosing a new one checks the level. */
+export async function chooseLook(q: Queryable, studentId: string, kind: LookKind, key: string) {
+  const list: readonly Look[] | undefined = Object.hasOwn(LOOKS, kind) ? LOOKS[kind] : undefined
+  const look = list?.find(l => l.key === key)
+  if (!look) throw new GameError('Unknown customization')
+  const s = await lockStudent(q, studentId)
+  if (s.level < look.level) throw new GameError(`${look.name} unlocks at level ${look.level}`)
+  await q.query('update students set prefs = prefs || jsonb_build_object($2::text, $3::text), updated_at = now() where user_id = $1', [studentId, LOOK_PREF[kind], key])
+  return { kind, key }
 }
 
 export async function setPalette(q: Queryable, studentId: string, palette: string) {
