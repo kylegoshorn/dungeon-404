@@ -28,14 +28,15 @@ LAN=1 scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z reset     # launch day, 
 - The app itself still listens only on the Mac (127.0.0.1). The HTTPS front door forwards to it and stops when you press Ctrl-C.
 - Use it on your home network only, not on school Wi-Fi.
 - To start again with fresh fictional data: the same command with `reset`.
-- To change the clock, pass another instant, for example `2027-01-05T19:45:00Z` for 2:45 p.m.
+- To change the clock, use **Change time** in the yellow REHEARSAL bar (teacher sign-in). No restart is needed, and no student data, on-time record or XP changes. The controls exist only in this sandbox; the hosted site has no such page or address.
+- Always use the `https://` address on an iPad. With `http://<Mac address>` the sign-in returns to the sign-in page, because the app's sign-in cookie is HTTPS-only (kept on purpose).
 
 Checked in the build container on 23 Dec 2026:
 - an emulated iPad (WebKit) signed in over the LAN HTTPS address, and the secure cookie was kept;
 - Teach Live chose **8th Grade · Period 1** automatically;
 - the plain app port was not reachable from the network address.
 
-**A physical iPad has not been tested by Claude.**
+**Claude has not tested a physical iPad.** Mr. Goshorn completed a physical Mac and iPad pass on 23 Dec 2026 against `b8ba79e`; the corrections from it are in `docs/classroom-acceptance/`, with a new checklist in `docs/classroom-acceptance/ACCEPTANCE_CHECKLIST.md`.
 
 ## 2. Fictional accounts (already in the sandbox)
 | Who | How to sign in |

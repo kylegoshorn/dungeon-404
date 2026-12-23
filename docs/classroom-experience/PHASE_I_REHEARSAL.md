@@ -48,7 +48,13 @@ scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z reset    # start again with fr
 - the seed reported the sandbox date as 2027-01-05;
 - the Phase H CFU timer browser check passed against it (teacher, projector and student countdown, expiry, early reveal).
 
-**Limitation:** the sandbox needs Node and the project checkout (the same setup as local development). Physical iPads would have to reach the teacher's computer over the network, which this phase does not set up. Use browser windows on the same computer to play students.
+**Physical iPads** reach the sandbox through its own HTTPS address (`LAN=1`, see `docs/premium-experience/LOCAL_ACCEPTANCE_MAC_IPAD.md`).
+
+### Changing the time without a restart
+In the sandbox, `/teacher/rehearsal` has clock controls: choose a date and class, then jump to 5 minutes before Bell Work opens, 10 minutes before class, class start, 1 minute after the on-time cutoff or class end; add time; pause and resume. Every page shows the simulated time in a yellow REHEARSAL bar.
+
+- The controls work only when **all** of these hold: the clock tool was loaded when the server started (`--import ./scripts/qa/clock-shift.mjs`), `DEMO_MODE=true`, an embedded local database and a starting clock are set, and there is no `DATABASE_URL` or Vercel setting. Otherwise `/api/rehearsal/clock` answers 404 and the action refuses (`src/lib/rehearsal/clock.ts`).
+- Only staff can use them. Moving the clock writes no student record; it only keeps sign-ins that are valid now from expiring across the jump.
 
 ## Verification
 - `tests/rehearsal.test.ts` (5 tests, clock pinned to Dec 22):

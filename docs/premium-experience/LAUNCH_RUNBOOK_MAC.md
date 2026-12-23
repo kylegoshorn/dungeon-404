@@ -4,6 +4,8 @@
 
 Every hosted step is run by Mr. Goshorn on his own Mac, in this order, after explicit authorization. Stop at the first ✘ or `STOP:` line and send that message to Claude. Do not improvise a workaround.
 
+> **Updated for `feature/classroom-acceptance-polish`.** That branch adds **no migration**: 100–102 are still the only files to apply, with the same hashes. If it is approved for release, `<APPROVED COMMIT>` below is its final SHA. **Any earlier `production-prepare` run, backup receipt or preparation note made for `b8ba79e` must be repeated from the new commit** (steps 1–4); receipts also expire after 24 hours. Production migration and deployment are not authorized yet.
+
 ## What production looks like today
 Facts as of 23 Dec 2026, from earlier read-only checks and the teacher's account of what was done:
 - **Project:** `jlcadmjgqupqjjjfajma`. The OASIS project `atizmtqwmhjtdhqqduya` is refused everywhere.

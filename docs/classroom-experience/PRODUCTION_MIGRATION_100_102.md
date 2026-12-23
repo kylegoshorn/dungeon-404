@@ -2,6 +2,8 @@
 
 **Status: prepared and rehearsed on local, fictional PostgreSQL 17 only (post-conversion production mode). Nothing here has been run against the hosted database.** Each hosted step is run by the teacher, on their own Mac, after explicit authorization. Agents do not connect to, back up, migrate or deploy the hosted system.
 
+**Classroom acceptance polish (23 Dec 2026):** no migration was added or changed. The procedure, hashes and rollback are the same; the preparation (steps 1–4 of the runbook) must be repeated from the newly approved commit.
+
 ## 1. What changes
 
 | File | SHA-256 (first 12) | Creates | Changes to existing objects |
