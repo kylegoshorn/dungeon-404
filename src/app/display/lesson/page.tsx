@@ -130,7 +130,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       <div className="mission-hero-body">
         <div><div className="mission-eyebrow">{hasWeek?`WORLD ${world.number} · ${world.name}`:'CLASSROOM CRAWL'} <span>／</span> {grade.toUpperCase()} GRADE MISSION BRIEFING {g?.period? ' · '+g.period.label:activePeriod?.period?' · PERIOD '+activePeriod.period:''}</div>
         <h1>{lesson.title}</h1>{todayLabel&&<div className="mission-day">{todayLabel}</div>}</div>
-        <div className="mission-header-status">{!clean&&status}<ProjectorClock/></div>
+        <div className="mission-header-status">{!clean&&status}<ProjectorClock serverNow={now.toISOString()}/></div>
       </div>
     </header>
     {lesson.location&&<p className="mission-location" role="note">LOCATION UPDATE · Today we meet in <strong>{lesson.location}</strong></p>}
@@ -150,7 +150,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       </div>
       <aside className="mission-sidebar">
         <section className="mission-panel mission-hall"><h2>H.A.L.L. Monitor</h2><div className="mission-hall-body"><div className="gd-hall-art"><ProjectorHallAvatar mood={hallPass.mood}/></div><div className="mission-bubble"><p>{hallMessage}</p><small>Ask before you leave.</small></div></div></section>
-        {gradeClasses.some(c=>c.rankings_enabled)&&<section className="mission-panel mission-rank gd-top3"><h2>{grade} Grade · Top 3</h2>{top.length?<ol>{top.map(r=><li key={r.rank+r.tag}><span className="gd-rank">#{r.rank}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>:<p>No XP earned yet this season.</p>}</section>}
+        {gradeClasses.some(c=>c.rankings_enabled)&&<section className="mission-panel mission-rank gd-top3"><h2>{grade} Grade · Top 3</h2>{top.length?<ol>{top.map(r=><li key={r.rank+r.tag} className={'medal-'+r.rank}><span className="gd-rank" aria-label={'Rank '+r.rank}>{r.rank}</span><span className="gd-face">{r.portrait&&<img src={r.portrait} alt="" width={64} height={64}/>}</span><span className="gd-tag">{r.tag}</span><span className="gd-xp">{r.xp.toLocaleString('en-US')} XP</span></li>)}</ol>:<p>No XP earned yet this season.</p>}</section>}
         {gradeClasses.some(c=>c.rankings_enabled)&&<GradeRoll key={grade} grade={grade} crawlers={crawlers}/>}
         {hasAnnouncements&&<section className="mission-panel mission-announcements"><h2>Announcements</h2>{typing&&<p><strong>⌨ Typing.com</strong><br/>3 minutes today · 15 minutes per full week</p>}{song&&<p><strong>♫ Weekly song</strong><br/>{String(song.song_title)} · {String(song.artist)}</p>}{lesson.announcements?.trim()&&<p className={fit(lesson.announcements)}>{lesson.announcements}</p>}</section>}
 

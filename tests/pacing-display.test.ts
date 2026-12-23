@@ -408,13 +408,14 @@ test('grade-wide publish: one correctly timed session per period, no duplicates,
   } finally { await db.close() }
 })
 
-test('top three: gamer tag, rank and XP only; hidden students and zero XP excluded; projector source is private-safe', async () => {
+test('top three: crawler name, portrait, rank and XP only; hidden students and zero XP excluded; projector source is private-safe', async () => {
   const { db, cls } = await setup()
   try {
     const top = await gradeTopThree(db, [cls['8th']])
     assert.ok(top.length <= 3)
-    for (const r of top) assert.deepEqual(Object.keys(r).sort(), ['rank', 'tag', 'xp'])
-    const roster = await db.query('select s.user_id, s.real_name, s.crawler_name, s.xp from students s where s.classroom_id=$1 order by s.xp desc', [cls['8th']])
+    // The portrait is the crawler's artwork path: a bundled picture, never an id, name or upload.
+    for (const r of top) { assert.deepEqual(Object.keys(r).sort(), ['portrait', 'rank', 'tag', 'xp']); assert.match(String(r.portrait), /^\/art\/[\w./-]+$/) }
+    const roster = await db.query('select s.user_id, s.real_name, s.crawler_name, s.xp from students s where s.classroom_id=$1 order by s.xp desc, lower(s.crawler_name)', [cls['8th']])
     if (top.length) {
       assert.equal(top[0].tag, roster[0].crawler_name)
       await db.query('insert into recognition_prefs(student_id, hide_from_boards) values ($1, true) on conflict (student_id) do update set hide_from_boards=true', [roster[0].user_id])

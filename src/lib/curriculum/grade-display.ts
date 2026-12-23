@@ -3,6 +3,8 @@
 // eligible class period. Uses existing tables only (curriculum_items + curriculum_item_versions + lesson_templates,
 // classroom_lessons, bell_sessions, pacing_entries). Never touches completed entries, opened Bell Work sessions,
 // published snapshots already taken, student responses or grades.
+import { crawlerPortraitPath } from '../art/painted.ts'
+import { appearanceFromPrefs } from '../art/appearance.ts'
 import { z } from 'zod'
 import type { Queryable, Row } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
@@ -57,15 +59,16 @@ export async function gradeClasses(q: Queryable, user: SessionUser, grade: strin
   }))
 }
 
-/** Top three of the displayed grade by season XP: gamer tag, rank and XP only. Same rules as every other board:
+/** Top three of the displayed grade by season XP: crawler name, rank, XP and the crawler's current portrait only. Same rules as every other board:
  *  OASIS tie order (rankRows), zero XP is never ranked, students who hid themselves from boards are excluded, and
  *  only classes whose teacher turned class rankings on are included. Computed during the page render (no polling). */
 export async function gradeProjectorBoard(q: Queryable, classIds: string[]) {
   if (!classIds.length) return {top:[],crawlers:[]}
   const hidden = (await recognitionReady(q)) ? 'and not exists (select 1 from recognition_prefs p where p.student_id=s.user_id and p.hide_from_boards)' : ''
-  const rows = await q.query<{ id: string; tag: string; xp: number; level: number }>(`select s.user_id as id, s.crawler_name as tag, s.xp, s.level
-    from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) ${hidden}`, [JSON.stringify(classIds)])
-  const top=rankRows(rows.map(r => ({ ...r, xp: Number(r.xp) }))).filter(r => r.rank <= 3).slice(0, 3).map(r => ({ rank: r.rank, tag: r.tag, xp: r.xp }))
+  const rows = await q.query<{ id: string; tag: string; xp: number; level: number; art: string | null; prefs: unknown }>(`select s.user_id as id, s.crawler_name as tag, s.xp, s.level, r.data->>'art' as art, s.prefs
+    from students s join app_users u on u.id=s.user_id and u.active left join content r on r.id=s.race_id where s.classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) ${hidden}`, [JSON.stringify(classIds)])
+  const face=new Map(rows.map(r=>[r.id,crawlerPortraitPath(r.art,appearanceFromPrefs(r.prefs))??null]))
+  const top=rankRows(rows.map(r => ({ ...r, xp: Number(r.xp) }))).filter(r => r.rank <= 3).slice(0, 3).map(r => ({ rank: r.rank, tag: r.tag, xp: r.xp, portrait: face.get(r.id) ?? null }))
   // Alphabetical recognition roll with game XP, including zero-XP crawlers.
   // Respect class rankings settings and individual opt-outs; never return IDs, real names or private activity.
   const crawlers=rows.map(r=>({tag:r.tag,xp:Number(r.xp)})).sort((a,b)=>a.tag.localeCompare(b.tag,undefined,{sensitivity:'base'}))
