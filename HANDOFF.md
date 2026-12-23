@@ -1,3 +1,23 @@
+# Classroom acceptance and polish — handoff (December 23, 2026)
+
+Branch `feature/classroom-acceptance-polish`, continued from the approved checkpoint `b8ba79e8c4aa128cbe609f5ad0ab5723731714df`, which is untouched.
+
+**Not merged. Not deployed.** No hosted database access and no real student data. **No new migrations**: 100–102 are still the only ones waiting. The final commit SHA is the branch head, recorded in the review package's `PACKAGE_INFO.txt`.
+
+| What | Where |
+|---|---|
+| Issues, causes, commits, test results, limitations | `docs/classroom-acceptance/ACCEPTANCE_REPORT.md` |
+| Mac, iPad and projector checklist | `docs/classroom-acceptance/ACCEPTANCE_CHECKLIST.md` |
+| Screenshots | `docs/classroom-acceptance/SCREENSHOTS.md` |
+| Cosmetics that need approval or new artwork | `docs/classroom-acceptance/COSMETICS_PROPOSAL.md` |
+| Rehearsal clock and the HTTPS address for iPads | `docs/classroom-experience/PHASE_I_REHEARSAL.md` |
+| Production steps and rollback | `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`, `docs/classroom-experience/PRODUCTION_MIGRATION_100_102.md` |
+| Independent review | `docs/classroom-acceptance/GEMINI_REVIEW_PACKAGE.md` |
+
+**Still to do, each needing the teacher:** independent review; physical check on this branch; refreshed production preparation (the one made for `b8ba79e` no longer counts); written authorization for the backup, migration and deployment.
+
+---
+
 # Final mandatory release corrections — handoff (December 23, 2026)
 
 Branch `feature/premium-unified-experience`, continued from the reviewed checkpoint `c3227fa`. The preserved checkpoints `2471c04` and `ab6e745` are untouched.

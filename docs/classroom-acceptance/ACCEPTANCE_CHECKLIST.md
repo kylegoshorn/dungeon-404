@@ -22,13 +22,13 @@ Typing the Mac's address with `http://` lets the page load, but signing in sends
 ```text
 REHEARSAL CLOCK (Mac)
 [ ] The yellow REHEARSAL bar shows on teacher, student and projector pages
-[ ] Change time > pick 8th Grade Period 1 > "5 min before Bell Work opens": the bar changes on every device
+[ ] Change time > pick 8th Grade Period 1 > "5 minutes before Bell Work opens": the bar changes on every device
 [ ] Pause stops the clock everywhere; Resume starts it again
 
 BELL WORK (iPad student + Mac teacher)
 [ ] Before opening time the student sees when Bell Work opens
 [ ] Submit on time: the button changes and H.A.L.L. confirms it; XP is added once
-[ ] Jump to "1 min after on-time cutoff" and revise the answer: it still says on time
+[ ] Jump to "1 minute after the on-time cutoff" and revise the answer: it still says on time
 [ ] A second student whose FIRST answer is after the cutoff shows Late
 [ ] Approve a new fictional student after Bell Work was published: they get it right away
 
@@ -40,7 +40,7 @@ TEACH LIVE (Mac, then iPad both ways up)
 
 LIVE CHECKPOINT
 [ ] Start one: it opens by itself on the student iPad on any page
-[ ] Portrait and landscape: question, answers and Submit all fit
+[ ] Portrait and landscape: the question and all answers fit; one tap answers
 [ ] Reveal: the projector shows a results graph with no names
 
 STUDENT PAGES (iPad both ways up)

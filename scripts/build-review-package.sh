@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds a sanitized independent-review ZIP. Defaults reproduce the classroom experience sprint package;
+# the classroom acceptance branch uses: SPRINT=classroom-acceptance BASE=b8ba79e DOCS=docs/classroom-acceptance BRANCH=feature/classroom-acceptance-polish
 # the premium sprint uses: SPRINT=premium-experience BASE=2471c04 DOCS=docs/premium-experience BRANCH=feature/premium-unified-experience
 # Contents come only from committed files at HEAD (git archive), so nothing untracked (.env*, .data, .rehearsal,
 # qa-artifacts, local databases) can be included. Optional evidence (test logs, browser summaries) is copied from
@@ -54,7 +55,10 @@ if grep -rIhoP "[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|icloud)\.com" "$P
   echo "Refusing: personal email address found" >&2; fail=1; fi
 [ $fail = 0 ] || exit 1
 
+# 6. A checksum for every file in the package.
+( cd "$PKG" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS )
+
 ( cd "$WORK" && zip -qr -X "$NAME.zip" "$NAME" )
 mv "$WORK/$NAME.zip" "$OUT/"
-sha256sum "$OUT/$NAME.zip" | tee "$OUT/$NAME.zip.sha256"
+( cd "$OUT" && sha256sum "$NAME.zip" | tee "$NAME.zip.sha256" )
 echo "Files: $(cd "$WORK" && find "$NAME" -type f | wc -l)  Size: $(du -h "$OUT/$NAME.zip" | cut -f1)"

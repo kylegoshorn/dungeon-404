@@ -31,10 +31,46 @@ The final commit is the branch head. It is also recorded in the review package's
 | I | iPad sign-in bounced back over `http://` | The sign-in cookie is HTTPS-only, so the iPad discards it on a plain network address | Kept as is. The sandbox's `https` address is the supported way |
 
 ## 2. Commits
-@@COMMITS@@
+| Commit | What it does |
+|---|---|
+| `e967393` | Opt this branch out of Vercel deployments |
+| `b563aa8` | Bell Work: keep the first submission's punctuality; include students approved after publication |
+| `c69eb16` | Teach Live: one kind of information per mode, and taps that act |
+| `186d037` | Student Bell Work: clear status card, Submit button states and H.A.L.L. confirmations |
+| `feaba1e` | Live Checkpoint: opens by itself on every student device; anonymous results graph |
+| `f641553` | Weekly Grading Center: one eight-step Friday workflow, opened from the Command Center |
+| `9204e74` | Students: separate Today and Crawler pages, one navigation, typed crawler names, earlier unlocks |
+| `3dad030` | Engine tests: pick the newest XP entry by number, not by text, and expect the launch unlock levels |
+| `04739ad` | Projector: Top 3 showcase with portraits, and a crawler roll that is visible and scrolls on small screens |
+| `3530ad7` | Rehearsal clock controls inside the app (sandbox only), and every classroom clock reads the server's time |
+| `55d57a2` | Portrait borders, crawler backgrounds and familiars: level-unlocked looks outside the loot economy |
+| `46f03ca` | Build: ignore unpacked review packages; keep the artwork preview identical between builds |
+| `be52e01` | Browser checks: follow the new Teach Live modes, student pages, automatic checkpoint and Bell Work wording |
+| `21fc205` | Docs: classroom acceptance report draft, physical checklist, cosmetics proposal, screenshots and refreshed runbooks |
+| `bd3f681` | Browser checks: HTTP authorization with replayed requests, and the full Friday grading workflow |
+| branch head | Final report, handoff and review instructions (documents only) |
 
 ## 3. Test results (23 Dec 2026, Node 22, fictional data)
-@@RESULTS@@
+| Check | Result |
+|---|---|
+| Full tests, PGlite | 660 tests: **582 passed, 0 failed**, 70 skipped (need PostgreSQL), 8 to-do |
+| Full tests, PostgreSQL 17.12 | 660 tests: **629 passed, 1 failed, then resolved**, 22 skipped, 8 to-do. See the note below |
+| Browser checks | **78 of 78 runs pass**: 17 scripts in Chromium and WebKit, in the iPad and desktop sizes each script supports |
+| HTTP authorization | 58 teacher addresses and 3 APIs refused signed-out visitors and students. A real XP award replayed by either changed nothing; the same replay by the teacher worked, so the test is meaningful |
+| Friday grading, full workflow | Policy, export, validation, import, approval. No student name or account ID in the workbook or prompt; no request to another site |
+| TypeScript | No errors |
+| Lint | No real defects. Compared with the approved build: 2 more plain links (deliberate full page loads) and 1 more hook warning (intended) |
+| Production build | Succeeds with telemetry disabled |
+| Dependency audit | 0 vulnerabilities, with and without development packages. No dependency was added or changed |
+| Production upgrade rehearsal (100–102) | **104 of 104** |
+| Backup, restore and deletion rehearsal | **53 of 53** |
+| Credential and personal-data scan | Run by the package builder, which refuses to finish on a finding |
+
+**The one failure.** `auth-concurrency` test 24 checks that sign-ins never hold up the server. It measured 289 ms (limit 150 ms) while browsers and two databases shared the same four processors. Repeated three times on a quiet machine, the whole file passed 39 of 39 each time; the readings captured were 0 ms. The sign-in, PIN and session code (`src/lib/auth.ts`, `src/lib/secrets.ts`, `src/lib/security/`) was not changed on this branch, and neither was the test.
+
+An earlier PostgreSQL run and some browser runs were thrown away and repeated because the test computer ran out of disk space. The first browser pass also had failures from the checks themselves: one needed a fixed 9:20 AM clock, and WebKit reports a page change that interrupts a background request as an error. The checks now set the clock, retry an interrupted page change once, and record cancelled requests separately.
+
+**Not run:** the older `scripts/*-e2e.cjs` scripts. They were written for screens that predate the approved checkpoint. The browser checks above and the test suite cover the same flows.
 
 ### Existing tests whose expectations changed
 No assertion was loosened to get a pass. These expected the behavior you asked to change:
@@ -73,3 +109,11 @@ No assertion was loosened to get a pass. These expected the behavior you asked t
 4. Written authorization, then steps 5–9.
 
 **Rollback:** Vercel Instant Rollback to `ab6e745`. The older app still works after migrations 100–102. This branch only adds two saved student preferences (border and background) and one settings value for unlock levels; the older app ignores the preferences. If you saved settings meanwhile, unlock levels stay at 1 and 3. Database rollback is allowed only after `rollback-check` says SAFE (runbook step 10).
+
+## 7. Related documents
+- `ACCEPTANCE_CHECKLIST.md`: Mac, iPad and projector check
+- `SCREENSHOTS.md`: screenshot index (70 images)
+- `COSMETICS_PROPOSAL.md`: what was built, and what needs your approval or new artwork
+- `docs/classroom-experience/PHASE_I_REHEARSAL.md`: rehearsal clock
+- `docs/classroom-experience/PRODUCTION_MIGRATION_100_102.md` and `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`: production steps and rollback
+- `GEMINI_REVIEW_PACKAGE.md`: independent review instructions
