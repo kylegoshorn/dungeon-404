@@ -8,7 +8,7 @@ import { GameError } from '@/lib/game/engine'
 import { assertClassroom } from '@/lib/access'
 import { isUuid, validateConfig, timerSeconds } from '@/lib/cfu/model'
 import {
-  launchAdhoc, launchFromBank, control, controlSet, submit, updateQuestion, saveTeacherNotes, setArchived, addQuestion,
+  prepareQuestion, launchAdhoc, launchFromBank, control, controlSet, submit, updateQuestion, saveTeacherNotes, setArchived, addQuestion,
   CONTROL_ACTIONS, SET_ACTIONS, type ControlAction,
 } from '@/lib/cfu/server'
 
@@ -44,6 +44,15 @@ export async function launchLessonAction(input: { classroomId: string; lessonId:
     let seconds: number | undefined
     try { seconds = timerSeconds(input.seconds) } catch (e) { throw new GameError((e as Error).message) }
     return launchFromBank(q, user.id, input.classroomId, input.lessonId, input.questionId, { ready: input.ready, review: input.review, seconds })
+  })
+}
+
+/** Show the chosen question (prompt only) as a waiting screen on the class's devices, or take it down with null. */
+export async function prepareCheckpointAction(input: { classroomId: string; questionId: string | null }) {
+  return staff(async (q, user) => {
+    await assertClassroom(q, user, input.classroomId)
+    if (input.questionId !== null && !isUuid(input.questionId)) throw new GameError('Invalid selection')
+    await prepareQuestion(q, user.id, input.classroomId, input.questionId)
   })
 }
 

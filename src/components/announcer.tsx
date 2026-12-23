@@ -82,7 +82,7 @@ export function Announcer({ crawlerName, userKey, seasonKey, hold = false }: { c
   }, [s.history, crawlerName, userKey])
 
   useEffect(() => {
-    let alive = true, timer: ReturnType<typeof setTimeout>, busy = false, checkpointSeen = false, fast = false
+    let alive = true, timer: ReturnType<typeof setTimeout>, busy = false, checkpointSeen = '|', fast = false
     const tick = async () => {
       if (busy) return
       if (document.hidden) return // free tier: no requests from background tabs; resumes on visibilitychange
@@ -90,9 +90,9 @@ export function Announcer({ crawlerName, userKey, seasonKey, hold = false }: { c
       try {
         const r = await fetch(`/api/feed?after=${cursor.current}`, { cache: 'no-store' })
         if (r.ok) {
-          const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean; checkpoint?: boolean; phase?: string; classroomQuiet?: boolean }
-          if (data.checkpoint && !checkpointSeen) wakePollers(CHECKPOINT_WAKE)
-          checkpointSeen = Boolean(data.checkpoint)
+          const data = await r.json() as { items: HallItem[]; cursor: string; cfuActive?: boolean; checkpoint?: boolean; checkpointKey?: string; phase?: string; classroomQuiet?: boolean }
+          if (data.checkpointKey && data.checkpointKey !== checkpointSeen) wakePollers(CHECKPOINT_WAKE)
+          checkpointSeen = data.checkpointKey ?? '|'
           fast = data.phase === 'cfu' && !data.checkpoint
           setClassQuiet(Boolean(data.classroomQuiet))
           if(data.classroomQuiet) hall.archiveQuiet([])

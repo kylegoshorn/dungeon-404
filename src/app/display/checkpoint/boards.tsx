@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { previewKey } from '@/lib/cfu/projector-preview'
 import { usePoll } from '@/lib/client/use-poll'
 import { Countdown } from '@/app/teacher/cfu/countdown'
+import { ResultBars } from '@/components/checkpoint-results'
 import {ProjectorHallAvatar} from '@/components/projector-hall-avatar'
 import {checkpointPhase,checkpointQuip,type CheckpointPhase} from '@/lib/hall/checkpoint-quips'
 
@@ -42,7 +43,7 @@ export function ProjectorBoards({ classroomId }: { classroomId: string }) {
           <div className="row">{b.setOrder ? <strong>Q{b.setOrder}</strong> : null}<span className="chip">{b.mode === 'poll' ? 'Poll' : 'Checkpoint'}</span>
             <Countdown large expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} /><span className="chip">{b.responded}/{b.expected} answered</span>{b.status !== 'open' && <span className="chip">Closed</span>}</div>
           <h2>{b.question}</h2>
-          {b.choices.length>0&&<div className="cfu-projector-choices">{b.choices.map((c,i)=><div key={i} className={'cfu-projector-choice'+(b.revealed&&b.correctChoice===i?' correct':'')}><div className="row"><strong>{String.fromCharCode(65+i)}.</strong><span>{c}{b.revealed&&b.correctChoice===i?' ✓':''}</span>{b.counts&&<strong>{b.counts[i]}</strong>}</div>{b.counts&&<progress max={Math.max(1,b.responded)} value={b.counts[i]} aria-label={c}/>}</div>)}</div>}
+          {b.counts&&b.choices.length>0?<ResultBars large label="Class results" choices={b.choices} counts={b.counts} correct={b.revealed?b.correctChoice:null} responded={b.responded} expected={b.expected}/>:b.choices.length>0&&<div className="cfu-projector-choices">{b.choices.map((c,i)=><div key={i} className="cfu-projector-choice"><div className="row"><strong>{String.fromCharCode(65+i)}.</strong><span>{c}</span></div></div>)}</div>}
           {b.revealed && b.classPercent !== null && <p>Class: {b.classPercent}% · {b.understanding}</p>}
           {b.cards.length > 0 && <ul className="list">{b.cards.map((c, i) => <li key={i}>“{c}”</li>)}</ul>}
         </section>

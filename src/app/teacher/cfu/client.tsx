@@ -4,9 +4,10 @@ import { usePoll } from '@/lib/client/use-poll'
 import { useCallback, useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  launchLessonAction, launchAdhocAction, controlAction, updateQuestionAction, saveNotesAction, archiveAction, addQuestionAction,
+  launchLessonAction, launchAdhocAction, prepareCheckpointAction, controlAction, updateQuestionAction, saveNotesAction, archiveAction, addQuestionAction,
 } from '@/app/actions/cfu'
 import { Countdown, TimerPresets, useTimerChoice } from './countdown'
+import { ResultBars } from '@/components/checkpoint-results'
 import {CFU_PROJECTOR_EVENT,cfuProjectorKey,readCfuProjector,setCfuProjector,clearCfuProjector} from '@/lib/classroom/shared-projector'
 
 type RecentLaunch={id:string;status:string}
@@ -23,7 +24,7 @@ export function OpenProjector({storageKey}:{storageKey:string}){
   return()=>{window.removeEventListener('storage',changed);window.removeEventListener(CFU_PROJECTOR_EVENT,read)}
  },[storageKey])
  return <div className="row wrap">
-  {active&&<button type="button" className="btn sm primary" onClick={()=>{try{clearCfuProjector(storageKey);setError('')}catch{setError('Browser storage is blocked.')}}}>Return to classroom display</button>}
+  {active&&<button type="button" className="btn sm primary" onClick={()=>{try{const cls=readCfuProjector(storageKey);clearCfuProjector(storageKey);setError('');if(cls)void prepareCheckpointAction({classroomId:cls,questionId:null}).catch(()=>{})}catch{setError('Browser storage is blocked.')}}}>Return to classroom display</button>}
   {error&&<span role="alert">{error}</span>}
  </div>
 }
@@ -117,7 +118,16 @@ export function BankQuestion({ storageKey,classroomId, lessonId, row, label, poi
   const liveId=launched??latest?.id
   const [mode, setMode] = useState<'view' | 'edit' | 'notes'>('view')
   const [expanded,setExpanded]=useState(false)
-  const [previewMessage,setPreviewMessage]=useState('')
+  const [previewMessage,setPreviewMessage]=useState(''),[waiting,setWaiting]=useState(false)
+  // Choosing a question puts it on the projector and on every student device in the class: the prompt only, no choices.
+  const choose=async()=>{
+    const shown=showProjector(storageKey,classroomId,row.id)
+    setPreviewMessage('Sending to student screens…')
+    const r=await prepareCheckpointAction({classroomId,questionId:row.id}).catch(()=>null)
+    setWaiting(Boolean(r?.ok))
+    setPreviewMessage(!r?.ok?(r?.error??'Student screens could not be reached. Try again.'):'Student screens are switching to this question (allow about 15 seconds). Choices stay hidden until you launch.'+(shown?'':' Browser storage is blocked, so open the shared projector in this browser.'))
+  }
+  const cancelWaiting=async()=>{const r=await prepareCheckpointAction({classroomId,questionId:null}).catch(()=>null);if(r?.ok){setWaiting(false);setPreviewMessage('Waiting screens closed. Students are back on their own pages.')}else setPreviewMessage(r?.error??'Could not confirm. Try again.')}
   const [t, setT] = useState({ ready: 80, review: 60 })
   const [draft, setDraft] = useState({ kind: row.kind, prompt: row.prompt, choices: row.choices.join('\n'), correct: row.correct_choice ?? 0 })
   const [notes, setNotes] = useState<Record<string, string>>(Object.fromEntries(NOTE_FIELDS.map(([k]) => [k, String(row.teacher_notes?.[k] ?? '')])))
@@ -127,7 +137,7 @@ export function BankQuestion({ storageKey,classroomId, lessonId, row, label, poi
   const notePayload = () => ({ ...Object.fromEntries(Object.entries(notes).filter(([, v]) => v.trim() !== '')), ...(Object.keys(diagnostics).length ? { diagnostics } : {}), ...(row.teacher_notes?.bubble_reference !== undefined ? { bubble_reference: row.teacher_notes.bubble_reference } : {}) })
   return (
     <article className="cfu-question-card" style={{ opacity: row.archived ? .6 : 1 }}>
-      <div className="row cfu-question-heading"><button type="button" className="btn sm ghost cfu-question-toggle" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);if(!expanded&&!liveId&&classroomId&&!row.archived)setPreviewMessage(showProjector(storageKey,classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Browser storage is blocked. Use the shared projector in this browser.')}}>{expanded?'▾':'▸'} {label}</button><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
+      <div className="row cfu-question-heading"><button type="button" className="btn sm ghost cfu-question-toggle" aria-expanded={expanded} onClick={()=>{setExpanded(!expanded);if(!expanded&&!liveId&&classroomId&&!row.archived)void choose()}}>{expanded?'▾':'▸'} {label}</button><span className="chip">{row.kind === 'multiple' ? 'Multiple choice' : row.kind === 'boolean' ? 'True / False' : 'Reflection (written)'}</span>
         {liveId&&<span className="chip cfu-data-chip">Results available</span>}{row.archived && <span className="chip warn">archived</span>}{needsReview && <span className="chip warn">teaching point needs review</span>}</div>
       {expanded&&<><p className="cfu-teaching-point"><strong>When to use:</strong> {point}</p>
       {mode === 'view' && <>
@@ -136,8 +146,9 @@ export function BankQuestion({ storageKey,classroomId, lessonId, row, label, poi
         {(row.teacher_notes?.students_need_first || row.teacher_notes?.purpose) ? <details><summary>Private teaching notes</summary>
           {NOTE_FIELDS.map(([k, l]) => row.teacher_notes?.[k] ? <p key={k}><strong>{l}:</strong> {String(row.teacher_notes[k])}</p> : null)}</details> : null}
         <div className="row">
-          <button type="button" className="btn sm ghost" disabled={!classroomId||row.archived} onClick={()=>setPreviewMessage(showProjector(storageKey,classroomId,row.id)?'Question preview sent to projector. Launch when ready.':'Browser storage is blocked. Use the shared projector in this browser.')}>Preview on projector</button>
-          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t, seconds: timer }), `${label} launched (${row.kind === 'short' ? '60' : '30'} s).`,id=>{if(typeof id==='string'){setLaunched(id);setExpanded(true)}setPreviewMessage('');return showProjector(storageKey,classroomId)})}>{liveId?'Launch again':'Launch '+label} · {row.kind==='short'?'60s':'30s'}</button>
+          <button type="button" className="btn sm ghost" disabled={!classroomId||row.archived} onClick={()=>void choose()}>Show question (waiting)</button>
+          {waiting&&<button type="button" className="btn sm" onClick={()=>void cancelWaiting()}>Cancel waiting screens</button>}
+          <button className="btn sm primary" disabled={pending || row.archived || !classroomId} title={classroomId ? undefined : 'Choose a class period to launch'} onClick={() => act(() => launchLessonAction({ classroomId, lessonId, questionId: row.id, ...t, seconds: timer }), `${label} launched (${row.kind === 'short' ? 60 : timer} s).`,id=>{if(typeof id==='string'){setLaunched(id);setExpanded(true)}setPreviewMessage('');setWaiting(false);return showProjector(storageKey,classroomId)})}>{liveId?'Launch again':'Launch '+label} · {row.kind==='short'?60:timer}s</button>
           <span className="spacer" />
           <details className="cfu-options"><summary>Question options</summary><div className="row wrap">{row.kind !== 'short' && <Thresholds ready={t.ready} review={t.review} set={(ready, review) => setT({ ready, review })} />}
           <button className="btn xs ghost" onClick={() => setMode('edit')}>Edit</button>
@@ -259,11 +270,12 @@ export function LivePanel({ id,embedded=false }: { id: string;embedded?:boolean 
         {notes.use_after ? <p><strong>When to use:</strong> {String(notes.use_after)}</p> : null}
         {notes.students_need_first ? <p><strong>Students need first:</strong> {String(notes.students_need_first)}</p> : null}
         {notes.purpose ? <p><strong>Purpose:</strong> {String(notes.purpose)}</p> : null}</details>}
-      {p.counts && p.choices.length > 0 && <div className="cfu-answer-bars" aria-label="Private response distribution">{p.choices.map((c,i)=><div key={i} className={i===p.correctChoice?'correct':''}><div className="row"><strong>{String.fromCharCode(65+i)}.</strong><span>{c}{i===p.correctChoice?' ✓':''}</span><span className="spacer"/><strong>{p.counts![i]}</strong></div><progress max={Math.max(1,p.responded)} value={p.counts![i]} aria-label={c}/></div>)}</div>}
+      {p.counts && p.choices.length > 0 && <ResultBars label="Private response distribution" choices={p.choices} counts={p.counts} correct={p.correctChoice} responded={p.responded} expected={p.expected}/>}
       {canControl && <div className="row">
         <button className="btn sm primary" disabled={pending || q.status !== 'open'} onClick={() => ctl('close')}>End responses</button>
         <button className="btn sm" disabled={pending || (q.mode === 'check' && q.status === 'open')} onClick={() => ctl('reveal')}>Reveal results</button>
         {q.status === 'open' && <button className="btn sm" disabled={pending} onClick={() => ctl('reveal_now', {}, !!view.set)}>Reveal now (ends responses)</button>}
+        {q.status === 'open' && <button className="btn sm" disabled={pending} onClick={() => act(() => controlAction({ id: current, action: 'archive', set: !!view.set }), 'Cancelled. Student screens are back on their own pages.', () => load())}>Cancel question</button>}
         <details className="cfu-options"><summary>More controls</summary><div className="row wrap"><button className="btn sm ghost" disabled={pending} onClick={() => ctl('hide')}>Hide results</button>
         <button className="btn sm ghost" disabled={pending || q.status !== 'closed'} onClick={() => ctl('reopen')}>Reopen (same round)</button>
         <button className="btn sm ghost" disabled={pending} onClick={() => ctl('reset')}>Reset (new round)</button>

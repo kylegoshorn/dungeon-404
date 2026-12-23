@@ -1,0 +1,22 @@
+.cko{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:radial-gradient(120% 90% at 50% 0%,#12283f,#070b14 70%);color:#eef6ff;overflow:auto;overscroll-behavior:contain}
+.cko::backdrop{background:#070b14}
+.cko-in{min-height:100%;box-sizing:border-box;max-width:980px;margin:0 auto;padding:clamp(16px,3vw,36px);padding-bottom:max(clamp(16px,3vw,36px),env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(14px,2.2vh,24px)}
+.cko-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cko-top strong{font:800 1.05rem var(--f-display,var(--font-mono));letter-spacing:.12em;color:#63e6ff}.cko-top .spacer{flex:1}
+.cko .cfu-countdown.large{font-size:1.9rem;padding:.35rem 1rem}
+.cko h2{margin:0;font-size:clamp(1.45rem,3.4vw,2.3rem);line-height:1.28;overflow-wrap:anywhere}.cko h2:focus{outline:none}
+.cko-lesson{margin:0;color:#a9c0d6}
+.cko-choices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.cko-choice{font:inherit;font-size:1.2rem;font-weight:650;text-align:left;display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 16px;border-radius:16px;border:2px solid #4b6f92;background:#15283d;color:#f2f8ff;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.cko-choice b{flex:none;width:2.1em;height:2.1em;display:grid;place-items:center;border-radius:10px;background:#28486a}
+.cko-choice:hover{border-color:#63e6ff}.cko-choice:focus-visible,.cko .btn:focus-visible,.cko textarea:focus-visible{outline:3px solid #ffc478;outline-offset:3px}
+.cko-choice.sending{border-color:#ffd83d;background:#3a3413}.cko-choice:disabled{cursor:default}.cko-choice:disabled:not(.sending){opacity:.55}
+.cko textarea{width:100%;box-sizing:border-box;min-height:9rem;font-size:1.1rem;border-radius:14px;padding:12px}
+.cko .btn{min-height:54px;font-size:1.08rem;border-radius:14px}
+.cko-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.cko-wait{display:inline-flex;align-items:center;gap:12px;padding:12px 20px;border-radius:999px;border:2px solid #63e6ff;background:#0e2233;font-weight:750;font-size:1.1rem}
+.cko-wait i{width:12px;height:12px;border-radius:50%;background:#63e6ff;animation:cko-pulse 1.6s ease-in-out infinite}
+@keyframes cko-pulse{50%{opacity:.25}}
+.cko-msg{margin:0;padding:12px 16px;border-radius:12px;border:1px solid #ffc478;background:#33260f;color:#ffe9c9;font-weight:650}
+.cko-help{margin-top:auto;color:#a9c0d6}.cko-help summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.cko-pill{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:90;min-height:48px;border-radius:999px;padding:0 20px;background:#0e2233;color:#e9f9ff;border:2px solid #63e6ff;font:inherit;font-weight:750;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.cko-wait i{animation:none}}html[data-motion='reduce'] .cko-wait i{animation:none}

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getDb } from '@/lib/db'
 import { getSessionUser } from '@/lib/auth'
 import { currentPhase } from '@/lib/classroom/phase'
+import { waitingQuestion } from '@/lib/cfu/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,5 +25,8 @@ export async function GET(req: Request) {
     and expires_at is not null and expires_at > now()) as cfu`, [s.classroom_id])
   // Any Live Checkpoint not yet archived for this class: the client's checkpoint panel polls only while one exists.
   const [{ live }] = await db.query<{ live: boolean }>(`select exists(select 1 from live_questions where classroom_id = $1 and status <> 'archived') as live`, [s.classroom_id])
-  return NextResponse.json({ items, xp: s.xp, level: s.level, unopened: n, cursor: maxid, cfuActive: cfu, checkpoint: live, phase: (await currentPhase(db, s.classroom_id)).phase, classroomQuiet: await classroomQuiet(db,s.classroom_id) }, { headers: { 'Cache-Control': 'no-store' } })
+  // Changes whenever something new is chosen, launched, reopened or ended, so the overlay polls at once even when an older check is still on file.
+  const waiting = await waitingQuestion(db, s.classroom_id)
+  const [{ k }] = await db.query<{ k: string | null }>(`select string_agg(id::text || round || '.' || attempt || status, ',' order by id) as k from live_questions where classroom_id = $1 and status <> 'archived'`, [s.classroom_id])
+  return NextResponse.json({ items, xp: s.xp, level: s.level, unopened: n, cursor: maxid, cfuActive: cfu, checkpoint: live || Boolean(waiting), checkpointKey: `${waiting?.id ?? ''}|${k ?? ''}`, phase: (await currentPhase(db, s.classroom_id)).phase, classroomQuiet: await classroomQuiet(db,s.classroom_id) }, { headers: { 'Cache-Control': 'no-store' } })
 }

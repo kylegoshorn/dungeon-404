@@ -1,5 +1,6 @@
 'use client'
-// Student-facing "Live Checkpoint" (teacher-facing: Check for Understanding). Functional UI; redesign pending.
+// The student's result panel for the class's latest Live Checkpoint. Answering happens in CheckpointOverlay, which opens
+// over any page; while a question is open and unanswered this panel stays out of the way.
 // Polls /api/checkpoint. Objective answers are submitted as the exact answer text (display order is irrelevant).
 import { useCallback, useEffect, useState, useTransition } from 'react'
 import { submitCheckpointAction } from '@/app/actions/cfu'
@@ -24,11 +25,12 @@ export function LiveCheckpoint({standalone=false}:{standalone?:boolean}={}) {
     setItems(body.items)
   }, [])
   // Active checkpoint: 4 s. None: 2-minute safety poll only; the H.A.L.L. feed wakes this panel when one opens.
-  usePoll(load, () => items.some(it=>it.board.status==='open') ? 1000 : items.length ? 4000 : 120000, { wake: CHECKPOINT_WAKE })
+  usePoll(load, () => items.length ? 5000 : 120000, { wake: CHECKPOINT_WAKE })
   // Pause H.A.L.L. while a timed question is open and still unanswered; queued announcements resume after.
   const timedOpen = items.some(it => it.board.status === 'open' && it.board.expiresAt && Date.parse(it.board.expiresAt) > Date.now() && !(it.own && it.own.attempt === it.board.attempt))
   useEffect(() => { hall.hold('cfu-answering', timedOpen); return () => hall.hold('cfu-answering', false) }, [timedOpen])
-  if (!items.length) return standalone ? <p className="empty-state">Waiting for a live checkpoint from your teacher.</p> : null
+  const result = !items.some(it => it.board.status === 'open' && !(it.own && it.own.attempt === it.board.attempt))
+  if (!items.length || !result) return standalone ? <p className="empty-state">Waiting for a live checkpoint from your teacher.</p> : null
   const item = items[Math.min(idx, items.length - 1)], b = item.board
   const open = b.status === 'open'
   const answered = item.own && item.own.attempt === b.attempt

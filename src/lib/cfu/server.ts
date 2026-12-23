@@ -306,7 +306,29 @@ export async function studentView(q: Queryable, studentId: string) {
     if (!s || s.question.season_id !== season || !s.roster.some(r => r.student_id === studentId)) continue
     items.push({ board: publicBoard(s), own: ownAnswer(s, studentId) })
   }
-  return { items, setId: items.length > 1 ? ids[0] : null }
+  const waiting = items.some(i => i.board.status === 'open') ? null : await waitingQuestion(q, st.classroom_id)
+  return { items, setId: items.length > 1 ? ids[0] : null, waiting }
+}
+
+/** How long a chosen question waits on student screens before it lets go by itself. */
+export const WAITING_MINUTES = 10
+/** The teacher chose a question: every student device in the class shows it and waits. Like the classroom phase, this
+ *  is an audited event, not a table: the newest event decides. `null` takes the waiting screens down again. */
+export async function prepareQuestion(q: Queryable, actorId: string, classroomId: string, questionId: string | null) {
+  await classroom(q, classroomId)
+  if (questionId !== null && !await projectorPreview(q, classroomId, questionId)) throw new GameError('Saved question(s) unavailable or archived')
+  if (questionId === null && !await waitingQuestion(q, classroomId)) return
+  await audit(q, actorId, 'cfu.prepare', 'classroom', classroomId, { questionId })
+}
+/** The question this class is waiting for, if any: the prompt only, never the choices or the key. */
+export async function waitingQuestion(q: Queryable, classroomId: string) {
+  const [r] = await q.query<{ id: string; question_id: string | null }>(`select a.id::text as id, a.metadata->>'questionId' as question_id from audit_log a
+    where a.action = 'cfu.prepare' and a.entity_type = 'classroom' and a.entity_id = $1 and a.created_at > clock_timestamp() - make_interval(mins => ${WAITING_MINUTES})
+      and not exists (select 1 from live_questions l where l.classroom_id = $1::uuid and l.created_at > a.created_at)
+    order by a.id desc limit 1`, [classroomId])
+  if (!r?.question_id) return null
+  const p = await projectorPreview(q, classroomId, r.question_id)
+  return p ? { id: r.id, ...p } : null
 }
 
 /** Staff-only bank preview: validate classroom grade, and return only the prompt.
