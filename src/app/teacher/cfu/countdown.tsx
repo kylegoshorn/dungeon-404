@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { schoolClock } from '@/lib/client/school-clock'
 import { CFU_TIMER_PRESETS, DEFAULT_CFU_SECONDS } from '@/lib/cfu/model'
 
 /** Server-authoritative countdown (teacher view, projector, student iPads). The deadline is the database's
@@ -7,14 +8,12 @@ import { CFU_TIMER_PRESETS, DEFAULT_CFU_SECONDS } from '@/lib/cfu/model'
  *  device shows the right time. When it reaches zero it shows a clear expired state and asks for a refresh; the
  *  server closes (and, for scored checks, reveals) the question itself. */
 export function Countdown({ expiresAt, serverNow, status, onExpire, large = false }: { expiresAt: string | null; serverNow: number; status: string; onExpire?: () => void; large?: boolean }) {
-  const [now, setNow] = useState(() => Date.now())
-  const [skew, setSkew] = useState(() => serverNow - Date.now())
-  useEffect(() => { setSkew(serverNow - Date.now()) }, [serverNow])
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t) }, [])
+  const [now, setNow] = useState(serverNow)
+  useEffect(() => { const read = schoolClock(serverNow); setNow(read()); const t = setInterval(() => setNow(read()), 250); return () => clearInterval(t) }, [serverNow])
   const fired = useRef<string | null>(null)
   // serverNow is stamped before the response travels, so the skew estimate runs slightly behind; allow 250 ms of
   // latency so a 15 s timer never shows 16 s. The server's deadline stays authoritative for submissions.
-  const left = expiresAt ? Math.max(0, Math.ceil((Date.parse(expiresAt) - (now + skew) - 250) / 1000)) : null
+  const left = expiresAt ? Math.max(0, Math.ceil((Date.parse(expiresAt) - now - 250) / 1000)) : null
   useEffect(() => { if (status === 'open' && left === 0 && expiresAt && fired.current !== expiresAt) { fired.current = expiresAt; onExpire?.() } }, [status, left, expiresAt, onExpire])
   if (!expiresAt || status === 'archived') return null
   const cls = 'chip cfu-countdown' + (large ? ' large' : '')

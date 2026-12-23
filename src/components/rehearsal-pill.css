@@ -1,0 +1,7 @@
+.rehearsal-pill{position:fixed;z-index:70;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 12px);padding:3px 12px;border:2px dashed #facc15;border-radius:999px;background:#3b2f00;color:#fde68a;font-size:14px;line-height:1.3;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.rehearsal-pill strong{letter-spacing:.08em}
+.rehearsal-pill b{padding:0 6px;border-radius:4px;background:#facc15;color:#241c00}
+.rehearsal-pill a{pointer-events:auto;color:#fff;padding:6px 4px}
+body:has(.rehearsal-pill){padding-bottom:44px}
+body:has(.mission-fit-frame){padding-bottom:0}
+@media(max-width:700px){.rehearsal-pill .rp-note{display:none}}

@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState,useTransition} from 'react'
 import {usePoll} from '@/lib/client/use-poll'
+import {sinceClient,CLOCK_CHANGED} from '@/lib/client/school-clock'
 import {bellClock,nextBellPoll} from '@/lib/bell-work/clock'
 import {bellAction} from '@/app/actions/bell-work'
 import {submitWithDraft,clearSubmittedDraft} from '@/lib/bell-work/draft'
@@ -22,13 +23,13 @@ export function BellWork(){
  const sessionRef=useRef('')
  const checkin=useRef(createCheckinSubmitter((reason:string)=>bellAction('checkin',{sessionId:sessionRef.current,reason})))
  const refresh=async()=>{try{const r=await fetch('/api/bell-work',{cache:'no-store'});if(r.ok){const d=await r.json();d.clientAt=Date.now();d.session=d.sessions?.find((s:any)=>s.id===chosen)??d.session;setData(d);if(d.session&&(loaded!==d.session.id||loadedQuestion!==d.session.question)){if(loaded===d.session.id&&loadedQuestion!==d.session.question)setMessage('The teacher corrected the question. Please read the updated prompt.');let draft:string|null=null;try{draft=sessionStorage.getItem(`d404:bell-draft:${d.studentId}:${d.session.id}`)}catch{}setText(draft??d.session.response);setFailed(false);setHasDraft(draft!==null);setEditingRevision(d.session.revision);setLoaded(d.session.id);setLoadedQuestion(d.session.question)}return d}}catch{setMessage('Connection problem — your answer is still here.')}}
- usePoll(refresh,()=>nextBellPoll(data,Date.now()))
+ usePoll(refresh,()=>nextBellPoll(data,Date.now()),{wake:CLOCK_CHANGED})
  useEffect(()=>{if(chosen)void refresh()},[chosen])
  useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),1000);return()=>clearInterval(timer)},[])
  useEffect(()=>()=>hall.hold('bell-work-typing',false),[])
  // An open Bell Work with an unsent typed answer keeps H.A.L.L. waiting, so a student who taps outside the box to
  // close the iPad keyboard never finds the announcement covering Submit Bell Work. Announcements wait; none are lost.
- useEffect(()=>{const s=data?.session;let unsent=false;if(s&&!data.unavailable&&text.trim()&&text!==(s.response??'')){const at=Date.parse(data.now)+Math.max(0,(tick||data.clientAt)-data.clientAt),state=bellClock(at,Date.parse(s.deadline),Date.parse(s.opensAt),Date.parse(s.closesAt)).state;unsent=(state==='open'||state==='late')&&(s.disposition==='required'||s.optional)}hall.hold('bell-work-unsent',unsent)},[data,text,tick])
+ useEffect(()=>{const s=data?.session;let unsent=false;if(s&&!data.unavailable&&text.trim()&&text!==(s.response??'')){const at=Date.parse(data.now)+sinceClient(data.clientAt,tick||data.clientAt),state=bellClock(at,Date.parse(s.deadline),Date.parse(s.opensAt),Date.parse(s.closesAt)).state;unsent=(state==='open'||state==='late')&&(s.disposition==='required'||s.optional)}hall.hold('bell-work-unsent',unsent)},[data,text,tick])
  useEffect(()=>()=>{hall.hold('bell-work-unsent',false);hall.hold('bell-work-result',false)},[])
  useEffect(()=>{hall.hold('bell-work-submission',busy||checking);return()=>hall.hold('bell-work-submission',false)},[busy,checking])
  // Excused is announced once per Bell Work on this device; H.A.L.L. remembers what it has already played.
@@ -37,7 +38,7 @@ export function BellWork(){
  if(!data||data.unavailable||!data.session)return null
  const s=data.session;sessionRef.current=s.id
  // Derived from the last server response; the server still decides whether a submission is accepted.
- const now=Date.parse(data.now)+Math.max(0,(tick||data.clientAt)-data.clientAt)
+ const now=Date.parse(data.now)+sinceClient(data.clientAt,tick||data.clientAt)
  const clock=bellClock(now,Date.parse(s.deadline),Date.parse(s.opensAt),Date.parse(s.closesAt))
  const available=(clock.state==='open'||clock.state==='late')&&(s.disposition==='required'||s.optional)
  const excluded=s.disposition!=='required'&&!s.optional

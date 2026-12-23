@@ -1,4 +1,5 @@
 'use client'
+import { deviceNow } from '@/lib/client/school-clock'
 import { clearBellDrafts } from '@/lib/bell-work/draft'
 import { wakePollers, CHECKPOINT_WAKE } from '@/lib/client/use-poll'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -69,7 +70,7 @@ export function Announcer({ crawlerName, userKey, seasonKey, hold = false }: { c
     try {
       // Orientation repeats on each visit until it has actually played (or been skipped) once.
       if (!localStorage.getItem(orientedKey(userKey))) { hall.daysAwayAndTouch(); hall.enqueue([orientation(crawlerName)]) }
-      else hall.enqueue([greeting(crawlerName, new Date(), { daysAway: hall.daysAwayAndTouch() })])
+      else hall.enqueue([greeting(crawlerName, new Date(deviceNow()), { daysAway: hall.daysAwayAndTouch() })])
     } catch { /* storage blocked: skip greetings */ }
   }, [crawlerName, userKey, seasonKey, inCreator])
   useEffect(() => {
@@ -77,7 +78,7 @@ export function Announcer({ crawlerName, userKey, seasonKey, hold = false }: { c
     try {
       if (localStorage.getItem(orientedKey(userKey))) return
       localStorage.setItem(orientedKey(userKey), new Date().toISOString())
-      hall.markPlayed(greeting(crawlerName, new Date()).key) // orientation replaces today's greeting
+      hall.markPlayed(greeting(crawlerName, new Date(deviceNow())).key) // orientation replaces today's greeting
     } catch { /* ignore */ }
   }, [s.history, crawlerName, userKey])
 

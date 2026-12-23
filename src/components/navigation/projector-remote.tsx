@@ -1,5 +1,6 @@
 'use client'
 
+import { deviceNow } from '@/lib/client/school-clock'
 import Link from 'next/link'
 import {useEffect,useRef,useState} from 'react'
 import {setRoomProjector,roomProjectorKey,ROOM_PROJECTOR_EVENT} from '@/lib/classroom/timer-projector'
@@ -34,7 +35,7 @@ export function ProjectorRemote({storageKey,grades,classroomId}:{storageKey:stri
    setActive(readCfuProjector(storageKey)?'cfu':localStorage.getItem(roomProjectorKey(roomKey))==='on'||choice?.kind==='timer'?'timer':choice?.kind==='east-time'?'east-time':choice?.kind==='music'?'music':choice?.kind==='lesson'?choice.grade??'':'')
    try {
     const raw=localStorage.getItem(roomKey)
-    const timer=raw?viewTimer(JSON.parse(raw) as TimerRow,new Date()):null
+    const timer=raw?viewTimer(JSON.parse(raw) as TimerRow,new Date(deviceNow())):null
     setClock(timer?.state==='running'?formatClock(timer.remainingMs):'')
    } catch { setClock('') }
    const beat=Number(localStorage.getItem(displayAliveKey(storageKey)))

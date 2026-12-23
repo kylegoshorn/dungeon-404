@@ -1,11 +1,12 @@
 'use client'
 // Projector chrome: school-time clock, text size (remembered on this device) and full screen.
 import { useEffect, useState } from 'react'
+import { schoolClock } from '@/lib/client/school-clock'
 import { FullscreenButton } from '../timer/fullscreen'
-export function ProjectorClock() {
-  const [now, setNow] = useState<Date | null>(null)
-  useEffect(() => { setNow(new Date()); const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t) }, [])
-  if (!now) return <div className="lp-clock" />
+/** School time from the server, the same clock the Bell Work countdown uses, never this computer's own clock. */
+export function ProjectorClock({ serverNow }: { serverNow: string }) {
+  const [now, setNow] = useState(() => new Date(serverNow))
+  useEffect(() => { const read = schoolClock(serverNow), show = () => setNow(new Date(read())); show(); const t = setInterval(show, 1000); return () => clearInterval(t) }, [serverNow])
   const tz = 'America/Indiana/Indianapolis'
   return <div className="lp-clock"><strong>{now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz })}</strong><span>{now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: tz })}</span></div>
 }

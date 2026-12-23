@@ -5,6 +5,8 @@ import { staffClassrooms } from '@/lib/access'
 import { schoolDate } from '@/lib/season/calendar'
 import { rehearse } from '@/lib/rehearsal/server'
 import { GameError } from '@/lib/game/engine'
+import { rehearsalClock, CLOCK_MOMENTS } from '@/lib/rehearsal/clock'
+import { ClockControls } from './clock-controls'
 import './rehearsal.css'
 
 export const dynamic = 'force-dynamic'
@@ -20,9 +22,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   let r: Awaited<ReturnType<typeof rehearse>> | null = null, error: string | null = null
   if (classId) try { r = await rehearse(db, user, { classroomId: classId, date, xp }) } catch (e) { error = e instanceof GameError ? e.message : 'This rehearsal could not be prepared.' }
   const bell = r?.bell as { ok: boolean; reason?: string; type?: string; opensAt?: string; bell?: string; deadline?: string; closesAt?: string } | undefined
+  const clock = rehearsalClock()?.read() ?? null
   return <div className="stack rehearsal">
+    {clock && <ClockControls state={clock} date={schoolDate(new Date(clock.now))} classes={classes.map(c => ({ id: String(c.id), name: String(c.name) }))} selected={classId} moments={Object.entries(CLOCK_MOMENTS)} />}
+    <h1>{clock ? 'Preview a school day' : 'Rehearsal'}</h1>
     <div className="rehearsal-banner" role="status"><strong>REHEARSAL · nothing is saved</strong> Read-only preview. Quarter dates, students, XP, grading, pacing, notifications and projectors are not changed or contacted.</div>
-    <h1>Rehearsal</h1>
     <p className="muted">Pick any date and class to see what Dungeon 404 would do that day, without changing real quarter dates. For hands-on practice with fictional students (launching CFU, Bell Work, onboarding), use the local rehearsal sandbox described below.</p>
     <form className="row wrap rehearsal-form" method="get">
       <label>Class <select name="c" defaultValue={classId}>{classes.map(c => <option key={String(c.id)} value={String(c.id)}>{String(c.name)}</option>)}</select></label>
@@ -65,7 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </section>
     </div>}
     <section className="card stack"><h2>Hands-on rehearsal: the local sandbox</h2>
-      <p>On a Mac with the project checked out, run <code>scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z</code> and open <code>http://127.0.0.1:3098</code>. It starts a separate copy of Dungeon 404 on your computer with fictional students, its own database and a clock set to the date you give, so you can launch CFU, run Bell Work, enroll a fictional student and award XP freely. It refuses to start if a hosted database is configured, and it never touches the real site.</p>
+      <p>On a Mac with the project checked out, run <code>scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z</code> and open <code>http://127.0.0.1:3098</code>. It starts a separate copy of Dungeon 404 on your computer with fictional students, its own database and a clock set to the date you give, so you can launch CFU, run Bell Work, enroll a fictional student and award XP freely. Inside the sandbox this page also has a clock control: jump to a class, move forward, or pause, without restarting. For an iPad, start it with <code>LAN=1</code> and use the <code>https://</code> address it prints; a plain <code>http://</code> address cannot keep an iPad signed in. It refuses to start if a hosted database is configured, and it never touches the real site.</p>
     </section>
   </div>
 }

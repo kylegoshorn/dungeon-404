@@ -5,3 +5,12 @@
 .rehearsal-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .rehearsal .pre{white-space:pre-wrap}
 .rehearsal-grid>section{align-content:start;justify-content:start}
+.rehearsal-clock{border:2px dashed #facc15;border-radius:14px;padding:18px 20px;scroll-margin-top:90px}
+.rc-now{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.rc-now p{margin:0}
+.rc-time{display:flex;align-items:center;gap:.6rem;font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.rc-group h2{margin:0 0 .4rem;font-size:1rem}
+.rc-buttons{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
+.rc-buttons .btn,.rc-now .btn{min-height:48px}
+.rc-exact{display:flex;flex-direction:column;gap:.2rem}
+.rc-exact input{min-height:48px}

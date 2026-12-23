@@ -12,7 +12,7 @@ export * from './audio-model.ts'
 
 export async function classroomAudio(q: Queryable, classroomId: string): Promise<AudioMode> {
   const quiet = await classroomQuiet(q, classroomId)
-  const [r] = await q.query(`select metadata->>'mode' as mode from audit_log where action='classroom.audio' and entity_type='classroom' and entity_id=$1 order by created_at desc, id desc limit 1`, [classroomId])
+  const [r] = await q.query(`select metadata->>'mode' as mode from audit_log where action='classroom.audio' and entity_type='classroom' and entity_id=$1 order by id desc limit 1`, [classroomId])
   // The quiet column is authoritative for student devices; an older direct quiet toggle overrides a stale choice.
   if (r && isAudioMode(r.mode) && studentsQuiet(r.mode) === quiet) return r.mode
   return quiet ? 'mute' : 'students'

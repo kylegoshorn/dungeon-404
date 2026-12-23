@@ -10,6 +10,7 @@ import {currentPeriod} from '@/lib/classroom/current-period'
 import { logout } from '@/app/actions/auth'
 import { PrefsMenu } from '@/components/prefs'
 import { WorkspaceShell } from '@/components/navigation/shell'
+import { RehearsalBanner } from '@/components/rehearsal-banner'
 import './workspace.css'
 import './premium.css'
 export const maxDuration=60
@@ -61,6 +62,7 @@ export default async function TeacherLayout({
         </p>
       )}
       {children}
+      <RehearsalBanner controls />
     </WorkspaceShell>
   )
 }

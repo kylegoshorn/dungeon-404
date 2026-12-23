@@ -6,6 +6,7 @@ import { Avatar } from '@/components/art'
 import { WorkspaceShell } from '@/components/navigation/shell'
 import { Announcer, HallButton, SignOutButton } from '@/components/announcer'
 import { CheckpointOverlay } from '@/components/checkpoint-overlay'
+import { RehearsalBanner } from '@/components/rehearsal-banner'
 import { getDb } from '@/lib/db'
 import { activeSeasonId } from '@/lib/game/engine'
 import { redirect } from 'next/navigation'
@@ -57,6 +58,7 @@ export default async function CrawlerLayout({
       }
     >
       {children}
+      <RehearsalBanner />
       <CheckpointOverlay />
       <Announcer crawlerName={c.s.crawler_name} userKey={user.id} seasonKey={season} hold={(c.s.prefs as Record<string, unknown> | null)?.createCharacter === true && (c.s.prefs as Record<string, unknown>)?.onboarding === 'pending'} />
     </WorkspaceShell>

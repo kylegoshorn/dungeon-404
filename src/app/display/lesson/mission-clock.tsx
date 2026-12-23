@@ -1,9 +1,10 @@
 'use client'
 import {useEffect,useState} from 'react'
+import {schoolClock} from '@/lib/client/school-clock'
 import {bellClock,mmss} from '@/lib/bell-work/clock'
 export function MissionClock({deadline,opensAt,closesAt,serverNow,period}:{deadline:string;opensAt:string;closesAt:string;serverNow:string;period?:string}){
  const [now,setNow]=useState(()=>Date.parse(serverNow))
- useEffect(()=>{const at=Date.now(),base=Date.parse(serverNow);const tick=()=>setNow(base+Date.now()-at);tick();const id=setInterval(tick,250);return()=>clearInterval(id)},[serverNow])
+ useEffect(()=>{const read=schoolClock(serverNow);const tick=()=>setNow(read());tick();const id=setInterval(tick,250);return()=>clearInterval(id)},[serverNow])
  const open=Date.parse(opensAt),due=Date.parse(deadline),close=Date.parse(closesAt)
  const c=bellClock(now,due,open,close)
  const f=c.state==='open'?Math.max(0,Math.min(1,(due-now)/Math.max(1,due-open))):0
