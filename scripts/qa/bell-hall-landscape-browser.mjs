@@ -30,7 +30,7 @@ try{
  await picker.getByRole('button',{name:'Enter',exact:true}).click()
  await page.waitForURL(/\/crawler(?:\?|$)/,{timeout:30000})
  const panel=page.getByRole('region',{name:'Daily Bell Work'});await panel.waitFor({timeout:30000})
- if(!/Open · on time|Late submission available/.test(await panel.innerText()))throw Error('Fictional Bell Work is not open')
+ if(!/Not submitted yet|late answers still accepted/.test(await panel.innerText()))throw Error('Fictional Bell Work is not open')
  const toast=page.locator('.toasts .toast:visible')
  await toast.first().waitFor({timeout:30000})
  run.assertions.push('H.A.L.L. visible after sign-in')

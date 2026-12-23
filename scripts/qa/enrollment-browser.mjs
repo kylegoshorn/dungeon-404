@@ -111,8 +111,8 @@ await s.screenshot({path:`${out}/character-1-welcome.png`,fullPage:true})
  await s.screenshot({path:`${out}/character-5-confirm.png`,fullPage:true})
  await s.getByRole('button',{name:'Confirm my crawler'}).click();await s.getByRole('heading',{name:'How it works'}).waitFor()
  await s.getByRole('button',{name:'Enter the dungeon'}).click();await s.waitForURL(/\/crawler(\?|$)/,{timeout:30000})
- await s.locator('.cx-xp-meta').filter({hasText:'total XP'}).waitFor({timeout:30000})
- if(await s.getByRole('region',{name:'Daily Bell Work'}).count())throw Error('A late joiner must not get Bell Work before the teacher reviews the roster')
+ // Approved after Bell Work was published but before it closed: the student gets today's Bell Work without another step.
+ await s.getByRole('region',{name:'Daily Bell Work'}).getByLabel('Your response',{exact:true}).waitFor({timeout:30000})
  await s.screenshot({path:`${out}/student-dashboard.png`,fullPage:true})
  ok('7. student creates a character (H.A.L.L. waits, entries kept after errors); 8. student reaches the dashboard')
  // Visiting /crawler again does not send them back to character creation.
@@ -130,15 +130,15 @@ await s.screenshot({path:`${out}/character-1-welcome.png`,fullPage:true})
  // 11. The existing student still signs in (fresh device).
  await p.goto(base,{waitUntil:'domcontentloaded'});await signIn(p);await p.waitForURL(/\/crawler(\?|$)/,{timeout:30000})
  ok('11. existing student can still sign in while registration is locked')
- const xpBefore=Number((await p.locator('.cx-xp-meta').filter({hasText:'total XP'}).innerText()).match(/(\d+) total XP/)[1])
+ const xp=async()=>{await p.goto(base+'/crawler/identity',{waitUntil:'domcontentloaded'});return Number((await p.locator('.cx-xp-meta').filter({hasText:'total XP'}).innerText()).match(/(\d+) total XP/)[1])}
+ const xpBefore=await xp()
 
  // 12–13. Teacher adds the late joiner to today's Bell Work; student submits; teacher sees the response.
  await t.goto(base+'/teacher/bell-work?c='+encodeURIComponent(cls.id),{waitUntil:'domcontentloaded'})
- await t.getByRole('heading',{name:'Roster changes since preparation'}).waitFor({timeout:30000})
- await t.getByLabel(`Decision for ${first} ${initial}.`).selectOption('required')
- await t.getByRole('button',{name:'Apply reviewed changes'}).click();await t.getByRole('status').filter({hasText:'1 added'}).waitFor({timeout:30000})
+ await t.locator('.seatgrid .seat').filter({hasText:`${first} ${initial}.`}).first().waitFor({timeout:30000})
+ if(await t.getByLabel(`Decision for ${first} ${initial}.`).count())throw Error('The teacher is still asked to add a student who is already on the roster')
  const answer=`Fictional answer from ${first}`
- await p.reload({waitUntil:'domcontentloaded'})
+ await p.goto(base+'/crawler',{waitUntil:'domcontentloaded'})
  const bell=p.getByRole('region',{name:'Daily Bell Work'})
  await bell.getByLabel('Your response',{exact:true}).waitFor({timeout:30000})
  await bell.locator('textarea:not([readonly])').fill(answer)
@@ -155,14 +155,13 @@ await s.screenshot({path:`${out}/character-1-welcome.png`,fullPage:true})
  // 14. Teacher awards XP from the seat (Teach Live).
  await t.goto(base+'/teacher/teach-live?c='+encodeURIComponent(cls.id),{waitUntil:'domcontentloaded'});await t.getByRole('heading',{name:'Teach Live'}).waitFor()
  const reason=t.locator('.oasis-control-panel').getByLabel('Reason');if(await reason.count())await reason.selectOption({index:1})
- const seat=t.locator('.oasis-seat.occupied').filter({hasText:first}).first();await seat.waitFor({timeout:30000});await seat.click()
+ const seat=t.locator('.oasis-seat.occupied').filter({hasText:first}).first();await seat.waitFor({timeout:30000});await t.getByRole('button',{name:'Student tools: off'}).click();await seat.click()
  const tools=t.getByRole('dialog',{name:'Private student tools'});await tools.waitFor({timeout:30000})
- await tools.getByRole('button',{name:/Award 1 XP/}).click();await tools.getByText(/→/).waitFor({timeout:30000})
+ await tools.getByRole('button',{name:/Award \+?1 XP/}).click();await tools.getByText(/→/).waitFor({timeout:30000})
  await t.screenshot({path:`${out}/teacher-award.png`,fullPage:true})
  ok('14. teacher awards XP')
  // 15. Progression updates for the student.
- await p.reload({waitUntil:'domcontentloaded'})
- const xpAfter=Number((await p.locator('.cx-xp-meta').filter({hasText:'total XP'}).innerText()).match(/(\d+) total XP/)[1])
+ const xpAfter=await xp()
  if(!(xpAfter>xpBefore))throw Error(`XP did not increase (${xpBefore} → ${xpAfter})`)
  ok(`15. student progression updates (${xpBefore} → ${xpAfter} XP)`)
  // Session isolation: the student session cannot open teacher pages.
