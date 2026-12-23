@@ -40,7 +40,7 @@ test('level-ups grant exactly one box per level, even after undo and re-award', 
   assert.equal(r.level, 5)
   const afterUp = await boxCount(s.user_id)
   assert.equal(afterUp - before, 3, 'levels 4 and 5 + level-5 milestone')
-  const [ev] = await db.query<{ id: string }>('select id::text from xp_events where student_id = $1 order by id desc limit 1', [s.user_id])
+  const [ev] = await db.query<{ id: string }>('select id::text from xp_events where student_id = $1 order by xp_events.id desc limit 1', [s.user_id])
   await db.tx(q => undoXp(q, ev.id, s.user_id))
   await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 90, actorId: null, requestId: uuid() }))
   assert.equal(await boxCount(s.user_id), afterUp, 'no duplicate level boxes')
@@ -49,7 +49,7 @@ test('level-ups grant exactly one box per level, even after undo and re-award', 
 test('undo creates a correction entry and cannot be applied twice', async () => {
   const s = await newStudent(db)
   await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 7, actorId: null, requestId: uuid() }))
-  const [ev] = await db.query<{ id: string }>('select id::text from xp_events where student_id = $1 order by id desc limit 1', [s.user_id])
+  const [ev] = await db.query<{ id: string }>('select id::text from xp_events where student_id = $1 order by xp_events.id desc limit 1', [s.user_id])
   await db.tx(q => undoXp(q, ev.id, s.user_id))
   assert.equal((await xpOf(s.user_id)).xp, 0)
   await assert.rejects(db.tx(q => undoXp(q, ev.id, s.user_id)), GameError)
@@ -132,10 +132,13 @@ test('crafting needs enough salvage and deducts it atomically', async () => {
 
 test('race and class selection respect unlock levels', async () => {
   const s = await newStudent(db)
-  await assert.rejects(db.tx(q => chooseIdentity(q, s.user_id, { raceId: 'race-slime' })), GameError)
-  await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 100, actorId: null })) // level 3
-  await db.tx(q => chooseIdentity(q, s.user_id, { raceId: 'race-slime' }))
-  await assert.rejects(db.tx(q => chooseIdentity(q, s.user_id, { classId: 'class-wifi-wizard' })), GameError, 'class unlocks at level 5')
+  const [later] = await db.query<{ id: string }>(`select id from content where kind = 'race' and data->'unlock'->>'type' = 'level' limit 1`)
+  await assert.rejects(db.tx(q => chooseIdentity(q, s.user_id, { raceId: later.id })), GameError, 'a race with its own level requirement stays locked')
+  await db.tx(q => chooseIdentity(q, s.user_id, { raceId: 'race-slime' })) // level 1
+  await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 89, actorId: null })) // level 2
+  await assert.rejects(db.tx(q => chooseIdentity(q, s.user_id, { classId: 'class-wifi-wizard' })), GameError, 'class unlocks at level 3')
+  await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 1, actorId: null })) // level 3
+  await db.tx(q => chooseIdentity(q, s.user_id, { classId: 'class-wifi-wizard' }))
 })
 
 test('students cannot equip collectibles they do not own', async () => {

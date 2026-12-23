@@ -185,7 +185,7 @@ for (const missing of ['ascension_events', 'ascension_progress'] as const) {
       await assert.rejects(() => db.tx(q => allocateOwn(q, student(s.user_id), plus('str', 1), 0, uuid())), new RegExp(NOT_READY.slice(0, 30)))
       const award = await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 300, actorId: null, requestId: uuid() }))
       assert.ok(award.level > 1, 'XP protection: awards work')
-      const [ev] = await db.query<{ id: string }>('select id::text as id from xp_events where student_id=$1 order by id desc limit 1', [s.user_id])
+      const [ev] = await db.query<{ id: string }>('select id::text as id from xp_events where student_id=$1 order by xp_events.id desc limit 1', [s.user_id])
       const [a] = await db.query<{ id: string }>("select id from app_users where role='admin' limit 1")
       await db.tx(q => undoXp(q, ev.id, a.id))
       await db.tx(q => startSeason(q, { id: a.id, role: 'admin' } as SessionUser, { name: `Fictional ${uuid().slice(0, 6)}`, theme: '', startsOn: '2027-01-04', endsOn: '2027-03-19', copyObjectives: false, carryXp: false }))
