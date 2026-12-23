@@ -6,17 +6,23 @@
 #   bash scripts/d404-backup.sh verify d404_2027-01-08_1530_weekly.dump.enc   # re-verify an existing backup
 #   bash scripts/d404-backup.sh list                     # backups and their verification receipts
 #   bash scripts/d404-backup.sh cleanup                  # remove leftovers of an interrupted run
+#   bash scripts/d404-backup.sh vault-check              # is the encrypted image really mounted? (no database)
+#   bash scripts/d404-backup.sh fingerprint              # read-only content fingerprint of DATABASE_URL (one hash)
 #
 # A backup is kept only after it has been decrypted, restored into a private throwaway database and every
 # table's CONTENTS (row count + checksum of all rows) match the production database. Any unexpected error
 # stops the run and deletes everything it made. All files, including the decrypted copy and the throwaway
-# database, live inside the encrypted disk image (D404_VAULT, default /Volumes/D404-Backups).
+# database, live inside the encrypted disk image (D404_VAULT, default /Volumes/D404-Backups), which must be a mounted,
+# encrypted volume attached from D404_VAULT_IMAGE (default ~/Documents/D404-Backups.dmg): a folder that merely has the
+# expected name is refused. The receipt records the database, its migration history and its production marker, so a
+# receipt can only vouch for the database state it was taken from. pre-conversion-quarantine/ is never touched.
 # Works with the macOS default bash 3.2. See docs/BACKUP_AND_RECOVERY.md.
 set -Eeuo pipefail
 umask 077
 
 HERE=$(cd "$(dirname "$0")/.." && pwd -P)
 VAULT=${D404_VAULT:-/Volumes/D404-Backups}
+VAULT_IMAGE=${D404_VAULT_IMAGE:-$HOME/Documents/D404-Backups.dmg}
 CMD=${1:-help}
 WORK=""; PGDATA_DIR=""; KEEP_ON_SUCCESS=""; VERIFIED=""
 VPORT=${D404_VERIFY_PORT:-54329}
@@ -41,18 +47,36 @@ cleanup() {
 trap cleanup EXIT
 
 sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1; else sha256sum "$1" | cut -d' ' -f1; fi; }
-perm() { if [ "$(uname -s)" = "Darwin" ]; then stat -f %Lp "$1"; else stat -c %a "$1"; fi; }
+perm() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
+devno() { stat -c %d "$1" 2>/dev/null || stat -f %d "$1"; }
 major() { "$1" --version | sed -E 's/.* ([0-9]+)(\.[0-9]+)*.*/\1/' | head -1; }
 need() { command -v "$1" >/dev/null 2>&1 || stop "$1 is not installed. Run: brew install postgresql@17 (then add /opt/homebrew/opt/postgresql@17/bin to PATH)."; }
 
+# The vault must be the encrypted disk image itself, mounted: not a symbolic link, not an ordinary folder that happens
+# to have the expected name (its device differs from its parent's), reported by diskutil as an encrypted volume
+# mounted exactly there, and attached by hdiutil from the expected .dmg file.
+image_mounted_at_vault() {
+  hdiutil info 2>/dev/null | awk -v img="$VAULT_IMAGE" -v mnt="$VAULT" '
+    /^=+[[:space:]]*$/ { sec = ""; next }
+    /^image-path[[:space:]]*:/ { sub(/^image-path[[:space:]]*:[[:space:]]*/, ""); sec = $0; next }
+    { n = split($0, f, "\t"); last = f[n]; gsub(/^[[:space:]]+|[[:space:]]+$/, "", last); if (sec == img && last == mnt) found = 1 }
+    END { exit found ? 0 : 1 }'
+}
 check_vault() {
+  [ ! -L "$VAULT" ] || stop "$VAULT is a symbolic link, not the mounted backup image."
   [ -d "$VAULT" ] || stop "The encrypted backup image is not mounted at $VAULT. Double-click D404-Backups.dmg and enter its password."
+  [ "$(devno "$VAULT")" != "$(devno "$(dirname "$VAULT")")" ] || stop "$VAULT is an ordinary folder, not a mounted disk image. Eject nothing; move that folder aside, then double-click D404-Backups.dmg."
   [ -w "$VAULT" ] || stop "$VAULT is not writable."
-  if [ "$(uname -s)" = "Darwin" ]; then
-    diskutil info "$VAULT" 2>/dev/null | grep -Eq '(FileVault|Encrypted):[[:space:]]+Yes' || stop "$VAULT is not an encrypted volume. Create the encrypted image described in docs/BACKUP_AND_RECOVERY.md."
-  elif [ "${D404_REHEARSAL:-}" != "1" ]; then
-    stop "Not on a Mac: refusing to keep backups outside an encrypted image (D404_REHEARSAL=1 is for the fictional-data rehearsal only)."
-  fi
+  case "$(uname -s)" in
+    Darwin)
+      local info; info=$(diskutil info "$VAULT" 2>/dev/null) || stop "diskutil cannot describe $VAULT, so it is not a mounted volume."
+      printf '%s\n' "$info" | grep -Eq "^[[:space:]]*Mount Point:[[:space:]]+$VAULT[[:space:]]*\$" || stop "diskutil does not report $VAULT as a mount point."
+      printf '%s\n' "$info" | grep -Eq '(FileVault|Encrypted):[[:space:]]+Yes' || stop "$VAULT is not an encrypted volume. Create the encrypted image described in docs/BACKUP_AND_RECOVERY.md."
+      [ -f "$VAULT_IMAGE" ] || stop "The encrypted image file $VAULT_IMAGE was not found (set D404_VAULT_IMAGE if you keep it elsewhere)."
+      image_mounted_at_vault || stop "$VAULT is not attached from $VAULT_IMAGE. Eject it and open D404-Backups.dmg."
+      ;;
+    *) stop "Not on a Mac: refusing to keep backups outside an encrypted macOS disk image. (The fictional-data rehearsal emulates the macOS tools; see scripts/rehearse-backup.sh.)" ;;
+  esac
   [ -f "$VAULT/.passphrase" ] || stop "$VAULT/.passphrase is missing (one-time setup step 3)."
   [ "$(perm "$VAULT/.passphrase")" = "600" ] || stop "$VAULT/.passphrase must be private: run chmod 600 $VAULT/.passphrase"
 }
@@ -75,6 +99,9 @@ start_verify_db() {
   vpsql -c "drop schema public cascade" >/dev/null   # the backup recreates it exactly
 }
 
+# Migration history and production marker of the live database (read-only): bound into the receipt.
+prod_state() { psql "$DATABASE_URL" -X -q -At -v ON_ERROR_STOP=1 -c "begin transaction read only" -c "select (select coalesce(string_agg(name, ',' order by name), '') from schema_migrations) || '|' || coalesce((select case when obj_description(to_regclass('public.settings'), 'pg_class') like 'dungeon404:production%' then 'present' end), 'none')" -c "commit"; }
+strsha() { if command -v shasum >/dev/null 2>&1; then printf '%s' "$1" | shasum -a 256 | cut -d' ' -f1; else printf '%s' "$1" | sha256sum | cut -d' ' -f1; fi; }
 prod_fp() { psql "$DATABASE_URL" -X -q -At -v ON_ERROR_STOP=1 -c "begin transaction read only" -c "$NORM" -c "$FP_SQL" -c "commit"; }
 verify_fp() { vpsql -c "begin transaction read only" -c "$NORM" -c "$FP_SQL" -c "commit"; }
 
@@ -119,24 +146,27 @@ case "$CMD" in
     SERVER=$(psql "$DATABASE_URL" -X -q -At -v ON_ERROR_STOP=1 -c "show server_version_num" | cut -c1-2)
     [ "$(major pg_dump)" -ge "$SERVER" ] || stop "pg_dump $(major pg_dump) is older than the server ($SERVER). Install postgresql@17."
     say "Dungeon 404 backup · $LABEL · $TARGET"
-    STAMP=$(date +%Y-%m-%d_%H%M); BASE="$VAULT/d404_${STAMP}_${LABEL}"
-    [ ! -e "$BASE.dump.enc" ] || stop "$(basename "$BASE").dump.enc already exists. Wait a minute and try again."
+    STAMP=$(date +%Y-%m-%d_%H%M%S); BASE="$VAULT/d404_${STAMP}_${LABEL}"
+    [ ! -e "$BASE.dump.enc" ] || stop "$(basename "$BASE").dump.enc already exists. Wait a second and try again."
     WORK="$VAULT/.work-$STAMP-$$"; mkdir -p "$WORK"
     KEEP_ON_SUCCESS="$BASE.dump.enc $BASE.dump.enc.sha256 $BASE.fp $BASE.verified.json"
-    say "• Recording the contents of every table (read-only)"
+    say "• Recording the contents of every table and the migration history (read-only)"
+    STATE=$(prod_state) || stop "Could not read schema_migrations (is this a Dungeon 404 database?)."
+    MIGS=${STATE%|*}; MARK=${STATE##*|}
     prod_fp > "$WORK/before.fp"
     say "• Dumping the database (public schema: all Dungeon 404 data)"
     pg_dump "$DATABASE_URL" -Fc --schema=public --no-owner --no-privileges -f "$WORK/backup.dump"
     prod_fp > "$WORK/after.fp"
     diff -q "$WORK/before.fp" "$WORK/after.fp" >/dev/null || stop "The database changed while the backup was running (students were active). Run it again when classes are not in session."
+    [ "$(prod_state)" = "$STATE" ] || stop "The migration history changed while the backup was running."
     say "• Encrypting"
     openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$WORK/backup.dump" -out "$BASE.dump.enc" -pass file:"$VAULT/.passphrase"
     rm -f "$WORK/backup.dump"
     printf '%s  %s\n' "$(sha "$BASE.dump.enc")" "$(basename "$BASE.dump.enc")" > "$BASE.dump.enc.sha256"
     cp "$WORK/before.fp" "$BASE.fp"
     restore_and_compare "$BASE.dump.enc" "$BASE.fp"
-    printf '{\n  "status": "verified",\n  "file": "%s",\n  "sha256": "%s",\n  "fingerprint_sha256": "%s",\n  "target": "%s",\n  "label": "%s",\n  "tables": %s,\n  "rows": %s,\n  "predates_deletions": %s,\n  "verified_at": "%s"\n}\n' \
-      "$(basename "$BASE.dump.enc")" "$(sha "$BASE.dump.enc")" "$(sha "$BASE.fp")" "$TARGET" "$LABEL" "$TABLES" "$ROWS" "$PREDATES" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$BASE.verified.json"
+    printf '{\n  "status": "verified",\n  "file": "%s",\n  "sha256": "%s",\n  "fingerprint_sha256": "%s",\n  "target": "%s",\n  "label": "%s",\n  "tables": %s,\n  "rows": %s,\n  "migrations": %s,\n  "migrations_sha256": "%s",\n  "production_marker": "%s",\n  "vault_image": "%s",\n  "predates_deletions": %s,\n  "verified_at": "%s"\n}\n' \
+      "$(basename "$BASE.dump.enc")" "$(sha "$BASE.dump.enc")" "$(sha "$BASE.fp")" "$TARGET" "$LABEL" "$TABLES" "$ROWS" "$(printf '%s' "$MIGS" | tr ',' '\n' | grep -c . || true)" "$(strsha "$MIGS")" "$MARK" "$(basename "$VAULT_IMAGE")" "$PREDATES" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$BASE.verified.json"
     VERIFIED=1
     say ""; say "BACKUP VERIFIED: $(basename "$BASE.dump.enc")"
     say "  $TABLES tables, $ROWS rows, every table's contents identical after a full restore."
@@ -165,8 +195,20 @@ case "$CMD" in
     for r in "$VAULT"/d404_*.verified.json; do [ -e "$r" ] || { say "No verified backups yet."; break; }
       say "$(basename "${r%.verified.json}")  verified $(sed -n 's/.*"verified_at": "\(.*\)".*/\1/p' "$r")  rows $(sed -n 's/.*"rows": \([0-9]*\).*/\1/p' "$r")"; done
     ;;
+  vault-check)
+    check_vault
+    say "VAULT OK: $VAULT is mounted from $(basename "$VAULT_IMAGE"), encrypted, and the passphrase file is private."
+    ;;
+  fingerprint)
+    need psql
+    [ -n "${DATABASE_URL:-}" ] || stop "DATABASE_URL is not set."
+    case "$DATABASE_URL" in *atizmtqwmhjtdhqqduya*) stop "That is the OASIS database, not Dungeon 404.";; esac
+    FPOUT=$(prod_fp) || stop "Could not read the database (read-only fingerprint)."
+    say "$(strsha "$FPOUT")"   # same as: strsha "$(cat <backup>.fp)" for a backup of this exact state
+    ;;
   cleanup)
     check_vault
+    # Top level only: pre-conversion-quarantine/ and deletions/ are never touched by this helper.
     for d in "$VAULT"/.work-*; do [ -e "$d" ] || continue
       [ -f "$d/pg/postmaster.pid" ] && pg_ctl -D "$d/pg" -m immediate stop >/dev/null 2>&1 || true
       rm -rf "$d"; say "Removed $(basename "$d")"; done

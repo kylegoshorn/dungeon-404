@@ -2,17 +2,19 @@
 # Dungeon 404 · rehearsal of the Mac backup helper (scripts/d404-backup.sh) and the student-record deletion
 # tool (scripts/student-records.ts) with FICTIONAL data on THROWAWAY PostgreSQL 17 databases (127.0.0.1 only).
 #
-#   bash scripts/rehearse-backup.sh
+#   bash scripts/rehearse-backup.sh                                                  # macOS
+#   D404_REHEARSAL_VAULT_MOUNT=/mnt/d404-vault bash scripts/rehearse-backup.sh       # Linux (a mounted, empty volume)
 #
-# Run as a normal (non-root) user with PostgreSQL 17 tools, openssl and Node 22 on PATH.
+# The vault is a real mounted volume (scripts/rehearsal-vault.sh). Run as a normal (non-root) user with PostgreSQL 17
+# tools, openssl and Node 22 on PATH.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PORT=${D404_REHEARSE_PORT:-55528}
 T=$(mktemp -d /tmp/d404-backup.XXXX)
 BASE="postgresql://postgres@127.0.0.1:$PORT"
-VAULT="$T/vault"
 PASS=0; FAIL=0
-cleanup() { pg_ctl -D "$T/pg" -m fast -w stop >/dev/null 2>&1 || true; rm -rf "$T"; }
+. "$ROOT/scripts/rehearsal-vault.sh"
+cleanup() { pg_ctl -D "$T/pg" -m fast -w stop >/dev/null 2>&1 || true; vault_teardown; rm -rf "$T"; }
 trap cleanup EXIT
 
 check() {   # $1 name, $2 expected exit (0|fail|3), $3 text the output must contain, rest: command
@@ -38,11 +40,22 @@ for d in source restored2; do sql postgres "create database $d"; done
 sql postgres "create role anon nologin; create role authenticated nologin"
 (cd "$ROOT" && DATABASE_URL="$BASE/source" node --experimental-strip-types scripts/db.ts setup >/dev/null 2>&1)
 check "fictional source database (stand-in for production)" 0 "75" sql source "select count(*) from students"
-mkdir -p "$VAULT"; openssl rand -base64 32 > "$VAULT/.passphrase"
+openssl rand -base64 32 > "$VAULT/.passphrase"
 
 echo "== backup helper: refusals =="
-check "refuses outside an encrypted image (not a Mac, no rehearsal flag)" fail "refusing to keep backups outside an encrypted image" \
-  bash -c "cd '$ROOT' && D404_VAULT='$VAULT' DATABASE_URL='$BASE/source' bash scripts/d404-backup.sh backup weekly"
+chmod 600 "$VAULT/.passphrase"
+mkdir -p "$T/plain/D404-Backups"; cp "$VAULT/.passphrase" "$T/plain/D404-Backups/"; ln -s "$VAULT" "$T/link"; : > "$T/other.dmg"
+check "refuses an ordinary folder with the expected name" fail "is an ordinary folder, not a mounted disk image" helper source "backup weekly" D404_VAULT="$T/plain/D404-Backups"
+check "refuses a symbolic link to the volume"        fail "is a symbolic link" helper source "backup weekly" D404_VAULT="$T/link"
+check "refuses when the vault is not mounted"        fail "is not mounted at" helper source "backup weekly" D404_VAULT="$T/none/D404-Backups"
+check "refuses a volume attached from another image" fail "is not attached from" helper source "backup weekly" D404_VAULT_IMAGE="$T/other.dmg"
+if [ -z "$MACIMG" ]; then
+  check "refuses an unencrypted volume"              fail "is not an encrypted volume" helper source "backup weekly" FAKE_ENCRYPTED=No
+  check "refuses a volume not attached from any image" fail "is not attached from" helper source "backup weekly" FAKE_ATTACHED=0
+  check "refuses outside macOS (no emulation)"       fail "Not on a Mac" helper source "backup weekly" PATH="${PATH#"$T/shim:"}"
+fi
+check "vault-check passes on the mounted encrypted volume" 0 "VAULT OK" helper source vault-check
+check "nothing written by the refusals"              0 "0" bash -c 'ls "$1"/d404_* 2>/dev/null | wc -l | tr -d " "' _ "$VAULT"
 chmod 644 "$VAULT/.passphrase"
 check "refuses a readable passphrase file"           fail "must be private" helper source "backup weekly"
 chmod 600 "$VAULT/.passphrase"
@@ -56,6 +69,9 @@ check "backup: encrypted, restored privately, every table's contents identical" 
 ENC=$(newest); REC="${ENC%.dump.enc}.verified.json"
 check "receipt says verified, with target and row count" 0 '"status": "verified"' cat "$REC"
 check "receipt names this database"                   0 "127.0.0.1:$PORT/source" cat "$REC"
+check "receipt records the migration history"          0 "\"migrations_sha256\": \"$(printf '%s' "$(sql source "select string_agg(name, ',' order by name) from schema_migrations")" | sha256sum | cut -c1-64)\"" cat "$REC"
+check "receipt records the production marker (none on fictional data)" 0 '"production_marker": "none"' cat "$REC"
+check "fingerprint command matches the backup's saved fingerprint (read-only)" 0 "$(printf '%s' "$(cat "${ENC%.dump.enc}.fp")" | sha256sum | cut -c1-64)" helper source fingerprint
 check "no decrypted copy or throwaway database left"  0 "0" leftovers
 check "backup file is encrypted (not a readable dump)" fail "does not appear to be a valid archive" bash -c "pg_restore -l '$ENC' 2>&1 | head -1; false"
 check "source database unchanged by the backup"      0 "$SRC_FP" fp source

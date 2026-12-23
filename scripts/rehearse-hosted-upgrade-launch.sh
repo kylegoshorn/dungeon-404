@@ -1,42 +1,56 @@
 #!/usr/bin/env bash
-# Dungeon 404 · end-to-end rehearsal of `scripts/hosted-upgrade-launch.sh` (migrations 100, 101, 102) against
-# THROWAWAY LOCAL PostgreSQL. The stand-in is production-shaped:
-#   - built like the hosted demo database was (13 files, fictional seed, fictional classroom history written with the
-#     app code of that time, then 011–014);
-#   - then brought to the 22-file release-candidate state.
-# It then checks:
-#   - the guard's refusals;
-#   - prepare / migrate, with every existing row unchanged;
-#   - repeat execution;
-#   - rollback (db/ops/rollback-100-102.sql) and forward recovery (re-applying after a rollback).
-# Never touches hosted.
+# Dungeon 404 · end-to-end rehearsal of `scripts/hosted-upgrade-launch.sh` (migrations 100, 101, 102) against THROWAWAY
+# LOCAL PostgreSQL with FICTIONAL records only. Never touches hosted.
 #
-#   bash scripts/rehearse-hosted-upgrade-launch.sh
+# The stand-in is built the way production was:
+#   - the 13-file fictional demo database and its classroom history, written with the app code of that time (b38c650);
+#   - 011–014, then the 22-file release-candidate state;
+#   - converted with the APPROVED production code (ab6e745, `npm run prod:convert`): demo records removed, fictional
+#     administrator and teacher created, production marker set;
+#   - then fictional post-conversion use: a classroom, two students and an East Time portal account (all non-demo).
+# The backup vault is a REAL mounted volume (not a folder):
+#   - on a Mac the rehearsal creates and attaches a small AES-256 encrypted disk image and uses the real diskutil/hdiutil;
+#   - on Linux (CI or a container) the caller mounts a volume and passes it as D404_REHEARSAL_VAULT_MOUNT; macOS's
+#     encryption report (diskutil/hdiutil/uname) is emulated by small stand-ins, everything else is real.
 #
-# Run as a normal (non-root) user with PostgreSQL 17 tools and Node 22 on PATH, after `npm ci`.
+#   bash scripts/rehearse-hosted-upgrade-launch.sh                                   # macOS
+#   D404_REHEARSAL_VAULT_MOUNT=/mnt/d404-vault bash scripts/rehearse-hosted-upgrade-launch.sh   # Linux, as a non-root user
+#
+# Run as a normal (non-root) user with PostgreSQL 17 tools, openssl and Node 22 on PATH, after `npm ci`.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PORT=${D404_STANDIN_PORT:-55637}
 T=$(mktemp -d /tmp/d404-launch-upgrade.XXXX)
-export D404_BACKUP_DIR="$T/backups" D404_RESTORE_PORT=$((PORT + 1))
 ADMIN="postgresql://postgres@127.0.0.1:$PORT/postgres"
-export D404_TEST_DATABASE_URL="postgresql://postgres@127.0.0.1:$PORT/standin"
 PASS=0; FAIL=0
-cleanup() { pg_ctl -D "$T/cluster" -m fast -w stop >/dev/null 2>&1 || true; rm -rf "$T"; }
+UP="$ROOT/scripts/hosted-upgrade-launch.sh"; BK="$ROOT/scripts/d404-backup.sh"; GATE="$ROOT/scripts/d404-restore-gate.sh"
+on() { printf 'postgresql://postgres@127.0.0.1:%s/%s' "$PORT" "$1"; }
+export D404_RESTORE_PORT=$((PORT + 1)) D404_VERIFY_PORT=$((PORT + 2))
+
+# ---------------------------------------------------------------- the vault: a real mounted volume
+. "$ROOT/scripts/rehearsal-vault.sh"
+cleanup() {
+  pg_ctl -D "$T/cluster" -m fast -w stop >/dev/null 2>&1 || true
+  vault_teardown; rm -rf "$T"
+}
 trap cleanup EXIT
-check() {   # $1 name, $2 expected exit (0|fail), $3 text the output must contain, rest: command
+
+check() {   # $1 name, $2 expected exit (0|fail|3), $3 text the output must contain, rest: command (stdin from $STDIN or /dev/null)
   local name=$1 want=$2 needle=$3; shift 3
-  local out rc=0; out=$("$@" 2>&1 </dev/null) || rc=$?
-  if { [ "$want" = 0 ] && [ $rc = 0 ]; } || { [ "$want" = fail ] && [ $rc != 0 ]; }; then
+  local out rc=0; out=$(printf '%s' "${STDIN:-}" | "$@" 2>&1) || rc=$?
+  if { [ "$want" = 0 ] && [ $rc = 0 ]; } || { [ "$want" = fail ] && [ $rc != 0 ]; } || { [ "$want" = 3 ] && [ $rc = 3 ]; }; then
     if printf '%s' "$out" | grep -qF -- "$needle"; then PASS=$((PASS+1)); printf '  PASS  %s\n' "$name"; return; fi
   fi
   FAIL=$((FAIL+1)); printf '  FAIL  %s (exit %s)\n%s\n' "$name" "$rc" "$(printf '%s' "$out" | tail -15 | sed 's/^/        /')"
 }
-sql() { psql "${2:-$D404_TEST_DATABASE_URL}" -X -q -At -v ON_ERROR_STOP=1 -c "$1"; }
-printf 'sleep 1.1; exec bash "%s/scripts/hosted-upgrade-launch.sh" "$@"\n' "$ROOT" > "$T/up.sh"; UP="bash $T/up.sh"
-fp() { (eval "$(sed -n '/^NEW_TABLES=/p;/^FP_ROW=/p;/^q()/p;/^die()/p;/^fingerprint() {/,/^}/p' "$ROOT/scripts/hosted-upgrade-launch.sh")"; fingerprint "$1"); }
-on() { printf 'postgresql://postgres@127.0.0.1:%s/%s' "$PORT" "$1"; }
+sql() { psql "${2:-$(on prod)}" -X -q -At -v ON_ERROR_STOP=1 -c "$1"; }
+fp() { (eval "$(sed -n '/^NEW_TABLES=/p;/^FP_ROW=/p;/^ro()/p;/^die()/p;/^fingerprint() {/,/^}/p' "$UP")"; fingerprint "$1"); }
 runner() { (cd "$ROOT" && DATABASE_URL="$1" AUTO_MIGRATE=false npm run -s db:migrate 2>/dev/null | grep '^Applied migrations:'); }
+up() { local db=$1; shift; env D404_TEST_DATABASE_URL="$(on "$db")" bash "$UP" "$@"; }
+hosted() { env -u D404_TEST_DATABASE_URL bash "$UP" "$@"; }   # hosted path: the URL is "typed" on stdin
+plaintext() { { find "$T" "$HOME/dungeon404-backups" \( -name '*.dump' -o -name 'PG_VERSION' -o -name 'restore-cluster' \) -not -path "$T/cluster/*" 2>/dev/null || true; } | wc -l | tr -d ' '; }
+leftovers() { find "$VAULT" -maxdepth 1 -name '.work-*' | wc -l | tr -d ' '; }
+qsum() { (cd "$VAULT/pre-conversion-quarantine" && find . -type f -exec shasum -a 256 {} + 2>/dev/null || find . -type f -exec sha256sum {} +) | sort | { shasum -a 256 2>/dev/null || sha256sum; } | cut -c1-64; }
 
 echo "== production-shaped stand-in: local PostgreSQL $(pg_ctl --version | grep -oE '[0-9]+' | head -1) on 127.0.0.1:$PORT =="
 initdb -D "$T/cluster" -U postgres -A trust >/dev/null
@@ -60,81 +74,213 @@ else console.log('release-candidate upgrade, applied:', (await migrate(db, '$T/m
 await db.close()
 TS
 B=$(on base22)
-mkdir "$T/b38c650"; git -c safe.directory='*' -C "$ROOT" archive b38c650 src scripts db package.json | tar -x -C "$T/b38c650"
-ln -s "$ROOT/node_modules" "$T/b38c650/node_modules"
+for c in b38c650 ab6e745; do mkdir "$T/$c"; git -c safe.directory='*' -C "$ROOT" archive $c src scripts db package.json | tar -x -C "$T/$c"; ln -s "$ROOT/node_modules" "$T/$c/node_modules"; done
 cat > "$T/seed13.ts" <<TS
 const { openDb, migrate } = await import('$T/b38c650/src/lib/db.ts')
 const { seedAll } = await import('$T/b38c650/src/lib/seed.ts')
 const db = await openDb({ url: process.argv[2] })
 console.log('13 migrations:', (await migrate(db, '$T/m13')).length); await db.tx((q: any) => seedAll(q)); await db.close()
 TS
-# The 13-file state and its fictional seed are written by the code of that time (b38c650), as on hosted.
 (cd "$T/b38c650" && node --experimental-strip-types "$T/seed13.ts" "$B" 2>&1 | grep -v NOTICE | sed 's/^/  /')
-check "fictional classroom history written at the Phase 1 state, as on hosted (Bell Work, grades, attendance, XP, transfer)" 0 "Fictional classroom fixture:" env FIXTURE_DATABASE_URL="$B" node --experimental-strip-types "$T/b38c650/scripts/activation-fixture.ts"
+check "fictional classroom history written at the Phase 1 state, as on hosted" 0 "Fictional classroom fixture:" env FIXTURE_DATABASE_URL="$B" node --experimental-strip-types "$T/b38c650/scripts/activation-fixture.ts"
 (cd "$ROOT" && node --experimental-strip-types "$T/standin.ts" phase23 "$B" 2>&1 | grep -v NOTICE | sed 's/^/  /')
 psql "$B" -X -q -c "alter table schema_migrations enable row level security" -c "revoke all on all tables in schema public from anon, authenticated" >/dev/null
 (cd "$ROOT" && node --experimental-strip-types "$T/standin.ts" rc "$B" 2>&1 | grep -v NOTICE | sed 's/^/  /')
-check "stand-in holds exactly the 22 release-candidate files" 0 "22" sql "select count(*) from schema_migrations" "$B"
-check "stand-in has fictional enrollment history (transfer) for the widened check" 0 "t" sql "select count(*) > 0 from enrollment_history" "$B"
+check "fictional demo stand-in holds exactly the 22 release-candidate files" 0 "22" sql "select count(*) from schema_migrations" "$B"
+
+psql "$ADMIN" -X -q -c "create database prod template base22" >/dev/null
+check "converted with the approved production code (ab6e745 prod:convert)" 0 "Removed fictional records" \
+  env -u AUTO_MIGRATE DATABASE_URL="$(on prod)" DEMO_MODE=false CONFIRM="CONVERT prod" INIT_ADMIN_USERNAME=rehearsal.admin INIT_ADMIN_NAME="Rehearsal Admin" \
+  INIT_TEACHER_USERNAME=rehearsal.teacher INIT_TEACHER_NAME="Rehearsal Teacher" bash -c "cd '$T/ab6e745' && node --experimental-strip-types scripts/production-db.ts convert"
+sql "with c as (insert into classrooms(name, grade, period, campaign_grade, teacher_id) select 'Fictional Seventh', '7th', '2', '7th', id from app_users where username = 'rehearsal.teacher' returning id),
+  u as (insert into app_users(role, username, display_name, is_demo) values ('student', 'fic.stu.one', 'Ada L.', false), ('student', 'fic.stu.two', 'Ben K.', false) returning id, username)
+  insert into students(user_id, classroom_id, real_name, crawler_name, first_name, last_initial)
+  select u.id, c.id, case when u.username = 'fic.stu.one' then 'Ada L' else 'Ben K' end, case when u.username = 'fic.stu.one' then 'AdaCrawler' else 'BenCrawler' end,
+         case when u.username = 'fic.stu.one' then 'Ada' else 'Ben' end, case when u.username = 'fic.stu.one' then 'L' else 'K' end from u, c" >/dev/null
+sql "insert into app_users(role, username, display_name, is_demo) values ('team_teacher', 'fic.portal', 'Portal Teacher', false)" >/dev/null
+ACK="admin=1 teacher=1 team_teacher=1 student=2"
+check "converted stand-in: 22 files, production marker, $ACK, 0 demo" 0 "22|true|$ACK|0" sql "select (select count(*) from schema_migrations) || '|' || (obj_description('public.settings'::regclass, 'pg_class') like 'dungeon404:production%') || '|' || format('admin=%s teacher=%s team_teacher=%s student=%s', count(*) filter (where role='admin'), count(*) filter (where role='teacher'), count(*) filter (where role='team_teacher'), count(*) filter (where role='student')) || '|' || count(*) filter (where is_demo) from app_users"
 [ "$FAIL" = 0 ] || { echo "Stand-in setup failed; stopping."; exit 1; }
-for d in standin at17 manual realacct rollback; do psql "$ADMIN" -X -q -c "create database $d template base22" >/dev/null; done
+for d in nomark at17 partial extra manual already demoback noadmin prodfic interrupted committed rollback; do psql "$ADMIN" -X -q -c "create database $d template prod" >/dev/null; done
+psql "$ADMIN" -X -q -c "create database realacct template base22" >/dev/null
 
-echo "== fail-closed before connecting (checkout checks) =="
-check "non-local test URL refused" fail "must point at localhost" env D404_TEST_DATABASE_URL=postgresql://postgres@db.example.com:5432/x $UP prepare
-fake() { rm -rf "$T/fake"; mkdir -p "$T/fake/scripts" "$T/fake/db"; cp "$ROOT/scripts/hosted-upgrade-launch.sh" "$T/fake/scripts/"; cp -R "$ROOT/db/migrations" "$ROOT/db/ops" "$T/fake/db/"; ln -s "$ROOT/node_modules" "$T/fake/node_modules"; }
+# Fictional quarantine with the layout of the real one: must never be read, changed, moved or deleted.
+mkdir -m 700 "$VAULT/pre-conversion-quarantine"; head -c 2048 /dev/urandom > "$VAULT/pre-conversion-quarantine/d404_2026-12-20_1530_pre-release.dump.enc"
+printf 'marker:settings none -\n' > "$VAULT/pre-conversion-quarantine/d404_2026-12-20_1530_pre-release.fp"
+printf '{\n  "status": "verified",\n  "verified_at": "2026-12-20T15:30:00Z"\n}\n' > "$VAULT/pre-conversion-quarantine/d404_2026-12-20_1530_pre-release.verified.json"
+Q0=$(qsum)
+openssl rand -base64 32 > "$VAULT/.passphrase"; chmod 600 "$VAULT/.passphrase"
+
+echo "== checkout checks (fail closed before connecting) =="
+check "non-local test URL refused" fail "must point at localhost" env D404_TEST_DATABASE_URL=postgresql://postgres@db.example.com:5432/x bash "$UP" production-preflight
+fake() { rm -rf "$T/fake"; mkdir -p "$T/fake/scripts" "$T/fake/db"; cp "$UP" "$BK" "$T/fake/scripts/"; cp -R "$ROOT/db/migrations" "$ROOT/db/ops" "$T/fake/db/"; ln -s "$ROOT/node_modules" "$T/fake/node_modules"; }
 fake; printf '\n-- edited\n' >> "$T/fake/db/migrations/102_cookbook.sql"
-check "edited launch migration refused (hash)" fail "102_cookbook.sql hash" bash "$T/fake/scripts/hosted-upgrade-launch.sh" prepare
+check "edited launch migration refused (full SHA-256)" fail "102_cookbook.sql hash" bash "$T/fake/scripts/hosted-upgrade-launch.sh" production-preflight
 fake; printf '\n-- edited\n' >> "$T/fake/db/migrations/091_ascension_row_security.sql"
-check "edited already-applied migration refused (hash)" fail "091_ascension_row_security.sql hash" bash "$T/fake/scripts/hosted-upgrade-launch.sh" prepare
+check "edited already-applied migration refused (full SHA-256)" fail "091_ascension_row_security.sql hash" bash "$T/fake/scripts/hosted-upgrade-launch.sh" production-preflight
 fake; echo "select 1;" > "$T/fake/db/migrations/103_unreviewed.sql"
-check "unapproved extra migration file refused" fail "unapproved migration file(s) present: 103_unreviewed.sql" bash "$T/fake/scripts/hosted-upgrade-launch.sh" prepare
+check "unapproved extra migration file refused" fail "unapproved migration file(s) present: 103_unreviewed.sql" bash "$T/fake/scripts/hosted-upgrade-launch.sh" production-preflight
 fake; rm "$T/fake/db/migrations/101_academic_calendar.sql"
-check "missing launch migration refused" fail "101_academic_calendar.sql is missing" bash "$T/fake/scripts/hosted-upgrade-launch.sh" prepare
+check "missing launch migration refused" fail "101_academic_calendar.sql is missing" bash "$T/fake/scripts/hosted-upgrade-launch.sh" production-preflight
 
-echo "== fail-closed on unexpected hosted history =="
+echo "== project identity (the typed connection string; refused before any connection) =="
+STDIN="postgresql://postgres.atizmtqwmhjtdhqqduya:x@aws-0-us-east-2.pooler.supabase.com:5432/postgres" check "original OASIS project refused" fail "that is the OASIS project" hosted production-preflight
+STDIN="postgresql://postgres.abcdefghijabcdefghij:x@aws-0-us-east-2.pooler.supabase.com:5432/postgres" check "wrong database project refused" fail "identifies project 'abcdefghijabcdefghij', not jlcadmjgqupqjjjfajma" hosted production-preflight
+STDIN="postgresql://postgres:jlcadmjgqupqjjjfajma@db.example.com:5432/jlcadmjgqupqjjjfajma" check "project ref only in password/path, not the host or pooler user, refused" fail "identifies project 'unknown'" hosted production-preflight
+STDIN="postgresql://postgres.jlcadmjgqupqjjjfajma:x@evil.example.com:5432/postgres" check "right pooler user on a non-Supabase host refused" fail "identifies project 'unknown'" hosted production-preflight
+STDIN="not a url" check "something that is not a connection string refused" fail "does not look like a postgres:// connection string" hosted production-preflight
+check "OASIS refused in the local test URL as well" fail "OASIS" env D404_TEST_DATABASE_URL="postgresql://postgres.atizmtqwmhjtdhqqduya@127.0.0.1:$PORT/prod" bash "$UP" production-preflight
+
+echo "== read-only preflight on the converted stand-in =="
+F0=$(fp "$(on prod)")
+check "preflight passes: 22 files, marker, staff present, 0 demo, 100–102 pending" 0 "PREFLIGHT PASSED" up prod production-preflight
+check "preflight prints the exact acknowledgement to use" 0 "ACK_ACCOUNTS=\"$ACK\"" up prod production-preflight
+check "preflight wrote nothing (every table identical, still 22 files)" 0 "same|22" bash -c '[ "$1" = "$2" ] && printf "same|%s" "$(psql "$3" -X -At -c "select count(*) from schema_migrations")"' _ "$F0" "$(fp "$(on prod)")" "$(on prod)"
+check "every database check runs in a READ ONLY transaction" 0 'begin transaction read only' grep -F -m1 -o 'begin transaction read only' "$UP"
+
+echo "== unexpected states are refused (fail closed) =="
+sql "comment on table settings is null" "$(on nomark)"
+check "missing production conversion marker" fail "production conversion marker (dungeon404:production on the settings table) is missing" up nomark production-preflight
+check "unconverted fictional demo database (no marker)" fail "marker" up base22 production-preflight
 sql "delete from schema_migrations where name in ('015_bell_guidance_history.sql','016_non_bell_attendance.sql','080_student_pin_policy.sql','090_ascension_progression.sql','091_ascension_row_security.sql')" "$(on at17)"
-check "17-file history refused with the step-1 instruction" fail "still at the 17-file baseline" env D404_TEST_DATABASE_URL="$(on at17)" $UP prepare
+check "unexpected migration state: 17-file history" fail "still at the 17-file baseline" up at17 production-preflight
+sql "insert into schema_migrations(name) values ('100_student_registration.sql')" "$(on partial)"
+check "unexpected migration state: only part of 100–102 recorded" fail "only part of 100–102 is recorded" up partial production-preflight
+sql "insert into schema_migrations(name) values ('099_unknown.sql')" "$(on extra)"
+check "unexpected migration state: unknown extra migration recorded" fail "not exactly the 22 release-candidate files" up extra production-preflight
 psql "$(on manual)" -X -q -c "create table cookbook_notes(id uuid primary key)" -c "alter table cookbook_notes enable row level security" >/dev/null
-check "unrecorded manual object refused" fail "without a recorded migration" env D404_TEST_DATABASE_URL="$(on manual)" $UP prepare
+check "unexpected schema: a 100–102 table exists without a recorded migration" fail "without a recorded migration" up manual production-preflight
+runner "$(on already)" >/dev/null
+check "already upgraded (25 files): nothing to apply, points to production-verify" fail "already recorded (25 files)" up already production-preflight
+sql "insert into app_users(role, username, display_name, is_demo) values ('teacher', 'demo.teacher', 'Demo Teacher', true)" "$(on demoback)"
+check "unexpected account state: a demo account in the converted database" fail "fictional demo account(s) found in the converted database" up demoback production-preflight
+sql "update app_users set active = false where role = 'admin'" "$(on noadmin)"
+check "unexpected account state: no active administrator" fail "at least one active administrator" up noadmin production-preflight
+check "prepare without ACK_ACCOUNTS stops and names the counts" fail "ACK_ACCOUNTS=\"$ACK\"" up prod production-prepare
+check "prepare with mismatched ACK_ACCOUNTS stops" fail "but the database has" env ACK_ACCOUNTS="admin=1 teacher=1 team_teacher=0 student=0" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+check "refusals changed nothing (prod still 22 files, every table identical)" 0 "same|22" bash -c '[ "$1" = "$2" ] && printf "same|%s" "$(psql "$3" -X -At -c "select count(*) from schema_migrations")"' _ "$F0" "$(fp "$(on prod)")" "$(on prod)"
+
+echo "== fictional-database guard preserved =="
+check "fictional mode refuses the converted (marked) database" fail "carries the production conversion marker" up prodfic prepare
 sql "update app_users set is_demo = false where id = (select id from app_users where role = 'student' order by id limit 1)" "$(on realacct)"
-check "non-demo account refused" fail "non-demo account(s) found" env D404_TEST_DATABASE_URL="$(on realacct)" $UP prepare
-check "refusals changed nothing (still 22 recorded, no new tables)" 0 "22|0" sql "select (select count(*) from schema_migrations) || '|' || (select count(*) from pg_tables where tablename like 'cookbook_%' or tablename like 'academic_%' or tablename like '%registration%')" "$(on realacct)"
+check "fictional mode still refuses a real (non-demo) account" fail "non-demo account(s) found" up realacct prepare
+check "migrate refused without a prepare" fail "no successful prepare run" up prod production-migrate
+psql "$ADMIN" -X -q -c "create database fic template base22" >/dev/null
+check "fictional mode still works on a fictional demo database (vault backup + private rehearsal)" 0 "PREPARE PASSED" up fic prepare
+check "fictional receipt records no production marker" 0 '"production_marker": "none"' bash -c 'cat "$(ls -t "$1"/d404_*.verified.json | head -1)"' _ "$VAULT"
+check "production migrate refuses a prepare made in fictional mode" fail "made in fictional mode" up prod production-migrate
 
-echo "== launch upgrade from the 22-file state =="
-check "migrate refused without a prepare" fail "no successful 'prepare' run" $UP migrate
-check "prepare (checks, backup, restore match, rehearsal incl. repeat run)" 0 "PREPARE PASSED" $UP prepare
-R=$(ls -1d "$D404_BACKUP_DIR"/run-* | tail -1)
-check "rehearsal applied exactly the three files" 0 "rehearsal: applied exactly 100, 101, 102; none of the 22 earlier migrations ran again" cat "$R/report.txt"
-check "rehearsal: repeat run applied nothing" 0 "rehearsal: repeat run applies nothing" cat "$R/report.txt"
-check "prepare left the stand-in untouched" 0 "22" sql "select count(*) from schema_migrations"
-sql "update bell_responses set response = response || '.' where id = (select id from bell_responses order by id limit 1)"
-check "migrate refused after a content-only edit" fail "hosted data changed since the verified backup" $UP migrate
-sql "update bell_responses set response = left(response, length(response) - 1) where id = (select id from bell_responses order by id limit 1)"
-H0=$(fp "$D404_TEST_DATABASE_URL")
+echo "== encrypted vault enforcement (C2) =="
+export ACK_ACCOUNTS="$ACK"
+N0=$(ls "$VAULT"/d404_* 2>/dev/null | wc -l | tr -d ' ')
+mkdir -p "$T/plain/D404-Backups"; openssl rand -base64 32 > "$T/plain/D404-Backups/.passphrase"; chmod 600 "$T/plain/D404-Backups/.passphrase"
+check "plain folder with the expected name refused (not a mounted volume)" fail "is an ordinary folder, not a mounted disk image" env D404_VAULT="$T/plain/D404-Backups" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+ln -s "$VAULT" "$T/linkvault"
+check "symbolic link to the volume refused" fail "is a symbolic link" env D404_VAULT="$T/linkvault" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+check "vault not mounted refused" fail "is not mounted at" env D404_VAULT="$T/nothing/D404-Backups" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+if [ -z "$MACIMG" ]; then
+  check "unencrypted volume refused" fail "is not an encrypted volume" env FAKE_ENCRYPTED=No D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+  check "volume not attached from the encrypted image refused" fail "is not attached from" env FAKE_ATTACHED=0 D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+  check "not on a Mac: refused outright (no emulation)" fail "Not on a Mac" env PATH="${PATH#"$T/shim:"}" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+fi
+: > "$T/other.dmg"
+check "wrong disk image file refused" fail "is not attached from" env D404_VAULT_IMAGE="$T/other.dmg" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+check "missing disk image file refused" fail "was not found" env D404_VAULT_IMAGE="$T/missing.dmg" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-prepare
+chmod 644 "$VAULT/.passphrase"
+check "readable passphrase file refused" fail "must be private" up prod production-prepare
+chmod 600 "$VAULT/.passphrase"
+check "vault refusals wrote no backup anywhere" 0 "$N0|0" bash -c 'printf "%s|%s" "$(ls "$1"/d404_* 2>/dev/null | wc -l | tr -d " ")" "$2"' _ "$VAULT" "$(plaintext)"
+check "vault-check passes on the mounted encrypted volume" 0 "VAULT OK" bash "$BK" vault-check
+
+echo "== prepare: verified encrypted backup + rehearsal on a private copy, all inside the vault =="
+check "prepare passes" 0 "PREPARE PASSED" up prod production-prepare
+R=$(ls -1d "$VAULT"/launch-upgrade/run-* | tail -1); REC="$VAULT/$(sed -n 's/^receipt=//p' "$R/PREPARED")"; ENC="${REC%.verified.json}.dump.enc"
+check "the backup is encrypted (not a readable dump)" fail "valid archive" bash -c "pg_restore -l '$ENC' 2>&1 | head -1; false"
+check "receipt binds the database"            0 "\"target\": \"127.0.0.1:$PORT/prod\"" cat "$REC"
+check "receipt binds the migration state (22 files)" 0 "\"migrations\": 22," cat "$REC"
+check "receipt binds the production marker"    0 "\"production_marker\": \"present\"" cat "$REC"
+check "rehearsal applied exactly 100–102 on the private copy" 0 "rehearsal: applied exactly 100, 101, 102" cat "$R/report.txt"
+check "rehearsal: rollback of empty tables returns the exact state; forward recovery verified" 0 "rehearsal forward recovery: every existing table identical" cat "$R/report.txt"
+check "private copy listened on no network address and was deleted" 0 "private copy stopped and deleted" cat "$R/report.txt"
+check "no work folder, decrypted dump or database cluster left in the vault" 0 "0" leftovers
+check "no plaintext dump or restore cluster anywhere outside the vault" 0 "0" plaintext
+check "prepare left the database untouched (22 files, every table identical)" 0 "same|22" bash -c '[ "$1" = "$2" ] && printf "same|%s" "$(psql "$3" -X -At -c "select count(*) from schema_migrations")"' _ "$F0" "$(fp "$(on prod)")" "$(on prod)"
+
+echo "== migrate refuses an unverified or mismatched backup =="
+cp "$REC" "$T/rec.bak"; cp "$ENC" "$T/enc.bak"
+sed -i.x 's/"target": "[^"]*"/"target": "127.0.0.1:1\/other"/' "$REC"; rm -f "$REC.x"
+check "receipt for another database refused" fail "the receipt is for 127.0.0.1:1/other" up prod production-migrate
+cp "$T/rec.bak" "$REC"; sed -i.x 's/"migrations": 22,/"migrations": 25,/' "$REC"; rm -f "$REC.x"
+check "receipt taken at a different migration state refused" fail "different migration state" up prod production-migrate
+cp "$T/rec.bak" "$REC"; sed -i.x 's/"production_marker": "present"/"production_marker": "none"/' "$REC"; rm -f "$REC.x"
+check "receipt without the production marker refused" fail "production marker is 'none'" up prod production-migrate
+cp "$T/rec.bak" "$REC"; sed -i.x 's/"status": "verified"/"status": "pending"/' "$REC"; rm -f "$REC.x"
+check "receipt that does not say verified refused" fail "does not say verified" up prod production-migrate
+cp "$T/rec.bak" "$REC"; sed -i.x 's/"verified_at": "[^"]*"/"verified_at": "2026-01-01T00:00:00Z"/' "$REC"; rm -f "$REC.x"
+check "receipt older than 24 hours refused" fail "more than 24 hours old" up prod production-migrate
+cp "$T/rec.bak" "$REC"; printf 'X' | dd of="$ENC" bs=1 seek=100 count=1 conv=notrunc 2>/dev/null
+check "changed encrypted backup refused" fail "does not match its receipt" up prod production-migrate
+cp "$T/enc.bak" "$ENC"; mv "$REC" "$T/rec.away"
+check "missing receipt refused" fail "not found in the vault" up prod production-migrate
+mv "$T/rec.away" "$REC"
+sql "update app_users set display_name = display_name || '.' where username = 'rehearsal.teacher'"
+check "database changed since the verified backup refused" fail "changed since the verified backup" up prod production-migrate
+sql "update app_users set display_name = left(display_name, length(display_name) - 1) where username = 'rehearsal.teacher'"
+STDIN="MIGRATE jlcadmjgqupqjjjfajma" check "wrong typed confirmation refused; nothing applied" fail "confirmation not typed" up prod production-migrate
+check "account acknowledgement changed since prepare refused" fail "but the database has" env ACK_ACCOUNTS="admin=1 teacher=1 team_teacher=1 student=3" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-migrate
+check "every refusal changed nothing (22 files, every table identical)" 0 "same|22" bash -c '[ "$1" = "$2" ] && printf "same|%s" "$(psql "$3" -X -At -c "select count(*) from schema_migrations")"' _ "$F0" "$(fp "$(on prod)")" "$(on prod)"
+
+echo "== migrate (post-conversion production mode) =="
 A0=$(sql "select string_agg(name || '@' || applied_at, ',' order by name) from schema_migrations")
-check "prepare again" 0 "PREPARE PASSED" $UP prepare
-check "migrate (applies 100, 101, 102 and verifies)" 0 "LAUNCH MIGRATION APPLIED AND VERIFIED (25 migrations)" $UP migrate
-check "every existing table identical after the upgrade (contents, row by row)" 0 "same" bash -c '[ "$1" = "$2" ] && [ -n "$1" ] && echo same' _ "$H0" "$(fp "$D404_TEST_DATABASE_URL")"
-check "the 22 earlier rows of schema_migrations untouched (not run again)" 0 "same" bash -c '[ "$1" = "$2" ] && [ -n "$1" ] && echo same' _ "$A0" "$(sql "select string_agg(name || '@' || applied_at, ',' order by name) from schema_migrations where name < '100'")"
-check "repeat execution: the app runner applies nothing more" 0 "(none pending)" runner "$D404_TEST_DATABASE_URL"
-check "repeat execution: the migration SQL itself is safe to run again where it is written idempotently (101, 102)" 0 "ok" bash -c "psql '$D404_TEST_DATABASE_URL' -X -q -v ON_ERROR_STOP=1 -f '$ROOT/db/migrations/101_academic_calendar.sql' -f '$ROOT/db/migrations/102_cookbook.sql' >/dev/null && echo ok"
-check "a registration enrollment reason is now accepted" 0 "registration" sql "begin; insert into enrollment_history(student_id, classroom_id, reason, ended_at) select user_id, classroom_id, 'registration', now() from students limit 1 returning reason; rollback;"
-check "migrate refused on a used prepare" fail "already used" $UP migrate
-check "prepare refused once upgraded (history is no longer the 22-file state)" fail "expected exactly the 22 release-candidate files" $UP prepare
+STDIN="MIGRATE local-test" check "migrate applies 100, 101, 102 and verifies" 0 "LAUNCH MIGRATION APPLIED AND VERIFIED (25 migrations)" up prod production-migrate
+check "every existing table identical after the upgrade (row by row, credentials included)" 0 "same" bash -c '[ "$1" = "$2" ] && [ -n "$1" ] && echo same' _ "$F0" "$(fp "$(on prod)")"
+check "the 22 earlier schema_migrations rows untouched" 0 "same" bash -c '[ "$1" = "$2" ] && echo same' _ "$A0" "$(sql "select string_agg(name || '@' || applied_at, ',' order by name) from schema_migrations where name < '100'")"
+check "accounts unchanged and still no demo account" 0 "$ACK|0" sql "select format('admin=%s teacher=%s team_teacher=%s student=%s', count(*) filter (where role='admin'), count(*) filter (where role='teacher'), count(*) filter (where role='team_teacher'), count(*) filter (where role='student')) || '|' || count(*) filter (where is_demo) from app_users"
+check "production marker survived" 0 "t" sql "select obj_description('public.settings'::regclass, 'pg_class') like 'dungeon404:production%'"
+check "repeat migrate refused (prepare already used)" fail "already used" up prod production-migrate
+check "prepare refused once upgraded" fail "already recorded (25 files)" up prod production-prepare
+check "production-verify passes (read-only)" 0 "VERIFY PASSED" up prod production-verify
+check "production-verify with different expected counts fails" fail "but the database has" env ACK_ACCOUNTS="admin=2 teacher=1 team_teacher=1 student=2" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-verify
 
-echo "== rollback and forward recovery (on a separate copy) =="
-RB=$(on rollback)
-RB0=$(fp "$RB")
-check "launch migrations applied to the rollback copy" 0 "100_student_registration.sql" runner "$RB"
-sql "insert into academic_semesters(owner_id, name, starts_on, ends_on) select id, 'Fictional semester', '2027-01-05', '2027-05-28' from app_users where username = 'demo.teacher'" "$RB" || true
-check "rollback refused while the new tables hold data (no silent loss)" fail "launch tables hold data" psql "$RB" -X -q -v ON_ERROR_STOP=1 -f "$ROOT/db/ops/rollback-100-102.sql"
-sql "delete from academic_semesters" "$RB"
-check "rollback of empty new tables succeeds" 0 "ROLLBACK 100-102 DONE" psql "$RB" -X -q -v ON_ERROR_STOP=1 -f "$ROOT/db/ops/rollback-100-102.sql"
-check "after rollback: 22 migrations, no new tables, every original row identical" 0 "22|0|same" bash -c 'printf "%s|%s|" "$(psql "$1" -X -At -c "select count(*) from schema_migrations")" "$(psql "$1" -X -At -c "select count(*) from pg_tables where tablename in ($2)")"; [ "$3" = "$4" ] && echo same' _ "$RB" "$(sed -n 's/^NEW_TABLES="\(.*\)"/\1/p' "$ROOT/scripts/hosted-upgrade-launch.sh")" "$RB0" "$(fp "$RB")"
-check "forward recovery: the runner re-applies exactly 100, 101, 102" 0 "100_student_registration.sql, 101_academic_calendar.sql, 102_cookbook.sql" runner "$RB"
-check "forward recovery: 25 migrations, originals still identical" 0 "25|same" bash -c 'printf "%s|" "$(psql "$1" -X -At -c "select count(*) from schema_migrations")"; [ "$2" = "$3" ] && echo same' _ "$RB" "$RB0" "$(fp "$RB")"
+echo "== interrupted migration =="
+check "prepare (interrupted copy)" 0 "PREPARE PASSED" up interrupted production-prepare
+( psql "$(on interrupted)" -X -q -c "select pg_advisory_lock(404001)" -c "select pg_sleep(120)" >/dev/null 2>&1 ) & HOLD=$!
+sleep 1
+( printf 'MIGRATE local-test\n' | D404_TEST_DATABASE_URL="$(on interrupted)" setsid bash "$UP" production-migrate > "$T/interrupted.log" 2>&1 ) & MIG=$!
+for _ in $(seq 1 120); do [ "$(sql "select count(*) from pg_locks where locktype = 'advisory' and not granted" "$(on interrupted)")" -ge 1 ] && break; sleep 0.5; done
+pkill -TERM -f "hosted-upgrade-launch.sh production-migrate" 2>/dev/null || true
+sleep 0.5; pkill -KILL -f "scripts/db.ts migrate" 2>/dev/null || true; wait $MIG 2>/dev/null || true
+kill $HOLD 2>/dev/null || true; wait $HOLD 2>/dev/null || true
+sql "select pg_terminate_backend(pid) from pg_stat_activity where datname = 'interrupted' and pid <> pg_backend_pid()" "$(on interrupted)" >/dev/null || true
+RI=$(ls -1d "$VAULT"/launch-upgrade/run-* | tail -1)
+check "interrupted run left the marker file and committed nothing (22 files, no new tables)" 0 "MIGRATING|22|0" bash -c '[ -f "$1/MIGRATING" ] && printf "MIGRATING|%s|%s" "$(psql "$2" -X -At -c "select count(*) from schema_migrations")" "$(psql "$2" -X -At -c "select count(*) from pg_tables where tablename like '"'"'cookbook_%'"'"'")"' _ "$RI" "$(on interrupted)"
+STDIN="MIGRATE local-test" check "rerun detects the discarded attempt and completes safely" 0 "interrupted before its transaction committed" up interrupted production-migrate
+check "…and the upgrade is complete and verified" 0 "LAUNCH MIGRATION APPLIED AND VERIFIED" cat "$RI/report.txt"
+check "prepare (committed copy)" 0 "PREPARE PASSED" up committed production-prepare
+RC=$(ls -1d "$VAULT"/launch-upgrade/run-* | tail -1); runner "$(on committed)" >/dev/null; touch "$RC/MIGRATING"
+check "a run interrupted after commit is verified, not re-applied" 0 "Nothing was re-applied" up committed production-migrate
 
-echo ""; echo "== report of the final migrate (as the teacher would see it) =="
-R2=$(ls -1d "$D404_BACKUP_DIR"/run-* | tail -1); grep -E '✔|Applied|APPLIED' "$R2/report.txt" | tail -16 | sed 's/^/  /' || true
+echo "== rollback safety and the restore gate =="
+check "rollback-check: SAFE right after the upgrade (new tables empty)" 0 "ROLLBACK SAFE" up prod rollback-check
+sql "insert into academic_semesters(owner_id, name, starts_on, ends_on) select id, 'Fictional semester', '2027-01-05', '2027-05-28' from app_users where username = 'rehearsal.teacher'"
+check "rollback-check: UNSAFE once live data exists (exit 3)" 3 "ROLLBACK UNSAFE: academic_semesters=1" up prod rollback-check
+check "unsafe rollback refused by the rollback script itself (no silent loss)" fail "launch tables hold data" psql "$(on prod)" -X -q -v ON_ERROR_STOP=1 -f "$ROOT/db/ops/rollback-100-102.sql"
+check "data intact after the refused rollback" 0 "1|25" sql "select (select count(*) from academic_semesters) || '|' || (select count(*) from schema_migrations)"
+check "restore gate refuses the quarantined pre-conversion backup" fail "REFUSED" bash "$GATE" "$VAULT/pre-conversion-quarantine/d404_2026-12-20_1530_pre-release.dump.enc"
+check "restore gate passes the post-conversion pre-release backup" 0 "RESTORE GATE PASSED" bash "$GATE" "$ENC"
+RB=$(on rollback); RB0=$(fp "$RB"); runner "$RB" >/dev/null
+check "rollback of empty new tables (separate copy) succeeds" 0 "ROLLBACK 100-102 DONE" psql "$RB" -X -q -v ON_ERROR_STOP=1 -f "$ROOT/db/ops/rollback-100-102.sql"
+check "after rollback: 22 files and every original row identical" 0 "22|same" bash -c 'printf "%s|" "$(psql "$1" -X -At -c "select count(*) from schema_migrations")"; [ "$2" = "$3" ] && echo same' _ "$RB" "$RB0" "$(fp "$RB")"
+check "forward recovery re-applies exactly 100, 101, 102" 0 "100_student_registration.sql, 101_academic_calendar.sql, 102_cookbook.sql" runner "$RB"
+
+echo "== quarantine and cleanliness =="
+check "pre-conversion-quarantine untouched (same files, same bytes)" 0 "$Q0" qsum
+check "no plaintext dump or cluster anywhere outside the vault" 0 "0" plaintext
+check "no leftover work folders in the vault" 0 "0" leftovers
+check "nothing written to ~/dungeon404-backups" 0 "absent" bash -c '[ -e "$HOME/dungeon404-backups" ] && echo present || echo absent'
+check "d404-backup cleanup leaves the quarantine alone" 0 "$Q0" bash -c "bash '$BK' cleanup >/dev/null && cd '$VAULT/pre-conversion-quarantine' && (find . -type f -exec sha256sum {} + 2>/dev/null || find . -type f -exec shasum -a 256 {} +) | sort | (sha256sum 2>/dev/null || shasum -a 256) | cut -c1-64"
+
+echo ""; echo "== the final production migrate report (as the teacher would see it) =="
+grep -E '✔|Applied|APPLIED' "$R/report.txt" | tail -14 | sed 's/^/  /' || true
 echo ""; echo "Launch upgrade (100–102) rehearsal: $PASS passed, $FAIL failed."
 [ "$FAIL" = 0 ]
