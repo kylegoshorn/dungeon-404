@@ -13,7 +13,9 @@
       "feature/auth-p2f-implementation": false,
       "feature/ascension-release-readiness": false,
       "feature/january-release-candidate": false,
-      "feature/classroom-experience-launch": false
+      "feature/classroom-experience-launch": false,
+      "feature/premium-unified-experience": false,
+      "feature/classroom-acceptance-polish": false
     }
   }
 }
