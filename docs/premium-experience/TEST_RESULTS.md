@@ -1,3 +1,16 @@
+# Final release corrections: test results (December 23, 2026)
+The full post-correction regression, the counts and the negative tests are in **`FINAL_CORRECTIONS.md` § Regression results**.
+- PGlite: 621 tests, 543 / 0 / 70 / 8.
+- PostgreSQL 17: 621 tests, 591 / 0 / 22 / 8.
+- Browser matrix: 76 / 76 on the first pass.
+- Launch rehearsal: 104 / 104.
+- Backup rehearsal: 53 / 53.
+- tsc clean, build success, audit 0.
+
+Every browser result is emulation, not a physical iPad.
+
+---
+
 # Premium Experience Sprint: test results (December 22, 2026)
 
 **Emulation vs physical:**

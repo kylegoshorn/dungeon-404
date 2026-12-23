@@ -1,3 +1,25 @@
+# Final mandatory release corrections — handoff (December 23, 2026)
+
+Branch `feature/premium-unified-experience`, continued from the reviewed checkpoint `c3227fa`. The preserved checkpoints `2471c04` and `ab6e745` are untouched.
+
+**Not merged. Not deployed.** No hosted database access, credentials, real student data or quarantine access. The final commit SHA is the branch head, recorded in the delta package's `PACKAGE_INFO.txt`.
+
+| Closure | Where |
+|---|---|
+| C1 / C2 / H1 / M1 / M2 closure matrix, exact migration hashes, regression counts, negative tests | `docs/premium-experience/FINAL_CORRECTIONS.md` |
+| Mac Terminal runbook (10 steps; production is already converted at 22 migrations; only 100–102 remain) | `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md` |
+| Exact read-only hosted preflight | `bash scripts/hosted-upgrade-launch.sh production-preflight` and `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f db/ops/launch-preflight-readonly.sql` |
+| Local acceptance, fictional accounts, physical iPad over home Wi‑Fi | `docs/premium-experience/LOCAL_ACCEPTANCE_MAC_IPAD.md` (`LAN=1 scripts/rehearsal-sandbox.sh …`) |
+| Physical checklist (Home before Jan 4 / School Jan 4 / Mandatory before Jan 5) | `docs/premium-experience/PHYSICAL_ACCEPTANCE_CHECKLIST.md` |
+| Deployment facts and rollback | `docs/classroom-experience/DEPLOYMENT.md`, `PRODUCTION_MIGRATION_100_102.md` |
+| Fresh screenshots (Teach Live desktop/iPad, populated Cookbook, LAN sandbox) | `docs/premium-experience/screenshots/final-corrections/` |
+
+**Gates that still need the teacher's explicit authorization:**
+- the hosted preflight, backup and migration;
+- the deployment.
+
+---
+
 # Premium Experience Sprint — handoff (December 22, 2026)
 
 Branch `feature/premium-unified-experience`, started from the preserved functional checkpoint
