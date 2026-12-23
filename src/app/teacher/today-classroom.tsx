@@ -23,6 +23,7 @@ import { currentPhase } from '@/lib/classroom/phase'
 import './today-classroom.css'
 import '@/components/mission-timer.css'
 import './curriculum/curriculum.css'
+import {punctualitySql} from '@/lib/bell-work/punctuality'
 
 const fmtDay = (d: string | null) => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'No date'
 
@@ -40,7 +41,7 @@ export async function TodayClassroom({ db, user, classes, cls, base = '/teacher'
   const [session] = bell ? await db.query('select id, deadline, closes_at, opens_at, snapshot from bell_sessions where classroom_id=$1 and instructional_date=$2', [cls.id, day]) : []
   const [counts] = session ? await db.query(`select count(*)::int as enrolled,
       count(a.id) filter (where a.status is not null)::int as submitted,
-      count(a.id) filter (where a.status='late')::int as late,
+      count(a.id) filter (where ${punctualitySql()}='late')::int as late,
       count(*) filter (where r.disposition<>'required')::int as excused
       ${attendance ? `, count(at.student_id) filter (where at.status='absent')::int as absent, count(at.student_id) filter (where at.status='late arrival')::int as tardy, count(at.student_id) filter (where at.status='present')::int as present` : ''}
     from bell_roster r left join bell_responses a on a.session_id=r.session_id and a.student_id=r.student_id

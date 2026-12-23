@@ -91,10 +91,13 @@ test('reviewed late enrollment and departures; forged or stale decisions are ref
     const [newcomer] = await db.query('select user_id from students where classroom_id=$1 limit 1', [other.id])
     const [leaver, responder] = await db.query('select student_id from bell_roster where session_id=$1 order by student_id limit 2', [sessionId])
     await db.tx(q => submitBell(q, { id: responder.student_id, role: 'student' } as SessionUser, sessionId, 'done', 0))
+    // Joining open Bell Work is automatic (bell-eligibility.test.ts). The review covers a day that had already closed.
+    await db.query("update bell_sessions set opens_at=now()-interval '3 hours', deadline=now()-interval '2 hours', closes_at=now()-interval '1 hour' where id=$1", [sessionId])
     await db.tx(q => transferStudents(q, admin, [newcomer.user_id], cls.id))
     await db.tx(q => transferStudents(q, admin, [leaver.student_id, responder.student_id], other.id))
 
-    // Nothing happened automatically.
+    await openNow(db, sessionId)
+    // Nothing happened automatically for the closed day.
     const [none] = await db.query('select count(*)::int n from bell_roster where session_id=$1 and student_id=$2', [sessionId, newcomer.user_id])
     assert.equal(none.n, 0)
     const review = await enrollmentReview(db, teacher, sessionId)

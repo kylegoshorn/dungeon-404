@@ -5,6 +5,7 @@
 // The achievements ship in 'review' status: none can be earned until an administrator publishes them.
 import type { Queryable } from '../db.ts'
 import { j } from '../db.ts'
+import { punctualitySql } from './punctuality.ts'
 
 export type BellKey = 'first-signal' | 'on-time-streak' | 'full-week' | 'world-complete' | 'quarter-complete' | 'makeup-recovery'
 type Def = { id: string; key: BellKey; name: string; rarity: string; description: string; condition: string; announce: string; glyph: string; color: string }
@@ -46,8 +47,8 @@ export async function bellRecognition(q: Queryable, studentId: string): Promise<
   const out = new Set<BellKey>()
   const [d] = await q.query<{ credited: number; on_time: number; makeup: number }>(
     `select count(*)::int as credited,
-       count(*) filter (where r.status = 'on time' and ro.disposition = 'required')::int as on_time,
-       count(*) filter (where r.status = 'makeup submitted' and ro.makeup_id is not null
+       count(*) filter (where ${punctualitySql('r')} = 'on time' and ro.disposition = 'required')::int as on_time,
+       count(*) filter (where ${punctualitySql('r')} = 'makeup submitted' and ro.makeup_id is not null
          and (ro.technical_problem or exists (select 1 from bell_attendance a where a.session_id = r.session_id and a.student_id = r.student_id and a.status = 'absent')))::int as makeup
      from bell_responses r join bell_roster ro on ro.session_id = r.session_id and ro.student_id = r.student_id ${CREDITED}
      where r.student_id = $1 and ${CLEAR}`, [studentId])

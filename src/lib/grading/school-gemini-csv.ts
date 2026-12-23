@@ -3,6 +3,7 @@
 // only: sixth grade uses Typing.com and is graded outside Dungeon 404, so its rows are never exported.
 import type { StudentWeek } from './ledger.ts'
 import { exportName } from '../identity.ts'
+import { decidingRevision } from '../bell-work/punctuality.ts'
 
 export { demoNameParts } from '../identity.ts'
 export const SCHOOL_GEMINI_HEADER = 'Date,Timestamp,First_Name,Last_Initial,Grade,Period,Status,Prompt,Response'
@@ -29,9 +30,9 @@ type Candidate = { key: string; time: number; values: string[] }
 const SUBMITTED = ['on time', 'late', 'makeup submitted']
 
 /**
- * On Time / Late for the exported revision. A make-up is judged against the make-up deadline the teacher
+ * On Time / Late for the exported day. A make-up is judged against the make-up deadline the teacher
  * set (stored on each revision), not the original class deadline: a make-up turned in by its own deadline is
- * On Time. Ordinary submissions keep the status the server recorded at submission time.
+ * On Time. Ordinary submissions keep the punctuality of the FIRST submission; a revision never changes it.
  */
 export function timingStatus(status: string, submittedAt: string, deadline: string | null | undefined): 'On Time' | 'Late' {
   if (status === 'on time') return 'On Time'
@@ -62,16 +63,19 @@ export function schoolGeminiCsv(weeks: ExportWeek[]) {
       const latest = d.revisions.find(v => v.revision === d.revision)
       if (d.revision > 1 && !latest) throw new Error('Latest revision is missing; review the submission before exporting')
       const response = latest ? latest.response : d.response
-      const timestamp = latest?.submitted_at ?? (d.revision > 1 ? d.revisedAt : d.submittedAt)
-      const timing = latest?.status ?? d.status
-      if (!timestamp || !SUBMITTED.includes(timing)) throw new Error('Invalid latest submission status')
+      const latestAt = latest?.submitted_at ?? (d.revision > 1 ? d.revisedAt : d.submittedAt)
+      // Response = the latest answer (what gets graded). Status and Timestamp = the submission that decided
+      // punctuality, so the two columns always agree. The weekly workbook carries both timestamps.
+      const first = decidingRevision(d.status, d.revisions)
+      const timestamp = first?.submitted_at ?? d.submittedAt
+      if (!timestamp || !latestAt) throw new Error('Invalid latest submission status')
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) throw new Error('Invalid instructional date')
-      const status = timingStatus(timing, timestamp, latest?.deadline ?? d.deadline)
+      const status = timingStatus(d.status, timestamp, first?.deadline ?? d.deadline)
       const { firstName, lastInitial } = exportName({ firstName: g.firstName, lastInitial: g.lastInitial, realName: g.name, isDemo: g.isDemo ?? false })
       const key = g.studentId + '|' + d.date
       const values = [d.date, schoolTimestamp(timestamp), firstName, lastInitial, grade,
         String(Number(g.period)), status, d.question, response]
-      const candidate = { key, time: Date.parse(timestamp), values }
+      const candidate = { key, time: Date.parse(latestAt), values }
       const previous = chosen.get(key)
       if (previous?.time === candidate.time && JSON.stringify(previous.values) !== JSON.stringify(values)) {
         throw new Error('Multiple conflicting submissions at the same time; teacher review required')

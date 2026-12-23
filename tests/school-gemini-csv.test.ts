@@ -25,15 +25,16 @@ test('UTF-8, commas, doubled quotes, line breaks and raw formula-like text', () 
   assert.ok(csv.includes('"選擇, ""A""","=1+1\n你好, ""yes"""'))
   assert.equal(Buffer.from(csv, 'utf8').toString('utf8'), csv)
 })
-test('latest revision owns text, timestamp and status; original never exported separately', () => {
-  const revised = day({ status: 'late', revision: 2, response: 'final', revisedAt: '2026-12-14T13:15:22Z',
+test('latest revision owns the text; the first submission owns timestamp and status; original text never exported', () => {
+  const revised = day({ status: 'on time', revision: 2, response: 'final', revisedAt: '2026-12-14T13:15:22Z',
     revisions: [
       { revision: 1, response: 'old answer', submitted_at: '2026-12-14T13:12:04Z', status: 'on time', deadline: '2026-12-14T13:14:00Z' },
       { revision: 2, response: 'final', submitted_at: '2026-12-14T13:15:22Z', status: 'late', deadline: '2026-12-14T13:14:00Z' },
     ] })
   const csv = schoolGeminiCsv([week({ days: [day(), revised] })])
   assert.equal(csv.split('\r\n').length, 3)
-  assert.ok(csv.includes('08:15:22,Hadley,B,8,2,Late'))
+  assert.ok(csv.includes('08:12:04,Hadley,B,8,2,On Time'))
+  assert.ok(!csv.includes('Late'))
   assert.ok(csv.endsWith(',"final"\r\n'))
   assert.ok(!csv.includes('old answer'))
 })

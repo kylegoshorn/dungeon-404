@@ -8,6 +8,8 @@ import {createHash} from 'node:crypto'
 import {defaultSchedule,scheduleInput,sessionWindow,sameSchedule,SCHEDULE_CONFLICT} from './schedule.ts'
 import {calendarReady} from '../season/server.ts'
 import {isWritten,openingModeOf} from '../curriculum/opening.ts'
+import {punctualityAfter,type Punctuality} from './punctuality.ts'
+import {lockClassRoster} from './roster.ts'
 export async function bellReady(q:Queryable){const [r]=await q.query("select to_regclass('public.bell_sessions') is not null as ok");return Boolean(r.ok)}
 export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown,expected:unknown){staff(user);const cls=await assertClassroom(q,user,classroomId);if(expected===undefined)throw Error(SCHEDULE_CONFLICT);await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[classroomId]);const [saved]=await q.query('select config from classroom_schedules where classroom_id=$1',[classroomId]);const current=saved?.config??defaultSchedule(cls.campaign_grade,cls.period);if(!sameSchedule(current,expected))throw Error(SCHEDULE_CONFLICT);const c=scheduleInput.parse(raw);await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id]);await audit(q,user.id,'bell.schedule','classroom',classroomId)}
 export async function openBell(q:Queryable,user:SessionUser,classroomId:string,day:string){
@@ -22,6 +24,8 @@ export async function openBell(q:Queryable,user:SessionUser,classroomId:string,d
  const [hasPacing]=await q.query("select to_regclass('public.pacing_plans') is not null as ok")
  const [quarter]=hasPacing?.ok?await q.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id=p.quarter_id where p.classroom_id=$1',[classroomId]):[]
  const w=sessionWindow(config,day,[...(cal?.config.holidays??[]),...(quarter?.days_off??[])])
+ // A student approved at this same moment is either in the copy below or adds themselves right after it (roster.ts).
+ await lockClassRoster(q,classroomId)
  const [s]=await q.query(`insert into bell_sessions(classroom_id,season_id,instructional_date,template_id,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) on conflict(classroom_id,instructional_date) do nothing returning *`,[classroomId,season.id,day,display.template_id,JSON.stringify(display.published_source),w.opensAt,w.deadline,w.closesAt,user.id]);if(!s)throw Error('A Bell Work session already exists on this date. Its question snapshot is preserved.')
  await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at,disposition,exception_note) select $1,s.user_id,s.classroom_id,$2,$3,$5,$6 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId,optional?'not required':'required',optional?'Optional Bell Work':'']);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type,optional});return s
 }
@@ -38,8 +42,11 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
  if(r.disposition!=='required'&&!optional)throw Error('This activity is excused or not required')
  const [old]=await q.query('select * from bell_responses where session_id=$1 and student_id=$2',[sessionId,user.id]);if((old?.revision??0)!==expectedRevision)throw Error('A newer response exists. Reload before revising.')
  const isMakeup=await attendanceReady(q)&&Boolean(r.makeup_id)
- const status=isMakeup?'makeup submitted':instant<=new Date(r.deadline)?'on time':'late'
- const [saved]=old?await q.query(`update bell_responses set response=$2,revised_at=$3,revision=revision+1,status=case when $4='makeup submitted' then $4 when status='late' or $4='late' then 'late' else status end where id=$1 returning *`,[old.id,response,instant,status]):await q.query(`insert into bell_responses(session_id,student_id,original_response,response,submitted_at,deadline,status) values($1,$2,$3,$3,$4,$5,$6) returning *`,[sessionId,user.id,response,instant,r.deadline,status])
+ // This submission's own timing. It is stored with its revision; the response keeps the FIRST submission's punctuality.
+ const status:Punctuality=isMakeup?'makeup submitted':instant<=new Date(r.deadline)?'on time':'late'
+ const [first]=old?await q.query<{status:string}>('select status from bell_response_revisions where response_id=$1 and revision=1',[old.id]):[]
+ const kept=old?punctualityAfter(first?.status??old.status,old.status,status):status
+ const [saved]=old?await q.query(`update bell_responses set response=$2,revised_at=$3,revision=revision+1,status=$4 where id=$1 returning *`,[old.id,response,instant,kept]):await q.query(`insert into bell_responses(session_id,student_id,original_response,response,submitted_at,deadline,status) values($1,$2,$3,$3,$4,$5,$6) returning *`,[sessionId,user.id,response,instant,r.deadline,status])
  await q.query('insert into bell_response_revisions(response_id,revision,response,submitted_at,status,deadline) values($1,$2,$3,$4,$5,$6)',[saved.id,saved.revision,response,instant,status,r.deadline]);
  // First on-time written submission only. The roster lock serializes revisions;
  // a stable per-student/day UUID also prevents double awards after a class transfer.
@@ -51,7 +58,7 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
   const award=await awardXp(q,{studentId:user.id,delta:5,reason:'On-Time Bell Work',category:'bell-work',actorId:null,requestId})
   if(!award.duplicate)xpAwarded=5
  }
- return Object.assign(saved,{xpAwarded})
+ return Object.assign(saved,{xpAwarded,revisionStatus:old?status:null})
 }
 /** Publish the previewed classroom display and prepare that day's Bell Work from the same snapshot, in one transaction.
  *  If preparation fails (no question, outside the season, no schedule, already prepared) the publish is rolled back too. */

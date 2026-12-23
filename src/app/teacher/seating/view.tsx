@@ -7,6 +7,7 @@ import { Seating, type SeatInfo } from './seating'
 import { bellReady } from '@/lib/bell-work/server'
 import { attendanceReady } from '@/lib/bell-work/attendance'
 import { schoolDate } from '@/lib/season/calendar'
+import { punctualitySql } from '@/lib/bell-work/punctuality'
 import { BellCountdown } from '@/components/bell-countdown'
 import { AutoRefresh } from '@/app/display/refresh'
 import {classSecurity,securityReady} from '@/lib/security/accounts'
@@ -28,7 +29,7 @@ export async function SeatingView({searchParams, embedded = false, live = false,
  const [nonBellTable]=cls.campaign_grade==='6th'?await db.query("select to_regclass('public.classroom_non_bell_attendance') is not null as ok"):[]
  const noBellAttendance=Boolean(nonBellTable?.ok&&!session)
  const [rows,helps,xpActivity,noBellRows]=await Promise.all([
-  session?db.query(`select r.student_id,r.disposition,r.exception_note,r.technical_problem,r.deadline,r.closes_at,a.status,a.response,a.submitted_at,a.revised_at,a.revision ${att?',at.status as attendance,at.note as attendance_note,ci.reason as checkin':''} from bell_roster r left join bell_responses a on a.session_id=r.session_id and a.student_id=r.student_id ${att?'left join bell_attendance at on at.session_id=r.session_id and at.student_id=r.student_id left join bell_checkins ci on ci.session_id=r.session_id and ci.student_id=r.student_id':''} where r.session_id=$1`,[session.id]):[],
+  session?db.query(`select r.student_id,r.disposition,r.exception_note,r.technical_problem,r.deadline,r.closes_at,${punctualitySql()} as status,a.response,a.submitted_at,a.revised_at,a.revision ${att?',at.status as attendance,at.note as attendance_note,ci.reason as checkin':''} from bell_roster r left join bell_responses a on a.session_id=r.session_id and a.student_id=r.student_id ${att?'left join bell_attendance at on at.session_id=r.session_id and at.student_id=r.student_id left join bell_checkins ci on ci.session_id=r.session_id and ci.student_id=r.student_id':''} where r.session_id=$1`,[session.id]):[],
   project?helpRoster(db,cls.id,project.id):[],
   live?db.query(`select x.student_id,x.delta,x.reason,x.created_at from xp_events x join students s on s.user_id=x.student_id where s.classroom_id=$1 and x.created_at >= date_trunc('day',now() at time zone 'America/Indiana/Indianapolis') at time zone 'America/Indiana/Indianapolis' order by x.created_at desc limit 30`,[cls.id]):[],
   noBellAttendance?db.query('select student_id,status,note,updated_at::text as version from classroom_non_bell_attendance where classroom_id=$1 and instructional_date=$2',[cls.id,schoolDate(new Date())]):[]

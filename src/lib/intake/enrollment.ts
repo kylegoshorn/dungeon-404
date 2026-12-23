@@ -4,6 +4,7 @@
 import type { Queryable, Row } from '../db.ts'
 import { audit } from '../game/engine.ts'
 import { lockGroupsOf } from '../security/name-group.ts'
+import { joinOpenBellWork } from '../bell-work/roster.ts'
 
 export type EnrollReason = 'initial' | 'import' | 'returning' | 'transfer' | 'manual' | 'deactivated' | 'registration'
 export type EndReason = 'transfer' | 'deactivated' | 'import'
@@ -33,6 +34,8 @@ export async function closeEnrollment(q: Queryable, studentId: string, endReason
 }
 
 export async function openEnrollment(q: Queryable, studentId: string, classroomId: string, reason: EnrollReason, actorId: string | null, importId: string | null = null) {
+  // Every way into a class passes here (approval, manual add, import, move, return), so the class's Bell Work follows.
+  await joinOpenBellWork(q, studentId, actorId)
   if (!(await hasEnrollment(q))) return
   await q.query('update enrollment_history set ended_at = now(), end_reason = $2 where student_id = $1 and ended_at is null', [studentId, reason === 'import' ? 'import' : 'transfer'])
   await q.query('insert into enrollment_history(student_id, classroom_id, season_id, reason, actor_id, import_id) values ($1,$2,$3,$4,$5,$6)',

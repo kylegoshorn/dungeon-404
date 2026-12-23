@@ -6,6 +6,7 @@ import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertClassroom, staffClassrooms } from '../access.ts'
 import { audit, GameError, checkAchievements } from '../game/engine.ts'
+import { punctualitySql } from '../bell-work/punctuality.ts'
 import { completionPoints, getPolicy, type PolicyConfig } from './policy.ts'
 
 export type LedgerFilter = {
@@ -57,7 +58,7 @@ export async function weeklyLedger(q: Queryable, user: SessionUser, f: LedgerFil
             gr.id as guidance_revision, gr.expected_answer as revised_expected_answer, gr.grading_guidance as revised_grading_guidance, gr.created_at as guidance_revised_at,
             coalesce(gr.created_at > e.approved_at,false) as guidance_after_daily, coalesce(gr.created_at > wgc.approved_at,false) as guidance_after_weekly,
             st.real_name, to_jsonb(st)->>'first_name' as first_name, to_jsonb(st)->>'last_initial' as last_initial, su.is_demo, c.name as classroom, c.campaign_grade as grade, c.period,
-            a.id as response_id, a.original_response, a.response, a.revision, a.submitted_at, a.revised_at, a.status,
+            a.id as response_id, a.original_response, a.response, a.revision, a.submitted_at, a.revised_at, ${punctualitySql()} as status,
             (select jsonb_agg(jsonb_build_object('revision',v.revision,'response',v.response,'submitted_at',v.submitted_at,'status',v.status,'deadline',v.deadline) order by v.revision)
                from bell_response_revisions v where v.response_id = a.id) as revisions,
             at.status as attendance,

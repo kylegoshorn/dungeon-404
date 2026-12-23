@@ -37,7 +37,7 @@ test('Bell Work snapshots, enrolled roster, server time, original evidence, revi
  const earned=await rewards();assert.equal(earned.length,1);assert.equal(earned[0].delta,5);assert.equal(earned[0].reason,'On-Time Bell Work');assert.ok(earned[0].request_id)
  await assert.rejects(()=>db.tx(q=>submitBell(q,user,session.id,'retry',0)))
  await db.query("update bell_roster set deadline=now()-interval '1 minute' where session_id=$1",[session.id])
- const revised=await db.tx(q=>submitBell(q,user,session.id,'revised late',1));assert.equal(revised.status,'late');assert.equal(revised.xpAwarded,0);assert.equal(revised.original_response,'first answer');assert.equal(String(revised.submitted_at),String(first.submitted_at));assert.equal(revised.revision,2);assert.equal((await rewards()).length,1)
+ const revised=await db.tx(q=>submitBell(q,user,session.id,'revised late',1));assert.equal(revised.status,'on time','a late revision keeps the original punctuality');assert.equal(revised.revisionStatus,'late');assert.equal(revised.xpAwarded,0);assert.equal(revised.original_response,'first answer');assert.equal(String(revised.submitted_at),String(first.submitted_at));assert.equal(revised.revision,2);assert.equal((await rewards()).length,1)
  const [unchanged]=await db.query('select xp from students where user_id=$1',[user.id]);assert.equal(unchanged.xp,after.xp)
  await db.tx(q=>undoXp(q,earned[0].id,teacher.id))
  const [reversed]=await db.query('select xp from students where user_id=$1',[user.id]);assert.equal(reversed.xp,before.xp)

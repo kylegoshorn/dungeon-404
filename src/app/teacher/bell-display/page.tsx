@@ -12,6 +12,7 @@ import { loadPlan, weekFor } from '@/lib/curriculum/pacing'
 import { pacingSetup } from '@/lib/curriculum/setup'
 import { schoolDate, validDate } from '@/lib/season/calendar'
 import { calendarReady } from '@/lib/season/server'
+import { punctualitySql } from '@/lib/bell-work/punctuality'
 import { bellReady } from '@/lib/bell-work/server'
 import { bellPreview, classSchedule } from '@/lib/bell-work/school-day'
 import { quickOf } from '@/lib/classroom/quick-display'
@@ -156,7 +157,7 @@ async function GradeResponses({ db, targets, day, sixth }: { db: Queryable; targ
     const [s] = await db.query(`select s.deadline, s.closes_at, s.snapshot->>'title' as title,
         (select count(*)::int from bell_roster r where r.session_id=s.id and r.disposition='required') as required,
         (select count(*)::int from bell_responses a where a.session_id=s.id) as submitted,
-        (select count(*)::int from bell_responses a where a.session_id=s.id and a.status='late') as late
+        (select count(*)::int from bell_responses a where a.session_id=s.id and ${punctualitySql()}='late') as late
       from bell_sessions s where s.classroom_id=$1 and s.instructional_date=$2`, [t.id, day])
     return { t, s }
   }))

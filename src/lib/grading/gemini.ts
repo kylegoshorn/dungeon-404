@@ -48,6 +48,11 @@ const weekLabel = (grade: string, week: number) => {
 export const workbookFileName = (grade: string, week: number) => `Grade_${grade.replace(/\D/g, '')}_World_${Math.ceil(week / 3)}_Week_${week}_Bell_Work.xlsx`
 const tz = (iso: string | null) => iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/Indiana/Indianapolis', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : ''
 
+/** Which timing accommodation applied, as a fixed phrase. The teacher's private note is never exported. */
+function accommodationOf(d: StudentWeek['days'][number], classDeadline: string | undefined) {
+  return d.makeup ? 'makeup granted' : classDeadline && Date.parse(d.deadline) !== Date.parse(classDeadline) ? 'adjusted deadline' : ''
+}
+
 function shuffle<T>(a: T[]) { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]] } return a }
 function treatmentText(t: PolicyConfig['late']) { return t.mode === 'percent of daily' ? `${t.value}% of daily points` : t.mode === 'points deducted' ? `daily points minus ${t.value}` : t.mode }
 
@@ -64,7 +69,8 @@ export function geminiPrompt(batchId: string, label: string, c: PolicyConfig, ve
     'Guidance:',
     '- Recognize genuine effort. A meaningful but incorrect answer shows thinking and should earn more than an empty or "I don\'t know" answer.',
     '- Distinguish a meaningful incorrect answer from an insufficient one.',
-    '- Evaluate the latest response text, and note when a revision changed the answer substantially.',
+    '- Evaluate the latest response text (latest_response when present, otherwise original_response), and note when a revision changed the answer substantially.',
+    '- The status column is the punctuality of the first submission. A later revision never changes it.',
     '- Do not change, invent or skip any ID. Produce exactly one CSV row for every daily_response_id in "Student Responses", including rows whose status is missing (score 0, no flag unless something needs review).',
     '- Lateness, attendance and completion are handled by the teacher separately. Score only response quality.',
     `- Use only these flag categories, or leave flag_category empty: ${GEMINI_FLAGS.join(', ')}. See the "Review Flags" sheet.`,
@@ -101,7 +107,8 @@ export async function createBatch(q: Queryable, user: SessionUser, input: { clas
 
   const questions = new Map<string, { qid: string; date: string; lesson: string; question: string; section: string; expectedAnswer: string; gradingGuidance: string; revisedExpectedAnswer:string; revisedGradingGuidance:string; guidanceRevisedAt:string; guidanceRevision:number }>()
   let excludedOpen = 0
-  const responseRows: Cell[][] = [['student_ref_id', 'daily_response_id', 'date', 'day_of_week_order', 'question_id', 'exact_published_question', 'status', 'original_response', 'original_submitted_at (school time)', 'response_revision', 'latest_response', 'latest_revised_at (school time)', 'on_time_deadline (school time)']]
+  const classDeadline = new Map((await q.query<{ id: string; deadline: string }>('select id, deadline from bell_sessions where id = any($1::uuid[])', [[...new Set(ledger.flatMap(g => g.days.map(d => d.sessionId)))]])).map(s => [s.id, new Date(s.deadline).toISOString()]))
+  const responseRows: Cell[][] = [['student_ref_id', 'daily_response_id', 'date', 'day_of_week_order', 'question_id', 'exact_published_question', 'status', 'original_response', 'original_submitted_at (school time)', 'response_revision', 'latest_response', 'latest_revised_at (school time)', 'on_time_deadline (school time)', 'latest_revision_timing', 'teacher_accommodation']]
   for (const g of ordered) {
     const ref = refOf.get(g)!
     const days = [...g.days].sort((a, b) => a.date.localeCompare(b.date))
@@ -114,7 +121,7 @@ export async function createBatch(q: Queryable, user: SessionUser, input: { clas
       if (!questions.has(qkey)) questions.set(qkey, { qid: `Q${questions.size + 1}`, date: d.date, lesson: d.lesson, question: d.question, section: `${g.grade} P${g.period}`, expectedAnswer: d.expectedAnswer ?? '', gradingGuidance: d.gradingGuidance ?? '', revisedExpectedAnswer:d.revisedExpectedAnswer??'',revisedGradingGuidance:d.revisedGradingGuidance??'',guidanceRevisedAt:tz(d.guidanceRevisedAt??null),guidanceRevision:d.guidanceRevision??0 })
       const dailyId = `${ref}-${d.date}`
       daily[dailyId] = { sessionId: d.sessionId, studentId: g.studentId, ref, revision: d.revision, status: d.status, date: d.date, guidanceRevision:d.guidanceRevision??0 }
-      responseRows.push([ref, dailyId, d.date, n, questions.get(qkey)!.qid, d.question, d.status, d.original ?? '', tz(d.submittedAt), d.revision, d.revision > 1 ? d.response ?? '' : '', d.revision > 1 ? tz(d.revisedAt) : '', tz(d.deadline)])
+      responseRows.push([ref, dailyId, d.date, n, questions.get(qkey)!.qid, d.question, d.status, d.original ?? '', tz(d.submittedAt), d.revision, d.revision > 1 ? d.response ?? '' : '', d.revision > 1 ? tz(d.revisedAt) : '', tz(d.deadline), d.revision > 1 ? d.revisions.find(v => v.revision === d.revision)?.status ?? '' : '', accommodationOf(d, classDeadline.get(d.sessionId))])
     }
   }
   if (!Object.keys(daily).length) throw new GameError('Nothing to evaluate yet: every activity this week is still open or excused')
@@ -139,7 +146,7 @@ export async function createBatch(q: Queryable, user: SessionUser, input: { clas
       ['Activities still open', excludedOpen ? `${excludedOpen} activities were still open and are not in this batch. Export again after they close.` : 'None'],
     ] },
     { name: 'Weekly Questions', widths: [10, 12, 14, 40, 100, 80, 80, 80, 80, 22, 16], rows: [['question_id', 'date', 'section', 'lesson', 'exact_published_question', 'original_expected_answer', 'original_grading_guidance','revised_expected_answer','revised_grading_guidance','guidance_revised_at (school time)','guidance_revision'], ...[...questions.values()].sort((a, b) => a.date.localeCompare(b.date) || a.qid.localeCompare(b.qid)).map(x => [x.qid, x.date, x.section, x.lesson, x.question, x.expectedAnswer, x.gradingGuidance,x.revisedExpectedAnswer,x.revisedGradingGuidance,x.guidanceRevisedAt,x.guidanceRevision])] },
-    { name: 'Student Responses', widths: [10, 22, 12, 8, 10, 60, 16, 60, 20, 10, 60, 20, 20], rows: responseRows },
+    { name: 'Student Responses', widths: [10, 22, 12, 8, 10, 60, 16, 60, 20, 10, 60, 20, 20, 18, 22], rows: responseRows },
     { name: 'Weekly Summary', widths: [12, 10, 10, 10, 8, 10, 10, 12, 12], rows: summary },
   ] as Parameters<typeof writeXlsx>[0]
   if (input.includeHistory) {
