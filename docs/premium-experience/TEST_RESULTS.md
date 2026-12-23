@@ -37,3 +37,18 @@ Skips and TODOs are unchanged: PostgreSQL‑only tests on PGlite, opt‑in bench
 ## Files
 - Matrix summary and per‑run logs, PGlite and PG17 summaries: in the review package under `evidence/`.
 - Before/after: `evidence/screenshots/{before,after}/<config>/*.jpg`; curated side‑by‑sides in `docs/premium-experience/screenshots/`.
+
+## Final design specification verification (December 23, 2026)
+After the authoritative Phase L–R requirements arrived (`REQUIREMENT_MATRIX.md`), one correction was made: the dashboard "at a glance" strip in `src/app/teacher/page.tsx` and `home.css`. One attempted change, moving the Teach Live selector inside the seating component, was reverted rather than editing a test.
+
+| Check after the correction | Result |
+|---|---|
+| `tsc --noEmit`, `next build` | clean, success |
+| PGlite full suite | **621 tests: 543 pass, 0 fail, 70 skipped, 8 todo** |
+| Unit tests touching the dashboard, Teach Live and navigation (`teach-live-excuse`, `navigation`, `premium-toolbar`, `classroom-acceptance-teacher-grading`, `classroom-practicality`, `east-time`) | 40 / 40 pass |
+| Browser: `teach-live-browser` ×6, `unified-cockpit-browser` ×6, `enrollment-browser` ×4, `class-selection-browser` ×4, `morning-setup-browser` ×6 | **26 / 26 pass** on the final code |
+| After capture (80 views) re‑taken | PASS |
+| H.A.L.L. hit test (`/crawler/preferences`, WebKit 1024×768) | The point under the card resolves to the page's fieldset, so taps pass through |
+| PostgreSQL 17 | Not re‑run. No database, query‑semantics or migration change; the one new query is a read‑only `select` on `curriculum_quarters`, with a fallback when the table is missing. The last full PG17 run (621 / 591 / 0) stands. |
+
+**Morning Setup intermittent, revisited.** The script passed 6 / 6 on the final code with no concurrent load, plus 3 / 3 solo reruns earlier. The single failure occurred only while the PG17 suite saturated the CPU. Conclusion: test‑environment load causing server‑action latency; **not an application defect**. The test is unchanged.

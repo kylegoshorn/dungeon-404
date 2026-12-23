@@ -9,7 +9,8 @@ Please independently review the **Premium Experience Sprint**, a UI and UX redes
   All screenshots use fictional local seed data.
 
 ## What to read
-1. `docs/premium-experience/PHASE_PLAN.md`. **The detailed Phase L–R specification was not available to the implementing session.** The phases were derived from the authorization. Please check for gaps.
+0. `docs/premium-experience/REQUIREMENT_MATRIX.md`: every authoritative Phase L–R requirement, with location, evidence and status (57 PASS, 3 PARTIAL, 0 FAIL), plus the corrections made during verification.
+1. `docs/premium-experience/PHASE_PLAN.md`: the phases derived during the sprint. The authoritative L–R specification arrived afterwards and was verified in the matrix above.
 2. `docs/premium-experience/DESIGN_SYSTEM.md`: the teacher and student tokens and components.
 3. `evidence/screenshots/before|after/<config>/*.jpg`: 20 views × 4 configurations (Chromium 1440×900, WebKit 1440×900, WebKit 768×1024, WebKit 1024×768), plus curated side‑by‑sides in `docs/premium-experience/screenshots/`.
 4. `docs/premium-experience/TEST_RESULTS.md`, `KNOWN_LIMITATIONS.md` and `PHYSICAL_ACCEPTANCE_CHECKLIST.md`.

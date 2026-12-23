@@ -15,6 +15,7 @@ import {HallAvatar} from '@/components/hall-avatar'
 import {Icon,type IconName} from '@/components/navigation/icon'
 import {TodayProjector} from './today-projector'
 import {HomeSchedule,type HomeDayClass} from './home-schedule'
+import {autoClass} from '@/lib/classroom/current-period'
 import './home.css'
 
 export const dynamic='force-dynamic'
@@ -73,12 +74,18 @@ export default async function Page(){
  if(!schoolOff)for(const g of groups.filter(g=>!g.ready))attention.push({label:g.grade+' grade '+(g.partial?'has partially prepared lessons':'lesson needs preparation'),href:'/teacher/display#prepare-'+g.grade,icon:'book'})
  if(review?.n)attention.push({label:review.n+' Bell Work '+(review.n===1?'response needs':'responses need')+' attendance or submission review',href:'/teacher/bell-display?tab=responses',icon:'check'})
  if(dow===5&&groups.some(g=>g.grade!=='6th'))attention.push({label:'Friday · Weekly Bell Work grading and Gemini export',href:'/teacher/grading/gemini',icon:'clock'})
+ // Real, not fabricated: the class in session or next today (same rule as Teach Live), and the quarter containing today.
+ const auto=classes.length&&!schoolOff?await autoClass(db,classes as never,now).catch(()=>null):null
+ const et=(iso:string|null)=>iso?new Intl.DateTimeFormat('en-US',{timeZone:SCHOOL_ZONE,hour:'numeric',minute:'2-digit'}).format(new Date(iso)):''
+ const classNow=schoolOff?'No classes today':!auto?'Class schedule unavailable':auto.state==='in session'?`${auto.row?.name} · in session ${et(auto.start)}–${et(auto.end)}`:auto.state==='next'?`Next: ${auto.row?.name} at ${et(auto.start)}`:auto.state==='overlap'?'Two classes overlap now':'No more classes today'
+ const [quarterNow]=await db.query<{name:string;starts_on:string;ends_on:string}>('select name,starts_on::text as starts_on,ends_on::text as ends_on from curriculum_quarters where owner_id=$1 and starts_on<=$2::date and ends_on>=$2::date order by created_at desc limit 1',[user.id,day]).catch(()=>[])
  const dateLabel=now.toLocaleDateString('en-US',{timeZone:SCHOOL_ZONE,weekday:'long',month:'long',day:'numeric',year:'numeric'})
  const hall=schoolOff?'No school on the schedule. The dungeon can wait.':dow===5?'Friday protocol engaged. Finish strong, then review the week.':hour<11?'Another day of mandatory education. Your crawlers await.':hour<15?'The classroom crawl continues. All systems ready for your next lesson.':'Mission review: check your Bell Work recap before signing off.'
  return <main className="teacher-home" aria-label="Teacher Command Center">
   <header className="home-title"><div><div className="home-kicker">THE OASIS · DUNGEON 404</div><h1>Teacher Command Center</h1><p className="home-greeting">{greeting}, {user.displayName}.</p></div><HallAvatar mood="amused" decorative size={100}/></header>
   <div className="home-hall"><strong>H.A.L.L. MONITOR</strong><p>{hall}</p></div>
   <HomeSchedule key={day} day={day} dateLabel={dateLabel} schedule={schedule} classes={JSON.parse(JSON.stringify(dayClasses))}/>
+  <div className="home-now" aria-label="Today at a glance"><Link href="/teacher/teach-live"><small>Class</small><strong>{classNow}</strong></Link><Link href="/teacher/curriculum/quarter-setup"><small>Academic calendar</small><strong>{quarterNow?`${quarterNow.name} · ${quarterNow.starts_on} to ${quarterNow.ends_on}`:'No quarter covers today'}</strong></Link><Link href="/teacher/cookbook"><small>Cookbook</small><strong>Open the Anarchist’s Cookbook →</strong></Link></div>
   {!classes.length&&<p className="notice">No authorized classrooms. Ask an administrator to assign your classes.</p>}
   {!available&&classes.length>0&&<p className="notice">Lesson readiness is unavailable until the curriculum and Bell Work setup is complete.</p>}
   <TodayProjector storageKey={'d404.projector.v1:'+user.id} grades={groups.map(g=>({grade:g.grade,ready:Boolean(g.ready||g.showable)}))}/>

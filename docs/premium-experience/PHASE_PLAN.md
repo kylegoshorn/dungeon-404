@@ -4,6 +4,8 @@
 > We searched the conversation history, the repository, the remote branches and the session scratch files, and did not find it.
 > The phases below were therefore **derived from the authorization message itself**: the toolbar requirements, design‑quality bar, before/after verification, functional protections and handoff list.
 > Please compare them against the original L–R text and flag anything missing.
+>
+> **Update:** the authoritative L–R requirements were supplied after the sprint. The implementation was verified against them in `REQUIREMENT_MATRIX.md`, which also lists the one correction made (the dashboard's class, calendar and Cookbook strip).
 
 | Phase | Derived scope | Status | Commit |
 |---|---|---|---|

@@ -6,13 +6,14 @@ SHA-256 `2884775bb65d82e281e39c4ccbee364f890f6d93d47bf86a07ed46fedc03d3c9`).
 
 - UI/UX only: not merged, not deployed, no migrations (100–102 unchanged), no server or permission changes.
 - No credentials, hosted database or real student data were used.
-- **The Phase L–R specification text was not available to this session.** The phases were derived from the authorization; see `docs/premium-experience/PHASE_PLAN.md`.
+- The phases were first derived from the authorization (`PHASE_PLAN.md`). The authoritative L–R requirements were then verified in `docs/premium-experience/REQUIREMENT_MATRIX.md`: 57 PASS, 3 PARTIAL (cosmetic or physical‑only), 0 FAIL.
 
 | Phase | Commit | Write-up (`docs/premium-experience/`) |
 |---|---|---|
 | L baseline capture, audit, tokens; M two-group toolbar + projector control | `32b3237` | `DESIGN_SYSTEM.md` §1 |
 | N teacher surfaces; O student chrome; P accessibility/motion | `c158e95` | `DESIGN_SYSTEM.md` §1–3 |
-| Q/R regression, docs, package | branch head | `TEST_RESULTS.md`, `KNOWN_LIMITATIONS.md`, `PHYSICAL_ACCEPTANCE_CHECKLIST.md`, `GEMINI_REVIEW_PACKAGE.md` |
+| Q/R regression, docs, package | `6788588` |
+| Final design specification verification: requirement matrix; dashboard class, calendar and Cookbook strip | branch head | `TEST_RESULTS.md`, `KNOWN_LIMITATIONS.md`, `PHYSICAL_ACCEPTANCE_CHECKLIST.md`, `GEMINI_REVIEW_PACKAGE.md` |
 
 What the teacher sees:
 - One horizontal bar (two rows on iPad portrait).
