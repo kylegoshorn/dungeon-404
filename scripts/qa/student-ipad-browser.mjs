@@ -22,7 +22,11 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
   const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',ignoreHTTPSErrors:true})
   if(engine==='chromium')await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:base})
   page=await context.newPage()
-  page.on('pageerror', e=>run.pageErrors.push(String(e)))
+  page.on('pageerror', e=>{
+    // WebKit reports our own background requests that a page change cancelled as "access control" errors. Recorded, not hidden.
+    const cancelled=engine==='webkit'&&/^(Error: )?Fetch API cannot load https:\s?\/{1,2}(localhost|127\.0\.0\.1):3443\/\S* due to access control checks\.$/.test(String(e))
+    ;(cancelled?(run.cancelledRequests??=[]):run.pageErrors).push(String(e))
+  })
   page.on('crash', ()=>run.pageErrors.push('Browser page crashed'))
   page.on('response', r=>{if(r.url().includes('/api/bell-work'))run.apiEvents.push(`Bell Work API HTTP ${r.status()}`)})
   page.on('requestfailed', r=>{if(r.url().includes('/api/bell-work'))run.apiEvents.push(`Bell Work API request failed: ${r.failure()?.errorText}`)})
@@ -70,6 +74,7 @@ for (const [engine,launcher] of engines) for (const [width,height] of dimensions
   if(accepted.session.revision!==revision+1||accepted.session.response!==revisionText)throw Error('Server did not accept the fictional revision before response loss')
   if(!await actual.getByRole('button',{name:'Submitted',exact:true}).isDisabled())throw Error('The student is invited to send the same answer again')
   if(accepted.session.status!=='on time'||accepted.session.submittedAt!==before.session.submittedAt)throw Error('A revision changed the first submission time or its on-time record')
+  await page.waitForLoadState('networkidle',{timeout:10000}).catch(()=>{}) // a reload would cancel requests in flight, which WebKit reports as page errors
   await page.reload({waitUntil:'domcontentloaded'});await actual.getByRole('button',{name:'Submitted',exact:true}).waitFor({timeout:30000})
   const afterRetry=await (await context.request.get(`${base}/api/bell-work`)).json()
   if(afterRetry.session.revision!==revision+1)throw Error('Retry created a duplicate revision')
