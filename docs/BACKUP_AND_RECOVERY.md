@@ -25,14 +25,17 @@ Its safeguards:
 | **Stop on any unexpected error** | It runs under `set -Eeuo pipefail` with an error trap. On any failure it prints `STOP: …`, deletes everything the run made and exits non-zero. `pg_restore` runs with `--exit-on-error`. There is no "warnings are expected" step any more. |
 | **Verify contents, not row counts** | For every table it compares the row count **and** an MD5 checksum of every row's full text, sorted. It also compares the production marker. Settings are fixed (UTC, ISO dates, float digits) so both sides print rows identically. A table with the same row count but one changed value is detected and named (rehearsed). |
 | **Consistent snapshot** | Production is fingerprinted, read-only, **before and after** the dump. If anything changed in between, it stops and asks you to run it again outside class time. |
-| **Decrypted files stay encrypted at rest** | The work folder, the decrypted dump and the throwaway database are all created **inside the encrypted disk image**, never in `/tmp`. On a Mac it refuses a volume that `diskutil` does not report as encrypted. |
+| **Decrypted files stay encrypted at rest** | The work folder, the decrypted dump and the throwaway database are all created **inside the encrypted disk image**, never in `/tmp`. |
+| **The vault really is the encrypted image** (final release corrections) | `/Volumes/D404-Backups` must be a mounted volume on a different device from its parent folder, not a symbolic link, reported by `diskutil` as encrypted and mounted at that path, and attached by `hdiutil` from `~/Documents/D404-Backups.dmg` (`D404_VAULT_IMAGE` to change it). A folder that merely has the expected name is refused. There is no non-Mac bypass. Check it any time with `bash scripts/d404-backup.sh vault-check`. |
+| **The receipt vouches only for one database state** | `.verified.json` records the database, the number of migrations and the SHA-256 of the migration history, the production marker and the image name, and the history must not change during the backup. `bash scripts/d404-backup.sh fingerprint` prints a read-only hash of the live database's contents that equals the hash of the backup's `.fp` while nothing has changed. `scripts/hosted-upgrade-launch.sh` uses both before it will migrate. |
 | **No accidental connection to production while verifying** | The throwaway PostgreSQL is a private cluster created inside the image. It has **no network port** (`listen_addresses=''`) and only a Unix socket in the image. Every local command runs with `DATABASE_URL` and all `PG*` variables removed, and checks that it is connected to the throwaway data directory. Production is only ever opened read-only. |
 | **Secure cleanup** | On success or failure it stops the throwaway server and deletes the work folder. Only the four kept files remain: `.dump.enc`, `.sha256`, `.fp` (per-table fingerprint, no student data) and `.verified.json` (receipt). `cleanup` removes leftovers of an interrupted run. |
-| **Refusals** | It refuses: no encrypted image, a passphrase file that is not `chmod 600`, an unknown label, a missing `DATABASE_URL`, the OASIS database, a `pg_dump` older than the server, and an `openssl` without `-pbkdf2`. |
+| **Refusals** | It refuses: no mounted, encrypted image from the expected file, a passphrase file that is not `chmod 600`, an unknown label, a missing `DATABASE_URL`, the OASIS database, a `pg_dump` older than the server, and an `openssl` without `-pbkdf2`. |
 
 **Rehearsed with fictional data only:** `scripts/rehearse-backup.sh` on local PostgreSQL 17.
 - It covers every refusal, a verified backup, a same-row-count content change, a damaged file, a wrong passphrase, a junk dump that fails to restore, hostile `PG*` variables pointing at the source, the no-network check, and the student-deletion flow, including refusal of demo administrator accounts (STUDENT_DATA_RETENTION.md).
-- **Result: 42/42.**
+- Since the final release corrections, the rehearsal also covers the vault being an ordinary folder, a symlink, unmounted, unencrypted, attached from another image, attached from no image and not a Mac, plus the receipt's migration and marker fields and the read-only `fingerprint` command. On Linux the vault is a real mounted volume and only macOS's encryption report is emulated; on a Mac it is a real AES-256 image.
+- **Result: 53/53** (23 Dec 2026).
 - The older Sprint 19 rehearsal (`scripts/rehearse-production.sh`, 35/35) still covers the activation and conversion backups.
 
 ## 0. One-time setup
@@ -42,7 +45,7 @@ Its safeguards:
    - An older `pg_dump` refuses a newer server.
 2. **Encrypted backup folder.**
    - In Disk Utility, choose ▸ *File ▸ New Image ▸ Blank Image*.
-   - Name it `D404-Backups`, size 2 GB, format APFS, encryption **256-bit AES**.
+   - Save it as **`D404-Backups.dmg` in your Documents folder** (`~/Documents/D404-Backups.dmg`); the helper checks this exact file. Name the volume `D404-Backups`, size 2 GB, format APFS, encryption **256-bit AES**.
    - Choose a strong password and store it in your password manager.
    - Mount it before each backup. It appears at `/Volumes/D404-Backups`.
    - Unmount it afterwards.
@@ -136,6 +139,17 @@ There is no automatic keep-alive: the external scheduler stays off.
 3. Run the post-checks in `docs/PRODUCTION_DATABASE_PLAN.md` §9.
 
 ## 5. Restore after a mistake (approval-only)
+
+**Before any restore, run the restore gate** (read-only; it never moves, changes or deletes anything):
+```bash
+bash scripts/d404-restore-gate.sh /Volumes/D404-Backups/<backup>.dump.enc
+```
+It must print `RESTORE GATE PASSED`. It refuses:
+- anything inside `pre-conversion-quarantine/` (the pre-conversion backups are **never** restored; they wait for the January 12 disposal procedure);
+- a backup without its `.fp` fingerprint or `.verified.json` receipt;
+- a backup taken before conversion (no production marker);
+- a backup older than any recorded student deletion (so deleted student data cannot come back).
+
 
 The app never deletes students in normal use. It deactivates them, and corrections are recorded as new ledger rows. Prefer an in-app correction.
 

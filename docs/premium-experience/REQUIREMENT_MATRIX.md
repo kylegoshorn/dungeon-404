@@ -21,7 +21,7 @@ The preserved functional baseline is `2471c04bd2e7…`.
 | # | Gap found | Change | Re‑verified by |
 |---|---|---|---|
 | 1 | The dashboard had no current or upcoming class, no academic calendar status, and no direct Cookbook link | `src/app/teacher/page.tsx` and `home.css` gain an "at a glance" strip: **Class** (in session, or next today, using the same `autoClass` rule as Teach Live), **Academic calendar** (the quarter covering today, or "No quarter covers today"), and **Cookbook** (a direct link). It shows real data only; on no‑school days the Class tile reads "No classes today". | S `t01-command-center` (4 configurations); T `classroom-practicality`, `east-time`, `navigation`; B `enrollment-browser` ×4; PGlite full suite |
-| 2 | (Tried and reverted.) Moving the Teach Live class selector *inside* the seating component, directly above the seat grid | Reverted. `class-selection-browser` asserts the accepted Phase F layout, with the selector immediately above the seating component; changing the test would have weakened it. | B `class-selection-browser` ×4 and `teach-live-browser` ×6 pass on the final code |
+| 2 | Teach Live class selector placement. **History:** tried and reverted at `c3227fa` because the old test pinned the selector above the outer seating wrapper. The independent review rated that layout **FAIL** (four control bands between the selector and the seats). **Corrected (H1, final release corrections):** the selector is now the element immediately before the 26-seat room | `seating/view.tsx` passes the selector into `seating.tsx`, which renders it directly above `.oasis-room-scroll`. The seat layout, auto-selection, manual override, pending-action guard, the three actions, 6th-grade behaviour and isolation are unchanged. `class-selection-browser` now measures the real room (`.oasis-room`): selector bottom ≤ room top, gap ≤ 48 px, horizontal overlap, immediate sibling, no control in between, 26 seats + desk/board/door. Functional assertions unchanged | **PASS** (4/4: Chromium + WebKit, iPad portrait + landscape, gap 32–37 px) |
 
 ## Phase L: shared premium design system
 | Requirement | Implementation | Evidence | Status | Notes |
@@ -48,7 +48,7 @@ The preserved functional baseline is `2471c04bd2e7…`.
 | **Dashboard:** date, calendar status, current or upcoming class, schedule type, Morning readiness, lessons for 3 grades, reminders, Cookbook | `teacher/page.tsx`, `home-schedule.tsx` | S `t01`; correction 1 | PASS (after correction) | Adapts to instructional days, weekends, holidays and closures ("No school" and day‑type overrides). No fabricated statistics. |
 | **Morning Setup:** private notes, grade dropdowns, expected answer and grading guidance, display editing, preview, confirm and lock, scopes | `teacher/display/center.tsx` (`MorningNotes`, "Private lesson guidance", editor with Private teacher notes), `morning-setup-scopes` | T `morning-setup-scopes`, `morning-confirm`, `cookbook`; B `morning-setup-browser` ×6 | PASS | Notes appear once a lesson is selected; the capture fixture has none selected. "Prominently displayed" holds in the editor flow (browser script screenshots). |
 | **Teach Live:** exact 26‑seat arrangement | `SEAT_LAYOUT` unchanged | S `t03`/`t11` (26 seats, teacher desk, door); T `teach-live-excuse` | PASS | |
-| Classroom selector directly above the seating chart | `seating/view.tsx` renders `{picker}` immediately before `<Seating>` | B `class-selection-browser` (asserts selector above `.oasis-seating`) | PASS | The selector sits directly above the seating component, whose top band is its action bar. See correction 2. |
+| Classroom selector directly above the seating chart | `seating/view.tsx` passes `picker` to `seating.tsx`, which renders it as the element immediately before the 26-seat room (`.oasis-room-scroll`) | B `class-selection-browser`: measured against `.oasis-room` (bottom ≤ room top, gap ≤ 48 px, horizontal overlap, immediate sibling, no control between, 26 seats + desk/board/door) | PASS (corrected) | **At `c3227fa` this row was marked PASS against the outer wrapper; the independent review rated it FAIL, which was correct.** Corrected in H1 (see correction 2). Gap measured 32–37 px on iPad portrait and landscape. |
 | 7th/8th: Award XP, Bell Work Excused, Project Help; 6th: Award XP, Project Help | `seating.tsx` `modeList` | T `teach-live-excuse` (asserts both sets); B `teach-live-browser` | PASS | |
 | No duplicate attendance; check‑ins integrated; no Attention workspace | "Needs attention" panel inside Teach Live; no Mark Attendance mode in live | T `teach-live-excuse` ("no Mark Attendance") | PASS | The legacy `/teacher/seating` page keeps an optional Attendance mode, which is not required |
 | **Cookbook:** grade, world and week navigation; sequencing; accessible drag and drop; dates; import and export; search and filter; notes and reflections; scopes; history; stable IDs; notes never student‑facing | `teacher/cookbook/*`, `lib/cookbook/*` | T `cookbook` ("private notes … never in student or projector output", backup and restore), `curriculum-pacing`, `curriculum-reconcile`; B `cookbook-browser` ×6 (drag plus ↑/↓) | PASS | The capture fixture has no pacing plan, so the after screenshot shows the empty state |
@@ -94,7 +94,7 @@ The preserved functional baseline is `2471c04bd2e7…`.
 | Matrix against every requirement | This document | PASS |
 | Inspect rendered screenshots | 160 before/after renders reviewed. Findings are folded into this matrix: toolbar, dashboard strip, H.A.L.L. overlap, the CFU duplicate link, the brand wrap fix. | PASS |
 | Investigate intermittent failure | `TEST_RESULTS.md` § Intermittent failures. The Morning Setup click under concurrent PG17 load passed 3/3 solo and 6/6 in the post‑correction runs. Conclusion: test‑environment load, not an application defect. Not weakened. | PASS |
-| No weakened tests | TCHR‑03 selector equivalent; cockpit test strengthened; the class‑selection test kept by reverting correction 2 | PASS |
+| No weakened tests | TCHR‑03 selector equivalent; cockpit test strengthened; the class‑selection placement test was **strengthened** in H1 (it now measures the seat room itself, not the outer wrapper) and its functional assertions are unchanged | PASS |
 
 ## Phase R: handoff contents
 | Item | Location in package | Status |
@@ -112,7 +112,8 @@ The preserved functional baseline is `2471c04bd2e7…`.
 | Known limitations | `docs/premium-experience/KNOWN_LIMITATIONS.md` | PASS |
 
 ## Summary
-- **Rows with a status:** 60. **PASS** 57, **PARTIAL** 3, **FAIL** 0.
+- **Rows with a status:** 60. **PASS** 57, **PARTIAL** 3, **FAIL** 0 (after the final release corrections).
+- **Disputed row (independent review of `c3227fa`):** "Classroom selector directly above the seating chart" was marked PASS here but measured against the wrong element. The review's FAIL was correct. It is now corrected and re-verified (H1); the count above reflects the corrected state.
 - **The 3 PARTIAL rows:**
   1. Duplicate in‑page projector buttons on the Dashboard and Morning Setup (cosmetic; removal DEFERRED).
   2. The H.A.L.L. orientation card overlaps part of the page visually while taps pass through (cosmetic; minimizable card DEFERRED).

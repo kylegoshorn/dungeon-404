@@ -5,6 +5,9 @@
 #   scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z      # 9:20 a.m. Indianapolis time on launch day
 #   scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z reset # start again from fresh fictional data
 # Open http://127.0.0.1:3098 and use the demo teacher / demo student cards. Ctrl-C stops it.
+#   LAN=1 scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z  # also serve https://<this Mac's Wi-Fi address>:3443 to a
+#     physical iPad on the same (home) network, with a throwaway self-signed certificate made in ./.rehearsal/tls.
+#     The app still listens on 127.0.0.1 only; scripts/rehearsal-lan-https.mjs forwards to it. Fictional data only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ -n "${DATABASE_URL:-}" ] || [ -n "${VERCEL:-}" ]; then echo "Refusing: a hosted database is configured in this shell. Open a fresh terminal without DATABASE_URL." >&2; exit 1; fi
@@ -18,5 +21,22 @@ if [ ! -d "$LOCAL_PGLITE_DIR" ]; then
   env -u DATABASE_URL -u VERCEL LOCAL_PGLITE_DIR="$LOCAL_PGLITE_DIR" FAKE_NOW="$NOW" DEMO_MODE=true node --import ./scripts/qa/clock-shift.mjs --experimental-strip-types scripts/rehearsal-seed.ts
 fi
 echo "Rehearsal sandbox at http://127.0.0.1:3098 — clock starts at $NOW (fictional data only)."
+if [ "${LAN:-}" = "1" ]; then
+  IP="${LAN_IP:-$( (ipconfig getifaddr en0 || ipconfig getifaddr en1 || hostname -I | awk '{print $1}') 2>/dev/null | head -1)}"
+  [ -n "$IP" ] || { echo "Could not find this computer's Wi-Fi address; set LAN_IP=…" >&2; exit 1; }
+  mkdir -p .rehearsal/tls && chmod 700 .rehearsal/tls
+  if [ ! -f .rehearsal/tls/cert.pem ] || ! grep -qx "$IP" .rehearsal/tls/ip 2>/dev/null; then
+    openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Dungeon 404 rehearsal sandbox" \
+      -addext "subjectAltName=IP:$IP" -keyout .rehearsal/tls/key.pem -out .rehearsal/tls/cert.pem 2>/dev/null
+    chmod 600 .rehearsal/tls/key.pem; echo "$IP" > .rehearsal/tls/ip
+  fi
+  env -u DATABASE_URL -u VERCEL SANDBOX_TLS_KEY=.rehearsal/tls/key.pem SANDBOX_TLS_CERT=.rehearsal/tls/cert.pem node scripts/rehearsal-lan-https.mjs &
+  FRONT=$!; trap 'kill $FRONT 2>/dev/null || true' EXIT INT TERM
+  sleep 1; kill -0 "$FRONT" 2>/dev/null || { echo "The HTTPS front door did not start (is port ${SANDBOX_HTTPS_PORT:-3443} in use?)." >&2; exit 1; }
+  echo "iPad on the same Wi-Fi: open https://$IP:${SANDBOX_HTTPS_PORT:-3443} (Safari: Show Details → visit this website; the certificate is this sandbox's own)."
+  env -u DATABASE_URL -u VERCEL LOCAL_PGLITE_DIR="$LOCAL_PGLITE_DIR" FAKE_NOW="$NOW" NODE_ENV=production DEMO_MODE=true NEXT_TELEMETRY_DISABLED=1 \
+    node --import ./scripts/qa/clock-shift.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3098
+  exit $?
+fi
 exec env -u DATABASE_URL -u VERCEL LOCAL_PGLITE_DIR="$LOCAL_PGLITE_DIR" FAKE_NOW="$NOW" NODE_ENV=production DEMO_MODE=true NEXT_TELEMETRY_DISABLED=1 \
   node --import ./scripts/qa/clock-shift.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3098

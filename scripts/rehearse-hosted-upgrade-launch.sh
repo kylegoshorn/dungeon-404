@@ -137,6 +137,14 @@ check "preflight passes: 22 files, marker, staff present, 0 demo, 100–102 pend
 check "preflight prints the exact acknowledgement to use" 0 "ACK_ACCOUNTS=\"$ACK\"" up prod production-preflight
 check "preflight wrote nothing (every table identical, still 22 files)" 0 "same|22" bash -c '[ "$1" = "$2" ] && printf "same|%s" "$(psql "$3" -X -At -c "select count(*) from schema_migrations")"' _ "$F0" "$(fp "$(on prod)")" "$(on prod)"
 check "every database check runs in a READ ONLY transaction" 0 'begin transaction read only' grep -F -m1 -o 'begin transaction read only' "$UP"
+PRE="$ROOT/db/ops/launch-preflight-readonly.sql"
+check "independent SQL preflight: 22 files, approved history hash, marker, 0 demo, 0 launch tables, RLS/grants 0" 0 \
+  "migrations_recorded|22 migrations_sha256|$(printf '%s' "$(sql "select string_agg(name, ',' order by name) from schema_migrations")" | sha256sum | cut -c1-64) launch_files_recorded|0 production_marker|dungeon404:production accounts_by_role|$ACK demo_accounts|0 unknown_roles|0 launch_tables_present|0 tables_without_rls|0 data_api_grants|0" \
+  bash -c 'psql "$1" -X -q -At -F"|" -v ON_ERROR_STOP=1 -f "$2" | grep -E "^(migrations_recorded|migrations_sha256|launch_files_recorded|production_marker|accounts_by_role|demo_accounts|unknown_roles|launch_tables_present|tables_without_rls|data_api_grants)\|" | paste -sd" "' _ "$(on prod)" "$PRE"
+check "the approved 22-file history hash in the SQL file's comment matches the script's pinned history" 0 "$(printf '%s' "$(sed -n 's/^BASE_MIGRATIONS="\(.*\)"$/\1/p' "$UP")" | sha256sum | cut -c1-64)" cat "$PRE"
+check "independent SQL preflight is read-only (a write inside its transaction is rejected by PostgreSQL)" fail "read-only transaction" \
+  bash -c 'sed "s/^commit;/insert into settings select * from settings limit 0; update settings set key = key where false; create table x_should_fail(i int);\ncommit;/" "$2" | psql "$1" -X -q -At -v ON_ERROR_STOP=1 -f -' _ "$(on prod)" "$PRE"
+check "SQL preflight wrote nothing" 0 "same" bash -c '[ "$1" = "$2" ] && echo same' _ "$F0" "$(fp "$(on prod)")"
 
 echo "== unexpected states are refused (fail closed) =="
 sql "comment on table settings is null" "$(on nomark)"
@@ -240,6 +248,9 @@ check "production marker survived" 0 "t" sql "select obj_description('public.set
 check "repeat migrate refused (prepare already used)" fail "already used" up prod production-migrate
 check "prepare refused once upgraded" fail "already recorded (25 files)" up prod production-prepare
 check "production-verify passes (read-only)" 0 "VERIFY PASSED" up prod production-verify
+check "independent SQL preflight after the upgrade: 25 files, 3 launch files, 9 launch tables, marker and accounts unchanged, RLS/grants 0" 0 \
+  "migrations_recorded|25 launch_files_recorded|3 production_marker|dungeon404:production accounts_by_role|$ACK demo_accounts|0 launch_tables_present|9 tables_without_rls|0 data_api_grants|0" \
+  bash -c 'psql "$1" -X -q -At -F"|" -v ON_ERROR_STOP=1 -f "$2" | grep -E "^(migrations_recorded|launch_files_recorded|production_marker|accounts_by_role|demo_accounts|launch_tables_present|tables_without_rls|data_api_grants)\|" | paste -sd" "' _ "$(on prod)" "$ROOT/db/ops/launch-preflight-readonly.sql"
 check "production-verify with different expected counts fails" fail "but the database has" env ACK_ACCOUNTS="admin=2 teacher=1 team_teacher=1 student=2" D404_TEST_DATABASE_URL="$(on prod)" bash "$UP" production-verify
 
 echo "== interrupted migration =="

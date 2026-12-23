@@ -1,10 +1,49 @@
-# Physical acceptance checklist (updated for the Premium Experience)
+# Physical acceptance checklist (final release corrections)
 
-**Everything in this file needs real hardware: classroom iPads, the teacher laptop, the projector, school Wi‑Fi and classroom speakers.**
-Claude verified layouts only in **browser emulation**: Playwright Chromium 158 and WebKit 26.6 at 1440×900, 1024×768 and 768×1024.
-Emulated WebKit is not iPad Safari. It has no real touch, keyboard, VoiceOver, Wi‑Fi, sleep or display hardware.
+**Everything in this file needs real hardware:**
+- classroom iPads;
+- the teacher laptop;
+- the projector;
+- Wi‑Fi;
+- classroom speakers.
 
-Run sections C1 to C3 at the January 4 rehearsal, together with P1–P10 in `docs/classroom-experience/ACCEPTANCE_GUIDE.md` §C, which are all still required and unchanged.
+Claude verified layouts only in **browser emulation**: Playwright Chromium and WebKit at 1440×900, 1024×768 and 768×1024. Emulated WebKit is not iPad Safari. It has no real touch, keyboard, VoiceOver, Wi‑Fi, sleep or display hardware.
+
+The checklist is split by **when** each part happens. The tables C1–C3 below are referenced from these three phases.
+
+## Phase 1 · Home, before January 4 (Mac sandbox + your own iPad; fictional data only)
+Start the sandbox with `LAN=1 scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z reset` (`LOCAL_ACCEPTANCE_MAC_IPAD.md`). Nothing here touches the hosted site.
+
+| # | Check | Pass? |
+|---|---|---|
+| H1 | The iPad opens the sandbox's `https://<Mac address>:3443` address after accepting the sandbox certificate, and the teacher sign-in stays signed in across pages | |
+| H2 | **Teach Live** on the iPad in portrait and landscape: the **Classroom** selector (Automatic, 8th Grade · Period 1) sits directly above the seat grid, with nothing between them; the 26 seats, teacher desk, door and board are where they always were | |
+| H3 | Switch class manually, then **Return to automatic**; with an unsaved seat swap, switching asks first and stays put when you cancel | |
+| H4 | Award XP, Bell Work Excused and Project Help on a fictional student from the seat chart | |
+| H5 | C1 rows T1, T2, T9 and T11 (toolbar layout and keyboard) on the Mac and the iPad | |
+| H6 | C2 rows S1–S6 on the iPad with a fictional student | |
+| H7 | Cookbook on the iPad: open a lesson, reorder with touch drag and with ↑/↓ | |
+| H8 | **Migration runbook:** steps 1–4 of `LAUNCH_RUNBOOK_MAC.md` pass (read-only preflight, `vault-check`, `production-prepare`). Step 6 runs only after written authorization | |
+
+## Phase 2 · School rehearsal, January 4 (classroom hardware, school Wi‑Fi)
+| # | Check | Pass? |
+|---|---|---|
+| J1 | All of C1 (T1–T11) on the teacher laptop and the classroom projector | |
+| J2 | C3 rows R1–R3 from the back row | |
+| J3 | `ACCEPTANCE_GUIDE.md` §C, P1–P10, on 3+ student iPads on school Wi‑Fi. Use the hosted site with your **real teacher account**, and create no fictional records there; student-side checks use the sandbox or wait for Phase 3 | |
+| J4 | Teach Live selector placement (H2) at the teacher laptop's real resolution and on the projector-mirrored screen | |
+| J5 | Read-only hosted smoke (runbook step 8) after the deployment, if it happened before Jan 4 | |
+
+## Phase 3 · Mandatory before the first student signs in, January 5
+| # | Check | Pass? |
+|---|---|---|
+| M1 | `production-verify` passed (25 migrations, marker, accounts as acknowledged); the deployment is **Ready** on https://dungeon-404.vercel.app | |
+| M2 | The latest verified encrypted backup receipt is from the migration window; the vault is unmounted afterwards | |
+| M3 | Enrollment shows every class **LOCKED** until you unlock the first period | |
+| M4 | During Period 1: Teach Live shows **Automatic** for the class in session; the selector sits directly above the seats | |
+| M5 | First real student registration on one iPad: `/join` works, the PIN keypad appears, character creation fits | |
+| M6 | CFU countdown agrees on the projector and 3 iPads within about 1 s | |
+| M7 | Fallbacks are ready: paper Bell Work, the standalone projector and timer routes, and the Vercel **Instant Rollback** target (`ab6e745`) | |
 
 ## C1. Teacher toolbar and projector control (new)
 | # | Check | Pass? |

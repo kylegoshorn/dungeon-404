@@ -1,5 +1,7 @@
 # Phase 3 activation on your Mac: migrations 013 and 014
 
+> **Completed and superseded (23 Dec 2026):** the release-candidate upgrade and production conversion described here are done. Do not run these steps again. The January launch now needs only migrations 100–102 and the deployment: see `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`. Backups now live only in the encrypted vault, never in `~/dungeon404-backups`.
+
 **Status (21 Dec 2026): APPLIED on 16 Dec 2026, 00:20 UTC** (teacher-confirmed; the read-only check on 21 Dec found `013` and `014` recorded with matching hashes and schema). Do not run it again. The next hosted step is `docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md`. The text below is the historical record.
 
 | Phase | Applies | Runs from | Approval |

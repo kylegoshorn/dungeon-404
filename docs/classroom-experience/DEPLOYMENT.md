@@ -1,55 +1,45 @@
 # Launch deployment and rollback (classroom experience release)
 
-**Nothing in this document has been executed by an agent.** The teacher runs each step, after explicit authorization. Agents do not:
-- deploy, promote, merge or roll back;
-- change Vercel variables or credentials;
-- touch the hosted database.
+**Nothing in this document has been executed by an agent.** The teacher runs each step, after explicit authorization. Agents do not deploy, promote, merge, roll back, change Vercel variables or credentials, or touch the hosted database.
 
-## Facts (22 Dec 2026, read-only `git fetch`)
+The ordered, step-by-step Mac Terminal procedure is **`docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`**. This page gives the facts and the decisions behind it.
+
+## Facts (23 Dec 2026)
 | Fact | Value |
 |---|---|
-| Launch branch | `feature/classroom-experience-launch` (final commit in `HANDOFF.md`) |
-| `origin/main` and `origin/staging` | both at `ab6e745` (the approved release candidate). Both are ancestors of the launch branch, so they can be **fast-forwarded**; no merge commit is needed. |
-| Database | Additive migrations `100`, `101`, `102` (`PRODUCTION_MIGRATION_100_102.md`). The hosted migration state must be confirmed by that script's `prepare` (17 or 22 files). |
-| Vercel variables | No new variable is needed. `AUTO_MIGRATE=false` stays as it is. `LOCAL_PGLITE_DIR` and `FAKE_NOW` are local-only and must **not** be added to Vercel. |
+| Release branch | `feature/premium-unified-experience` (final commit in `HANDOFF.md`). It contains the classroom-experience launch work (`2471c04`) and the premium experience (`c3227fa`). |
+| `origin/main` and `origin/staging` | both at `ab6e745`, the approved production baseline. Both are ancestors of the release branch, so they can be **fast-forwarded**; no merge commit. |
+| Production database | `jlcadmjgqupqjjjfajma`, **already converted** (`prod:convert` done; `dungeon404:production` marker; legitimate staff accounts), **22 migrations** (the `ab6e745` set) |
+| Database change | additive migrations `100`, `101`, `102` only, via `scripts/hosted-upgrade-launch.sh` **production mode** (`PRODUCTION_MIGRATION_100_102.md`). Never `prod:convert` again; never reset or reseed. |
+| Staging | **May share the production database.** Do not assume a separate one. No fictional records are ever created on a hosted deployment. Fictional acceptance runs locally (`docs/premium-experience/LOCAL_ACCEPTANCE_MAC_IPAD.md`). |
+| Vercel variables | None new. `AUTO_MIGRATE=false` stays. `LOCAL_PGLITE_DIR` and `FAKE_NOW` are local-only and must **not** be added to Vercel. |
 | Cost | No new paid service. |
 
 ## Order of operations (quiet window, e.g. Jan 2–3, 2027)
-1. **Verified encrypted backup** (`docs/release-candidate/HOSTED_RELEASE_INSTRUCTIONS.md` §A).
-2. **Migrate**: `PRODUCTION_MIGRATION_100_102.md`. Step 1 is needed only if the database still has 17 files; step 2 is the launch upgrade.
+1. **Read-only verification:** `production-preflight`, plus `db/ops/launch-preflight-readonly.sql`.
+2. **Mount and check the vault:** `/Volumes/D404-Backups`, mounted from `~/Documents/D404-Backups.dmg`, then `d404-backup.sh vault-check`.
+3. **Encrypted backup and 4. restore verification:** `production-prepare`.
+5. **Authorization:** after the Gemini delta review, in writing.
+6. **Migrate:** `production-migrate`.
+7. **Verify:** `production-verify`, plus the SQL cross-check.
 
    The old app keeps working on the upgraded schema, so there is no downtime between the migration and the deploy.
-3. **Staging first:**
-   ```
-   git push origin <launch commit>:staging
-   ```
-   On the staging site, run the teacher acceptance checks marked ★ in `ACCEPTANCE_GUIDE.md` with the demo accounts.
-4. **Production:** fast-forward only, never a merge commit:
-   ```
-   git push origin <launch commit>:main
-   ```
-   Vercel builds `main`. Wait for **Ready**, then open the site and sign in as the teacher.
-5. **Smoke test (5 minutes):**
-   - Morning Setup loads the three grades;
-   - Teach Live shows **Automatic** during a scheduled period;
-   - Cookbook opens;
-   - Academic Calendar opens;
-   - Enrollment shows every class **LOCKED**;
-   - Rehearsal shows the REHEARSAL banner;
-   - a CFU quick check with a 15 s countdown shows "Time's up" on the teacher view and the projector.
+8. **Acceptance:** the local Mac sandbox with physical iPads (fictional), then a read-only smoke check on the hosted site with the real teacher account.
+9. **Deploy, fast-forward only:** `git push origin <commit>:staging` (optional), then `git push origin <commit>:main`. Wait for **Ready**.
+10. **Rollback and forward recovery:** see the next section.
 
 ## Rollback
 | Problem | Action | Data effect |
 |---|---|---|
-| The new app misbehaves | Vercel → Deployments → previous production deployment → **Instant Rollback** (or `git push --force-with-lease origin ab6e745:main` only if you decide to reset the branch) | None. The old code ignores the new tables. |
-| A migration step stopped | Nothing was applied (one transaction). Keep the message and send it to Claude. | None |
-| The 22-file schema must come back | `db/ops/rollback-100-102.sql` (refuses while the new tables hold data) | Removes only the 9 empty new tables and restores one check |
-| Data must be restored | Restore the verified encrypted backup (`docs/BACKUP_AND_RECOVERY.md`) | Back to the backup moment |
+| The new app misbehaves | Vercel ▸ Deployments ▸ previous production deployment ▸ **Instant Rollback** (`ab6e745`) | None. The old code ignores the new tables. |
+| A migration step stopped | Nothing partial (one transaction). Re-running `production-migrate` either continues safely or verifies without re-applying. | None |
+| The 22-file schema must come back | `rollback-check` (read-only). Only if **SAFE**: `db/ops/rollback-100-102.sql`. If **UNSAFE**: do not roll back; fix forward. | Removes only the 9 empty new tables and restores one check |
+| Data must be restored | Last resort, with Claude's help: the verified encrypted backup in the vault, after `scripts/d404-restore-gate.sh` passes (`docs/BACKUP_AND_RECOVERY.md`). Never the pre-conversion quarantine. | Back to the backup moment |
 
 Classroom fallbacks are unchanged (`docs/release-candidate/ROLLBACK_AND_RECOVERY.md` §3): paper Bell Work, the standalone projector and timer routes, and grading on Friday only.
 
 ## Not part of this release
-- No production data conversion (`prod:convert`).
+- No production conversion (already done; never repeated).
 - No content sync.
 - No change to retention jobs or credentials.
-- Race unlock level stays an administrator setting.
+- The quarantine is disposed of separately on January 12, by its own procedure.

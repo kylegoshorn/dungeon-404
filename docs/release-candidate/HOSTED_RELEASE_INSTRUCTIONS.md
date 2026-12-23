@@ -1,5 +1,7 @@
 # Hosted release instructions · January release candidate
 
+> **Completed and superseded (23 Dec 2026):** the release-candidate upgrade and production conversion described here are done. Do not run these steps again. The January launch now needs only migrations 100–102 and the deployment: see `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`. Backups now live only in the encrypted vault, never in `~/dungeon404-backups`.
+
 **Status (21 Dec 2026): prepared only. Nothing in this document has been executed.** Every step is run by the teacher on their own Mac, and only after explicit hosted-release authorization. Agents do not back up hosted data, migrate, deploy, promote, change environment variables or replace PINs.
 
 Sources reviewed for this document:
