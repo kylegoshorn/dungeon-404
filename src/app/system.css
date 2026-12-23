@@ -491,6 +491,9 @@ progress {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Students have one navigation at every width: quick links, plus the Menu button for every page. */
+.workspace.player{display:block}
+.workspace.player .drawer-trigger{display:inline-flex;gap:.5rem}
 /* Compact student entry points supplement the existing complete menu. */
 .student-primary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem;padding:.35rem .6rem;max-width:100%}
 .student-primary a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:.3rem .15rem;color:#c3d2e4;text-align:center;text-decoration:none;font-size:clamp(.68rem,2.4vw,.9rem);overflow-wrap:anywhere;border-radius:.4rem}

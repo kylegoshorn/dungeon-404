@@ -20,6 +20,7 @@ async function run<T>(fn: (uid: string) => Promise<T>): Promise<Result<T>> {
 }
 
 export async function chooseTagAction(tag: string) {
+  if (typeof tag !== 'string' || tag.length > 60) return { ok: false as const, error: 'Use 3 to 20 characters.' }
   return run(async uid => (await getDb()).tx(q => chooseTag(q, uid, String(tag))))
 }
 export async function finishOnboardingAction(state: 'done' | 'skipped') {

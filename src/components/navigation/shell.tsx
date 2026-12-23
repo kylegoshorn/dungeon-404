@@ -245,13 +245,13 @@ export function WorkspaceShell({
   )
   return (
     <div className={'workspace ' + (teacher ? 'staff' : 'player') + (collapsed ? ' rail-collapsed' : '')}>
-      <aside className="workspace-rail">
+      {/* Students use the quick navigation and the Menu on every screen; a second full sidebar only repeated them. */}
+      {teacher && <aside className="workspace-rail">
         <Link className="brand" href={scoped(home)}>
           <Corp /> Dungeon <b>404</b>
         </Link>
-        {!teacher && <div className="player-art" aria-hidden="true" />}
         {menu(false)}
-      </aside>
+      </aside>}
       <div className="workspace-body">
         <div className="workspace-top">
         {teacher ? (
@@ -324,7 +324,7 @@ export function WorkspaceShell({
         </div>
         <main id="main" className="main">
           <nav aria-label="Breadcrumb" className="crumb">
-            <Link href={scoped(home)}>{teacher ? 'Teacher' : 'Crawler'}</Link> /{' '}
+            <Link href={scoped(home)}>{teacher ? 'Teacher' : 'Dungeon 404'}</Link> /{' '}
             {current?.group ??
               (path.startsWith('/teacher/student/')
                 ? 'My Classes'
@@ -360,7 +360,7 @@ export function WorkspaceShell({
       <Modal
         open={drawer}
         onClose={() => setDrawer(false)}
-        title={teacher ? 'Teacher console' : 'Crawler interface'}
+        title={teacher ? 'Teacher console' : 'All pages'}
       >
         {menu(true)}
       </Modal>

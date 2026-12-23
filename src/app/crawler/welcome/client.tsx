@@ -12,6 +12,7 @@ import { AppearancePicker } from '@/components/appearance-picker'
 import { CharacterSelect } from '@/app/crawler/character/select'
 import type { CharacterStudioProps } from '@/components/character-studio'
 import { APPEARANCE_LABEL, type Appearance } from '@/lib/art/appearance'
+import { NAME_RULES, checkCrawlerName } from '@/lib/intake/crawler-name'
 import './welcome.css'
 
 export type RaceCard = { id: string; name: string; description: string; art: string | null; available: boolean; requirement: string }
@@ -26,7 +27,7 @@ const STEPS = ['Welcome', 'Crawler name', 'Race', 'Your look', 'Confirm', 'How i
 export function Welcome(p: Props) {
   const router = useRouter()
   const [step, setStep] = useState(Math.min(p.start, STEPS.length - 1)), [busy, setBusy] = useState(false), [err, setErr] = useState('')
-  const [name, setName] = useState(p.crawlerName), [renamed, setRenamed] = useState(false)
+  const [name, setName] = useState(p.crawlerName), [renamed, setRenamed] = useState(false), [typed, setTyped] = useState('')
   async function finish(state: 'done' | 'skipped') {
     setBusy(true)
     const r = await finishOnboardingAction(state)
@@ -45,6 +46,7 @@ export function Welcome(p: Props) {
     setStep(s => Math.min(s + 1, STEPS.length - 1))
     router.refresh()
   }
+  const own = checkCrawlerName(typed.trim())
   const unlockedRaces = p.races.filter(r => r.available)
   return (
     <section className={`panel stack cc ${p.creating ? 'cc-create' : ''}`} aria-labelledby="ob-h">
@@ -67,7 +69,13 @@ export function Welcome(p: Props) {
       {step === 1 && <div className="stack">
         <p>Your crawler name is <strong className="cc-name">{name}</strong>. Classmates see this name on leaderboards instead of your real name.</p>
         {p.tags.length > 0 && !renamed && <>
-          <p>Trade it once now for one of these, or keep it.</p>
+          <form className="cc-own" onSubmit={e => { e.preventDefault(); void pick(typed.trim()) }}>
+            <label htmlFor="cc-own">Type your own crawler name</label>
+            <div className="row"><input id="cc-own" value={typed} maxLength={20} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-describedby="cc-own-h" onChange={e => { setTyped(e.target.value); setErr('') }} />
+              <button className="btn primary" disabled={busy || typed.trim().length < 3}>Use this name</button></div>
+            <small id="cc-own-h">{NAME_RULES}{typed.trim().length >= 3 && !own.ok ? <strong> {own.reason}</strong> : null}</small>
+          </form>
+          <p>Or take one of these, or keep the one you have. You choose once; after that your teacher can change it.</p>
           <div className="cc-tags" role="group" aria-label="Suggested crawler names">
             {p.tags.map(t => <button key={t} type="button" className="btn" disabled={busy} onClick={() => void pick(t)}>{t}</button>)}
           </div>
@@ -112,7 +120,7 @@ export function Welcome(p: Props) {
 
       {step === 5 && <ul className="list">
         <li><strong>XP</strong> comes from classwork your teacher records. It raises your level and moves you down the floors.</li>
-        <li><strong>Bell Work</strong> appears at the top of your <Link href="/crawler">dashboard</Link> when class starts.</li>
+        <li><strong>Bell Work</strong> appears at the top of <Link href="/crawler">Today</Link> when class starts. Your character is under <Link href="/crawler/identity">Crawler</Link>.</li>
         <li><strong>Keycards</strong> mark big milestones and unlock loot once per season. <strong>Achievements</strong> are permanent.</li>
         <li>Your <Link href="/crawler/character">Character</Link> page is where you change your race, class and look later.</li>
       </ul>}

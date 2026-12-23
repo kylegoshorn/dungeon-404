@@ -1,4 +1,3 @@
-import { CrawlerIdentity } from '@/components/crawler-identity'
 import { notFound } from 'next/navigation'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
@@ -9,7 +8,6 @@ import { PageHeader, Panel, StateMessage, Progress } from '@/components/ui/core'
 import { locationLabel, shortLocation } from '@/lib/worlds'
 
 const titles: Record<string, string> = {
-  identity: 'My Crawler',
   quests: 'Quests',
   events: 'Events',
   objectives: 'Academic Objectives',
@@ -44,13 +42,6 @@ export default async function CrawlerSection({
     const c = await getCrawler(user.id)
     if (!c)
       return <StateMessage error>Crawler record unavailable.</StateMessage>
-    if (section === 'identity')
-      return (
-        <div className="stack">
-          <PageHeader title={titles.identity} context={user.displayName} />
-          <CrawlerIdentity c={c} />
-        </div>
-      )
     const d = await getDashboard(c)
     if (section === 'rankings')
       body = d.ranking ? (

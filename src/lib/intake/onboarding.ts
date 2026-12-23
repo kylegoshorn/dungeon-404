@@ -1,9 +1,10 @@
 // New-crawler orientation state (students.prefs.onboarding: pending → done | skipped) and safe gamer tags.
-// Tags are chosen from fixed, original word lists — never free text — so no student can pick an offensive name or
-// impersonate a classmate. The crawler name is also the sign-in name, so a change is shown clearly to the student.
+// A student may keep the generated name, take a suggested one (fixed, original word lists) or type their own, checked by
+// crawler-name.ts. The crawler name is also the sign-in name, so a change is shown clearly to the student.
 import { randomInt } from 'node:crypto'
 import type { Queryable } from '../db.ts'
 import { GameError, audit } from '../game/engine.ts'
+import { CRAWLER_NAME, RESERVED_WORD, checkCrawlerName, letters, nameSkeleton, nameWords } from './crawler-name.ts'
 import { isAppearance, PREF_KEY } from '../art/appearance.ts'
 
 export const TAG_ADJECTIVES = ['Brave', 'Swift', 'Quiet', 'Clever', 'Lucky', 'Bold', 'Bright', 'Calm', 'Rapid', 'Steady', 'Cosmic', 'Silver', 'Crimson', 'Azure', 'Golden', 'Nimble', 'Mighty', 'Patient', 'Curious', 'Hidden'] as const
@@ -28,18 +29,71 @@ export async function tagOptions(q: Queryable, count = 6) {
   return [...out]
 }
 
-/** One gamer-tag change during orientation. Acts only on the signed-in student (id from the session). */
+/** Every rule, including the ones that compare with other people. Throws a message the student can act on. */
+export async function assertCrawlerName(q: Queryable, studentId: string, name: string) {
+  const [s] = await q.query<{ first_name: string | null; last_initial: string | null; real_name: string; classroom_id: string }>('select first_name, last_initial, real_name, classroom_id from students where user_id = $1', [studentId])
+  if (!s) throw new GameError('Not found', 404)
+  const parts = s.real_name.trim().split(/\s+/)
+  const c = checkCrawlerName(name, { first: s.first_name ?? parts[0], initial: s.last_initial ?? parts.at(-1)?.[0] })
+  if (!c.ok) throw new GameError(c.reason)
+  const [taken] = await q.query('select 1 from app_users where lower(username) = lower($1) and id <> $2 union all select 1 from students where lower(crawler_name) = lower($1) and user_id <> $2', [name, studentId])
+  if (taken) throw new GameError('That name is taken. Pick another.')
+  const skeleton = nameSkeleton(name)
+  // Look-alikes of another crawler anywhere, and names built from a staff member's name.
+  const others = await q.query<{ name: string }>('select crawler_name as name from students where user_id <> $1', [studentId])
+  if (others.some(o => nameSkeleton(o.name) === skeleton)) throw new GameError('That name looks too much like another crawler’s. Pick another.')
+  const staff = await q.query<{ name: string }>("select display_name as name from app_users where role in ('teacher','admin')")
+  const words = nameWords(name), flat = letters(name)
+  const surnames = staff.flatMap(t => t.name.toLowerCase().split(/[^a-z]+/)).filter(w => w.length >= 5 && !RESERVED_WORD.has(w))
+  if (surnames.some(w => words.includes(w) || flat.includes(w))) throw new GameError('That name could be mistaken for staff or the game. Try a different one.')
+  // "Ana R." as a classmate's crawler name would identify them.
+  const mates = await q.query<{ real_name: string }>('select real_name from students where classroom_id = $1 and user_id <> $2', [s.classroom_id, studentId])
+  if (mates.some(m => { const p = m.real_name.normalize('NFD').toLowerCase().split(/\s+/).map(x => x.replace(/[^a-z]/g, '')); return p.length > 1 && p[0].length >= 2 && [p.join(''), p[0] + p.at(-1)![0]].includes(flat) })) throw new GameError('That name looks like someone’s real name. Pick another.')
+}
+
+async function rename(q: Queryable, studentId: string, name: string) {
+  try {
+    await q.query('update app_users set username = $2, display_name = $2 where id = $1', [studentId, name])
+    await q.query('update students set crawler_name = $2, updated_at = now() where user_id = $1', [studentId, name])
+  } catch (e) {
+    // Two students asked for the same name at once: the unique index lets one through.
+    if ((e as { code?: string }).code === '23505') throw new GameError('That name was just taken. Pick another.')
+    throw e
+  }
+}
+
+/** One crawler-name choice during character creation. Acts only on the signed-in student (id from the session). */
 export async function chooseTag(q: Queryable, studentId: string, tag: string) {
-  if (!isSafeTag(tag)) throw new GameError('Choose one of the suggested crawler names.')
   const [s] = await q.query<{ prefs: Record<string, unknown>; crawler_name: string }>('select prefs, crawler_name from students where user_id = $1 for update', [studentId])
   if (!s) throw new GameError('Not found', 404)
   if (onboardingState(s.prefs) !== 'pending' || s.prefs.tagChosen) throw new GameError('Your crawler name can be changed by your teacher.')
-  const [taken] = await q.query('select 1 from app_users where lower(username) = lower($1) and id <> $2 union all select 1 from students where lower(crawler_name) = lower($1) and user_id <> $2', [tag, studentId])
-  if (taken) throw new GameError('That name was just taken. Pick another.')
-  await q.query('update app_users set username = $2, display_name = $2 where id = $1', [studentId, tag])
-  await q.query(`update students set crawler_name = $2, prefs = prefs || '{"tagChosen":true}'::jsonb, updated_at = now() where user_id = $1`, [studentId, tag])
-  await audit(q, studentId, 'student.tag', 'student', studentId, { from: s.crawler_name, to: tag })
+  tag = tag.trim()
+  await assertCrawlerName(q, studentId, tag)
+  await rename(q, studentId, tag)
+  await q.query(`update students set prefs = (prefs - 'renameRequested') || '{"tagChosen":true}'::jsonb where user_id = $1`, [studentId])
+  await audit(q, studentId, 'student.tag', 'student', studentId, { from: s.crawler_name, to: tag, typed: !isSafeTag(tag) })
   return { tag }
+}
+
+/**
+ * Teacher correction of a crawler name. The caller has already checked that this student is in the teacher's classes.
+ * With a name: sets it. Without: a new generated name, and `again` also lets the student choose once more.
+ */
+export async function moderateCrawlerName(q: Queryable, actorId: string, studentId: string, opts: { name?: string; again?: boolean } = {}) {
+  const [s] = await q.query<{ crawler_name: string }>('select crawler_name from students where user_id = $1 for update', [studentId])
+  if (!s) throw new GameError('Not found', 404)
+  let name = opts.name?.trim() ?? ''
+  if (name) {
+    if (!CRAWLER_NAME.test(name)) throw new GameError('Crawler name: 3–20 letters, numbers, - or _')
+    await assertCrawlerName(q, studentId, name)
+  } else {
+    name = (await tagOptions(q, 1))[0]
+    if (!name) throw new GameError('No generated name is available. Type one.')
+  }
+  await rename(q, studentId, name)
+  if (opts.again) await q.query(`update students set prefs = (prefs - 'tagChosen' - 'welcomed') || '{"onboarding":"pending","renameRequested":true}'::jsonb where user_id = $1`, [studentId])
+  await audit(q, actorId, 'student.tag_moderate', 'student', studentId, { from: s.crawler_name, to: name, again: !!opts.again })
+  return { name }
 }
 
 /**

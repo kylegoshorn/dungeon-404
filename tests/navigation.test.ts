@@ -138,13 +138,23 @@ test('cockpit workflow links reach existing authorized workspaces', () => {
 
 
 test('student quick navigation uses existing student routes and preserves the full menu', () => {
-  assert.deepEqual(studentPrimary.map(([label]) => label), ['Today', 'Character', 'Activities', 'Collection', 'Profile'])
+  assert.deepEqual(studentPrimary.map(([label]) => label), ['Today', 'Crawler', 'Activities', 'Collection', 'Profile'])
   const destinations = new Set(studentGroups.flatMap(group => group.items.map(([,href]) => href)))
   assert.ok(studentPrimary.every(([,href]) => destinations.has(href)))
 })
 
-test('Today places the live checkpoint directly after Bell Work and before the character stage', () => {
-  const page = readFileSync(path.join(root, 'src/app/crawler/page.tsx'), 'utf8')
-  assert.match(page, /<BellWork\s*\/>\s*<LiveCheckpoint\s*\/>\s*\{\/\*[^]*?\*\/\}\s*<section className="cx-stage"/)
+test('Today is classwork; the character has its own page with nothing above it', () => {
+  const page = readFileSync(path.join(root, 'src/app/crawler/page.tsx'), 'utf8'), me = readFileSync(path.join(root, 'src/app/crawler/identity/page.tsx'), 'utf8')
+  assert.match(page, /<BellWork\s*\/>\s*<LiveCheckpoint\s*\/>\s*<header className="td-head"/)
   assert.equal((page.match(/<LiveCheckpoint\s*\/>/g) ?? []).length, 1)
+  assert.ok(!page.includes('cx-stage'), 'no character stage on Today')
+  assert.match(me, /<div className="cx"[^\n]*>\s*\{\/\*[^]*?\*\/\}\s*<section className="cx-stage"/, 'the character is the first thing on its page')
+  assert.ok(!/BellWork|LiveCheckpoint/.test(me))
+  assert.equal(studentPrimary[1][1], '/crawler/identity')
+})
+test('students get one navigation: quick links plus the full Menu, never a second sidebar', () => {
+  const shell = readFileSync(path.join(root, 'src/components/navigation/shell.tsx'), 'utf8')
+  assert.match(shell, /\{teacher && <aside className="workspace-rail">/)
+  assert.equal((shell.match(/className="workspace-rail"/g) ?? []).length, 1)
+  assert.match(shell, /aria-label="Menu"/)
 })

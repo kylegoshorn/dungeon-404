@@ -88,11 +88,11 @@ test('IPAD-01 / IPAD-18: Sign-in normalization, P1-E demo passcode lockout, same
   }
 })
 
-test('[static inspection] IPAD-02 / IPAD-09: Today places Bell Work then Live Checkpoint above character stage and holds H.A.L.L.', () => {
+test('[static inspection] IPAD-02 / IPAD-09: Today places Bell Work then Live Checkpoint above everything else and holds H.A.L.L.', () => {
   const crawlerPage = readFileSync(new URL('../src/app/crawler/page.tsx', import.meta.url), 'utf8')
   const bwIdx = crawlerPage.indexOf('<BellWork')
   const cfuIdx = crawlerPage.indexOf('<LiveCheckpoint')
-  const stageIdx = crawlerPage.indexOf('className="cx-stage"')
+  const stageIdx = crawlerPage.indexOf('className="td-head"')
   assert.ok(bwIdx > 0 && cfuIdx > bwIdx && stageIdx > cfuIdx)
 
   const bellWorkSrc = readFileSync(new URL('../src/components/bell-work.tsx', import.meta.url), 'utf8')

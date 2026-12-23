@@ -6,7 +6,7 @@ import { assertRole, rateLimited, type SessionUser } from '@/lib/auth'
 import { GameError, audit } from '@/lib/game/engine'
 import { assertStudents } from '@/lib/access'
 import { transferStudents, setStudentsActive, studentHistory } from '@/lib/intake/students'
-import { restartOnboarding } from '@/lib/intake/onboarding'
+import { restartOnboarding, moderateCrawlerName } from '@/lib/intake/onboarding'
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 async function staff<T>(fn: (q: Queryable, user: SessionUser) => Promise<T>): Promise<Result<T>> {
@@ -39,5 +39,12 @@ export async function restartOnboardingAction(studentId: string) {
     const [id] = await assertStudents(q, u, [String(studentId)])
     await restartOnboarding(q, id)
     await audit(q, u.id, 'student.onboarding_restart', 'student', id)
+  })
+}
+/** Replace a crawler name: a typed one, or a generated one (optionally letting the student choose once more). */
+export async function moderateCrawlerNameAction(studentId: string, input: { name?: string; again?: boolean }) {
+  return staff(async (q, u) => {
+    const [id] = await assertStudents(q, u, [String(studentId)])
+    return moderateCrawlerName(q, u.id, id, { name: typeof input?.name === 'string' ? input.name.slice(0, 60) : '', again: input?.again === true })
   })
 }

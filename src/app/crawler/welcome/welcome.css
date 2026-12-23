@@ -17,3 +17,10 @@
 .cc-nav .btn { min-height: 48px; min-width: 120px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 700px) { .cc-confirm { grid-template-columns: 1fr; justify-items: center; } .cc-head { flex-wrap: wrap; } }
+
+.cc-own{display:grid;gap:8px;max-width:620px}
+.cc-own label{font-weight:700}
+.cc-own .row{flex-wrap:nowrap;gap:8px}
+.cc-own input{flex:1;min-width:0;min-height:52px;font-size:1.15rem}
+.cc-own small{font-size:.9rem;line-height:1.5}
+.cc-own small strong{display:block;color:#ffc9a3}

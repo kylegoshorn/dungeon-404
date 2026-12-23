@@ -2,10 +2,28 @@
 import { Fragment, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { transferStudentsAction, setStudentsActiveAction, studentHistoryAction, restartOnboardingAction } from '@/app/actions/students'
+import { transferStudentsAction, setStudentsActiveAction, studentHistoryAction, restartOnboardingAction, moderateCrawlerNameAction } from '@/app/actions/students'
 
 type Student = { id: string; code: string | null; name: string; crawler: string; classroomId: string; classroom: string; active: boolean; xp: number; level: number; lifetime: number; onboarding: string; lastSession: string | null }
 type History = { enrollments: { started_at: string; ended_at: string | null; reason: string; end_reason: string | null; classroom: string; season: string | null }[]; xpEvents: number }
+
+/** Teacher correction of a public crawler name. The student signs in with the new name, or with first name, last initial and PIN as before. */
+export function CrawlerNameTool({ id, crawler }: { id: string; crawler: string }) {
+  const router = useRouter(), [name, setName] = useState(''), [note, setNote] = useState<{ t: string; err?: boolean } | null>(null), [pending, go] = useTransition()
+  const run = (input: { name?: string; again?: boolean }) => go(async () => {
+    const r = await moderateCrawlerNameAction(id, input)
+    setNote(r.ok ? { t: `Now ${(r.data as { name: string }).name}.${input.again ? ' The student can choose again on their next visit.' : ''}` } : { t: r.error, err: true })
+    if (r.ok) { setName(''); router.refresh() }
+  })
+  return <details className="name-tool"><summary className="btn xs ghost">Crawler name</summary><div className="panel stack" style={{ gap: '.4rem', padding: '.6rem', minWidth: 240 }}>
+    <span>Classmates see <strong>{crawler}</strong>.</span>
+    <label>New name<input value={name} maxLength={20} autoComplete="off" onChange={e => setName(e.target.value)} /></label>
+    <button className="btn xs" disabled={pending || name.trim().length < 3} onClick={() => run({ name })}>Save this name</button>
+    <button className="btn xs" disabled={pending} onClick={() => run({})}>Use a generated name</button>
+    <button className="btn xs" disabled={pending} onClick={() => run({ again: true })}>Generated name, and let them choose again</button>
+    {note && <p className={`notice ${note.err ? 'err' : 'ok'}`} role={note.err ? 'alert' : 'status'}>{note.t}</p>}
+  </div></details>
+}
 
 export function StudentTable({ rows, classes }: { rows: Student[]; classes: { id: string; name: string }[] }) {
   const router = useRouter()
@@ -58,6 +76,7 @@ export function StudentTable({ rows, classes }: { rows: Student[]; classes: { id
             <td><div className="row" style={{ gap: '.3rem' }}>
               <button className="btn xs ghost" aria-expanded={open === r.id} disabled={pending} onClick={() => showHistory(r.id)}>History</button>
               <button className="btn xs ghost" disabled={pending} onClick={() => act(() => restartOnboardingAction(r.id), 'Orientation will show on their next visit.')}>Replay orientation</button>
+              <CrawlerNameTool id={r.id} crawler={r.crawler} />
             </div></td>
           </tr>
           {open === r.id && hist && <tr><td /><td colSpan={6}>

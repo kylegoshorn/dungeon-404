@@ -9,6 +9,8 @@ export type GameConfig = {
   keycards: Record<'copper' | 'jade' | 'crystal', { label: string; xp: number; box: string }>
   raceUnlockLevel: number
   classUnlockLevel: number
+  /** 2 = these unlock levels were saved after the launch policy (race at 1, class at 3). See normalizeConfig. */
+  unlockPolicy: number
   identityChangeCooldownDays: number
   levelBox: string
   milestoneBoxes: Record<string, string>
@@ -36,8 +38,9 @@ export const DEFAULT_CONFIG: GameConfig = {
     jade: { label: 'Jade Keycard', xp: 100, box: 'box-questionably-authorized' },
     crystal: { label: 'Crystal Keycard', xp: 100, box: 'box-executive' },
   },
-  raceUnlockLevel: 3,
-  classUnlockLevel: 5,
+  raceUnlockLevel: 1,
+  classUnlockLevel: 3,
+  unlockPolicy: 2,
   identityChangeCooldownDays: 7,
   levelBox: 'box-standard',
   milestoneBoxes: { '5': 'box-slightly-better', '10': 'box-corporate-appreciation', '15': 'box-questionably-authorized', '20': 'box-absolutely-unnecessary' },
@@ -70,12 +73,18 @@ const int = (v: unknown, min: number, max: number, fallback: number) => {
   return Number.isInteger(n) && n >= min && n <= max ? n : fallback
 }
 
+/** The whole default configuration is written to the database at setup, so an existing database still holds the former
+ *  default unlock levels. A stored value equal to its former default, saved before the launch policy, follows the new
+ *  default; a level an administrator chose, or saves again now, is kept. This needs no database change. */
+export const FORMER_UNLOCKS = { race: 3, class: 5 } as const
+
 /** Merge stored settings over defaults, validating every field so bad data can never break the game. */
 export function normalizeConfig(raw: unknown): GameConfig {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<GameConfig>
   const d = DEFAULT_CONFIG
   const thresholds = Array.isArray(r.levelThresholds) && r.levelThresholds.length >= 2 && r.levelThresholds.length <= 100 &&
     r.levelThresholds.every((n, i, a) => Number.isInteger(n) && n >= 0 && (i === 0 ? n === 0 : n > a[i - 1])) ? r.levelThresholds : d.levelThresholds
+  const unlock = (v: unknown, former: number, now: number) => r.unlockPolicy !== 2 && Number(v) === former ? now : int(v, 1, 100, now)
   const amounts = (v: unknown, fb: number[]) => Array.isArray(v) && v.length >= 1 && v.length <= 8 && v.every(n => Number.isInteger(n) && n >= 1 && n <= 500) ? v as number[] : fb
   const keycards = { ...d.keycards }
   for (const k of ['copper', 'jade', 'crystal'] as const) {
@@ -89,8 +98,9 @@ export function normalizeConfig(raw: unknown): GameConfig {
     bulkXp: amounts(r.bulkXp, d.bulkXp),
     maxCustomXp: int(r.maxCustomXp, 1, 500, d.maxCustomXp),
     keycards,
-    raceUnlockLevel: int(r.raceUnlockLevel, 1, 100, d.raceUnlockLevel),
-    classUnlockLevel: int(r.classUnlockLevel, 1, 100, d.classUnlockLevel),
+    raceUnlockLevel: unlock(r.raceUnlockLevel, FORMER_UNLOCKS.race, d.raceUnlockLevel),
+    classUnlockLevel: unlock(r.classUnlockLevel, FORMER_UNLOCKS.class, d.classUnlockLevel),
+    unlockPolicy: d.unlockPolicy,
     identityChangeCooldownDays: int(r.identityChangeCooldownDays, 0, 365, d.identityChangeCooldownDays),
     levelBox: typeof r.levelBox === 'string' ? r.levelBox : d.levelBox,
     milestoneBoxes: r.milestoneBoxes && typeof r.milestoneBoxes === 'object' ? r.milestoneBoxes : d.milestoneBoxes,

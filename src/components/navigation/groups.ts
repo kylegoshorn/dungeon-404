@@ -159,7 +159,7 @@ export const studentGroups: Group[] = [
     name: 'Overview',
     icon: 'command',
     items: [
-      ['Crawler Dashboard', '/crawler'],
+      ['Today', '/crawler'],
       ['Activity Feed', '/crawler/feed'],
       ['Orientation', '/crawler/welcome'],
     ],
@@ -235,7 +235,7 @@ export const studentGroups: Group[] = [
 // Student entry points reuse existing routes; the full navigation remains available.
 export const studentPrimary = [
   ['Today', '/crawler'],
-  ['Character', '/crawler/identity'],
+  ['Crawler', '/crawler/identity'],
   ['Activities', '/crawler/checkpoint'],
   ['Collection', '/crawler/inventory'],
   ['Profile', '/crawler/preferences'],

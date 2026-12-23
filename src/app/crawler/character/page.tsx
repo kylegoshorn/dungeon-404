@@ -25,7 +25,6 @@ export default async function CharacterPage() {
   const preview = progress && isAppearance(appearance) && c.s.race_id && fallbackPath ? resolveEvolutionAppearance(appearanceManifest(), {raceId:c.s.race_id,variant:appearance,level:progress.highestLevel,fallbackPath,requestedStage:progress.selectedStage ?? undefined}) : null
   return (
     <div className="stack">
-    {progress && <AscensionPanel initial={progress} level={c.s.level} xp={c.s.xp} race={c.race?.name ?? 'No race selected'} klass={c.klass?.name ?? 'No class selected'} portrait={preview?.path ?? fallbackPath} actualStage={preview?.stage ?? 'initiate'} fallback={preview?.fallback ?? false}/>}
     <CharacterSelect
       appearance={appearance}
       cosmetics={{frameArt:(c.equipped.frame?.data?.art as string)??null,backgroundArt:(c.equipped.background?.data?.art as string)??null,headwear:c.equipped.headwear as never,accessory:c.equipped.accessory as never}}
@@ -34,6 +33,7 @@ export default async function CharacterPage() {
       raceUnlock={c.cfg.raceUnlockLevel} classUnlock={c.cfg.classUnlockLevel}
       cooldownUntil={data.cooldownUntil} cooldownDays={c.cfg.identityChangeCooldownDays}
     />
+    {progress && <AscensionPanel initial={progress} level={c.s.level} xp={c.s.xp} race={c.race?.name ?? 'No race selected'} klass={c.klass?.name ?? 'No class selected'} portrait={preview?.path ?? fallbackPath} actualStage={preview?.stage ?? 'initiate'} fallback={preview?.fallback ?? false}/>}
     </div>
   )
 }

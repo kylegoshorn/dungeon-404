@@ -79,7 +79,7 @@ test('management: transfer between the teacher\'s own classes records history', 
   } finally { await db.close() }
 })
 
-test('orientation: safe tags only, one change while pending, no impersonation', async () => {
+test('orientation: checked names only, one change while pending, no impersonation', async () => {
   const db = await freshDb()
   try {
     const s = await newStudent(db)
@@ -90,8 +90,8 @@ test('orientation: safe tags only, one change while pending, no impersonation', 
     // Not pending → refused.
     await assert.rejects(() => db.tx(q => chooseTag(q, s.user_id, 'BraveFalcon12')), /teacher/)
     await db.query(`update students set prefs = prefs || '{"onboarding":"pending"}'::jsonb where user_id=$1`, [s.user_id])
-    await assert.rejects(() => db.tx(q => chooseTag(q, s.user_id, other.crawler_name)), /suggested/) // classmate's name
-    await assert.rejects(() => db.tx(q => chooseTag(q, s.user_id, 'Anything I want')), /suggested/)
+    await assert.rejects(() => db.tx(q => chooseTag(q, s.user_id, other.crawler_name)), /taken/) // classmate's name
+    await assert.rejects(() => db.tx(q => chooseTag(q, s.user_id, 'Anything I want')), /no spaces/)
     await db.query(`update students set crawler_name='BoldOtter07' where user_id<>$1 and user_id=(select user_id from students where user_id<>$1 limit 1)`, [s.user_id])
     await assert.rejects(() => db.tx(q => chooseTag(q, s.user_id, 'boldotter07'.replace('boldotter', 'BoldOtter'))), /taken/)
     await db.tx(q => chooseTag(q, s.user_id, 'CalmComet42'))
