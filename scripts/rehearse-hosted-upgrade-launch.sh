@@ -126,7 +126,8 @@ check "missing launch migration refused" fail "101_academic_calendar.sql is miss
 echo "== project identity (the typed connection string; refused before any connection) =="
 STDIN="postgresql://postgres.atizmtqwmhjtdhqqduya:x@aws-0-us-east-2.pooler.supabase.com:5432/postgres" check "original OASIS project refused" fail "that is the OASIS project" hosted production-preflight
 STDIN="postgresql://postgres.abcdefghijabcdefghij:x@aws-0-us-east-2.pooler.supabase.com:5432/postgres" check "wrong database project refused" fail "identifies project 'abcdefghijabcdefghij', not jlcadmjgqupqjjjfajma" hosted production-preflight
-STDIN="postgresql://postgres:jlcadmjgqupqjjjfajma@db.example.com:5432/jlcadmjgqupqjjjfajma" check "project ref only in password/path, not the host or pooler user, refused" fail "identifies project 'unknown'" hosted production-preflight
+PROD_REF=jlcadmjgqupqjjjfajma   # fictional test vector: the production ref placed only in the password and the path
+STDIN="postgresql://postgres:$PROD_REF@db.example.com:5432/$PROD_REF" check "project ref only in password/path, not the host or pooler user, refused" fail "identifies project 'unknown'" hosted production-preflight
 STDIN="postgresql://postgres.jlcadmjgqupqjjjfajma:x@evil.example.com:5432/postgres" check "right pooler user on a non-Supabase host refused" fail "identifies project 'unknown'" hosted production-preflight
 STDIN="not a url" check "something that is not a connection string refused" fail "does not look like a postgres:// connection string" hosted production-preflight
 check "OASIS refused in the local test URL as well" fail "OASIS" env D404_TEST_DATABASE_URL="postgresql://postgres.atizmtqwmhjtdhqqduya@127.0.0.1:$PORT/prod" bash "$UP" production-preflight
