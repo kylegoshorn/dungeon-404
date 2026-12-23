@@ -99,7 +99,9 @@ export async function grantBox(q: Queryable, studentId: string, boxId: string, s
 }
 
 // ---------------------------------------------------------------- XP & levels
-export type XpInput = { studentId: string; delta: number; reason?: string | null; category?: string; actorId: string | null; requestId?: string | null }
+export type XpInput = { studentId: string; delta: number; reason?: string | null; category?: string; actorId: string | null; requestId?: string | null
+  /** The one announcement for this award, instead of the general XP line. */
+  trigger?: AnnounceTrigger }
 
 export async function awardXp(q: Queryable, input: XpInput) {
   const delta = Math.trunc(input.delta)
@@ -123,7 +125,7 @@ export async function awardXp(q: Queryable, input: XpInput) {
     [s.user_id, actual, newXp, reason, (input.category ?? 'classroom').slice(0, 40), input.actorId, input.requestId ?? null])
 
   if (actual > 0) {
-    await announce(q, 'xp', { studentId: s.user_id, vars: { xp: actual, reason: reason ?? 'excellent crawling' }, payload: { delta: actual } })
+    await announce(q, input.trigger ?? 'xp', { studentId: s.user_id, vars: { xp: actual, reason: reason ?? 'excellent crawling' }, payload: { delta: actual } })
     await checkAchievements(q, s.user_id, ['xp'])
   }
   if (newLevel > oldLevel) await onLevelUp(q, s, oldLevel, newLevel, cfg)

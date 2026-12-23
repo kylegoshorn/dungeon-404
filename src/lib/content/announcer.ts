@@ -2,7 +2,7 @@
 // to produce thousands of variations. Humor targets the corporation, the System and the game —
 // never a student's intelligence, appearance, identity, ability or circumstances.
 
-export type Trigger = 'xp' | 'level' | 'achievement' | 'loot' | 'race-unlock' | 'class-unlock' | 'race-chosen' | 'class-chosen' | 'floor' | 'boss' | 'event' | 'event-complete' | 'objective' | 'season' | 'improvement' | 'equip' | 'companion' | 'collection' | 'keycard' | 'craft' | 'welcome' | 'idle'
+export type Trigger = 'xp' | 'level' | 'achievement' | 'loot' | 'race-unlock' | 'class-unlock' | 'race-chosen' | 'class-chosen' | 'floor' | 'boss' | 'event' | 'event-complete' | 'objective' | 'season' | 'improvement' | 'equip' | 'companion' | 'collection' | 'keycard' | 'craft' | 'welcome' | 'idle' | 'bell-on-time' | 'bell-late' | 'bell-excused'
 
 export const OPENERS = [
   'ATTENTION CRAWLER.', 'BREAKING NEWS.', 'THIS JUST IN.', 'PLEASE STAND BY.', 'ALERT. ALERT. (A GOOD ONE.)',
@@ -28,6 +28,22 @@ export const LINES: Record<Trigger, { headline: string[]; body: string[]; expres
     headline: ['WELCOME, CRAWLER', 'A NEW CRAWLER HAS SPAWNED', 'ORIENTATION PROTOCOL INITIATED'],
     body: ['Welcome to Dungeon 404. Education is mandatory. Escape not found. Please enjoy the complimentary jumpsuit.', 'You have been selected for the Classroom Crawl. Selection criteria: you were enrolled. Congratulations!', 'Your crawler file has been created. It is very empty. Let\'s fix that.'],
     expression: ['excited', 'smug'],
+  },
+  // Bell Work confirmations. Late lines never scold: the answer counts, only the XP window has closed.
+  'bell-on-time': {
+    headline: ['PUNCTUALITY DETECTED!', 'BELL WORK RECEIVED. ON TIME!', 'TIMELINESS CONFIRMED!', 'ON-TIME ARRIVAL LOGGED!'],
+    body: ['Congratulations, Crawler. The Department of Punctuality is suspiciously impressed. +{xp} XP.', 'Your Bell Work landed inside the window. The clock has filed no complaints. +{xp} XP.', 'On time. The System checked twice, because it could not believe the paperwork. +{xp} XP.', 'Bell Work accepted before the cutoff. A tiny parade has been approved, pending confetti. +{xp} XP.', 'The Bureau of Clocks sends its regards and +{xp} XP.'],
+    expression: ['proud', 'excited'],
+  },
+  'bell-late': {
+    headline: ['TEMPORAL VIOLATION DETECTED!', 'BELL WORK RECEIVED. FASHIONABLY LATE.', 'LATE TRANSMISSION RECEIVED!', 'CLOCK DISAGREEMENT LOGGED!'],
+    body: ['Your response has been recorded. Unfortunately, the XP department has closed its window. Try again tomorrow!', 'Your answer is safely saved and your teacher can read it. The XP clerk went to lunch. Tomorrow is a fresh start!', 'Saved! It still counts as finished work. The on-time XP window reopens with the next Bell Work.', 'Your response is in the file. The clock and the System will settle this between themselves. See you on time tomorrow!'],
+    expression: ['alarmed', 'suspicious'],
+  },
+  'bell-excused': {
+    headline: ['BELL WORK EXCUSED', 'PAPERWORK WAIVED!', 'OFFICIAL EXEMPTION GRANTED'],
+    body: ['No Bell Work is required from you today. Nothing to submit, nothing missing.', 'Your teacher excused today’s Bell Work. You do not need to send anything.', 'The Department of Forms has stamped yours EXCUSED. No submission needed.'],
+    expression: ['proud', 'smug'],
   },
   xp: {
     headline: ['+{xp} XP RECEIVED', 'EXPERIENCE DEPOSITED', 'NUMBER GO UP: +{xp}', 'XP TRANSFER COMPLETE'],

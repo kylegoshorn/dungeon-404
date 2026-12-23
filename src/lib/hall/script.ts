@@ -21,10 +21,10 @@ export const PRIORITY: Record<string, number> = {
   orientation: 100, level: 90, 'loot-legendary': 88, achievement: 85, 'race-chosen': 80, 'class-chosen': 80,
   'boss-introduction':75, boss: 75, keycard: 70, 'race-unlock': 65, 'class-unlock': 65, celebration: 60, floor: 55, objective: 55,
   'event-complete': 50, event: 50, season: 50, greeting: 45, 'loot-epic': 42, loot: 35, improvement: 35,
-  companion: 30, craft: 25, collection: 25, xp: 20, equip: 15, welcome: 40, idle: 5,
+  companion: 30, craft: 25, collection: 25, xp: 20, equip: 15, 'bell-on-time': 105, 'bell-late': 105, 'bell-excused': 105, welcome: 40, idle: 5,
 }
 const SPOTLIGHT = new Set(['orientation', 'level', 'achievement', 'race-chosen', 'class-chosen', 'loot-legendary'])
-const STAGE = new Set(['boss-introduction','boss', 'keycard', 'race-unlock', 'class-unlock', 'floor', 'objective', 'event', 'event-complete', 'season', 'celebration', 'greeting', 'welcome', 'loot-epic'])
+const STAGE = new Set(['boss-introduction','boss', 'keycard', 'race-unlock', 'class-unlock', 'floor', 'objective', 'event', 'event-complete', 'season', 'celebration', 'greeting', 'welcome', 'loot-epic', 'bell-on-time', 'bell-late', 'bell-excused'])
 
 // ------------------------------------------------------------------ helpers
 export function hash(s: string) {
@@ -176,6 +176,7 @@ function variant(item: HallItem) {
 const SFX: Record<string, SfxCue> = {
   level: 'level', achievement: 'drumroll', 'loot-legendary': 'legendary', 'loot-epic': 'reveal', 'race-chosen': 'fanfare', 'class-chosen': 'fanfare',
   orientation: 'fanfare', greeting: 'chime', welcome: 'chime', boss: 'fanfare', keycard: 'achievement', floor: 'sting', event: 'sting',
+  'bell-on-time': 'achievement', 'bell-late': 'chime', 'bell-excused': 'chime',
 }
 
 /** Dedupe key: the same game moment must never play twice, even if it arrives by two routes. */
@@ -232,6 +233,12 @@ export function buildSegment(item: HallItem): Segment {
       lines.push(line(sentenceCase(headline) + '.', 'warm'))
       bodyLines('deadpan')
       if (seed % 3 === 0) quip()
+      break
+    case 'bell-on-time':
+    case 'bell-late':
+    case 'bell-excused':
+      lines.push(line(sentenceCase(headline), kind === 'bell-on-time' ? 'hype' : 'warm'))
+      bodyLines('warm')
       break
     default:
       lines.push(line(sentenceCase(headline) + (/[.!?]$/.test(headline) ? '' : '.'), tier === 'toast' ? 'warm' : 'hype'))

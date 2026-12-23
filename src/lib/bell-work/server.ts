@@ -3,7 +3,7 @@ import type {Queryable} from '../db.ts'
 import type {SessionUser} from '../auth.ts'
 import {assertClassroom} from '../access.ts'
 import {staff,publishDisplay} from '../classroom/lessons.ts'
-import {audit,awardXp} from '../game/engine.ts'
+import {announce,audit,awardXp} from '../game/engine.ts'
 import {createHash} from 'node:crypto'
 import {defaultSchedule,scheduleInput,sessionWindow,sameSchedule,SCHEDULE_CONFLICT} from './schedule.ts'
 import {calendarReady} from '../season/server.ts'
@@ -55,9 +55,11 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
  if(!old&&status==='on time'&&['7th','8th'].includes(r.campaign_grade)){
   const h=createHash('sha256').update(`d404:bell-work-on-time:v1:${user.id}:${r.reward_day}`).digest('hex')
   const requestId=`${h.slice(0,8)}-${h.slice(8,12)}-8${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`
-  const award=await awardXp(q,{studentId:user.id,delta:5,reason:'On-Time Bell Work',category:'bell-work',actorId:null,requestId})
+  const award=await awardXp(q,{studentId:user.id,delta:5,reason:'On-Time Bell Work',category:'bell-work',actorId:null,requestId,trigger:'bell-on-time'})
   if(!award.duplicate)xpAwarded=5
  }
+ // First late submission: confirm it was saved. Revisions announce nothing.
+ if(!old&&status==='late'&&!optional)await announce(q,'bell-late',{studentId:user.id})
  return Object.assign(saved,{xpAwarded,revisionStatus:old?status:null})
 }
 /** Publish the previewed classroom display and prepare that day's Bell Work from the same snapshot, in one transaction.

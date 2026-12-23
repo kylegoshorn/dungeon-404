@@ -27,6 +27,10 @@
 .toast.hall.tx.tx-legendary { --tx-accent: #ffd36a; --tx-glow: rgba(255, 211, 106, 0.6); }
 .toast.hall.tx.tx-identity { --tx-accent: #7fe0b5; --tx-glow: rgba(127, 224, 181, 0.4); }
 .toast.hall.tx.tx-world { --tx-accent: #f2a93b; }
+.toast.hall.tx.tx-bell-on-time { --tx-accent: #39ff88; --tx-glow: rgba(57, 255, 136, 0.55); }
+.toast.hall.tx.tx-bell-late { --tx-accent: #ff6b7d; --tx-glow: rgba(255, 59, 87, 0.55); }
+.toast.hall.tx.tx-bell-excused { --tx-accent: #ffe94a; --tx-glow: rgba(255, 233, 74, 0.5); }
+.toast.hall.tx.tx-bell-on-time, .toast.hall.tx.tx-bell-late, .toast.hall.tx.tx-bell-excused { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--tx-accent), 0 0 36px -6px var(--tx-glow); }
 .toast.hall.tx.r-mythic { --tx-accent: #ff8fc4; --tx-glow: rgba(255, 143, 196, 0.55); }
 
 /* incoming-transmission sweep: one pass of a bright scanline down the panel */

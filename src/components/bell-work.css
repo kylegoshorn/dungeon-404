@@ -1,0 +1,26 @@
+/* Student Bell Work card. Color is never the only signal: .bw-status always says the state in words. */
+.student-bell { --bw: #7d8aa3; }
+.workspace .panel.student-bell { border: 3px solid var(--bw); border-radius: 18px; padding: clamp(1rem, 2.5vw, 1.6rem); gap: 1rem; }
+.student-bell.bw-open { --bw: #ff3b57; }
+.student-bell.bw-on-time { --bw: #39ff88; }
+.student-bell.bw-late, .student-bell.bw-missing { --bw: #ff3b57; }
+.student-bell.bw-excused { --bw: #ffe94a; }
+.workspace .panel.student-bell:is(.bw-open, .bw-on-time, .bw-late, .bw-missing, .bw-excused) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--bw) 35%, transparent), 0 0 26px -6px var(--bw); }
+/* Only the light around the card breathes. The border stays solid and nothing moves. */
+.student-bell.bw-open::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--bw), 0 0 34px 2px var(--bw); opacity: 0; animation: bw-pulse 2.8s ease-in-out infinite; }
+@keyframes bw-pulse { 50% { opacity: .75; } }
+.bw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.bw-head h2 { margin: 0; }
+.bw-status { display: inline-flex; align-items: center; gap: .55rem; margin: 0; padding: .5rem .95rem; border-radius: 999px; border: 2px solid var(--bw); background: color-mix(in srgb, var(--bw) 14%, #0d0b14); color: #fff; font-weight: 800; font-size: 1.05rem; }
+.bw-status svg { width: 20px; height: 20px; color: var(--bw); flex: none; }
+.bw-detail { margin: 0; color: #d9d3e8; }
+.bw-times { margin: 0; color: #b9b3c8; font-size: .95rem; }
+.student-bell .bw-submit.btn { min-height: 56px; min-width: min(280px, 100%); justify-self: start; font-size: 1.12rem; font-weight: 800; border-radius: 14px; transition: background .15s, color .15s; }
+.student-bell .bw-submit.btn:is(.is-ready, .is-retry) { background: #ffd83d; color: #211a00; border-color: #ffe98a; box-shadow: 0 6px 20px -8px #ffd83d; }
+.student-bell .bw-submit.btn.is-done { background: #28415f; color: #e4f0ff; border-color: #4a6b92; opacity: 1; cursor: default; box-shadow: none; }
+.student-bell .bw-submit.btn.is-sending { background: #6b5d1f; color: #fff6cc; border-color: #a18f3a; opacity: 1; cursor: progress; }
+.bw-message { margin: 0; padding: .7rem .95rem; border-radius: 12px; border: 1px solid #4a6b92; background: #17273a; color: #e4f0ff; font-weight: 650; }
+.bw-message.err { border-color: #ff8a9a; background: #3a1720; color: #ffe1e5; }
+.student-bell textarea { border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .student-bell.bw-open::after { animation: none; opacity: .35; } }
+html[data-motion='reduce'] .student-bell.bw-open::after { animation: none; opacity: .35; }
