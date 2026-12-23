@@ -45,27 +45,29 @@ const subId = (requestId: string, sid: string) => {
 }
 
 // ------------------------------------------------------------------ XP
+/** Who, when, how much and which class are always recorded; without a chosen reason the ledger says so plainly. */
+const xpReason = (reason: unknown, delta: number) => (typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 200) : delta > 0 ? 'Classroom award' : 'Classroom correction')
+
 export async function awardXpAction(input: { studentIds: string[]; delta: number; reason?: string; requestId: string }) {
   return run(async (q, user) => {
     if (!UUID.test(input.requestId)) throw new GameError('Invalid request')
     const delta = Number(input.delta)
     if (!Number.isInteger(delta) || !delta || Math.abs(delta) > 100) throw new GameError('XP must be between -100 and 100 and not zero.')
-    if (typeof input.reason !== 'string' || !input.reason.trim()) throw new GameError('Choose a reason before changing XP.')
+    const reason = xpReason(input.reason, delta)
     const ids = (await assertStudents(q, user, input.studentIds)).sort()
     const results: { studentId: string; xp: number; level: number; levelsGained: number; duplicate: boolean; revision:XpRevision }[] = []
     for (const sid of ids) {
-      const r = await awardXp(q, { studentId: sid, delta, reason: input.reason.trim().slice(0, 200), actorId: user.id, requestId: ids.length === 1 ? input.requestId : subId(input.requestId, sid) })
+      const r = await awardXp(q, { studentId: sid, delta, reason, actorId: user.id, requestId: ids.length === 1 ? input.requestId : subId(input.requestId, sid) })
       results.push({ studentId: sid, ...r,revision:await xpRevision(q,sid) })
     }
-    if (ids.length > 1) await audit(q, user.id, 'xp.bulk', 'students', String(ids.length), { delta, reason: input.reason ?? null })
+    if (ids.length > 1) await audit(q, user.id, 'xp.bulk', 'students', String(ids.length), { delta, reason })
     return results
   })
 }
 
-/** Teach Live awards always require a reason and retain the classroom limit. */
+/** Teach Live awards keep the classroom limit. A reason is optional; the ledger always records one (xpReason). */
 export async function awardLiveXpAction(input: { studentIds: string[]; delta: number; reason?: string; requestId: string }) {
   if (!Number.isInteger(input.delta) || !input.delta || Math.abs(input.delta)>100) return {ok:false as const,error:'XP must be between -100 and 100 and not zero.'}
-  if (!input.reason?.trim()) return {ok:false as const,error:'Choose a reason before changing XP.'}
   return awardXpAction(input)
 }
 
@@ -89,7 +91,9 @@ export async function undoRequestAction(requestId: string, studentIds: string[],
     const rows = await q.query<{ id: string;student_id:string }>(`select id::text,student_id from xp_events where request_id = any(array(select jsonb_array_elements_text($1::jsonb))::uuid[]) and undone_at is null order by student_id`, [j(reqs)])
     if(!expected||rows.length!==ids.length||rows.some(r=>!expected[r.student_id]))throw new GameError('XP changed in another tab. Refresh before correcting it.')
     for (const r of rows) await undoXp(q, r.id, user.id,expected[r.student_id])
-    return { undone: rows.length }
+    const revisions: Record<string, XpRevision> = {}
+    for (const r of rows) revisions[r.student_id] = await xpRevision(q, r.student_id)
+    return { undone: rows.length, revisions }
   })
 }
 

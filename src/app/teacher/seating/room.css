@@ -1,6 +1,6 @@
 /* The teacher's physical view of the OASIS classroom: paired desks, aisles, rear desk and front board. */
 .oasis-seating{gap:16px}
-.oasis-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px;background:#101b29;border:1px solid #34465b;border-radius:14px}
+.oasis-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:10px;background:#101b29;border:1px solid #34465b;border-radius:14px}
 .oasis-mode{font:inherit;color:#eaf3fa;background:#203246;border:1px solid #3e566d;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;min-height:72px;cursor:pointer;touch-action:manipulation}
 .oasis-mode svg{width:23px;height:23px}.oasis-mode.active{background:#83efd4;color:#102a2b;border-color:#a2f5e2;box-shadow:0 2px 10px #83efd419}.oasis-mode:disabled{opacity:.55;cursor:not-allowed}
 .oasis-control-panel{background:#101b29;border:1px solid #34465b;border-radius:14px;padding:16px;display:grid;gap:10px}.oasis-control-panel p{margin:0}.oasis-control-label{color:#adbdcc;letter-spacing:.13em;font-weight:700;font-size:.78rem}.oasis-control-panel .row{align-items:flex-end}.oasis-control-panel label{max-width:100%;min-width:0}.oasis-control-panel select{max-width:100%}
@@ -22,8 +22,23 @@
 .oasis-seat.absence-selected .oasis-seat-value{color:#ffd2d2;font-weight:750}
 .oasis-seat.attendance-absent{background:linear-gradient(150deg,#442934,#30222c)}
 
-@media(max-width:700px){.oasis-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .cockpit-bell-filters{display:flex;gap:.4rem;flex-wrap:wrap}
 .cockpit-bell-filters button[aria-pressed=true]{border-color:#ecc278;background:#28374b;color:#fff}
 .oasis-seat.cockpit-dimmed{opacity:.38}
+
+/* Teach Live: one kind of information at a time. */
+.oasis-mode{position:relative}
+.oasis-mode-count{position:absolute;top:8px;right:10px;min-width:26px;padding:2px 7px;border-radius:999px;background:#ffc478;color:#2a1a05;font-weight:800;font-size:.85rem}
+.oasis-seat-help{font:800 clamp(2rem,3.2vw,2.75rem)/1 var(--font-mono,monospace);color:#83efd4;overflow-wrap:anywhere}
+.oasis-seat.help-low .oasis-seat-help{color:#ffc478}
+.oasis-seat.help-over{border-color:#ed9999}.oasis-seat.help-over .oasis-seat-help{color:#ffb5b5}
+.oasis-seat.bell-on-time{border-color:#39e58c}.oasis-seat.bell-on-time .oasis-seat-value{color:#7df0b1;font-weight:700}
+.oasis-seat.bell-late,.oasis-seat.bell-missing{border-color:#ff6b6b}.oasis-seat.bell-late .oasis-seat-value,.oasis-seat.bell-missing .oasis-seat-value{color:#ffb0b0;font-weight:700}
+.oasis-seat.bell-missing{border-style:dashed}
+.oasis-seat.bell-excused{border-color:#ffe05c}.oasis-seat.bell-excused .oasis-seat-value{color:#ffe98f;font-weight:700}
+.oasis-seat.bell-makeup{border-color:#8fc6ff}.oasis-seat.bell-makeup .oasis-seat-value{color:#b9dcff;font-weight:700}
+.oasis-seat.needs-help,.oasis-seat.tech-issue{box-shadow:0 0 0 2px #ffc478 inset}
+.oasis-unseated-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}
+.oasis-unseated .oasis-seat{padding-top:14px;min-height:92px}
+.seat-response{margin:0;padding:10px 14px;border-left:3px solid #46657a;background:#101b29;border-radius:0 8px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}

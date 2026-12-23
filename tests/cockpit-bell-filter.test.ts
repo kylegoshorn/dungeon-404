@@ -13,7 +13,8 @@ test('seating status highlights reflect submissions, exceptions and check-ins wi
   {disposition:'required',responseStatus:null,technical:true},
  ]
  assert.equal(states.filter(s=>matchesBellFilter('on-time',s)).length,1)
- assert.equal(states.filter(s=>matchesBellFilter('late-checkin',s)).length,3)
+ assert.equal(states.filter(s=>matchesBellFilter('late',s)).length,1)
+ assert.equal(states.filter(s=>matchesBellFilter('attention',s)).length,2)
  assert.equal(states.filter(s=>matchesBellFilter('excused',s)).length,1)
  assert.equal(states.filter(s=>matchesBellFilter('not-submitted',s)).length,2)
  assert.equal(matchesBellFilter('not-submitted',states[5]),false)

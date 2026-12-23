@@ -43,11 +43,23 @@ test('excuse batch changes only the selected, keeps notes, protects submissions,
  }finally{await db.close()}
 })
 
-test('Teach Live modes: 7th/8th Award XP, Bell Work Excused, Project Help; 6th Award XP and Project Help; no Mark Attendance',()=>{
+test('Teach Live modes: 7th/8th Award XP, Bell Work, Project Help; 6th Award XP and Project Help; no Mark Attendance',()=>{
  const src=readFileSync(new URL('../src/app/teacher/seating/seating.tsx',import.meta.url),'utf8')
  assert.ok(!src.includes("'Mark Attendance'"))
- assert.match(src,/live\?\(sixth\?\[\{id:'xp',name:'Award XP'[^\]]*\{id:'help',name:'Project Help'[^\]]*\]:\[\{id:'xp',name:'Award XP'[^\]]*\{id:'excuse',name:'Bell Work Excused'[^\]]*\{id:'help',name:'Project Help'[^\]]*\]\)/)
+ assert.match(src,/live\?\(sixth\?\[\{id:'xp',name:'Award XP'[^\]]*\{id:'help',name:'Project Help'[^\]]*\]:\[\{id:'xp',name:'Award XP'[^\]]*\{id:'excuse',name:'Bell Work'[^\]]*\{id:'help',name:'Project Help'[^\]]*\]\)/)
  const view=readFileSync(new URL('../src/app/teacher/seating/view.tsx',import.meta.url),'utf8')
  assert.match(view,/6th grade opens with <strong>Typing\.com<\/strong>/)
  assert.match(view,/aria-label="Needs attention"/)
+})
+
+test('Teach Live: Student Tools start off, a tap acts, and each mode shows only its own information',()=>{
+ const src=readFileSync(new URL('../src/app/teacher/seating/seating.tsx',import.meta.url),'utf8')
+ assert.match(src,/\[inspect,setInspect\]=useState\(false\)/)
+ const act=src.slice(src.indexOf('const act=(sid:string)'),src.indexOf('const seatAction='))
+ assert.match(act,/if\(inspect\|\|mode==='attendance'\)\{setSeatStudent\(sid\);return\}/,'the private menu opens only with Student Tools on')
+ assert.ok(act.indexOf('inspect')<act.indexOf("award(sid)"));assert.doesNotMatch(act,/if\(live\|\|/)
+ assert.match(src,/\{mode==='excuse'&&!sixth&&<div className="cockpit-bell-filters"/,'Bell Work filters belong to Bell Work mode')
+ assert.match(src,/live&&mode==='excuse'&&!arrange&&bellPanels/);assert.match(src,/live&&mode==='xp'&&!arrange&&<LiveBulk/)
+ assert.match(src,/unseated\.map\(s => arrange[\s\S]*onClick=\{\(\)=>act\(s\.user_id\)\}/,'students without a seat act the same way')
+ assert.match(src,/freeHelps-help\.counted/)
 })
