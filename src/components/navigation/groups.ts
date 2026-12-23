@@ -91,11 +91,11 @@ export const teacherGroups: Group[] = [
     icon: 'chart',
     hub: '/teacher/workspace/grading',
     items: [
+      ['Weekly Grading Center', '/teacher/grading/export', 'Friday workflow: one workbook per grade, Gemini, approval, Canvas'],
       ['Weekly Bell Work Grading', '/teacher/grading', 'Review and approve the week (7th and 8th grade)'],
-      ['Gemini CSV', '/teacher/grading/gemini', 'The school’s nine-column Gemini CSV (7th and 8th grade)'],
+      ['Gemini CSV', '/teacher/grading/gemini', 'Older alternative: the nine-column Gemini CSV (7th and 8th grade)'],
       ['Local Canvas Mapping', '/teacher/grading/canvas-mapping', 'Match Gemini results to Canvas on this device only'],
       ['Canvas Grade Export', '/teacher/grading/canvas', 'Canvas-ready grade file'],
-      ['Pseudonymous Excel Workflow', '/teacher/grading/export', 'Advanced alternative: the older pseudonymous workbook'],
       ['Bell Work Reports', '/teacher/reports', 'Completion and response reports'],
       ['Student Progress', '/teacher/progress', 'Each student’s progress'],
       ['XP History', '/teacher/activity#recent-xp', 'Every XP change'],

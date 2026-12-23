@@ -108,7 +108,7 @@ export async function createBatch(q: Queryable, user: SessionUser, input: { clas
   const questions = new Map<string, { qid: string; date: string; lesson: string; question: string; section: string; expectedAnswer: string; gradingGuidance: string; revisedExpectedAnswer:string; revisedGradingGuidance:string; guidanceRevisedAt:string; guidanceRevision:number }>()
   let excludedOpen = 0
   const classDeadline = new Map((await q.query<{ id: string; deadline: string }>('select id, deadline from bell_sessions where id = any($1::uuid[])', [[...new Set(ledger.flatMap(g => g.days.map(d => d.sessionId)))]])).map(s => [s.id, new Date(s.deadline).toISOString()]))
-  const responseRows: Cell[][] = [['student_ref_id', 'daily_response_id', 'date', 'day_of_week_order', 'question_id', 'exact_published_question', 'status', 'original_response', 'original_submitted_at (school time)', 'response_revision', 'latest_response', 'latest_revised_at (school time)', 'on_time_deadline (school time)', 'latest_revision_timing', 'teacher_accommodation']]
+  const responseRows: Cell[][] = [['student_ref_id', 'daily_response_id', 'date', 'day_of_week_order', 'question_id', 'exact_published_question', 'status', 'original_response', 'original_submitted_at (school time)', 'response_revision', 'latest_response', 'latest_revised_at (school time)', 'on_time_deadline (school time)', 'latest_revision_timing', 'teacher_accommodation', 'period']]
   for (const g of ordered) {
     const ref = refOf.get(g)!
     const days = [...g.days].sort((a, b) => a.date.localeCompare(b.date))
@@ -121,7 +121,7 @@ export async function createBatch(q: Queryable, user: SessionUser, input: { clas
       if (!questions.has(qkey)) questions.set(qkey, { qid: `Q${questions.size + 1}`, date: d.date, lesson: d.lesson, question: d.question, section: `${g.grade} P${g.period}`, expectedAnswer: d.expectedAnswer ?? '', gradingGuidance: d.gradingGuidance ?? '', revisedExpectedAnswer:d.revisedExpectedAnswer??'',revisedGradingGuidance:d.revisedGradingGuidance??'',guidanceRevisedAt:tz(d.guidanceRevisedAt??null),guidanceRevision:d.guidanceRevision??0 })
       const dailyId = `${ref}-${d.date}`
       daily[dailyId] = { sessionId: d.sessionId, studentId: g.studentId, ref, revision: d.revision, status: d.status, date: d.date, guidanceRevision:d.guidanceRevision??0 }
-      responseRows.push([ref, dailyId, d.date, n, questions.get(qkey)!.qid, d.question, d.status, d.original ?? '', tz(d.submittedAt), d.revision, d.revision > 1 ? d.response ?? '' : '', d.revision > 1 ? tz(d.revisedAt) : '', tz(d.deadline), d.revision > 1 ? d.revisions.find(v => v.revision === d.revision)?.status ?? '' : '', accommodationOf(d, classDeadline.get(d.sessionId))])
+      responseRows.push([ref, dailyId, d.date, n, questions.get(qkey)!.qid, d.question, d.status, d.original ?? '', tz(d.submittedAt), d.revision, d.revision > 1 ? d.response ?? '' : '', d.revision > 1 ? tz(d.revisedAt) : '', tz(d.deadline), d.revision > 1 ? d.revisions.find(v => v.revision === d.revision)?.status ?? '' : '', accommodationOf(d, classDeadline.get(d.sessionId)), g.period])
     }
   }
   if (!Object.keys(daily).length) throw new GameError('Nothing to evaluate yet: every activity this week is still open or excused')
@@ -131,8 +131,9 @@ export async function createBatch(q: Queryable, user: SessionUser, input: { clas
     `insert into grading_batches(label, season_id, week, policy_id, classroom_ids, snapshot, created_by) values ($1,$2,$3,$4,$5::uuid[],$6::jsonb,$7) returning id, created_at`,
     [label, input.seasonId, week, policy.id, input.classroomIds, JSON.stringify({ refs, daily, policyVersion: policy.version, dailyPoints: c.dailyPoints, grade, week, excludedOpen } satisfies Snapshot), user.id])
 
-  const summary: Cell[][] = [['student_ref_id', 'required', 'submitted', 'on_time', 'late', 'makeup_submitted', 'missing', 'excused_or_not_required', 'completion']]
-  for (const g of ordered) summary.push([refOf.get(g)!, g.required - g.open, g.submitted, g.onTime, g.late, g.makeup, g.missing, g.excused, `${g.submitted}/${g.required - g.open}${'*'.repeat(g.missing)}`])
+  const summary: Cell[][] = [['student_ref_id', 'required', 'submitted', 'on_time', 'late', 'makeup_submitted', 'missing', 'excused_or_not_required', 'completion', 'period', 'missing_dates', 'excused_dates']]
+  for (const g of ordered) summary.push([refOf.get(g)!, g.required - g.open, g.submitted, g.onTime, g.late, g.makeup, g.missing, g.excused, `${g.submitted}/${g.required - g.open}${'*'.repeat(g.missing)}`, g.period,
+    ...[['missing'], ['excused', 'not required']].map(s => g.days.filter(d => s.includes(d.status)).map(d => d.date).sort().join(', '))])
 
   const sheets = [
     { name: 'Instructions & Rubric', header: false, widths: [34, 110], rows: [
@@ -146,8 +147,8 @@ export async function createBatch(q: Queryable, user: SessionUser, input: { clas
       ['Activities still open', excludedOpen ? `${excludedOpen} activities were still open and are not in this batch. Export again after they close.` : 'None'],
     ] },
     { name: 'Weekly Questions', widths: [10, 12, 14, 40, 100, 80, 80, 80, 80, 22, 16], rows: [['question_id', 'date', 'section', 'lesson', 'exact_published_question', 'original_expected_answer', 'original_grading_guidance','revised_expected_answer','revised_grading_guidance','guidance_revised_at (school time)','guidance_revision'], ...[...questions.values()].sort((a, b) => a.date.localeCompare(b.date) || a.qid.localeCompare(b.qid)).map(x => [x.qid, x.date, x.section, x.lesson, x.question, x.expectedAnswer, x.gradingGuidance,x.revisedExpectedAnswer,x.revisedGradingGuidance,x.guidanceRevisedAt,x.guidanceRevision])] },
-    { name: 'Student Responses', widths: [10, 22, 12, 8, 10, 60, 16, 60, 20, 10, 60, 20, 20, 18, 22], rows: responseRows },
-    { name: 'Weekly Summary', widths: [12, 10, 10, 10, 8, 10, 10, 12, 12], rows: summary },
+    { name: 'Student Responses', widths: [10, 22, 12, 8, 10, 60, 16, 60, 20, 10, 60, 20, 20, 18, 22, 8], rows: responseRows },
+    { name: 'Weekly Summary', widths: [12, 10, 10, 10, 8, 10, 10, 12, 12, 8, 30, 30], rows: summary },
   ] as Parameters<typeof writeXlsx>[0]
   if (input.includeHistory) {
     const hist = await q.query(`select student_id, week, points, max_points, completion from bell_week_grades where season_id = $1 and week < $2 and classroom_id = any($3::uuid[]) order by week`, [input.seasonId, week, input.classroomIds])

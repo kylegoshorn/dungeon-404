@@ -73,7 +73,7 @@ export default async function Page(){
  const attention:{label:string;href:string;icon:IconName}[]=[]
  if(!schoolOff)for(const g of groups.filter(g=>!g.ready))attention.push({label:g.grade+' grade '+(g.partial?'has partially prepared lessons':'lesson needs preparation'),href:'/teacher/display#prepare-'+g.grade,icon:'book'})
  if(review?.n)attention.push({label:review.n+' Bell Work '+(review.n===1?'response needs':'responses need')+' attendance or submission review',href:'/teacher/bell-display?tab=responses',icon:'check'})
- if(dow===5&&groups.some(g=>g.grade!=='6th'))attention.push({label:'Friday · Weekly Bell Work grading and Gemini export',href:'/teacher/grading/gemini',icon:'clock'})
+ if(dow===5&&groups.some(g=>g.grade!=='6th'))attention.push({label:'Friday · Weekly Bell Work grading and Gemini export',href:'/teacher/grading/export',icon:'clock'})
  // Real, not fabricated: the class in session or next today (same rule as Teach Live), and the quarter containing today.
  const auto=classes.length&&!schoolOff?await autoClass(db,classes as never,now).catch(()=>null):null
  const et=(iso:string|null)=>iso?new Intl.DateTimeFormat('en-US',{timeZone:SCHOOL_ZONE,hour:'numeric',minute:'2-digit'}).format(new Date(iso)):''
@@ -90,8 +90,9 @@ export default async function Page(){
   {!available&&classes.length>0&&<p className="notice">Lesson readiness is unavailable until the curriculum and Bell Work setup is complete.</p>}
   <TodayProjector storageKey={'d404.projector.v1:'+user.id} grades={groups.map(g=>({grade:g.grade,ready:Boolean(g.ready||g.showable)}))}/>
   <section className="home-section"><div className="home-section-head"><h2>Morning preparation</h2><Link href="/teacher/display">Prepare all lessons →</Link></div><div className="home-prep">{groups.map(g=><Link key={g.grade} href={'/teacher/display#prepare-'+g.grade} className="home-prep-card"><div><strong>{g.grade} Grade</strong><small>{g.title}</small></div><span className={'home-status'+(g.ready?' ready':'')}>{g.ready?'✓ Ready':g.partial?'◐ Review':'○ Prepare'}</span></Link>)}</div></section>
+  {groups.some(g=>g.grade!=='6th')&&<section className="home-section" aria-labelledby="home-grading"><div className="home-section-head"><h2 id="home-grading">Weekly Grading Center</h2><Link href="/teacher/grading">Review and approve →</Link></div><div className="home-grading">{groups.filter(g=>g.grade!=='6th').map(g=><Link key={g.grade} href={'/teacher/grading/export?grade='+g.grade}><strong>Grade {g.grade[0]}</strong><small>This week · all periods</small></Link>)}</div></section>}
   <section className="home-section"><h2>Classroom tools</h2><div className="home-tools">{TOOLS.map(t=><Link key={t.title} className="home-tool" href={t.href} style={{'--tool-color':t.color} as React.CSSProperties}><Icon name={t.icon}/><span>{t.title}</span></Link>)}</div></section>
   <section className="home-section"><h2>Needs your attention</h2><div className="home-attention">{attention.length?attention.map(a=><Link key={a.label} href={a.href}><Icon name={a.icon}/><span>{a.label}</span></Link>):<p><Icon name="badge"/> {schoolOff?'No school scheduled for today.':'No outstanding items in today’s preparation and Bell Work review.'}</p>}</div></section>
-  <footer className="home-footer"><Link href="/teacher/today">Period-specific classroom workspace →</Link><Link href="/teacher/display">Display settings →</Link><Link href="/teacher/grading/gemini">Weekly grading →</Link></footer>
+  <footer className="home-footer"><Link href="/teacher/today">Period-specific classroom workspace →</Link><Link href="/teacher/display">Display settings →</Link><Link href="/teacher/grading/export">Weekly grading →</Link></footer>
  </main>
 }

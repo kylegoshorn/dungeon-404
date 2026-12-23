@@ -1,5 +1,5 @@
-// Primary Gemini grading destination: the school's nine-column Gemini CSV for 7th and 8th grade.
-// The older pseudonymous Excel workflow stays available as an advanced alternative.
+// The older Gemini hand-off: the school's nine-column Gemini CSV for 7th and 8th grade.
+// The weekly workbook (/teacher/grading/export) is the normal Friday workflow; this file stays for schools that need it.
 import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
@@ -38,7 +38,7 @@ export default async function GeminiCsvPage({ searchParams }: { searchParams: Pr
         <li>Approve or adjust grades in the <Link href="/teacher/grading">Weekly Bell Work Grading</Link> center.</li>
         <li>Match Gemini’s results to Canvas with <Link href="/teacher/grading/canvas-mapping">Local Canvas Mapping</Link> (stays on this device).</li>
       </ol>
-      <p className="small muted">Advanced alternative: the older <Link href="/teacher/grading/export">pseudonymous Excel workflow</Link>. Sixth-grade Typing.com grading stays entirely outside Dungeon 404.</p>
+      <p className="small muted">The normal Friday workflow is the <Link href="/teacher/grading/export">Weekly Grading Center</Link>: one workbook per grade, with guidance, missing and excused work, and both submission times. Sixth-grade Typing.com grading stays entirely outside Dungeon 404.</p>
     </section>
   </div>
 }

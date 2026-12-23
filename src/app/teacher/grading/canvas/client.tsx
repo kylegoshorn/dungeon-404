@@ -5,10 +5,10 @@ import type { CanvasPreviewRow } from '@/lib/grading/canvas'
 
 type Preview = { assignment: string; pointsPossible: number | null; rows: CanvasPreviewRow[]; counts: Record<string, number>; hash: string }
 
-export function CanvasExport({ seasons }: { seasons: { id: string; name: string; status: string }[] }) {
+export function CanvasExport({ seasons, initial = {} }: { seasons: { id: string; name: string; status: string }[]; initial?: { season?: string; week?: string } }) {
   const [busy, start] = useTransition(), [msg, setMsg] = useState('')
   const [csv, setCsv] = useState(''), [columns, setColumns] = useState<string[]>([]), [assignment, setAssignment] = useState('')
-  const [season, setSeason] = useState(seasons[0]?.id ?? ''), [week, setWeek] = useState(''), [ex, setEx] = useState(false), [preview, setPreview] = useState<Preview | null>(null)
+  const [season, setSeason] = useState(initial.season ?? seasons[0]?.id ?? ''), [week, setWeek] = useState(initial.week ?? ''), [ex, setEx] = useState(false), [preview, setPreview] = useState<Preview | null>(null)
   const input = { csv, assignment, seasonId: season, week: Number(week), excusedAsEX: ex }
   const load = async (text: string) => {
     setCsv(text); setPreview(null); setAssignment('')

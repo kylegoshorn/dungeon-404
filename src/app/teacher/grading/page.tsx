@@ -43,7 +43,7 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
   return <div className="stack grading">
     <header className="page-head"><div><div className="kicker">Private teacher workspace · Bell Work</div><h1>Weekly Grading Center</h1>
       <p className="muted">Completion counts on-time and late work; quality is graded separately. Suggestions are never grades until you approve them. Nothing is sent anywhere.</p></div></header>
-    <section className="panel"><h2>Weekly workbook workflow</h2><p>Choose a grade and week, download one workbook for its periods, review Gemini suggestions, then approve grades and export your Canvas file.</p><div className="row wrap"><Link className="btn primary" href={exportHref}>Open grade-level workbook workflow</Link><Link className="btn ghost" href="/teacher/grading/canvas-mapping">Canvas grade file</Link></div></section>
+    <section className="panel"><h2>Friday workflow</h2><p>One workbook per grade with every period: review the week, download, grade with Gemini, import, approve here, then export to Canvas.</p><div className="row wrap">{['7th', '8th'].filter(g => classes.some(c => c.campaign_grade === g)).map(g => <Link key={g} className="btn primary" href={`/teacher/grading/export?grade=${g}`}>Grade {g[0]} · this week</Link>)}<Link className="btn ghost" href="/teacher/grading/canvas-mapping">Canvas grade file</Link></div></section>
 
     <form className="panel grading-filters" aria-label="Grading filters">
       <label>Grade<select name="grade" defaultValue={f.grade ?? ''}><option value="">All</option>{['6th', '7th', '8th'].map(g => <option key={g}>{g}</option>)}</select></label>
