@@ -26,10 +26,28 @@ try{
  if(!/8th Grade · Period 1/.test(autoLabel))throw Error('Automatic class at 09:20 ET should be 8th P1, got '+autoLabel)
  await sw.getByText(/is in session \(9:15\s?AM–10:00\s?AM\)/).waitFor()
  if(await t.getByLabel('Active class period').count())throw Error('Top-right class indicator still on Teach Live')
- const box=await sw.boundingBox(),chart=await t.locator('.oasis-seating').boundingBox()
- if(!box||!chart||box.y>chart.y)throw Error('Class selector is not above the seating chart')
+ // Placement (teacher requirement): the active classroom selector sits DIRECTLY above the 26-seat room itself
+ // (.oasis-room), not merely somewhere above the outer .oasis-seating wrapper with control bands in between.
+ const room=t.locator('.oasis-room');await room.scrollIntoViewIfNeeded()
+ const box=await sw.boundingBox(),rbox=await room.boundingBox()
+ if(!box||!rbox)throw Error('Class selector or 26-seat room not rendered')
+ const gap=rbox.y-(box.y+box.height)
+ if(gap<0)throw Error('Class selector overlaps or sits below the 26-seat room (gap '+Math.round(gap)+'px)')
+ if(gap>48)throw Error('Class selector is '+Math.round(gap)+'px above the 26-seat room; it must sit directly above it (at most 48px)')
+ if(box.x>rbox.x+rbox.width||box.x+box.width<rbox.x)throw Error('Class selector is not horizontally above the room')
+ const layout=await t.evaluate(()=>{
+  const sw=document.querySelector('[role="group"][aria-label="Classroom"]'),room=document.querySelector('.oasis-room'),scroll=room?.closest('.oasis-room-scroll')
+  const holder=sw?.closest('.oasis-room-picker'),top=sw.getBoundingClientRect().bottom,bottom=room.getBoundingClientRect().top
+  // No control between the selector and the room: nothing focusable or grouped sits in that vertical band.
+  const between=[...document.querySelectorAll('button,select,input,a[href],[role="group"],[role="toolbar"]')].filter(e=>{const r=e.getBoundingClientRect();return r.height>0&&!sw.contains(e)&&r.top>=top-1&&r.bottom<=bottom+1}).map(e=>e.getAttribute('aria-label')||e.textContent.trim().slice(0,30))
+  return {adjacent:!!holder&&holder.nextElementSibling===scroll,between,seats:room.querySelectorAll('.oasis-seat').length,desk:!!room.querySelector('.oasis-desk'),board:!!room.querySelector('.oasis-board'),door:!!room.querySelector('.oasis-door'),inSeating:!!sw.closest('.oasis-seating')}
+ })
+ if(!layout.adjacent)throw Error('Class selector is not the element immediately before the seating room')
+ if(layout.between.length)throw Error('Controls sit between the class selector and the room: '+layout.between.join(', '))
+ if(layout.seats!==26||!layout.desk||!layout.board||!layout.door)throw Error('Established room geometry changed: '+JSON.stringify(layout))
+ if(!layout.inSeating)throw Error('Class selector is outside the seating component (pending-action guard scope)')
  await t.screenshot({path:`${out}/teach-live-automatic.png`,fullPage:true})
- ok('Teach Live: automatic selection picked the class in session (8th P1), selector above the chart, no top-right indicator')
+ ok(`Teach Live: automatic selection picked the class in session (8th P1); selector directly above the 26-seat room (${Math.round(gap)}px, nothing between); room geometry intact; no top-right indicator`)
  const other=await current.locator('option').evaluateAll((o,id)=>o.map(x=>x.value).find(v=>v!==id),autoId)
  await current.selectOption(other);await sw.getByText('Manual override',{exact:true}).waitFor()
  if(new URL(t.url()).searchParams.get('auto'))throw Error('Manual choice still marked automatic')

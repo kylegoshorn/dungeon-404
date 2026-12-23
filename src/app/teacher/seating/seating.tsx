@@ -1,7 +1,7 @@
 'use client'
 import { Modal } from '@/components/ui/dialog'
 import Link from 'next/link'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { awardXpAction, awardLiveXpAction, undoRequestAction, saveSeatingAction, helpRecordAction, helpUndoAction } from '@/app/actions/teacher'
 import { Icon } from '@/components/navigation/icon'
@@ -18,9 +18,9 @@ type Mode='xp'|'help'|'attendance'|'excuse'
 const shortName=(name:string)=>{const parts=name.trim().split(/\s+/);return parts.length>1?parts[0]+' '+parts[parts.length-1][0]+'.':parts[0]}
 type Student = { user_id: string; real_name: string; crawler_name: string; xp: number; level: number; xp_today: number }
 
-export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, nonBellDay=null, project = null, projects = [], freeHelps = 3, initialMode='xp', className='Classroom',live=false,focusStudent,grade='' }: {
+export function Seating({ classroomId, roster, cells: initial, version: v0, layout, quick, maxCustom, reasons, info = {}, sessionId = null, nonBellDay=null, project = null, projects = [], freeHelps = 3, initialMode='xp', className='Classroom',live=false,focusStudent,grade='',picker=null }: {
   classroomId: string; roster: Student[]; cells: (string | null)[]; version: number; layout: { rows: number; cols: number; seats: number[] }; quick: number[]; maxCustom: number; reasons: string[]
-  info?: Record<string, SeatInfo>; sessionId?: string | null; nonBellDay?:string|null; project?: { id: string; title: string } | null; freeHelps?: number; projects?: {id:string;title:string}[]; initialMode?:Mode; className?:string;live?:boolean;focusStudent?:string;grade?:string
+  info?: Record<string, SeatInfo>; sessionId?: string | null; nonBellDay?:string|null; project?: { id: string; title: string } | null; freeHelps?: number; projects?: {id:string;title:string}[]; initialMode?:Mode; className?:string;live?:boolean;focusStudent?:string;grade?:string; picker?:ReactNode
 }) {
   const router = useRouter()
   const [filter,setFilter]=useState<BellFilter>('all')
@@ -215,6 +215,8 @@ export function Seating({ classroomId, roster, cells: initial, version: v0, layo
       {!(live&&sixth)&&<div className="cockpit-bell-filters" role="group" aria-label="Highlight Bell Work status">
         {([['all','All'],['on-time','On time'],['late-checkin','Late / check-in'],['excused','Bell Work excused'],['not-submitted','Not submitted']] as [BellFilter,string][]).map(([key,label])=><button key={key} type="button" className="btn sm" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label} · {roster.filter(student=>matchesBellFilter(key,info[student.user_id])).length}</button>)}
       </div>}
+      {/* Teach Live: the active classroom selector sits directly above the 26-seat room (nothing in between). */}
+      {picker&&<div className="oasis-room-picker">{picker}</div>}
       <div className="oasis-room-scroll"><div className="oasis-room">
         {layout.seats.map(i=>{
           const sid=cells[i],s=sid?byId.get(sid):undefined,details=sid?info[sid]:undefined
