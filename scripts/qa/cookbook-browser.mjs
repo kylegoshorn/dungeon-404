@@ -20,6 +20,8 @@ try{
  await t.getByRole('heading',{name:'The Anarchist’s Cookbook',level:1}).waitFor()
  await t.getByText('Your personal teaching playbook.').waitFor()
  const rows=t.locator('.cb-row'), titles=async()=>(await t.locator('.cb-row .cb-name').allTextContents())
+ // The same condition, given up to 5 seconds for the page to redraw on a slow computer.
+ const settled=async f=>{for(let i=0;i<50;i++){if(await f())return true;await t.waitForTimeout(100)}return false}
  await rows.first().waitFor()
  const start=await titles()
  if(start.length<6)throw Error('Too few lessons: '+start.length)
@@ -28,23 +30,22 @@ try{
  await t.screenshot({path:`${out}/cookbook-start.png`,fullPage:true})
  // Filters
  await t.getByLabel('Week').selectOption('2')
+ if(!await settled(async()=>{const n=await rows.count();return n>0&&n<start.length}))throw Error('Week filter did not narrow the list')
  const wk2=await rows.count()
- if(!(wk2>0&&wk2<start.length))throw Error('Week filter did not narrow the list')
  await t.getByLabel('Search').fill(start[3].slice(0,12))
  if(!(await rows.count()>=1))throw Error('Search found nothing')
  await t.getByLabel('Week').selectOption('0');await t.getByLabel('Search').fill('')
- if(await rows.count()!==start.length)throw Error('Clearing filters did not restore the list')
+ if(!await settled(async()=>await rows.count()===start.length))throw Error('Clearing filters did not restore the list')
  ok(`week filter (${wk2} in week 2) and search narrow the list; clearing restores it`)
  // Keyboard reorder: third row up with ArrowUp on its handle.
  await rows.nth(2).locator('.cb-handle').focus();await t.keyboard.press('ArrowUp')
- let now=await titles()
- if(now[1]!==start[2]||now[2]!==start[1])throw Error('Keyboard move failed: '+now.slice(0,4).join(' | '))
+ let now;const moved=await settled(async()=>{now=await titles();return now[1]===start[2]&&now[2]===start[1]})
+ if(!moved)throw Error('Keyboard move failed: '+now.slice(0,4).join(' | '))
  await t.getByRole('region',{name:'Unsaved new order'}).waitFor()
  ok('keyboard: ArrowUp on the drag handle moves a lesson up; unsaved-order panel appears')
  // Up/down buttons
  await t.getByRole('button',{name:`Move ${start[2]} down`}).click()
- now=await titles()
- if(now[2]!==start[2])throw Error('Down button failed')
+ if(!await settled(async()=>(await titles())[2]===start[2]))throw Error('Down button failed')
  ok('move up/down buttons work (back to the original order)')
  // Drag the fifth row to the top with the pointer.
  await t.locator('.cb-list').evaluate(e=>e.scrollTop=0);await rows.nth(0).evaluate(e=>e.scrollIntoView({block:'center'}))
@@ -54,8 +55,7 @@ try{
  if((await titles()).join('|')!==held)throw Error('A tap on the drag handle moved a lesson')
  await t.mouse.move(hb.x+hb.width/2,hb.y+hb.height/2);await t.mouse.down()
  await t.mouse.move(hb.x+hb.width/2,tb.y+4,{steps:8});await t.mouse.up()
- now=await titles()
- if(now[0]!==start[4])throw Error('Drag failed: '+now.slice(0,3).join(' | '))
+ if(!await settled(async()=>{now=await titles();return now[0]===start[4]}))throw Error('Drag failed: '+now.slice(0,3).join(' | '))
  ok('drag and drop: fifth lesson dragged to the top')
  await t.getByLabel('This quarter only (all my classes in this grade)').check()
  await t.getByRole('button',{name:'Preview changes'}).click()

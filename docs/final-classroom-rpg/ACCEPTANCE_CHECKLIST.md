@@ -49,6 +49,11 @@ WEEKLY BELL WORK EXPORT (Mac)
 [ ] The private key opens separately and matches the references
 [ ] With FICTIONAL answers only: Gemini follows the instructions and asks for your scale
 
+SAFARI CRASH FIXES (iPad)
+[ ] Write down the version: Settings > General > About > iPadOS Version
+[ ] Answer a Live Checkpoint on the iPad and stay on the "answer received" screen until it returns: the page never reloads by itself
+[ ] Turn on Settings > Accessibility > Motion > Reduce Motion, open the sign-in page and sign in: the page never reloads by itself
+
 STILL WORKS
 [ ] Bell Work: on time stays on time after a late revision; 5 XP once
 [ ] Teach Live: award XP, undo it, excuse Bell Work, see help requests

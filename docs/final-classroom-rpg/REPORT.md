@@ -57,9 +57,11 @@ Fictional data only, on 24 Dec 2026 (UTC), Node 22.
 
 | Check | Result |
 |---|---|
-| Full tests, PostgreSQL 17.12 | 680 tests: **650 passed, 0 failed**, 22 skipped, 8 to-do |
-| Full tests, PGlite | 680 tests: **602 passed, 0 failed**, 70 skipped (need PostgreSQL), 8 to-do |
-| Browser checks, Chromium and WebKit | **All 88 combinations pass** (17 scripts; iPad portrait, iPad landscape and desktop where supported). 85 passed the first time. See below |
+| Full tests, PostgreSQL 17.12 | 682 tests: **652 passed, 0 failed**, 22 skipped, 8 to-do |
+| Full tests, PGlite | 682 tests: **604 passed, 0 failed**, 70 skipped (need PostgreSQL), 8 to-do |
+| Browser checks, Chromium and WebKit | **All 88 combinations pass** on the final code (17 scripts; iPad portrait, iPad landscape and desktop where supported) |
+| The same checks with WebKit 18.4, an older Safari engine | **All 44 pass** after the fixes below |
+| GitHub Actions | On `a368ec9`, the last commit that changed the app: both full test suites pass and 55 of 58 browser jobs pass. One check read the page too soon (fixed since). Two never started, because GitHub's computer hung while installing the browser (now retried). The result for the final commit is on its GitHub Actions page |
 | HTTP authorization, both browsers | 59 teacher addresses, 3 APIs and 2 replayed XP awards refused for signed-out visitors and students |
 | Stat points and evolution (`scripts/ascension-e2e.cjs`) | 10 of 10 checks in each browser |
 | Production upgrade and rollback rehearsal (100–102) | **104 of 104**, on fictional data |
@@ -70,12 +72,22 @@ Fictional data only, on 24 Dec 2026 (UTC), Node 22.
 | Dependency audit | 0 vulnerabilities. No dependency was added or changed |
 | Credential and personal-data scan | Run by the package builder, which refuses to finish on a finding |
 
-**The three browser runs that failed the first time** were all in the new script:
-1. **WebKit landscape: a small fault in the app, fixed.** H.A.L.L. marks messages as seen in the background, and a dropped connection there was not handled. Students would not have noticed. WebKit can also report a background refresh as an error when the test itself changes page. The script now ignores that one message, only in WebKit and only during its own page change.
-2. **Chromium desktop: a fault in the check.** It looked for the Command Center links before the page finished loading. It now waits for them.
-3. **WebKit portrait: an overloaded test computer.** The loot animation finished before the simulated tap. It passed on repeat with that check unchanged.
+### Faults the browser checks found, all fixed
+The first GitHub Actions run failed 8 of its 58 browser jobs, although the same checks passed here. GitHub uses an older browser, WebKit 18.4 (the Safari engine of iPadOS 18.4). Running that version here showed real faults in the app. Earlier checkpoints failed on GitHub too, so at least some of these are older than this branch.
 
-After that small fix the new script, the authorization check and the WebKit student checks were repeated. The rest of the browser runs are from just before it. Both full test suites ran after it. An earlier attempt at the full suites was discarded because the test computer ran out of disk space.
+| Fault | Who could meet it | Cause and fix |
+|---|---|---|
+| **The page crashes when Reduce Motion is on** | Anyone on Safari 18.4 with Reduce Motion, including on the sign-in page | Transitions were set to a tiny time instead of zero. When the fonts arrived, everything animated at once and the browser crashed: 8 of 8 page loads before, 0 of 8 after. Now zero |
+| **The student page crashes after answering a Live Checkpoint** | Students on Safari 18.4 | H.A.L.L. had a drop shadow and moving parts. The browser crashed in all 5 runs before and none of 6 after. The shadow is gone; the movement stays. Keycards and loot crates used the same pattern, so their shadows were removed too, as a precaution |
+| H.A.L.L. stays silent after a song rating is saved | Browsers that do not report when a button that turned off loses focus | H.A.L.L. now returns after saving, unless the student is writing |
+| A lesson dragged and released quickly lands one place off | Teacher, in the lesson order list | It now lands where the pointer is. A tap on the handle moves nothing |
+| A dropped connection while H.A.L.L. marks messages as seen was not handled | Nobody would have noticed | Handled |
+
+`tests/reduced-motion.test.ts` stops the two crash causes from coming back.
+
+**Faults in the checks themselves,** also fixed: looking at a page before it finished loading or redrawing, waiting for the Skip button to stand still inside a moving animation, and changing page while a refresh was still running. The checks wait longer for the same result, or press the way a finger does. Seven WebKit 18.4 runs also failed once because the date changed at midnight between preparing the fictional Bell Work and checking it; they passed on fresh data.
+
+The stat-point check was repeated on GitHub after these fixes and passes in both browsers. The two rehearsals ran before them; the fixes change no database code.
 
 ### Tests whose expectations changed
 No assertion was loosened to get a pass. These expected behavior you asked to change:
@@ -102,6 +114,7 @@ No assertion was loosened to get a pass. These expected behavior you asked to ch
 
 ## 8. Known limitations
 - **Not tested on a physical iPad, projector, school Wi‑Fi or with VoiceOver.** Browser tests imitate an iPad's size and touch only.
+- **Only two Safari engines were tested:** WebKit 18.4 and the current one. iPads on something older than iPadOS 18.4 are untested. Check which version the school iPads have.
 - **The new workbook was not sent to Gemini.** Its instructions are untested there. Try them first with fictional answers.
 - Student answers are exported as written. The page warns when an answer contains the student's own name, but not a classmate's.
 - The name filter catches common problems, not everything. It can also refuse a harmless name that happens to contain a blocked word. You can set a name yourself.

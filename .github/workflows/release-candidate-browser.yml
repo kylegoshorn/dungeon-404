@@ -68,7 +68,8 @@ jobs:
       - name: Install pinned browser
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
-          npx playwright install --with-deps ${{ matrix.engine }}
+          # The package mirror sometimes hangs. Stop after 5 minutes and try again; three failures fail the job.
+          for i in 1 2 3; do timeout --kill-after=10s 300s npx playwright install --with-deps ${{ matrix.engine }} && exit 0; sudo pkill -9 apt-get || true; done; exit 1
       - name: Seed fictional local database
         run: |
           set -euo pipefail
@@ -142,7 +143,8 @@ jobs:
       - name: Install pinned browser
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
-          npx playwright install --with-deps ${{ matrix.engine }}
+          # The package mirror sometimes hangs. Stop after 5 minutes and try again; three failures fail the job.
+          for i in 1 2 3; do timeout --kill-after=10s 300s npx playwright install --with-deps ${{ matrix.engine }} && exit 0; sudo pkill -9 apt-get || true; done; exit 1
       - name: Fictional Ascension database (local service only)
         run: |
           set -euo pipefail
