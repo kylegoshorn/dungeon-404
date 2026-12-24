@@ -22,7 +22,7 @@ export default async function ClassroomsPage() {
       <section className="panel stack" aria-labelledby="qt-h">
         <h2 id="qt-h">Quarterly transition</h2>
         <ol className="list cm-steps">
-          <li><strong>Review and export final grades</strong>: approve the last week in <Link href="/teacher/grading">Weekly Bell Work Grading</Link>, then download the <Link href="/teacher/grading/canvas">Canvas Grade Export</Link>. Archiving keeps every grade; nothing is deleted.</li>
+          <li><strong>Export the last weeks of Bell Work</strong> with the <Link href="/teacher/grading/export">Weekly Bell Work Export</Link> and finish grading in Canvas. Archived classes can still be exported later; nothing is deleted.</li>
           <li><strong>Lock registration</strong> in every class (<Link href="/teacher/enrollment">Student Enrollment</Link> → Lock all classes now).</li>
           <li><strong>Plan the new quarter</strong> in <Link href="/teacher/quarter-setup">Quarterly Setup</Link>: name, dates and holidays, which classes continue, new classes (use the six-class template), then preview. Nothing changes until you type the confirmation.</li>
           <li><strong>Prepare classes</strong> here: archive classes that ended, create or restore the ones you teach next.</li>

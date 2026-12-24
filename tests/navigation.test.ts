@@ -36,7 +36,7 @@ const routeExists = (href: string) => {
 }
 
 test('teacher navigation: six daily workspaces, then a quieter Settings & Administration area', () => {
-  assert.deepEqual(teacherGroups.map(g => g.name), ['Command Center', 'My Classes', 'Curriculum & Pacing', 'Grading & Reports', 'East Time', 'Dungeon Management', 'Settings & Administration'])
+  assert.deepEqual(teacherGroups.map(g => g.name), ['Command Center', 'My Classes', 'Curriculum & Pacing', 'Bell Work & Reports', 'East Time', 'Dungeon Management', 'Settings & Administration'])
   assert.deepEqual(teacherGroups.map(g => Boolean(g.secondary)), [false, false, false, false, false, false, true])
   assert.equal(teacherGroups[0].hub, '/teacher', 'Command Center is the landing page')
   for (const g of teacherGroups) {
@@ -62,7 +62,8 @@ test('daily tasks are one click from their workspace; email settings stay off th
   const within = (label: string, group: string) => assert.ok(teacherGroups.find(g => g.name === group)!.items.some(([l]) => l === label), `${label} in ${group}`)
   within('Seating Chart', 'My Classes'); within('Timers', 'Command Center'); within('Live CFU', 'Command Center'); within('Bell Work & Display', 'Command Center'); within('XP', 'My Classes')
   within('Project Help', 'My Classes'); within('Import or Update Pacing Guide', 'Curriculum & Pacing'); within('Class Pacing', 'Curriculum & Pacing')
-  within('Gemini CSV', 'Grading & Reports'); within('Local Canvas Mapping', 'Grading & Reports')
+  within('Weekly Bell Work Export', 'Bell Work & Reports')
+  for (const l of ['Earlier Grading Records', 'Earlier Grading Batches', 'Gemini CSV', 'Local Canvas Mapping', 'Canvas Grade Export']) within(l, 'Settings & Administration') // optional, out of the weekly routine
   const today = readFileSync(path.join(root, 'src/app/teacher/today-classroom.tsx'), 'utf8')
   for (const action of ['Preview classroom display', 'Open seating chart', 'Start timer', 'Launch CFU', 'Typing.com']) assert.ok(today.includes(action), action)
   const page = readFileSync(path.join(root, 'src/app/teacher/east-time/page.tsx'), 'utf8')
@@ -104,7 +105,7 @@ test('top toolbar: six daily workspaces (Curriculum added); East Time ignores th
   assert.deepEqual(teacherToolbar.map(t => t[4]), ['Display', 'Bell', 'XP', 'CFU', 'Curric', 'East'], 'short labels for narrow phones')
   assert.equal(teacherToolbar[3][1], '/teacher/cfu')
   const gem = teacherGroups.flatMap(g => g.items).find(([l]) => l === 'Gemini CSV')!
-  assert.equal(gem[1], '/teacher/grading/gemini', 'primary Gemini entry is the nine-column school CSV, not the pseudonymous workbook')
+  assert.equal(gem[1], '/teacher/grading/gemini', 'the older nine-column school CSV is still reachable')
   const page = readFileSync(path.join(root, 'src/app/teacher/grading/gemini/page.tsx'), 'utf8')
   assert.ok(page.includes('SchoolGeminiCsv') && page.includes('/teacher/grading/canvas-mapping') && page.includes('/teacher/grading/export'))
   assert.ok(readFileSync(path.join(root, 'src/app/teacher/grading/school-csv.tsx'), 'utf8').includes('action="/teacher/grading/gemini-csv"'))

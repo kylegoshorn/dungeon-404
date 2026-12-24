@@ -41,7 +41,7 @@ export default async function CanvasMappingPage({ searchParams }: { searchParams
       <label>Season <select name="season" defaultValue={season?.id}>{seasons.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
       <label>Instructional week <input name="week" type="number" min={1} max={9} defaultValue={weekOk ? week : ''} required style={{ width: '5rem' }} /></label>
       <button className="btn" type="submit">Load week</button>
-      <Link className="btn ghost" href="/teacher/grading">◂ Weekly Grading Center</Link>
+      <Link className="btn ghost" href="/teacher/grading">◂ Earlier Grading Records</Link>
     </form>
     {skipped > 0 && <p className="notice warn">{skipped} student(s) have no first name and last initial on file and are left out. Add them in Student Management first.</p>}
     {weekOk && season ? <CanvasMapping roster={roster} week={week} seasonId={season.id} /> : <p className="notice">Choose the instructional week you are grading.</p>}

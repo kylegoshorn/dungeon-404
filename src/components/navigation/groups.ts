@@ -87,15 +87,11 @@ export const teacherGroups: Group[] = [
     ],
   },
   {
-    name: 'Grading & Reports',
+    name: 'Bell Work & Reports',
     icon: 'chart',
     hub: '/teacher/workspace/grading',
     items: [
-      ['Weekly Grading Center', '/teacher/grading/export', 'Friday workflow: one workbook per grade, Gemini, approval, Canvas'],
-      ['Weekly Bell Work Grading', '/teacher/grading', 'Review and approve the week (7th and 8th grade)'],
-      ['Gemini CSV', '/teacher/grading/gemini', 'Older alternative: the nine-column Gemini CSV (7th and 8th grade)'],
-      ['Local Canvas Mapping', '/teacher/grading/canvas-mapping', 'Match Gemini results to Canvas on this device only'],
-      ['Canvas Grade Export', '/teacher/grading/canvas', 'Canvas-ready grade file'],
+      ['Weekly Bell Work Export', '/teacher/grading/export', 'One Excel workbook for all Grade 7 or Grade 8 periods, plus Gemini instructions'],
       ['Bell Work Reports', '/teacher/reports', 'Completion and response reports'],
       ['Student Progress', '/teacher/progress', 'Each student’s progress'],
       ['XP History', '/teacher/activity#recent-xp', 'Every XP change'],
@@ -151,6 +147,12 @@ export const teacherGroups: Group[] = [
       ['Audit History', '/teacher/audit', 'Who changed what'],
       ['Settings', '/teacher/settings', 'Application settings'],
       ['Sign-in Security', '/teacher/security', 'Passwords and sessions'],
+      // Optional, for past records only. The weekly routine is Bell Work & Reports > Weekly Bell Work Export.
+      ['Earlier Grading Records', '/teacher/grading', 'Optional: past policies, scores and approvals'],
+      ['Earlier Grading Batches', '/teacher/grading/batches', 'Optional: past workbooks with a policy, and imported suggestions'],
+      ['Gemini CSV', '/teacher/grading/gemini', 'Optional: the older nine-column file'],
+      ['Local Canvas Mapping', '/teacher/grading/canvas-mapping', 'Optional: match scores to Canvas on this device only'],
+      ['Canvas Grade Export', '/teacher/grading/canvas', 'Optional: Canvas file from approved records'],
     ],
   },
 ]

@@ -10,7 +10,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const action = (a ?? '').replace(/[^a-z_.]/g, '').slice(0, 40)
   const db = await getDb()
   // Teachers see their own actions plus actions on their students; admins see everything.
-  const rows = await db.query<Row>(`select l.id::text, l.action, l.entity_type, l.entity_id, l.metadata, l.created_at, u.display_name as actor, s.real_name as student
+  const rows = await db.query<Row>(`select l.id::text, l.action, l.entity_type, l.entity_id, l.metadata - 'refs' as metadata, l.created_at, u.display_name as actor, s.real_name as student
     from audit_log l left join app_users u on u.id = l.actor_id
     left join students s on l.entity_type = 'student' and s.user_id::text = l.entity_id
     left join classrooms c on c.id = s.classroom_id

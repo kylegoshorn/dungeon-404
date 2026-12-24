@@ -8,6 +8,7 @@ import { weeklyLedger, suggestedWeek, type LedgerFilter } from '@/lib/grading/le
 import { WORLDS } from '@/lib/worlds'
 import { GradingClient, PolicyEditor } from './client'
 import { SchoolGeminiCsv } from './school-csv'
+import { EarlierTools } from './earlier'
 import './grading.css'
 
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,7 @@ const int = (v: string | undefined, lo: number, hi: number) => { const n = Numbe
 
 export default async function GradingPage({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requireStaff(), db = await getDb(), sp = await searchParams
-  if (!(await gradingReady(db))) return <div className="stack"><h1>Weekly Grading Center</h1><p className="notice warn">Unavailable · migrations 008–010 (Bell Work and grading) require approval. Existing classroom tools remain available.</p></div>
+  if (!(await gradingReady(db))) return <div className="stack"><h1>Earlier Grading Records</h1><p className="notice warn">Unavailable · migrations 008–010 (Bell Work and grading) require approval. Existing classroom tools remain available.</p></div>
   await db.tx(q => ensureBellAchievements(q)) // definitions only, in 'review' until an administrator publishes them
   const classes = await staffClassrooms(db, user)
   const seasons = await db.query<{ id: string; name: string; status: string }>("select id, name, status from seasons order by (status='active') desc, created_at desc limit 12")
@@ -34,16 +35,16 @@ export default async function GradingPage({ searchParams }: { searchParams: Prom
   const rows = ledger.map(g => ({ ...g, suggested: policy ? suggestedWeek(g, policyConfig.parse(policy.config)) : null }))
   const students = f.classroomIds ? await db.query<{ user_id: string; real_name: string }>('select user_id, real_name from students where classroom_id=$1 order by real_name', [f.classroomIds[0]]) : []
   const totals = rows.reduce((t, r) => ({ req: t.req + r.required, sub: t.sub + r.submitted, late: t.late + r.late, miss: t.miss + r.missing, flags: t.flags + r.flags }), { req: 0, sub: 0, late: 0, miss: 0, flags: 0 })
-  const exportHref = `/teacher/grading/export?${new URLSearchParams(Object.entries({ c: sp.c, grade: sp.grade, season: f.seasonId, week: f.week ? String(f.week) : undefined, policy: policy?.id }).filter(([, v]) => v) as [string, string][])}`
+  const exportHref = `/teacher/grading/batches?${new URLSearchParams(Object.entries({ c: sp.c, grade: sp.grade, season: f.seasonId, week: f.week ? String(f.week) : undefined, policy: policy?.id }).filter(([, v]) => v) as [string, string][])}`
 
   // School Gemini CSV (7th and 8th grade written Bell Work; sixth grade uses Typing.com outside Dungeon 404).
   const csvGrade = ['7th', '8th'].includes(sp.grade ?? '') ? sp.grade! : '8th'
   const csvPeriods = (g: string) => [...new Set(classes.filter(c => c.campaign_grade === g || c.grade === g).map(c => String(c.period)).filter(v => /^\d{1,3}$/.test(v)))].sort((x, y) => Number(x) - Number(y))
 
   return <div className="stack grading">
-    <header className="page-head"><div><div className="kicker">Private teacher workspace · Bell Work</div><h1>Weekly Grading Center</h1>
+    <header className="page-head"><div><div className="kicker">Private teacher workspace · Bell Work</div><h1>Earlier Grading Records</h1>
       <p className="muted">Completion counts on-time and late work; quality is graded separately. Suggestions are never grades until you approve them. Nothing is sent anywhere.</p></div></header>
-    <section className="panel"><h2>Friday workflow</h2><p>One workbook per grade with every period: review the week, download, grade with Gemini, import, approve here, then export to Canvas.</p><div className="row wrap">{['7th', '8th'].filter(g => classes.some(c => c.campaign_grade === g)).map(g => <Link key={g} className="btn primary" href={`/teacher/grading/export?grade=${g}`}>Grade {g[0]} · this week</Link>)}<Link className="btn ghost" href="/teacher/grading/canvas-mapping">Canvas grade file</Link></div></section>
+    <EarlierTools />
 
     <form className="panel grading-filters" aria-label="Grading filters">
       <label>Grade<select name="grade" defaultValue={f.grade ?? ''}><option value="">All</option>{['6th', '7th', '8th'].map(g => <option key={g}>{g}</option>)}</select></label>

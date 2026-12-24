@@ -27,7 +27,7 @@ export default async function GeminiCsvPage({ searchParams }: { searchParams: Pr
   const season = seasons.find(s => s.id === sp.season) ?? seasons.find(s => s.status === 'active') ?? seasons[0]
   const periods = [...new Set(classes.filter(c => ['7th', '8th'].includes(String(c.campaign_grade))).map(c => String(c.period)).filter(v => /^\d{1,3}$/.test(v)))].sort((x, y) => Number(x) - Number(y))
   return <div className="stack grading">
-    <header className="page-head"><div><div className="kicker">Grading & Reports · Friday workflow</div><h1>Gemini CSV</h1>
+    <header className="page-head"><div><div className="kicker">Optional</div><h1>Gemini CSV</h1>
       <p className="muted">Download the week’s written Bell Work for the school-approved Gemini account, then match the results to Canvas on this device.</p></div></header>
     {seasons.length > 1 && <form className="row" method="get"><label>Season<select name="season" defaultValue={season?.id}>{seasons.map(s => <option key={s.id} value={s.id}>{s.name}{s.status === 'active' ? ' (active)' : ''}</option>)}</select></label><button className="btn sm ghost">Change</button></form>}
     {season ? <SchoolGeminiCsv seasonId={season.id} periods={periods} grade={['7th', '8th'].includes(sp.grade ?? '') ? sp.grade! : '8th'} week={int(sp.week)} from={int(sp.week) ? undefined : thisWeek()[0]} to={int(sp.week) ? undefined : thisWeek()[1]} />
@@ -35,10 +35,10 @@ export default async function GeminiCsvPage({ searchParams }: { searchParams: Pr
     <section className="panel stack">
       <h2>Next steps</h2>
       <ol className="onboard-steps">
-        <li>Approve or adjust grades in the <Link href="/teacher/grading">Weekly Bell Work Grading</Link> center.</li>
+        <li>Approve or adjust grades in the <Link href="/teacher/grading">Earlier Grading Records</Link>.</li>
         <li>Match Gemini’s results to Canvas with <Link href="/teacher/grading/canvas-mapping">Local Canvas Mapping</Link> (stays on this device).</li>
       </ol>
-      <p className="small muted">The normal Friday workflow is the <Link href="/teacher/grading/export">Weekly Grading Center</Link>: one workbook per grade, with guidance, missing and excused work, and both submission times. Sixth-grade Typing.com grading stays entirely outside Dungeon 404.</p>
+      <p className="small muted">The normal weekly tool is the <Link href="/teacher/grading/export">Weekly Bell Work Export</Link>: one workbook per grade, with guidance, missing and excused work, and both submission times. Sixth-grade Typing.com grading stays entirely outside Dungeon 404.</p>
     </section>
   </div>
 }

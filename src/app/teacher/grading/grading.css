@@ -22,3 +22,8 @@
 .grading-grades .btn { min-height: 68px; display: grid; justify-items: center; align-content: center; font-size: 1.2rem; font-weight: 800; }
 .grading-grades small { font-size: .85rem; font-weight: 600; opacity: .85; }
 .grading-review td { text-align: right; font-variant-numeric: tabular-nums; } .grading-review thead th:not(:first-child) { text-align: right; }
+.grading textarea { width: 100%; }
+.grading-review tfoot { font-weight: 700; border-top: 2px solid var(--line, #2a3440); }
+.grading .btn.big { min-height: 56px; padding-inline: 1.6rem; font-size: 1.1rem; }
+.export-key { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; padding: .8rem 1rem; border: 1px dashed #d68910; border-radius: 10px; }
+.export-key p { margin: .15rem 0 0; }

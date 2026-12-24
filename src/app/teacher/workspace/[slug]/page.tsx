@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 const HUBS: Record<string, { intro: string; start: number; note?: string }> = {
   classes: { intro: 'Rosters, students and their accounts for each class period.', start: 3 },
   curriculum: { intro: 'Your pacing guide drives Today’s Classroom. Each class period keeps its own pace.', start: 3 },
-  grading: { intro: 'The Friday workflow for 7th and 8th grade Bell Work, then Canvas.', start: 3, note: 'Sixth-grade Typing.com grading stays entirely outside Dungeon 404.' },
+  grading: { intro: 'Download each week’s 7th and 8th grade Bell Work, and look back at progress. Grading itself happens in Gemini and Canvas.', start: 3, note: 'Sixth-grade Typing.com grading stays entirely outside Dungeon 404.' },
   dungeon: { intro: 'The game world students explore: campaigns, encounters, rewards and recognition.', start: 0 },
   admin: { intro: 'Tools you need a few times a quarter.', start: 0 },
 }

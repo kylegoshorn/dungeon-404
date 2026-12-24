@@ -39,8 +39,8 @@ const fmt = (n: number) => String(Math.round(n * 100) / 100)
 export async function canvasPreview(q: Queryable, user: SessionUser, input: { csv: string; assignment: string; seasonId: string; week: number; excusedAsEX?: boolean }) {
   if (!['teacher', 'admin'].includes(user.role)) throw new GameError('Staff authorization required', 403)
   // Minimized identity (migration 013): Canvas IDs are not stored, so the gradebook is matched locally in the
-  // teacher's browser instead (Weekly Grading Center ▸ Canvas mapping). The gradebook never reaches the server.
-  if (await identityMinimized(q)) throw new GameError('Use Canvas mapping (local only) in the Weekly Grading Center: Canvas IDs are no longer stored in Dungeon 404.', 409)
+  // teacher's browser instead (Local Canvas Mapping). The gradebook never reaches the server.
+  if (await identityMinimized(q)) throw new GameError('Use Canvas mapping (local only): Canvas IDs are no longer stored in Dungeon 404.', 409)
   const week = Number(input.week)
   if (!Number.isInteger(week) || week < 1 || week > 9) throw new GameError('Choose an instructional week 1–9')
   const { rows, header, col, assignments } = parseCanvas(String(input.csv ?? ''))
