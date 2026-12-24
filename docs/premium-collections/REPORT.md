@@ -46,9 +46,9 @@ Fictional data only, on 24 Dec 2026 (UTC), Node 22. "Final code" means after the
 
 | Check | Result |
 |---|---|
-| Full tests on the final code, PostgreSQL 17 | @@PG@@ |
-| Full tests on the final code, PGlite | @@LITE@@ |
-| GitHub Actions on the final code | @@GH@@ |
+| Full tests on the final code, PostgreSQL 17 | 697 tests: **667 passed, 0 failed**, 22 skipped, 8 to-do |
+| Full tests on the final code, PGlite | 697 tests: **619 passed, 0 failed**, 70 skipped (need PostgreSQL), 8 to-do |
+| GitHub Actions on the final code | `c268e0d`: **everything passes**, 70 of 70 browser jobs and both full database suites. Later commits change documents only |
 | Premium checks on the final code | **18 of 18**: default, extras and switched-off modes; Chromium, current WebKit and WebKit 18.4 |
 | Student and character checks with WebKit 18.4 on the final code | 2 of 2 |
 | All browser checks, before the equipment change | Chromium and current WebKit: 98 of 100 on the first run. WebKit 18.4: 48 of 50. The four timed out while this computer was overloaded, and each then passed 3 of 3 |
