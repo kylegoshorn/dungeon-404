@@ -24,6 +24,11 @@
     "src/components/hall-avatar.css",
     "src/lib/hall/look.ts",
     "src/components/hall-avatar.tsx",
+    "src/lib/ascension/attributes.ts",
+    "src/lib/ascension/race-attributes.ts",
+    "src/components/ui/dialog.tsx",
+    "src/components/attributes.css",
+    "src/components/attributes.tsx",
     "src/components/character-studio.css",
     "src/components/character-studio.tsx",
     "src/lib/content/items.ts",
@@ -38,10 +43,10 @@
   ],
   "outputs": {
     "public/art-studio.js": {
-      "bytes": 347446
+      "bytes": 354025
     },
     "public/art-studio.css": {
-      "bytes": 47561
+      "bytes": 50899
     }
   }
 }

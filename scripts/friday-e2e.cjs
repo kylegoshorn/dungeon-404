@@ -142,7 +142,7 @@ const closeAndShift = (session, days) => {
   // 4 + 5: Gemini workbook and the copyable prompt.
   let batchId, prompt
   await step('4 Gemini workbook export', async () => {
-    await t.goto(B + `/teacher/grading/export?c=${CLS}&week=5`); await t.waitForLoadState('networkidle')
+    await t.goto(B + `/teacher/grading/batches?c=${CLS}&week=5`); await t.waitForLoadState('networkidle')
     const wk = t.locator('label:has-text("Instructional week") select'); if (await wk.count()) await wk.selectOption('5')
     const dl = t.waitForEvent('download', { timeout: 15000 })
     await t.locator('button:has-text("Create batch and download workbook")').click()
@@ -276,7 +276,7 @@ const closeAndShift = (session, days) => {
   // Unauthorized: a student cannot reach the Gemini workflow or downloads.
   await step('unauthorized access', async () => {
     const s = await asStudent(b, { viewport: { width: 1280, height: 800 } }, CASEY)
-    await s.goto(B + '/teacher/grading/export'); const url = s.url().replace(B, '')
+    await s.goto(B + '/teacher/grading/batches'); const url = s.url().replace(B, '')
     const r = await s.request.get(B + `/teacher/reports/download?students=${CASEY}&range=quarter&season=${SEASON}`, { maxRedirects: 0 })
     return `student → export page lands on ${url}; report download ${r.status()}`
   })

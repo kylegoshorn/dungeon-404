@@ -18,7 +18,7 @@ try{
  await t.waitForLoadState('networkidle',{timeout:10000}).catch(()=>{});const p=t.locator('section[aria-labelledby=policy-h]');await p.getByLabel('Name',{exact:true}).fill('Fictional Bell Work policy');await p.getByLabel('Daily points').fill('5')
  await p.getByLabel('Late work').selectOption({index:1});await p.getByLabel('Makeup work').selectOption({index:1});await p.getByLabel('Excused activities').selectOption('exclude from denominator')
  await p.getByLabel(/^Rubric \(shared/).fill('5: complete steps. 3: partly complete. 0: no answer.');await p.getByRole('button',{name:'Save policy'}).click();await t.getByText(/Fictional Bell Work policy · v1/).first().waitFor({state:'attached'}).catch(async()=>{throw Error('Policy not saved. Page says: '+(await t.getByRole('status').allInnerTexts()).join(' | ')+' name='+await p.getByLabel('Name',{exact:true}).inputValue())});ok('grading policy saved')
- await t.goto(base+'/teacher/grading/export?grade=8th',{waitUntil:'domcontentloaded'})
+ await t.goto(base+'/teacher/grading/batches?grade=8th',{waitUntil:'domcontentloaded'})
  const make=t.getByRole('button',{name:'Create batch and download workbook'});await make.waitFor();if(!await make.isEnabled())throw Error('Cannot export: '+(await t.locator('.grading').innerText()).slice(0,900))
  const [file]=await Promise.all([t.waitForEvent('download'),make.click()]);const path=`${out}/workbook.xlsx`;await file.saveAs(path)
  const xml=execFileSync('python3',['-I','-c','import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);print("\\n".join(z.read(n).decode("utf8","ignore") for n in z.namelist()))',path],{encoding:'utf8',maxBuffer:5e7})

@@ -119,7 +119,7 @@ async function asStudent(b, ctxOpts, userId) {
 
   // 6. Gemini workbook export.
   await step('6 gemini export', async () => {
-    await t.goto(B + `/teacher/grading/export?c=${CLS}&week=5`); await t.waitForLoadState('networkidle')
+    await t.goto(B + `/teacher/grading/batches?c=${CLS}&week=5`); await t.waitForLoadState('networkidle')
     const wk = t.locator('label:has-text("Instructional week") select'); if (await wk.count()) await wk.selectOption('5')
     const btn = t.locator('button:has-text("Create batch and download workbook")')
     log.push(['export button disabled', String(await btn.isDisabled())])
@@ -186,7 +186,7 @@ async function asStudent(b, ctxOpts, userId) {
     const ic = await b.newContext({ ...devices['iPad Pro 11'] }); const ip = await ic.newPage(); wire(ip)
     await ip.goto(B); await ip.locator('button:has-text("Enter as Teacher")').click(); await ip.waitForURL('**/teacher**')
     const o = []
-    for (const [n, path] of [['grading', `/teacher/grading?c=${CLS}&week=5`], ['reports', `/teacher/reports?c=${CLS}&type=weekly&range=week&season=${SEASON}&n=5&students=${AVERY}`], ['bellwork', '/teacher/bell-work?c=' + CLS], ['security', '/teacher/security'], ['export', '/teacher/grading/export'], ['canvas', '/teacher/grading/canvas']]) {
+    for (const [n, path] of [['grading', `/teacher/grading?c=${CLS}&week=5`], ['reports', `/teacher/reports?c=${CLS}&type=weekly&range=week&season=${SEASON}&n=5&students=${AVERY}`], ['bellwork', '/teacher/bell-work?c=' + CLS], ['security', '/teacher/security'], ['export', '/teacher/grading/batches'], ['canvas', '/teacher/grading/canvas']]) {
       await ip.goto(B + path); await ip.waitForLoadState('networkidle'); o.push(`${n}:${await overflow(ip)}`)
       if (['grading', 'reports'].includes(n)) await ip.screenshot({ path: OUT + `teacher-${n}-ipad.png` })
     }
