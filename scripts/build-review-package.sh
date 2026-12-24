@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds a sanitized independent-review ZIP. Defaults reproduce the classroom experience sprint package;
 # the premium art branch uses: SPRINT=premium-art-collections BASE=96b1a1a DOCS=docs/premium-collections BRANCH=feature/premium-art-and-collections
-# the artwork pipeline branch uses: SPRINT=art-production BASE=7319cb1 DOCS=docs/art-production BRANCH=feature/art-production-and-launch-polish
+# the artwork pipeline branch uses: SPRINT=art-production BASE=7319cb1 DOCS=docs/art-production BRANCH=feature/art-production-and-launch-polish \
+#   EXTRA="tools art-production docs/launch docs/premium-collections docs/premium-experience/LAUNCH_RUNBOOK_MAC.md docs/classroom-experience/FIRST_DAY_ENROLLMENT.md"
 # the final classroom and RPG branch uses: SPRINT=final-classroom-rpg BASE=b6bdb15 DOCS=docs/final-classroom-rpg BRANCH=feature/final-classroom-rpg-experience
 # the classroom acceptance branch uses: SPRINT=classroom-acceptance BASE=b8ba79e DOCS=docs/classroom-acceptance BRANCH=feature/classroom-acceptance-polish
 # the premium sprint uses: SPRINT=premium-experience BASE=2471c04 DOCS=docs/premium-experience BRANCH=feature/premium-unified-experience
@@ -30,7 +31,7 @@ if ! git diff --quiet HEAD -- src db tests scripts docs HANDOFF.md package.json;
 fi
 
 # 1. Source at HEAD (tracked files only).
-git archive --format=tar HEAD -- src db tests scripts docs/classroom-experience $([ "$DOCS" != docs/classroom-experience ] && echo "$DOCS docs/BACKUP_AND_RECOVERY.md docs/HOSTED_UPGRADE_RUNBOOK.md") HANDOFF.md package.json package-lock.json \
+git archive --format=tar HEAD -- src db tests scripts docs/classroom-experience $([ "$DOCS" != docs/classroom-experience ] && echo "$DOCS docs/BACKUP_AND_RECOVERY.md docs/HOSTED_UPGRADE_RUNBOOK.md") ${EXTRA:-} HANDOFF.md package.json package-lock.json \
   tsconfig.json next.config.ts .github/workflows .gitignore | tar -x -C "$PKG"
 
 # 2. The sprint's change set as one reviewable patch (binary art excluded), plus the commit list.
