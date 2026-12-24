@@ -1,0 +1,11 @@
+{
+  "name": "dungeon-404-lint",
+  "private": true,
+  "type": "module",
+  "description": "Lint tools, kept apart from the application so they never enter its dependencies or its audit.",
+  "dependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "typescript": "^5.9.3"
+  }
+}

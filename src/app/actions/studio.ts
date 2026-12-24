@@ -72,6 +72,9 @@ export async function updateContentAction(id: string, input: StudioInput, extra:
     assertEditable(u, row)
     if (row.kind !== input.kind) throw new StudioError('Content type cannot be changed')
     const c = cleanContent(input)
+    // The form does not show the collection, so keep it: losing it would put an unreleased item into the loot pool.
+    const [was] = await q.query<{ collection: string | null }>(`select data->>'collection' as collection from content where id = $1`, [id])
+    if (was?.collection) c.data.collection = was.collection
     const grades = (extra.grades ?? GRADES).filter(g => GRADES.includes(g))
     const season = extra.seasonal ? await activeSeasonId(q) : null
     // Editing approved content sends it back to review. Edits to published content apply immediately and are audited.

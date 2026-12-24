@@ -7,8 +7,10 @@ import { getDb, j, LOCKS, type Queryable, type Row } from '@/lib/db'
 import { assertRole, rateLimited, demoModeEnabled, type SessionUser } from '@/lib/auth'
 import {
   awardXp, undoXp, xpRevision, type XpRevision, setKeycard, awardAchievement, revokeAchievement, setObjectiveStatus, setFloorReleased, setBossDefeated,
-  contributeToEvent, completeEvent, audit, announce, getConfig, activeSeasonId, GameError, contentById, correctRace,
+  contributeToEvent, completeEvent, audit, announce, getConfig, activeSeasonId, GameError, contentById, correctRace, DEFAULT_OWNED,
 } from '@/lib/game/engine'
+import { isAvailable } from '@/lib/collections/seasonal'
+import { recordCompletions } from '@/lib/collections/progress'
 import { recordHelp, undoHelp, setHelpExempt, setHelpOverride } from '@/lib/game/help'
 import { normalizeConfig } from '@/lib/game/config'
 import { assertClassroom, assertStudents, assertGrade, assertObjective, assertEvent, SEAT_LAYOUT } from '@/lib/teacher-data'
@@ -139,7 +141,10 @@ export async function grantItemAction(studentId: string, contentId: string) {
     await assertStudents(q, user, [studentId])
     const c = await contentById(q, contentId)
     if (!c || c.status !== 'published' || !['item', 'companion', 'title', 'frame', 'background'].includes(c.kind)) throw new GameError('That cannot be granted')
+    const cfg = await getConfig(q)
+    if (!isAvailable(c, cfg)) throw new GameError('That item belongs to a collection that is not released yet')
     await q.query(`insert into inventory(student_id, content_id, source) values ($1,$2,'teacher') on conflict (student_id, content_id) do nothing`, [studentId, contentId])
+    await recordCompletions(q, studentId, contentId, cfg, DEFAULT_OWNED)
     await announce(q, 'loot', { studentId, vars: { name: c.name, rarity: String(c.rarity ?? '').toUpperCase() } })
     await audit(q, user.id, 'inventory.grant', 'student', studentId, { contentId })
   })
@@ -293,7 +298,7 @@ export async function createEventAction(input: { templateId: string; classroomId
     const goal = Math.trunc(Number(input.goal ?? t.data.goal ?? 10))
     if (!(goal >= 1 && goal <= 10000)) throw new GameError('Goal must be 1–10000')
     let reward: string | null = input.rewardId ?? t.data.reward ?? null
-    if (reward) { const r = await contentById(q, reward); if (!r || r.status !== 'published' || !['item', 'companion', 'title', 'frame', 'background'].includes(r.kind)) reward = null }
+    if (reward) { const r = await contentById(q, reward); if (!r || r.status !== 'published' || !['item', 'companion', 'title', 'frame', 'background'].includes(r.kind) || !isAvailable(r, await getConfig(q))) reward = null }
     const name = (input.name?.trim() || t.name).slice(0, 90)
     const [ev] = await q.query<{ id: string }>(`insert into classroom_events(template_id, name, announcement, art, classroom_ids, objective, mode, goal, reward_content_id, created_by, ends_at)
       values ($1,$2,$3,$4, array(select jsonb_array_elements_text($5::jsonb))::uuid[], $6,$7,$8,$9,$10,$11) returning id`,
@@ -384,9 +389,14 @@ export async function classroomSettingAction(classroomId: string, field: 'rankin
 export async function saveConfigAction(patch: Record<string, unknown>) {
   return run(async (q, user) => {
     const current = await getConfig(q)
-    const merged = normalizeConfig({ ...current, ...patch, ai: { ...current.ai, ...((patch.ai as object) ?? {}) } })
+    const merged = normalizeConfig({ ...current, ...patch, ai: { ...current.ai, ...((patch.ai as object) ?? {}) }, premium: { ...current.premium, ...((patch.premium as object) ?? {}) }, collections: { ...current.collections, ...((patch.collections as object) ?? {}) } })
     const [{ n }] = await q.query<{ n: number }>(`select count(*)::int as n from content where kind = 'box' and id = any(array(select jsonb_array_elements_text($1::jsonb)))`, [j([merged.levelBox, ...Object.values(merged.milestoneBoxes), ...Object.values(merged.keycards).map(k => k.box)])])
     if (n < new Set([merged.levelBox, ...Object.values(merged.milestoneBoxes), ...Object.values(merged.keycards).map(k => k.box)]).size) throw new GameError('Unknown box in settings')
+    // A collection opens only when it has finished, published items; an empty release would be a broken page for students.
+    for (const [key, s] of Object.entries(merged.collections)) if (s.status === 'released' && current.collections[key]?.status !== 'released') {
+      const [{ n: ready }] = await q.query<{ n: number }>(`select count(*)::int as n from content where status = 'published' and data->>'collection' = $1`, [key])
+      if (!ready) throw new GameError('That collection has no published items yet, so it cannot be released.')
+    }
     await q.query('update settings set config = $1::jsonb, updated_at = now() where id = 1', [j(merged)])
     await audit(q, user.id, 'settings.update', 'settings', '1', { keys: Object.keys(patch) })
     return merged

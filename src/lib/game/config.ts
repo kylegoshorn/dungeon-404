@@ -1,6 +1,9 @@
 // Teacher-configurable game rules. Defaults mirror the existing OASIS classroom rules exactly
 // (levels, keys, quick XP amounts, project help policy) so balance matches real classroom XP.
 
+import { DEFAULT_PREMIUM, normalizePremium, type PremiumFlags } from '../premium/flags.ts'
+import { normalizeCollections, type SeasonState } from '../collections/seasonal.ts'
+
 export type GameConfig = {
   levelThresholds: number[]
   quickXp: number[]
@@ -25,6 +28,10 @@ export type GameConfig = {
   gradeCategories: { name: string; weight: number; gameLabel: string }[]
   xpReasons: string[]
   broadcastSuggestions: boolean
+  /** Optional premium presentation switches (lib/premium/flags.ts). */
+  premium: PremiumFlags
+  /** Release state of the themed expansions (lib/collections/seasonal.ts). Every one starts hidden. */
+  collections: Record<string, SeasonState>
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -64,6 +71,8 @@ export const DEFAULT_CONFIG: GameConfig = {
     { name: 'Mini-challenges', weight: 40, gameLabel: 'Side Quests' },
     { name: 'Quizzes', weight: 20, gameLabel: 'Corporate Evaluations' },
   ],
+  premium: DEFAULT_PREMIUM,
+  collections: normalizeCollections(null),
   broadcastSuggestions: false, // Broadcast Room: optional, moderated student song suggestions
   xpReasons: ['Bell work', 'Participation', 'Typing practice', 'Helping a classmate', 'Focused work', 'Great question', 'Mini-challenge', 'Project milestone'],
 }
@@ -114,6 +123,8 @@ export function normalizeConfig(raw: unknown): GameConfig {
     expectations: Array.isArray(r.expectations) && r.expectations.every(s => typeof s === 'string') ? r.expectations.slice(0, 20) : d.expectations,
     gradeCategories: Array.isArray(r.gradeCategories) ? r.gradeCategories : d.gradeCategories,
     broadcastSuggestions: r.broadcastSuggestions === true,
+    premium: normalizePremium(r.premium),
+    collections: normalizeCollections(r.collections),
     xpReasons: Array.isArray(r.xpReasons) && r.xpReasons.every(s => typeof s === 'string') ? r.xpReasons.slice(0, 20) : d.xpReasons,
   }
 }

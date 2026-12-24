@@ -1,7 +1,7 @@
 'use client'
 // Character Attributes: the one place where stat points are spent. Racial base values come from the race manifest;
 // allocated points and the balance come from the Ascension ledger (src/lib/ascension/server.ts), which checks every request.
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { allocateAttributesAction } from '@/app/actions/ascension'
 import { ATTRIBUTE_KEYS, emptyAllocation, type Attributes } from '@/lib/ascension/attributes'
@@ -19,9 +19,10 @@ export function CharacterAttributes({ initial, base, race, klass, level }: Props
   // One request id per (version, allocation): an identical retry after a lost response is applied once.
   const keys = useRef(createRequestKeys())
   // Fresh server data replaces stale local data, and a draft that no longer fits the balance is cleared.
-  useEffect(() => { if (initial.version > data.version) setData(initial) }, [initial, data.version])
+  // Done while rendering (React's pattern for adjusting state to a changed prop), so no outdated picture is ever drawn.
+  if (initial.version > data.version) setData(initial)
   const spent = ATTRIBUTE_KEYS.reduce((n, k) => n + draft[k], 0), left = data.unspent - spent
-  useEffect(() => { if (left < 0) setDraft(emptyAllocation()) }, [left])
+  if (left < 0 && spent > 0) setDraft(emptyAllocation())
   const step = (k: keyof Attributes, by: 1 | -1) => { setMsg(''); setDraft(d => { const total = ATTRIBUTE_KEYS.reduce((n, a) => n + d[a], 0); return d[k] + by < 0 || total + by > data.unspent ? d : { ...d, [k]: d[k] + by } }) }
   function confirm() {
     const input = allocationInput(draft), version = data.version, key = keys.current.keyFor('allocate', version, input)

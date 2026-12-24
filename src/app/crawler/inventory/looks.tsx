@@ -1,16 +1,17 @@
 'use client'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { BORDERS, SCENES, LOOKS, type LookKind, type SceneLook, type BorderLook } from '@/lib/art/customize'
+import { LOOKS, type LookKind, type SceneLook, type BorderLook } from '@/lib/art/customize'
+import type { Effect } from '@/lib/art/stage/effects'
 import { chooseLookAction } from '@/app/actions/crawler'
 import { play } from '@/lib/client/sfx'
 import './looks.css'
 
-const TITLE: Record<LookKind, string> = { border: 'Portrait border', scene: 'Crawler background' }
+const TITLE: Record<LookKind, string> = { border: 'Portrait border', scene: 'Crawler background', aura: 'Aura', platform: 'Platform' }
 /** Level-unlocked looks. Tap an unlocked one to wear it; locked ones say when they open. */
 export function LookPicker({ kind, level, current, worn = true, worldImage, onPreview, onSaved }: { kind: LookKind; level: number; current: string; /** false: a collected backdrop is worn instead, so no option is "Wearing" and every one can be tapped. */ worn?: boolean; worldImage?: string; onPreview: (key: string | null) => void; onSaved?: (key: string) => void }) {
   const router = useRouter(), [chosen, setChosen] = useState(current), [msg, setMsg] = useState(''), [pending, start] = useTransition()
-  const list: readonly (BorderLook | SceneLook)[] = kind === 'border' ? BORDERS : SCENES
+  const list: readonly (BorderLook | SceneLook | Effect)[] = LOOKS[kind]
   const pick = (key: string) => { if (pending || (worn && key === chosen)) return
     const before = chosen; setChosen(key); onPreview(key); setMsg('')
     start(async () => { const r = await chooseLookAction(kind, key).catch(() => ({ ok: false as const, error: 'The connection dropped. Please try again.' }))

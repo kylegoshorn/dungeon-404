@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
 import { getConfig } from '@/lib/game/engine'
+import { availableSql, releasedJson } from '@/lib/collections/seasonal'
 import { helpHistory } from '@/lib/game/help'
 import { staffClassrooms } from '@/lib/teacher-data'
 import { levelProgress } from '@/lib/game/config'
@@ -37,7 +38,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     helpHistory(db, id),
     db.query<Row>(`select b.id, b.source, b.granted_at, b.opened_at, c.name as box, r.name as result, b.result_rarity from loot_boxes b join content c on c.id = b.box_id left join content r on r.id = b.result_content_id where b.student_id = $1 order by b.granted_at desc limit 40`, [id]),
     staffClassrooms(db, user),
-    db.query<Row>(`select id, kind, name, rarity from content where status = 'published' and kind in ('item','companion','title','frame','background') order by kind, name`),
+    db.query<Row>(`select id, kind, name, rarity from content where status = 'published' and kind in ('item','companion','title','frame','background') and ${availableSql('content', 1)} order by kind, name`, [releasedJson(cfg)]),
     db.query<Row>(`select id, kind, name, data from content where id = any(array(select jsonb_array_elements_text($1::jsonb)))`, [JSON.stringify(Object.values(s.equipped ?? {}))]),
   ])
   let bell: StudentWeek[] | null = null

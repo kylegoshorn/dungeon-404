@@ -1,0 +1,20 @@
+.tc-flags { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tc-flags li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgba(128, 118, 150, .3); }
+.tc-flags small { display: block; opacity: .85; }
+.tc-flags .btn { min-width: 84px; min-height: 48px; }
+.tc-flags .btn[aria-checked='true'] { background: #1f7a4d; color: #fff; }
+.tc-preview { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: center; }
+.tc-preview fieldset { border: 0; padding: 0; margin: 0; }
+.tc-preview .btn { min-height: 48px; }
+.tc-preview .btn[aria-pressed='true'] { background: #ffc177; color: #1b1307; }
+.tc-season { position: relative; overflow: hidden; border-radius: 16px; border: 2px solid var(--acc); background: linear-gradient(110deg, color-mix(in srgb, var(--acc) 24%, #120e1b), color-mix(in srgb, var(--glow) 18%, #0d0a14)); color: #f5f0ff; }
+.tc-season > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tc-season > div { position: relative; padding: 16px 18px; background: linear-gradient(90deg, rgba(9, 7, 15, .92), rgba(9, 7, 15, .72) 60%, rgba(9, 7, 15, .4)); }
+.tc-season h3 { margin: 0; color: #fff; }
+.tc-season p { margin: 2px 0; color: #e4ddf2; }
+.tc-season .tc-now { color: var(--acc); font-weight: 700; }
+.tc-season summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+.tc-season label { display: grid; gap: 2px; }
+.tc-season :is(select, input, .btn) { min-height: 48px; }
+.tc-season .row { align-items: end; }
+@media (max-width: 760px) { .tc-preview { grid-template-columns: 1fr; justify-items: center; } }

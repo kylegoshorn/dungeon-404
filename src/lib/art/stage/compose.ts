@@ -1,0 +1,58 @@
+// The one place that decides what a character composition looks like: which layers exist, in which order, and where.
+// Pure and client-safe, so tests check it without a browser. components/character-stage.tsx only draws the result.
+import { anchorsFor, type Anchor, type PortraitAnchors } from './anchors.ts'
+import { fitFor } from './fits.ts'
+
+export type StageItem = { id: string; name: string; slot?: string | null }
+export type StageInput = {
+  /** File id of the portrait, for example `race-robot-boy`. null: the vector portrait is drawn, with badges. */
+  portrait: string | null
+  headwear?: StageItem | null; accessory?: StageItem | null; tool?: StageItem | null; artifact?: StageItem | null; companion?: StageItem | null
+  /** Painted art for an item id, or undefined when it has none (then: badge). */
+  art: (id: string) => string | undefined
+  fitted: boolean
+  /** 'card': a framed square with room above the head. 'hero': the open stage on My Crawler, nothing is clipped. */
+  layout?: 'card' | 'hero'
+}
+/** Back to front. Every layer of the composition has exactly one place in this list. */
+export const LAYERS = ['background', 'aura', 'platform', 'back', 'portrait', 'neck', 'face', 'head', 'beside', 'companion', 'frame', 'foreground', 'badges'] as const
+export type LayerName = (typeof LAYERS)[number]
+export const zOf = (l: LayerName) => LAYERS.indexOf(l)
+/** left, top and width are percentages of the stage; x, y (percent of the picture) is the point placed there. */
+export type Placed = { layer: LayerName; slot: string; item: StageItem; src: string; left: number; top: number; width: number; x: number; y: number; rotate: number }
+export type Composition = { portrait: { left: number; top: number; width: number }; base: { x: number; y: number }; placed: Placed[]; badges: { slot: 'headwear' | 'accessory'; item: StageItem }[]; anchors: PortraitAnchors | null }
+
+const round = (n: number) => Math.round(n * 100) / 100
+/** The character is a little smaller inside a card so a tall hat fits under the frame, and never moves when equipment changes. */
+export function portraitBox(anchors: PortraitAnchors | null, layout: 'card' | 'hero') {
+  if (layout === 'hero') return { left: 0, top: 0, width: 100 }
+  const width = anchors?.bust ? 74 : 84
+  return { left: (100 - width) / 2, top: anchors?.bust ? 100 - width : round(95 - width * 0.94), width }
+}
+const BESIDE = { tool: { left: 87, top: 47, width: 19 }, artifact: { left: 13, top: 47, width: 19 } } as const
+
+export function compose(input: StageInput): Composition {
+  const layout = input.layout ?? 'card', anchors = input.portrait ? anchorsFor(input.portrait) : null
+  const box = portraitBox(anchors, layout), placed: Placed[] = [], badges: Composition['badges'] = []
+  const at = (n: number, o: number) => round(o + n * box.width / 100)
+  for (const slot of ['headwear', 'accessory'] as const) {
+    const item = input[slot]
+    if (!item) continue
+    const src = input.art(item.id), fit = fitFor(item)
+    const spot: Anchor | null = input.fitted && src && fit && fit.at !== 'beside' ? anchors?.[fit.at] ?? null : null
+    if (!spot || !fit || !src) { badges.push({ slot, item }); continue }
+    const top = at(spot.y, box.top), full = spot.w * box.width / fit.span
+    // Pictures are square, so (y - top) percent of the width is how far a hat rises. It shrinks rather than being cut off.
+    const width = layout === 'card' && fit.at === 'head' ? Math.min(full, (top - 1) * 100 / (fit.y - fit.top)) : full
+    placed.push({ layer: fit.at as LayerName, slot, item, src, left: at(spot.x, box.left), top, width: round(width), x: fit.x, y: fit.y, rotate: fit.tilt ? spot.tilt ?? 0 : 0 })
+  }
+  if (input.fitted) for (const slot of ['tool', 'artifact'] as const) {
+    const item = input[slot], src = item ? input.art(item.id) : undefined
+    if (item && src) placed.push({ layer: 'beside', slot, item, src, ...BESIDE[slot], x: 50, y: 50, rotate: 0 })
+  }
+  const pet = input.companion, petArt = pet ? input.art(pet.id) : undefined
+  if (pet && petArt) placed.push({ layer: 'companion', slot: 'companion', item: pet, src: petArt, left: 82, top: 97, width: 32, x: 50, y: 90, rotate: 0 })
+  placed.sort((p, q) => zOf(p.layer) - zOf(q.layer))
+  const base = anchors?.base ?? { x: 50, y: 94 }
+  return { portrait: box, base: { x: at(base.x, box.left), y: at(base.y, box.top) }, placed, badges, anchors }
+}

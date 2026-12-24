@@ -3,6 +3,8 @@
 // These are NOT collectibles. They are not rows in `content`, so they can never enter the loot pool, change a drop
 // rate, produce a duplicate or cost salvage. The choice is stored in students.prefs next to the appearance choice.
 // Collected frames and backdrops (loot) keep working exactly as before and are worn together with these.
+import { AURAS, PLATFORMS } from './stage/effects.ts'
+
 export type Look = { key: string; name: string; level: number }
 export type BorderLook = Look & { color: string }
 export type SceneLook = Look & { image: string | null; position?: string }
@@ -24,13 +26,16 @@ export const SCENES: readonly SceneLook[] = [
   { key: 'dragons-vault', name: 'Dragon’s Vault', level: 8, image: '/art/crawl/floor-9.webp', position: 'center 62%' },
   { key: 'the-void', name: 'The Void', level: 10, image: null },
 ]
-export const LOOKS = { border: BORDERS, scene: SCENES } as const
+export const LOOKS = { border: BORDERS, scene: SCENES, aura: AURAS, platform: PLATFORMS } as const
 export type LookKind = keyof typeof LOOKS
-export const LOOK_PREF: Record<LookKind, string> = { border: 'portraitBorder', scene: 'crawlerScene' }
+export const LOOK_PREF: Record<LookKind, string> = { border: 'portraitBorder', scene: 'crawlerScene', aura: 'crawlerAura', platform: 'crawlerPlatform' }
 const saved = (prefs: unknown, kind: LookKind) => (prefs as Record<string, unknown> | null | undefined)?.[LOOK_PREF[kind]]
 /** The saved choice, or the default. An unknown value (a later version, a typo) is treated as the default. */
 export const borderOf = (prefs: unknown): BorderLook => BORDERS.find(b => b.key === saved(prefs, 'border')) ?? BORDERS[0]
 export const sceneOf = (prefs: unknown): SceneLook => SCENES.find(b => b.key === saved(prefs, 'scene')) ?? SCENES[0]
+
+/** Aura and platform are optional extras: 'none' unless the switch is on and the student chose one. */
+export const effectOf = (prefs: unknown, kind: 'aura' | 'platform', on: boolean) => (on ? LOOKS[kind].find(l => l.key === saved(prefs, kind)) : undefined) ?? LOOKS[kind][0]
 
 /** What is painted behind the character inside a portrait: a chosen background, or null for the collected backdrop. */
 export type Backdrop = { key: string; image: string | null; align?: string }

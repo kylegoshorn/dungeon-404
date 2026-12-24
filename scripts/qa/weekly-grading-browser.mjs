@@ -28,7 +28,7 @@ try{
  await t.screenshot({path:`${out}/${engine}-${viewport}-downloaded.png`,fullPage:true})
  const batch=prompt.match(/export_batch_id (\S+?),/)[1],version=prompt.match(/grading_policy_version (\d+)/)[1],header=prompt.split('\n').find(l=>l.startsWith('export_batch_id,')).split(',')
  const row=(id,score)=>{const v={export_batch_id:batch,student_ref_id:id.slice(0,4),daily_response_id:id,response_revision:'1',grading_policy_version:version,maximum_points:'5',suggested_score:String(score),suggested_weekly_total:String(score)};return header.map(h=>v[h]??'').join(',')}
- const box=t.getByLabel(/^Paste Gemini's response/),validate=t.getByRole('button',{name:'Validate (nothing is saved)'})
+ const box=t.getByLabel(/^Paste Gemini’s response/),validate=t.getByRole('button',{name:'Validate (nothing is saved)'})
  await box.fill([header.join(','),row(ids[0],9)].join('\n'));await validate.click();await t.getByText('Rejected rows').waitFor();if(await t.getByRole('button',{name:/^Import 0 provisional/}).isEnabled())throw Error('An impossible score can be imported');ok('a score above the maximum is rejected')
  await box.fill('RED-FLAG REPORT: nothing flagged.\n```csv\n'+[header.join(','),...ids.map(i=>row(i,4))].join('\n')+'\n```');await validate.click()
  const imp=t.getByRole('button',{name:`Import ${ids.length} provisional suggestions`});await imp.waitFor();await imp.click();await t.getByRole('status').filter({hasText:/suggest|import/i}).waitFor();ok('Gemini suggestions validated and imported as provisional')

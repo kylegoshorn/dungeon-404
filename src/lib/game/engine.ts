@@ -1,6 +1,9 @@
 // Dungeon 404 game engine. Every function takes a transaction handle and performs authoritative,
 // server-side state changes. Callers are responsible for authorization (see src/lib/auth.ts).
 import { BACKDROP_PREF, LOOKS, LOOK_PREF, type Look, type LookKind } from '../art/customize.ts'
+import { premiumFlags } from '../premium/flags.ts'
+import { availableSql, isAvailable, releasedJson } from '../collections/seasonal.ts'
+import { recordCompletions } from '../collections/progress.ts'
 import { incident } from './incidents.ts'
 import { syncLifetimeLevel } from '../ascension/server.ts'
 import { activeQuarter, clearRaceLock, raceLocked, saveRaceLock } from './race-lock.ts'
@@ -82,6 +85,8 @@ export async function grantContent(q: Queryable, studentId: string, contentId: s
   const item = await contentById(q, contentId)
   if (!item) return null
   const config = cfg ?? await getConfig(q)
+  // An item of a collection that is not released is never handed out, whichever path asks (reward, event, loot).
+  if (!isAvailable(item, config)) return null
   const existing = await q.query('select 1 from inventory where student_id = $1 and content_id = $2', [studentId, contentId])
   if (existing.length) {
     const salvage = config.salvage[item.rarity ?? 'common'] ?? 5
@@ -90,6 +95,7 @@ export async function grantContent(q: Queryable, studentId: string, contentId: s
     return { item, duplicate: true, salvage }
   }
   await q.query('insert into inventory(student_id, content_id, source) values ($1,$2,$3)', [studentId, contentId, source.slice(0, 60)])
+  await recordCompletions(q, studentId, contentId, config, DEFAULT_OWNED)
   return { item, duplicate: false, salvage: 0 }
 }
 
@@ -232,7 +238,8 @@ export async function openBox(q: Queryable, studentId: string, boxUuid: string) 
        left join inventory i on i.content_id = c.id and i.student_id = $1
        where c.status = 'published' and c.kind in ('item','companion','title','frame','background') and c.rarity = $2
          and coalesce((c.data->>'lootable')::boolean, true)
-         and exists (select 1 from students s join classrooms cl on cl.id = s.classroom_id where s.user_id = $1 and cl.campaign_grade = any(c.grades))`, [studentId, rarity])
+         and ${availableSql('c', 3)}
+         and exists (select 1 from students s join classrooms cl on cl.id = s.classroom_id where s.user_id = $1 and cl.campaign_grade = any(c.grades))`, [studentId, rarity, releasedJson(cfg)])
     if (!candidates.length) continue
     const fresh = candidates.filter(c => !c.owned)
     // 75% of the time prefer an undiscovered collectible when one exists: reduces duplicate frustration.
@@ -260,6 +267,7 @@ export async function craft(q: Queryable, studentId: string, contentId: string) 
   const cfg = await getConfig(q)
   const item = await contentById(q, contentId)
   if (!item || item.status !== 'published' || !['item', 'companion', 'title', 'frame', 'background'].includes(item.kind)) throw new GameError('That collectible cannot be crafted')
+  if (!isAvailable(item, cfg)) throw new GameError('That collection is not open yet')
   if (item.data?.lootable === false) throw new GameError('That collectible is earned another way')
   const s = await lockStudent(q, studentId)
   const [owned] = await q.query('select 1 from inventory where student_id = $1 and content_id = $2', [studentId, contentId])
@@ -268,6 +276,7 @@ export async function craft(q: Queryable, studentId: string, contentId: string) 
   if (s.salvage < cost) throw new GameError(`Crafting needs ${cost} salvage. You have ${s.salvage}.`)
   await q.query('update students set salvage = salvage - $2, updated_at = now() where user_id = $1', [studentId, cost])
   await q.query('insert into inventory(student_id, content_id, source) values ($1,$2,$3)', [studentId, contentId, 'crafted'])
+  await recordCompletions(q, studentId, contentId, cfg, DEFAULT_OWNED)
   await announce(q, 'craft', { studentId, vars: { name: item.name } })
   await checkAchievements(q, studentId, ['craft', 'collection', 'rarity'])
   return { item, cost }
@@ -461,6 +470,7 @@ export async function chooseLook(q: Queryable, studentId: string, kind: LookKind
   const list: readonly Look[] | undefined = Object.hasOwn(LOOKS, kind) ? LOOKS[kind] : undefined
   const look = list?.find(l => l.key === key)
   if (!look) throw new GameError('Unknown customization')
+  if ((kind === 'aura' && !premiumFlags(await getConfig(q)).auras) || (kind === 'platform' && !premiumFlags(await getConfig(q)).platforms)) throw new GameError('Your teacher has not opened that yet')
   const s = await lockStudent(q, studentId)
   if (s.level < look.level) throw new GameError(`${look.name} unlocks at level ${look.level}`)
   await q.query('update students set prefs = prefs || jsonb_build_object($2::text, $3::text) || $4::jsonb, updated_at = now() where user_id = $1', [studentId, LOOK_PREF[kind], key, j(kind === 'scene' ? { [BACKDROP_PREF]: 'scene' } : {})])

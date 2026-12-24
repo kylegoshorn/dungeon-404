@@ -1,5 +1,7 @@
 import 'server-only'
-import { backdropOf, looksAfter } from './art/customize'
+import { backdropOf, effectOf, looksAfter } from './art/customize'
+import { premiumFlags } from './premium/flags'
+import { availableSql, releasedJson } from './collections/seasonal'
 import { paintedArt } from './art/painted'
 import { sceneForFloor, worldForFloor } from './worlds'
 import {currentInstructionalWeek} from './season/server'
@@ -29,9 +31,10 @@ export async function getCrawler(userId: string) {
   const race = s.race_id ? byId.get(s.race_id) ?? null : null
   const klass = s.class_id ? byId.get(s.class_id) ?? null : null
   const floor = season ? await currentInstructionalWeek(db, season.id, s.campaign_grade, floorRow?.n ?? 1) : 1
-  const worldImage = worldImageFor(floor)
+  const worldImage = worldImageFor(floor), premium = premiumFlags(cfg)
   return {
-    s, cfg, season: season ?? null, floor, unopened, worldImage, backdrop: backdropOf(s.prefs, worldImage),
+    s, cfg, season: season ?? null, floor, unopened, worldImage, backdrop: backdropOf(s.prefs, worldImage), premium,
+    aura: effectOf(s.prefs, 'aura', premium.auras).key, platform: effectOf(s.prefs, 'platform', premium.platforms).key,
     progress: levelProgress(s.xp, cfg.levelThresholds), race, klass, equipped,
     title: equipped.title?.name ?? klass?.data?.title ?? 'The Unproven',
     combo: comboDescription(race, klass, s.crawler_name.length + (s.level ?? 0)),
@@ -49,9 +52,9 @@ export async function getDashboard(c: Crawler) {
       from objectives o left join objective_progress p on p.objective_id = o.id and p.student_id = $1
       where o.season_id = $2 and o.grade = $3 and o.floor_number <= $4 order by (p.status is not null), o.floor_number desc, o.due_on nulls last limit 8`, [uid, c.season.id, c.s.campaign_grade, c.floor]) : Promise.resolve([]),
     db.query<Row>(`select id::text, kind, headline, body, expression, created_at, seen_at from announcements where student_id = $1 or (classroom_id = $2 and is_public) order by created_at desc limit 6`, [uid, c.s.classroom_id]),
-    db.query<Row>(`select (select count(*)::int from content where status = 'published' and kind in ('race','class','item','companion','achievement','title','frame','background')) as total,
+    db.query<Row>(`select (select count(*)::int from content where status = 'published' and kind in ('race','class','item','companion','achievement','title','frame','background') and ${availableSql('content', 4)}) as total,
       (select count(*)::int from inventory i join content c on c.id = i.content_id where i.student_id = $1 and c.kind in ('item','companion','title','frame','background')) +
-      (select count(*)::int from achievements_earned where student_id = $1) + (case when $2::text is null then 0 else 1 end) + (case when $3::text is null then 0 else 1 end) as owned`, [uid, c.s.race_id, c.s.class_id]),
+      (select count(*)::int from achievements_earned where student_id = $1) + (case when $2::text is null then 0 else 1 end) + (case when $3::text is null then 0 else 1 end) as owned`, [uid, c.s.race_id, c.s.class_id, releasedJson(c.cfg)]),
     db.query<Row>(`select id, name, announcement, art, mode, goal, progress, objective, ends_at from classroom_events where status = 'active' and $1 = any(classroom_ids) order by created_at desc`, [c.s.classroom_id]),
     db.query<Row>(`select name, description from content where kind = 'ad' and status = 'published' order by random() limit 1`),
     db.query<Row>(`select name, (data->>'unlockLevel')::int as level from content where kind = 'class' and status = 'published' and (data->>'unlockLevel') is not null and (data->>'unlockLevel')::int > $1 order by 2 limit 1`, [c.s.level]),

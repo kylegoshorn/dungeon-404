@@ -16,3 +16,6 @@
 
 @media (prefers-reduced-motion: reduce) { .keycard *, .lootcrate, .lootcrate * { animation: none !important; transition: none !important; } }
 html[data-motion='reduce'] .keycard *, html[data-motion='reduce'] .lootcrate, html[data-motion='reduce'] .lootcrate * { animation: none !important; transition: none !important; }
+/* Painted chest: the whole picture moves with transform only. The reduced-motion rules above also cover it (.lootcrate). */
+.lootchest { object-fit: contain; }
+.lootchest.is-shaking { transform-origin: 50% 90%; animation: lc-shake 0.42s ease-in-out infinite; }

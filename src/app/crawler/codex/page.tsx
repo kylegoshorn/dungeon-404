@@ -1,3 +1,4 @@
+import { availableSql, releasedJson } from '@/lib/collections/seasonal'
 import { requireStudent } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { getCrawler } from '@/lib/crawler-data'
@@ -12,7 +13,7 @@ export default async function CodexPage({ searchParams }: { searchParams: Promis
   const c = (await getCrawler(user.id))!
   const db = await getDb()
   const [rows, owned, achieved] = await Promise.all([
-    db.query<Record<string, unknown>>(`select c.id, c.kind, c.name, c.rarity, c.slot, c.description, c.data, c.season_id is not null as seasonal, s.name as season_name from content c left join seasons s on s.id = c.season_id where c.status = 'published' and c.kind in ('race','class','item','companion','achievement','title','frame','background') order by c.kind, c.sort_order, c.name`),
+    db.query<Record<string, unknown>>(`select c.id, c.kind, c.name, c.rarity, c.slot, c.description, c.data, c.season_id is not null as seasonal, s.name as season_name from content c left join seasons s on s.id = c.season_id where c.status = 'published' and c.kind in ('race','class','item','companion','achievement','title','frame','background') and (${availableSql('c', 1)} or exists (select 1 from inventory i where i.content_id = c.id and i.student_id = $2)) order by c.kind, c.sort_order, c.name`, [releasedJson(c.cfg), user.id]),
     db.query<{ content_id: string; first_acquired_at: string }>('select content_id, first_acquired_at::text from inventory where student_id = $1', [user.id]),
     db.query<{ achievement_id: string; earned_at: string }>('select achievement_id, earned_at::text from achievements_earned where student_id = $1', [user.id]),
   ])

@@ -3,6 +3,8 @@ import { RACES } from '../content/races.ts'
 import { CLASSES } from '../content/classes.ts'
 import { FLOORS } from '../content/world.ts'
 import { isAppearance } from './appearance.ts'
+import { premiumArtwork } from '../premium/flags.ts'
+import { PREMIUM_PAINTED } from './premium-painted.ts'
 
 /**
  * Ids of painted art added later (bosses, companions, items, achievements, world panoramas). Add an id here only
@@ -30,9 +32,16 @@ export const ADDED_PAINTED: readonly string[] = [
 
 const paths = new Map([...RACES, ...CLASSES, ...FLOORS, ...ADDED_PAINTED.map(id => ({ id }))].map(({ id }) => [id, `/art/crawl/${id}.webp`]))
 
+/** Paintings added by the premium collection sprint. NEXT_PUBLIC_PREMIUM_ARTWORK=off returns to the art before it. */
+const premium = new Set(PREMIUM_PAINTED)
+
 export function paintedArt(id: string) {
-  return paths.get(id)
+  return paths.get(id) ?? (premium.has(id) && premiumArtwork() ? `/art/crawl/${id}.webp` : undefined)
 }
+/** Equipment as worn. A few items have a second painting made to be worn (seen from the front); the rest use their own. */
+export const wornArt = (id: string) => premium.has('worn-' + id) && premiumArtwork() ? `/art/crawl/worn-${id}.webp` : paintedArt(id)
+export const frameArtPath = (id: string) => id.startsWith('frame-') ? paintedArt(id) : undefined
+export const backgroundArtPath = (id: string) => id.startsWith('bg-') ? paintedArt(id) : undefined
 
 /**
  * Appearance-specific premium portraits (ChatGPT Work). Add an id here only once

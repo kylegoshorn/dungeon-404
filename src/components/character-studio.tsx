@@ -22,7 +22,7 @@ export function CharacterStudio(p:CharacterStudioProps){
  const [raceId,setRace]=useState(p.crawler.raceId),[classId,setClass]=useState(p.crawler.classId),[appearance,setAppearance]=useState<Appearance|null>(p.appearance??null)
  const [saved,setSaved]=useState<IdentityDraft>({raceId:p.crawler.raceId,classId:p.crawler.classId}),[tab,setTab]=useState<'race'|'class'>('race'),[query,setQuery]=useState(''),[rarity,setRarity]=useState('all')
  const [error,setError]=useState(''),[status,setStatus]=useState(''),[pending,start]=useTransition(),[appearancePending,startAppearance]=useTransition(),[commentary,setCommentary]=useState('')
- const lock=p.raceLock??OPEN,[locked,setLocked]=useState(lock.locked),[asking,setAsking]=useState(false);useEffect(()=>setLocked(lock.locked),[lock.locked])
+ const lock=p.raceLock??OPEN,[locked,setLocked]=useState(lock.locked),[seenLock,setSeenLock]=useState(lock.locked),[asking,setAsking]=useState(false);if(seenLock!==lock.locked){setSeenLock(lock.locked);setLocked(lock.locked)}
  const quarterName=lock.quarter??'this quarter'
  const commentIndex=useRef(0),lastComment=useRef(0);const [,tick]=useState(0)
  useEffect(()=>{if(!p.cooldownUntil)return;const ms=Date.parse(p.cooldownUntil)-Date.now();if(ms<=0)return;const t=setTimeout(()=>tick(n=>n+1),Math.min(ms+50,2147483647));return()=>clearTimeout(t)},[p.cooldownUntil])

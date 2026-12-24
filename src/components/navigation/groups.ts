@@ -204,6 +204,7 @@ export const studentGroups: Group[] = [
     name: 'Collection',
     icon: 'box',
     items: [
+      ['Collection Gallery', '/crawler/collection'],
       ['Inventory', '/crawler/inventory'],
       ['Loot Vault', '/crawler/loot'],
       ['Crawler Codex', '/crawler/codex'],

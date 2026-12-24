@@ -1,0 +1,60 @@
+'use client'
+// The reusable character composition: background → aura → platform → back equipment → portrait → worn equipment →
+// companion → frame → foreground. Positions come from lib/art/stage/compose.ts; this file only draws them.
+//
+// Safari rules (docs/premium-collections/PERFORMANCE.md): plain <img> layers, no filter anywhere, only transform and
+// opacity are animated, movement stops while the stage is off screen and under Reduce Motion.
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Avatar, ContentArt, FrameArt, BackgroundArt, type ContentLike } from './art'
+import { crawlerPortraitPath, paintedArt, wornArt } from '@/lib/art/painted'
+import { sized } from '@/lib/art/sizes'
+import { compose, zOf, type StageInput } from '@/lib/art/stage/compose'
+import { portraitId } from '@/lib/art/stage/anchors'
+import { AURAS, PLATFORMS } from '@/lib/art/stage/effects'
+import type { Backdrop } from '@/lib/art/customize'
+import './character-stage.css'
+
+export type StageLook = {
+  raceArt?: string | null; appearance?: string | null; palette?: string | null; border?: string | null
+  frame?: ContentLike | null; background?: ContentLike | null; backdrop?: Backdrop | null
+  headwear?: ContentLike | null; accessory?: ContentLike | null; tool?: ContentLike | null; artifact?: ContentLike | null; companion?: ContentLike | null
+  aura?: string | null; platform?: string | null
+}
+type Props = StageLook & { fitted: boolean; layout?: 'card' | 'hero'; size?: number | string; /** Displayed width in CSS pixels, to pick the right file size. */ pixels?: number; label?: string; /** Another painting of the same crawler, for example an evolution stage. */ portrait?: string; children?: ReactNode }
+
+const pct = (n: number) => `${n}%`
+export function CharacterStage({ fitted, layout = 'card', size = '100%', pixels = 360, label, portrait: own, children, ...look }: Props) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => { el.dataset.live = e.isIntersecting ? 'yes' : 'no' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const path = own ?? crawlerPortraitPath(look.raceArt, look.appearance)
+  const c = compose({ portrait: portraitId(path), headwear: look.headwear, accessory: look.accessory, tool: look.tool, artifact: look.artifact, companion: layout === 'card' ? look.companion : null, art: wornArt, fitted, layout } satisfies StageInput)
+  const aura = AURAS.find(a => a.key === look.aura && a.key !== 'none'), platform = PLATFORMS.find(p => p.key === look.platform && p.key !== 'none')
+  const worn = [look.headwear, look.accessory, ...(fitted ? [look.tool, look.artifact] : []), look.companion].filter(Boolean).map(i => i!.name)
+  const image = look.backdrop?.image
+  const bare = layout === 'hero'
+  return <div ref={box} className={`cst cst-${layout}`} style={{ width: size, ['--ink' as string]: look.border ?? '#7d7692' }} role="img" aria-label={[label ?? 'Crawler', ...worn].join(' · ')}>
+    <div className="cst-scene">
+      {!bare && <div className={`cst-bg${look.backdrop ? ' scene-' + look.backdrop.key : ''}`} style={{ zIndex: zOf('background') }}>
+        {look.backdrop ? image && <img src={image} alt="" decoding="async" style={{ objectPosition: look.backdrop.align === 'xMidYMax' ? '50% 100%' : '50% 50%' }} /> : <BackgroundArt art={String(look.background?.data?.art ?? '')} id={look.background?.id} />}
+      </div>}
+      {aura && <span className={`cst-aura aura-${aura.key}`} style={{ zIndex: zOf('aura'), left: pct(c.base.x), ['--aura' as string]: aura.color, ['--aura2' as string]: aura.accent }}><i /><i /></span>}
+      {platform && <span className={`cst-platform platform-${platform.key}`} style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y), ['--plat' as string]: platform.color }}>{platform.image && <img src={platform.image} alt="" decoding="async" />}</span>}
+      {!platform && !bare && <span className="cst-shadow" style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y) }} />}
+      {path ? <img className="cst-portrait" src={sized(path, pixels)} alt="" decoding="async" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }} />
+        : <span className="cst-portrait cst-vector" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }}><Avatar raceArt={look.raceArt} appearance={look.appearance} palette={look.palette} size={pixels} label="" /></span>}
+      {c.placed.map(p => <img key={p.slot} data-slot={p.slot} data-item={p.item.id} className={`cst-item cst-${p.layer}`} src={sized(p.src, pixels * p.width / 100)} alt="" decoding="async"
+        style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: `translate(-${p.x}%,-${p.y}%) rotate(${p.rotate}deg)`, transformOrigin: `${p.x}% ${p.y}%` } as CSSProperties} />)}
+      {!bare && look.companion && !paintedArt(look.companion.id) && <span className="cst-item cst-companion" data-slot="companion" style={{ zIndex: zOf('companion'), left: '82%', top: '97%', width: '28%', ['--at' as string]: 'translate(-50%,-90%)' }}><ContentArt item={look.companion} size={pixels * 0.28} /></span>}
+      {aura && <span className={`cst-sparks aura-${aura.key}`} style={{ zIndex: zOf('foreground'), ['--aura' as string]: aura.color }} />}
+    </div>
+    {!bare && <span className="cst-frame" style={{ zIndex: zOf('frame') }}><FrameArt art={String(look.frame?.data?.art ?? 'standard-issue')} id={look.frame?.id} palette={look.palette} border={look.border} /></span>}
+    {c.badges.map(b => <span key={b.slot} data-slot={b.slot} data-badge={b.item.id} className={`cst-badge cst-badge-${b.slot}`} style={{ zIndex: zOf('badges') }}><ContentArt item={b.item as ContentLike} size="100%" /></span>)}
+    {children}
+  </div>
+}

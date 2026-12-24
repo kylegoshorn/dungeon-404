@@ -1,7 +1,8 @@
 // React wrappers around the SVG art kit. All markup comes from trusted generator code; content rows
 // only select art keys and validated colors, so no user text is ever injected into SVG.
 import { svg, paletteHex, RARITY, type Rarity, INK } from '@/lib/art/kit'
-import { paintedArt, crawlerPortraitPath } from '@/lib/art/painted'
+import { paintedArt, crawlerPortraitPath, frameArtPath, backgroundArtPath } from '@/lib/art/painted'
+import { sized } from '@/lib/art/sizes'
 import { isAppearance, recruitSvg } from '@/lib/art/appearance'
 import type { Backdrop } from '@/lib/art/customize'
 import { portraitSvg } from '@/lib/art/portraits'
@@ -39,23 +40,26 @@ export function RarityTile({ rarity, children, size }: { rarity?: string | null;
 }
 
 /** Race portrait for an appearance; see crawlerPortraitPath for the fallback order. art null = no race yet. */
-function portraitLayer(art: string | null | undefined, color: string, appearance?: string | null) {
-  const path = crawlerPortraitPath(art, appearance)
+function portraitLayer(art: string | null | undefined, color: string, appearance?: string | null, size = 120) {
+  const path = sized(crawlerPortraitPath(art, appearance), size)
   if (!path) return !art && isAppearance(appearance) ? recruitSvg(appearance, color) : portraitSvg(art ?? 'human', color)
   return `<image href="${path}" width="120" height="120"/><path d="M6 114h25" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`
 }
 
 /** Renders any content row's artwork by kind. */
-export function ContentArt({ item, size = 64, silhouette = false, appearance }: { item: ContentLike; size?: number; silhouette?: boolean; appearance?: string | null }) {
+export function ContentArt({ item, size = 64, silhouette = false, appearance }: { item: ContentLike; size?: number | string; silhouette?: boolean; appearance?: string | null }) {
   const d = item.data ?? {}
   if (item.kind === 'companion' || item.kind === 'item' || item.kind === 'boss' || item.kind === 'achievement') {
     const painted = paintedArt(item.id)
-    if (painted) return <img className={`painted-art${silhouette ? ' silhouette' : ''}`} src={painted} alt={item.name} width={size} height={size} loading="lazy" />
+    if (painted) return <img className={`painted-art${silhouette ? ' silhouette' : ''}`} src={sized(painted, Number(size) || 100)} alt={silhouette ? 'Undiscovered' : item.name} width={size} height={size} loading="lazy" decoding="async" />
   }
+  // A repainted frame or backdrop replaces the drawing everywhere it is shown as a collectible.
+  const cosmetic = item.kind === 'frame' ? frameArtPath(item.id) : item.kind === 'background' ? backgroundArtPath(item.id) : undefined
+  if (cosmetic) return <img className={`painted-art${item.kind === 'background' ? ' painted-scene' : ''}${silhouette ? ' silhouette' : ''}`} src={sized(cosmetic, Number(size) || 100)} alt={silhouette ? 'Undiscovered' : item.name} width={size} height={size} loading="lazy" decoding="async" />
   let html = ''
   switch (item.kind) {
-    case 'race': html = svg(portraitLayer(str(d.art, 'human'), '#8b5cf6', appearance), '0 0 120 120'); break
-    case 'class': return <span className={silhouette ? 'silhouette' : ''}><ClassEmblem klass={item} size={size} /></span>
+    case 'race': html = svg(portraitLayer(str(d.art, 'human'), '#8b5cf6', appearance, Number(size) || 400), '0 0 120 120'); break
+    case 'class': return <span className={silhouette ? 'silhouette' : ''}><ClassEmblem klass={item} size={Number(size) || 100} /></span>
     case 'companion': html = svg(companionSvg(str(d.art)), '0 0 64 64'); break
     case 'frame': html = svg(`<rect x="10" y="10" width="120" height="120" rx="22" fill="#241d33"/>` + (FRAMES[str(d.art)] ?? FRAMES['standard-issue'])('#5ee06b'), '0 0 140 140'); break
     case 'background': html = svg((BACKGROUNDS[str(d.art)] ?? BACKGROUNDS['holding-cell'])(), '0 0 120 120'); break
@@ -91,6 +95,25 @@ function backdropSvg(b: Backdrop) {
   return `<g data-backdrop="${b.key}">${art}<ellipse cx="60" cy="116" rx="46" ry="9" fill="#000" opacity=".4"/></g>`
 }
 
+/** The chosen border colours the standard frame; a collected frame keeps its own look and gets the colour as an outline. */
+function frameSvg(frameArt: string | null | undefined, color: string, border: string | null | undefined) {
+  const ink = border ? safeHex(border, '#7d7692') : null, own = frameArt && frameArt !== 'standard-issue' && FRAMES[frameArt]
+  return (own || FRAMES['standard-issue'])(color) + (!ink ? '' : own
+    ? `<rect x="1.5" y="1.5" width="137" height="137" rx="30" fill="none" stroke="${ink}" stroke-width="3"/>`
+    : `<rect x="6" y="6" width="128" height="128" rx="26" fill="none" stroke="${ink}" stroke-width="12" opacity=".3"/><rect x="6" y="6" width="128" height="128" rx="26" fill="none" stroke="${ink}" stroke-width="6"/>`)
+}
+/** Frame and backdrop layers for components/character-stage.tsx: the painting when there is one, else the drawing. */
+export function FrameArt({ art, id, palette, border }: { art: string; id?: string; palette?: string | null; border?: string | null }) {
+  const painted = id ? frameArtPath(id) : undefined
+  if (painted) return <img src={painted} alt="" decoding="async" />
+  return <Svg html={svg(frameSvg(art, paletteHex(palette), border), '0 0 140 140')} />
+}
+export function BackgroundArt({ art, id }: { art: string; id?: string }) {
+  const painted = id ? backgroundArtPath(id) : undefined
+  if (painted) return <img src={painted} alt="" decoding="async" />
+  return <Svg html={svg((BACKGROUNDS[art] ?? BACKGROUNDS['holding-cell'])(), '0 0 120 120')} />
+}
+
 /** Layered crawler portrait: background → race portrait → frame and border → headwear → accessory badge. */
 export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, backdrop, headwear, accessory, size = 120, label, appearance }: AvatarProps) {
   const color = paletteHex(palette)
@@ -98,17 +121,13 @@ export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, back
   // Equipment docks preserve independent cosmetics without obscuring nonhuman heads.
   const hat = headwear ? `<g data-slot="headwear" transform="translate(106 12)"><circle cx="12" cy="12" r="14" fill="#1d1730" stroke="${INK}" stroke-width="2.5"/><g transform="translate(1 1) scale(.34)">${glyphSvg(str(headwear.data?.glyph, 'cap'), safeHex(headwear.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const acc = accessory ? `<g transform="translate(98 92)"><circle cx="16" cy="16" r="17" fill="#1d1730" stroke="${INK}" stroke-width="3"/><g transform="translate(2 2) scale(.44)">${glyphSvg(str(accessory.data?.glyph, 'badge'), safeHex(accessory.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
-  // The chosen border colours the standard frame; a collected frame keeps its own look and gets the colour as an outline.
-  const ink = border ? safeHex(border, '#7d7692') : null, own = frameArt && frameArt !== 'standard-issue' && FRAMES[frameArt]
-  const frame = (own || FRAMES['standard-issue'])(color) + (!ink ? '' : own
-    ? `<rect x="1.5" y="1.5" width="137" height="137" rx="30" fill="none" stroke="${ink}" stroke-width="3"/>`
-    : `<rect x="6" y="6" width="128" height="128" rx="26" fill="none" stroke="${ink}" stroke-width="12" opacity=".3"/><rect x="6" y="6" width="128" height="128" rx="26" fill="none" stroke="${ink}" stroke-width="6"/>`)
-  const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance)}</g></g>${frame}${hat}${acc}`, '0 0 140 140')
+  const frame = frameSvg(frameArt, color, border)
+  const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance, size)}</g></g>${frame}${hat}${acc}`, '0 0 140 140')
   return <Svg size={size} className="avatar" label={(label ?? 'Crawler portrait') + (headwear ? ' · Headwear: '+headwear.name : '') + (accessory ? ' · Accessory: '+accessory.name : '')} html={html} />
 }
 
 export function Portrait({ raceArt, palette = 'violet', size = 96, appearance }: { raceArt: string | null; palette?: string; size?: number; appearance?: string | null }) {
-  return <Svg size={size} html={svg(`<rect width="120" height="120" rx="18" fill="#241d33"/>${portraitLayer(raceArt, paletteHex(palette), appearance)}`, '0 0 120 120')} />
+  return <Svg size={size} html={svg(`<rect width="120" height="120" rx="18" fill="#241d33"/>${portraitLayer(raceArt, paletteHex(palette), appearance, size)}`, '0 0 120 120')} />
 }
 
 export function SystemFace({ expression = 'smug', size = 120, accent }: { expression?: string; size?: number; accent?: string }) {

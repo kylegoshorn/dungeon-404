@@ -1,6 +1,8 @@
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
 import { staffClassrooms, pickClass, rosterFor } from '@/lib/teacher-data'
+import { availableSql, releasedJson } from '@/lib/collections/seasonal'
+import { getConfig } from '@/lib/game/engine'
 import { Events } from './events'
 
 export const metadata = { title: 'Classroom Events' }
@@ -9,12 +11,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const user = await requireStaff()
   const { c, grade } = await searchParams
   const db = await getDb()
+  const cfg = await getConfig(db)
   const classes = await staffClassrooms(db, user)
   const cls = await pickClass(classes, c, grade)
   const ids = classes.map(x => x.id as string)
   const [templates, rewards, events] = await Promise.all([
     db.query<Row>(`select id, name, description, data from content where kind = 'event' and status = 'published' order by sort_order`),
-    db.query<Row>(`select id, kind, name, rarity from content where kind in ('item','companion','title','frame','background') and status = 'published' order by kind, name`),
+    db.query<Row>(`select id, kind, name, rarity from content where kind in ('item','companion','title','frame','background') and status = 'published' and ${availableSql('content', 1)} order by kind, name`, [releasedJson(cfg)]),
     db.query<Row>(`select e.*, (select count(*)::int from event_participants p where p.event_id = e.id and p.contributions > 0) as participants,
         (select string_agg(c.name, ', ') from classrooms c where c.id = any(e.classroom_ids)) as class_names, r.name as reward_name
       from classroom_events e left join content r on r.id = e.reward_content_id

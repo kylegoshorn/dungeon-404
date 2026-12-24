@@ -116,10 +116,12 @@
   position: relative; z-index: 2; display: block;
   width: min(82%, clamp(240px, 30vw, 430px)); height: auto; aspect-ratio: 1;
   object-fit: contain; image-rendering: auto;
-  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 34px color-mix(in srgb, var(--world-glow) 40%, transparent));
   animation: cx-idle 7s ease-in-out infinite;
   margin-bottom: 7%;
 }
+/* A soft floor shadow instead of a filter on the moving character (Safari). */
+.cx-hero::after { content: ''; position: absolute; z-index: 1; left: 50%; bottom: 7%; width: min(56%, 300px); height: 34px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .62), transparent); }
+.cx-portrait > .cst { width: 100% !important; }
 /* The chosen background, framed directly behind the character (the character art is transparent). */
 .cx-window { position: absolute; z-index: 0; left: 50%; bottom: 9%; width: min(90%, clamp(260px, 32vw, 460px)); aspect-ratio: 1; transform: translateX(-50%); border-radius: 28px; border: 3px solid var(--border, var(--world));
   background-size: cover; background-position: center; box-shadow: 0 0 34px color-mix(in srgb, var(--border, var(--world)) 40%, transparent), inset 0 -60px 60px -30px rgba(5, 6, 12, .75); }
@@ -134,7 +136,7 @@ span.cx-portrait .avatar { width: 100% !important; height: 100% !important; }
 .cx-companion { position: absolute; z-index: 3; right: 0; bottom: 6%; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 0.35rem; max-width: 12.5rem; text-align: right; }
 .cx-companion .stack { align-items: flex-end; }
 .cx-companion .mono { font-size: 0.7rem; text-shadow: 0 1px 6px #000; }
-.cx-companion > .art { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); animation: cx-bob 5s ease-in-out infinite; }
+.cx-companion > :is(.art, .painted-art) { animation: cx-bob 5s ease-in-out infinite; }
 .cx-companion .companion-bubble { background: rgba(10, 11, 16, 0.86); color: #efeaf8; border: 1px solid var(--cx-line); font-size: 0.82rem; }
 .cx-companion .companion-bubble::before, .cx-companion .companion-bubble::after { display: none; }
 @keyframes cx-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -152,7 +154,7 @@ a.cx-inst:hover { border-color: rgba(255, 193, 119, 0.45); }
 .cx-loot { grid-template-columns: auto 1fr; align-items: center; column-gap: 0.7rem; }
 .cx-loot .cx-k { grid-column: 1 / -1; }
 .cx-crate { line-height: 0; }
-.cx-loot:not(.ready) .cx-crate { opacity: 0.6; filter: saturate(0.4); }
+.cx-loot:not(.ready) .cx-crate { opacity: 0.5; }
 .cx-v { font: 800 1.8rem/1 var(--f-display, var(--font-display)); color: #fff; display: flex; align-items: baseline; gap: 0.5rem; }
 .cx-v small { font: 600 0.78rem var(--f-body, sans-serif); color: #a9a1bf; }
 .cx-loot.ready { border-color: rgba(255, 193, 119, 0.55); box-shadow: 0 0 24px -8px rgba(255, 193, 119, 0.6); }

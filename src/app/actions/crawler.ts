@@ -3,6 +3,7 @@
 // from the server session, never from the browser), so a student cannot affect anyone else.
 import { revalidatePath } from 'next/cache'
 import { getDb } from '@/lib/db'
+import type { LookKind } from '@/lib/art/customize'
 import { assertRole, rateLimited } from '@/lib/auth'
 import { openBox, chooseIdentity, equip, setPalette, chooseLook, craft, GameError, EQUIP_SLOTS, type EquipSlot } from '@/lib/game/engine'
 
@@ -48,6 +49,6 @@ export async function markSeenAction() {
   return run(async uid => { const db = await getDb(); await db.query('update announcements set seen_at = now() where student_id = $1 and seen_at is null', [uid]); return true }, [])
 }
 /** Level-unlocked portrait border or crawler background, for the signed-in student only. */
-export async function chooseLookAction(kind: 'border' | 'scene', key: string) {
+export async function chooseLookAction(kind: LookKind, key: string) {
   return run(async uid => (await getDb()).tx(q => chooseLook(q, uid, kind, String(key))))
 }

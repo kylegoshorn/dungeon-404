@@ -75,7 +75,7 @@ export function GeminiWorkflow({ classes, seasons, policies, batches, weeks, cur
 
     <section className="panel stack" aria-labelledby="imp-h"><h2 id="imp-h">6 · Import Gemini’s suggested grades</h2>
       <label>Batch<select value={batch} onChange={e => { setBatch(e.target.value); setPreview(null) }}>{batches.map(b => <option key={b.id} value={b.id}>{new Date(b.created_at).toLocaleDateString()} · {b.label} · {b.imported}/{b.rows} imported</option>)}</select></label>
-      <label>Paste Gemini's response (the red-flag report and CSV block), or choose the CSV file<textarea value={csv} onChange={e => { setCsv(e.target.value); setPreview(null) }} rows={8} style={{ width: '100%' }} /></label>
+      <label>Paste Gemini’s response (the red-flag report and CSV block), or choose the CSV file<textarea value={csv} onChange={e => { setCsv(e.target.value); setPreview(null) }} rows={8} style={{ width: '100%' }} /></label>
       <input type="file" accept=".csv,text/csv,text/plain" aria-label="Gemini CSV file" onChange={async e => { const f = e.target.files?.[0]; if (f) { setCsv(await f.text()); setPreview(null) } }} />
       <div className="row"><button className="btn" disabled={busy || !batch || !csv.trim()} onClick={doPreview}>Validate (nothing is saved)</button></div>
       {preview && <div className="stack">
@@ -84,8 +84,8 @@ export function GeminiWorkflow({ classes, seasons, policies, batches, weeks, cur
         <p className="muted small">Flags are prompts for your review, never proof of misconduct. Flagged rows are not bulk-approved.</p>
         <p><strong>{preview.valid.length}</strong> valid · <strong>{preview.rejected.length}</strong> rejected · <strong>{preview.missing.length}</strong> expected rows missing</p>
         {preview.rejected.length > 0 && <details open><summary>Rejected rows</summary><ul>{preview.rejected.map(r => <li key={`${r.line}-${r.dailyId}`}>Line {r.line} <code>{r.dailyId || '(blank)'}</code>: {r.reason}</li>)}</ul></details>}
-        {preview.missing.length > 0 && <details><summary>Missing from Gemini's CSV (batch incomplete)</summary><p className="small">{preview.missing.join(', ')}</p></details>}
-        {preview.weeklyMismatch.length > 0 && <p className="notice warn small">Gemini's weekly totals differ from the sum of its daily scores for {preview.weeklyMismatch.map(m => m.ref).join(', ')}. Dungeon 404 always recalculates totals locally.</p>}
+        {preview.missing.length > 0 && <details><summary>Missing from Gemini’s CSV (batch incomplete)</summary><p className="small">{preview.missing.join(', ')}</p></details>}
+        {preview.weeklyMismatch.length > 0 && <p className="notice warn small">Gemini’s weekly totals differ from the sum of its daily scores for {preview.weeklyMismatch.map(m => m.ref).join(', ')}. Dungeon 404 always recalculates totals locally.</p>}
         <div className="row"><button className="btn primary" disabled={busy || !preview.valid.length} onClick={commit}>Import {preview.valid.length} provisional suggestions</button></div>
         <label className="row"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} /> I reviewed the unflagged suggestions and want to approve them as daily evaluations.</label>
         <div className="row"><button className="btn" disabled={busy || !reviewed} onClick={accept}>Approve unflagged suggestions</button></div>

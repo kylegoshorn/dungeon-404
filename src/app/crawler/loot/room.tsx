@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import './reveal.css'
 import { ContentArt, RarityBadge, type ContentLike } from '@/components/art'
-import { LootCrate, type BoxLike } from '@/components/game-art'
+import type { BoxLike } from '@/components/game-art'
+import { LootChest } from '@/components/loot-chest'
 import { HallAvatar } from '@/components/hall-avatar'
 import { revealLine, revealPlan } from '@/lib/loot/reveal'
 import { Confetti } from '@/components/announcer'
@@ -19,7 +20,7 @@ type Result = { item: ContentLike & { rarity: string; description?: string }; ra
 const crateOf = (b: Box): BoxLike => ({ id: b.box_id, name: b.name, tier: Number(b.data.tier) || 1, color: String(b.data.color ?? ''), label: String(b.data.label ?? '') })
 const LOST = 'The connection dropped. Your box is safe: open it again. It always holds the same item and is only counted once.'
 
-export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (ContentLike & { rarity: string; was_duplicate: boolean; salvage_gained: number; box: string })[]; odds: { id: string; name: string; description: string; data: { odds: Record<string, number> } }[] }) {
+export function LootRoom({ boxes, recent, odds, premium = false }: { premium?: boolean; boxes: Box[]; recent: (ContentLike & { rarity: string; was_duplicate: boolean; salvage_gained: number; box: string })[]; odds: { id: string; name: string; description: string; data: { odds: Record<string, number> } }[] }) {
   const router = useRouter()
   const [stage, setStage] = useState<'idle' | Stage>('idle')
   const [active, setActive] = useState<Box | null>(null)
@@ -76,7 +77,7 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
       {error && <p className="notice err" role="alert">{error}</p>}
       {boxes.length > 0 && <div className="loot-grid">{boxes.map(b => (
         <button key={b.id} className="box-btn" onClick={() => open(b)} disabled={pending} aria-label={`Open ${b.name} from ${b.source}`}>
-          <span aria-hidden="true"><LootCrate box={crateOf(b)} size={120} /></span>
+          <span aria-hidden="true"><LootChest premium={premium} box={crateOf(b)} size={120} /></span>
           <span className="nm">{b.name}</span><span className="dim">{b.source}</span>
         </button>))}</div>}
 
@@ -84,15 +85,15 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
         const plan = result ? revealPlan(result.rarity) : null
         const r = result ? RARITY[result.rarity] : null
         return (
-        <div className={`overlay rv-overlay${result && stage !== 'opening' ? ` r-${result.rarity}` : ''}${instant ? ' rv-instant' : ''}`} role="dialog" aria-modal="true" aria-label={stage === 'reveal' && result ? `You received ${result.item.name}` : 'Opening box'}>
+        <div className={`overlay rv-overlay${premium ? ' rv-premium' : ''}${result && stage !== 'opening' ? ` r-${result.rarity}` : ''}${instant ? ' rv-instant' : ''}`} role="dialog" aria-modal="true" aria-label={stage === 'reveal' && result ? `You received ${result.item.name}` : 'Opening box'}>
           {stage === 'reveal' && plan && plan.confetti > 0 && !instant && !reducedMotion() && !loadPrefs().quiet && <Confetti count={plan.confetti} />}
           {stage === 'opening' && <div className="reveal rv-opening">
-            <div className="rv-stage"><LootCrate box={crateOf(active)} size={210} state="shaking" /></div>
+            <div className="rv-stage"><LootChest premium={premium} box={crateOf(active)} size={210} state="shaking" /></div>
             <p className="mono" style={{ color: 'var(--term)' }}>UNSEALING {active.name.toUpperCase()}…</p>
             <button type="button" className="btn rv-skip" onClick={() => skip.current?.skip()}>Skip animation</button>
           </div>}
           {stage === 'retrieving' && <div className="reveal rv-opening rv-still">
-            <div className="rv-stage"><LootCrate box={crateOf(active)} size={210} state="closed" /></div>
+            <div className="rv-stage"><LootChest premium={premium} box={crateOf(active)} size={210} state="closed" /></div>
             <p className="mono" role="status" style={{ color: 'var(--term)' }}>GETTING YOUR ITEM…</p>
           </div>}
           {stage === 'signal' && plan && <div className="reveal rv-signal" style={{ ['--rc' as string]: r!.color, ['--rg' as string]: r!.glow }}>
@@ -102,9 +103,10 @@ export function LootRoom({ boxes, recent, odds }: { boxes: Box[]; recent: (Conte
           </div>}
           {stage === 'reveal' && result && plan && <div className="reveal rv-reveal" style={{ ['--rc' as string]: r!.color, ['--rg' as string]: r!.glow }}>
             <div className="rv-stage" aria-hidden="true">
+              {premium && <span className="rv-column" />}
               {plan.fx.rays && <span className="rv-rays" />}
               {plan.fx.flare && <span className="rv-flare" />}
-              <span className="rv-crate"><LootCrate box={crateOf(active)} size={170} state="open" /></span>
+              <span className="rv-crate"><LootChest premium={premium} box={crateOf(active)} size={170} state="open" /></span>
               <span className={`rv-card${plan.fx.foil ? ' is-foil' : ''}`}><ContentArt item={result.item} size={140} />{plan.fx.sparkles && <i className="rv-sparkles" />}</span>
             </div>
             <RarityBadge rarity={result.rarity} />

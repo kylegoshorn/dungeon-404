@@ -5,6 +5,7 @@ import '../inventory/looks.css'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
 import { Avatar, ContentArt, Glyph, type ContentLike } from '@/components/art'
+import { CharacterStage, type StageLook } from '@/components/character-stage'
 import { CharacterAttributes } from './attributes'
 import { getDb } from '@/lib/db'
 import { ascensionReady, ownProgress } from '@/lib/ascension/server'
@@ -41,6 +42,10 @@ export default async function MyCrawler() {
   const keys = KEYS.filter(([k]) => s[k]).length
   const pct = c.progress.pct
   const chooser = (c.canChooseRace && !s.race_id) || (c.canChooseClass && !s.class_id)
+  const worn = (slot: string) => c.equipped[slot] as ContentLike | undefined
+  const look: StageLook = { raceArt, appearance, palette: s.palette, border: border.color, backdrop: c.backdrop, frame: worn('frame'), background: worn('background'), headwear: worn('headwear'), accessory: worn('accessory'), tool: worn('tool'), artifact: worn('artifact'), companion: worn('companion'), aura: c.aura, platform: c.platform }
+  // Without a portrait painting there is nothing to fit equipment to, so the approved picture stays.
+  const fitted = c.premium.fitted && !!portrait
   const quips = c.cfg.companionQuips ? ((companion?.data?.quips as string[]) ?? []) : []
 
   return (
@@ -79,7 +84,9 @@ export default async function MyCrawler() {
         <figure className="cx-hero" style={{ ['--border' as string]: border.color }} aria-label={`${s.crawler_name}, ${c.race?.name ?? 'crawler'}`}>
           <div className="cx-pedestal" aria-hidden="true"><i /><i /><i /></div>
           {c.backdrop && <span className={'cx-window scene-' + c.backdrop.key} data-backdrop={c.backdrop.key} aria-hidden="true" style={c.backdrop.image ? { backgroundImage: `url(${c.backdrop.image})`, backgroundPosition: scene.position } : undefined} />}
-          {portrait
+          {fitted
+            ? <span className="cx-portrait"><CharacterStage {...look} fitted layout="hero" pixels={430} label="" /></span>
+            : portrait
             ? <img className="cx-portrait" src={portrait} alt="" width={208} height={208} />
             : <span className="cx-portrait"><Avatar size={260} raceArt={raceArt} appearance={appearance} palette={s.palette} label="" /></span>}
           {c.klass ? <span className="cx-emblem"><ContentArt item={c.klass as ContentLike} size={64} /></span> : null}
@@ -124,7 +131,7 @@ export default async function MyCrawler() {
 
       <section className="me-gear" aria-labelledby="gear-h">
         <header className="cx-head"><h2 id="gear-h">Equipment and cosmetics</h2><Link className="btn xs" href="/crawler/inventory#equipment">Change</Link></header>
-        <div className="me-gear-row"><div className="me-card"><Avatar size={150} raceArt={raceArt} appearance={appearance} palette={s.palette} border={border.color} backdrop={c.backdrop} headwear={c.equipped.headwear as ContentLike | undefined} accessory={c.equipped.accessory as ContentLike | undefined} frameArt={c.equipped.frame?.data?.art as string} backgroundArt={c.equipped.background?.data?.art as string} label="Your portrait" /><small>{border.name} border{c.backdrop ? ` · ${scene.name}` : ''}</small></div>
+        <div className="me-gear-row"><div className="me-card">{fitted ? <CharacterStage {...look} fitted size={208} pixels={208} label="Your portrait" /> : <Avatar size={150} raceArt={raceArt} appearance={appearance} palette={s.palette} border={border.color} backdrop={c.backdrop} headwear={c.equipped.headwear as ContentLike | undefined} accessory={c.equipped.accessory as ContentLike | undefined} frameArt={c.equipped.frame?.data?.art as string} backgroundArt={c.equipped.background?.data?.art as string} label="Your portrait" />}<small>{border.name} border{c.backdrop ? ` · ${scene.name}` : ''}</small></div>
         <ul>{SLOTS.map(([slot, label]) => { const it = c.equipped[slot]; return <li key={slot}><span className="me-gear-art">{it ? <ContentArt item={it as ContentLike} size={56} /> : <em aria-hidden="true">+</em>}</span><span><small>{label}</small><strong>{(it?.name as string) ?? 'None equipped'}</strong></span></li> })}</ul></div>
       </section>
 

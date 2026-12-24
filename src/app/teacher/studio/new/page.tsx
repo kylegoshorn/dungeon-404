@@ -1,3 +1,5 @@
+import { availableSql, releasedJson } from '@/lib/collections/seasonal'
+import { getConfig } from '@/lib/game/engine'
 import Link from 'next/link'
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Row } from '@/lib/db'
@@ -12,7 +14,7 @@ export default async function NewContent({ searchParams }: { searchParams: Promi
   const { kind: k } = await searchParams
   const kind = STUDIO_KINDS.includes(k as never) ? (k as (typeof STUDIO_KINDS)[number]) : 'item'
   const db = await getDb()
-  const rewards = await db.query<Row>(`select id, kind, name from content where kind in ('item','companion','title','frame','background') and status = 'published' order by kind, name`)
+  const rewards = await db.query<Row>(`select id, kind, name from content where kind in ('item','companion','title','frame','background') and status = 'published' and ${availableSql('content', 1)} order by kind, name`, [releasedJson(await getConfig(db))])
   const seed = generate(kind)
   return (
     <div className="stack">
