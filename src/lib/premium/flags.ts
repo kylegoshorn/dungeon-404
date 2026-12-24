@@ -15,7 +15,7 @@ export type PremiumFlags = Record<PremiumKey, boolean>
 export const DEFAULT_PREMIUM: PremiumFlags = { fitted: true, loot: true, gallery: true, auras: false, platforms: false }
 export const PREMIUM_OFF: PremiumFlags = { fitted: false, loot: false, gallery: false, auras: false, platforms: false }
 export const PREMIUM_LABEL: Record<PremiumKey, { name: string; help: string }> = {
-  fitted: { name: 'Fitted equipment', help: 'Hats, capes and bags are worn by the character. Off: the small equipment badges.' },
+  fitted: { name: 'Character scene', help: 'The character with its gear, familiar, frame and backdrop in one scene. Gear without a painting made for that character is a small badge. Off: the approved portrait.' },
   loot: { name: 'Premium loot visuals', help: 'Painted chests and a richer reveal. Rewards and odds are the same either way.' },
   gallery: { name: 'Collection gallery', help: 'The collection page with progress and previews. Off: Inventory and Codex only.' },
   auras: { name: 'Character auras', help: 'Optional glow behind the character. Unlocks by level.' },

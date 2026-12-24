@@ -8,10 +8,11 @@ Branch `feature/premium-art-and-collections`, continued from the approved checkp
 |---|---|
 | Completed work, test results, limits | `docs/premium-collections/REPORT.md` |
 | Before and after | `docs/premium-collections/SCREENSHOTS.md` |
-| Six-asset pilot | `docs/premium-collections/PILOT.md` |
+| **Equipped artwork: new direction, four-character pilot, prompts. Paintings still to be made** | `docs/premium-collections/equipped-pilot/README.md` |
+| Six-asset pilot (its equipment part was rejected and removed) | `docs/premium-collections/PILOT.md` |
 | Catalog preservation and artwork manifest | `docs/premium-collections/CATALOG.md`, `ARTWORK_MANIFEST.md` |
 | Image prompts and artwork still to make | `docs/premium-collections/PROMPTS.md`, `REMAINING_ART.md` |
-| How equipment is drawn, and the character anchors | `docs/premium-collections/RENDERING.md`, `ANCHORS.md` |
+| How the character scene is drawn, and the character measurements | `docs/premium-collections/RENDERING.md`, `ANCHORS.md` |
 | Switches | `docs/premium-collections/FLAGS.md` |
 | Seasonal roadmap | `docs/premium-collections/SEASONAL_ROADMAP.md` |
 | Speed, memory and Safari rules | `docs/premium-collections/PERFORMANCE.md` |

@@ -17,10 +17,22 @@
 .cst-frame { position: absolute; inset: 0; pointer-events: none; }
 .cst-frame > *, .cst-frame svg { width: 100% !important; height: 100% !important; }
 .cst-frame > .painted-frame { position: absolute; left: -7%; top: -7%; width: 114% !important; height: 114% !important; max-width: none; }
-.cst-badge { display: grid; place-items: center; width: 17%; aspect-ratio: 1; padding: 2.4%; border-radius: 50%; background: #1d1730; border: 2px solid #120b1f; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
+.cst-badge { display: grid; place-items: center; width: 17%; aspect-ratio: 1; padding: 2.4%; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #322850, #171127 75%); border: 2px solid var(--rc, #9aa3b5); box-shadow: 0 0 0 2px #120b1f; }
 .cst-badge > * { width: 100% !important; height: 100% !important; object-fit: contain; }
-.cst-badge-headwear { top: 3%; right: 2%; }
-.cst-badge-accessory { top: 22%; right: 2%; }
+.cst-badge-headwear, .cst-badge-accessory { right: 2%; }
+.cst-badge-tool, .cst-badge-artifact { left: 2%; }
+.cst-badge-headwear, .cst-badge-tool { top: 3%; }
+.cst-badge-accessory, .cst-badge-artifact { top: 22%; }
+/* On the open stage the four badges make one quiet column, clear of the character, its familiar and its speech. */
+.cst-hero .cst-badge { left: -4%; right: auto; width: 13%; }
+.cst-hero .cst-badge-headwear { top: 6%; }
+.cst-hero .cst-badge-accessory { top: 22%; }
+.cst-hero .cst-badge-tool { top: 38%; }
+.cst-hero .cst-badge-artifact { top: 54%; }
+
+/* A magical artifact that hovers on purpose: its own light, a ring and a slow drift. */
+.cst-floating > img { position: relative; width: 100%; }
+.cst-floating > i { position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 62%, transparent), color-mix(in srgb, var(--rc) 20%, transparent) 60%, transparent 98%); }
 
 /* aura: two soft gradients, moved only with transform and opacity */
 .cst-aura { top: 52%; width: 112%; aspect-ratio: 1; transform: translate(-50%, -50%); }
@@ -37,9 +49,11 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion='reduce']) .cst[data-live='yes'] .cst-aura :is(i, img) { animation: cst-breathe 5s ease-in-out infinite; }
   html:not([data-motion='reduce']) .cst[data-live='yes'] .cst-aura i + i { animation: cst-turn 48s linear infinite; }
+  html:not([data-motion='reduce']) .cst[data-live='yes'] .cst-floating > img { animation: cst-hover 4.6s ease-in-out infinite; }
   html:not([data-motion='reduce']) .cst[data-live='yes'] .cst-sparks { animation: cst-twinkle 3.4s ease-in-out infinite; }
 }
 @keyframes cst-breathe { 50% { transform: scale(1.05); opacity: .72; } }
+@keyframes cst-hover { 50% { transform: translateY(-7%); } }
 @keyframes cst-turn { to { transform: rotate(360deg); } }
 @keyframes cst-twinkle { 50% { opacity: .3; } }
 .stage-spot { display: grid; place-items: center; }

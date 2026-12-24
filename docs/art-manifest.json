@@ -8072,43 +8072,5 @@
     "usage": "Unlockable backgrounds.",
     "prompt": "Original family-friendly game art in the shared premium painterly 3D fantasy style: an abandoned underground server hall. Full wording: docs/premium-collections/PROMPTS.md, server-room.png.",
     "negative": "The prompt excludes text, logos and unrelated people. No copyrighted characters, franchises or real brands were named or referenced."
-  },
-  {
-    "id": "worn-item-astronaut-helmet-of-deep-space",
-    "group": "Worn versions",
-    "name": "Item astronaut helmet of deep space",
-    "path": "/art/crawl/worn-item-astronaut-helmet-of-deep-space.webp",
-    "status": "bundled",
-    "size": [
-      384,
-      384
-    ],
-    "target": [
-      384,
-      384
-    ],
-    "format": "WebP, transparent (RGBA)",
-    "usage": "Worn versions.",
-    "prompt": "Original family-friendly game art in the shared premium painterly 3D fantasy style: the astronaut helmet with a see-through visor. Full wording: docs/premium-collections/PROMPTS.md, hats.png.",
-    "negative": "The prompt excludes text, logos and unrelated people. No copyrighted characters, franchises or real brands were named or referenced."
-  },
-  {
-    "id": "worn-item-flaming-helmet-of-enthusiasm",
-    "group": "Worn versions",
-    "name": "Item flaming helmet of enthusiasm",
-    "path": "/art/crawl/worn-item-flaming-helmet-of-enthusiasm.webp",
-    "status": "bundled",
-    "size": [
-      384,
-      384
-    ],
-    "target": [
-      384,
-      384
-    ],
-    "format": "WebP, transparent (RGBA)",
-    "usage": "Worn versions.",
-    "prompt": "Original family-friendly game art in the shared premium painterly 3D fantasy style: the winged flame helmet with an open face. Full wording: docs/premium-collections/PROMPTS.md, hats.png.",
-    "negative": "The prompt excludes text, logos and unrelated people. No copyrighted characters, franchises or real brands were named or referenced."
   }
 ]

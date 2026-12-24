@@ -191,6 +191,4 @@ export const PREMIUM_PAINTED: readonly string[] = [
   'season-tube-light-frame',
   'season-wings-cable-loom',
   'season-wings-ember',
-  'worn-item-astronaut-helmet-of-deep-space',
-  'worn-item-flaming-helmet-of-enthusiasm',
 ]

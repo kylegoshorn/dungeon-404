@@ -1,15 +1,16 @@
 'use client'
-// The reusable character composition: background → aura → platform → back equipment → portrait → worn equipment →
-// companion → frame → foreground. Positions come from lib/art/stage/compose.ts; this file only draws them.
+// The reusable character composition: background → aura → platform → painted equipment behind → portrait → painted
+// equipment in front → floating artifact → companion → frame → badges for everything without a painting made for this body. Positions come from lib/art/stage/compose.ts; this file only draws them.
 //
 // Safari rules (docs/premium-collections/PERFORMANCE.md): plain <img> layers, no filter anywhere, only transform and
 // opacity are animated, movement stops while the stage is off screen and under Reduce Motion.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { DrawnPortrait, ContentArt, FrameArt, BackgroundArt, type ContentLike } from './art'
-import { backgroundArtPath, crawlerPortraitPath, frameArtPath, paintedArt, wornArt } from '@/lib/art/painted'
+import { backgroundArtPath, crawlerPortraitPath, frameArtPath, paintedArt } from '@/lib/art/painted'
 import { sized } from '@/lib/art/sizes'
 import { compose, zOf, type StageInput } from '@/lib/art/stage/compose'
 import { anchorsFor, portraitId } from '@/lib/art/stage/anchors'
+import { RARITY, type Rarity } from '@/lib/art/kit'
 import { AURAS, PLATFORMS } from '@/lib/art/stage/effects'
 import type { Backdrop } from '@/lib/art/customize'
 import './character-stage.css'
@@ -20,10 +21,11 @@ export type StageLook = {
   headwear?: ContentLike | null; accessory?: ContentLike | null; tool?: ContentLike | null; artifact?: ContentLike | null; companion?: ContentLike | null
   aura?: string | null; platform?: string | null
 }
-type Props = StageLook & { fitted: boolean; layout?: 'card' | 'hero'; size?: number | string; /** Displayed width in CSS pixels, to pick the right file size. */ pixels?: number; label?: string; /** Another painting of the same crawler, for example an evolution stage. */ portrait?: string; children?: ReactNode }
+type Props = StageLook & { layout?: 'card' | 'hero'; size?: number | string; /** Displayed width in CSS pixels, to pick the right file size. */ pixels?: number; label?: string; /** Another painting of the same crawler, for example an evolution stage. */ portrait?: string; children?: ReactNode }
 
+const ringOf = (i: { rarity?: string | null }) => (RARITY[i.rarity as Rarity] ?? RARITY.common).color
 const pct = (n: number) => `${n}%`
-export function CharacterStage({ fitted, layout = 'card', size = '100%', pixels = 360, label, portrait: own, children, ...look }: Props) {
+export function CharacterStage({ layout = 'card', size = '100%', pixels = 360, label, portrait: own, children, ...look }: Props) {
   const box = useRef<HTMLDivElement>(null)
   // Pictures that did not arrive (weak Wi-Fi). The character falls back to its other file size, then to the drawn portrait;
   // a lost item falls back to its badge. Nobody ever sees an empty stage.
@@ -39,12 +41,13 @@ export function CharacterStage({ fitted, layout = 'card', size = '100%', pixels 
   // An error that happened before this code started is found here.
   useEffect(() => { for (const i of box.current?.querySelectorAll<HTMLImageElement>('img[data-src]') ?? []) if (i.complete && !i.naturalWidth) miss(i.dataset.src!) }, [])
   const wanted = own ?? crawlerPortraitPath(look.raceArt, look.appearance)
-  const src = wanted && [sized(wanted, pixels), wanted, sized(wanted, 1)].find(f => !lost.includes(f)), path = src ? wanted : undefined
+  const plain = wanted && [sized(wanted, pixels), wanted, sized(wanted, 1)].find(f => !lost.includes(f)), path = plain ? wanted : undefined
   const aura = AURAS.find(a => a.key === look.aura && a.key !== 'none')
   // A shoulders-up portrait has no feet to stand on, so it shows no platform.
   const platform = anchorsFor(portraitId(path) ?? '')?.bust ? undefined : PLATFORMS.find(p => p.key === look.platform && p.key !== 'none')
-  const c = compose({ portrait: portraitId(path), headwear: look.headwear, accessory: look.accessory, tool: look.tool, artifact: look.artifact, companion: layout === 'card' ? look.companion : null, art: id => { const s = wornArt(id); return s && !lost.includes(s) ? s : undefined }, fitted, layout, raised: !!platform } satisfies StageInput)
-  const worn = [look.headwear, look.accessory, ...(fitted ? [look.tool, look.artifact] : []), look.companion].filter(Boolean).map(i => i!.name)
+  const c = compose({ portrait: portraitId(path), headwear: look.headwear, accessory: look.accessory, tool: look.tool, artifact: look.artifact, companion: layout === 'card' ? look.companion : null, art: paintedArt, usable: s => !lost.includes(s), layout, raised: !!platform } satisfies StageInput)
+  const src = c.body ?? plain
+  const worn = [look.headwear, look.accessory, look.tool, look.artifact, look.companion].filter(Boolean).map(i => i!.name)
   const image = look.backdrop?.image
   const here = (path: string | null | undefined) => path && !lost.includes(path) ? path : undefined
   const auraArt = here(aura?.image), platformArt = here(platform?.image)
@@ -59,13 +62,14 @@ export function CharacterStage({ fitted, layout = 'card', size = '100%', pixels 
       {!platform && !bare && <span className="cst-shadow" style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y) }} />}
       {src ? <img key={src} className="cst-portrait" data-src={src} onError={() => miss(src)} src={src} alt="" decoding="async" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }} />
         : <span className="cst-portrait cst-vector" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }}><DrawnPortrait raceArt={look.raceArt} appearance={look.appearance} palette={look.palette} /></span>}
-      {c.placed.map(p => <img key={p.slot} data-slot={p.slot} data-item={p.item.id} data-src={p.src} onError={() => miss(p.src)} className={`cst-item cst-${p.layer}`} src={sized(p.src, pixels * p.width / 100)} alt="" decoding="async"
-        style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: `translate(-${p.x}%,-${p.y}%) rotate(${p.rotate}deg)`, transformOrigin: `${p.x}% ${p.y}%`, ...(p.cut ? { clipPath: `inset(0 0 ${p.cut}% 0)` } : {}) } as CSSProperties} />)}
+      {c.placed.map(p => p.layer === 'floating' ? <span key={p.slot} className="cst-item cst-floating" style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: 'translate(-50%,-50%)', ['--rc' as string]: ringOf(p.item) }}><i /><img data-slot={p.slot} data-item={p.item.id} data-src={p.src} onError={() => miss(p.src)} src={p.src} alt="" decoding="async" /></span>
+        : <img key={p.src} data-slot={p.slot} data-item={p.item.id} data-src={p.src} onError={() => miss(p.src)} className={`cst-item cst-${p.layer}`} src={p.layer === 'companion' ? sized(p.src, pixels * p.width / 100) : p.src} alt="" decoding="async"
+        style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: `translate(-${p.x}%,-${p.y}%)` } as CSSProperties} />)}
       {!bare && look.companion && !here(paintedArt(look.companion.id)) && <span className="cst-item cst-companion" data-slot="companion" style={{ zIndex: zOf('companion'), left: '82%', top: '97%', width: '28%', ['--at' as string]: 'translate(-50%,-90%)' }}><ContentArt item={look.companion} size={pixels * 0.28} drawn /></span>}
       {aura && <span className={`cst-sparks aura-${aura.key}`} style={{ zIndex: zOf('foreground'), ['--aura' as string]: aura.color }} />}
     </div>
     {!bare && <span className="cst-frame" style={{ zIndex: zOf('frame') }}><FrameArt art={String(look.frame?.data?.art ?? 'standard-issue')} id={here(frameArtPath(look.frame?.id ?? '')) && look.frame?.id} onLost={miss} palette={look.palette} border={look.border} /></span>}
-    {c.badges.map(b => <span key={b.slot} data-slot={b.slot} data-badge={b.item.id} className={`cst-badge cst-badge-${b.slot}`} style={{ zIndex: zOf('badges') }}><ContentArt item={b.item as ContentLike} size="100%" drawn={lost.includes(wornArt(b.item.id) ?? '')} /></span>)}
+    {c.badges.map(b => <span key={b.slot} data-slot={b.slot} data-badge={b.item.id} className={`cst-badge cst-badge-${b.slot}`} style={{ zIndex: zOf('badges'), ['--rc' as string]: ringOf(b.item) }}><ContentArt item={b.item as ContentLike} size="100%" drawn={lost.includes(paintedArt(b.item.id) ?? '')} /></span>)}
     {children}
   </div>
 }

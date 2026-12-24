@@ -1,4 +1,6 @@
-// Where equipment sits on each painted portrait, as percentages of the portrait image (0–100 from the top left).
+// Where the body parts are on each painted portrait, as percentages of the portrait image (0–100 from the top left).
+// `base` and `bust` place the character on its stage. The rest is measurement for ordering equipped paintings
+// (docs/premium-collections/equipped-pilot/); it is never used to stick an inventory picture onto a character.
 //
 //   head  the line a hat rests on: x, y = the middle of that line, w = how wide the head is there, tilt in degrees
 //   face  the eyes: x, y = the middle between them, w = the width glasses should have
@@ -7,7 +9,7 @@
 //   base  the ground under the character
 //
 // `null` is a decision, not a gap: that character cannot reasonably wear that kind of equipment (a crab has no place for
-// a hat between its eye stalks), so the renderer keeps the approved equipment badge instead.
+// a hat between its eye stalks), so no equipped painting is ordered and the badge stays.
 export type Anchor = { x: number; y: number; w: number; tilt?: number }
 export type PortraitAnchors = { head: Anchor | null; face: Anchor | null; neck: Anchor | null; back: Anchor | null; base: { x: number; y: number }; /** Shoulders-up art, cropped by the bottom edge. */ bust?: true }
 type T = [number, number, number, number?] | null

@@ -9,10 +9,10 @@ import { normalizeConfig, DEFAULT_CONFIG } from '../src/lib/game/config.ts'
 import { DEFAULT_PREMIUM, normalizePremium, premiumFlags } from '../src/lib/premium/flags.ts'
 import { compose, LAYERS, zOf, portraitBox } from '../src/lib/art/stage/compose.ts'
 import { anchorsFor, portraitId } from '../src/lib/art/stage/anchors.ts'
-import { FITS, fitFor } from '../src/lib/art/stage/fits.ts'
+import { CANVAS, EQUIPPED, FLOATING, equippedFiles, type EquippedArt } from '../src/lib/art/stage/equipped.ts'
 import { sized } from '../src/lib/art/sizes.ts'
 import { THUMBS } from '../src/lib/art/thumbs.ts'
-import { wornArt, paintedArt, crawlerPortraitPath } from '../src/lib/art/painted.ts'
+import { paintedArt, crawlerPortraitPath } from '../src/lib/art/painted.ts'
 import { LOOKS, effectOf } from '../src/lib/art/customize.ts'
 import { CORE_SETS } from '../src/lib/collections/core.ts'
 import { EXPANSIONS, effectiveStatus, isAvailable, normalizeCollections, releasedCollections } from '../src/lib/collections/seasonal.ts'
@@ -25,12 +25,23 @@ const it = (id: string, slot: string) => ({ id, name: id, slot })
 type Db = Awaited<ReturnType<typeof freshDb>>
 const setConfig = (db: Db, patch: object) => db.query('update settings set config = config || $1::jsonb where id = 1', [JSON.stringify(patch)])
 
+const HAT = 'item-viking-helmet-of-indoor-voice', CAPE = 'item-cape-of-the-overachiever', SWORD = 'item-sword-of-refactoring', HEART = 'item-heart-of-the-dungeon'
+/** Made-up entries: they show what happens once paintings exist. Nothing here is shipped. */
+const SAMPLE: EquippedArt = { 'race-robot-boy': { bare: true, items: { [HAT]: { front: true }, [CAPE]: { front: true, back: true }, [SWORD]: { front: true } } } }
+const outfit = { headwear: it(HAT, 'headwear'), accessory: it(CAPE, 'accessory'), tool: it(SWORD, 'tool'), artifact: it(HEART, 'artifact'), companion: it('comp-pet-rock', 'companion') }
+const anyArt = (id: string) => `/art/crawl/${id}.webp`
+
 test('equipment layers draw back to front in one fixed order', () => {
-  assert.deepEqual([...LAYERS], ['background', 'aura', 'platform', 'back', 'portrait', 'neck', 'face', 'head', 'beside', 'companion', 'frame', 'foreground', 'badges'])
-  const art = (id: string) => `/art/crawl/${id}.webp`
-  const c = compose({ portrait: 'race-robot-boy', headwear: it('item-wizard-hat-of-questionable-origin', 'headwear'), accessory: it('item-cape-of-unnecessary-flourish', 'accessory'), tool: it('item-x', 'tool'), artifact: it('item-y', 'artifact'), companion: it('comp-z', 'companion'), art, fitted: true })
-  assert.deepEqual(c.placed.map(p => p.layer), ['back', 'head', 'beside', 'beside', 'companion'])
-  assert.ok(zOf('back') < zOf('portrait') && zOf('portrait') < zOf('head')); assert.equal(c.badges.length, 0)
+  assert.deepEqual([...LAYERS], ['background', 'aura', 'platform', 'back', 'portrait', 'body', 'head', 'hand', 'floating', 'companion', 'frame', 'foreground', 'badges'])
+  const c = compose({ portrait: 'race-robot-boy', ...outfit, art: anyArt, equipped: SAMPLE })
+  assert.deepEqual(c.placed.map(p => p.layer), ['back', 'body', 'head', 'hand', 'floating', 'companion'])
+  assert.ok(zOf('back') < zOf('portrait') && zOf('portrait') < zOf('body') && zOf('body') < zOf('head')); assert.equal(c.badges.length, 0)
+  assert.equal(c.body, '/art/equipped/race-robot-boy/body.webp', 'the portrait without its own cap is used under painted headwear')
+  // Painted pieces share one canvas that lines up with the portrait: nothing is scaled or moved for one item.
+  const painted = c.placed.filter(p => p.src.startsWith('/art/equipped/')); assert.equal(painted.length, 4)
+  for (const p of painted) assert.deepEqual([p.left, p.top, p.width], [painted[0].left, painted[0].top, painted[0].width])
+  assert.ok(Math.abs(painted[0].left - (c.portrait.left + CANVAS.left * c.portrait.width)) < 0.02)
+  assert.equal(compose({ portrait: 'race-robot-boy', accessory: outfit.accessory, art: anyArt, equipped: SAMPLE }).body, undefined, 'only headwear replaces the portrait')
 })
 
 test('every portrait has an anchor decision, and every anchor stays on the picture', () => {
@@ -46,31 +57,42 @@ test('every portrait has an anchor decision, and every anchor stays on the pictu
   assert.equal(portraitId('/art/crawl/t/race-robot-boy.webp'), 'race-robot-boy'); assert.equal(portraitId(null), null)
 })
 
-test('anything that cannot be fitted falls back to the approved badge, and nothing disappears', () => {
-  const hat = it('item-wizard-hat-of-questionable-origin', 'headwear'), cape = it('item-cape-of-unnecessary-flourish', 'accessory'), art = wornArt
-  const badges = (o: object) => compose({ portrait: 'race-robot-boy', headwear: hat, accessory: cape, art, fitted: true, ...o }).badges.map(b => b.slot)
-  assert.deepEqual(badges({}), [])
-  assert.deepEqual(badges({ fitted: false }), ['headwear', 'accessory'], 'switch off')
-  assert.deepEqual(badges({ portrait: 'race-crabfolk-boy' }), ['headwear', 'accessory'], 'null anchors')
-  assert.deepEqual(badges({ portrait: null }), ['headwear', 'accessory'], 'vector portrait')
-  assert.deepEqual(badges({ art: () => undefined }), ['headwear', 'accessory'], 'no painting')
-  assert.deepEqual(badges({ headwear: it('item-studio-hat-1234', 'headwear') }), ['headwear'], 'unknown item')
-  for (const r of ITEMS.filter(r => r.slot === 'headwear' || r.slot === 'accessory')) for (const p of PORTRAITS) {
-    const c = compose({ portrait: p, [r.slot!]: r, art, fitted: true })
-    assert.equal(c.placed.length + c.badges.length, 1, `${r.id} on ${p}`)
+test('an inventory picture is never placed on a character as worn or held equipment', () => {
+  for (const r of ITEMS.filter(r => r.kind === 'item')) for (const p of [...PORTRAITS, null]) {
+    const c = compose({ portrait: p, [r.slot!]: r, art: anyArt })
+    assert.equal(c.placed.length + c.badges.length, 1, `${r.id} on ${p} is shown exactly once`)
+    for (const x of c.placed) assert.ok(x.layer === 'floating' ? FLOATING.includes(x.item.id) : x.src.startsWith('/art/equipped/'), `${r.id} on ${p}: inventory art on the body`)
   }
+  for (const id of FLOATING) assert.equal(ITEMS.find(r => r.id === id)?.slot, 'artifact', `${id} is a live artifact`)
+  assert.ok(FLOATING.length <= 8, 'hovering stays special')
 })
 
-test('a tall hat never leaves the card, and equipping never moves the character', () => {
-  for (const p of PORTRAITS) for (const [id, f] of Object.entries(FITS)) if (f.at === 'head') {
-    const c = compose({ portrait: p, headwear: it(id, 'headwear'), art: id => `/art/crawl/${id}.webp`, fitted: true }), h = c.placed[0]
-    if (h) assert.ok(h.top - (f.y - f.top) * h.width / 100 >= 0.9, `${id} on ${p}`)
-    assert.deepEqual(c.portrait, portraitBox(anchorsFor(p), 'card'))
+test('a piece without its own painting, or whose picture did not arrive, is a badge and the character stays whole', () => {
+  const badges = (o: object) => { const c = compose({ portrait: 'race-robot-boy', ...outfit, art: anyArt, equipped: SAMPLE, ...o }); return [c.badges.map(b => b.slot), c.body] }
+  const all = ['headwear', 'accessory', 'tool']
+  assert.deepEqual(badges({ equipped: undefined }), [all, undefined], 'as shipped')
+  assert.deepEqual(badges({ portrait: 'race-robot-girl' }), [all, undefined], 'painted for another body')
+  assert.deepEqual(badges({ portrait: null }), [all, undefined], 'drawn portrait')
+  assert.deepEqual(badges({ usable: (s: string) => !s.endsWith('/body.webp') }), [['headwear'], undefined], 'no painted hat over the old cap')
+  assert.deepEqual(badges({ usable: (s: string) => !s.endsWith('-back.webp') })[0], ['accessory'], 'never half a cape')
+  assert.deepEqual(badges({ usable: () => false }), [[...all, 'artifact'], undefined])
+  for (const bad of ['constructor', '__proto__', '']) { assert.equal(equippedFiles(bad, HAT, SAMPLE), null); assert.equal(equippedFiles('race-robot-boy', bad, SAMPLE), null) }
+})
+
+test('equipping never moves the character', () => {
+  for (const p of PORTRAITS) for (const layout of ['card', 'hero'] as const) assert.deepEqual(compose({ portrait: p, ...outfit, art: anyArt, equipped: SAMPLE, layout }).portrait, portraitBox(anchorsFor(p), layout))
+})
+
+test('every registered equipped painting is a real file for a live item and a real portrait', () => {
+  for (const [p, own] of Object.entries(EQUIPPED)) {
+    assert.ok(PORTRAITS.includes(p), p)
+    for (const id of Object.keys(own.items)) {
+      const item = ITEMS.find(r => r.id === id); assert.ok(item, id)
+      if (item.slot === 'headwear') assert.ok(own.bare, `${p}: painted headwear needs the portrait without its own cap`)
+      const f = equippedFiles(p, id)!; assert.ok(f.front || f.back, id)
+      for (const x of [f.front, f.back, f.body]) if (x) assert.ok(existsSync('public' + x), x)
+    }
   }
-  // A fit is for a live item, or for a planned concept that must not be one.
-  const planned = new Set(EXPANSIONS.flatMap(e => e.concepts.map(c => c.art)))
-  for (const id of Object.keys(FITS)) assert.equal(ITEMS.some(r => r.id === id), !planned.has(id), id)
-  assert.equal(fitFor({ id: 'toString', slot: 'headwear' }), null)
 })
 
 test('grids load the small copies, one active character loads the full painting', () => {
@@ -90,7 +112,7 @@ test('no filter and no layout animation on character, aura, platform, equipment,
   const stage = css[0][1]
   for (const [, body] of stage.matchAll(/@keyframes [\w-]+ \{([\s\S]*?\})\s*\}/g)) for (const [, p] of body.matchAll(/([a-z-]+):/g)) assert.ok(['transform', 'opacity'].includes(p), p)
   assert.match(stage, /prefers-reduced-motion: no-preference/); assert.match(stage, /html:not\(\[data-motion='reduce'\]\) \.cst\[data-live='yes'\]/)
-  assert.equal((stage.match(/animation:/g) ?? []).length, 3, 'all three animations sit inside the motion-allowed block')
+  assert.equal((stage.match(/animation:/g) ?? []).length, 4, 'all four animations sit inside the motion-allowed block')
 })
 
 test('switches: safe defaults, damaged values, and off means the approved look', () => {

@@ -7,10 +7,10 @@ Branch `feature/premium-art-and-collections`, from the approved checkpoint `96b1
 ## 1. Completed
 | Area | What changed |
 |---|---|
-| Artwork | 193 new painted files: 88 items, 14 companions, 14 frames, 12 item backgrounds, 3 unlockable backgrounds, 12 chests, 5 auras, 5 platforms, 35 planned seasonal pieces, and variants. Every live collectible except titles and the starter frame is now painted |
-| Fitted equipment | Hats, helmets, glasses, ties, scarves, capes and bags are worn by the character. Tools and artifacts float beside it |
-| One renderer | The same component on My Crawler, Inventory, the gallery preview and the teacher's page |
-| Collection gallery | New page: progress for eight collections, filters, outlines for unknown items, duplicate counts, try-on, equip and craft |
+| Artwork | 191 new painted files: 88 items, 14 companions, 14 frames, 12 item backgrounds, 3 unlockable backgrounds, 12 chests, 5 auras, 5 platforms, 35 planned seasonal pieces, and copies for other places. Every live collectible except titles and the starter frame is now painted |
+| Equipment on the character | **The first version was rejected and removed:** it laid inventory pictures over the character. Hats, accessories and tools are now badges with a rarity ring. Six magical artifacts hover on purpose. No fitted artwork exists yet; a four-character pilot is ready to be painted. See `equipped-pilot/README.md` |
+| One renderer | The same component on My Crawler, Inventory, the gallery and the teacher's page |
+| Collection gallery | New page: progress for eight collections, filters, outlines for unknown items, duplicate counts, item preview, equip and craft |
 | Loot | A different chest for each box type, a clearer rarity reveal. Opening rules did not change |
 | Auras and platforms | Built, unlocked by level, **off by default** |
 | Seasons | Five collections prepared and **hidden**. The app refuses to release one that has no published items |
@@ -28,12 +28,13 @@ Item IDs, names, rarities, slots, loot eligibility and odds, prices, salvage, XP
 |---|---|
 | Every collectible, its artwork and place | `CATALOG.md` |
 | New files with sizes and checksums | `ARTWORK_MANIFEST.md` |
+| **Equipped artwork pilot and handoff** | `equipped-pilot/README.md` |
 | Six-asset pilot | `PILOT.md` |
 | Before and after | `SCREENSHOTS.md` |
 | Exact image prompts | `PROMPTS.md` |
 | Artwork still to make | `REMAINING_ART.md` |
-| Character anchors | `ANCHORS.md` |
-| How equipment is drawn | `RENDERING.md` |
+| Character measurements | `ANCHORS.md` |
+| How the character scene is drawn | `RENDERING.md` |
 | Speed and memory | `PERFORMANCE.md` |
 | Switches | `FLAGS.md` |
 | Seasons | `SEASONAL_ROADMAP.md` |
@@ -67,7 +68,6 @@ Fictional data only, on 24 Dec 2026 (UTC), Node 22.
 |---|---|
 | A picture lost on weak Wi‑Fi left a broken-image icon, or a character with only a hat | The approved drawing appears instead. The browser check now blocks pictures on purpose and looks for broken icons |
 | Outlines of unknown items were invisible in the gallery | Their style now loads everywhere |
-| Capes hung out below shoulders-up portraits | Clipped at the portrait's edge |
 | The item preview was squeezed on iPads | It has its own window size |
 | The menu still showed the gallery after it was turned off | The link disappears too |
 
@@ -76,10 +76,9 @@ Every check from the approved checkpoint ran again: registration and sign-in, Mo
 
 ## 5. Known limits
 - **Not tested on a physical iPad, projector or school Wi‑Fi.** Browser tests imitate an iPad's size and touch only.
-- **One painting per item serves every race.** On very unusual bodies a hat can look small or large. Four species keep a badge for some items.
+- **No equipment is painted onto a character yet.** Everything wearable is a badge until paintings are made and approved.
 - **Wings share the accessory slot.** A separate slot needs a migration, which was not made.
 - **Unknown items can be recognized by outline.** That is on purpose, to give students a goal. Names stay hidden.
-- **Eight items stay badges on the character** because portraits hide where they are worn. They are painted everywhere else.
 - **The 42-pixel character in the page header** keeps the approved drawing style. If its picture is lost on weak Wi‑Fi, it can still show a broken icon, as it did before this branch.
 - **Two older portraits** (frogfolk girl, lizardfolk girl) have a faint box around them. They were approved before and were not changed.
 

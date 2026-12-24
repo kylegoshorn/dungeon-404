@@ -4,7 +4,7 @@ from PIL import Image
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 R = lambda *p: os.path.join(root, *p)
 sheets = json.load(open(R('scripts/premium/sheets.json'))); man = json.load(open(R('docs/art-manifest.json'))); by = {a['id']: a for a in man}
-GROUP = [('item-', 'Collectible items'), ('comp-', 'Companions'), ('frame-', 'Character frames'), ('bg-', 'Collectible backgrounds'), ('chest-', 'Loot chests'), ('platform-', 'Platforms'), ('aura-', 'Auras'), ('worn-', 'Worn versions'), ('season-', 'Planned expansions (preview only)'), ('scene-', 'Unlockable backgrounds')]
+GROUP = [('item-', 'Collectible items'), ('comp-', 'Companions'), ('frame-', 'Character frames'), ('bg-', 'Collectible backgrounds'), ('chest-', 'Loot chests'), ('platform-', 'Platforms'), ('aura-', 'Auras'), ('season-', 'Planned expansions (preview only)'), ('scene-', 'Unlockable backgrounds')]
 rows = []
 def subject(s, n):  # "7 large purple headphones with headband;" -> its text
     m = re.search(rf'(?:^|[ :\n]){n} (.+?)(?=; {n + 1} |[.;]\n|[.;] ?$|\.\nCell|, with an EMPTY|\nRow|$)', s['prompt'], re.S); return m.group(1).strip(' .;') if m else s['prompt']
@@ -22,7 +22,6 @@ def add(name, what, s):
 for s in sheets:
     for n, name in enumerate(s['ids'], 1):
         if name != '-': add(name, subject(s, n) if len(s['ids']) > 1 else s['subject'], s)
-for w, base in (('worn-item-astronaut-helmet-of-deep-space', 'the astronaut helmet with a see-through visor'), ('worn-item-flaming-helmet-of-enthusiasm', 'the winged flame helmet with an open face')): add(w, base, sheets[0])
 json.dump(man, open(R('docs/art-manifest.json'), 'w'), indent=2, ensure_ascii=False); open(R('docs/art-manifest.json'), 'a').write('\n')
 rows.sort(key=lambda r: (r[2], r[0]))
 with open(R('docs/premium-collections/ARTWORK_MANIFEST.md'), 'w') as f:

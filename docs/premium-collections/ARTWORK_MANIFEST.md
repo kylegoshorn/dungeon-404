@@ -1,6 +1,6 @@
 # Artwork manifest
 
-189 painted files added in this sprint, 7658 KB in total. Written by `scripts/premium/manifest.py`.
+187 painted files added in this sprint, 7599 KB in total. Written by `scripts/premium/manifest.py`.
 Every file is `public/art/crawl/<id>.webp`. The sheet names refer to PROMPTS.md. SHA-256 shows the first 16 characters.
 
 | Id | Name | Group | Size | KB | Sheet | SHA-256 |
@@ -192,5 +192,3 @@ Every file is `public/art/crawl/<id>.webp`. The sheet names refer to PROMPTS.md.
 | `scene-dragons-vault` | Dragons vault | Unlockable backgrounds | 2560×1080 | 209 | dragons-vault.png | `521c669c38e358e6` |
 | `scene-glitch-city` | Glitch city | Unlockable backgrounds | 2560×1080 | 203 | glitch-city.png | `9ba7e2a87e491131` |
 | `scene-server-room` | Server room | Unlockable backgrounds | 2560×1080 | 248 | server-room.png | `4f1e3c07c4455d2f` |
-| `worn-item-astronaut-helmet-of-deep-space` | Item astronaut helmet of deep space | Worn versions | 384×384 | 31 | hats.png | `fab4d9545e726a59` |
-| `worn-item-flaming-helmet-of-enthusiasm` | Item flaming helmet of enthusiasm | Worn versions | 384×384 | 28 | hats.png | `41cabc97832cc8bf` |

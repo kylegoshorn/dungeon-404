@@ -20,9 +20,9 @@ GET READY (Mac)
 [ ] Teacher > Students > a student: give a few hats, capes, familiars and loot boxes
 
 CHARACTER (iPad, both ways up)
-[ ] Equip a hat: it appears on the head right away
-[ ] Equip a cape: it appears behind the character
-[ ] Equip a familiar, a tool, a frame and a background
+[ ] Equip a hat, a cape and a tool: each is a round badge, and nothing covers the character
+[ ] Equip the Heart of the Dungeon: it hovers beside the character and glows
+[ ] Equip a familiar, a frame and a background
 [ ] Reload, change pages, sign out and in: everything is still worn
 [ ] Sign in on a second device: same look
 [ ] Try a tall, a broad and a very odd race
@@ -46,7 +46,7 @@ CALM AND SAFE
 [ ] The iPad does not get hot
 
 SWITCHES (Mac, as administrator)
-[ ] Teacher > Collections: turn off Fitted equipment: badges come back
+[ ] Teacher > Collections: turn off Character scene: the approved portrait comes back
 [ ] Turn off Premium loot visuals and Collection gallery: approved screens come back
 [ ] Turn everything back on; leave auras and platforms off unless you want them
 [ ] Teacher > Collections: all five seasons say "Hidden from students"

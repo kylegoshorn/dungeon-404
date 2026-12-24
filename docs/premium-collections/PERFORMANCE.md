@@ -15,7 +15,7 @@
 ## File sizes
 | Set | Files | Size |
 |---|---:|---:|
-| New full pictures | 193 | 7,807 KB in total, the largest 248 KB |
+| New full pictures | 191 | 7,749 KB in total, the largest 248 KB |
 | Small copies (384 px) for grids and cards | 87 | 2,262 KB, instead of 8,331 KB for the full versions |
 
 A page loads only the pictures it shows. Nobody downloads the whole set.

@@ -3,6 +3,9 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { ContentArt, RarityBadge, type ContentLike } from '@/components/art'
 import { CharacterStage, type StageLook } from '@/components/character-stage'
+import { crawlerPortraitPath } from '@/lib/art/painted'
+import { portraitId } from '@/lib/art/stage/anchors'
+import { onCharacter } from '@/lib/art/stage/equipped'
 import { Modal } from '@/components/ui/dialog'
 import { RARITY, RARITIES, type Rarity } from '@/lib/art/kit'
 import type { SetProgress } from '@/lib/collections/progress'
@@ -33,6 +36,9 @@ export function Gallery({ items, sets, initialSet, salvage, upcoming, fitted, lo
   const isMine = sel ? sel.quantity > 0 : false
   const preview: StageLook | null = sel && isMine && sel.kind !== 'title' ? { ...look, ...(sel.kind === 'background' ? { backdrop: null } : {}), [slotOf(sel) as string]: sel } : null
 
+  // Gear without a painting made for this character is a badge on it, so the window shows the item itself, large.
+  const solo = !!sel && sel.kind === 'item' && !onCharacter(portraitId(crawlerPortraitPath(look.raceArt, look.appearance)), sel.id)
+
   return <div className="stack cg">
     <div className="page-head"><div><div className="kicker">Hall of Questionable Treasures</div><h1>Collection</h1></div><span className="chip">{mine} of {items.length} found · {salvage} salvage</span></div>
     <nav className="cg-sets" aria-label="Collections">
@@ -60,10 +66,11 @@ export function Gallery({ items, sets, initialSet, salvage, upcoming, fitted, lo
     <p className="dim">Collecting is optional and only for fun. It never changes XP or grades.</p>
 
     <Modal open={!!sel} onClose={() => setOpen(null)} title={sel ? isMine ? sel.name : 'Undiscovered' : 'Item'}>{sel && <div className="cg-detail">
-      {preview && fitted ? <CharacterStage {...preview} fitted size="min(90%, 320px)" pixels={320} label={`${sel.name} on your crawler`} />
+      {preview && fitted && !solo ? <CharacterStage {...preview} size="min(90%, 320px)" pixels={320} label={`${sel.name} on your crawler`} />
         : <span className="cg-solo"><ContentArt item={sel} size={200} silhouette={!isMine} /></span>}
       <div className="stack"><div className="row"><RarityBadge rarity={sel.rarity} /><span className="chip">{LABEL[sel.state]}</span>{sel.quantity > 1 && <span className="chip">×{sel.quantity}</span>}</div>
         <p>{isMine ? sel.description : sel.state === 'locked' ? 'This one is earned another way: an event, an achievement or your teacher.' : 'Still a mystery. Find it in a Compensation Box, or craft it from salvage.'}</p>
+        {isMine && solo && fitted && <p className="dim">On your character this shows as a small badge.</p>}
         {isMine && sel.state !== 'equipped' && <button type="button" className="btn primary" disabled={pending} onClick={() => act(() => equipAction(slotOf(sel) as string, sel.id), `${sel.name} is on.`)}>Equip</button>}
         {sel.state === 'equipped' && <button type="button" className="btn" disabled={pending} onClick={() => act(() => equipAction(slotOf(sel) as string, null), 'Taken off.')}>Unequip</button>}
         {!isMine && sel.cost !== null && <button type="button" className="btn primary" disabled={pending || salvage < sel.cost} onClick={() => act(() => craftAction(sel.id), 'Crafted! It is yours.')}>{salvage < sel.cost ? `Needs ${sel.cost} salvage (you have ${salvage})` : `Craft for ${sel.cost} salvage`}</button>}

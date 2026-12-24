@@ -72,19 +72,6 @@ for s in sheets:
         crop = Image.fromarray(px).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
         side = round(max(crop.size) * 1.06); sq = Image.new('RGBA', (side, side)); sq.paste(crop, ((side - crop.width) // 2, (side - crop.height) // 2))
         size = s.get('size', 384); made.append((name, save(sq.resize((size, size), Image.LANCZOS), name)))
-# Two helmets have a second picture for wearing: the visor (or the dark opening) is see-through, so the face stays visible.
-from PIL import ImageDraw, ImageFilter
-def worn(name, shape, alpha):
-    p = os.path.join(out, name + '.webp')
-    if not os.path.exists(p): return
-    im = Image.open(p).convert('RGBA'); W = im.width; m = Image.new('L', im.size, 0); d = ImageDraw.Draw(m)
-    pts = [(x * W / 100, y * W / 100) for x, y in shape['points']]
-    d.rounded_rectangle((*pts[0], *pts[1]), radius=shape['radius'] * W / 100, fill=255) if 'radius' in shape else d.polygon(pts, fill=255)
-    m = np.array(m.filter(ImageFilter.GaussianBlur(W / 200))) / 255; a = np.array(im).astype(float)
-    if 'dark' in shape: m *= (a[..., :3].max(axis=2) < shape['dark'])
-    a[..., 3] *= 1 - m * (1 - alpha); made.append(('worn-' + name, save(Image.fromarray(a.astype('uint8')), 'worn-' + name)))
-worn('item-astronaut-helmet-of-deep-space', {'points': [(21, 27), (81, 71)], 'radius': 20}, .22)
-worn('item-flaming-helmet-of-enthusiasm', {'points': [(28, 52), (72, 52), (74, 68), (55, 97), (45, 97), (26, 68)], 'dark': 92}, 0)
 made.sort()
 with open(os.path.join(root, 'src/lib/art/premium-painted.ts'), 'w') as fh:
     fh.write('// Written by scripts/premium/slice.py from the paintings in public/art/crawl. See docs/premium-collections/ARTWORK_MANIFEST.md.\nexport const PREMIUM_PAINTED: readonly string[] = [\n' + ''.join(f"  '{n}',\n" for n, _ in made) + ']\n')

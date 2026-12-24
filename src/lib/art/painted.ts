@@ -38,8 +38,6 @@ const premium = new Set(PREMIUM_PAINTED)
 export function paintedArt(id: string) {
   return paths.get(id) ?? (premium.has(id) && premiumArtwork() ? `/art/crawl/${id}.webp` : undefined)
 }
-/** Equipment as worn. A few items have a second painting made to be worn (seen from the front); the rest use their own. */
-export const wornArt = (id: string) => premium.has('worn-' + id) && premiumArtwork() ? `/art/crawl/worn-${id}.webp` : paintedArt(id)
 export const frameArtPath = (id: string) => /^frame-|^season-.*frame/.test(id) ? paintedArt(id) : undefined
 export const backgroundArtPath = (id: string) => id.startsWith('bg-') ? paintedArt(id) : undefined
 

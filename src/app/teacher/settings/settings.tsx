@@ -61,7 +61,7 @@ export function Settings({ isAdmin, cfg, classes, ai }: { isAdmin: boolean; cfg:
         <div className="row">{n('Monthly request limit', 'aiLimit', 0, 10000, `${ai.used} used this month`)}
           <label style={{ display: 'grid', gap: '.2rem' }}>Model<input disabled={!isAdmin} value={f.aiModel} onChange={e => setF({ ...f, aiModel: e.target.value })} /></label></div>
       </section>
-      <section className="panel"><div className="panel-title"><h2>Collections and premium look</h2></div><p className="muted">Fitted equipment, painted loot, the collection gallery, auras, platforms and themed expansions.</p><Link className="btn" href="/teacher/collections">Open</Link></section>
+      <section className="panel"><div className="panel-title"><h2>Collections and premium look</h2></div><p className="muted">The character scene, painted loot, the collection gallery, auras, platforms and themed expansions.</p><Link className="btn" href="/teacher/collections">Open</Link></section>
       {isAdmin && <div className="row"><button className="btn primary" disabled={pending} onClick={save}>Save settings</button></div>}
     </div>
   )

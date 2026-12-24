@@ -2,7 +2,7 @@
 
 | Switch | Starts | Where | Turned off |
 |---|---|---|---|
-| Fitted equipment | On | Teacher > Collections | Small equipment badges, as approved |
+| Character scene | On | Teacher > Collections | The approved portrait |
 | Premium loot visuals | On | Teacher > Collections | The approved chests and reveal |
 | Collection gallery | On | Teacher > Collections | The page and its menu link disappear. Inventory and Codex stay |
 | Character auras | **Off** | Teacher > Collections | No aura |

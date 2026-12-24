@@ -1,0 +1,17 @@
+{
+  "item": "item-viking-helmet-of-indoor-voice",
+  "characters": [
+    { "portrait": "race-human-boy", "kind": "Humanoid", "name": "Human", "rim": [402, 107, 60, 12, 5], "height": 60, "crop": [230, 0, 330],
+      "zone": [[300, 150], [340, 142], [357, 128], [392, 122], [450, 122], [476, 132], [520, 150]],
+      "fit": "Remove the cap and goggles. Paint flattened hair where the cap was, and let the side hair and ponytail stick out under the rim. The band sits just above the eyebrows and covers the tops of the ears." },
+    { "portrait": "race-robot-boy", "kind": "Robotic", "name": "Robot", "rim": [384, 105, 64, 11, -2], "height": 58, "crop": [230, 0, 330],
+      "zone": [[296, 150], [312, 128], [334, 118], [420, 113], [452, 105], [520, 112]],
+      "fit": "The head is a box, so the helmet opening is a rounded square that sits flat on the metal top edge. Remove the hair cables: they are inside the helmet. The antenna stays and passes through a small riveted slot in the left side. The whole screen stays visible." },
+    { "portrait": "race-raccoonfolk-boy", "kind": "Animal-like", "name": "Raccoonfolk", "rim": [398, 121, 60, 12, -13], "height": 56, "crop": [225, 0, 350],
+      "zone": [[230, 175], [290, 168], [340, 146], [395, 128], [440, 112], [475, 122], [540, 122]],
+      "fit": "Both ears stay whole and pass through two leather-edged openings behind the horns. The helmet is narrower, so it sits between the ears. Remove the tuft of hair, except a little fur pushed out under the front rim. The band follows the brow, which tilts up to the right." },
+    { "portrait": "race-slime-boy", "kind": "Non-humanoid", "name": "Slime", "rim": [388, 158, 120, 21, -19], "height": 112, "crop": [165, 0, 430],
+      "zone": [[190, 262], [250, 262], [300, 226], [350, 192], [415, 158], [480, 142], [502, 168], [540, 184], [580, 186]],
+      "fit": "Remove the cap and goggles. There is no skull: the soft green body fills the helmet, and a small roll of slime bulges out under the rim all the way round. The helmet is wide and has sunk in a little on the left. Green light glows on the inside of the rim." }
+  ]
+}

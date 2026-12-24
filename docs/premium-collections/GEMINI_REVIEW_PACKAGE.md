@@ -25,6 +25,7 @@ The painted WebP files are in the repository, not in the ZIP. Their sizes and ch
 | An unreleased item cannot come out of loot, crafting, grants, rewards or event prizes | `src/lib/collections/seasonal.ts`, `src/lib/game/engine.ts`, `src/app/actions/teacher.ts` |
 | A damaged setting or date keeps a season closed | `src/lib/collections/seasonal.ts` |
 | Students cannot see names of planned items | `src/app/crawler/collection/page.tsx`, `scripts/qa/premium-art-browser.mjs` |
+| An inventory picture is never drawn on a character as worn or held gear; nothing in the app claims finished equipped artwork | `src/lib/art/stage/compose.ts`, `equipped.ts`, `tests/premium-collections.test.ts`, `equipped-pilot/README.md` |
 | Only owned items can be equipped | `src/lib/game/engine.ts` (`equip`) |
 | Finishing a collection gives no XP, boxes or salvage | `src/lib/collections/progress.ts` |
 | No filter on characters, equipment, auras, platforms, chests or gallery cards; both WebKit 18.4 fixes remain | `tests/premium-collections.test.ts`, `src/components/character-stage.css` |
