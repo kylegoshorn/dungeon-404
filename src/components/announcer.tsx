@@ -104,7 +104,7 @@ export function Announcer({ crawlerName, userKey, seasonKey, hold = false }: { c
           if (alive && data.items.length) {
             if(data.classroomQuiet) hall.archiveQuiet(data.items.map(buildSegment))
             else hall.enqueue(data.items.map(buildSegment))
-            void markSeenAction()
+            markSeenAction().catch(() => {}) // page closed or offline: the messages were shown; the marker is sent again next time
             if (!first) router.refresh()
           }
         }

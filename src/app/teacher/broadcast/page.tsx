@@ -3,7 +3,7 @@ import { requireStaff } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { staffClassrooms } from '@/lib/teacher-data'
 import { isUuid } from '@/lib/cfu/model'
-import { broadcastReady, teacherSongs, songStats, archive, suggestionQueue, suggestionsEnabled, STUDENT_TITLE, SONG_STATUSES } from '@/lib/broadcast'
+import { broadcastReady, teacherSongs, songStats, archive, suggestionQueue, suggestionsEnabled, SONG_STATUSES } from '@/lib/broadcast'
 import { RatingDistribution } from '@/components/rating-distribution'
 import { FlashArea, NewSong, SongControls, SuggestionToggle, SuggestionDecision } from './client'
 

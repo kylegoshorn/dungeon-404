@@ -14,8 +14,11 @@ const must=(c,m)=>{if(!c)throw Error(m)}
 const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true})
 const context=async(o={})=>{const c=await browser.newContext({viewport:size,ignoreHTTPSErrors:base.startsWith('https://'),hasTouch:touch,acceptDownloads:true,...o});c.setDefaultTimeout(20000)
  c.on('request',r=>{if(!r.url().startsWith(base)&&!/^(data|blob):/.test(r.url()))outside.push(r.url())});return c}
-const watch=p=>{p.on('pageerror',e=>{if(!/due to access control checks\.$/.test(String(e)))pageErrors.push(String(e))});return p}
-const go=async(p,path)=>{for(let i=0;;i++)try{const r=await p.goto(base+path,{waitUntil:'domcontentloaded'});must(!r||r.status()<500,path+' HTTP '+r?.status());break}catch(e){if(i||!/interrupted by another navigation/.test(String(e)))throw e}await p.waitForLoadState('networkidle',{timeout:6000}).catch(()=>{})}
+// WebKit reports a background refresh cancelled by this script's own page change as "Load failed". Ignored only while that page
+// change is under way; at any other time it fails the run.
+const leaving=new WeakSet(),cancelled=(p,e)=>engine==='webkit'&&leaving.has(p)&&String(e)==='TypeError: Load failed'
+const watch=p=>{p.on('pageerror',e=>{if(!cancelled(p,e)&&!/due to access control checks\.$/.test(String(e)))pageErrors.push(`${e} at ${p.url()} after check ${steps.length} ${String(e.stack??'').split('\n').slice(0,4).join(' < ')}`)});return p}
+const go=async(p,path)=>{leaving.add(p);for(let i=0;;i++)try{const r=await p.goto(base+path,{waitUntil:'domcontentloaded'});must(!r||r.status()<500,path+' HTTP '+r?.status());break}catch(e){if(i||!/interrupted by another navigation/.test(String(e)))throw e}leaving.delete(p);await p.waitForLoadState('networkidle',{timeout:6000}).catch(()=>{})}
 const press=l=>touch?l.tap():l.click()
 const fits=async(p,n)=>{const x=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);must(x<=0,`${n} scrolls sideways by ${x}px`)}
 const student=async(id,o)=>{const p=watch(await (await context(o)).newPage());await go(p,'/');await p.locator('details.ld-all summary').click();await p.getByLabel('Demonstration crawler').selectOption(id);await p.locator('details.ld-all').getByRole('button',{name:'Enter',exact:true}).click();await p.waitForURL('**/crawler**');return p}
@@ -100,7 +103,7 @@ try{
 
  // ---- Teacher
  const t=current=watch(await (await context({reducedMotion:'reduce'})).newPage());await go(t,'/');await t.getByRole('button',{name:'Enter as Teacher'}).click();await t.waitForURL('**/teacher**')
- for(const g of ['7','8'])must(await t.locator(`main a[href="/teacher/grading/export?grade=${g}th"]`).count()>0,'Command Center shortcut for Grade '+g)
+ for(const g of ['7','8'])await t.locator(`main a[href="/teacher/grading/export?grade=${g}th"]`).first().waitFor({state:'attached'}) // the Command Center streams in
  await t.locator('main a[href="/teacher/grading/export?grade=8th"]:visible').first().click();await t.getByRole('heading',{name:'Weekly Bell Work Export'}).waitFor();await t.waitForLoadState('networkidle')
  const prompt=t.getByLabel(/Paste this into your school-approved Gemini/);await fits(t,'Weekly export')
  for(const g of ['8','7']){
