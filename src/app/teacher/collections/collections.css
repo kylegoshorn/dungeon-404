@@ -18,3 +18,5 @@
 .tc-season :is(select, input, .btn) { min-height: 48px; }
 .tc-season .row { align-items: end; }
 @media (max-width: 760px) { .tc-preview { grid-template-columns: 1fr; justify-items: center; } }
+.tc-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tc-items li { display: grid; justify-items: center; text-align: center; padding: 8px; border-radius: 12px; background: rgba(12, 9, 19, .7); }

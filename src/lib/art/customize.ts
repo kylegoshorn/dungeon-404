@@ -4,10 +4,16 @@
 // rate, produce a duplicate or cost salvage. The choice is stored in students.prefs next to the appearance choice.
 // Collected frames and backdrops (loot) keep working exactly as before and are worn together with these.
 import { AURAS, PLATFORMS } from './stage/effects.ts'
+import { paintedArt } from './painted.ts'
 
 export type Look = { key: string; name: string; level: number }
 export type BorderLook = Look & { color: string }
-export type SceneLook = Look & { image: string | null; position?: string }
+export type SceneLook = Look & { image: string | null; /** The same place cut square, for cards and small previews. */ card?: string; position?: string }
+/** A scene with its own painting. Until that is bundled (or with premium artwork off) it shows the approved world art. */
+const own = (key: string, name: string, level: number, fallback: string, position?: string): SceneLook => {
+  const image = paintedArt('scene-' + key)
+  return { key, name, level, image: image ?? fallback, ...(image ? { card: paintedArt(`scene-${key}-square`) } : position ? { position } : {}) }
+}
 
 export const BORDERS: readonly BorderLook[] = [
   { key: 'standard', name: 'Standard', level: 1, color: '#7d7692' },
@@ -20,10 +26,10 @@ export const BORDERS: readonly BorderLook[] = [
 /** Existing painted world art. The Void uses a drawn starfield (see .scene-void). */
 export const SCENES: readonly SceneLook[] = [
   { key: 'world', name: 'Current world', level: 1, image: null },
-  { key: 'server-room', name: 'Forgotten Server Room', level: 2, image: '/art/crawl/world-boot-sector.webp' },
+  own('server-room', 'Forgotten Server Room', 2, '/art/crawl/world-boot-sector.webp'),
   { key: 'code-caverns', name: 'Code Caverns', level: 4, image: '/art/crawl/world-code-caverns.webp' },
-  { key: 'glitch-city', name: 'Glitch City', level: 6, image: '/art/crawl/world-nexus-heights.webp' },
-  { key: 'dragons-vault', name: 'Dragon’s Vault', level: 8, image: '/art/crawl/floor-9.webp', position: 'center 62%' },
+  own('glitch-city', 'Glitch City', 6, '/art/crawl/world-nexus-heights.webp'),
+  own('dragons-vault', 'Dragon’s Vault', 8, '/art/crawl/floor-9.webp', 'center 62%'),
   { key: 'the-void', name: 'The Void', level: 10, image: null },
 ]
 export const LOOKS = { border: BORDERS, scene: SCENES, aura: AURAS, platform: PLATFORMS } as const
@@ -49,8 +55,8 @@ export function backdropOf(prefs: unknown, worldImage: string | null | undefined
 }
 export function backdropFor(key: string, worldImage: string | null | undefined): Backdrop | null {
   const scene = SCENES.find(s => s.key === key) ?? SCENES[0]
-  const image = scene.image ?? (scene.key === 'world' ? worldImage ?? null : null)
-  return image || scene.key === 'the-void' ? { key: scene.key, image, align: scene.key === 'dragons-vault' ? 'xMidYMax' : 'xMidYMid' } : null
+  const image = scene.card ?? scene.image ?? (scene.key === 'world' ? worldImage ?? null : null)
+  return image || scene.key === 'the-void' ? { key: scene.key, image, align: scene.position ? 'xMidYMax' : 'xMidYMid' } : null
 }
 export const looksAfter = (level: number) => [
   ...BORDERS.map(b => ({ label: `Border: ${b.name}`, at: b.level })), ...SCENES.map(b => ({ label: `Background: ${b.name}`, at: b.level })),

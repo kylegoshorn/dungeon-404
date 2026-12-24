@@ -8,49 +8,49 @@
 export type SeasonStatus = 'hidden' | 'preview' | 'released'
 export type SeasonState = { status: SeasonStatus; /** School date (YYYY-MM-DD) from which a released collection opens. null: at once. */ releaseOn: string | null }
 export type ConceptKind = 'headwear' | 'back' | 'companion' | 'artifact' | 'tool' | 'frame' | 'background' | 'aura' | 'platform'
-export type Concept = { name: string; kind: ConceptKind; rarity: 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic'; look: string }
+export type Concept = { name: string; /** Painted preview, public/art/crawl/<art>.webp, once it is listed in premium-painted.ts. */ art: string; kind: ConceptKind; rarity: 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic'; look: string }
 export type Expansion = { key: string; number: number; name: string; tagline: string; accent: string; glow: string; environment: string; concepts: readonly Concept[] }
 
 export const EXPANSIONS: readonly Expansion[] = [
   { key: 'forgotten-infrastructure', number: 1, name: 'Forgotten Infrastructure', tagline: 'Ancient server rooms, still humming.', accent: '#e0a458', glow: '#58c7b8', environment: 'An abandoned underground server hall, brass cable trunks, moss on the racks, amber status lamps', concepts: [
-    { name: 'Rackmount Helm', kind: 'headwear', rarity: 'rare', look: 'a rounded helmet built from a server chassis with a row of amber lights' },
-    { name: 'Cable Loom Wings', kind: 'back', rarity: 'epic', look: 'wings woven from bundled copper and teal cables' },
-    { name: 'Rust Hound', kind: 'companion', rarity: 'epic', look: 'a friendly mechanical dog of weathered brass with lamp eyes' },
-    { name: 'The Last Backup', kind: 'artifact', rarity: 'legendary', look: 'a glowing tape reel sealed in a brass case' },
-    { name: 'Maintenance Lantern', kind: 'tool', rarity: 'uncommon', look: 'an industrial lantern with a teal flame' },
-    { name: 'Breaker Panel Frame', kind: 'frame', rarity: 'rare', look: 'a square border of riveted steel, switches and warning lamps' },
+    { name: 'Rackmount Helm', art: 'season-rackmount-helm', kind: 'headwear', rarity: 'rare', look: 'a rounded helmet built from a server chassis with a row of amber lights' },
+    { name: 'Cable Loom Wings', art: 'season-wings-cable-loom', kind: 'back', rarity: 'epic', look: 'wings woven from bundled copper and teal cables' },
+    { name: 'Rust Hound', art: 'season-comp-rust-hound', kind: 'companion', rarity: 'epic', look: 'a friendly mechanical dog of weathered brass with lamp eyes' },
+    { name: 'The Last Backup', art: 'season-last-backup', kind: 'artifact', rarity: 'legendary', look: 'a glowing tape reel sealed in a brass case' },
+    { name: 'Maintenance Lantern', art: 'season-maintenance-lantern', kind: 'tool', rarity: 'uncommon', look: 'an industrial lantern with a teal flame' },
+    { name: 'Breaker Panel Frame', art: 'season-breaker-panel-frame', kind: 'frame', rarity: 'rare', look: 'a square border of riveted steel, switches and warning lamps' },
   ] },
   { key: 'neon-awakening', number: 2, name: 'Neon Awakening', tagline: 'The city woke up and chose pink.', accent: '#ff5fd0', glow: '#38e0ff', environment: 'A rain-washed neon city street at night, holographic signs without words, cyan and magenta light', concepts: [
-    { name: 'Holo Visor', kind: 'headwear', rarity: 'rare', look: 'a curved holographic visor on a slim black band' },
-    { name: 'Light-Trail Wings', kind: 'back', rarity: 'legendary', look: 'wings made of cyan and magenta light trails' },
-    { name: 'Pixel Fox', kind: 'companion', rarity: 'epic', look: 'a small fox whose tail breaks into floating light cubes' },
-    { name: 'Signal Prism', kind: 'artifact', rarity: 'epic', look: 'a floating prism splitting light into code-like streaks' },
-    { name: 'Hologram Projector', kind: 'tool', rarity: 'uncommon', look: 'a palm-sized projector showing a tiny rotating planet' },
-    { name: 'Tube Light Frame', kind: 'frame', rarity: 'rare', look: 'a square border of bent neon tubes in cyan and pink' },
+    { name: 'Holo Visor', art: 'season-holo-visor', kind: 'headwear', rarity: 'rare', look: 'a curved holographic visor on a slim black band' },
+    { name: 'Light-Trail Wings', art: 'season-light-trail-wings', kind: 'back', rarity: 'legendary', look: 'wings made of cyan and magenta light trails' },
+    { name: 'Pixel Fox', art: 'season-comp-pixel-fox', kind: 'companion', rarity: 'epic', look: 'a small fox whose tail breaks into floating light cubes' },
+    { name: 'Signal Prism', art: 'season-signal-prism', kind: 'artifact', rarity: 'epic', look: 'a floating prism splitting light into code-like streaks' },
+    { name: 'Hologram Projector', art: 'season-hologram-projector', kind: 'tool', rarity: 'uncommon', look: 'a palm-sized projector showing a tiny rotating planet' },
+    { name: 'Tube Light Frame', art: 'season-tube-light-frame', kind: 'frame', rarity: 'rare', look: 'a square border of bent neon tubes in cyan and pink' },
   ] },
   { key: 'frozen-firewall', number: 3, name: 'Frozen Firewall', tagline: 'Nothing gets through. Including heat.', accent: '#a8ecff', glow: '#5aa6ff', environment: 'A cavern of blue ice with a towering frozen wall of glowing hexagon shields', concepts: [
-    { name: 'Icicle Crown', kind: 'headwear', rarity: 'epic', look: 'a crown of clear ice points with a frosted silver band' },
-    { name: 'Snowflake Mantle', kind: 'back', rarity: 'rare', look: 'a white fur-trimmed cape with crystal snowflakes' },
-    { name: 'Crystal Owl', kind: 'companion', rarity: 'legendary', look: 'a round owl carved from pale blue crystal' },
-    { name: 'Heart of the Glacier', kind: 'artifact', rarity: 'legendary', look: 'a faceted ice gem with a slow blue light inside' },
-    { name: 'Frost Scanner', kind: 'tool', rarity: 'uncommon', look: 'a handheld scanner covered in frost with a blue screen' },
-    { name: 'Hexagon Shield Frame', kind: 'frame', rarity: 'rare', look: 'a square border of icy hexagon plates' },
+    { name: 'Icicle Crown', art: 'season-icicle-crown', kind: 'headwear', rarity: 'epic', look: 'a crown of clear ice points with a frosted silver band' },
+    { name: 'Snowflake Mantle', art: 'season-snowflake-mantle', kind: 'back', rarity: 'rare', look: 'a white fur-trimmed cape with crystal snowflakes' },
+    { name: 'Crystal Owl', art: 'season-comp-crystal-owl', kind: 'companion', rarity: 'legendary', look: 'a round owl carved from pale blue crystal' },
+    { name: 'Heart of the Glacier', art: 'season-heart-of-the-glacier', kind: 'artifact', rarity: 'legendary', look: 'a faceted ice gem with a slow blue light inside' },
+    { name: 'Frost Scanner', art: 'season-frost-scanner', kind: 'tool', rarity: 'uncommon', look: 'a handheld scanner covered in frost with a blue screen' },
+    { name: 'Hexagon Shield Frame', art: 'season-frame-hexagon-shield', kind: 'frame', rarity: 'rare', look: 'a square border of icy hexagon plates' },
   ] },
   { key: 'rise-of-the-forge', number: 4, name: 'Rise of the Forge', tagline: 'Warm welcome. Very warm.', accent: '#ff9a3d', glow: '#ff4f2a', environment: 'A volcanic forge with rivers of molten metal, giant anvils and dragon-shaped bellows', concepts: [
-    { name: 'Dragonsmith Helm', kind: 'headwear', rarity: 'legendary', look: 'an open-faced helm of dark steel with short dragon horns and glowing seams' },
-    { name: 'Ember Wings', kind: 'back', rarity: 'legendary', look: 'dragon wings of dark metal with molten orange edges' },
-    { name: 'Cinder Drake', kind: 'companion', rarity: 'epic', look: 'a tiny friendly dragon with coal-black scales and ember freckles' },
-    { name: 'The First Gear', kind: 'artifact', rarity: 'mythic', look: 'an ancient golden gear floating in a ring of sparks' },
-    { name: 'Molten Mallet', kind: 'tool', rarity: 'rare', look: 'a smith hammer with a glowing orange head' },
-    { name: 'Anvil Frame', kind: 'frame', rarity: 'epic', look: 'a square border of forged iron with molten cracks' },
+    { name: 'Dragonsmith Helm', art: 'season-dragonsmith-helm', kind: 'headwear', rarity: 'legendary', look: 'an open-faced helm of dark steel with short dragon horns and glowing seams' },
+    { name: 'Ember Wings', art: 'season-wings-ember', kind: 'back', rarity: 'legendary', look: 'dragon wings of dark metal with molten orange edges' },
+    { name: 'Cinder Drake', art: 'season-comp-cinder-drake', kind: 'companion', rarity: 'epic', look: 'a tiny friendly dragon with coal-black scales and ember freckles' },
+    { name: 'The First Gear', art: 'season-first-gear', kind: 'artifact', rarity: 'mythic', look: 'an ancient golden gear floating in a ring of sparks' },
+    { name: 'Molten Mallet', art: 'season-molten-mallet', kind: 'tool', rarity: 'rare', look: 'a smith hammer with a glowing orange head' },
+    { name: 'Anvil Frame', art: 'season-frame-anvil', kind: 'frame', rarity: 'epic', look: 'a square border of forged iron with molten cracks' },
   ] },
   { key: 'beyond-the-dungeon', number: 5, name: 'Beyond the Dungeon', tagline: 'Past the last floor there is more floor.', accent: '#b98bff', glow: '#7fe7ff', environment: 'A floating stone observatory among violet nebulae with a broken ring gate', concepts: [
-    { name: 'Halo of Orbits', kind: 'headwear', rarity: 'legendary', look: 'a slim ring with three tiny planets circling it' },
-    { name: 'Nebula Wings', kind: 'back', rarity: 'mythic', look: 'wings of violet nebula cloud dotted with stars' },
-    { name: 'Star Jelly', kind: 'companion', rarity: 'epic', look: 'a cheerful floating jellyfish filled with stars' },
-    { name: 'Pocket Singularity', kind: 'artifact', rarity: 'mythic', look: 'a small dark sphere with a bright bent ring of light' },
-    { name: 'Astrolabe Key', kind: 'tool', rarity: 'epic', look: 'a golden key whose handle is a working astrolabe' },
-    { name: 'Constellation Frame', kind: 'frame', rarity: 'legendary', look: 'a square border of dark glass with linked gold stars' },
+    { name: 'Halo of Orbits', art: 'season-halo-of-orbits', kind: 'headwear', rarity: 'legendary', look: 'a slim ring with three tiny planets circling it' },
+    { name: 'Nebula Wings', art: 'season-nebula-wings', kind: 'back', rarity: 'mythic', look: 'wings of violet nebula cloud dotted with stars' },
+    { name: 'Star Jelly', art: 'season-comp-star-jelly', kind: 'companion', rarity: 'epic', look: 'a cheerful floating jellyfish filled with stars' },
+    { name: 'Pocket Singularity', art: 'season-pocket-singularity', kind: 'artifact', rarity: 'mythic', look: 'a small dark sphere with a bright bent ring of light' },
+    { name: 'Astrolabe Key', art: 'season-astrolabe-key', kind: 'tool', rarity: 'epic', look: 'a golden key whose handle is a working astrolabe' },
+    { name: 'Constellation Frame', art: 'season-constellation-frame', kind: 'frame', rarity: 'legendary', look: 'a square border of dark glass with linked gold stars' },
   ] },
 ]
 export const EXPANSION_KEYS = EXPANSIONS.map(e => e.key)

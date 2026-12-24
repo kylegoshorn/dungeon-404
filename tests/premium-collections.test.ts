@@ -67,7 +67,9 @@ test('a tall hat never leaves the card, and equipping never moves the character'
     if (h) assert.ok(h.top - (f.y - f.top) * h.width / 100 >= 0.9, `${id} on ${p}`)
     assert.deepEqual(c.portrait, portraitBox(anchorsFor(p), 'card'))
   }
-  for (const id of Object.keys(FITS)) assert.ok(ITEMS.some(r => r.id === id), `${id} is a live item`)
+  // A fit is for a live item, or for a planned concept that must not be one.
+  const planned = new Set(EXPANSIONS.flatMap(e => e.concepts.map(c => c.art)))
+  for (const id of Object.keys(FITS)) assert.equal(ITEMS.some(r => r.id === id), !planned.has(id), id)
   assert.equal(fitFor({ id: 'toString', slot: 'headwear' }), null)
 })
 

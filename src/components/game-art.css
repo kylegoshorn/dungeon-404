@@ -19,3 +19,6 @@ html[data-motion='reduce'] .keycard *, html[data-motion='reduce'] .lootcrate, ht
 /* Painted chest: the whole picture moves with transform only. The reduced-motion rules above also cover it (.lootcrate). */
 .lootchest { object-fit: contain; }
 .lootchest.is-shaking { transform-origin: 50% 90%; animation: lc-shake 0.42s ease-in-out infinite; }
+/* Undiscovered paintings: the shape only (see Silhouette in art.tsx). */
+.painted-silhouette { display: inline-grid; place-items: center; max-width: 100%; background: linear-gradient(160deg, #4a4266, #2a2440 70%); }
+.painted-silhouette.is-scene { border-radius: 12%; background: radial-gradient(circle at 50% 40%, #3a3356, #1a1528 75%); color: #8a80ab; font: 800 2.4rem var(--f-display, sans-serif); }

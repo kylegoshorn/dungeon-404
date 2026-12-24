@@ -18,7 +18,7 @@ export function LookPicker({ kind, level, current, worn = true, worldImage, onPr
       if (!r.ok) { setChosen(before); onPreview(null); setMsg(r.error); play('error'); return }
       onSaved?.(key); play('select'); router.refresh() }) }
   return <fieldset className="looks"><legend>{TITLE[kind]}</legend>
-    <div className="looks-grid">{list.map(l => { const locked = level < l.level && chosen !== l.key, image = 'image' in l ? l.image ?? (l.key === 'world' ? worldImage ?? null : null) : null, on = worn && chosen === l.key
+    <div className="looks-grid">{list.map(l => { const locked = level < l.level && chosen !== l.key, image = 'image' in l ? ('card' in l ? l.card : undefined) ?? l.image ?? (l.key === 'world' ? worldImage ?? null : null) : null, on = worn && chosen === l.key
       return <button key={l.key} type="button" className={`look look-${kind} scene-${l.key}`} aria-pressed={on} disabled={locked || pending} onClick={() => pick(l.key)}
         style={'color' in l ? { ['--look' as string]: l.color } : undefined}>
         <span className="look-art" aria-hidden="true" style={image ? { backgroundImage: `url(${image})` } : undefined} />

@@ -46,16 +46,24 @@ function portraitLayer(art: string | null | undefined, color: string, appearance
   return `<image href="${path}" width="120" height="120"/><path d="M6 114h25" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`
 }
 
+/** A painting nobody has found yet: its shape in one flat color. A CSS mask, not a filter, so grids stay light in Safari. */
+function Silhouette({ src, size, scene }: { src: string; size: number | string; scene?: boolean }) {
+  const px = typeof size === 'number' ? `${size}px` : size, mask = scene ? undefined : `url("${src}") center / contain no-repeat`
+  return <span role="img" aria-label="Undiscovered" className={`painted-silhouette${scene ? ' is-scene' : ''}`} style={{ width: px, height: px, WebkitMask: mask, mask }}>{scene && '?'}</span>
+}
+
 /** Renders any content row's artwork by kind. */
 export function ContentArt({ item, size = 64, silhouette = false, appearance }: { item: ContentLike; size?: number | string; silhouette?: boolean; appearance?: string | null }) {
   const d = item.data ?? {}
   if (item.kind === 'companion' || item.kind === 'item' || item.kind === 'boss' || item.kind === 'achievement') {
     const painted = paintedArt(item.id)
-    if (painted) return <img className={`painted-art${silhouette ? ' silhouette' : ''}`} src={sized(painted, Number(size) || 100)} alt={silhouette ? 'Undiscovered' : item.name} width={size} height={size} loading="lazy" decoding="async" />
+    if (painted && silhouette) return <Silhouette src={sized(painted, 100)} size={size} />
+    if (painted) return <img className="painted-art" src={sized(painted, Number(size) || 100)} alt={item.name} width={size} height={size} loading="lazy" decoding="async" />
   }
   // A repainted frame or backdrop replaces the drawing everywhere it is shown as a collectible.
   const cosmetic = item.kind === 'frame' ? frameArtPath(item.id) : item.kind === 'background' ? backgroundArtPath(item.id) : undefined
-  if (cosmetic) return <img className={`painted-art${item.kind === 'background' ? ' painted-scene' : ''}${silhouette ? ' silhouette' : ''}`} src={sized(cosmetic, Number(size) || 100)} alt={silhouette ? 'Undiscovered' : item.name} width={size} height={size} loading="lazy" decoding="async" />
+  if (cosmetic && silhouette) return <Silhouette src={sized(cosmetic, 100)} size={size} scene={item.kind === 'background'} />
+  if (cosmetic) return <img className={`painted-art${item.kind === 'background' ? ' painted-scene' : ''}`} src={sized(cosmetic, Number(size) || 100)} alt={item.name} width={size} height={size} loading="lazy" decoding="async" />
   let html = ''
   switch (item.kind) {
     case 'race': html = svg(portraitLayer(str(d.art, 'human'), '#8b5cf6', appearance, Number(size) || 400), '0 0 120 120'); break
@@ -105,7 +113,7 @@ function frameSvg(frameArt: string | null | undefined, color: string, border: st
 /** Frame and backdrop layers for components/character-stage.tsx: the painting when there is one, else the drawing. */
 export function FrameArt({ art, id, palette, border }: { art: string; id?: string; palette?: string | null; border?: string | null }) {
   const painted = id ? frameArtPath(id) : undefined
-  if (painted) return <img src={painted} alt="" decoding="async" />
+  if (painted) return <img className="painted-frame" src={painted} alt="" decoding="async" />
   return <Svg html={svg(frameSvg(art, paletteHex(palette), border), '0 0 140 140')} />
 }
 export function BackgroundArt({ art, id }: { art: string; id?: string }) {
