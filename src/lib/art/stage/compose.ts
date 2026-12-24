@@ -21,7 +21,7 @@ export const LAYERS = ['background', 'aura', 'platform', 'back', 'portrait', 'ne
 export type LayerName = (typeof LAYERS)[number]
 export const zOf = (l: LayerName) => LAYERS.indexOf(l)
 /** left, top and width are percentages of the stage; x, y (percent of the picture) is the point placed there. */
-export type Placed = { layer: LayerName; slot: string; item: StageItem; src: string; left: number; top: number; width: number; x: number; y: number; rotate: number }
+export type Placed = { layer: LayerName; slot: string; item: StageItem; src: string; left: number; top: number; width: number; x: number; y: number; rotate: number; /** Percent of the picture hidden at its bottom edge. */ cut?: number }
 export type Composition = { portrait: { left: number; top: number; width: number }; base: { x: number; y: number }; placed: Placed[]; badges: { slot: 'headwear' | 'accessory'; item: StageItem }[]; anchors: PortraitAnchors | null }
 
 const round = (n: number) => Math.round(n * 100) / 100
@@ -50,8 +50,10 @@ export function compose(input: StageInput): Composition {
     // Pictures are square, so (y - top) percent of the width is how far a hat rises. It shrinks rather than being cut off.
     const width = layout === 'card' && fit.at === 'head' ? Math.min(full, (top - HEADROOM) * 100 / (fit.y - fit.top))
       // Capes and wings frame the character; on a very broad one they stop short of filling the whole card.
-      : fit.at === 'back' ? Math.min(full, box.width * (anchors?.bust ? 1.25 : 0.95)) : full
-    placed.push({ layer: fit.at as LayerName, slot, item, src, left: at(spot.x, box.left), top, width: round(width), x: fit.x, y: fit.y, rotate: fit.tilt ? spot.tilt ?? 0 : 0 })
+      : fit.at === 'back' ? Math.min(full, box.width * (anchors?.bust ? 1.5 : 0.95)) : full
+    // Behind a shoulders-up portrait nothing may hang out below the cropped edge.
+    const below = fit.at === 'back' && anchors?.bust ? top + (100 - fit.y) * width / 100 - box.top - box.width : 0
+    placed.push({ layer: fit.at as LayerName, slot, item, src, left: at(spot.x, box.left), top, width: round(width), x: fit.x, y: fit.y, rotate: fit.tilt ? spot.tilt ?? 0 : 0, ...(below > 0 ? { cut: round(below * 100 / width) } : {}) })
   }
   if (input.fitted) for (const slot of ['tool', 'artifact'] as const) {
     const item = input[slot], src = item ? input.art(item.id) : undefined

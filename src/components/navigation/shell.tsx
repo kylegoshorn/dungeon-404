@@ -29,6 +29,7 @@ export function WorkspaceShell({
   identity,
   controls,
   badges = {},
+  hide,
   children,
 }: {
   teacher?: boolean
@@ -41,12 +42,14 @@ export function WorkspaceShell({
   controls: ReactNode
   /** Small counts on student destinations, keyed by address: { count, label } (for example unspent stat points). */
   badges?: Record<string, { count: number; label: string }>
+  /** Student destinations whose switch is off. */
+  hide?: string[]
   children: ReactNode
 }) {
   const path = usePathname(),
     params = useSearchParams(),
     router = useRouter()
-  const groups = teacher ? teacherGroups : studentGroups
+  const groups = teacher ? teacherGroups : hide?.length ? studentGroups.map(g => ({ ...g, items: g.items.filter(i => !hide.includes(i[1] ?? '')) })) : studentGroups
   const home = teacher ? '/teacher' : '/crawler'
   // Grade-first selection: one grade, then all of its class periods or one (lib/scope.ts; the server resolves the same way).
   const [saved, setSaved] = useState<Remembered>(initialSaved)

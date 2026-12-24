@@ -40,6 +40,12 @@ jobs:
           - { script: rpg-experience-browser, seed: rpg, viewport: portrait }
           - { script: rpg-experience-browser, seed: rpg, viewport: landscape }
           - { script: rpg-experience-browser, seed: rpg, viewport: desktop }
+          - { script: premium-art-browser, seed: premium-default, viewport: portrait }
+          - { script: premium-art-browser, seed: premium-default, viewport: landscape }
+          - { script: premium-art-browser, seed: premium-default, viewport: desktop }
+          - { script: premium-art-browser, seed: premium-extras, viewport: portrait }
+          - { script: premium-art-browser, seed: premium-extras, viewport: landscape }
+          - { script: premium-art-browser, seed: premium-off, viewport: landscape }
           - { script: lockout-recovery-browser, seed: lockout, viewport: tablet }
           - { script: bell-hall-landscape-browser, seed: student, viewport: landscape }
           - { script: bell-hall-landscape-browser, seed: student, viewport: portrait }
@@ -71,15 +77,19 @@ jobs:
           # The package mirror sometimes hangs. Stop after 5 minutes and try again; three failures fail the job.
           for i in 1 2 3; do timeout --kill-after=10s 300s npx playwright install --with-deps ${{ matrix.engine }} && exit 0; sudo pkill -9 apt-get || true; done; exit 1
       - name: Seed fictional local database
+        env:
+          SEED: ${{ matrix.job.seed }}
         run: |
           set -euo pipefail
           seed() { env -i PATH="$PATH" HOME="$HOME" QA_FIXTURE_LOCAL=1 node --experimental-strip-types "scripts/qa/$1"; }
-          case "${{ matrix.job.seed }}" in
+          case "$SEED" in
             student) seed seed-browser-fixtures.ts ;;
             morning) seed seed-morning-fixtures.ts ;;
             teacher) seed seed-morning-fixtures.ts; seed seed-teach-live.ts ;;
             lockout) seed seed-morning-fixtures.ts; seed seed-lockout.ts ;;
             rpg) seed seed-morning-fixtures.ts; seed seed-teach-live.ts; seed seed-rpg.ts ;;
+            premium-*) seed seed-morning-fixtures.ts; seed seed-teach-live.ts; seed seed-rpg.ts
+              env -i PATH="$PATH" HOME="$HOME" QA_FIXTURE_LOCAL=1 QA_PREMIUM="${SEED#premium-}" node --experimental-strip-types scripts/qa/seed-premium.ts ;;
             enrollment) seed seed-enrollment.ts ;;
           esac
       - name: Run ${{ matrix.job.script }} (${{ matrix.engine }}, ${{ matrix.job.viewport }})
@@ -109,7 +119,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rc-${{ matrix.job.script }}-${{ matrix.engine }}-${{ matrix.job.viewport }}
+          name: rc-${{ matrix.job.script }}-${{ matrix.job.seed }}-${{ matrix.engine }}-${{ matrix.job.viewport }}
           path: qa-artifacts
           retention-days: 7
           if-no-files-found: warn

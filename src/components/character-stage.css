@@ -43,4 +43,3 @@
 @keyframes cst-turn { to { transform: rotate(360deg); } }
 @keyframes cst-twinkle { 50% { opacity: .3; } }
 .stage-spot { display: grid; place-items: center; }
-.painted-scene { border-radius: 12%; object-fit: cover; }

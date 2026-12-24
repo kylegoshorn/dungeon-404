@@ -23,7 +23,7 @@ export function Gallery({ items, sets, initialSet, salvage, upcoming, fitted, lo
   const [set, setSet] = useState(initialSet), [show, setShow] = useState('all'), [rarity, setRarity] = useState('all')
   const [open, setOpen] = useState<string | null>(null), [msg, setMsg] = useState(''), [pending, start] = useTransition()
   const test = SHOW.find(s => s[0] === show)![2]
-  const list = useMemo(() => items.filter(i => (set === 'all' || i.sets.includes(set)) && test(i.state) && (rarity === 'all' || i.rarity === rarity)), [items, set, test, rarity])
+  const list = useMemo(() => items.filter(i => (set === 'all' || i.sets.includes(set)) && test(i.state) && (rarity === 'all' || i.rarity === rarity)).sort((a, b) => Number(b.quantity > 0) - Number(a.quantity > 0)), [items, set, test, rarity])
   const sel = items.find(i => i.id === open) ?? null, mine = items.filter(i => i.quantity > 0).length, current = sets.find(s => s.key === set)
   const act = (fn: () => Promise<{ ok: boolean; error?: string }>, done: string) => start(async () => {
     const r = await fn().catch(() => ({ ok: false, error: 'The connection dropped. Please try again.' }))
@@ -60,7 +60,7 @@ export function Gallery({ items, sets, initialSet, salvage, upcoming, fitted, lo
     <p className="dim">Collecting is optional and only for fun. It never changes XP or grades.</p>
 
     <Modal open={!!sel} onClose={() => setOpen(null)} title={sel ? isMine ? sel.name : 'Undiscovered' : 'Item'}>{sel && <div className="cg-detail">
-      {preview && fitted ? <CharacterStage {...preview} fitted size="min(100%, 340px)" pixels={340} label={`${sel.name} on your crawler`} />
+      {preview && fitted ? <CharacterStage {...preview} fitted size="min(90%, 320px)" pixels={320} label={`${sel.name} on your crawler`} />
         : <span className="cg-solo"><ContentArt item={sel} size={200} silhouette={!isMine} /></span>}
       <div className="stack"><div className="row"><RarityBadge rarity={sel.rarity} /><span className="chip">{LABEL[sel.state]}</span>{sel.quantity > 1 && <span className="chip">×{sel.quantity}</span>}</div>
         <p>{isMine ? sel.description : sel.state === 'locked' ? 'This one is earned another way: an event, an achievement or your teacher.' : 'Still a mystery. Find it in a Compensation Box, or craft it from salvage.'}</p>

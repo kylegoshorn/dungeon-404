@@ -29,7 +29,10 @@
 .st-undiscovered, .st-locked { border-style: dashed; background: radial-gradient(110% 70% at 50% 18%, color-mix(in srgb, var(--rc) 13%, #181321), #100d18 74%); }
 .cg-card.r-legendary:not(.st-undiscovered, .st-locked), .cg-card.r-mythic:not(.st-undiscovered, .st-locked) { box-shadow: 0 0 22px -8px var(--rc), inset 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent); }
 .cg-card:focus-visible, .cg-set:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.cg-detail { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.cg-detail { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 40px; align-items: center; padding: 6px 10px 14px; }
+.ds-dialog:has(.cg-detail) { inset: 0; margin: auto; width: min(780px, calc(100vw - 32px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px); border: 1px solid #8f74b6; border-radius: 18px; overflow-y: auto; }
+/* A painted frame reaches a little past its box. */
+.cg-detail > .cst { margin: 14px auto; }
 .cg-solo { display: grid; place-items: center; min-height: 240px; }
 .cg-detail .btn { min-height: 52px; }
 .cg-soon { display: grid; gap: 14px; }

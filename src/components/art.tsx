@@ -2,6 +2,7 @@
 // only select art keys and validated colors, so no user text is ever injected into SVG.
 import { svg, paletteHex, RARITY, type Rarity, INK } from '@/lib/art/kit'
 import { paintedArt, crawlerPortraitPath, frameArtPath, backgroundArtPath } from '@/lib/art/painted'
+import './painted.css'
 import { sized } from '@/lib/art/sizes'
 import { isAppearance, recruitSvg } from '@/lib/art/appearance'
 import type { Backdrop } from '@/lib/art/customize'

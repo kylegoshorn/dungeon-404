@@ -13,7 +13,7 @@ export type PortraitAnchors = { head: Anchor | null; face: Anchor | null; neck: 
 type T = [number, number, number, number?] | null
 const a = (t: T): Anchor | null => t && { x: t[0], y: t[1], w: t[2], ...(t[3] ? { tilt: t[3] } : {}) }
 const body = (head: T, face: T, neck: T, back: T, baseX = 50): PortraitAnchors => ({ head: a(head), face: a(face), neck: a(neck), back: a(back), base: { x: baseX, y: 94 } })
-const bust = (head: T, neck: T = [52, 71, 20], back: T = [50, 74, 66]): PortraitAnchors => ({ head: a(head), face: null, neck: a(neck), back: a(back), base: { x: 50, y: 100 }, bust: true })
+const bust = (head: T, neck: T = [52, 71, 20], back: T = [50, 62, 66]): PortraitAnchors => ({ head: a(head), face: null, neck: a(neck), back: a(back), base: { x: 50, y: 100 }, bust: true })
 
 /** Full-body portraits (boy and girl art share a pose; EXCEPTIONS lists where they differ). */
 const BODY: Record<string, PortraitAnchors> = {

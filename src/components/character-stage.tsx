@@ -51,7 +51,7 @@ export function CharacterStage({ fitted, layout = 'card', size = '100%', pixels 
       {path ? <img className="cst-portrait" src={sized(path, pixels)} alt="" decoding="async" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }} />
         : <span className="cst-portrait cst-vector" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }}><Avatar raceArt={look.raceArt} appearance={look.appearance} palette={look.palette} size={pixels} label="" /></span>}
       {c.placed.map(p => <img key={p.slot} data-slot={p.slot} data-item={p.item.id} className={`cst-item cst-${p.layer}`} src={sized(p.src, pixels * p.width / 100)} alt="" decoding="async"
-        style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: `translate(-${p.x}%,-${p.y}%) rotate(${p.rotate}deg)`, transformOrigin: `${p.x}% ${p.y}%` } as CSSProperties} />)}
+        style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: `translate(-${p.x}%,-${p.y}%) rotate(${p.rotate}deg)`, transformOrigin: `${p.x}% ${p.y}%`, ...(p.cut ? { clipPath: `inset(0 0 ${p.cut}% 0)` } : {}) } as CSSProperties} />)}
       {!bare && look.companion && !paintedArt(look.companion.id) && <span className="cst-item cst-companion" data-slot="companion" style={{ zIndex: zOf('companion'), left: '82%', top: '97%', width: '28%', ['--at' as string]: 'translate(-50%,-90%)' }}><ContentArt item={look.companion} size={pixels * 0.28} /></span>}
       {aura && <span className={`cst-sparks aura-${aura.key}`} style={{ zIndex: zOf('foreground'), ['--aura' as string]: aura.color }} />}
     </div>

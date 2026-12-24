@@ -39,6 +39,7 @@ export default async function CrawlerLayout({
   return (
     <WorkspaceShell
       identity={c.s.crawler_name}
+      hide={c.premium.gallery ? undefined : ['/crawler/collection']}
       badges={points ? { '/crawler/identity': { count: points, label: points === 1 ? 'stat point to spend' : 'stat points to spend' } } : undefined}
       controls={
         <>
