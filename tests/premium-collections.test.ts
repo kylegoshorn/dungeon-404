@@ -83,8 +83,8 @@ test('grids load the small copies, one active character loads the full painting'
 })
 
 test('no filter and no layout animation on character, aura, platform, equipment, gallery or loot layers', () => {
-  const css = ['src/components/character-stage.css', 'src/app/crawler/collection/collection.css', 'src/app/teacher/collections/collections.css', 'src/app/crawler/loot/reveal.css', 'src/components/game-art.css', 'src/app/crawler/inventory/looks.css'].map(f => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')] as const)
-  for (const [f, text] of css) assert.doesNotMatch(text, /(^|[;{\s])(-webkit-)?(backdrop-)?filter:/, f)
+  const css = ['src/components/character-stage.css', 'src/components/painted.css', 'src/app/crawler/collection/collection.css', 'src/app/teacher/collections/collections.css', 'src/app/crawler/loot/reveal.css', 'src/components/game-art.css', 'src/app/crawler/inventory/looks.css'].map(f => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')] as const)
+  for (const [f, text] of css) assert.doesNotMatch(text, /(^|[;{\s])(-webkit-)?(backdrop-)?filter:(?!\s*none\s*;)/, f)
   const cine = readFileSync('src/app/crawler/cinematic.css', 'utf8')
   assert.doesNotMatch(cine, /drop-shadow/); assert.doesNotMatch(cine, /\.cx-(portrait|companion|crate|loot)[^{}]*\{[^}]*[;{\s]filter:/)
   const stage = css[0][1]
