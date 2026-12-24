@@ -5,8 +5,8 @@
 // Safari rules (docs/premium-collections/PERFORMANCE.md): plain <img> layers, no filter anywhere, only transform and
 // opacity are animated, movement stops while the stage is off screen and under Reduce Motion.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Avatar, ContentArt, FrameArt, BackgroundArt, type ContentLike } from './art'
-import { crawlerPortraitPath, paintedArt, wornArt } from '@/lib/art/painted'
+import { DrawnPortrait, ContentArt, FrameArt, BackgroundArt, type ContentLike } from './art'
+import { backgroundArtPath, crawlerPortraitPath, frameArtPath, paintedArt, wornArt } from '@/lib/art/painted'
 import { sized } from '@/lib/art/sizes'
 import { compose, zOf, type StageInput } from '@/lib/art/stage/compose'
 import { anchorsFor, portraitId } from '@/lib/art/stage/anchors'
@@ -46,24 +46,26 @@ export function CharacterStage({ fitted, layout = 'card', size = '100%', pixels 
   const c = compose({ portrait: portraitId(path), headwear: look.headwear, accessory: look.accessory, tool: look.tool, artifact: look.artifact, companion: layout === 'card' ? look.companion : null, art: id => { const s = wornArt(id); return s && !lost.includes(s) ? s : undefined }, fitted, layout, raised: !!platform } satisfies StageInput)
   const worn = [look.headwear, look.accessory, ...(fitted ? [look.tool, look.artifact] : []), look.companion].filter(Boolean).map(i => i!.name)
   const image = look.backdrop?.image
+  const here = (path: string | null | undefined) => path && !lost.includes(path) ? path : undefined
+  const auraArt = here(aura?.image), platformArt = here(platform?.image)
   const bare = layout === 'hero'
   return <div ref={box} className={`cst cst-${layout}`} style={{ width: size, ['--ink' as string]: look.border ?? '#7d7692' }} role="img" aria-label={[label ?? 'Crawler', ...worn].join(' · ')}>
     <div className="cst-scene">
       {!bare && <div className={`cst-bg${look.backdrop ? ' scene-' + look.backdrop.key : ''}`} style={{ zIndex: zOf('background') }}>
-        {look.backdrop ? image && <img src={image} alt="" decoding="async" style={{ objectPosition: look.backdrop.align === 'xMidYMax' ? '50% 100%' : '50% 50%' }} /> : <BackgroundArt art={String(look.background?.data?.art ?? '')} id={look.background?.id} />}
+        {look.backdrop ? here(image) && <img src={image!} data-src={image!} onError={() => miss(image!)} alt="" decoding="async" style={{ objectPosition: look.backdrop.align === 'xMidYMax' ? '50% 100%' : '50% 50%' }} /> : <BackgroundArt art={String(look.background?.data?.art ?? '')} id={here(backgroundArtPath(look.background?.id ?? '')) && look.background?.id} onLost={miss} />}
       </div>}
-      {aura && <span className={`cst-aura aura-${aura.key}`} style={{ zIndex: zOf('aura'), left: pct(c.base.x), ['--aura' as string]: aura.color, ['--aura2' as string]: aura.accent }}>{aura.image ? <img src={aura.image} alt="" decoding="async" /> : <><i /><i /></>}</span>}
-      {platform && <span className={`cst-platform${platform.image ? ' is-painted' : ''}`} style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y), ['--plat' as string]: platform.color }}>{platform.image && <img src={platform.image} alt="" decoding="async" />}</span>}
+      {aura && <span className={`cst-aura aura-${aura.key}`} style={{ zIndex: zOf('aura'), left: pct(c.base.x), ['--aura' as string]: aura.color, ['--aura2' as string]: aura.accent }}>{auraArt ? <img src={auraArt} data-src={auraArt} onError={() => miss(auraArt)} alt="" decoding="async" /> : <><i /><i /></>}</span>}
+      {platform && <span className={`cst-platform${platformArt ? ' is-painted' : ''}`} style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y), ['--plat' as string]: platform.color }}>{platformArt && <img src={platformArt} data-src={platformArt} onError={() => miss(platformArt)} alt="" decoding="async" />}</span>}
       {!platform && !bare && <span className="cst-shadow" style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y) }} />}
       {src ? <img key={src} className="cst-portrait" data-src={src} onError={() => miss(src)} src={src} alt="" decoding="async" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }} />
-        : <span className="cst-portrait cst-vector" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }}><Avatar raceArt={look.raceArt} appearance={look.appearance} palette={look.palette} size={pixels} label="" drawn={!!wanted} /></span>}
+        : <span className="cst-portrait cst-vector" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }}><DrawnPortrait raceArt={look.raceArt} appearance={look.appearance} palette={look.palette} /></span>}
       {c.placed.map(p => <img key={p.slot} data-slot={p.slot} data-item={p.item.id} data-src={p.src} onError={() => miss(p.src)} className={`cst-item cst-${p.layer}`} src={sized(p.src, pixels * p.width / 100)} alt="" decoding="async"
         style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: `translate(-${p.x}%,-${p.y}%) rotate(${p.rotate}deg)`, transformOrigin: `${p.x}% ${p.y}%`, ...(p.cut ? { clipPath: `inset(0 0 ${p.cut}% 0)` } : {}) } as CSSProperties} />)}
-      {!bare && look.companion && !paintedArt(look.companion.id) && <span className="cst-item cst-companion" data-slot="companion" style={{ zIndex: zOf('companion'), left: '82%', top: '97%', width: '28%', ['--at' as string]: 'translate(-50%,-90%)' }}><ContentArt item={look.companion} size={pixels * 0.28} /></span>}
+      {!bare && look.companion && !here(paintedArt(look.companion.id)) && <span className="cst-item cst-companion" data-slot="companion" style={{ zIndex: zOf('companion'), left: '82%', top: '97%', width: '28%', ['--at' as string]: 'translate(-50%,-90%)' }}><ContentArt item={look.companion} size={pixels * 0.28} drawn /></span>}
       {aura && <span className={`cst-sparks aura-${aura.key}`} style={{ zIndex: zOf('foreground'), ['--aura' as string]: aura.color }} />}
     </div>
-    {!bare && <span className="cst-frame" style={{ zIndex: zOf('frame') }}><FrameArt art={String(look.frame?.data?.art ?? 'standard-issue')} id={look.frame?.id} palette={look.palette} border={look.border} /></span>}
-    {c.badges.map(b => <span key={b.slot} data-slot={b.slot} data-badge={b.item.id} className={`cst-badge cst-badge-${b.slot}`} style={{ zIndex: zOf('badges') }}><ContentArt item={b.item as ContentLike} size="100%" /></span>)}
+    {!bare && <span className="cst-frame" style={{ zIndex: zOf('frame') }}><FrameArt art={String(look.frame?.data?.art ?? 'standard-issue')} id={here(frameArtPath(look.frame?.id ?? '')) && look.frame?.id} onLost={miss} palette={look.palette} border={look.border} /></span>}
+    {c.badges.map(b => <span key={b.slot} data-slot={b.slot} data-badge={b.item.id} className={`cst-badge cst-badge-${b.slot}`} style={{ zIndex: zOf('badges') }}><ContentArt item={b.item as ContentLike} size="100%" drawn={lost.includes(wornArt(b.item.id) ?? '')} /></span>)}
     {children}
   </div>
 }

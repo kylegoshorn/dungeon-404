@@ -4,7 +4,7 @@ Fictional students only. Emulated Chromium, **not a physical iPad, Mac or projec
 
 Sizes: Mac 1440 × 900, iPad portrait 768 × 1024, iPad landscape 1024 × 768. Made with `scripts/qa/premium-art-capture.mjs`.
 
-81 images.
+84 images.
 
 ## Student screens
 
@@ -39,7 +39,7 @@ Sizes: Mac 1440 × 900, iPad portrait 768 × 1024, iPad landscape 1024 × 768. M
 
 ## Optional extras and fallback
 
-- Aura and platform (off by default): [Inventory, iPad portrait](screenshots/aura-platform-portrait.jpg) · [My Crawler, iPad portrait](screenshots/crawler-aura-portrait.jpg)
+- Aura and platform (off by default): [Inventory, iPad portrait](screenshots/aura-platform-portrait.jpg) · [My Crawler, iPad portrait](screenshots/crawler-aura-portrait.jpg) · [Inventory, iPad landscape](screenshots/aura-platform-landscape.jpg) · [My Crawler, iPad landscape](screenshots/crawler-aura-landscape.jpg)
 - When pictures do not arrive: [drawn character with badges](screenshots/lost-pictures.jpg)
 
 ## Teacher

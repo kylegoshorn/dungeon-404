@@ -1,3 +1,4 @@
+import { PaintedImage } from './painted-image'
 import { LootCrate, type BoxLike } from './game-art'
 import { paintedArt } from '@/lib/art/painted'
 import { sized } from '@/lib/art/sizes'
@@ -7,5 +8,5 @@ export function LootChest({ box, size = 140, state = 'closed', premium }: { box:
   const key = premium && box.id ? box.id.replace(/^box-/, 'chest-') : null
   const src = key ? paintedArt(state === 'open' ? `${key}-open` : key) : undefined
   if (!src) return <LootCrate box={box} size={size} state={state} />
-  return <img className={`lootcrate lootchest is-${state}`} src={sized(src, size)} width={size} height={size} alt={box.name ?? 'Loot container'} decoding="async" />
+  return <PaintedImage className={`lootcrate lootchest is-${state}`} src={sized(src, size)} size={size} alt={box.name ?? 'Loot container'} fallback={<LootCrate box={box} size={size} state={state} />} />
 }
