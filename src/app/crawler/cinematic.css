@@ -120,6 +120,10 @@
   animation: cx-idle 7s ease-in-out infinite;
   margin-bottom: 7%;
 }
+/* The chosen background, framed directly behind the character (the character art is transparent). */
+.cx-window { position: absolute; z-index: 0; left: 50%; bottom: 9%; width: min(90%, clamp(260px, 32vw, 460px)); aspect-ratio: 1; transform: translateX(-50%); border-radius: 28px; border: 3px solid var(--border, var(--world));
+  background-size: cover; background-position: center; box-shadow: 0 0 34px color-mix(in srgb, var(--border, var(--world)) 40%, transparent), inset 0 -60px 60px -30px rgba(5, 6, 12, .75); }
+.cx-window.scene-the-void { background: radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 34% 68%,#cfd8ff,transparent),radial-gradient(2px 2px at 58% 18%,#fff,transparent),radial-gradient(2px 2px at 88% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 24% 88%,#fff,transparent),radial-gradient(ellipse at 70% 45%,#3a1766 0,#140a2e 42%,#04030a 78%); }
 span.cx-portrait .avatar { width: 100% !important; height: 100% !important; }
 .cx-pedestal { position: absolute; z-index: 1; left: 50%; bottom: 2%; width: min(92%, 440px); aspect-ratio: 4 / 1; transform: translateX(-50%); }
 .cx-pedestal i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--world) 70%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--world-glow) 45%, transparent), inset 0 0 30px color-mix(in srgb, var(--world-glow) 30%, transparent); }
@@ -232,6 +236,7 @@ a.cx-inst:hover { border-color: rgba(255, 193, 119, 0.45); }
   .cx-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'id' 'hero' 'inst'; min-height: 0; padding-top: 1.2rem; }
   .cx-hero { min-height: 300px; }
   .cx-portrait { width: min(78vw, 320px); }
+  .cx-window { width: min(84vw, 340px); }
   .cx-companion { right: 0; bottom: 4%; }
   .cx-companion .stack { display: none; }
   .cx-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }

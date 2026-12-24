@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildSegment, enqueue, greeting, orientation, speechify, sentenceCase, sentences, nameFrom, keyFor, HYPE_OPENERS, ORIENTATION, QUEUE_LIMIT, type Segment } from '../src/lib/hall/script.ts'
+import { buildSegment, enqueue, greeting, orientation, speechify, sentenceCase, sentences, nameFrom, keyFor, HYPE_OPENERS, ORIENTATION, QUEUE_LIMIT, mustHear, type Segment } from '../src/lib/hall/script.ts'
 import { LINES, fill } from '../src/lib/content/announcer.ts'
 import * as script from '../src/lib/hall/script.ts'
 
@@ -82,9 +82,19 @@ test('queue: priority order, no repeats, XP deposits merge, and the queue is cap
   assert.equal(enqueue([], [seg('3', 'level', 'L', { level: 2 })], new Set(['level:2'])).length, 0)
   assert.equal(keyFor(item('5', 'loot', 'X')), 'id:5')
   // cap drops the lowest priority first
-  const many = Array.from({ length: 10 }, (_, i) => seg(`e${i}`, 'equip'))
+  const many = Array.from({ length: 10 }, (_, i) => seg(`e${i}`, 'event'))
   q = enqueue([], [...many, seg('a', 'achievement', 'NEW ACHIEVEMENT: A', { achievementId: 'a' })], new Set())
   assert.equal(q.length, QUEUE_LIMIT); assert.equal(q[0].kind, 'achievement')
+})
+
+test('repeated cosmetic changes leave one announcement; Bell Work receipts survive everything', () => {
+  const seg = (id: string, kind: string, payload = {}) => buildSegment(item(id, kind, `${kind} ${id}`, 'Body.', payload))
+  let q: Segment[] = []
+  for (let i = 0; i < 12; i++) q = enqueue(q, [seg(`e${i}`, 'equip'), seg(`c${i}`, 'companion'), seg(`l${i}`, 'loot')], new Set())
+  assert.deepEqual(q.map(s => s.id), ['l11', 'c11', 'e11'], 'the newest of each kind')
+  q = enqueue(q, [seg('b', 'bell-on-time'), seg('x', 'loot-legendary', { rarity: 'legendary' })], new Set())
+  assert.deepEqual(q.map(s => s.id), ['b', 'x', 'l11', 'c11', 'e11'])
+  assert.deepEqual(q.filter(mustHear).map(s => s.id), ['b'], 'Skip all keeps the Bell Work receipt'); assert.ok(mustHear(orientation('A')))
 })
 
 test('daily greetings vary by day and time, and include the crawler name; orientation covers the basics', () => {

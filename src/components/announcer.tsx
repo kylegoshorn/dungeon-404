@@ -170,6 +170,7 @@ export function Announcer({ crawlerName, userKey, seasonKey, hold = false }: { c
           </div>
           <div className="hall-actions">
             <button className="btn xs ghost" aria-label="Skip announcement" onClick={() => hall.skip()}>Skip</button>
+            {s.waiting > 1 ? <button className="btn xs ghost" aria-label="Skip all waiting announcements" onClick={() => hall.skipAll()}>Skip all</button> : null}
             {prefs ? <button className="btn xs ghost" aria-pressed={!prefs.voice} aria-label={prefs.voice ? 'Turn H.A.L.L. voice off' : 'Turn H.A.L.L. voice on'}
               onClick={() => { const v = !prefs.voice; savePrefs({ ...prefs, voice: v }); if (v) hall.unlock() }}>{prefs.voice ? 'Voice on' : 'Voice off'}</button> : null}
           </div>

@@ -14,6 +14,8 @@ import { peekProgress } from '@/lib/ascension/server'
 import { gradingReady } from '@/lib/grading/policy'
 import { weeklyLedger, type StudentWeek } from '@/lib/grading/ledger'
 import { WORLDS } from '@/lib/worlds'
+import { backdropOf, borderOf } from '@/lib/art/customize'
+import { worldImageFor } from '@/lib/crawler-data'
 
 export const metadata = { title: 'Crawler File' }
 
@@ -53,7 +55,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     <div className="stack">
       <Link href={`/teacher?c=${s.classroom_id}`} className="dim">← {s.classroom_name}</Link>
       <div className="panel row" style={{ alignItems: 'flex-start', gap: '1.2rem' }}>
-        <Avatar raceArt={(s.race_data?.art as string) ?? null} appearance={appearanceFromPrefs(s.prefs)} palette={s.palette} frameArt={eqBy.frame?.data?.art} backgroundArt={eqBy.background?.data?.art} headwear={eqBy.headwear as never} accessory={eqBy.accessory as never} size={140} />
+        <Avatar raceArt={(s.race_data?.art as string) ?? null} appearance={appearanceFromPrefs(s.prefs)} palette={s.palette} border={borderOf(s.prefs).color} backdrop={backdropOf(s.prefs, worldImageFor(Number(s.current_floor) || 1))} frameArt={eqBy.frame?.data?.art} backgroundArt={eqBy.background?.data?.art} headwear={eqBy.headwear as never} accessory={eqBy.accessory as never} size={140} />
         <div style={{ flex: 1, minWidth: 260 }}>
           <div className="kicker mono dim">CRAWLER FILE {s.active ? '' : '· DEACTIVATED'}</div>
           <h1 style={{ marginBottom: '.1em' }}>{s.real_name}</h1>

@@ -31,6 +31,22 @@ const saved = (prefs: unknown, kind: LookKind) => (prefs as Record<string, unkno
 /** The saved choice, or the default. An unknown value (a later version, a typo) is treated as the default. */
 export const borderOf = (prefs: unknown): BorderLook => BORDERS.find(b => b.key === saved(prefs, 'border')) ?? BORDERS[0]
 export const sceneOf = (prefs: unknown): SceneLook => SCENES.find(b => b.key === saved(prefs, 'scene')) ?? SCENES[0]
+
+/** What is painted behind the character inside a portrait: a chosen background, or null for the collected backdrop. */
+export type Backdrop = { key: string; image: string | null; align?: string }
+export const BACKDROP_PREF = 'portraitBackdrop'
+/** The background and a collected backdrop share one place, so the one chosen last is worn (`portraitBackdrop`). Crawlers
+ *  from before this rule: a chosen background shows; "Current world" was the untouched default, so theirs stays as it was. */
+export function backdropOf(prefs: unknown, worldImage: string | null | undefined): Backdrop | null {
+  const scene = sceneOf(prefs), last = (prefs as Record<string, unknown> | null | undefined)?.[BACKDROP_PREF]
+  if (last === 'item' || (last !== 'scene' && scene.key === 'world')) return null
+  return backdropFor(scene.key, worldImage)
+}
+export function backdropFor(key: string, worldImage: string | null | undefined): Backdrop | null {
+  const scene = SCENES.find(s => s.key === key) ?? SCENES[0]
+  const image = scene.image ?? (scene.key === 'world' ? worldImage ?? null : null)
+  return image || scene.key === 'the-void' ? { key: scene.key, image, align: scene.key === 'dragons-vault' ? 'xMidYMax' : 'xMidYMid' } : null
+}
 export const looksAfter = (level: number) => [
   ...BORDERS.map(b => ({ label: `Border: ${b.name}`, at: b.level })), ...SCENES.map(b => ({ label: `Background: ${b.name}`, at: b.level })),
 ].filter(l => l.at > level)

@@ -14,8 +14,8 @@ const titles: Record<string, string> = {
   projects: 'Projects',
   rankings: 'Class Rankings',
   season: 'Season Progress',
-  checkpoint: 'Live Checkpoint',
-  broadcast: 'The Broadcast Room',
+  checkpoint: 'Activities',
+  broadcast: 'Song of the Week',
   preferences: 'Settings',
 }
 export default async function CrawlerSection({
@@ -29,9 +29,14 @@ export default async function CrawlerSection({
   let body
   if (section === 'broadcast')
     body = (await BroadcastPanel({ studentId: user.id })) ?? (
-      <StateMessage>No broadcast is available this week.</StateMessage>
+      <StateMessage>No song to rate right now.</StateMessage>
     )
-  else if (section === 'checkpoint') body = <LiveCheckpoint standalone />
+  else if (section === 'checkpoint') body = (
+      <>
+        <LiveCheckpoint standalone />
+        {(await BroadcastPanel({ studentId: user.id })) ?? <Panel title="Song of the Week"><p className="muted">No song to rate right now. Your teacher’s next pick shows up here.</p></Panel>}
+      </>
+    )
   else if (section === 'preferences')
     body = (
       <Panel>

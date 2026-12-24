@@ -287,6 +287,16 @@ export function orientation(name: string): Segment {
 }
 
 // ------------------------------------------------------------------ queue rules
+/** Small cosmetic moments. Doing the same thing again replaces the waiting announcement instead of adding another. */
+const COSMETIC = new Set(['equip', 'companion', 'craft', 'collection', 'loot'])
+/** Moments a student must not lose by skipping everything: Bell Work receipts, and orientation (played once). */
+export const mustHear = (s: Pick<Segment, 'kind'>) => s.kind.startsWith('bell-') || s.kind === 'orientation'
+/** Of several waiting cosmetic announcements of one kind, only the newest is played. All stay in the System Feed. */
+function oncePer(list: Segment[]) {
+  const last = new Map<string, Segment>()
+  for (const s of list) if (COSMETIC.has(s.kind)) last.set(s.kind, s)
+  return list.filter(s => !COSMETIC.has(s.kind) || last.get(s.kind) === s)
+}
 export const QUEUE_LIMIT = 6
 /**
  * Insert new segments into the waiting queue. Rules:
@@ -312,6 +322,7 @@ export function enqueue(queue: Segment[], incoming: Segment[], played: ReadonlyS
     }
     next = [...next.filter(s => s.kind !== 'xp'), merged]
   }
+  next = oncePer(next)
   next = next.map((s, i) => ({ s, i })).sort((a, b) => b.s.priority - a.s.priority || a.i - b.i).map(x => x.s)
   while (next.length > QUEUE_LIMIT) {
     let drop = next.length - 1

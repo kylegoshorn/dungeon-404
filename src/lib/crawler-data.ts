@@ -1,11 +1,16 @@
 import 'server-only'
-import { looksAfter } from './art/customize'
+import { backdropOf, looksAfter } from './art/customize'
+import { paintedArt } from './art/painted'
+import { sceneForFloor, worldForFloor } from './worlds'
 import {currentInstructionalWeek} from './season/server'
 import { getDb, type Row } from './db'
 import { getConfig, raceAvailable, classAvailable, comboDescription, DEFAULT_OWNED } from './game/engine'
 import { levelProgress } from './game/config'
 import { activeQuarter, raceLocked } from './game/race-lock'
 import { studentBoard } from './recognition/leaderboards'
+
+/** The painting for the current world (the "Current world" background). */
+export const worldImageFor = (floor: number) => paintedArt('world-' + worldForFloor(floor).id) ?? sceneForFloor(floor)
 
 export async function getCrawler(userId: string) {
   const db = await getDb()
@@ -23,8 +28,10 @@ export async function getCrawler(userId: string) {
   const [floorRow] = season ? await db.query<{ n: number }>(`select coalesce(max(floor_number), 1)::int as n from floor_states where season_id = $1 and grade = $2 and released`, [season.id, s.campaign_grade]) : [{ n: 1 }]
   const race = s.race_id ? byId.get(s.race_id) ?? null : null
   const klass = s.class_id ? byId.get(s.class_id) ?? null : null
+  const floor = season ? await currentInstructionalWeek(db, season.id, s.campaign_grade, floorRow?.n ?? 1) : 1
+  const worldImage = worldImageFor(floor)
   return {
-    s, cfg, season: season ?? null, floor: season?await currentInstructionalWeek(db,season.id,s.campaign_grade,floorRow?.n??1):1, unopened,
+    s, cfg, season: season ?? null, floor, unopened, worldImage, backdrop: backdropOf(s.prefs, worldImage),
     progress: levelProgress(s.xp, cfg.levelThresholds), race, klass, equipped,
     title: equipped.title?.name ?? klass?.data?.title ?? 'The Unproven',
     combo: comboDescription(race, klass, s.crawler_name.length + (s.level ?? 0)),

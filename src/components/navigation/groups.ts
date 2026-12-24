@@ -196,7 +196,7 @@ export const studentGroups: Group[] = [
   {
     name: 'Entertainment',
     icon: 'radio',
-    items: [['The Broadcast Room', '/crawler/broadcast']],
+    items: [['Song of the Week', '/crawler/broadcast']],
   },
   {
     name: 'Collection',

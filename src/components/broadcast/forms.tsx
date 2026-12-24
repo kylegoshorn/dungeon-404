@@ -4,37 +4,46 @@ import * as hall from '@/lib/client/hall'
 import { useRouter } from 'next/navigation'
 import { rateSongAction, suggestSongAction } from '@/app/actions/broadcast'
 
-export function RateForm({ songId }: { songId: string }) {
+/** The student's one rating for this song. It can be changed until the teacher closes voting. */
+export function RateForm({ songId, title, mine }: { songId: string; title: string; mine: { rating: number; comment: string } | null }) {
   const router = useRouter()
   const [pending, start] = useTransition()
-  const [rating, setRating] = useState(0)
-  const [comment, setComment] = useState('')
-  const [err, setErr] = useState<string | null>(null)
+  const [rating, setRating] = useState(mine?.rating ?? 0)
+  const [comment, setComment] = useState(mine?.comment ?? '')
+  const [saved, setSaved] = useState(mine)
+  const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
   useEffect(() => { hall.hold('music-review-submission', pending); return () => hall.hold('music-review-submission', false) }, [pending])
   useEffect(() => () => hall.hold('music-review-focus', false), [])
+  const same = saved !== null && saved.rating === rating && saved.comment === comment.trim()
   return (
-    <form className="stack" aria-busy={pending} onFocusCapture={() => hall.hold('music-review-focus', true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hall.hold('music-review-focus', false) }} style={{ gap: '.5rem' }} onSubmit={e => {
+    <form className="stack sotw-form" aria-busy={pending} onFocusCapture={() => hall.hold('music-review-focus', true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hall.hold('music-review-focus', false) }} onSubmit={e => {
       e.preventDefault()
-      if (!rating) { setErr('Pick 1 to 5 stars.'); return }
-      if (!confirm(`Submit ${rating}/5? Your verdict is final.`)) { hall.hold('music-review-focus', false); return }
-      start(async () => { const r = await rateSongAction(songId, rating, comment); setErr(r.ok ? null : r.error); router.refresh() })
+      if (pending) return
+      if (!rating) { setMsg({ t: 'Pick 1 to 5 stars first.', err: true }); return }
+      const next = { rating, comment: comment.trim() }
+      start(async () => {
+        const r = await rateSongAction(songId, next.rating, next.comment).catch(() => ({ ok: false as const, error: 'The connection dropped. Please submit again; you still have one rating.' }))
+        if (r.ok) { setSaved(next); setMsg({ t: `Saved: ${next.rating} out of 5 stars for ${title}. You can change it until voting closes.` }) } else setMsg({ t: r.error, err: true })
+        router.refresh()
+      })
     }}>
-      <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="muted" style={{ fontSize: '.85rem' }}>Your rating (one final verdict)</legend>
-        <div className="row" style={{ gap: '.3rem' }}>
+      <fieldset>
+        <legend>{saved ? 'Your rating' : 'How many stars?'}</legend>
+        <div className="sotw-stars">
           {[1, 2, 3, 4, 5].map(n => (
-            <label key={n} className={`chip ${rating >= n ? 'on' : ''}`} style={{ cursor: 'pointer' }}>
-              <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr" />{n} ★
+            <label key={n} className={rating >= n ? 'on' : ''}>
+              <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => { setRating(n); setMsg(null) }} aria-label={`${n} star${n > 1 ? 's' : ''}`} /><span aria-hidden="true">★</span>
             </label>
           ))}
+          <output className="mono">{rating ? `${rating} / 5` : 'Tap a star'}</output>
         </div>
       </fieldset>
       <label className="stack" style={{ gap: '.2rem' }}>
         <span className="muted" style={{ fontSize: '.85rem' }}>Optional note for your teacher ({200 - comment.length} left). Only your teacher reads it.</span>
         <textarea maxLength={200} rows={2} value={comment} onChange={e => setComment(e.target.value)} />
       </label>
-      <div><button className="btn primary" disabled={pending}>Submit verdict</button></div>
-      {err && <p className="notice err" role="status">{err}</p>}
+      <div><button className="btn primary sotw-submit" disabled={pending || same}>{pending ? 'Saving…' : same ? 'Rating saved' : saved ? 'Update Rating' : 'Submit Rating'}</button></div>
+      <p className={msg ? `notice ${msg.err ? 'err' : 'ok'}` : 'sr-only'} role="status">{msg?.t}</p>
     </form>
   )
 }

@@ -53,6 +53,7 @@ export default async function CrawlerLayout({
               appearance={appearanceFromPrefs(c.s.prefs)}
               palette={c.s.palette}
               border={borderOf(c.s.prefs).color}
+              backdrop={c.backdrop}
               frameArt={c.equipped.frame?.data?.art as string}
               backgroundArt={c.equipped.background?.data?.art as string}
               size={42}

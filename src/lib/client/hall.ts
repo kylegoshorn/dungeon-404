@@ -2,7 +2,7 @@
 // H.A.L.L. Monitor's on-air engine: one show at a time, in priority order, spoken with the browser's
 // built-in (free) speech synthesis, captioned line by line. A single module-level instance is shared by
 // every component on the page, so nothing can talk over anything else.
-import { enqueue as queueRules, estimateMs, MOOD_VOICE, type Line, type Segment } from '@/lib/hall/script'
+import { enqueue as queueRules, estimateMs, mustHear, MOOD_VOICE, type Line, type Segment } from '@/lib/hall/script'
 import { scopeFor } from '@/lib/hall/scope'
 import { loadPrefs, play, reducedMotion, unlockAudio } from './sfx'
 
@@ -252,6 +252,13 @@ export function daysAwayAndTouch(now = Date.now()) {
 
 /** Skip the current announcement. */
 export function skip() { abort?.abort() }
+/** Skip this one and everything waiting, except Bell Work receipts. Skipped moments stay in the replay list and the System Feed. */
+export function skipAll() {
+  for (const seg of queue.filter(s => !mustHear(s))) { markPlayed(seg.key); pushHistory(seg) }
+  queue = queue.filter(mustHear)
+  set({})
+  abort?.abort()
+}
 /** Stop talking immediately (used when the voice is turned off or muted). The text stays on screen. */
 export function hush() { synth()?.cancel() }
 /** Ask the announcer to check the feed now (after opening loot or choosing a race/class). */

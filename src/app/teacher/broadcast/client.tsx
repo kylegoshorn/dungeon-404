@@ -83,7 +83,7 @@ export function SongControls({ id, status, votes, initial }: { id: string; statu
         {status === 'published' && <button className="btn" disabled={pending} onClick={() => c('unpublish', 'Moved back to drafts.')}>Unpublish</button>}
         {(status === 'draft' || status === 'published') && <button className="btn primary" disabled={pending} onClick={() => c('open', 'Voting open. Any other open song was closed.')}>Open voting</button>}
         {status === 'open' && <button className="btn primary" disabled={pending} onClick={() => c('close', 'Voting closed. The song is in the archive.')}>Close voting</button>}
-        {status === 'closed' && <button className="btn" disabled={pending} onClick={() => c('reopen', 'Voting reopened. Existing ratings stay final.')}>Reopen voting</button>}
+        {status === 'closed' && <button className="btn" disabled={pending} onClick={() => c('reopen', 'Voting reopened. Existing ratings are kept; students can change theirs until you close voting.')}>Reopen voting</button>}
         <button className="btn" disabled={pending} onClick={() => setEditing(!editing)}>{editing ? 'Cancel edit' : 'Edit details'}</button>
         {status === 'draft' && votes === 0 && <button className="btn" disabled={pending} onClick={() => { if (confirm('Delete this draft?')) act(() => deleteDraftAction(id), 'Draft deleted.') }}>Delete draft</button>}
       </div>

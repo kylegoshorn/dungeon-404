@@ -10,14 +10,22 @@ export const NAME_RULES = '3 to 20 characters: letters, numbers, - or _. Start w
 // Stored ROT13 so the words are not on display in the source. ANYWHERE: refused inside any name. WORD: refused only as
 // a whole word, because it also occurs inside harmless words (class, grape, cocktail).
 const rot = (s: string) => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97))
-const ANYWHERE = rot('shpx fuvg ovgpu phag avttre avttn snttbg juber fyhg cravf intvan qvyqb cbea chffl nffubyr onfgneq jnaxre wvmm znfgheong oybjwbo unaqwbo uragnv pubqr ergneq genaal uvgyre anmv xxx fjnfgvxn ubybpnhfg trabpvqr fhvpvqr greebevfg fpubbyfubbg pbyhzovar zrgu pbpnvar urebva sragnaly znevwhnan jrrq420 zvys betnfz frzra rerpgvba obare grfgvpy fpebghz rwnphyng zbyrfg crqbcuvy cnrqbcuvy encvfg vaprfg ohxxnxr zbgures qhzonff wnpxnff onqnff sngnff qvpxurnq qvcfuvg qrrm yvtzn fhtzn baylsnaf cbeauho').split(' ')
-const WORD = new Set(rot('nff nefr phz gvg gvgf obbo obbof qvpx pbpx encr encrq frk frkl frkhny tnl yrfovna ubzb snt qlxr fcvp puvax tbbx xvxr pbba cnxv jbc ubr ubrf gubg qnza uryy penc cvff nany nahf ahqr ahqrf ubeal fvzc xvyy xvyyre qvr qrnq fgno tha fubbg obzo jrrq incr qeht qehtf orre ibqxn qehax vfvf fgsh jgs yzsnb xlf sx shx spx fug ogpu avt arteb wnc onyyf ahg ahgf cvzc fgevccre oqfz pc fvkglavar').split(' '))
+const ANYWHERE = rot('shpx fuvg ovgpu phag avttre avttn snttbg juber fyhg cravf intvan qvyqb cbea chffl nffubyr onfgneq jnaxre wvmm znfgheong oybjwbo unaqwbo uragnv pubqr ergneq genaal uvgyre anmv xxx fjnfgvxn ubybpnhfg trabpvqr fhvpvqr greebevfg fpubbyfubbg pbyhzovar zrgu pbpnvar urebva sragnaly znevwhnan jrrq420 zvys betnfz frzra rerpgvba obare grfgvpy fpebghz rwnphyng zbyrfg crqbcuvy cnrqbcuvy encvfg vaprfg ohxxnxr zbgures qhzonff wnpxnff onqnff sngnff qvpxurnq qvcfuvg qrrm yvtzn fhtzn baylsnaf cbeauho obbgl ovtnff ovtqvpx ovtpbpx ovtgvgf ovtohgg ovtobbo obbovrf avprnff avprgvgf avprohgg frkl frkgvat ubgfrk ohggubyr ohggurnq ohggsnpr ohggpenpx ohggyvpx ohggcyht ohggpurrx nffyvpx nffung nffjvcr nffsnpr fznegnff wnpxnf xvpxnff xvffzl fhpxzl fhpxvg yvpxzl rngzlnff oybjzr oraqbire fvgbazl fhtneqnqql mnqql gjrex guvpp tlngg fgevcpyho fgevcgrnfr ubbxre cebfgvghg cynlobl baylsna avccyr betvrf guerrfbzr sbercynl srgvfu xvaxl pnzrygbr dhrrs fzrtzn qbhpur cvffbss cvffrq fxnax penpxurnq pbxrurnq zrguurnq fgbare incvat pnaanovf grdhvyn zheqre xvyylbh xvyynyy xvyyzl xvyyure xvyyuvz xvyyhe xvyyrirel fubbghc fubbglbh fgnolbh obzogur obzoguerng unatlbhefrys frysunez xvyyfrys phgzlfrys juvgrcbjre juvgrcevqr urvyu nhfpujvgm tnfpunzore vungr gbjryurnq ornare jrgonpx erqfxva yrfob cuhpx sipx fvkglavar zvxruhag uhtuwnff qrrmahg obsnqrrm ovaynqra bfnznova hanobzo rcfgrva').split(' ')
+const WORD = new Set(rot('nff nefr phz gvg gvgf obbo obbof qvpx pbpx encr encrq frk frkl frkhny tnl yrfovna ubzb snt qlxr fcvp puvax tbbx xvxr pbba cnxv jbc ubr ubrf gubg qnza uryy penc cvff nany nahf ahqr ahqrf ubeal fvzc xvyy xvyyre qvr qrnq fgno tha fubbg obzo jrrq incr qeht qehtf orre ibqxn qehax vfvf fgsh jgs yzsnb xlf sx shx spx fug ogpu avt arteb wnc onyyf ahg ahgf cvzc fgevccre oqfz pc fvkglavar gjng gjngf cevpx cevpxf fynt fyntf ohttre ohgg ohggf obbgvrf oernfg oernfgf gvggl gvggvrf betl crqb urvy ylapu obat obatf oyhagf whhy incre jnax avc avcf qvqql frkv pbpxf qvpxf qvpx nffrf ubbgref gubat gubatf yvatrevr anxrq gbcyrff xvyyf xvyyrq zheqre fgevccre').split(' '))
 /** Names that would pass for staff, the school or the game itself. */
 export const RESERVED_WORD = new Set(['teacher', 'admin', 'administrator', 'moderator', 'mod', 'staff', 'principal', 'counselor', 'mr', 'mrs', 'ms', 'miss', 'hall', 'system', 'support', 'official', 'glimmerdyne', 'everyone', 'anonymous', 'deleted', 'null', 'undefined'])
-const RESERVED_ANYWHERE = ['teacher', 'principal', 'administrator', 'dungeon404', 'noblesville']
+const RESERVED_ANYWHERE = ['teacher', 'principal', 'admin', 'moderator', 'superintendent', 'hallmonitor', 'dungeon404', 'noblesville']
+/** Ordinary words that contain a refused word. They are taken out before looking inside a name. */
+const HARMLESS = ['badminton', 'assassin', 'assist', 'assemble', 'asset', 'shitake', 'therapist', 'something', 'prometh', 'method', 'methane', 'amethyst', 'flamethrower', 'heroine', 'sement', 'zement', 'horsemen', 'retardant', 'poorness', 'schoolmaster']
+const withoutHarmless = (s: string) => HARMLESS.reduce((t, w) => t.replaceAll(w, '.'), s)
 
 const LEET: Record<string, string> = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g' }
 export const letters = (s: string) => s.toLowerCase().replace(/[01345789]/g, d => LEET[d] ?? '').replace(/[^a-z]/g, '')
+/** Other readings of the same letters: s1ut (1 as l), azz (z as s), sh!t is not typeable, phvck (ph as f, v as u). */
+const readings = (name: string) => {
+  const a = letters(name), b = letters(name.replace(/1/g, 'l').replace(/9/g, 'g').replace(/6/g, 'b'))
+  return [a, b].flatMap(v => [v, v.replace(/z/g, 's'), v.replace(/ph/g, 'f'), v.replace(/v/g, 'u'), v.replace(/ph/g, 'f').replace(/v/g, 'u')])
+}
 const single = (s: string) => s.replace(/(.)\1+/g, '$1')
 /** "CoolCat_99" → cool, cat; also the parts between separators, so "a_s_s" and "ASS" are both seen as one word. */
 export function nameWords(name: string): string[] {
@@ -48,8 +56,10 @@ export function checkCrawlerName(name: string, own?: { first?: string | null; in
   // Long numbers are how phone numbers, birthdays and school IDs would get in.
   if ((name.match(/\d/g) ?? []).length > 3) return no('Use at most three numbers. Never use a birthday, phone number or student ID.')
   const flat = letters(name), plain = name.toLowerCase().replace(/[^a-z]/g, ''), words = nameWords(name)
-  if ([flat, single(flat), plain, single(plain)].some(v => ANYWHERE.some(w => v.includes(w))) || words.some(w => WORD.has(w) || WORD.has(single(w)))) return no('That name is not allowed at school. Try a different one.')
-  if (words.some(w => RESERVED_WORD.has(w)) || RESERVED_ANYWHERE.some(w => plain.includes(w) || name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(w))) return no('That name could be mistaken for staff or the game. Try a different one.')
+  const inside = [...new Set([...readings(name), plain].flatMap(v => [v, single(v), v.replace(/(.)\1{2,}/g, '$1$1')]).map(withoutHarmless))]
+  const code = name.replace(/[_-]/g, '').match(/\d+/g)?.some(d => d === '69' || d === '420')
+  if (code || inside.some(v => ANYWHERE.some(w => v.includes(w))) || words.some(w => WORD.has(w) || WORD.has(single(w)))) return no('That name is not allowed at school. Try a different one.')
+  if (words.some(w => RESERVED_WORD.has(w)) || RESERVED_ANYWHERE.some(w => withoutHarmless(plain).includes(w) || withoutHarmless(flat).includes(w) || name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(w) && w === 'dungeon404')) return no('That name could be mistaken for staff or the game. Try a different one.')
   const first = (own?.first ?? '').normalize('NFD').toLowerCase().replace(/[^a-z]/g, ''), initial = (own?.initial ?? '').normalize('NFD').toLowerCase().replace(/[^a-z]/g, '')
   if (first.length >= 2 && (words.includes(first) || words.includes(first + initial) || flat === first || flat === first + initial || (first.length >= 5 && plain.includes(first)))) return no('Do not use your real name. Classmates see this name.')
   return { ok: true }

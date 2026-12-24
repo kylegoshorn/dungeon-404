@@ -17,6 +17,11 @@ body:has(.rv-overlay) .toasts { z-index: 59; }
 .rv-pulse { position: absolute; inset: 20px; border-radius: 50%; border: 2px solid var(--rc); box-shadow: 0 0 40px var(--rg); animation: rv-ping 0.9s ease-out infinite; }
 .rv-signal-text { margin: 0; font: 800 clamp(1rem, 2.6vw, 1.35rem) var(--f-mono, monospace); letter-spacing: 0.18em; text-transform: uppercase; color: var(--rc); text-shadow: 0 0 18px var(--rg); }
 
+/* Skip is a full-size touch target; a double tap must not zoom the iPad. */
+.rv-skip { min-width: 180px; min-height: 52px; touch-action: manipulation; }
+.rv-overlay .btn { touch-action: manipulation; }
+.rv-instant :is(.rv-pulse, .rv-card, .rv-flare, .rv-rays, .rv-sparkles), .rv-instant .rv-card::after { animation: none !important; }
+
 /* reveal */
 .rv-crate { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); opacity: 0.85; }
 .rv-card { position: relative; z-index: 2; display: grid; place-items: center; width: 176px; height: 176px; margin-bottom: 70px; border-radius: 18px; overflow: hidden;

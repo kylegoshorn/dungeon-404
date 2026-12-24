@@ -55,6 +55,10 @@ test('typed crawler names: format, private information, staff names and inapprop
   for (const n of ['Jordan', 'jordanq', 'JordanQ7', 'xX_Jordan_Xx', 'J0rdan', 'TheJordan', 'jordanthegreat']) assert.equal(ok(n), false, n)
   for (const n of ['MrSmith', 'Teacher1', 'TheTeacher', 'H-A-L-L', 'HALL', 'Admin', 'Dungeon404', 'Principal-X']) assert.equal(ok(n), false, n)
   for (const n of ['Sh1tHead', 's_h_i_t', 'FUCKER', 'fuuuck', 'BigAss', 'a_s_s', 'A55', 'KillerBee', 'P0rnStar', 'xXsexyXx', 'nazi99']) assert.equal(ok(n), false, n)
+  // Physical acceptance, December 2026: BigBootyJudy was accepted. Case, separators, digits and run-together words are all covered.
+  for (const n of ['BigBootyJudy', 'bigbootyjudy', 'B1g_B00ty', 'BIG-BOOTY', 'bbooootyy', 'sexybeast', 's1utty', 'azzhole', 'phvck', 'KissMyFeet', 'Fox69', 'Frog6_9', 'Cat_420', 'IHateYou', 'I_Will_Kill_You', 'murderer1', 'BigButt', 'suck-my-toes']) assert.equal(ok(n), false, n)
+  for (const n of ['realadmin', 'Adm1n', 'Teach3r', 'sysAdmin', 'Moderator_7', 'HallMonitor', 'Mr_Fox', 'PrincipalFrog', 'System404']) assert.equal(ok(n), false, n)
+  for (const n of ['BadmintonPro', 'NinjaAssassin', 'SaltWater', 'Torpedo', 'ThornyBush', 'WhiteHat', 'Breastplate', 'PeacockKing', 'Cockatoo', 'MidnightWolf', 'GameMaster', 'SirLancelot', 'Savage_Fox', 'Bass_Player', 'ButterKnife', 'TitanFall', 'Analyst', 'Amethyst', 'Prometheus', 'Heroine', 'Flamethrower', 'Something', 'Horsemen', 'PartyParrot', 'JazzHands', 'Fox68']) assert.ok(ok(n), `${n}: ${JSON.stringify(checkCrawlerName(n, own))}`)
   assert.equal(nameSkeleton('Swift_Fox1'), nameSkeleton('sw1ftf0xl'))
 })
 
@@ -74,6 +78,7 @@ test('a typed name is saved once; look-alikes, classmates and staff are refused;
     const before = await read(); assert.deepEqual([before.username, before.display_name, before.crawler_name], ['Rune_Runner7', 'Rune_Runner7', 'Rune_Runner7'])
     const [teacher] = await db.query<{ id: string }>("select id from app_users where role='teacher' limit 1")
     await assert.rejects(db.tx(q => moderateCrawlerName(q, teacher.id, s.user_id, { name: 'SilverOtter1' })), /taken/)
+    await assert.rejects(db.tx(q => moderateCrawlerName(q, teacher.id, s.user_id, { name: 'BigBootyJudy' })), /not allowed/, 'the same rules for a name the teacher types')
     const { name } = await db.tx(q => moderateCrawlerName(q, teacher.id, s.user_id, { again: true }))
     const after = await read(); assert.equal(after.crawler_name, name); assert.equal(after.username, name); assert.equal(after.real_name, before.real_name, 'the private name never changes')
     assert.deepEqual(await pick('Calm_Harbor'), { tag: 'Calm_Harbor' }, 'allowed to choose once more')

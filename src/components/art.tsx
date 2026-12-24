@@ -3,6 +3,7 @@
 import { svg, paletteHex, RARITY, type Rarity, INK } from '@/lib/art/kit'
 import { paintedArt, crawlerPortraitPath } from '@/lib/art/painted'
 import { isAppearance, recruitSvg } from '@/lib/art/appearance'
+import type { Backdrop } from '@/lib/art/customize'
 import { portraitSvg } from '@/lib/art/portraits'
 import { glyphSvg } from '@/lib/art/glyphs'
 import { companionSvg } from '@/lib/art/companions'
@@ -77,12 +78,23 @@ export type AvatarProps = {
   headwear?: ContentLike | null; accessory?: ContentLike | null; size?: number; label?: string
   /** Avatar appearance preference ('boy' | 'girl'); art only. */
   appearance?: string | null
+  /** A chosen level-unlocked background; replaces the collected backdrop behind the character. */
+  backdrop?: Backdrop | null
 }
 
-/** Layered crawler portrait: background → race portrait → headwear → accessory badge → frame. */
-export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, headwear, accessory, size = 120, label, appearance }: AvatarProps) {
+/** The chosen background, inside the portrait. Drawn first, so the transparent character art always stands in front of it. */
+function backdropSvg(b: Backdrop) {
+  const stars = [[14, 18], [34, 74], [52, 12], [70, 40], [88, 22], [104, 60], [24, 48], [96, 96], [60, 98], [110, 30], [8, 90], [44, 34]]
+  const art = b.image && /^\/art\/[\w./-]+$/.test(b.image)
+    ? `<rect width="120" height="120" fill="#141824"/><image href="${b.image}" width="120" height="120" preserveAspectRatio="${b.align === 'xMidYMax' ? 'xMidYMax' : 'xMidYMid'} slice"/>`
+    : `<rect width="120" height="120" fill="#05030d"/><ellipse cx="78" cy="52" rx="62" ry="46" fill="#5a26a6" opacity=".35"/><ellipse cx="84" cy="48" rx="34" ry="24" fill="#8b4be0" opacity=".3"/>${stars.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 0.9 : 1.4}" fill="#fff"/>`).join('')}`
+  return `<g data-backdrop="${b.key}">${art}<ellipse cx="60" cy="116" rx="46" ry="9" fill="#000" opacity=".4"/></g>`
+}
+
+/** Layered crawler portrait: background → race portrait → frame and border → headwear → accessory badge. */
+export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, backdrop, headwear, accessory, size = 120, label, appearance }: AvatarProps) {
   const color = paletteHex(palette)
-  const bg = (BACKGROUNDS[backgroundArt ?? ''] ?? BACKGROUNDS['holding-cell'])()
+  const bg = backdrop ? backdropSvg(backdrop) : (BACKGROUNDS[backgroundArt ?? ''] ?? BACKGROUNDS['holding-cell'])()
   // Equipment docks preserve independent cosmetics without obscuring nonhuman heads.
   const hat = headwear ? `<g data-slot="headwear" transform="translate(106 12)"><circle cx="12" cy="12" r="14" fill="#1d1730" stroke="${INK}" stroke-width="2.5"/><g transform="translate(1 1) scale(.34)">${glyphSvg(str(headwear.data?.glyph, 'cap'), safeHex(headwear.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const acc = accessory ? `<g transform="translate(98 92)"><circle cx="16" cy="16" r="17" fill="#1d1730" stroke="${INK}" stroke-width="3"/><g transform="translate(2 2) scale(.44)">${glyphSvg(str(accessory.data?.glyph, 'badge'), safeHex(accessory.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''

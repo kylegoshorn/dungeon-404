@@ -6,6 +6,9 @@ import { GameError, audit, activeSeasonId } from './game/engine.ts'
 
 export const STUDENT_TITLE = 'The Broadcast Room'
 export const MAX_COMMENT = 200
+/** Students see a class average only from this many votes: with fewer, one student's rating could be worked out. */
+export const MIN_VOTES_SHOWN = 5
+const shownAverage = (votes: number, avg: number | null) => avg === null || votes < MIN_VOTES_SHOWN ? null : Math.round(avg * 10) / 10
 export const SONG_STATUSES = ['draft', 'published', 'open', 'closed'] as const
 export type SongStatus = typeof SONG_STATUSES[number]
 export const REVIEW_STATUSES = ['new', 'reviewed', 'hidden'] as const
@@ -102,7 +105,7 @@ export type SongAction = typeof SONG_ACTIONS[number]
  * Teacher publishing and voting controls.
  *   publish: draft -> published (students see it, voting not open)   unpublish: published -> draft
  *   open: draft/published -> open (closes any other open song)       close: open -> closed
- *   reopen: closed -> open (only for the current season; existing ratings stay final)
+ *   reopen: closed -> open (only for the current season; existing ratings are kept, and can be changed again)
  */
 export async function songAction(q: Queryable, actorId: string, id: string, action: SongAction) {
   if (!SONG_ACTIONS.includes(action)) throw new GameError('Unknown action')
@@ -165,20 +168,38 @@ export async function currentForStudent(q: Queryable, studentId: string) {
     song: { id: song.id as string, title: song.song_title as string, artist: song.artist as string, year: song.release_year as number | null, videoUrl: song.video_url as string | null, week: song.week_number as number, open: song.status === 'open' },
     mine: mine ? { rating: mine.rating, comment: mine.comment } : null,
     // OASIS shows the running class verdict (average + vote count) to students.
-    votes: agg.n, average: agg.avg === null ? null : Math.round(agg.avg * 10) / 10,
+    votes: agg.n, average: shownAverage(agg.n, agg.avg),
   }
 }
 
-/** OASIS submitThrowbackRating: one final verdict per student per song, only while voting is open. No XP. */
+/** Songs whose voting has closed this season: the student's own rating, and the class average when enough students voted. */
+export async function songHistory(q: Queryable, studentId: string, limit = 8) {
+  const season = await activeSeasonId(q)
+  if (!season) return []
+  await activeStudent(q, studentId)
+  const rows = await q.query<{ id: string; song_title: string; artist: string; week_number: number; mine: number | null; votes: number; avg: number | null }>(`select s.id, s.song_title, s.artist, s.week_number,
+      (select rating from broadcast_ratings r where r.song_id = s.id and r.student_id = $2)::int as mine, x.votes, x.avg
+    from broadcast_songs s cross join lateral (select count(*)::int as votes, avg(rating)::float as avg from broadcast_ratings r where r.song_id = s.id) x
+    where s.season_id = $1 and s.status = 'closed' order by s.closed_at desc nulls last, s.created_at desc limit $3`, [season, studentId, limit])
+  return rows.map(r => ({ id: r.id, title: r.song_title, artist: r.artist, week: r.week_number, mine: r.mine, votes: r.votes, average: shownAverage(r.votes, r.avg) }))
+}
+
+/**
+ * One rating per student per song (primary key), which the student can change until the teacher closes voting. No XP.
+ * The song row is share-locked, so a rating either lands before voting closes or is refused; it can never slip in after.
+ * Changing the note puts it back in the teacher's unread list, unless the teacher hid that student's note.
+ */
 export async function submitRating(q: Queryable, studentId: string, songId: string, ratingRaw: unknown, commentRaw: unknown) {
   const { rating, comment } = validateRating(ratingRaw, commentRaw)
   const st = await activeStudent(q, studentId)
   const season = await activeSeasonId(q)
   const [song] = await q.query<{ status: string; season_id: string }>('select status, season_id from broadcast_songs where id = $1 for share', [songId])
   if (!song || song.status !== 'open' || song.season_id !== season) throw new GameError('Voting is closed for this song.')
-  const [row] = await q.query(`insert into broadcast_ratings(song_id, student_id, rating, comment, classroom_id, grade) values ($1,$2,$3,$4,$5,$6)
-    on conflict (song_id, student_id) do nothing returning song_id`, [songId, studentId, rating, comment, st.classroom_id, st.grade])
-  if (!row) throw new GameError('You already rated this song. One verdict per song.')
+  const [row] = await q.query<{ changed: boolean }>(`insert into broadcast_ratings(song_id, student_id, rating, comment, classroom_id, grade) values ($1,$2,$3,$4,$5,$6)
+    on conflict (song_id, student_id) do update set rating = excluded.rating, comment = excluded.comment, submitted_at = clock_timestamp(),
+      review_status = case when broadcast_ratings.review_status = 'reviewed' and broadcast_ratings.comment <> excluded.comment then 'new' else broadcast_ratings.review_status end
+    returning (xmax <> 0) as changed`, [songId, studentId, rating, comment, st.classroom_id, st.grade])
+  return { rating, changed: row.changed }
 }
 
 export async function suggestionsEnabled(q: Queryable) {

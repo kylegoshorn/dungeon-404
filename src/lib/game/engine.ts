@@ -1,6 +1,6 @@
 // Dungeon 404 game engine. Every function takes a transaction handle and performs authoritative,
 // server-side state changes. Callers are responsible for authorization (see src/lib/auth.ts).
-import { LOOKS, LOOK_PREF, type Look, type LookKind } from '../art/customize.ts'
+import { BACKDROP_PREF, LOOKS, LOOK_PREF, type Look, type LookKind } from '../art/customize.ts'
 import { incident } from './incidents.ts'
 import { syncLifetimeLevel } from '../ascension/server.ts'
 import { activeQuarter, clearRaceLock, raceLocked, saveRaceLock } from './race-lock.ts'
@@ -444,7 +444,8 @@ export async function equip(q: Queryable, studentId: string, slot: EquipSlot, co
     const [own] = await q.query('select 1 from inventory where student_id = $1 and content_id = $2', [studentId, contentId])
     if (!own && !DEFAULT_OWNED.includes(contentId)) throw new GameError('You do not own that collectible yet')
     equipped[slot] = contentId
-    await q.query('update students set equipped = $2::jsonb, updated_at = now() where user_id = $1', [studentId, j(equipped)])
+    // A collected backdrop chosen now is worn instead of the level-unlocked background (lib/art/customize.ts backdropOf).
+    await q.query(`update students set equipped = $2::jsonb, prefs = case when $3::boolean then prefs || jsonb_build_object($4::text, 'item') else prefs end, updated_at = now() where user_id = $1`, [studentId, j(equipped), slot === 'background', BACKDROP_PREF])
     await announce(q, slot === 'companion' ? 'companion' : 'equip', { studentId, vars: { name: item.name } })
   } else {
     delete equipped[slot]
@@ -462,7 +463,7 @@ export async function chooseLook(q: Queryable, studentId: string, kind: LookKind
   if (!look) throw new GameError('Unknown customization')
   const s = await lockStudent(q, studentId)
   if (s.level < look.level) throw new GameError(`${look.name} unlocks at level ${look.level}`)
-  await q.query('update students set prefs = prefs || jsonb_build_object($2::text, $3::text), updated_at = now() where user_id = $1', [studentId, LOOK_PREF[kind], key])
+  await q.query('update students set prefs = prefs || jsonb_build_object($2::text, $3::text) || $4::jsonb, updated_at = now() where user_id = $1', [studentId, LOOK_PREF[kind], key, j(kind === 'scene' ? { [BACKDROP_PREF]: 'scene' } : {})])
   return { kind, key }
 }
 

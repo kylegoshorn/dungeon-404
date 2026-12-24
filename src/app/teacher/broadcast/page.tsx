@@ -18,7 +18,7 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
   const db = await getDb()
   const head = (
     <div className="page-head"><div><div className="kicker">Teacher tool · OASIS Friday Throwback / Music Time Capsule</div><h1>Broadcast Room</h1></div>
-      <p className="muted" style={{ maxWidth: 560 }}>Post a weekly music video, open and close voting, and read private reviews. Students see “{STUDENT_TITLE}” on their dashboard, rate once (1–5) with an optional 200-character note that only teachers read, and then see the class average. Music ratings never award XP.</p></div>
+      <p className="muted" style={{ maxWidth: 560 }}>Post a weekly music video, open and close voting, and read private reviews. Students find the Song of the Week under Activities and on Today. Each student has one rating (1–5) with an optional 200-character note that only teachers read, and can change it until you close voting. They see the class average once five students have voted, never who voted what. Music ratings never award XP.</p></div>
   )
   if (!(await db.tx(q => broadcastReady(q)))) {
     return <div className="stack">{head}<p className="notice warn">The Broadcast Room is not activated on this database yet. It needs migration <code>003_broadcast_room.sql</code>, which is waiting for approval on the hosted database (see HANDOFF.md).</p></div>

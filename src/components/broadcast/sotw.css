@@ -1,0 +1,18 @@
+/* Song of the Week (student card). */
+.sotw-card { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.sotw-cover { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 14px 30px -14px #000; }
+.sotw-card h3 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.8rem); overflow-wrap: anywhere; }
+.sotw-artist { margin: .1rem 0 .5rem; font-size: 1.05rem; color: var(--muted, #b9b2cc); overflow-wrap: anywhere; }
+.sotw-form { gap: .7rem; }
+.sotw-form fieldset { border: 0; padding: 0; margin: 0; }
+.sotw-form legend { font-weight: 700; margin-bottom: .3rem; }
+.sotw-stars { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.sotw-stars label { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .04); cursor: pointer; font-size: 1.9rem; line-height: 1; color: #857d9c; touch-action: manipulation; }
+.sotw-stars label.on { color: #ffd23f; border-color: rgba(255, 210, 63, .6); background: rgba(255, 210, 63, .1); }
+.sotw-stars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sotw-stars label:focus-within { outline: 3px solid #8fe3ff; outline-offset: 2px; }
+.sotw-stars output { margin-left: .5rem; }
+.sotw-submit { min-height: 48px; min-width: 190px; }
+.sotw-history { width: 100%; }
+.sotw-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; }
+@media (max-width: 620px) { .sotw-card { grid-template-columns: 1fr; } .sotw-cover { width: 132px; } }

@@ -14,7 +14,7 @@ import { CompanionQuip } from '@/components/ticker'
 import { paintedArt, crawlerPortraitPath } from '@/lib/art/painted'
 import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { borderOf, sceneOf } from '@/lib/art/customize'
-import { BRAND, sceneForFloor, weekForFloor, worldForFloor } from '@/lib/worlds'
+import { BRAND, weekForFloor, worldForFloor } from '@/lib/worlds'
 
 export const metadata = { title: 'My Crawler' }
 
@@ -47,7 +47,7 @@ export default async function MyCrawler() {
     <div className="cx" style={{ ['--world' as string]: world.accent, ['--world-glow' as string]: world.glow }}>
       {/* ------------------------------------------------------------ stage */}
       <section className="cx-stage" aria-labelledby="cx-name">
-        <div className={'cx-backdrop scene-' + scene.key} aria-hidden="true" style={scene.key === 'the-void' ? undefined : { backgroundImage: `url(${scene.image ?? paintedArt('world-'+world.id) ?? sceneForFloor(c.floor)})`, backgroundPosition: scene.position }} />
+        <div className={'cx-backdrop scene-' + scene.key} aria-hidden="true" style={scene.key === 'the-void' ? undefined : { backgroundImage: `url(${scene.image ?? c.worldImage})`, backgroundPosition: scene.position }} />
         <div className="cx-haze" aria-hidden="true" />
 
         <div className="cx-identity">
@@ -78,6 +78,7 @@ export default async function MyCrawler() {
 
         <figure className="cx-hero" style={{ ['--border' as string]: border.color }} aria-label={`${s.crawler_name}, ${c.race?.name ?? 'crawler'}`}>
           <div className="cx-pedestal" aria-hidden="true"><i /><i /><i /></div>
+          {c.backdrop && <span className={'cx-window scene-' + c.backdrop.key} data-backdrop={c.backdrop.key} aria-hidden="true" style={c.backdrop.image ? { backgroundImage: `url(${c.backdrop.image})`, backgroundPosition: scene.position } : undefined} />}
           {portrait
             ? <img className="cx-portrait" src={portrait} alt="" width={208} height={208} />
             : <span className="cx-portrait"><Avatar size={260} raceArt={raceArt} appearance={appearance} palette={s.palette} label="" /></span>}
@@ -123,7 +124,7 @@ export default async function MyCrawler() {
 
       <section className="me-gear" aria-labelledby="gear-h">
         <header className="cx-head"><h2 id="gear-h">Equipment and cosmetics</h2><Link className="btn xs" href="/crawler/inventory#equipment">Change</Link></header>
-        <div className="me-gear-row"><div className="me-card"><Avatar size={150} raceArt={raceArt} appearance={appearance} palette={s.palette} border={border.color} frameArt={c.equipped.frame?.data?.art as string} backgroundArt={c.equipped.background?.data?.art as string} label="Your portrait" /><small>{border.name} border</small></div>
+        <div className="me-gear-row"><div className="me-card"><Avatar size={150} raceArt={raceArt} appearance={appearance} palette={s.palette} border={border.color} backdrop={c.backdrop} headwear={c.equipped.headwear as ContentLike | undefined} accessory={c.equipped.accessory as ContentLike | undefined} frameArt={c.equipped.frame?.data?.art as string} backgroundArt={c.equipped.background?.data?.art as string} label="Your portrait" /><small>{border.name} border{c.backdrop ? ` · ${scene.name}` : ''}</small></div>
         <ul>{SLOTS.map(([slot, label]) => { const it = c.equipped[slot]; return <li key={slot}><span className="me-gear-art">{it ? <ContentArt item={it as ContentLike} size={56} /> : <em aria-hidden="true">+</em>}</span><span><small>{label}</small><strong>{(it?.name as string) ?? 'None equipped'}</strong></span></li> })}</ul></div>
       </section>
 

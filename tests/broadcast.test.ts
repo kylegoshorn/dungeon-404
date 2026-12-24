@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type { Db, Queryable } from '../src/lib/db.ts'
 import { freshDb } from './helpers.ts'
 import {
-  createSong, songAction, submitRating, currentForStudent, songStats, archive, reviews, setReviewStatus, deleteDraft,
+  createSong, songAction, submitRating, currentForStudent, songHistory, songStats, archive, reviews, setReviewStatus, deleteDraft,
   suggestSong, reviewSuggestion, setSuggestions, suggestionQueue, validateSong, closeSeasonSongs, updateSong, broadcastReady,
 } from '../src/lib/broadcast.ts'
 
@@ -52,12 +52,11 @@ test('publishing and voting lifecycle: one open song per season, opening another
   await tx(q => songAction(q, teacherId, a, 'close'))
 })
 
-test('ratings: one final verdict per student, comment ≤ 200, no XP, active students only', async () => {
+test('ratings: one per student, changeable while voting is open, comment ≤ 200, no XP, active students only', async () => {
   const id = await tx(q => createSong(q, teacherId, { songTitle: 'Rated', artist: 'Band' }, 'open'))
   const [p1, p2] = await pupils(2, 5)
   const xpBefore = (await db.query<{ n: number }>('select count(*)::int n from xp_events'))[0].n
   await tx(q => submitRating(q, p1.user_id, id, 4, '  Great hook  '))
-  await fails(tx(q => submitRating(q, p1.user_id, id, 1, 'changed my mind')), /already rated/)
   await fails(tx(q => submitRating(q, p2.user_id, id, 6, '')), /1 to 5/)
   await fails(tx(q => submitRating(q, p2.user_id, id, 3, 'x'.repeat(201))), /200/)
   const [row] = await db.query<{ rating: number; comment: string }>('select rating, comment from broadcast_ratings where song_id = $1 and student_id = $2', [id, p1.user_id])
@@ -69,10 +68,24 @@ test('ratings: one final verdict per student, comment ≤ 200, no XP, active stu
   await db.query('update app_users set active = true where id = $1', [p2.user_id])
   // Student view: average and vote count, own verdict, never anyone's comment.
   const view = await tx(q => currentForStudent(q, p2.user_id))
-  assert.equal(view?.votes, 1); assert.equal(view?.average, 4); assert.equal(view?.mine, null)
+  assert.equal(view?.votes, 1); assert.equal(view?.average, null, 'one vote would reveal who voted what'); assert.equal(view?.mine, null)
   assert.ok(!JSON.stringify(view).includes('Great hook'), 'comments are teacher-only')
+  // Changing it (also from several devices at once) keeps one row, and a changed note returns to the teacher's unread list.
+  await tx(q => setReviewStatus(q, teacherId, id, [p1.user_id], 'reviewed'))
+  await Promise.all([2, 5, 3].map(n => tx(q => submitRating(q, p1.user_id, id, n, 'Great hook'))))
+  const mine = await db.query<{ rating: number; review_status: string }>('select rating, review_status from broadcast_ratings where song_id = $1 and student_id = $2', [id, p1.user_id])
+  assert.equal(mine.length, 1); assert.equal(mine[0].review_status, 'reviewed', 'only the stars changed')
+  assert.deepEqual(await tx(q => submitRating(q, p1.user_id, id, 2, 'On second thought')), { rating: 2, changed: true })
+  assert.deepEqual((await db.query('select rating, comment, review_status from broadcast_ratings where song_id = $1', [id])), [{ rating: 2, comment: 'On second thought', review_status: 'new' }])
+  await tx(q => setReviewStatus(q, teacherId, id, [p1.user_id], 'hidden')); await tx(q => submitRating(q, p1.user_id, id, 2, 'again'))
+  assert.equal((await db.query<{ s: string }>('select review_status s from broadcast_ratings where song_id = $1', [id]))[0].s, 'hidden', 'a student cannot bring back a note the teacher hid')
+  const more = await pupils(4, 30); for (const p of more) await tx(q => submitRating(q, p.user_id, id, 4, ''))
+  assert.equal((await tx(q => currentForStudent(q, p2.user_id)))?.average, 3.6, 'from five votes the class average is shown')
   await tx(q => songAction(q, teacherId, id, 'close'))
   await fails(tx(q => submitRating(q, p2.user_id, id, 3, '')), /closed/)
+  await fails(tx(q => submitRating(q, p1.user_id, id, 5, '')), /closed/)
+  const past = (await tx(q => songHistory(q, p1.user_id))).find(h => h.id === id)
+  assert.deepEqual([past?.mine, past?.votes, past?.average], [2, 5, 3.6]); assert.ok(!JSON.stringify(past).includes('again'))
 })
 
 test('statistics: overall, by grade and by class, with a 1–5 distribution', async () => {

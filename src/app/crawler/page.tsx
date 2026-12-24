@@ -128,7 +128,7 @@ export default async function Today() {
             </div>
             {d.announcements.length > 1 && <ul className="cx-log">{d.announcements.slice(1, 4).map(a => <li key={a.id as string}>{a.headline as string}</li>)}</ul>}
           </section>
-          <BroadcastPanel studentId={user.id} />
+          <BroadcastPanel studentId={user.id} compact />
         </div>
       </div>
 
