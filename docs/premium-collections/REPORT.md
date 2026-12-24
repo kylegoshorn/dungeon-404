@@ -42,26 +42,24 @@ Item IDs, names, rarities, slots, loot eligibility and odds, prices, salvage, XP
 | Physical iPad checklist | `IPAD_CHECKLIST.md` |
 
 ## 4. Test results
-Fictional data only, on 24 Dec 2026 (UTC), Node 22.
+Fictional data only, on 24 Dec 2026 (UTC), Node 22. "Final code" means after the equipment change.
 
 | Check | Result |
 |---|---|
-| Full tests, PostgreSQL 17 | 695 tests: **664 passed, 1 failed**, 22 skipped, 8 to-do. The failure was a timing check (PIN hashing may not stall the server) while this computer was overloaded: 261 ms. **Run alone it passed 3 of 3**, with stalls of 2–5 ms. The full PostgreSQL suite also passes on GitHub |
-| Full tests, PGlite | 695 tests: **617 passed, 0 failed**, 70 skipped (need PostgreSQL), 8 to-do |
-| Browser checks, Chromium and current WebKit | 98 of 100 passed on the first run. Two teacher checks timed out under overload; each then **passed 3 of 3** on the final code |
-| The same checks with WebKit 18.4 | 48 of 50 passed on the first run. Two student checks timed out under overload; each then **passed 3 of 3** on the final code |
+| Full tests on the final code, PostgreSQL 17 | @@PG@@ |
+| Full tests on the final code, PGlite | @@LITE@@ |
+| GitHub Actions on the final code | @@GH@@ |
 | Premium checks on the final code | **18 of 18**: default, extras and switched-off modes; Chromium, current WebKit and WebKit 18.4 |
-| GitHub Actions on `b691601`, the final code | **Everything passes:** 70 of 70 browser jobs and both full database suites. One job first failed because the browser download hung before any test ran; it passed when run again |
-| Stat points and evolution, both browsers | Pass |
-| Production upgrade and rollback rehearsal (100–102) | **104 of 104**, on fictional data |
-| Backup, restore and deletion rehearsal | **53 of 53**, on fictional data |
-| TypeScript | No errors |
-| Lint | No new findings (217 older ones are listed in `scripts/lint/baseline.json`) |
-| Production build | Succeeds with telemetry disabled |
+| Student and character checks with WebKit 18.4 on the final code | 2 of 2 |
+| All browser checks, before the equipment change | Chromium and current WebKit: 98 of 100 on the first run. WebKit 18.4: 48 of 50. The four timed out while this computer was overloaded, and each then passed 3 of 3 |
+| Stat points and evolution, both browsers | Pass, before the equipment change |
+| Upgrade and rollback rehearsal (100–102); backup, restore and deletion rehearsal | **104 of 104** and **53 of 53**, before the equipment change, which touches no database code |
+| Equipped-painting importer | Self-test passes with invented shapes: undoes a shift, keeps the character unchanged, refuses a different character. **Not yet tried with a real painting** |
+| TypeScript, lint, production build | No errors, no new findings (217 older ones are listed), succeeds with telemetry disabled |
 | Dependency audit | 0 vulnerabilities. No dependency was added or changed |
 | Credential and personal-data scan | Run by the package builder, which refuses to finish on a finding |
 
-**What ran when.** The two full database suites and the first browser runs used the code just before the last fix below. After it, the premium checks, the retries, the related unit tests (23 of 23), the build and all of GitHub's checks ran again.
+**Tests that changed with the design:** the unit and browser tests that expected hats on heads were replaced. The new ones fail if any inventory picture is drawn on any of the portraits, or if a badge covers the face.
 
 ### Faults found and fixed during checking
 | Fault | Fix |
@@ -72,7 +70,7 @@ Fictional data only, on 24 Dec 2026 (UTC), Node 22.
 | The menu still showed the gallery after it was turned off | The link disappears too |
 
 ### Regression coverage
-Every check from the approved checkpoint ran again: registration and sign-in, Morning Setup, Teach Live, Bell Work, XP and undo, Project Help, Live Checkpoints, projector, Timer Studio, Weekly Bell Work Export, race locks, attributes, Ascension, Song of the Week, H.A.L.L., the rehearsal clock, ownership and permissions. No earlier unit test was edited. One browser check was updated for the corrected apostrophe.
+Every check from the approved checkpoint ran again: registration and sign-in, Morning Setup, Teach Live, Bell Work, XP and undo, Project Help, Live Checkpoints, projector, Timer Studio, Weekly Bell Work Export, race locks, attributes, Ascension, Song of the Week, H.A.L.L., the rehearsal clock, ownership and permissions. No unit test from the approved checkpoint was edited. One browser check was updated for the corrected apostrophe.
 
 ## 5. Known limits
 - **Not tested on a physical iPad, projector or school Wi‑Fi.** Browser tests imitate an iPad's size and touch only.
