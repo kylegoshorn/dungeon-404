@@ -2,7 +2,21 @@
 
 Branch `feature/art-production-and-launch-polish`, continued from the approved checkpoint `7319cb1b24bf4861c923f3060589f520dbc359d0`, which is untouched and stays the launch-ready fallback.
 
-**Not merged. Not deployed. Not yet reviewed.** No hosted database access, no real student data, no image credits spent. **No new migrations**: 100–102 are still the only ones waiting. No seasonal loot is active. **No fitted painting exists yet, so real painting validation is pending.** The final commit SHA is the branch head, recorded in the review package's `PACKAGE_INFO.txt`.
+**Independently approved by Gemini at `9f1722bddd315a9dd3ab03c528356fe7df68f74f`.** That commit stays in the branch unchanged. After it comes one focused correction: approved artwork can no longer be overwritten by the importer (`docs/art-production/IMPORTER.md`, "Approved artwork is never overwritten"). The correction itself has not been reviewed yet. Its SHA is the branch head.
+
+**Next step: Kyle uploads the first genuine painting, the Human Viking helmet.** Then follow `docs/art-production/FIRST_PAINTING.md`: import, validate, compare, preview, Kyle's decision, integrate, test. Nothing is integrated without Kyle's yes.
+
+Commit history since the approved starting point, one straight line without merges or rewrites:
+| Commit | What |
+|---|---|
+| `7319cb1b24bf4861c923f3060589f520dbc359d0` | Approved starting point |
+| `e46ca59b2c86e8af6b05d029da023197630df8ce` | Importer, queue, Production Center, preview gallery. **Last change to the website itself** |
+| `435488231c499ad34d5e19c5d7967d0675e0417a` | Guides, repaint guides, browser checks. **All suites ran here** |
+| `e2434092bebfbbf6c32296bc9e9bd056206ac3a1` | Report |
+| `9f1722bddd315a9dd3ab03c528356fe7df68f74f` | Review package contents. **Approved by Gemini** |
+| the next commit | Overwrite protection, its tests, the equip and unequip check, these instructions |
+
+**Not merged. Not deployed.** No hosted database access, no real student data, no image credits spent. **No new migrations**: 100–102 are still the only ones waiting. No seasonal loot is active. **No fitted painting exists yet, so real painting validation is pending.** The final commit SHA is the branch head, recorded in the review package's `PACKAGE_INFO.txt`.
 
 | What | Where |
 |---|---|
@@ -10,13 +24,14 @@ Branch `feature/art-production-and-launch-polish`, continued from the approved c
 | **How to make the artwork in ChatGPT** | `docs/art-production/KIT-START-HERE.md`, and the kit ZIP |
 | Artwork Production Center | `docs/art-production/ART_CENTER.md` |
 | Painting importer | `docs/art-production/IMPORTER.md` |
+| **The first painting, step by step** | `docs/art-production/FIRST_PAINTING.md` |
 | Compatibility matrix and production queue | `docs/art-production/COMPATIBILITY.md`, `QUEUE.md`, `seasons/` |
 | Validation report | `docs/art-production/VALIDATION_REPORT.md` |
 | Before and after | `docs/art-production/SCREENSHOTS.md` |
 | **Launch guides and checklists, with Miller Bell Work** | `docs/launch/README.md` |
 | Independent review | `docs/art-production/GEMINI_REVIEW_PACKAGE.md` |
 
-**Still to do, each needing the teacher:** independent review; the first four helmet paintings; the Mac, iPad and projector checks; the choice between this branch and the approved checkpoint for launch; fresh production preparation; written authorization for the backup, migrations and deployment.
+**Still to do, each needing the teacher:** the first four helmet paintings; the Mac, iPad and projector checks; the choice between this branch and the approved checkpoint for launch; fresh production preparation; written authorization for the backup, migrations and deployment.
 
 ---
 

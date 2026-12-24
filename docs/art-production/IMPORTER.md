@@ -19,6 +19,8 @@ Run from the project folder. The Artwork Production Center has buttons for the f
 
 The file name decides everything: `<character>__<item>.png`, or `<id>.png` for a companion, frame or background. Only names in the [queue](QUEUE.md) are accepted.
 
+Every step for the first painting, ready to copy: `docs/art-production/FIRST_PAINTING.md`.
+
 ## What is checked
 | Check | Limit | If it fails |
 |---|---|---|
@@ -73,5 +75,22 @@ No single check catches everything (the Slime girl passes the color check). Toge
 
 Rejected and staged pictures are never in `public/`, so the website cannot show them. Seasonal pictures can be checked and approved but are not integrated until their season is approved.
 
-## Undo an integrated painting
-Remove its entry from `src/lib/art/stage/equipped-list.ts`. The badge returns. No student loses anything.
+## Approved artwork is never overwritten
+`integrate`, `import`, `approve` and `reject` ask the game itself, not only `status.json`, so a missing or reset `status.json` changes nothing:
+
+| Already there | Result |
+|---|---|
+| The item is in `equipped-list.ts` for this character | Refused |
+| Its picture, back part or small copy is in `public/art/equipped` | Refused |
+| `body.webp`, the character without a hat, which all hats of that character share | Kept. The new hat is added beside it. If the prepared one looks different, refused |
+| `equipped-list.ts` cannot be read | Refused |
+
+The whole batch is checked before the first file is written. If writing fails half way, every new file and the list are put back. There is no option to force it.
+
+## Take a painting out
+Ask Claude. By hand, for one character and one item:
+1. Remove the item from `src/lib/art/stage/equipped-list.ts`. The badge returns at once. No student loses anything.
+2. Delete `<item>.webp` and `<item>-back.webp` in `public/art/equipped/<character>/` and in its `t` folder. Keep `body.webp` while another hat of that character uses it.
+3. Delete the entry in `art-production/status.json`.
+
+Git keeps the old version. Only after all three steps can a new painting for that item be imported.

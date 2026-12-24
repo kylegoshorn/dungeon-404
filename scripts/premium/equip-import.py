@@ -13,7 +13,7 @@ else. Only names in art-production/queue.json are accepted. Refused pictures are
 public/. Outside the repaint area the game always shows the original portrait, whatever the painting looks like there.
 Guide: docs/art-production/IMPORTER.md.
 """
-import argparse, datetime, hashlib, json, os, re, shutil, sys, tempfile
+import argparse, datetime, hashlib, io, json, os, re, shutil, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from equip_common import ART, AT, KEY, ROOT, SIZE, SPEC, area, on_key, owner, portrait, repaint, zone
@@ -247,16 +247,18 @@ def write_report(rows, dry):
         out += [f"## {'PASSED' if r['result'] == 'passed' else 'REJECTED'}: {r['file']}", ''] + [f'- **Problem:** {p}' for p in r['problems']] + [f'- **Look at this:** {w}' for w in r['warnings']] + [f'- {k}: {v}' for k, v in r['facts'].items() if k != 'sha256'] + [f"- {f['path']}: {f['size'][0]} x {f['size'][1]}, {f['kb']} KB" for f in r.get('files', [])] + ['']
     open(os.path.join(d, 'validation.md'), 'w').write('\n'.join(out)); return d
 def run(paths, dry):
-    jobs, status, rows = queue(), load_status(), []; seen = {'names': set(), 'files': {e['source']: n for n, e in status.items() if e.get('source') and e['status'] in ('validated', 'approved')}, 'looks': {n: e['look'] for n, e in status.items() if e.get('look') and e['status'] in ('validated', 'approved')}}
+    jobs, status, rows, reg = queue(), load_status(), [], read_registry()[1]; seen = {'names': set(), 'files': {e['source']: n for n, e in status.items() if e.get('source') and e['status'] in ('validated', 'approved')}, 'looks': {n: e['look'] for n, e in status.items() if e.get('look') and e['status'] in ('validated', 'approved')}}
     for path in collect(paths):
         row, made = examine(path, jobs, seen); rows.append(row); n = row['name']
-        if made and not dry and status.get(n, {}).get('integrated'): made = None; row.update(result='rejected', problems=['This picture is already in the game. Approved artwork is not replaced by an import.'])
+        taken = in_game(jobs[n], status.get(n), reg) if n in jobs else None
+        if made and taken and dry: row['warnings'].append(f'{taken} This picture could not replace it.')
+        if made and taken and not dry: made = None; row.update(result='rejected', problems=[f'{taken} {NEVER}'])
         print(('PASS   ' if made else 'REJECT ') + row['file'], *['\n         ' + p for p in row['problems']], *['\n         Look: ' + w for w in row['warnings']])
         if dry: continue
         if not made:
             os.makedirs(os.path.join(WORK, 'rejected'), exist_ok=True); shutil.copyfile(path, os.path.join(WORK, 'rejected', re.sub(r'[^\w.-]', '_', os.path.basename(path))), follow_symlinks=True) if not os.path.islink(path) else None
             # A bad second try never throws away a painting that was already accepted.
-            if n in jobs and status.get(n, {}).get('status') not in ('validated', 'approved'): status[n] = {'status': 'needs-correction', 'problems': row['problems'], 'at': now()}
+            if n in jobs and not taken and status.get(n, {}).get('status') not in ('validated', 'approved'): status[n] = {'status': 'needs-correction', 'problems': row['problems'], 'at': now()}
             continue
         job, im, files, also, fp = made; stage = os.path.join(WORK, 'staging', n); shutil.rmtree(stage, ignore_errors=True); hashes = {}
         for rel, pic, kb in layers_of(job, files, also, stage): f = os.path.join(stage, 'art', rel); webp(pic, f, kb); hashes[rel] = sha(f)
@@ -270,8 +272,34 @@ def staged(n, e):
         f = os.path.join(WORK, 'staging', n, 'art', rel)
         if not os.path.isfile(f) or os.path.islink(f) or sha(f) != h: sys.exit(f'{n}: the prepared files are missing or changed. Import the painting again.')
         yield rel, f
+NEVER = 'Approved artwork is never overwritten, and nothing was changed. How to take a painting out first: docs/art-production/IMPORTER.md.'
+def read_registry():
+    """The text of equipped-list.ts, and the list in it."""
+    text = open(REGISTRY).read(); m = re.search(r'export const EQUIPPED_LIST: EquippedArt = (\{.*\})\s*$', text, re.S)
+    try: return text, {p: {**own, 'items': own['items']} for p, own in json.loads(m[1]).items()}
+    except (TypeError, ValueError, KeyError, AttributeError): sys.exit('src/lib/art/stage/equipped-list.ts cannot be read, so nobody can tell what is in the game. Nothing was changed.')
+def write_registry(text):
+    with open(REGISTRY + '.new', 'w') as h: h.write(text)
+    os.replace(REGISTRY + '.new', REGISTRY)
+def in_game(job, e, reg):
+    """Why this painting counts as being in the game, or None. The game itself is asked, because status.json can be missing or reset."""
+    if (e or {}).get('integrated'): return 'This picture is already in the game.'
+    if job['type'] == 'object':  # a planned seasonal picture has a preview of the same name; integrate refuses seasons by itself
+        return None if job.get('season') else next((f'public/art/{r} is already in the game.' for r in (f"crawl/{job['name']}.webp", f"crawl/t/{job['name']}.webp") if os.path.lexists(os.path.join(PUBLIC, r))), None)
+    for p in [job['portrait']] + (SPEC[job['portrait']]['also'] if job['slot'] == 'headwear' and job['portrait'] in SPEC else []):
+        if job['item'] in reg.get(p, {}).get('items', {}): return f'equipped-list.ts already has this item for {p}.'
+        for r in (f"equipped/{p}/{t}{job['item']}{b}.webp" for t in ('', 't/') for b in ('', '-back')):
+            if os.path.lexists(os.path.join(PUBLIC, r)): return f'public/art/{r} is already in the game.'
+def same_picture(a, b):
+    """Two files of the character without a hat. Another version of Pillow may save the same picture with slightly different bytes."""
+    if a == b: return True
+    try: x, y = (np.asarray(Image.open(io.BytesIO(q)).convert('RGBA'), float) for q in (a, b))
+    except Exception: return False
+    if x.shape != y.shape: return False
+    d = np.maximum(np.abs(x[..., 3] - y[..., 3]), np.abs(x[..., :3] * x[..., 3:] - y[..., :3] * y[..., 3:]).max(axis=2) / 255); return bool(d.mean() < 1.5 and (d > 32).mean() < .0005)
 def approve(n, by, accept):
-    status = load_status(); e = status.get(n) if n in queue() else None
+    status = load_status(); e = status.get(n) if n in queue() else None; why = in_game(queue()[n], e, read_registry()[1]) if e else None
+    if why: sys.exit(f'{n}: {why} {NEVER}')
     if not e or e['status'] not in ('validated', 'approved'): sys.exit(f'{n}: only a painting that passed the check can be approved.')
     list(staged(n, e))
     if not by.strip(): sys.exit('Say who approved it: --by <name>')
@@ -280,29 +308,56 @@ def approve(n, by, accept):
 def reject(n, why):
     status = load_status()
     if n not in queue(): sys.exit(f'{n}: not in the queue')
-    if status.get(n, {}).get('integrated'): sys.exit(f'{n} is already in the game. Remove its line from src/lib/art/stage/equipped-list.ts first.')
+    why = in_game(queue()[n], status.get(n), read_registry()[1])
+    if why: sys.exit(f'{n}: {why} {NEVER}')
     shutil.rmtree(os.path.join(WORK, 'staging', n), ignore_errors=True); status[n] = {'status': 'needs-correction', 'problems': [why], 'at': now()}; save_status(status); print(f'{n}: needs correction')
-def read_registry():
-    m = re.search(r'= (\{.*\})\s*$', open(REGISTRY).read(), re.S); return json.loads(m.group(1))
 def integrate(names):
-    jobs, status, reg = queue(), load_status(), read_registry()
+    """Everything is checked before the first file is written, for the whole batch. If writing fails half way, all of it is taken back."""
+    if not names: sys.exit('Nothing was named, or nothing is approved and waiting. The game was not changed.')
+    if len(set(names)) != len(names): sys.exit('The same name was given twice. Nothing was changed.')
+    jobs, status, (text, reg), new = queue(), load_status(), read_registry(), {}
     for n in names:
         e = status.get(n)
         if n not in jobs or not e or e['status'] != 'approved' or not e.get('approvedBy'): sys.exit(f'{n}: not approved by a person yet, so it stays out of the game.')
         if jobs[n].get('season'): sys.exit(f'{n}: belongs to a planned collection. Seasonal artwork is not integrated before that season is approved.')
-        if jobs[n]['type'] == 'object' and os.path.exists(os.path.join(PUBLIC, f'crawl/{n}.webp')): sys.exit(f'{n}: a picture with this name is already in the game. Approved artwork is never overwritten.')
-        files = list(staged(n, e))
-        for rel, f in files: to = os.path.join(PUBLIC, rel); os.makedirs(os.path.dirname(to), exist_ok=True); shutil.copyfile(f, to)
+        why = in_game(jobs[n], e, reg)
+        if why: sys.exit(f'{n}: {why} {NEVER}')
+        for rel, f in staged(n, e):
+            data, to = open(f, 'rb').read(), os.path.join(PUBLIC, rel); shared = jobs[n]['type'] == 'equipped' and os.path.basename(rel) == 'body.webp'
+            if hashlib.sha256(data).hexdigest() != e['files'][rel]: sys.exit(f'{n}: the prepared files changed while they were read. Nothing was changed.')
+            if not os.path.realpath(to).startswith(os.path.realpath(PUBLIC) + os.sep) or os.path.islink(to): sys.exit(f'{n}: public/art/{rel} is a link. Nothing was changed.')
+            old = new.get(rel) or (open(to, 'rb').read() if os.path.isfile(to) else None)
+            if old is None and os.path.lexists(to): sys.exit(f'{n}: public/art/{rel} is in the way. Nothing was changed.')
+            if old is None: new[rel] = data
+            elif not shared: sys.exit(f'{n}: public/art/{rel} is already in the game. {NEVER}')
+            elif not same_picture(old, data): sys.exit(f'{n}: the character without a hat (public/art/{rel}), which all hats of this character share, is different from the one in the game. {NEVER}')
         if jobs[n]['type'] == 'equipped':
-            for rel, _ in files:
-                p, f = re.match(r'equipped/([a-z0-9-]+)/([a-z0-9-]+)\.webp$', rel).groups() if '/t/' not in rel else (None, None)
-                if not p: continue
-                own = reg.setdefault(p, {'items': {}})
-                if f == 'body': own['bare'] = True
-                else: own['items'].setdefault(jobs[n]['item'], {})['back' if f.endswith('-back') else 'front'] = True
-        e['integrated'] = True; print(f'{n}: in the game files. Run npm test and look at it before you commit.')
-    head = open(REGISTRY).read().split('export const')[0]; body = json.dumps(dict(sorted(reg.items())), indent=2) if reg else '{}'
-    open(REGISTRY, 'w').write(f'{head}export const EQUIPPED_LIST: EquippedArt = {body}\n'); save_status(status)
+            for rel in e['files']:
+                m = re.match(r'equipped/([a-z0-9-]+)/([a-z0-9-]+)\.webp$', rel)
+                if not m: continue
+                own = reg.setdefault(m[1], {'items': {}})
+                if m[2] == 'body': own['bare'] = True
+                else: own['items'].setdefault(jobs[n]['item'], {})['back' if m[2].endswith('-back') else 'front'] = True
+        e['integrated'] = True
+    made, folders = [], []
+    try:
+        for rel, data in new.items():
+            to = os.path.join(PUBLIC, rel); d = os.path.dirname(to); missing = []
+            while not os.path.isdir(d): missing.append(d); d = os.path.dirname(d)
+            for d in reversed(missing): os.mkdir(d); folders.append(d)
+            with open(to, 'xb') as h: made.append(to); h.write(data)  # 'x': never opens a file that exists
+        if open(REGISTRY).read() != text: raise OSError('equipped-list.ts was changed by something else at the same time')
+        body = json.dumps(dict(sorted(reg.items())), indent=2) if reg else '{}'; write_registry(f"{text.split('export const')[0]}export const EQUIPPED_LIST: EquippedArt = {body}\n")
+        try: save_status(status)
+        except BaseException: write_registry(text); raise
+    except BaseException as x:
+        for f in reversed(made): os.remove(f)
+        for f in (REGISTRY + '.new', os.path.join(WORK, 'status.json.new')):
+            if os.path.exists(f): os.remove(f)
+        for d in reversed(folders):
+            if not os.listdir(d): os.rmdir(d)
+        sys.exit(f'Not integrated: {x or type(x).__name__}. Everything was put back as it was.')
+    for n in names: print(f'{n}: in the game files. Run npm test and look at it before you commit.')
 
 # ---- Self-test
 def pretend(pid, colour=(180, 60, 40)):
@@ -340,4 +395,5 @@ if __name__ == '__main__':
     if o.do == 'reject': reject(o.name, o.why)
     if o.do == 'integrate': integrate([n for n, e in load_status().items() if e['status'] == 'approved' and not e.get('integrated')] if o.all else o.names)
     if o.do == 'status':
-        for n, e in load_status().items(): print(f"{e['status']:18} {n}{'  (in the game)' if e.get('integrated') else ''}")
+        jobs, saved, reg = queue(), load_status(), read_registry()[1]
+        for n in [*saved, *(n for n in jobs if n not in saved and in_game(jobs[n], None, reg))]: print(f"{saved[n]['status'] if n in saved else 'no record':18} {n}{'  (in the game)' if n in jobs and in_game(jobs[n], saved.get(n), reg) else ''}")

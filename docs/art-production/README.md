@@ -8,6 +8,7 @@
 | See what to make, in which order | [QUEUE.md](QUEUE.md) |
 | Look at all artwork on my Mac | [ART_CENTER.md](ART_CENTER.md) |
 | Understand how paintings are checked | [IMPORTER.md](IMPORTER.md) |
+| Bring the first painting in, step by step | [FIRST_PAINTING.md](FIRST_PAINTING.md) |
 | Know which character can wear what | [COMPATIBILITY.md](COMPATIBILITY.md) |
 | Follow the five planned seasons | [seasons/](seasons/) (all hidden) |
 | See iPad speed and safety rules | [PERFORMANCE.md](PERFORMANCE.md) |
