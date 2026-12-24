@@ -34,6 +34,8 @@ export function portraitBox(anchors: PortraitAnchors | null, layout: 'card' | 'h
   const width = anchors?.bust ? 74 : 80
   return { left: (100 - width) / 2, top: anchors?.bust ? 100 - width : round(93 - width * 0.94), width }
 }
+/** On the open stage the companion's speech sits at the right, so the tool floats higher there. */
+const HERO_TOOL = { left: 86, top: 24 }
 const BESIDE = { tool: { left: 84, top: 44, width: 19 }, artifact: { left: 16, top: 44, width: 19 } } as const
 
 export function compose(input: StageInput): Composition {
@@ -57,7 +59,7 @@ export function compose(input: StageInput): Composition {
   }
   if (input.fitted) for (const slot of ['tool', 'artifact'] as const) {
     const item = input[slot], src = item ? input.art(item.id) : undefined
-    if (item && src) placed.push({ layer: 'beside', slot, item, src, ...BESIDE[slot], x: 50, y: 50, rotate: 0 })
+    if (item && src) placed.push({ layer: 'beside', slot, item, src, ...BESIDE[slot], ...(layout === 'hero' && slot === 'tool' ? HERO_TOOL : {}), x: 50, y: 50, rotate: 0 })
   }
   const pet = input.companion, petArt = pet ? input.art(pet.id) : undefined
   if (pet && petArt) placed.push({ layer: 'companion', slot: 'companion', item: pet, src: petArt, left: 80, top: 94, width: 30, x: 50, y: 90, rotate: 0 })

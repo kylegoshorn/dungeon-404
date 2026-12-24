@@ -41,8 +41,8 @@ export function RarityTile({ rarity, children, size }: { rarity?: string | null;
 }
 
 /** Race portrait for an appearance; see crawlerPortraitPath for the fallback order. art null = no race yet. */
-function portraitLayer(art: string | null | undefined, color: string, appearance?: string | null, size = 120) {
-  const path = sized(crawlerPortraitPath(art, appearance), size)
+function portraitLayer(art: string | null | undefined, color: string, appearance?: string | null, size = 120, drawn = false) {
+  const path = drawn ? undefined : sized(crawlerPortraitPath(art, appearance), size)
   if (!path) return !art && isAppearance(appearance) ? recruitSvg(appearance, color) : portraitSvg(art ?? 'human', color)
   return `<image href="${path}" width="120" height="120"/><path d="M6 114h25" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`
 }
@@ -93,6 +93,8 @@ export type AvatarProps = {
   appearance?: string | null
   /** A chosen level-unlocked background; replaces the collected backdrop behind the character. */
   backdrop?: Backdrop | null
+  /** Always the drawn portrait, for when its painting did not load. */
+  drawn?: boolean
 }
 
 /** The chosen background, inside the portrait. Drawn first, so the transparent character art always stands in front of it. */
@@ -124,14 +126,14 @@ export function BackgroundArt({ art, id }: { art: string; id?: string }) {
 }
 
 /** Layered crawler portrait: background → race portrait → frame and border → headwear → accessory badge. */
-export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, backdrop, headwear, accessory, size = 120, label, appearance }: AvatarProps) {
+export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, backdrop, headwear, accessory, size = 120, label, appearance, drawn }: AvatarProps) {
   const color = paletteHex(palette)
   const bg = backdrop ? backdropSvg(backdrop) : (BACKGROUNDS[backgroundArt ?? ''] ?? BACKGROUNDS['holding-cell'])()
   // Equipment docks preserve independent cosmetics without obscuring nonhuman heads.
   const hat = headwear ? `<g data-slot="headwear" transform="translate(106 12)"><circle cx="12" cy="12" r="14" fill="#1d1730" stroke="${INK}" stroke-width="2.5"/><g transform="translate(1 1) scale(.34)">${glyphSvg(str(headwear.data?.glyph, 'cap'), safeHex(headwear.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const acc = accessory ? `<g transform="translate(98 92)"><circle cx="16" cy="16" r="17" fill="#1d1730" stroke="${INK}" stroke-width="3"/><g transform="translate(2 2) scale(.44)">${glyphSvg(str(accessory.data?.glyph, 'badge'), safeHex(accessory.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const frame = frameSvg(frameArt, color, border)
-  const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance, size)}</g></g>${frame}${hat}${acc}`, '0 0 140 140')
+  const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance, size, drawn)}</g></g>${frame}${hat}${acc}`, '0 0 140 140')
   return <Svg size={size} className="avatar" label={(label ?? 'Crawler portrait') + (headwear ? ' · Headwear: '+headwear.name : '') + (accessory ? ' · Accessory: '+accessory.name : '')} html={html} />
 }
 
