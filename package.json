@@ -22,7 +22,10 @@
     "art:library": "node --experimental-strip-types scripts/art-library.ts",
     "students:retention": "node --experimental-strip-types scripts/student-records.ts",
     "backup": "bash scripts/d404-backup.sh backup",
-    "art:review": "node scripts/build-art-studio.mjs"
+    "art:review": "node scripts/build-art-studio.mjs",
+    "art:center": "node --experimental-strip-types tools/art-center/server.ts",
+    "art:queue": "node --experimental-strip-types scripts/premium/art-production.ts",
+    "art:kit": "python3 scripts/premium/equip-guides.py"
   },
   "engines": {
     "node": "22.x"

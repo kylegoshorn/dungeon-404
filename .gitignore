@@ -21,3 +21,12 @@ qa-artifacts/
 review-package/
 scripts/qa/.local/
 __pycache__/
+
+# Artwork production work folder (scripts/premium/equip-import.py): pictures stay local, decisions are committed
+art-production/inbox/
+art-production/staging/
+art-production/rejected/
+art-production/reports/
+art-production/kit/
+art-production/*.zip
+art-production/app/

@@ -7,13 +7,15 @@
 //   <item id>.webp      the part in front of the character
 //   <item id>-back.webp the part behind the character (the far side of a cape, wings)
 // Item pictures use one shared canvas, a little larger than the portrait, so tall hats and wings have room (CANVAS).
-// scripts/premium/equip-import.py makes and checks these files. How to order the paintings: docs/premium-collections/equipped-pilot/.
+// scripts/premium/equip-import.py makes and checks these files. How to order the paintings: docs/art-production/README.md.
+import { EQUIPPED_LIST } from './equipped-list.ts'
+
 export type EquippedItem = { front?: true; back?: true }
 export type EquippedPortrait = { bare?: true; items: Readonly<Record<string, EquippedItem>> }
 export type EquippedArt = Readonly<Record<string, EquippedPortrait>>
 
-/** Empty until paintings are made and approved. Adding a line here is what puts a painting on a character. */
-export const EQUIPPED: EquippedArt = {}
+/** What is painted onto which character. The importer writes the list (equipped-list.ts); it is empty until paintings are made and approved. */
+export const EQUIPPED: EquippedArt = EQUIPPED_LIST
 
 /** The item canvas compared with the portrait, in portrait widths: a 768 px portrait sits at (128, 224) on a 1024 px canvas. */
 export const CANVAS = { left: -128 / 768, top: -224 / 768, width: 1024 / 768 } as const

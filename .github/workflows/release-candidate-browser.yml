@@ -4,7 +4,7 @@ name: January release candidate browser QA
 # cookies are Secure. No secrets, no hosted database, no deployment.
 on:
   push:
-    branches: [feature/january-release-candidate, feature/classroom-experience-launch, feature/final-classroom-rpg-experience, feature/premium-art-and-collections]
+    branches: [feature/january-release-candidate, feature/classroom-experience-launch, feature/final-classroom-rpg-experience, feature/premium-art-and-collections, feature/art-production-and-launch-polish]
   workflow_dispatch:
 permissions:
   contents: read

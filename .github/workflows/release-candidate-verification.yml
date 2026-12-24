@@ -3,7 +3,7 @@ name: January release candidate verification
 # database, no deployment. Every test step runs under `env -i` so no runner variable (and no credential) leaks in.
 on:
   push:
-    branches: [feature/january-release-candidate, feature/classroom-experience-launch, feature/final-classroom-rpg-experience, feature/premium-art-and-collections]
+    branches: [feature/january-release-candidate, feature/classroom-experience-launch, feature/final-classroom-rpg-experience, feature/premium-art-and-collections, feature/art-production-and-launch-polish]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           test -z "${DATABASE_URL:-}" && test -z "${VERCEL:-}" && test ! -e .data
           for f in .env .env.local .env.production .env.production.local; do test ! -e "$f"; done
-          node -e "const g=require('./vercel.json').git.deploymentEnabled;const need=['feature/classroom-acceptance-tests','feature/student-ipad-p2','feature/morning-setup','feature/teach-live','feature/unified-teacher-cockpit','feature/auth-p2f-implementation','feature/ascension-release-readiness','feature/january-release-candidate','feature/classroom-experience-launch'];const bad=need.filter(b=>g[b]!==false);if(bad.length){console.error('deployment opt-out missing:',bad);process.exit(1)}console.log('opt-outs ok:',need.length)"
+          node -e "const g=require('./vercel.json').git.deploymentEnabled;const need=['feature/classroom-acceptance-tests','feature/student-ipad-p2','feature/morning-setup','feature/teach-live','feature/unified-teacher-cockpit','feature/auth-p2f-implementation','feature/ascension-release-readiness','feature/january-release-candidate','feature/classroom-experience-launch','feature/final-classroom-rpg-experience','feature/premium-art-and-collections','feature/art-production-and-launch-polish'];const bad=need.filter(b=>g[b]!==false);if(bad.length){console.error('deployment opt-out missing:',bad);process.exit(1)}console.log('opt-outs ok:',need.length)"
       - run: npm ci --no-audit --no-fund
       - name: Production dependency audit (fails on high or critical)
         run: npm audit --omit=dev --audit-level=high
@@ -37,6 +37,27 @@ jobs:
         run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npm run typecheck
       - name: Production build (telemetry disabled)
         run: env -i PATH="$PATH" HOME="$HOME" NEXT_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 npm run build
+
+  artwork-importer:
+    # The painting importer needs Pillow and NumPy, which the other jobs do not install (there its tests are skipped).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet --break-system-packages pillow numpy
+      - name: Importer, queue and compatibility tests (invented pictures only)
+        run: |
+          set -euo pipefail
+          env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types --test tests/art-importer.test.ts tests/art-production.test.ts | tee importer.tap
+          grep -q '^# fail 0$' importer.tap && grep -q '^# skipped 0$' importer.tap
+      - name: The written queue matches the source
+        run: env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types scripts/premium/art-production.ts --check
 
   postgres-full:
     runs-on: ubuntu-24.04

@@ -13,6 +13,7 @@ import { anchorsFor, portraitId } from '@/lib/art/stage/anchors'
 import { RARITY, type Rarity } from '@/lib/art/kit'
 import { AURAS, PLATFORMS } from '@/lib/art/stage/effects'
 import type { Backdrop } from '@/lib/art/customize'
+import type { EquippedArt } from '@/lib/art/stage/equipped'
 import './character-stage.css'
 
 export type StageLook = {
@@ -21,11 +22,11 @@ export type StageLook = {
   headwear?: ContentLike | null; accessory?: ContentLike | null; tool?: ContentLike | null; artifact?: ContentLike | null; companion?: ContentLike | null
   aura?: string | null; platform?: string | null
 }
-type Props = StageLook & { layout?: 'card' | 'hero'; size?: number | string; /** Displayed width in CSS pixels, to pick the right file size. */ pixels?: number; label?: string; /** Another painting of the same crawler, for example an evolution stage. */ portrait?: string; children?: ReactNode }
+type Props = StageLook & { layout?: 'card' | 'hero'; size?: number | string; /** Displayed width in CSS pixels, to pick the right file size. */ pixels?: number; label?: string; /** Another painting of the same crawler, for example an evolution stage. */ portrait?: string; /** Preview tools only: paintings that are not in the game yet. */ equipped?: EquippedArt; children?: ReactNode }
 
 const ringOf = (i: { rarity?: string | null }) => (RARITY[i.rarity as Rarity] ?? RARITY.common).color
 const pct = (n: number) => `${n}%`
-export function CharacterStage({ layout = 'card', size = '100%', pixels = 360, label, portrait: own, children, ...look }: Props) {
+export function CharacterStage({ layout = 'card', size = '100%', pixels = 360, label, portrait: own, equipped, children, ...look }: Props) {
   const box = useRef<HTMLDivElement>(null)
   // Pictures that did not arrive (weak Wi-Fi). The character falls back to its other file size, then to the drawn portrait;
   // a lost item falls back to its badge. Nobody ever sees an empty stage.
@@ -45,8 +46,8 @@ export function CharacterStage({ layout = 'card', size = '100%', pixels = 360, l
   const aura = AURAS.find(a => a.key === look.aura && a.key !== 'none')
   // A shoulders-up portrait has no feet to stand on, so it shows no platform.
   const platform = anchorsFor(portraitId(path) ?? '')?.bust ? undefined : PLATFORMS.find(p => p.key === look.platform && p.key !== 'none')
-  const c = compose({ portrait: portraitId(path), headwear: look.headwear, accessory: look.accessory, tool: look.tool, artifact: look.artifact, companion: layout === 'card' ? look.companion : null, art: paintedArt, usable: s => !lost.includes(s), layout, raised: !!platform } satisfies StageInput)
-  const src = c.body ?? plain
+  const c = compose({ portrait: portraitId(path), headwear: look.headwear, accessory: look.accessory, tool: look.tool, artifact: look.artifact, companion: layout === 'card' ? look.companion : null, art: paintedArt, equipped, usable: s => !lost.includes(s), layout, raised: !!platform } satisfies StageInput)
+  const src = c.body ? sized(c.body, pixels) : plain
   const worn = [look.headwear, look.accessory, look.tool, look.artifact, look.companion].filter(Boolean).map(i => i!.name)
   const image = look.backdrop?.image
   const here = (path: string | null | undefined) => path && !lost.includes(path) ? path : undefined
@@ -60,10 +61,10 @@ export function CharacterStage({ layout = 'card', size = '100%', pixels = 360, l
       {aura && <span className={`cst-aura aura-${aura.key}`} style={{ zIndex: zOf('aura'), left: pct(c.base.x), ['--aura' as string]: aura.color, ['--aura2' as string]: aura.accent }}>{auraArt ? <img src={auraArt} data-src={auraArt} onError={() => miss(auraArt)} alt="" decoding="async" /> : <><i /><i /></>}</span>}
       {platform && <span className={`cst-platform${platformArt ? ' is-painted' : ''}`} style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y), ['--plat' as string]: platform.color }}>{platformArt && <img src={platformArt} data-src={platformArt} onError={() => miss(platformArt)} alt="" decoding="async" />}</span>}
       {!platform && !bare && <span className="cst-shadow" style={{ zIndex: zOf('platform'), left: pct(c.base.x), top: pct(c.base.y) }} />}
-      {src ? <img key={src} className="cst-portrait" data-src={src} onError={() => miss(src)} src={src} alt="" decoding="async" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }} />
+      {src ? <img key={src} className="cst-portrait" data-src={c.body ?? src} onError={() => miss(c.body ?? src)} src={src} alt="" decoding="async" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }} />
         : <span className="cst-portrait cst-vector" style={{ zIndex: zOf('portrait'), left: pct(c.portrait.left), top: pct(c.portrait.top), width: pct(c.portrait.width) }}><DrawnPortrait raceArt={look.raceArt} appearance={look.appearance} palette={look.palette} /></span>}
       {c.placed.map(p => p.layer === 'floating' ? <span key={p.slot} className="cst-item cst-floating" style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: 'translate(-50%,-50%)', ['--rc' as string]: ringOf(p.item) }}><i /><img data-slot={p.slot} data-item={p.item.id} data-src={p.src} onError={() => miss(p.src)} src={p.src} alt="" decoding="async" /></span>
-        : <img key={p.src} data-slot={p.slot} data-item={p.item.id} data-src={p.src} onError={() => miss(p.src)} className={`cst-item cst-${p.layer}`} src={p.layer === 'companion' ? sized(p.src, pixels * p.width / 100) : p.src} alt="" decoding="async"
+        : <img key={p.src} data-slot={p.slot} data-item={p.item.id} data-src={p.src} onError={() => miss(p.src)} className={`cst-item cst-${p.layer}`} src={sized(p.src, p.layer === 'companion' ? pixels * p.width / 100 : pixels)} alt="" decoding="async"
         style={{ zIndex: zOf(p.layer), left: pct(p.left), top: pct(p.top), width: pct(p.width), ['--at' as string]: `translate(-${p.x}%,-${p.y}%)` } as CSSProperties} />)}
       {!bare && look.companion && !here(paintedArt(look.companion.id)) && <span className="cst-item cst-companion" data-slot="companion" style={{ zIndex: zOf('companion'), left: '82%', top: '97%', width: '28%', ['--at' as string]: 'translate(-50%,-90%)' }}><ContentArt item={look.companion} size={pixels * 0.28} drawn /></span>}
       {aura && <span className={`cst-sparks aura-${aura.key}`} style={{ zIndex: zOf('foreground'), ['--aura' as string]: aura.color }} />}

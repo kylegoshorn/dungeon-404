@@ -1,6 +1,6 @@
 // Where the body parts are on each painted portrait, as percentages of the portrait image (0–100 from the top left).
 // `base` and `bust` place the character on its stage. The rest is measurement for ordering equipped paintings
-// (docs/premium-collections/equipped-pilot/); it is never used to stick an inventory picture onto a character.
+// (docs/art-production/); it is never used to stick an inventory picture onto a character.
 //
 //   head  the line a hat rests on: x, y = the middle of that line, w = how wide the head is there, tilt in degrees
 //   face  the eyes: x, y = the middle between them, w = the width glasses should have

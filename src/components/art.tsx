@@ -4,6 +4,7 @@ import { svg, paletteHex, RARITY, type Rarity, INK } from '@/lib/art/kit'
 import { paintedArt, crawlerPortraitPath, frameArtPath, backgroundArtPath } from '@/lib/art/painted'
 import './painted.css'
 import { PaintedImage } from './painted-image'
+import { SafeSvg, type Swap } from './safe-svg'
 import { sized } from '@/lib/art/sizes'
 import { isAppearance, recruitSvg } from '@/lib/art/appearance'
 import type { Backdrop } from '@/lib/art/customize'
@@ -47,6 +48,16 @@ function portraitLayer(art: string | null | undefined, color: string, appearance
   if (!path) return !art && isAppearance(appearance) ? recruitSvg(appearance, color) : portraitSvg(art ?? 'human', color)
   return `<image href="${path}" width="120" height="120"/><path d="M6 114h25" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`
 }
+
+/** What the browser shows when the paintings in a small portrait do not arrive: the other file size, then the drawing. */
+function portraitSwaps(art: string | null | undefined, color: string, appearance: string | null | undefined, size: number): Swap[] {
+  const full = crawlerPortraitPath(art, appearance), path = sized(full, size)
+  if (!full || !path) return []
+  const from = portraitLayer(art, color, appearance, size), drawn = portraitLayer(art, color, appearance, size, true), again = from.replace(path, full)
+  return path === full ? [{ src: path, from, to: drawn }] : [{ src: path, from, to: again }, { src: full, from: again, to: drawn }]
+}
+const SafeArt = ({ html, swaps, size, className, label }: { html: string; swaps: Swap[]; size: number | string; className?: string; label?: string }) =>
+  swaps.length ? <SafeSvg html={html} swaps={swaps} className={`art ${className ?? ''}`} style={{ width: size, height: size }} label={label} /> : <Svg size={size} className={className} label={label} html={html} />
 
 /** A painting nobody has found yet: its shape in one flat color. A CSS mask, not a filter, so grids stay light in Safari. */
 function Silhouette({ src, size, scene }: { src: string; size: number | string; scene?: boolean }) {
@@ -136,7 +147,9 @@ export function Avatar({ raceArt, palette, border, frameArt, backgroundArt, back
   const acc = accessory ? `<g transform="translate(98 92)"><circle cx="16" cy="16" r="17" fill="#1d1730" stroke="${INK}" stroke-width="3"/><g transform="translate(2 2) scale(.44)">${glyphSvg(str(accessory.data?.glyph, 'badge'), safeHex(accessory.data?.color, '#8b5cf6'), '#ffd23f')}</g></g>` : ''
   const frame = frameSvg(frameArt, color, border)
   const html = svg(`<defs><clipPath id="avclip"><rect x="10" y="10" width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#avclip)"><g transform="translate(10 10)">${bg}${portraitLayer(raceArt, color, appearance, size)}</g></g>${frame}${hat}${acc}`, '0 0 140 140')
-  return <Svg size={size} className="avatar" label={(label ?? 'Crawler portrait') + (headwear ? ' · Headwear: '+headwear.name : '') + (accessory ? ' · Accessory: '+accessory.name : '')} html={html} />
+  const image = backdrop?.image && bg.match(/<image [^>]*>/)?.[0]
+  const swaps = [...portraitSwaps(raceArt, color, appearance, typeof size === 'number' ? size : 120), ...(image ? [{ src: backdrop!.image!, from: image, to: '' }] : [])]
+  return <SafeArt size={size} className="avatar" swaps={swaps} label={(label ?? 'Crawler portrait') + (headwear ? ' · Headwear: '+headwear.name : '') + (accessory ? ' · Accessory: '+accessory.name : '')} html={html} />
 }
 
 /** The drawn character alone, without a frame or background, for when no painting is available. */
@@ -145,7 +158,7 @@ export function DrawnPortrait({ raceArt, palette, appearance }: { raceArt?: stri
 }
 
 export function Portrait({ raceArt, palette = 'violet', size = 96, appearance }: { raceArt: string | null; palette?: string; size?: number; appearance?: string | null }) {
-  return <Svg size={size} html={svg(`<rect width="120" height="120" rx="18" fill="#241d33"/>${portraitLayer(raceArt, paletteHex(palette), appearance, size)}`, '0 0 120 120')} />
+  return <SafeArt size={size} swaps={portraitSwaps(raceArt, paletteHex(palette), appearance, size)} html={svg(`<rect width="120" height="120" rx="18" fill="#241d33"/>${portraitLayer(raceArt, paletteHex(palette), appearance, size)}`, '0 0 120 120')} />
 }
 
 export function SystemFace({ expression = 'smug', size = 120, accent }: { expression?: string; size?: number; accent?: string }) {
