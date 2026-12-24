@@ -5,6 +5,10 @@ import '../inventory/looks.css'
 import { requireStudent } from '@/lib/auth'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
 import { Avatar, ContentArt, Glyph, type ContentLike } from '@/components/art'
+import { CharacterAttributes } from './attributes'
+import { getDb } from '@/lib/db'
+import { ascensionReady, ownProgress } from '@/lib/ascension/server'
+import { raceBase } from '@/lib/ascension/race-attributes'
 import { Keycard, LootCrate, type KeycardKind } from '@/components/game-art'
 import { CompanionQuip } from '@/components/ticker'
 import { paintedArt, crawlerPortraitPath } from '@/lib/art/painted'
@@ -25,6 +29,8 @@ export default async function MyCrawler() {
   const startPrefs = (c.s.prefs ?? {}) as Record<string, unknown>
   if (startPrefs.createCharacter === true && startPrefs.onboarding === 'pending') redirect('/crawler/welcome')
   const d = await getDashboard(c)
+  const db = await getDb()
+  const progress = (await ascensionReady(db)) ? await db.tx(q => ownProgress(q, user)) : null
   const s = c.s
   const week = weekForFloor(c.floor), world = worldForFloor(c.floor)
   const raceArt = (c.race?.data?.art as string) ?? null
@@ -64,7 +70,8 @@ export default async function MyCrawler() {
             </div>
           </div>
           <div className="cx-actions">
-            <Link className="btn sm primary" href="/crawler/character">Race, class and look</Link>
+            {progress && <Link className={'btn sm' + (progress.unspent ? ' primary' : '')} href="#attributes">{progress.unspent ? `Allocate Stat Points · ${progress.unspent}` : 'Attributes'}</Link>}
+            <Link className={'btn sm' + (progress?.unspent ? '' : ' primary')} href="/crawler/character">Race, class and look</Link>
             <Link className="btn sm" href="/crawler/inventory#equipment">Customize</Link>
           </div>
         </div>
@@ -104,7 +111,15 @@ export default async function MyCrawler() {
           <span><strong>{!s.race_id && c.canChooseRace ? 'Choose your race' : 'Choose your class'}</strong> The Office of Questionable Qualifications is ready for you.</span>
           <span className="btn sm primary">Begin</span>
         </Link>
+      ) : !c.raceConfirmed && c.season ? (
+        <Link href="/crawler/character" className="cx-callout">
+          <Glyph glyph="sparkle" color="#ffc177" accent="#b46bff" size={40} />
+          <span><strong>Your race is open for {c.season.name as string}</strong> Keep {c.race?.name ?? 'your race'} or pick a new one. Once confirmed, it stays for the quarter.</span>
+          <span className="btn sm primary">Decide</span>
+        </Link>
       ) : null}
+
+      {progress && <CharacterAttributes initial={progress} base={raceBase(s.race_id)} race={(c.race?.name as string) ?? null} klass={(c.klass?.name as string) ?? null} level={s.level} />}
 
       <section className="me-gear" aria-labelledby="gear-h">
         <header className="cx-head"><h2 id="gear-h">Equipment and cosmetics</h2><Link className="btn xs" href="/crawler/inventory#equipment">Change</Link></header>

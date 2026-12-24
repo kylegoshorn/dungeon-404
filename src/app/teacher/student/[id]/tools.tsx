@@ -1,7 +1,8 @@
 'use client'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { awardXpAction, undoXpAction, keycardAction, achievementAction, resetIdentityAction, grantItemAction, grantBoxAction, resetCodeAction, setStudentActiveAction, moveStudentAction } from '@/app/actions/teacher'
+import { resetAttributesAction } from '@/app/actions/ascension'
+import { correctRaceAction, awardXpAction, undoXpAction, keycardAction, achievementAction, resetIdentityAction, grantItemAction, grantBoxAction, resetCodeAction, setStudentActiveAction, moveStudentAction } from '@/app/actions/teacher'
 
 type R = { ok: true } | { ok: false; error: string }
 
@@ -68,10 +69,10 @@ export function StudentTools({ student, earned, achievements, loot, classes, qui
           </div>
         </div>
         <div className="stack">
-          <strong>Identity</strong>
+          <strong>Class change</strong>
           <div className="row">
             <button className="btn sm" disabled={pending} onClick={() => act(() => resetIdentityAction(id, 'cooldown'), 'Change cooldown cleared')}>Allow change now</button>
-            <button className="btn sm" disabled={pending} onClick={() => confirm('Clear race and class so the student can choose again?') && act(() => resetIdentityAction(id, 'both'), 'Race and class reset')}>Reset race + class</button>
+            <button className="btn sm" disabled={pending} onClick={() => confirm('Clear the class so the student can choose again?') && act(() => resetIdentityAction(id, 'class'), 'Class reset')}>Reset class</button>
           </div>
           <strong>Account (fictional demo student)</strong>
           <div className="row">
@@ -85,6 +86,31 @@ export function StudentTools({ student, earned, achievements, loot, classes, qui
           <button className={`btn sm ${student.active ? 'danger' : 'term'}`} disabled={pending} onClick={() => confirm(student.active ? 'Deactivate this account? Their data is kept.' : 'Reactivate this account?') && act(() => setStudentActiveAction(id, !student.active), student.active ? 'Deactivated' : 'Reactivated')}>{student.active ? 'Deactivate account' : 'Reactivate account'}</button>
         </div>
       </div>
+    </section>
+  )
+}
+
+/** Audited corrections of a race chosen by accident and of confirmed stat points. A reason is always required. */
+export function CharacterCorrections({ id, races, raceId, raceName, locked, quarter, points, log }: {
+  id: string; races: { id: string; name: string }[]; raceId: string | null; raceName: string | null; locked: boolean; quarter: string | null
+  points: { highestLevel: number; unspent: number; spent: number } | null; log: { at: string; actor: string; race: string | null; reason: string }[]
+}) {
+  const { pending, msg, act } = useAct()
+  const [race, setRace] = useState(''), [reason, setReason] = useState('')
+  const ok = reason.trim().length >= 3
+  return (
+    <section className="panel stack" aria-labelledby="cc-title">
+      <div className="panel-title"><h2 id="cc-title">Race and stat point corrections</h2><span className="dim">Every change is recorded with your name and reason</span></div>
+      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t}</p>}
+      <p className="muted" style={{ margin: 0 }}>Race: <strong>{raceName ?? 'none yet'}</strong> · {locked ? `locked for ${quarter ?? 'this quarter'}` : 'not confirmed this quarter; the student can choose'}{points && <> · Stat points: <strong>{points.spent}</strong> spent, <strong>{points.unspent}</strong> to spend (highest level {points.highestLevel})</>}</p>
+      <label style={{ display: 'grid', gap: '.2rem' }}>Reason (required)<input value={reason} maxLength={200} placeholder="Picked by accident" onChange={e => setReason(e.target.value)} /></label>
+      <div className="row">
+        <select aria-label="Correct race" value={race} onChange={e => setRace(e.target.value)}><option value="">Choose the right race…</option>{races.filter(r => r.id !== raceId).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+        <button className="btn sm" disabled={pending || !ok || !race} onClick={() => act(() => correctRaceAction(id, race, reason), 'Race corrected and locked for the quarter')}>Set this race</button>
+        <button className="btn sm" disabled={pending || !ok || !locked} onClick={() => act(() => correctRaceAction(id, null, reason), 'The student can choose a race again')}>Let the student choose again</button>
+        {points && <button className="btn sm danger" disabled={pending || !ok || !points.spent} onClick={() => confirm(`Give back all ${points.spent} spent stat points? The student can place them again.`) && act(() => resetAttributesAction(id, reason, crypto.randomUUID()), 'Stat points returned')}>Return spent stat points</button>}
+      </div>
+      {log.length > 0 && <ul className="plain dim">{log.map((l, i) => <li key={i}>{new Date(l.at).toLocaleDateString()} · {l.actor} · {l.race ? `set to ${l.race}` : 'choice reopened'} · {l.reason}</li>)}</ul>}
     </section>
   )
 }

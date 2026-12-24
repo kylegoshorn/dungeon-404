@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import './cinematic.css'
 import { requireStudent } from '@/lib/auth'
 import { getDb } from '@/lib/db'
+import { peekProgress } from '@/lib/ascension/server'
 import { todaysLesson } from '@/lib/classroom/today'
 import { getCrawler, getDashboard } from '@/lib/crawler-data'
 import { Glyph } from '@/components/art'
@@ -29,7 +30,9 @@ export default async function Today() {
   const startPrefs = (c.s.prefs ?? {}) as Record<string, unknown>
   if (startPrefs.createCharacter === true && startPrefs.onboarding === 'pending') redirect('/crawler/welcome')
   const d = await getDashboard(c)
-  const lesson = await todaysLesson(await getDb(), user.id)
+  const db = await getDb()
+  const lesson = await todaysLesson(db, user.id)
+  const points = (await peekProgress(db, user.id, c.s.level))?.unspent ?? 0
   const s = c.s
   const week = weekForFloor(c.floor), world = worldForFloor(c.floor)
   const required = d.objectives.filter(o => !o.optional)
@@ -62,6 +65,12 @@ export default async function Today() {
           <Glyph glyph="sparkle" color="#ffc177" accent="#b46bff" size={40} />
           <span><strong>{!s.race_id && c.canChooseRace ? 'Choose your race' : 'Choose your class'}</strong> The Office of Questionable Qualifications is ready for you.</span>
           <span className="btn sm primary">Begin</span>
+        </Link>
+      ) : points ? (
+        <Link href="/crawler/identity#attributes" className="cx-callout">
+          <Glyph glyph="bolt" color="#ffc177" accent="#b46bff" size={40} />
+          <span><strong>{points} stat {points === 1 ? 'point' : 'points'} to spend</strong> Make your crawler stronger, faster or more charming.</span>
+          <span className="btn sm primary">Allocate Stat Points</span>
         </Link>
       ) : null}
 

@@ -161,12 +161,15 @@ test('L-1: a lost response followed by an XP level-up: the identical retry still
 })
 
 test('L-1: the student panel uses the payload-keyed store and recovers from lost responses and stale versions', () => {
-  const src = readFileSync(new URL('../src/app/crawler/character/ascension.tsx', import.meta.url), 'utf8')
-  assert.match(src, /createRequestKeys\(\)/)
-  assert.match(src, /keyFor\('allocate',version,input\)/); assert.match(src, /keyFor\('appearance',version,input\)/)
-  assert.doesNotMatch(src, /randomUUID/, 'no per-attempt id outside the store')
-  assert.equal((src.match(/catch\{setMsg\(LOST\)\}/g) ?? []).length, 2, 'a thrown action (lost response) ends pending with a message and keeps the id')
-  assert.match(src, /initial\.version>data\.version/, 'fresh server data replaces stale local data')
+  // Allocation lives in Character Attributes (My Crawler); evolution stays on the character page. Same rules in both.
+  for (const [file, kind] of [['../src/app/crawler/identity/attributes.tsx', 'allocate'], ['../src/app/crawler/character/ascension.tsx', 'appearance']]) {
+    const src = readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\s+/g, '')
+    assert.match(src, /createRequestKeys\(\)/)
+    assert.ok(src.includes(`keyFor('${kind}',version,input)`) && src.includes(`settle('${kind}',version,input)`), file)
+    assert.doesNotMatch(src, /randomUUID/, 'no per-attempt id outside the store')
+    assert.equal((src.match(/catch\{setMsg\(LOST\)\}/g) ?? []).length, 1, 'a thrown action (lost response) ends pending with a message and keeps the id')
+    assert.match(src, /initial\.version>data\.version/, 'fresh server data replaces stale local data')
+  }
   const server = readFileSync(new URL('../src/lib/ascension/server.ts', import.meta.url), 'utf8')
   assert.match(server, /import \{ canonical \} from '.\/request-keys.ts'/, 'client and server compare payloads the same way')
 })

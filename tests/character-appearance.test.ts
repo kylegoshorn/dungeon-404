@@ -86,16 +86,16 @@ test('appearance: both appearances have identical access to all 30 races and 30 
     const classes = await db.query<Record<string, any>>(`select id, data from content where kind='class' and status='published'`)
     assert.equal(races.length, 30); assert.equal(classes.length, 30)
     for (const level of [1, cfg.raceUnlockLevel, cfg.classUnlockLevel, 50]) {
-      const r = races.map(x => raceAvailable(x as never, level, cfg, new Set(), new Set()))
+      const r = races.map(x => raceAvailable(x as never))
       const k = classes.map(x => classAvailable(x as never, level, cfg, new Set()))
       // The rules take no appearance input at all; same level gives the same answer for both.
-      assert.deepEqual(r, races.map(x => raceAvailable(x as never, level, cfg, new Set(), new Set())))
+      assert.deepEqual(r, races.map(x => raceAvailable(x as never)))
       assert.deepEqual(k, classes.map(x => classAvailable(x as never, level, cfg, new Set())))
     }
     // Same race and class for both, at the same level.
     const lvl = Math.max(cfg.raceUnlockLevel, cfg.classUnlockLevel)
     await db.query('update students set level = $2 where user_id = any($1::uuid[])', [[boy.user_id, girl.user_id], lvl])
-    const race = races.find(x => raceAvailable(x as never, lvl, cfg, new Set(), new Set()))!
+    const race = races.find(x => raceAvailable(x as never))!
     const klass = classes.find(x => classAvailable(x as never, lvl, cfg, new Set()))!
     for (const s of [boy, girl]) await db.tx(q => chooseIdentity(q, s.user_id, { raceId: race.id, classId: klass.id }))
     const [a, b] = await Promise.all([boy, girl].map(async s => (await db.query<Record<string, unknown>>(SNAPSHOT, [s.user_id]))[0]))

@@ -74,9 +74,9 @@ const int = (v: unknown, min: number, max: number, fallback: number) => {
 }
 
 /** The whole default configuration is written to the database at setup, so an existing database still holds the former
- *  default unlock levels. A stored value equal to its former default, saved before the launch policy, follows the new
+ *  default class unlock level. A stored value equal to its former default, saved before the launch policy, follows the new
  *  default; a level an administrator chose, or saves again now, is kept. This needs no database change. */
-export const FORMER_UNLOCKS = { race: 3, class: 5 } as const
+export const FORMER_UNLOCKS = { class: 5 } as const
 
 /** Merge stored settings over defaults, validating every field so bad data can never break the game. */
 export function normalizeConfig(raw: unknown): GameConfig {
@@ -98,7 +98,7 @@ export function normalizeConfig(raw: unknown): GameConfig {
     bulkXp: amounts(r.bulkXp, d.bulkXp),
     maxCustomXp: int(r.maxCustomXp, 1, 500, d.maxCustomXp),
     keycards,
-    raceUnlockLevel: unlock(r.raceUnlockLevel, FORMER_UNLOCKS.race, d.raceUnlockLevel),
+    raceUnlockLevel: 1, // every race is open from level 1; a stored former value is ignored
     classUnlockLevel: unlock(r.classUnlockLevel, FORMER_UNLOCKS.class, d.classUnlockLevel),
     unlockPolicy: d.unlockPolicy,
     identityChangeCooldownDays: int(r.identityChangeCooldownDays, 0, 365, d.identityChangeCooldownDays),

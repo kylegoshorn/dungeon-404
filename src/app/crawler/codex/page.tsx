@@ -26,7 +26,7 @@ export default async function CodexPage({ searchParams }: { searchParams: Promis
     let discovered = false, acquired: string | null = null, how = ''
     const d = r.data as Record<string, unknown>
     if (kind === 'achievement') { discovered = achSet.has(id); acquired = achMap.get(id) ?? null; how = String(d.condition ?? '') }
-    else if (kind === 'race') { discovered = raceAvailable(r, c.s.level, c.cfg, achSet, ownedSet); const u = d.unlock as { type: string; level?: number }; how = u?.type === 'achievement' ? 'Unlocked by a special achievement' : `Unlocks at level ${u?.type === 'level' ? u.level : c.cfg.raceUnlockLevel}` }
+    else if (kind === 'race') { discovered = raceAvailable(r); how = 'Open to every crawler from level 1. A confirmed race stays for the quarter.' }
     else if (kind === 'class') { discovered = classAvailable(r, c.s.level, c.cfg, ownedSet); how = `Unlocks at level ${Math.max(c.cfg.classUnlockLevel, Number(d.unlockLevel) || 0)}` }
     else { discovered = ownedMap.has(id); acquired = ownedMap.get(id) || null; how = d.lootable === false ? 'Special reward (events or achievements)' : 'Compensation Boxes, events, or crafting with salvage' }
     return { id, kind, name: r.name as string, rarity: (r.rarity as string) ?? 'common', slot: r.slot as string | null, description: r.description as string, data: d, seasonal: !!r.seasonal, season: (r.season_name as string) ?? null, discovered, acquired, how, equipped: equipped.has(id) }

@@ -4,6 +4,7 @@ import {currentInstructionalWeek} from './season/server'
 import { getDb, type Row } from './db'
 import { getConfig, raceAvailable, classAvailable, comboDescription, DEFAULT_OWNED } from './game/engine'
 import { levelProgress } from './game/config'
+import { activeQuarter, raceLocked } from './game/race-lock'
 import { studentBoard } from './recognition/leaderboards'
 
 export async function getCrawler(userId: string) {
@@ -27,7 +28,7 @@ export async function getCrawler(userId: string) {
     progress: levelProgress(s.xp, cfg.levelThresholds), race, klass, equipped,
     title: equipped.title?.name ?? klass?.data?.title ?? 'The Unproven',
     combo: comboDescription(race, klass, s.crawler_name.length + (s.level ?? 0)),
-    canChooseRace: s.level >= cfg.raceUnlockLevel, canChooseClass: s.level >= cfg.classUnlockLevel,
+    canChooseRace: true, raceConfirmed: raceLocked(s, season as { id: string } | null ?? null), canChooseClass: s.level >= cfg.classUnlockLevel,
   }
 }
 export type Crawler = NonNullable<Awaited<ReturnType<typeof getCrawler>>>
@@ -35,7 +36,7 @@ export type Crawler = NonNullable<Awaited<ReturnType<typeof getCrawler>>>
 export async function getDashboard(c: Crawler) {
   const db = await getDb()
   const uid = c.s.user_id as string
-  const [achievements, objectives, announcements, collection, events, ads, nextRaces, nextClasses] = await Promise.all([
+  const [achievements, objectives, announcements, collection, events, ads, nextClasses] = await Promise.all([
     db.query<Row>(`select c.id, c.kind, c.name, c.rarity, c.data, c.description, e.earned_at from achievements_earned e join content c on c.id = e.achievement_id where e.student_id = $1 order by e.earned_at desc limit 4`, [uid]),
     c.season ? db.query<Row>(`select o.id, o.title, o.category, o.game_label, o.optional, o.floor_number, o.due_on::text as due_on, p.status
       from objectives o left join objective_progress p on p.objective_id = o.id and p.student_id = $1
@@ -46,7 +47,6 @@ export async function getDashboard(c: Crawler) {
       (select count(*)::int from achievements_earned where student_id = $1) + (case when $2::text is null then 0 else 1 end) + (case when $3::text is null then 0 else 1 end) as owned`, [uid, c.s.race_id, c.s.class_id]),
     db.query<Row>(`select id, name, announcement, art, mode, goal, progress, objective, ends_at from classroom_events where status = 'active' and $1 = any(classroom_ids) order by created_at desc`, [c.s.classroom_id]),
     db.query<Row>(`select name, description from content where kind = 'ad' and status = 'published' order by random() limit 1`),
-    db.query<Row>(`select name, (data->'unlock'->>'level')::int as level from content where kind = 'race' and status = 'published' and data->'unlock'->>'type' = 'level' and (data->'unlock'->>'level')::int > $1 order by 2 limit 2`, [c.s.level]),
     db.query<Row>(`select name, (data->>'unlockLevel')::int as level from content where kind = 'class' and status = 'published' and (data->>'unlockLevel') is not null and (data->>'unlockLevel')::int > $1 order by 2 limit 1`, [c.s.level]),
   ])
   const board = await studentBoard(db, uid, 'class', 'season')
@@ -56,9 +56,7 @@ export async function getDashboard(c: Crawler) {
   const L = c.s.level as number
   if (!c.progress.max) upcoming.push({ label: `Standard Compensation Box`, at: L + 1 })
   for (const [lvl, box] of Object.entries(cfg.milestoneBoxes)) if (Number(lvl) > L) { upcoming.push({ label: box.replace('box-', '').replace(/-/g, ' ').replace(/\b\w/g, m => m.toUpperCase()) + ' (milestone)', at: Number(lvl) }); break }
-  if (L < cfg.raceUnlockLevel) upcoming.push({ label: 'Race selection', at: cfg.raceUnlockLevel })
   if (L < cfg.classUnlockLevel) upcoming.push({ label: 'Class selection', at: cfg.classUnlockLevel })
-  for (const r of nextRaces) upcoming.push({ label: `Race: ${r.name}`, at: r.level })
   for (const k of nextClasses) upcoming.push({ label: `Class: ${k.name}`, at: k.level })
   upcoming.push(...looksAfter(c.s.level))
   upcoming.sort((a, b) => a.at - b.at)
@@ -68,17 +66,18 @@ export async function getDashboard(c: Crawler) {
 export async function getSelectionData(c: Crawler) {
   const db = await getDb()
   const uid = c.s.user_id as string
-  const [races, classes, owned, achieved] = await Promise.all([
+  const [races, classes, owned, quarter] = await Promise.all([
     db.query<Row>(`select id, kind, name, rarity, description, data from content where kind = 'race' and status = 'published' order by sort_order, name`),
     db.query<Row>(`select id, kind, name, rarity, description, data from content where kind = 'class' and status = 'published' order by sort_order, name`),
     db.query<{ content_id: string }>('select content_id from inventory where student_id = $1', [uid]),
-    db.query<{ achievement_id: string }>('select achievement_id from achievements_earned where student_id = $1', [uid]),
+    activeQuarter(db),
   ])
-  const ownedSet = new Set(owned.map(o => o.content_id)), achSet = new Set(achieved.map(a => a.achievement_id))
+  const ownedSet = new Set(owned.map(o => o.content_id))
   const cooldownUntil = c.s.identity_changed_at && c.cfg.identityChangeCooldownDays > 0 ? new Date(new Date(c.s.identity_changed_at).getTime() + c.cfg.identityChangeCooldownDays * 86400000) : null
   return {
-    races: races.map(r => ({ ...r, available: raceAvailable(r, c.s.level, c.cfg, achSet, ownedSet), requirement: r.data?.unlock?.type === 'level' ? `Level ${r.data.unlock.level}` : `Level ${c.cfg.raceUnlockLevel}` })),
+    races: races.map(r => ({ ...r, available: raceAvailable(r), requirement: '' })),
     classes: classes.map(k => ({ ...k, available: classAvailable(k, c.s.level, c.cfg, ownedSet), requirement: `Level ${Math.max(c.cfg.classUnlockLevel, Number(k.data?.unlockLevel) || 0)}` })),
+    raceLock: { locked: raceLocked(c.s, quarter), quarter: quarter?.name ?? null, endsOn: quarter?.ends_on ?? null },
     cooldownUntil: cooldownUntil && cooldownUntil > new Date() ? cooldownUntil.toISOString() : null,
   }
 }

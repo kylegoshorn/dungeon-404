@@ -8,7 +8,9 @@ import { helpHistory } from '@/lib/game/help'
 import { staffClassrooms } from '@/lib/teacher-data'
 import { levelProgress } from '@/lib/game/config'
 import { Avatar, ClassEmblem, ContentArt, RarityBadge } from '@/components/art'
-import { StudentTools, XpHistory } from './tools'
+import { CharacterCorrections, StudentTools, XpHistory } from './tools'
+import { activeQuarter, raceLocked } from '@/lib/game/race-lock'
+import { peekProgress } from '@/lib/ascension/server'
 import { gradingReady } from '@/lib/grading/policy'
 import { weeklyLedger, type StudentWeek } from '@/lib/grading/ledger'
 import { WORLDS } from '@/lib/worlds'
@@ -41,6 +43,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     try { bell = (await weeklyLedger(db, user, { studentId: id })).sort((a, b) => b.seasonId.localeCompare(a.seasonId) || b.week - a.week) } catch { bell = null }
   }
   const eqBy = Object.fromEntries(Object.entries(s.equipped ?? {}).map(([slot, cid]) => [slot, eq.find(e => e.id === cid)]))
+  const [races, quarter, points, corrections] = await Promise.all([
+    db.query<{ id: string; name: string }>(`select id, name from content where kind = 'race' and status = 'published' order by sort_order, name`),
+    activeQuarter(db), peekProgress(db, id, s.level),
+    db.query<Row>(`select a.created_at, a.metadata, u.display_name as actor, r.name as race from audit_log a left join app_users u on u.id = a.actor_id left join content r on r.id = a.metadata->>'to' where a.entity_id = $1 and a.action = 'race.correct' order by a.id desc limit 5`, [id]),
+  ])
   const prog = levelProgress(s.xp, cfg.levelThresholds)
   return (
     <div className="stack">
@@ -66,6 +73,10 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
 
       <StudentTools student={{ id, name: s.real_name, classroomId: s.classroom_id, active: s.active, keys: { copper: s.copper_key, jade: s.jade_key, crystal: s.crystal_key } }}
         earned={ach.map(a => a.id as string)} achievements={allAch as never} loot={loot as never} classes={classes.map(c => ({ id: c.id as string, name: c.name as string }))} quick={cfg.quickXp} reasons={cfg.xpReasons} />
+
+      <CharacterCorrections id={id} races={races} raceId={s.race_id ?? null} raceName={s.race_name ?? null} locked={raceLocked(s, quarter)} quarter={quarter?.name ?? null}
+        points={points && { highestLevel: points.highestLevel, unspent: points.unspent, spent: Object.values(points.allocated).reduce((a, b) => a + b, 0) }}
+        log={corrections.map(r => ({ at: new Date(r.created_at).toISOString(), actor: r.actor ?? 'Staff', race: r.race ?? null, reason: String(r.metadata?.reason ?? '') }))} />
 
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' }}>
         <section className="panel"><div className="panel-title"><h2>XP history</h2><span className="dim">{xp.length} entries</span></div><XpHistory rows={xp as never} /></section>

@@ -52,6 +52,14 @@ export async function preserveLevelsBeforeReset(q: Queryable) {
       updated_at=case when excluded.highest_level>ascension_progress.highest_level then now() else ascension_progress.updated_at end`)
 }
 
+/** Read-only view for navigation badges, the dashboard and the teacher's student page: no row lock, no insert. */
+export async function peekProgress(q: Queryable, studentId: string, level: number) {
+  if (!(await ascensionReady(q))) return null
+  const [p] = await q.query<Progress>('select highest_level, allocated from ascension_progress where student_id=$1', [studentId])
+  const state = reconcileAttributeLevel({ highestLevel: p?.highest_level ?? 1, allocated: p?.allocated ?? emptyAllocation() }, Math.max(1, level))
+  return { highestLevel: state.highestLevel, allocated: state.allocated, unspent: unspentPoints(state) }
+}
+
 export async function ownProgress(q: Queryable, user: SessionUser) {
   if (user.role !== 'student') throw new Error('Student authorization required')
   await requireReady(q)

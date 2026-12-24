@@ -3,6 +3,7 @@
 import { LOOKS, LOOK_PREF, type Look, type LookKind } from '../art/customize.ts'
 import { incident } from './incidents.ts'
 import { syncLifetimeLevel } from '../ascension/server.ts'
+import { activeQuarter, clearRaceLock, raceLocked, saveRaceLock } from './race-lock.ts'
 import { academicEligibility, checkpointMilestones } from './academic.ts'
 import { randomInt } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
@@ -139,7 +140,6 @@ async function onLevelUp(q: Queryable, s: Row, oldLevel: number, newLevel: numbe
     await grantBox(q, s.user_id, cfg.levelBox, `Reached level ${L}`, `level:${season}:${L}`)
     const milestone = cfg.milestoneBoxes[String(L)]
     if (milestone) await grantBox(q, s.user_id, milestone, `Level ${L} milestone`, `milestone:${season}:${L}`)
-    if (L === cfg.raceUnlockLevel && !s.race_id) await announce(q, 'race-unlock', { studentId: s.user_id, payload: { cta: '/crawler/character' } })
     if (L === cfg.classUnlockLevel && !s.class_id) await announce(q, 'class-unlock', { studentId: s.user_id, payload: { cta: '/crawler/character' } })
   }
   await announce(q, 'level', { studentId: s.user_id, vars: { level: newLevel }, payload: { level: newLevel, celebrate: true } })
@@ -359,13 +359,9 @@ export function comboDescription(race: Row | null, klass: Row | null, seed?: num
   return fill(pick(COMBO_TEMPLATES, seed), { race: race.name, class: klass.name, raceAbility: race.data?.ability ?? 'mystery', classAbility: klass.data?.ability ?? 'confidence' })
 }
 
-export function raceAvailable(race: Row, level: number, cfg: GameConfig, ownedAchievements: Set<string>, ownedContent: Set<string>) {
-  if (level < cfg.raceUnlockLevel) return false
-  if (ownedContent.has(race.id)) return true
-  const u = race.data?.unlock ?? { type: 'starter' }
-  if (u.type === 'level') return level >= u.level
-  if (u.type === 'achievement') return ownedAchievements.has(u.id)
-  return true
+/** Every published race is open from level 1. Rarity, level and achievements no longer matter (they still do for loot). */
+export function raceAvailable(race: Row) {
+  return (race.kind ?? 'race') === 'race'
 }
 export function classAvailable(klass: Row, level: number, cfg: GameConfig, ownedContent: Set<string>) {
   if (level < cfg.classUnlockLevel) return false
@@ -373,34 +369,67 @@ export function classAvailable(klass: Row, level: number, cfg: GameConfig, owned
   return level >= (Number(klass.data?.unlockLevel) || 0)
 }
 
+/**
+ * Race: any published race, confirmed once per academic quarter (race-lock.ts). Confirming the race the student already
+ * has is allowed and locks it. Class: unlock level and change cooldown exactly as before; the two never affect each other.
+ */
 export async function chooseIdentity(q: Queryable, studentId: string, choice: { raceId?: string | null; classId?: string | null }) {
   const cfg = await getConfig(q)
   const s = await lockStudent(q, studentId)
+  const quarter = await activeQuarter(q)
+  const locked = raceLocked(s, quarter)
   const owned = new Set((await q.query<{ content_id: string }>('select content_id from inventory where student_id = $1', [studentId])).map(r => r.content_id))
-  const achieved = new Set((await q.query<{ achievement_id: string }>('select achievement_id from achievements_earned where student_id = $1', [studentId])).map(r => r.achievement_id))
-  const changingExisting = (choice.raceId && s.race_id && choice.raceId !== s.race_id) || (choice.classId && s.class_id && choice.classId !== s.class_id)
-  if (changingExisting && s.identity_changed_at && cfg.identityChangeCooldownDays > 0) {
+  const changingClass = Boolean(choice.classId && s.class_id && choice.classId !== s.class_id)
+  if (changingClass && s.identity_changed_at && cfg.identityChangeCooldownDays > 0) {
     const next = new Date(new Date(s.identity_changed_at).getTime() + cfg.identityChangeCooldownDays * 86400000)
-    if (next > new Date()) throw new GameError(`Identity changes are available again on ${next.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}. No cost — just a short cooldown.`)
+    if (next > new Date()) throw new GameError(`Class changes are available again on ${next.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}. No cost — just a short cooldown.`)
   }
-  let race: Row | null = null, klass: Row | null = null
-  if (choice.raceId && choice.raceId !== s.race_id) {
-    race = await contentById(q, choice.raceId)
-    if (!race || race.kind !== 'race' || race.status !== 'published') throw new GameError('Unknown race')
-    if (!raceAvailable(race, s.level, cfg, achieved, owned)) throw new GameError('That race is not unlocked yet')
+  let race: Row | null = null, klass: Row | null = null, confirmRace = false
+  if (choice.raceId) {
+    if (locked && choice.raceId !== s.race_id) throw new GameError(`Your race is locked for ${quarter?.name ?? 'this quarter'}. You can choose again next quarter. Picked by accident? Ask your teacher.`)
+    if (choice.raceId !== s.race_id) {
+      race = await contentById(q, choice.raceId)
+      if (!race || race.kind !== 'race' || race.status !== 'published') throw new GameError('Unknown race')
+    }
+    confirmRace = !locked
   }
   if (choice.classId && choice.classId !== s.class_id) {
     klass = await contentById(q, choice.classId)
     if (!klass || klass.kind !== 'class' || klass.status !== 'published') throw new GameError('Unknown class')
     if (!classAvailable(klass, s.level, cfg, owned)) throw new GameError('That class is not unlocked yet')
   }
-  if (!race && !klass) return { changed: false }
-  await q.query('update students set race_id = coalesce($2, race_id), class_id = coalesce($3, class_id), identity_changed_at = case when $4::boolean then now() else identity_changed_at end, updated_at = now() where user_id = $1',
-    [studentId, race?.id ?? null, klass?.id ?? null, !!changingExisting])
+  if (!race && !klass && !confirmRace) return { changed: false }
+  if (race || klass) await q.query('update students set race_id = coalesce($2, race_id), class_id = coalesce($3, class_id), identity_changed_at = case when $4::boolean then now() else identity_changed_at end, updated_at = now() where user_id = $1',
+    [studentId, race?.id ?? null, klass?.id ?? null, changingClass])
+  if (confirmRace) {
+    await saveRaceLock(q, studentId, choice.raceId!, quarter)
+    await audit(q, studentId, 'race.lock', 'student', studentId, { from: s.race_id ?? null, to: choice.raceId, quarter: quarter?.id ?? null })
+  }
   if (race) await announce(q, 'race-chosen', { studentId, vars: { name: race.name, blurb: race.description }, payload: { raceId: race.id, celebrate: true } })
   if (klass) await announce(q, 'class-chosen', { studentId, vars: { name: klass.name, intro: klass.data?.intro ?? '' }, payload: { classId: klass.id, celebrate: true } })
-  await checkAchievements(q, studentId, ['race', 'class'])
+  if (race || klass) await checkAchievements(q, studentId, ['race', 'class'])
   return { changed: true }
+}
+
+/**
+ * Teacher correction of an accidental race choice (the caller has checked that the student is in their classes).
+ * With a race: sets and locks it. Without: opens the choice again; the current race stays until the student confirms.
+ * Earned and allocated Ascension points, XP, class and collection are never touched. Always audited, with the reason.
+ */
+export async function correctRace(q: Queryable, actorId: string, studentId: string, opts: { raceId?: string | null; reason: string }) {
+  const reason = typeof opts.reason === 'string' ? opts.reason.trim() : ''
+  if (reason.length < 3 || reason.length > 200) throw new GameError('Write a short reason (3 to 200 characters)')
+  const s = await lockStudent(q, studentId)
+  const quarter = await activeQuarter(q), before = { race: s.race_id ?? null, locked: raceLocked(s, quarter) }
+  if (opts.raceId) {
+    const race = await contentById(q, opts.raceId)
+    if (!race || race.kind !== 'race' || race.status !== 'published') throw new GameError('Unknown race')
+    await q.query('update students set race_id = $2, updated_at = now() where user_id = $1', [studentId, race.id])
+    await saveRaceLock(q, studentId, race.id, quarter)
+    await checkAchievements(q, studentId, ['race'])
+  } else await clearRaceLock(q, studentId)
+  await audit(q, actorId, 'race.correct', 'student', studentId, { from: before.race, wasLocked: before.locked, to: opts.raceId ?? null, reopened: !opts.raceId, quarter: quarter?.id ?? null, reason })
+  return { raceId: opts.raceId ?? before.race, locked: Boolean(opts.raceId) }
 }
 
 export async function equip(q: Queryable, studentId: string, slot: EquipSlot, contentId: string | null) {

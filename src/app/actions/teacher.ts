@@ -7,7 +7,7 @@ import { getDb, j, LOCKS, type Queryable, type Row } from '@/lib/db'
 import { assertRole, rateLimited, demoModeEnabled, type SessionUser } from '@/lib/auth'
 import {
   awardXp, undoXp, xpRevision, type XpRevision, setKeycard, awardAchievement, revokeAchievement, setObjectiveStatus, setFloorReleased, setBossDefeated,
-  contributeToEvent, completeEvent, audit, announce, getConfig, activeSeasonId, GameError, contentById,
+  contributeToEvent, completeEvent, audit, announce, getConfig, activeSeasonId, GameError, contentById, correctRace,
 } from '@/lib/game/engine'
 import { recordHelp, undoHelp, setHelpExempt, setHelpOverride } from '@/lib/game/help'
 import { normalizeConfig } from '@/lib/game/config'
@@ -116,12 +116,21 @@ export async function achievementAction(studentIds: string[], achievementId: str
   })
 }
 
-export async function resetIdentityAction(studentId: string, which: 'race' | 'class' | 'both' | 'cooldown') {
+/** Class only. A race is corrected with correctRaceAction, which records who changed it and why. */
+export async function resetIdentityAction(studentId: string, which: 'class' | 'cooldown') {
+  return run(async (q, user) => {
+    if (which !== 'class' && which !== 'cooldown') throw new GameError('Unknown change')
+    await assertStudents(q, user, [studentId])
+    await q.query(`update students set class_id = case when $2 = 'class' then null else class_id end, identity_changed_at = null, updated_at = now() where user_id = $1`, [studentId, which])
+    await audit(q, user.id, 'identity.reset', 'student', studentId, { which })
+  })
+}
+
+/** Accidental race choice: set the right race (and lock it), or with raceId null let the student choose once more. */
+export async function correctRaceAction(studentId: string, raceId: string | null, reason: string) {
   return run(async (q, user) => {
     await assertStudents(q, user, [studentId])
-    if (which === 'cooldown') await q.query('update students set identity_changed_at = null where user_id = $1', [studentId])
-    else await q.query(`update students set race_id = case when $2 in ('race','both') then null else race_id end, class_id = case when $2 in ('class','both') then null else class_id end, identity_changed_at = null, updated_at = now() where user_id = $1`, [studentId, which])
-    await audit(q, user.id, 'identity.reset', 'student', studentId, { which })
+    return correctRace(q, user.id, studentId, { raceId, reason: String(reason ?? '') })
   })
 }
 

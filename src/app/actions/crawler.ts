@@ -25,7 +25,9 @@ export async function openBoxAction(boxId: string) {
   return run(async uid => { const db = await getDb(); return db.tx(q => openBox(q, uid, boxId)) })
 }
 
-export async function chooseIdentityAction(raceId: string | null, classId: string | null) {
+/** A race is confirmed for the whole quarter, so the request must say that the student accepted that (`lockRace`). */
+export async function chooseIdentityAction(raceId: string | null, classId: string | null, lockRace = false) {
+  if (raceId && lockRace !== true) return { ok: false as const, error: 'Confirm that you want to keep this race for the rest of the quarter.' }
   return run(async uid => { const db = await getDb(); return db.tx(q => chooseIdentity(q, uid, { raceId, classId })) })
 }
 

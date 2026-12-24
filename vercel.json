@@ -15,7 +15,8 @@
       "feature/january-release-candidate": false,
       "feature/classroom-experience-launch": false,
       "feature/premium-unified-experience": false,
-      "feature/classroom-acceptance-polish": false
+      "feature/classroom-acceptance-polish": false,
+      "feature/final-classroom-rpg-experience": false
     }
   }
 }

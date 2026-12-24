@@ -12,7 +12,7 @@ export function Settings({ isAdmin, cfg, classes, ai }: { isAdmin: boolean; cfg:
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
   const [f, setF] = useState({
     quickXp: cfg.quickXp.join(', '), bulkXp: cfg.bulkXp.join(', '), maxCustomXp: cfg.maxCustomXp, keyXp: cfg.keycards.copper.xp,
-    raceUnlockLevel: cfg.raceUnlockLevel, classUnlockLevel: cfg.classUnlockLevel, identityChangeCooldownDays: cfg.identityChangeCooldownDays,
+    classUnlockLevel: cfg.classUnlockLevel, identityChangeCooldownDays: cfg.identityChangeCooldownDays,
     freeHelps: cfg.freeHelps, deductionPerExtraHelp: cfg.deductionPerExtraHelp, xpReasons: cfg.xpReasons.join('\n'),
     aiEnabled: cfg.ai.enabled, aiLimit: cfg.ai.monthlyRequestLimit, aiModel: cfg.ai.model,
   })
@@ -20,7 +20,7 @@ export function Settings({ isAdmin, cfg, classes, ai }: { isAdmin: boolean; cfg:
   const save = () => run(() => saveConfigAction({
     quickXp: nums(f.quickXp), bulkXp: nums(f.bulkXp), maxCustomXp: Number(f.maxCustomXp),
     keycards: Object.fromEntries((['copper', 'jade', 'crystal'] as const).map(k => [k, { ...cfg.keycards[k], xp: Number(f.keyXp) }])),
-    raceUnlockLevel: Number(f.raceUnlockLevel), classUnlockLevel: Number(f.classUnlockLevel), identityChangeCooldownDays: Number(f.identityChangeCooldownDays),
+    classUnlockLevel: Number(f.classUnlockLevel), identityChangeCooldownDays: Number(f.identityChangeCooldownDays),
     freeHelps: Number(f.freeHelps), deductionPerExtraHelp: Number(f.deductionPerExtraHelp),
     xpReasons: f.xpReasons.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 20),
     ai: { enabled: f.aiEnabled, monthlyRequestLimit: Number(f.aiLimit), model: f.aiModel.trim() },
@@ -48,7 +48,7 @@ export function Settings({ isAdmin, cfg, classes, ai }: { isAdmin: boolean; cfg:
           {n('Keycard bonus XP', 'keyXp', 0, 500, 'One-time, per keycard, per season')}
         </div>
         <div className="row" style={{ alignItems: 'flex-start' }}>
-          {n('Race unlock level', 'raceUnlockLevel', 1, 20)}{n('Class unlock level', 'classUnlockLevel', 1, 20)}{n('Identity change cooldown (days)', 'identityChangeCooldownDays', 0, 365, '0 = change any time')}
+          {n('Class unlock level', 'classUnlockLevel', 1, 20)}{n('Class change cooldown (days)', 'identityChangeCooldownDays', 0, 365, '0 = change any time')}
           {n('Free project helps', 'freeHelps', 0, 50)}{n('Deduction per extra help', 'deductionPerExtraHelp', 0, 100)}
         </div>
         <label style={{ display: 'grid', gap: '.2rem' }}>XP reasons (one per line)<textarea rows={5} disabled={!isAdmin} value={f.xpReasons} onChange={e => setF({ ...f, xpReasons: e.target.value })} /></label>

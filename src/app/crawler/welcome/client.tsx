@@ -15,11 +15,10 @@ import { APPEARANCE_LABEL, type Appearance } from '@/lib/art/appearance'
 import { NAME_RULES, checkCrawlerName } from '@/lib/intake/crawler-name'
 import './welcome.css'
 
-export type RaceCard = { id: string; name: string; description: string; art: string | null; available: boolean; requirement: string }
 type Studio = Omit<CharacterStudioProps, 'appearance' | 'onConfirm' | 'onAppearanceChange' | 'onCommentary'>
 type Props = {
   start: number; creating: boolean; crawlerName: string; classroom: string; teacher: string; tags: string[]; tagChosen: boolean
-  level: number; raceUnlock: number; canChooseRace: boolean; races: RaceCard[]; studio: Studio
+  level: number; studio: Studio
   appearance: Appearance | null; palette: string; raceArt: string | null; raceName: string | null; className: string | null
 }
 const STEPS = ['Welcome', 'Crawler name', 'Race', 'Your look', 'Confirm', 'How it works']
@@ -47,7 +46,6 @@ export function Welcome(p: Props) {
     router.refresh()
   }
   const own = checkCrawlerName(typed.trim())
-  const unlockedRaces = p.races.filter(r => r.available)
   return (
     <section className={`panel stack cc ${p.creating ? 'cc-create' : ''}`} aria-labelledby="ob-h">
       <div className="cc-head">
@@ -85,19 +83,8 @@ export function Welcome(p: Props) {
       </div>}
 
       {step === 2 && <div className="stack">
-        {p.canChooseRace ? <>
-          <p><strong>Choose your race.</strong> Pick from the races open to you, preview them, then confirm. You can come back to change it later (a short cooldown applies).</p>
-          <CharacterSelect {...p.studio} appearance={p.appearance} />
-        </> : <>
-          <p><strong>Races unlock at level {p.raceUnlock}.</strong> You are level {p.level}. Here is who you could become. Earn XP in class and H.A.L.L. will tell you when the race gate opens.</p>
-          <ul className="cc-races" aria-label="Races">
-            {p.races.map(r => <li key={r.id} className={r.available ? '' : 'locked'}>
-              <Avatar raceArt={r.art} appearance={p.appearance} palette={p.palette} size={96} label={`${r.name} preview`} />
-              <strong>{r.name}</strong><span className="dim">{r.available ? 'Available' : `Unlocks: ${r.requirement}`}</span>
-            </li>)}
-          </ul>
-          {unlockedRaces.length === 0 && <p className="muted">Your race, class and cosmetics never affect grades.</p>}
-        </>}
+        <p><strong>Choose your race.</strong> Every race is open to you. Look at all of them first: once you confirm, your race stays for the rest of the quarter.</p>
+        <CharacterSelect {...p.studio} appearance={p.appearance} />
       </div>}
 
       {step === 3 && <div className="stack">
@@ -110,7 +97,7 @@ export function Welcome(p: Props) {
         <dl className="cc-sheet">
           <dt>Crawler</dt><dd>{name}</dd>
           <dt>Class</dt><dd>{p.classroom}</dd>
-          <dt>Race</dt><dd>{p.raceName ?? (p.canChooseRace ? 'Not chosen yet' : `Unlocks at level ${p.raceUnlock}`)}</dd>
+          <dt>Race</dt><dd>{p.raceName ?? 'Not chosen yet'}</dd>
           <dt>Look</dt><dd>{p.appearance ? APPEARANCE_LABEL[p.appearance] : 'Not chosen yet'}</dd>
           {p.className && <><dt>Specialization</dt><dd>{p.className}</dd></>}
           <dt>Level</dt><dd>{p.level}</dd>
@@ -121,8 +108,9 @@ export function Welcome(p: Props) {
       {step === 5 && <ul className="list">
         <li><strong>XP</strong> comes from classwork your teacher records. It raises your level and moves you down the floors.</li>
         <li><strong>Bell Work</strong> appears at the top of <Link href="/crawler">Today</Link> when class starts. Your character is under <Link href="/crawler/identity">Crawler</Link>.</li>
+        <li>Each new level gives you 3 <Link href="/crawler/identity#attributes">stat points</Link> to spend on your crawler.</li>
         <li><strong>Keycards</strong> mark big milestones and unlock loot once per season. <strong>Achievements</strong> are permanent.</li>
-        <li>Your <Link href="/crawler/character">Character</Link> page is where you change your race, class and look later.</li>
+        <li>Your <Link href="/crawler/character">Character</Link> page is where you change your look and class later, and your race when a new quarter starts.</li>
       </ul>}
 
       {err && <p className="notice err" role="alert">{err}</p>}

@@ -30,7 +30,7 @@ export default async function CharacterPage() {
       cosmetics={{frameArt:(c.equipped.frame?.data?.art as string)??null,backgroundArt:(c.equipped.background?.data?.art as string)??null,headwear:c.equipped.headwear as never,accessory:c.equipped.accessory as never}}
       crawler={{ name: c.s.crawler_name, level: c.s.level, palette: c.s.palette, raceId: c.s.race_id, classId: c.s.class_id }}
       races={data.races.map(strip)} classes={data.classes.map(strip)}
-      raceUnlock={c.cfg.raceUnlockLevel} classUnlock={c.cfg.classUnlockLevel}
+      raceLock={data.raceLock} classUnlock={c.cfg.classUnlockLevel}
       cooldownUntil={data.cooldownUntil} cooldownDays={c.cfg.identityChangeCooldownDays}
     />
     {progress && <AscensionPanel initial={progress} level={c.s.level} xp={c.s.xp} race={c.race?.name ?? 'No race selected'} klass={c.klass?.name ?? 'No class selected'} portrait={preview?.path ?? fallbackPath} actualStage={preview?.stage ?? 'initiate'} fallback={preview?.fallback ?? false}/>}

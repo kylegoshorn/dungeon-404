@@ -13,9 +13,9 @@ test('race opens at level 1 and class at level 3, also in a database that stored
   assert.deepEqual([DEFAULT_CONFIG.raceUnlockLevel, DEFAULT_CONFIG.classUnlockLevel], [1, 3])
   assert.deepEqual(levels({}), [1, 3])
   assert.deepEqual(levels({ raceUnlockLevel: 3, classUnlockLevel: 5 }), [1, 3], 'former defaults follow the new policy')
-  assert.deepEqual(levels({ raceUnlockLevel: 4, classUnlockLevel: 7 }), [4, 7], 'levels an administrator chose are kept')
-  assert.deepEqual(levels({ raceUnlockLevel: 3, classUnlockLevel: 5, unlockPolicy: 2 }), [3, 5], 'saved again after the change: kept')
-  assert.deepEqual(levels({ ...normalizeConfig({ raceUnlockLevel: 3, classUnlockLevel: 5 }), raceUnlockLevel: 3 }), [3, 3], 'what the settings page saves is kept')
+  assert.deepEqual(levels({ raceUnlockLevel: 4, classUnlockLevel: 7 }), [1, 7], 'a race is open at level 1 whatever was stored; a class level an administrator chose is kept')
+  assert.deepEqual(levels({ raceUnlockLevel: 3, classUnlockLevel: 5, unlockPolicy: 2 }), [1, 5], 'saved again after the change: kept')
+  assert.deepEqual(levels({ ...normalizeConfig({ raceUnlockLevel: 3, classUnlockLevel: 5 }), raceUnlockLevel: 3 }), [1, 3], 'what the settings page saves is kept')
 })
 
 async function newcomer(db: Db) {
@@ -23,7 +23,7 @@ async function newcomer(db: Db) {
   await db.query("update students set xp=0, level=1, race_id=null, class_id=null, identity_changed_at=null, prefs='{\"onboarding\":\"pending\"}'::jsonb where user_id=$1", [s.user_id])
   return s
 }
-test('level 1 chooses a race with no cooldown; class waits for level 3; rarity requirements and later changes keep their rules', async () => {
+test('level 1 chooses a race with no cooldown; class waits for level 3; the race is then locked for the quarter', async () => {
   const db = await freshDb()
   try {
     await db.query("update settings set config = config - 'unlockPolicy' || '{\"raceUnlockLevel\":3,\"classUnlockLevel\":5}'::jsonb") // as production stored it
@@ -31,12 +31,11 @@ test('level 1 chooses a race with no cooldown; class waits for level 3; rarity r
     const starters = await db.query<{ id: string }>("select id from content where kind='race' and data->'unlock'->>'type'='starter' order by id limit 2")
     const [rare] = await db.query<{ id: string }>("select id from content where kind='race' and data->'unlock'->>'type'='level' order by (data->'unlock'->>'level')::int limit 1")
     const [klass] = await db.query<{ id: string }>("select id from content where kind='class' and data->>'unlockLevel' is null order by id limit 1"), [topClass] = await db.query<{ id: string }>("select id from content where kind='class' and data->>'unlockLevel' is not null order by id limit 1")
-    await assert.rejects(choose({ raceId: rare.id }), /not unlocked/)
     await assert.rejects(choose({ classId: klass.id }), /not unlocked/)
     // Even inside a cooldown started by something else, a FIRST race is never blocked.
     await db.query('update students set identity_changed_at=now() where user_id=$1', [s.user_id])
-    assert.deepEqual(await choose({ raceId: starters[0].id }), { changed: true })
-    await assert.rejects(choose({ raceId: starters[1].id }), /available again/, 'changing an existing race keeps the cooldown')
+    assert.deepEqual(await choose({ raceId: rare.id }), { changed: true }, 'a former level-19 race is open at level 1')
+    await assert.rejects(choose({ raceId: starters[1].id }), /locked for/, 'a confirmed race stays for the quarter')
     const cfg = await getConfig(db), at = async () => (await db.query('select level from students where user_id=$1', [s.user_id]))[0].level
     await db.tx(q => awardXp(q, { studentId: s.user_id, delta: cfg.levelThresholds[2] - 1, actorId: null })); assert.equal(await at(), 2)
     await assert.rejects(choose({ classId: klass.id }), /not unlocked/)

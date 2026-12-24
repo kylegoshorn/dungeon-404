@@ -9,6 +9,7 @@ import { Announcer, HallButton, SignOutButton } from '@/components/announcer'
 import { CheckpointOverlay } from '@/components/checkpoint-overlay'
 import { RehearsalBanner } from '@/components/rehearsal-banner'
 import { getDb } from '@/lib/db'
+import { peekProgress } from '@/lib/ascension/server'
 import { activeSeasonId } from '@/lib/game/engine'
 import { redirect } from 'next/navigation'
 import { eastTimeReady, studentMembership } from '@/lib/east-time/core'
@@ -28,6 +29,7 @@ export default async function CrawlerLayout({
   // East Time-only students have no crawler: they go straight to their daily form.
   if (!c && eastTime) redirect('/east-time')
   const season = await activeSeasonId(db)
+  const points = c ? (await peekProgress(db, user.id, c.s.level))?.unspent ?? 0 : 0
   if (!c)
     return (
       <main className="main">
@@ -37,6 +39,7 @@ export default async function CrawlerLayout({
   return (
     <WorkspaceShell
       identity={c.s.crawler_name}
+      badges={points ? { '/crawler/identity': { count: points, label: points === 1 ? 'stat point to spend' : 'stat points to spend' } } : undefined}
       controls={
         <>
           <HallButton crawlerName={c.s.crawler_name} />

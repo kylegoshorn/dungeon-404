@@ -3,7 +3,7 @@ import { getDb } from '@/lib/db'
 import { getCrawler, getSelectionData } from '@/lib/crawler-data'
 import { onboardingState, tagOptions } from '@/lib/intake/onboarding'
 import { appearanceFromPrefs } from '@/lib/art/appearance'
-import { Welcome, type RaceCard } from './client'
+import { Welcome } from './client'
 
 export const metadata = { title: 'Create Your Character' }
 export const dynamic = 'force-dynamic'
@@ -20,11 +20,10 @@ export default async function WelcomePage() {
   const state = onboardingState(prefs)
   const canRename = state === 'pending' && !prefs.tagChosen
   const sel = await getSelectionData(c)
-  const races: RaceCard[] = (sel.races as Record<string, any>[]).map(r => ({ id: String(r.id), name: String(r.name), description: String(r.description ?? ''), art: (r.data?.art as string) ?? null, available: !!r.available, requirement: String(r.requirement) }))
   const strip = (r: Record<string, unknown>) => ({ id: r.id as string, kind: r.kind as string, name: r.name as string, rarity: r.rarity as string, description: r.description as string, data: r.data as Record<string, unknown>, available: r.available as boolean, requirement: r.requirement as string })
   const appearance = appearanceFromPrefs(prefs)
   // Resume: the first unfinished step (welcome → name → race → look → preview).
-  const start = state !== 'pending' ? 0 : !prefs.tagChosen && !prefs.welcomed ? 0 : !prefs.tagChosen ? 1 : (!c.s.race_id && (c.canChooseRace || !appearance)) ? 2 : !appearance ? 3 : 4
+  const start = state !== 'pending' ? 0 : !prefs.tagChosen && !prefs.welcomed ? 0 : !prefs.tagChosen ? 1 : !c.s.race_id ? 2 : !appearance ? 3 : 4
   return (
     <Welcome
       start={start}
@@ -35,12 +34,9 @@ export default async function WelcomePage() {
       tags={canRename ? await tagOptions(db) : []}
       tagChosen={!!prefs.tagChosen}
       level={c.s.level}
-      raceUnlock={c.cfg.raceUnlockLevel}
-      canChooseRace={c.canChooseRace}
-      races={races}
       studio={{
         crawler: { name: c.s.crawler_name, level: c.s.level, palette: c.s.palette, raceId: c.s.race_id, classId: c.s.class_id },
-        races: sel.races.map(strip), classes: sel.classes.map(strip), raceUnlock: c.cfg.raceUnlockLevel, classUnlock: c.cfg.classUnlockLevel,
+        races: sel.races.map(strip), classes: sel.classes.map(strip), raceLock: sel.raceLock, classUnlock: c.cfg.classUnlockLevel,
         cooldownUntil: sel.cooldownUntil, cooldownDays: c.cfg.identityChangeCooldownDays,
       }}
       appearance={appearance}

@@ -13,6 +13,7 @@ import { SoundControl } from './sound-control'
 import { studentGroups, teacherGroups, cockpitToolbar, studentPrimary } from './groups'
 import { ProjectorRemote } from './projector-remote'
 import { usePopover } from './popover'
+import '@/components/attributes.css'
 
 const initials = (name: string) => name.replace(/\(.*?\)/g, '').trim().split(/[\s.]+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('') || '•'
 import { resolveClass, resolveScope, scopeKind, periodLabel, gradeLabel, SCOPE_COOKIES, type Remembered, type ScopeClass } from '@/lib/scope'
@@ -27,6 +28,7 @@ export function WorkspaceShell({
   currentClassId = null,
   identity,
   controls,
+  badges = {},
   children,
 }: {
   teacher?: boolean
@@ -37,6 +39,8 @@ export function WorkspaceShell({
   currentClassId?:string|null
   identity: string
   controls: ReactNode
+  /** Small counts on student destinations, keyed by address: { count, label } (for example unspent stat points). */
+  badges?: Record<string, { count: number; label: string }>
   children: ReactNode
 }) {
   const path = usePathname(),
@@ -319,7 +323,7 @@ export function WorkspaceShell({
         </header>
         )}
         {!teacher && <nav className="student-primary" aria-label="Student quick navigation">
-          {studentPrimary.map(([label, href]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}</Link>)}
+          {studentPrimary.map(([label, href]) => <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>{label}{badges[href]?.count ? <><span className="nav-badge" aria-hidden="true">{badges[href].count}</span><span className="sr-only"> ({badges[href].count} {badges[href].label})</span></> : null}</Link>)}
         </nav>}
         </div>
         <main id="main" className="main">

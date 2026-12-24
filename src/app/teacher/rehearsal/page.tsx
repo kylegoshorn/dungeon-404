@@ -61,7 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </section>
       <section className="card stack"><h2>Student progression</h2>
         <p>A student with <strong>{r.progression.xp} XP</strong> would be <strong>level {r.progression.level}</strong>{r.progression.nextLevelAt !== null ? ` (next level at ${r.progression.nextLevelAt} XP)` : ' (maximum level)'}.</p>
-        <p>Races unlock at level {r.progression.raceUnlockLevel}: {r.progression.raceUnlocked ? 'unlocked' : 'still locked'}. (Administrator setting.)</p>
+        <p>Every race is open from level 1. A confirmed race stays for the rest of the quarter.</p>
       </section>
       <section className="card stack"><h2>Student onboarding</h2>
         <ol><li>On the class iPad the student opens <em>Create Your Crawler</em> (<code>/join</code>).</li><li>Enters first name, last initial, the six-character class code and a six-digit PIN (twice).</li><li>You approve the request in Enrollment; the iPad shows the approval.</li><li>The student signs in with first name, last initial and PIN, then creates their character (they may trade the starting crawler name once).</li></ol>
