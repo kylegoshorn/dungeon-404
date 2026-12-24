@@ -4,7 +4,7 @@ Fictional students only. Emulated Chromium, **not a physical iPad, Mac or projec
 
 Sizes: Mac 1440 × 900, iPad portrait 768 × 1024, iPad landscape 1024 × 768. Made with `scripts/qa/premium-art-capture.mjs`.
 
-71 images.
+81 images.
 
 ## Student screens
 
@@ -32,6 +32,10 @@ Sizes: Mac 1440 × 900, iPad portrait 768 × 1024, iPad landscape 1024 × 768. M
 | Companion | [iPad landscape](screenshots/pilot-companion-potato-before-landscape.jpg) | [iPad landscape](screenshots/pilot-companion-potato-after-landscape.jpg) |
 | Frame | [iPad landscape](screenshots/pilot-frame-gold-before-landscape.jpg) | [iPad landscape](screenshots/pilot-frame-gold-after-landscape.jpg) |
 | Background | [iPad landscape](screenshots/pilot-background-library-before-landscape.jpg) | [iPad landscape](screenshots/pilot-background-library-after-landscape.jpg) |
+
+## All new artwork
+
+[accessories](screenshots/art-accessories.jpg) · [artifacts](screenshots/art-artifacts.jpg) · [auras platforms](screenshots/art-auras-platforms.jpg) · [backgrounds](screenshots/art-backgrounds.jpg) · [chests](screenshots/art-chests.jpg) · [companions](screenshots/art-companions.jpg) · [frames](screenshots/art-frames.jpg) · [hats](screenshots/art-hats.jpg) · [seasonal not active](screenshots/art-seasonal-not-active.jpg) · [tools](screenshots/art-tools.jpg)
 
 ## Optional extras and fallback
 

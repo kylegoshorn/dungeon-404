@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds a sanitized independent-review ZIP. Defaults reproduce the classroom experience sprint package;
+# the premium art branch uses: SPRINT=premium-art-collections BASE=96b1a1a DOCS=docs/premium-collections BRANCH=feature/premium-art-and-collections
 # the final classroom and RPG branch uses: SPRINT=final-classroom-rpg BASE=b6bdb15 DOCS=docs/final-classroom-rpg BRANCH=feature/final-classroom-rpg-experience
 # the classroom acceptance branch uses: SPRINT=classroom-acceptance BASE=b8ba79e DOCS=docs/classroom-acceptance BRANCH=feature/classroom-acceptance-polish
 # the premium sprint uses: SPRINT=premium-experience BASE=2471c04 DOCS=docs/premium-experience BRANCH=feature/premium-unified-experience

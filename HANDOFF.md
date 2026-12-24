@@ -1,3 +1,27 @@
+# Premium art and collections — handoff (December 24, 2026)
+
+Branch `feature/premium-art-and-collections`, continued from the approved checkpoint `96b1a1a0f99994e03341f54dadadb301ba5ff388`, which is untouched and stays the classroom-ready fallback.
+
+**Not merged. Not deployed.** No hosted database access and no real student data. **No new migrations**: 100–102 are still the only ones waiting. No seasonal loot is active. The final commit SHA is the branch head, recorded in the review package's `PACKAGE_INFO.txt`.
+
+| What | Where |
+|---|---|
+| Completed work, test results, limits | `docs/premium-collections/REPORT.md` |
+| Before and after | `docs/premium-collections/SCREENSHOTS.md` |
+| Six-asset pilot | `docs/premium-collections/PILOT.md` |
+| Catalog preservation and artwork manifest | `docs/premium-collections/CATALOG.md`, `ARTWORK_MANIFEST.md` |
+| Image prompts and artwork still to make | `docs/premium-collections/PROMPTS.md`, `REMAINING_ART.md` |
+| How equipment is drawn, and the character anchors | `docs/premium-collections/RENDERING.md`, `ANCHORS.md` |
+| Switches | `docs/premium-collections/FLAGS.md` |
+| Seasonal roadmap | `docs/premium-collections/SEASONAL_ROADMAP.md` |
+| Speed, memory and Safari rules | `docs/premium-collections/PERFORMANCE.md` |
+| Physical iPad checklist | `docs/premium-collections/IPAD_CHECKLIST.md` |
+| Independent review | `docs/premium-collections/GEMINI_REVIEW_PACKAGE.md` |
+
+**Still to do, each needing the teacher:** independent review; a look through the artwork; the physical iPad check; the choice between this branch and the approved checkpoint for launch; fresh production preparation; written authorization for the backup, migration and deployment.
+
+---
+
 # Final classroom and RPG experience — handoff (December 24, 2026)
 
 Branch `feature/final-classroom-rpg-experience`, continued from the approved checkpoint `b6bdb1545386c668bfbeef021486a08e656cce66`, which is untouched.
