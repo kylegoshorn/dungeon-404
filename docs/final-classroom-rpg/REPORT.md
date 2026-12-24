@@ -61,13 +61,13 @@ Fictional data only, on 24 Dec 2026 (UTC), Node 22.
 | Full tests, PGlite | 682 tests: **604 passed, 0 failed**, 70 skipped (need PostgreSQL), 8 to-do |
 | Browser checks, Chromium and WebKit | **All 88 combinations pass** on the final code (17 scripts; iPad portrait, iPad landscape and desktop where supported) |
 | The same checks with WebKit 18.4, an older Safari engine | **All 44 pass** after the fixes below |
-| GitHub Actions | On `a368ec9`, the last commit that changed the app: both full test suites pass and 55 of 58 browser jobs pass. One check read the page too soon (fixed since). Two never started, because GitHub's computer hung while installing the browser (now retried). The result for the final commit is on its GitHub Actions page |
+| GitHub Actions, on `7d10a79` | **Everything passes:** 58 of 58 browser jobs and both full test suites. Only this report's wording changed after it |
 | HTTP authorization, both browsers | 59 teacher addresses, 3 APIs and 2 replayed XP awards refused for signed-out visitors and students |
 | Stat points and evolution (`scripts/ascension-e2e.cjs`) | 10 of 10 checks in each browser |
 | Production upgrade and rollback rehearsal (100–102) | **104 of 104**, on fictional data |
 | Backup, restore and deletion rehearsal | **53 of 53**, on fictional data |
 | TypeScript | No errors |
-| Lint, compared with the approved build | No new kinds of finding. Two more warnings about updating state inside an effect, both intended |
+| Lint, compared with the approved build | No new kinds of finding. Three more warnings about updating state inside an effect, in two files, all intended |
 | Production build | Succeeds with telemetry disabled |
 | Dependency audit | 0 vulnerabilities. No dependency was added or changed |
 | Credential and personal-data scan | Run by the package builder, which refuses to finish on a finding |
