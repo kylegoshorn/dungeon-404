@@ -3,7 +3,7 @@ name: January release candidate verification
 # database, no deployment. Every test step runs under `env -i` so no runner variable (and no credential) leaks in.
 on:
   push:
-    branches: [feature/january-release-candidate, feature/classroom-experience-launch]
+    branches: [feature/january-release-candidate, feature/classroom-experience-launch, feature/final-classroom-rpg-experience]
   workflow_dispatch:
 permissions:
   contents: read

@@ -79,7 +79,7 @@ export default async function Today() {
         <a href="#cx-obj"><Glyph glyph="clipboard" color="#ffc177" size={30} /><span>Objectives<small>{openObjectives ? `${openObjectives} awaiting` : 'All verified'}</small></span></a>
         <Link href="/crawler/checkpoint"><Glyph glyph="bolt" color="#99dabd" size={30} /><span>Live Checkpoint<small>Answer when your teacher opens one</small></span></Link>
         <Link href="/crawler/quests"><Glyph glyph="map" color="#c5aeff" size={30} /><span>Quests<small>{quests.length} side quest{quests.length === 1 ? '' : 's'}</small></span></Link>
-        <Link href="/crawler/broadcast"><Glyph glyph="megaphone" color="#98cef6" size={30} /><span>Broadcast Room<small>Rate this week’s song</small></span></Link>
+        <Link href="/crawler/checkpoint#song-of-the-week"><Glyph glyph="megaphone" color="#98cef6" size={30} /><span>Song of the Week<small>Rate this week’s song</small></span></Link>
         <Link href="/crawler/map"><Glyph glyph="portal" color="#c5aeff" size={30} /><span>{world.name}<small>Week {weekInWorld(week)} of 3{isMajorBossWeek(week) ? ' · World boss' : ''}</small></span></Link>
       </nav>
 

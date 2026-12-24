@@ -34,13 +34,13 @@ export function WeeklyExportView({ grades, grade, periods, weeks, week, thisWeek
   return <div className="stack">
     <section className="panel stack" aria-labelledby="g-h"><h2 id="g-h">1 · Grade and week</h2>
       <div className="grading-grades" role="group" aria-label="Grade">{grades.map(g => <button key={g} type="button" className={'btn ' + (g === grade ? 'primary' : 'ghost')} aria-pressed={g === grade} disabled={busy} onClick={() => router.push('/teacher/grading/export?grade=' + g)}>Grade {g[0]}<small>{periods[g] === 1 ? '1 period' : `all ${periods[g]} periods`}</small></button>)}</div>
-      {week && <div className="grading-filters"><label>School week<select value={week.monday} disabled={busy} onChange={e => go({ week: e.target.value })}>{weeks.map(w => <option key={w.monday} value={w.monday}>{span(w)}{w.monday === thisWeek ? ' (this week)' : ''} · {w.season}{w.instructional ? `, week ${w.instructional}` : ''}</option>)}</select></label></div>}
+      {week && <div className="export-week"><label>School week<select value={week.monday} disabled={busy} onChange={e => go({ week: e.target.value })}>{weeks.map(w => <option key={w.monday} value={w.monday}>{span(w)}{w.monday === thisWeek ? ' (this week)' : ''} · {w.season}{w.instructional ? `, week ${w.instructional}` : ''}</option>)}</select></label></div>}
       {week && !weeks.some(w => w.monday === thisWeek) && <p className="notice">No Bell Work has been published this week yet, so another week is shown.</p>}
     </section>
 
     <section className="panel stack" aria-labelledby="r-h"><h2 id="r-h">2 · Review the submissions</h2>
       {review.length ? <div className="table-wrap"><table className="grading-review"><thead><tr><th>Period</th><th>Students</th><th>Lessons</th>{COLS.map(([k, l]) => <th key={k}>{l}</th>)}</tr></thead>
-        <tbody>{review.map(r => <tr key={r.period + r.classroom}><th scope="row">Period {r.period} <span className="muted small">{r.classroom}</span></th><td>{r.students}</td><td>{r.lessons}</td>{COLS.map(([k]) => <td key={k}>{r.counts[k]}</td>)}</tr>)}</tbody>
+        <tbody>{review.map(r => <tr key={r.period + r.classroom}><th scope="row">Period {r.period}{/period/i.test(r.classroom) ? null : <span className="muted small"> {r.classroom}</span>}</th><td>{r.students}</td><td>{r.lessons}</td>{COLS.map(([k]) => <td key={k}>{r.counts[k]}</td>)}</tr>)}</tbody>
         {review.length > 1 && <tfoot><tr><th scope="row">All periods</th><td>{review.reduce((n, r) => n + r.students, 0)}</td><td></td>{COLS.map(([k]) => <td key={k}>{total(k)}</td>)}</tr></tfoot>}</table></div>
         : <p className="notice">No Bell Work has been published for Grade {grade[0]} yet. Unpublished lessons are never counted as missing.</p>}
       {total('open') > 0 && <p className="notice warn">{total('open')} answer{total('open') === 1 ? ' is' : 's are'} not due yet. Download again after the lesson closes.</p>}

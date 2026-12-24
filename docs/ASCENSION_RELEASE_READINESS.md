@@ -194,8 +194,7 @@ iPadOS; touch, on-screen keyboard and iPadOS font rendering were not exercised.
 
 ### Acceptance runs (how to repeat)
 
-1. Throwaway PostgreSQL 16; create a `d404…` database, migrate and seed; set JellyNinja94 to `race-slime` with
-   `avatarAppearance` `boy` and CosmicYeti71 to `girl`.
+1. Throwaway PostgreSQL 16; create a `d404…` database, migrate and seed. The script prepares its own two fictional students.
 2. `npm run build`; `DATABASE_URL=<that db> DEMO_MODE=true npx next start -p 3415`.
 3. `node scripts/ascension-e2e-tls.cjs` (local self-signed HTTPS on 3416: the production session cookie is Secure,
    and WebKit does not treat `http://localhost` as secure).

@@ -4,7 +4,7 @@ name: January release candidate browser QA
 # cookies are Secure. No secrets, no hosted database, no deployment.
 on:
   push:
-    branches: [feature/january-release-candidate, feature/classroom-experience-launch]
+    branches: [feature/january-release-candidate, feature/classroom-experience-launch, feature/final-classroom-rpg-experience]
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +37,9 @@ jobs:
           - { script: cfu-timer-browser, seed: teacher, viewport: landscape }
           - { script: rehearsal-browser, seed: teacher, viewport: portrait }
           - { script: rehearsal-browser, seed: teacher, viewport: landscape }
+          - { script: rpg-experience-browser, seed: rpg, viewport: portrait }
+          - { script: rpg-experience-browser, seed: rpg, viewport: landscape }
+          - { script: rpg-experience-browser, seed: rpg, viewport: desktop }
           - { script: lockout-recovery-browser, seed: lockout, viewport: tablet }
           - { script: bell-hall-landscape-browser, seed: student, viewport: landscape }
           - { script: bell-hall-landscape-browser, seed: student, viewport: portrait }
@@ -75,6 +78,7 @@ jobs:
             morning) seed seed-morning-fixtures.ts ;;
             teacher) seed seed-morning-fixtures.ts; seed seed-teach-live.ts ;;
             lockout) seed seed-morning-fixtures.ts; seed seed-lockout.ts ;;
+            rpg) seed seed-morning-fixtures.ts; seed seed-teach-live.ts; seed seed-rpg.ts ;;
             enrollment) seed seed-enrollment.ts ;;
           esac
       - name: Run ${{ matrix.job.script }} (${{ matrix.engine }}, ${{ matrix.job.viewport }})
@@ -145,7 +149,6 @@ jobs:
           DB=postgres://d404test@localhost:55432/d404asc
           psql postgres://d404test@localhost:55432/postgres -qc 'create database d404asc'
           env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types -e "import('./src/lib/db.ts').then(async ({openDb,migrate})=>{const {seedAll}=await import('./src/lib/seed.ts');const db=await openDb({url:'$DB'});await migrate(db);await db.tx(q=>seedAll(q));await db.close()})"
-          psql "$DB" -qc "update students set race_id='race-slime', prefs=coalesce(prefs,'{}'::jsonb)||'{\"avatarAppearance\":\"boy\"}' where crawler_name='JellyNinja94'; update students set prefs=coalesce(prefs,'{}'::jsonb)||'{\"avatarAppearance\":\"girl\"}' where crawler_name='CosmicYeti71'"
       - name: Ascension acceptance (${{ matrix.engine }})
         run: |
           set -euo pipefail

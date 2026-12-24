@@ -1,7 +1,7 @@
 // Ascension classroom acceptance in a real browser (fictional data, LOCAL server and database only).
+// Stat points are spent under Character Attributes on /crawler/identity; the evolution panel stays on /crawler/character.
 // Usage:
-//   1. A local d404* database with all migrations + the demo seed; JellyNinja94 set to race-slime / boy and
-//      CosmicYeti71 to girl (see docs/ASCENSION_RELEASE_READINESS.md "Acceptance runs").
+//   1. A local d404* database with all migrations + the demo seed (the script prepares its two fictional students).
 //   2. DATABASE_URL=<that db> DEMO_MODE=true npx next start -p 3415
 //   3. E2E_DATABASE_URL=<that db> E2E_BROWSER=chromium|webkit node scripts/ascension-e2e.cjs
 // WebKit refuses the production session cookie (Secure) over plain http://localhost, so for WebKit put a
@@ -45,20 +45,25 @@ async function signIn(browser, ctxOpts, userId) {
 }
 // WebKit can still be finishing the panel's own router.refresh() when the next step navigates; Playwright then
 // reports the goto as interrupted by a navigation to the same URL. Retry that case only.
-const open = async p => {
+const open = async (p, path = '/crawler/character') => {
   await quiet(p)
-  for (let i = 0; ; i++) { try { await p.goto(B + '/crawler/character'); break } catch (e) { if (i > 2 || !/interrupted by another navigation/.test(e.message)) throw e } }
+  for (let i = 0; ; i++) { try { await p.goto(B + path); break } catch (e) { if (i > 2 || !/interrupted by another navigation/.test(e.message)) throw e } }
   await p.waitForLoadState('networkidle')
 }
-async function add(p, attr, n) { for (let i = 0; i < n; i++) await panel(p).locator(`button[aria-label="Add one ${attr} point"]`).click() }
-const confirm = p => panel(p).locator('button:has-text("Confirm allocation")').click()
-const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test(document.querySelector('section[aria-labelledby="ascension-title"] [role=status]')?.textContent ?? ''), re.source, { timeout: 15000 })
+const stats = p => p.locator('section[aria-labelledby="attributes-title"]')
+const openStats = p => open(p, '/crawler/identity')
+async function add(p, attr, n) { for (let i = 0; i < n; i++) await stats(p).locator(`button[aria-label="Add one ${attr} point"]`).click() }
+const confirm = p => stats(p).locator('button:has-text("Confirm allocation")').click()
+const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test([...document.querySelectorAll('section[aria-labelledby="ascension-title"] [role=status], section[aria-labelledby="attributes-title"] [role=status]')].map(e => e.textContent).join(' ')), re.source, { timeout: 15000 })
 
 ;(async () => {
   const browser = await pw[ENGINE].launch()
   const tag = ENGINE
-  const SLIME = sql("select user_id from students where crawler_name='JellyNinja94'")
-  const DINO = sql("select user_id from students where crawler_name='CosmicYeti71'")
+  // The demo seed's names are generated, so the two fictional students are chosen by level and prepared here (local database only).
+  const pick = (where, race, look) => { const id = sql(`select user_id from students where ${where} order by level desc, crawler_name limit 1`); check(id, 'fictional student ' + where)
+    sql(`update students set race_id='${race}', prefs=(prefs - 'raceLock')||'{"avatarAppearance":"${look}"}' where user_id='${id}'`); sql(`delete from ascension_events where student_id='${id}'`); sql(`delete from ascension_progress where student_id='${id}'`); return id }
+  const SLIME = pick('level between 8 and 10', 'race-slime', 'boy')
+  const DINO = pick(`level between 5 and 9 and user_id<>'${SLIME}'`, 'race-tiny-dinosaur', 'girl')
   const desktop = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }
   const { p } = await signIn(browser, desktop, SLIME)
 
@@ -67,17 +72,18 @@ const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test(document
     const pr = progress(SLIME)
     check(await panel(p).getByText(`Lifetime highest level: ${pr.h}`).count() === 1, 'lifetime level shown')
     await panel(p).screenshot({ path: OUT + `${tag}-desktop-panel.png` })
-    return `lifetime ${pr.h}; ${await panel(p).locator('legend').nth(1).innerText()}; overflow ${await overflow(p)} px`
+    check(await panel(p).getByRole('link', { name: /stat points|character attributes/i }).count() === 1, 'link to Character Attributes')
+    return `lifetime ${pr.h}; overflow ${await overflow(p)} px`
   })
 
   await step('S2 live level-up then allocation', async () => {
     const before = progress(SLIME)
     const r = JSON.parse(ops('award', SLIME, '300'))
-    await open(p)
+    await openStats(p)
     const after = progress(SLIME)
     check(after.h === r.level && r.level > before.h, `lifetime ${before.h} → ${after.h}, engine level ${r.level}`)
-    const legend = await panel(p).locator('legend').nth(1).innerText()
-    check(legend.includes(`${3 * (after.h - 1)} points available`), `points: ${legend}`)
+    const legend = `${await stats(p).locator('.ca-points b').innerText()} points`
+    check(legend === `${3 * (after.h - 1)} points`, `points: ${legend}`)
     await add(p, 'Strength', 2); await confirm(p); await waitStatus(p, /Attribute points saved/)
     check(progress(SLIME).a.str === 2, 'saved STR 2')
     return `level ${before.h} → ${after.h}; ${legend}; STR +2 saved`
@@ -86,26 +92,27 @@ const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test(document
   await step('L-1 lost response retried in the browser applies once', async () => {
     const before = progress(SLIME), evBefore = events(SLIME, 'allocate')
     let dropped = 0
-    await p.route('**/crawler/character', async route => {
+    await p.route('**/crawler/identity', async route => {
       if (route.request().method() === 'POST' && dropped === 0) { dropped++; await route.fetch(); return route.abort('failed') }   // server commits; the answer is lost
       return route.continue()
     })
     await add(p, 'Dexterity', 1); await confirm(p); await waitStatus(p, /connection dropped/)
     check(progress(SLIME).a.dex === 1 && events(SLIME, 'allocate') === evBefore + 1, 'the lost request was committed once')
-    await panel(p).screenshot({ path: OUT + `${tag}-lost-response.png` })
-    check(await panel(p).locator('button:has-text("Confirm allocation")').isEnabled(), 'controls not wedged')
+    await stats(p).screenshot({ path: OUT + `${tag}-lost-response.png` })
+    check(await stats(p).locator('button:has-text("Confirm allocation")').isEnabled(), 'controls not wedged')
     await confirm(p); await waitStatus(p, /Attribute points saved/)
-    await p.unroute('**/crawler/character')
+    await p.unroute('**/crawler/identity')
     const after = progress(SLIME)
     check(after.a.dex === 1 && after.v === before.v + 1 && events(SLIME, 'allocate') === evBefore + 1, `applied once: dex ${after.a.dex}, version ${before.v}→${after.v}`)
     return `dropped ${dropped}; retry replayed; DEX 1, one event, version +1`
   })
 
   await step('L-1 stale tab refused, then recovers without a manual reload', async () => {
-    const p2 = await p.context().newPage(); wire(p2); await open(p2)
+    const p2 = await p.context().newPage(); wire(p2); await openStats(p2)
     await add(p2, 'Wisdom', 1); await confirm(p2); await waitStatus(p2, /Attribute points saved/)
     await add(p, 'Charisma', 1); await confirm(p); await waitStatus(p, /progress changed in another tab/)
-    await p.waitForFunction(() => /Current 11/.test([...document.querySelectorAll('section[aria-labelledby="ascension-title"] .panel')].find(e => e.textContent.includes('Wisdom'))?.textContent ?? ''), null, { timeout: 15000 })
+    await p.waitForFunction(() => /points 1/.test(document.querySelector('[data-attribute=wis] .ca-break')?.textContent ?? ''), null, { timeout: 15000 })
+    if (!(await stats(p).locator('button:has-text("Confirm allocation")').isEnabled())) await add(p, 'Charisma', 1)
     await confirm(p); await waitStatus(p, /Attribute points saved/)
     const a = progress(SLIME).a; await p2.close()
     check(a.wis === 1 && a.cha === 1, `wis ${a.wis} cha ${a.cha}`)
@@ -113,6 +120,7 @@ const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test(document
   })
 
   await step('evolution selection uses the unlocked artwork', async () => {
+    await open(p)
     await panel(p).locator('button:has-text("vanguard · Lv 10")').click(); await waitStatus(p, /Evolution selection saved/)
     await open(p)
     const src = await panel(p).locator('img').getAttribute('src')
@@ -170,6 +178,7 @@ const waitStatus = (p, re) => p.waitForFunction(r => new RegExp(r).test(document
     const small = await panel(t).locator('button').evaluateAll(bs => bs.map(b => b.getBoundingClientRect()).filter(r => r.width && r.height).map(r => Math.round(Math.min(r.width, r.height))))
     await t.screenshot({ path: OUT + `${tag}-tablet-character.png`, fullPage: false })
     await panel(t).screenshot({ path: OUT + `${tag}-tablet-panel.png` })
+    await openStats(t); check(await overflow(t) <= 0, 'attributes overflow'); small.push(...await stats(t).locator('button').evaluateAll(bs => bs.map(b => b.getBoundingClientRect()).filter(r => r.width && r.height).map(r => Math.round(Math.min(r.width, r.height)))))
     check(ov <= 0, `horizontal overflow ${ov} px`)
     check(Math.min(...small) >= 48, `touch target ${Math.min(...small)} px < 48`)
     return `overflow ${ov} px; smallest button side ${Math.min(...small)} px (${small.length} buttons)`

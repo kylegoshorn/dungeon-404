@@ -130,11 +130,11 @@ test('crafting needs enough salvage and deducts it atomically', async () => {
   await assert.rejects(db.tx(q => craft(q, s.user_id, item.id)), GameError, 'cannot craft something already owned')
 })
 
-test('race and class selection respect unlock levels', async () => {
+test('every race opens at level 1 and stays for the quarter; classes open at level 3', async () => {
   const s = await newStudent(db)
   const [later] = await db.query<{ id: string }>(`select id from content where kind = 'race' and data->'unlock'->>'type' = 'level' limit 1`)
-  await assert.rejects(db.tx(q => chooseIdentity(q, s.user_id, { raceId: later.id })), GameError, 'a race with its own level requirement stays locked')
-  await db.tx(q => chooseIdentity(q, s.user_id, { raceId: 'race-slime' })) // level 1
+  await db.tx(q => chooseIdentity(q, s.user_id, { raceId: later.id })) // every race is open at level 1, whatever its catalog entry says
+  await assert.rejects(db.tx(q => chooseIdentity(q, s.user_id, { raceId: 'race-slime' })), GameError, 'a confirmed race stays for the quarter')
   await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 89, actorId: null })) // level 2
   await assert.rejects(db.tx(q => chooseIdentity(q, s.user_id, { classId: 'class-wifi-wizard' })), GameError, 'class unlocks at level 3')
   await db.tx(q => awardXp(q, { studentId: s.user_id, delta: 1, actorId: null })) // level 3

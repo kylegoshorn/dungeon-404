@@ -22,3 +22,5 @@
 .nav-badge{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-left:.4em;padding:0 .35em;border-radius:99px;background:#ffc177;color:#21180c;font-size:.75rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .cs-lockdlg{display:grid;gap:14px;grid-template-columns:minmax(0,150px) minmax(0,1fr)}.cs-lockdlg>p,.cs-lockdlg>.row{grid-column:1/-1;margin:0}.cs-lockdlg .avatar{width:100%!important;height:auto!important}
 @media(max-width:480px){.cs-lockdlg{grid-template-columns:minmax(0,1fr)}.cs-lockdlg .avatar{max-width:140px;margin:auto}.ca{padding:14px}}
+/* The race confirmation is a decision, not a menu: centered instead of the side drawer. */
+.ds-dialog:has(.cs-lockdlg){inset:0;margin:auto;width:min(620px,calc(100vw - 32px));max-width:none;height:fit-content;max-height:calc(100dvh - 32px);border:1px solid #8f74b6;border-radius:16px;overflow-y:auto}

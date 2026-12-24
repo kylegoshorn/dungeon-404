@@ -27,3 +27,6 @@
 .grading .btn.big { min-height: 56px; padding-inline: 1.6rem; font-size: 1.1rem; }
 .export-key { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; align-items: center; padding: .8rem 1rem; border: 1px dashed #d68910; border-radius: 10px; }
 .export-key p { margin: .15rem 0 0; }
+.export-week label { display: grid; gap: .3rem; font-weight: 700; }
+.export-week select { width: min(100%, 34rem); min-height: 48px; }
+.grading-review tbody th, .grading-review tfoot th { font: 700 1rem var(--f-body, inherit); text-transform: none; letter-spacing: 0; color: inherit; }
