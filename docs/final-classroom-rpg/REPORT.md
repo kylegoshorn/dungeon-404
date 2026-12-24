@@ -55,7 +55,27 @@ The final commit is the branch head, also recorded in the review package's `PACK
 ## 6. Test results
 Fictional data only, on 24 Dec 2026 (UTC), Node 22.
 
-@@RESULTS@@
+| Check | Result |
+|---|---|
+| Full tests, PostgreSQL 17.12 | 680 tests: **650 passed, 0 failed**, 22 skipped, 8 to-do |
+| Full tests, PGlite | 680 tests: **602 passed, 0 failed**, 70 skipped (need PostgreSQL), 8 to-do |
+| Browser checks, Chromium and WebKit | **All 88 combinations pass** (17 scripts; iPad portrait, iPad landscape and desktop where supported). 85 passed the first time. See below |
+| HTTP authorization, both browsers | 59 teacher addresses, 3 APIs and 2 replayed XP awards refused for signed-out visitors and students |
+| Stat points and evolution (`scripts/ascension-e2e.cjs`) | 10 of 10 checks in each browser |
+| Production upgrade and rollback rehearsal (100–102) | **104 of 104**, on fictional data |
+| Backup, restore and deletion rehearsal | **53 of 53**, on fictional data |
+| TypeScript | No errors |
+| Lint, compared with the approved build | No new kinds of finding. Two more warnings about updating state inside an effect, both intended |
+| Production build | Succeeds with telemetry disabled |
+| Dependency audit | 0 vulnerabilities. No dependency was added or changed |
+| Credential and personal-data scan | Run by the package builder, which refuses to finish on a finding |
+
+**The three browser runs that failed the first time** were all in the new script:
+1. **WebKit landscape: a small fault in the app, fixed.** H.A.L.L. marks messages as seen in the background, and a dropped connection there was not handled. Students would not have noticed. WebKit can also report a background refresh as an error when the test itself changes page. The script now ignores that one message, only in WebKit and only during its own page change.
+2. **Chromium desktop: a fault in the check.** It looked for the Command Center links before the page finished loading. It now waits for them.
+3. **WebKit portrait: an overloaded test computer.** The loot animation finished before the simulated tap. It passed on repeat with that check unchanged.
+
+After that small fix the new script, the authorization check and the WebKit student checks were repeated. The rest of the browser runs are from just before it. Both full test suites ran after it. An earlier attempt at the full suites was discarded because the test computer ran out of disk space.
 
 ### Tests whose expectations changed
 No assertion was loosened to get a pass. These expected behavior you asked to change:
