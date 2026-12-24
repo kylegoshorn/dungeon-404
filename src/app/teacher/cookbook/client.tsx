@@ -141,7 +141,7 @@ function PreviewView({ p }: { p: Preview }) {
 function SequenceList({ rows, all, canDrag, firstMovable, selected, onSelect, onMove, onMoveTo, today }: { rows: Row[]; all: Row[]; canDrag: boolean; firstMovable: number; selected: string | null
   onSelect: (id: string) => void; onMove: (id: string, d: number) => void; onMoveTo: (id: string, j: number) => void; today: string }) {
   const list = useRef<HTMLOListElement>(null)
-  const [drag, setDrag] = useState<{ id: string; over: number } | null>(null)
+  const [drag, setDrag] = useState<{ id: string; over: number; from: number } | null>(null)
   const [live, setLive] = useState('')
   function indexAt(y: number) {
     const items = [...(list.current?.querySelectorAll<HTMLElement>('[data-entry]') ?? [])]
@@ -160,9 +160,11 @@ function SequenceList({ rows, all, canDrag, firstMovable, selected, onSelect, on
               {r.movable && canDrag
                 ? <button className="cb-handle" aria-label={`Move ${r.title}. Use arrow keys to move up or down.`} title="Drag to reorder (or use arrow keys)"
                     onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); onMove(r.entryId, e.key === 'ArrowUp' ? -1 : 1); setLive(`${r.title} moved ${e.key === 'ArrowUp' ? 'up' : 'down'}`); requestAnimationFrame(() => (document.querySelector(`[data-entry="${r.entryId}"] .cb-handle`) as HTMLElement | null)?.focus()) } }}
-                    onPointerDown={e => { (e.target as HTMLElement).setPointerCapture(e.pointerId); setDrag({ id: r.entryId, over: idx }) }}
-                    onPointerMove={e => { if (drag?.id === r.entryId) setDrag({ id: r.entryId, over: Math.max(firstMovable, indexAt(e.clientY)) }) }}
-                    onPointerUp={() => { if (drag?.id === r.entryId && drag.over !== idx) { onMoveTo(r.entryId, drag.over); setLive(`${r.title} moved to position ${drag.over + 1}`) } setDrag(null) }}
+                    onPointerDown={e => { (e.target as HTMLElement).setPointerCapture(e.pointerId); setDrag({ id: r.entryId, over: idx, from: e.clientY }) }}
+                    onPointerMove={e => { if (drag?.id === r.entryId) setDrag({ ...drag, over: Math.max(firstMovable, indexAt(e.clientY)) }) }}
+                    onPointerUp={e => { // Where the pointer is now: after a quick release, the last drawn position is one move behind.
+                      const over = Math.max(firstMovable, indexAt(e.clientY)), dragged = Math.abs(e.clientY - (drag?.from ?? e.clientY)) > 6
+                      if (drag?.id === r.entryId && dragged && over !== idx) { onMoveTo(r.entryId, over); setLive(`${r.title} moved to position ${over + 1}`) } setDrag(null) }}
                     onPointerCancel={() => setDrag(null)}>⠿</button>
                 : <span className="cb-handle locked" aria-hidden="true">{r.movable ? '·' : '🔒'}</span>}
               <span className="cb-pos">{idx + 1}</span>

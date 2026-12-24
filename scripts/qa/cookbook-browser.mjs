@@ -50,6 +50,8 @@ try{
  await t.locator('.cb-list').evaluate(e=>e.scrollTop=0);await rows.nth(0).evaluate(e=>e.scrollIntoView({block:'center'}))
  const h=rows.nth(4).locator('.cb-handle'), hb=await h.boundingBox(), tb=await rows.nth(0).boundingBox()
  if(tb.y<0||hb.y+hb.height>(await t.evaluate(()=>innerHeight)))throw Error('Rows not in view for drag: '+tb.y+' '+hb.y)
+ const held=(await titles()).join('|');await t.mouse.click(hb.x+hb.width/2,hb.y+hb.height*.6);await t.waitForTimeout(300)
+ if((await titles()).join('|')!==held)throw Error('A tap on the drag handle moved a lesson')
  await t.mouse.move(hb.x+hb.width/2,hb.y+hb.height/2);await t.mouse.down()
  await t.mouse.move(hb.x+hb.width/2,tb.y+4,{steps:8});await t.mouse.up()
  now=await titles()

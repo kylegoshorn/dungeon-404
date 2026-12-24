@@ -37,7 +37,7 @@ try{
  await t.screenshot({path:`${out}/${engine}-${viewport}-approved.png`,fullPage:true})
  await t.getByRole('link',{name:'7 · Review and approve Grade 8'}).click();await t.waitForURL(/\/teacher\/grading\?/);const name=t.getByRole('button',{name:realName}).first();await name.waitFor();await name.click()
  await t.getByRole('button',{name:'Approve week'}).first().click();await t.getByRole('status').filter({hasText:/week/i}).first().waitFor();ok('weekly grade approved by the teacher')
- await t.waitForLoadState('networkidle',{timeout:10000}).catch(()=>{});await t.goto(base+'/teacher/grading/canvas',{waitUntil:'domcontentloaded'});await t.getByLabel('Canvas gradebook CSV').waitFor({state:'attached'});ok('Canvas export opens')
+ await t.waitForLoadState('networkidle',{timeout:10000}).catch(()=>{});const canvas=()=>t.goto(base+'/teacher/grading/canvas',{waitUntil:'domcontentloaded'});await canvas().catch(e=>{if(!/interrupted by another navigation/.test(String(e)))throw e;return canvas()});await t.getByLabel('Canvas gradebook CSV').waitFor({state:'attached'});ok('Canvas export opens')
  const wide=await t.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(wide>1)throw Error('Sideways overflow '+wide)
  if(outside.length)throw Error('The browser contacted another site: '+[...new Set(outside)].join(', '));ok('no request left this server')
  console.log(`PASS ${engine} ${viewport}: ${steps.length} checks`)

@@ -14,6 +14,9 @@ export function RateForm({ songId, title, mine }: { songId: string; title: strin
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
   useEffect(() => { hall.hold('music-review-submission', pending); return () => hall.hold('music-review-submission', false) }, [pending])
   useEffect(() => () => hall.hold('music-review-focus', false), [])
+  // The Submit button turns off while it is focused, and older browsers then never report that focus left it. Once saving
+  // ends, only a student who is still writing keeps H.A.L.L. quiet.
+  useEffect(() => { if (!pending && !document.activeElement?.matches('.sotw-form textarea')) hall.hold('music-review-focus', false) }, [pending])
   const same = saved !== null && saved.rating === rating && saved.comment === comment.trim()
   return (
     <form className="stack sotw-form" aria-busy={pending} onFocusCapture={() => hall.hold('music-review-focus', true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hall.hold('music-review-focus', false) }} onSubmit={e => {

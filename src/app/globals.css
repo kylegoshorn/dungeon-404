@@ -288,8 +288,10 @@ main.display .big { font: 900 3.2em var(--font-display); color: var(--gold); }
 @media (max-width: 900px) { main.display { grid-template-columns: 1fr; } }
 
 /* ---------- motion preferences ---------- */
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
-html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-motion='reduce'] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+/* Transitions must be 0s here. Any other value, however short, makes every element animate when the web fonts arrive, and Safari 18.4
+   (iPadOS 18.4) then crashes the page. tests/reduced-motion.test.ts */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; } }
+html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-motion='reduce'] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 html[data-contrast='high'] { --muted: #e2dcf5; --dim: #c9c0e6; --edge: #7a6aa0; --edge2: #9a8ac4; }
 html[data-text='large'] body { font-size: 19.5px; }
 

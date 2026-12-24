@@ -20,6 +20,8 @@ const leaving=new WeakSet(),cancelled=(p,e)=>engine==='webkit'&&leaving.has(p)&&
 const watch=p=>{p.on('pageerror',e=>{if(!cancelled(p,e)&&!/due to access control checks\.$/.test(String(e)))pageErrors.push(`${e} at ${p.url()} after check ${steps.length} ${String(e.stack??'').split('\n').slice(0,4).join(' < ')}`)});return p}
 const go=async(p,path)=>{leaving.add(p);for(let i=0;;i++)try{const r=await p.goto(base+path,{waitUntil:'domcontentloaded'});must(!r||r.status()<500,path+' HTTP '+r?.status());break}catch(e){if(i||!/interrupted by another navigation/.test(String(e)))throw e}leaving.delete(p);await p.waitForLoadState('networkidle',{timeout:6000}).catch(()=>{})}
 const press=l=>touch?l.tap():l.click()
+// Skip appears inside a moving animation. A finger does not wait for it to stand still, so neither does the check.
+const pressNow=l=>touch?l.tap({force:true}):l.click({force:true})
 const fits=async(p,n)=>{const x=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);must(x<=0,`${n} scrolls sideways by ${x}px`)}
 const student=async(id,o)=>{const p=watch(await (await context(o)).newPage());await go(p,'/');await p.locator('details.ld-all summary').click();await p.getByLabel('Demonstration crawler').selectOption(id);await p.locator('details.ld-all').getByRole('button',{name:'Enter',exact:true}).click();await p.waitForURL('**/crawler**');return p}
 // H.A.L.L.'s panel never sits on the navigation or a Bell Work button that is on screen.
@@ -80,14 +82,14 @@ try{
  // ---- Loot Skip
  await go(p,'/crawler/loot');const box=p.locator('.box-btn'),skip=p.getByRole('button',{name:'Skip animation'}),left=await box.count();must(left>=4,'boxes ready: '+left)
  const reveal=p.getByRole('dialog',{name:/You received/})
- await press(box.first());await skip.waitFor();const t0=Date.now();await press(skip);await reveal.waitFor();const ms=Date.now()-t0;must(ms<2500,'reveal after Skip took '+ms+'ms');await p.screenshot({path:`${out}/loot-reveal.png`})
+ await press(box.first());await skip.waitFor();const t0=Date.now();await pressNow(skip);await reveal.waitFor();const ms=Date.now()-t0;must(ms<2500,'reveal after Skip took '+ms+'ms');await p.screenshot({path:`${out}/loot-reveal.png`})
  await p.waitForTimeout(500);await press(reveal.getByRole('button',{name:/Next box|Done/}));await reveal.waitFor({state:'hidden'})
  // Rapid taps: the same box opens once and nothing appearing under the finger is pressed.
  await press(box.first());await skip.waitFor();const bb=await skip.boundingBox(),x=bb.x+bb.width/2,y=bb.y+bb.height/2;for(let i=0;i<6;i++){await (touch?p.touchscreen.tap(x,y):p.mouse.click(x,y))}
  await reveal.waitFor();must(new URL(p.url()).pathname==='/crawler/loot','still on the loot page');await p.waitForTimeout(500);await press(reveal.getByRole('button',{name:/Next box|Done/}))
  // Lost response: the request reaches the server, the answer does not. The screen recovers and the item is not granted twice.
  let dropped=0;await p.route('**/crawler/loot',async r=>{if(r.request().method()==='POST'&&!dropped++){await r.fetch();return r.abort('failed')}return r.continue()})
- await press(box.first());await skip.waitFor();await press(skip);await p.locator('.notice.err').waitFor();must(await p.locator('.rv-overlay').count()===0,'overlay closed after a lost answer');await p.unroute('**/crawler/loot')
+ await press(box.first());await skip.waitFor();await pressNow(skip);await p.locator('.notice.err').waitFor();must(await p.locator('.rv-overlay').count()===0,'overlay closed after a lost answer');await p.unroute('**/crawler/loot')
  await go(p,'/crawler/loot');must(await box.count()===left-3,`three boxes used exactly once (${left} → ${await box.count()})`)
  // No skip at all still finishes.
  await press(box.first());await reveal.waitFor({timeout:20000});await p.waitForTimeout(500);await press(reveal.getByRole('button',{name:/Next box|Done/}));ok(`loot: Skip shows the item in ${ms} ms, rapid taps are safe, a lost answer recovers, each box opens once`)

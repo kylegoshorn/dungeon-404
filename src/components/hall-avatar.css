@@ -1,5 +1,6 @@
 /* H.A.L.L. mascot motion. Subtle by default; all of it stops with reduced motion or quiet mode. */
-.hall-avatar { display: block; overflow: visible; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45)); }
+/* No filter here or on a parent: Safari 18.4 (iPadOS 18.4) crashes the page when a filtered SVG has moving parts. */
+.hall-avatar { display: block; overflow: visible; }
 .hall-avatar .ha-float { animation: ha-float 6s ease-in-out infinite; transform-origin: 100px 100px; }
 .hall-avatar .ha-eyes { transform-box: fill-box; transform-origin: center; animation: ha-blink 5.2s infinite; }
 .hall-avatar .ha-tip { animation: ha-tip 2.4s ease-in-out infinite; }
