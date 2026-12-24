@@ -12,7 +12,7 @@ const go=async(p,path)=>{await p.goto(base+path,{waitUntil:'domcontentloaded'});
 const quiet=async p=>{const a=p.locator('[aria-label="H.A.L.L. Monitor announcement"]').getByRole('button',{name:/^Skip/});for(let i=0;i<40&&await a.count();i++){await a.last().click({timeout:1000}).catch(()=>{});await p.waitForTimeout(150)}}
 const shot=async(p,name,before)=>{try{await before?.();await p.waitForTimeout(500);await p.screenshot({path:`${out}/${name}-${label}-${viewport}.jpg`,type:'jpeg',quality:68});made.push(name)}catch(e){skipped.push(name+': '+String(e).split('\n')[0].slice(0,120))}}
 const student=async id=>{const p=await page();await go(p,'/');await p.locator('details.ld-all summary').click();await p.getByLabel('Demonstration crawler').selectOption(id);await p.locator('details.ld-all').getByRole('button',{name:'Enter',exact:true}).click();await p.waitForURL('**/crawler**');await p.waitForLoadState('networkidle',{timeout:5000}).catch(()=>{});return p}
-const top=l=>l.evaluate(e=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-90))
+const top=l=>l.evaluate(e=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-150))
 // New Level 1 student
 let p=await student(ids.rookie);await shot(p,'bell-work-hall')
 await go(p,'/crawler/character');await quiet(p);await shot(p,'races-level-1')
@@ -29,7 +29,7 @@ await shot(p,'backgrounds',async()=>{const b=p.getByRole('group',{name:'Crawler 
 await go(p,'/crawler/identity');await shot(p,'background-worn')
 await go(p,'/crawler/loot');await quiet(p);await shot(p,'loot-boxes')
 await shot(p,'loot-reveal',async()=>{await p.locator('.box-btn').first().click();const s=p.getByRole('button',{name:/^Skip/});await s.first().click({timeout:3000}).catch(()=>{});await p.waitForTimeout(6000)})
-await go(p,'/crawler/checkpoint');await quiet(p);await shot(p,'song-of-the-week',async()=>{await top(p.locator('#song-of-the-week, .sotw, [class*=broadcast]').first())})
+await go(p,label==='after'?'/crawler/checkpoint':'/crawler');await quiet(p);await shot(p,'song-of-the-week',()=>top(p.locator('#song-of-the-week, section[aria-labelledby=bc-h]').first()))
 await p.context().close()
 // Teacher
 p=await page();await go(p,'/');await p.getByRole('button',{name:'Enter as Teacher'}).click();await p.waitForURL('**/teacher**');await p.waitForLoadState('networkidle',{timeout:5000}).catch(()=>{})

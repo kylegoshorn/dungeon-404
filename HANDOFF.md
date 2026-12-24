@@ -1,3 +1,24 @@
+# Final classroom and RPG experience — handoff (December 24, 2026)
+
+Branch `feature/final-classroom-rpg-experience`, continued from the approved checkpoint `b6bdb1545386c668bfbeef021486a08e656cce66`, which is untouched.
+
+**Not merged. Not deployed.** No hosted database access and no real student data. **No new migrations**: 100–102 are still the only ones waiting. The final commit SHA is the branch head, recorded in the review package's `PACKAGE_INFO.txt`.
+
+| What | Where |
+|---|---|
+| Completed work, causes, test results, limitations | `docs/final-classroom-rpg/REPORT.md` |
+| Weekly Bell Work Export: how to use it | `docs/final-classroom-rpg/WEEKLY_EXPORT_GUIDE.md` |
+| Race attribute manifest | `docs/final-classroom-rpg/RACE_ATTRIBUTES.md` |
+| Mac, iPad and projector checklist | `docs/final-classroom-rpg/ACCEPTANCE_CHECKLIST.md` |
+| Before-and-after screenshots | `docs/final-classroom-rpg/SCREENSHOTS.md` |
+| Premium Art Studio handoff (nothing activated) | `docs/final-classroom-rpg/PREMIUM_ART_HANDOFF.md` |
+| Production steps and rollback | `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`, `docs/classroom-experience/PRODUCTION_MIGRATION_100_102.md` |
+| Independent review | `docs/final-classroom-rpg/GEMINI_REVIEW_PACKAGE.md` |
+
+**Still to do, each needing the teacher:** independent review; physical check on this branch; fresh production preparation from the newly approved commit; written authorization for the backup, migration and deployment.
+
+---
+
 # Classroom acceptance and polish — handoff (December 23, 2026)
 
 Branch `feature/classroom-acceptance-polish`, continued from the approved checkpoint `b8ba79e8c4aa128cbe609f5ad0ab5723731714df`, which is untouched.
