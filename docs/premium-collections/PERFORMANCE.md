@@ -32,11 +32,11 @@ A page loads only the pictures it shows. Nobody downloads the whole set.
 ## Loot
 | Step | Emulated time |
 |---|---:|
-| Skip, until the item is shown | 0.1–0.25 s |
-| Whole reveal without Skip | 1.9–2.5 s |
+| Skip, until the item is shown | 0.06–0.35 s |
+| Whole reveal without Skip | 1.8–2.5 s |
 
 ## Weak Wi‑Fi
-If a character picture does not arrive, the page tries its other size, then shows the drawn character. A lost item becomes its badge. The browser test blocks the pictures on purpose to check this.
+If a character picture does not arrive, the page tries its other size, then shows the drawn character. Lost items, frames, backgrounds, familiars and chests are replaced by their approved drawings. The browser test blocks the pictures on purpose to check this.
 
 ## Needs a physical iPad
 - smoothness of auras and the reveal

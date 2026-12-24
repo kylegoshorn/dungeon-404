@@ -24,7 +24,7 @@ background → aura → platform → back (capes, wings, bags) → portrait → 
 | Missing | Shown instead |
 |---|---|
 | Anchor, fit or painting for a hat or accessory | The approved small badge |
-| Painting for any item | The approved vector drawing |
+| Painting for any item, frame, background, familiar or chest | The approved vector drawing (`src/components/painted-image.tsx`) |
 | Painted portrait | The vector character, with badges |
 | Painting for an aura or platform | The CSS version |
 | Item background painting | The vector backdrop |
