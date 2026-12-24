@@ -20,3 +20,4 @@ qa-artifacts/
 .rehearsal
 review-package/
 scripts/qa/.local/
+__pycache__/
