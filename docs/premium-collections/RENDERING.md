@@ -29,7 +29,7 @@ background → aura → platform → back (capes, wings, bags) → portrait → 
 | Painting for an aura or platform | The CSS version |
 | Item background painting | The vector backdrop |
 
-A picture that fails to load on a slow network leaves its own layer empty and does not affect the others.
+A picture that does not arrive on a slow network counts as missing. The character first tries its other file size.
 
 ## Where the vector or cropped look remains
 - The 42-pixel character in the page header keeps the approved drawing. Equipment cannot be read at that size.
@@ -37,5 +37,5 @@ A picture that fails to load on a slow network leaves its own layer empty and do
 
 ## Adding an item later
 1. Add the picture (see `PROMPTS.md`).
-2. Add one line to `FITS`. Without it, the item is a badge.
+2. Add one line to `FITS` in `fits.ts`. Without it, the item is a badge.
 3. Run `npm test`, then look at it in Inventory on a tall, a broad and a small character.

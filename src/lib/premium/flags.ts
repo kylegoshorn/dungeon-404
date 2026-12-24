@@ -1,7 +1,7 @@
 // Independent switches for the optional premium presentation. Pure and client-safe.
 //
 // Where a switch lives:
-//   • fitted, loot, gallery, auras, platforms: `settings.config.premium` (Teacher > Settings, administrators). They take
+//   • fitted, loot, gallery, auras, platforms: `settings.config.premium` (Teacher > Collections, administrators). They take
 //     effect on the next page load and need no deployment and no migration.
 //   • seasonal collections: `settings.config.collections` (see lib/collections/seasonal.ts).
 //   • painted catalog artwork: the build setting NEXT_PUBLIC_PREMIUM_ARTWORK=off returns every repainted item to the

@@ -15,12 +15,12 @@
 |---|---|---|
 | Hidden (now) | Nothing | No |
 | Preview | Mystery cards | No |
-| Released | The collection | Only items that exist in the catalog. **There are none today**, so releasing one now still gives out nothing |
+| Released | The collection | Only its published items. **There are none today, so the app refuses to release one** |
 
 A release date keeps a released collection in preview until that school day. A damaged date or unknown name counts as hidden.
 
 ## Every path that could hand out an unreleased item
-All use one rule, `isAvailable` in `src/lib/collections/seasonal.ts`: loot boxes, crafting and salvage, teacher grants, rewards, event prizes, Codex totals and completion. `tests/premium-collections.test.ts` places a fictional unreleased item in the catalog and checks that these paths refuse it.
+All use one rule, `isAvailable` in `src/lib/collections/seasonal.ts`: loot boxes, crafting, teacher grants, rewards, event prizes, Codex totals and completion. Salvage only ever comes from items a student already has. `tests/premium-collections.test.ts` puts a fictional unreleased item in the catalog and checks that loot, crafting, grants and achievement rewards never give it out.
 
 - **Completion is separate.** The original catalog is frozen as eight core collections, so a new season cannot undo a finished one.
 - **History stays.** Hiding a collection again never removes something a student owns.
