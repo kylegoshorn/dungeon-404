@@ -29,8 +29,8 @@ try{
  ok(`sequence shows ${start.length} lessons with instructional dates (first: Tue, Jan 5)`)
  await t.screenshot({path:`${out}/cookbook-start.png`,fullPage:true})
  // Filters
- await t.getByLabel('Week').selectOption('2')
- if(!await settled(async()=>{const n=await rows.count();return n>0&&n<start.length}))throw Error('Week filter did not narrow the list')
+ // A choice made before the page is ready to respond is lost, as it was on a slow computer. It is made again, as a person would.
+ if(!await settled(async()=>{await t.getByLabel('Week').selectOption('2');const n=await rows.count();return n>0&&n<start.length}))throw Error('Week filter did not narrow the list')
  const wk2=await rows.count()
  await t.getByLabel('Search').fill(start[3].slice(0,12))
  if(!(await rows.count()>=1))throw Error('Search found nothing')

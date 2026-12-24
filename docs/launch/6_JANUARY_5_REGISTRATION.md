@@ -1,0 +1,50 @@
+# Tuesday, January 5: student registration
+
+About 10 minutes for each class. **One class at a time.**
+
+## Before the first class
+```text
+[ ] January 4 was a GO, and approval for real students is recorded
+[ ] The live site is open, not the REHEARSAL copy
+[ ] Every class says LOCKED
+[ ] Today's lesson is locked in and the projector is on
+[ ] Paper Bell Work is on your desk
+```
+
+## Each class
+1. **My Classes > Student Enrollment > Open registration**, 15 or 30 minutes.
+2. **Show on projector.** Read the class and period aloud.
+3. Students tap **Create Your Crawler** and enter first name, last initial, the class code and a private **six-digit** PIN, twice.
+4. Look at each student, choose a seat, and press **Approve**. Reject anyone you do not recognize.
+5. Students sign in and create their character (below).
+6. **Lock** the class before the next one arrives.
+
+## Choosing a race
+- All 30 races are open at Level 1. None is better: each shows its six attributes, and grades never depend on them.
+- The student confirms, and the race is **locked until the next quarter**. Give them a minute to look around first.
+- The crawler name is public in class. Real names and rude names are refused.
+- Mistake? **Students > the student > Race and stat point corrections.** A reason is required.
+
+## Stat points (Ascension)
+- Every new highest level gives **3 points**. A number on the Crawler button shows unspent points.
+- **Crawler > Allocate Stat Points**: add points, then confirm. **Confirmed points are final.** A teacher can reset them with a reason.
+- Points stay when the race or quarter changes.
+- They are for the game only and never change a grade.
+
+## If something goes wrong
+| Problem | Do |
+|---|---|
+| Wrong class code | Reject the request; register again |
+| "PIN conflict" on your screen | Reject; ask for a different PIN. Do not say why |
+| Forgot the PIN | Student Management > reset PIN |
+| Locked out | Teach Live > Needs attention > Sign-in lockouts |
+| No requests arrive | Is the class OPEN, and has the time run out? |
+| The site is slow or down | Paper Bell Work now, register tomorrow. See [8_FALLBACK.md](8_FALLBACK.md) |
+
+## End of the day
+```text
+[ ] Lock all classes now
+[ ] No request left waiting
+[ ] Problems written down with time, device and screen
+```
+Longer version: `docs/classroom-experience/FIRST_DAY_ENROLLMENT.md`.

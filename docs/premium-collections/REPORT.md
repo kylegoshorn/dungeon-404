@@ -8,7 +8,7 @@ Branch `feature/premium-art-and-collections`, from the approved checkpoint `96b1
 | Area | What changed |
 |---|---|
 | Artwork | 191 new painted files: 88 items, 14 companions, 14 frames, 12 item backgrounds, 3 unlockable backgrounds, 12 chests, 5 auras, 5 platforms, 35 planned seasonal pieces, and copies for other places. Every live collectible except titles and the starter frame is now painted |
-| Equipment on the character | **The first version was rejected and removed:** it laid inventory pictures over the character. Hats, accessories and tools are now badges with a rarity ring. Six magical artifacts hover on purpose. No fitted artwork exists yet; a four-character pilot is ready to be painted. See `equipped-pilot/README.md` |
+| Equipment on the character | **The first version was rejected and removed:** it laid inventory pictures over the character. Hats, accessories and tools are now badges with a rarity ring. Six magical artifacts hover on purpose. No fitted artwork exists yet; a four-character pilot is ready to be painted. See `docs/art-production/README.md` |
 | One renderer | The same component on My Crawler, Inventory, the gallery and the teacher's page |
 | Collection gallery | New page: progress for eight collections, filters, outlines for unknown items, duplicate counts, item preview, equip and craft |
 | Loot | A different chest for each box type, a clearer rarity reveal. Opening rules did not change |
@@ -28,7 +28,7 @@ Item IDs, names, rarities, slots, loot eligibility and odds, prices, salvage, XP
 |---|---|
 | Every collectible, its artwork and place | `CATALOG.md` |
 | New files with sizes and checksums | `ARTWORK_MANIFEST.md` |
-| **Equipped artwork pilot and handoff** | `equipped-pilot/README.md` |
+| **Equipped artwork pilot and handoff** | `docs/art-production/README.md` |
 | Six-asset pilot | `PILOT.md` |
 | Before and after | `SCREENSHOTS.md` |
 | Exact image prompts | `PROMPTS.md` |

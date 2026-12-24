@@ -4,7 +4,7 @@
 
 Every hosted step is run by Mr. Goshorn on his own Mac, in this order, after explicit authorization. Stop at the first ✘ or `STOP:` line and send that message to Claude. Do not improvise a workaround.
 
-> **Updated for `feature/final-classroom-rpg-experience`.** That branch adds **no migration**: 100–102 are still the only files to apply, with the same hashes. If it is approved for release, `<APPROVED COMMIT>` below is its final SHA. **Any earlier `production-prepare` run, backup receipt or preparation note made for an earlier commit (`b8ba79e` or `b6bdb15`) must be repeated from the new commit** (steps 1–4); receipts also expire after 24 hours. Production migration and deployment are not authorized yet.
+> **Still valid for `feature/premium-art-and-collections` and `feature/art-production-and-launch-polish`** (short checklist: `docs/launch/9_PRODUCTION_PREPARATION.md`). `feature/final-classroom-rpg-experience` and both later branches add **no migration**: 100–102 are still the only files to apply, with the same hashes. If it is approved for release, `<APPROVED COMMIT>` below is its final SHA. **Any earlier `production-prepare` run, backup receipt or preparation note made for an earlier commit (`b8ba79e`, `b6bdb15`, `96b1a1a` or `7319cb1`) must be repeated from the new commit** (steps 1–4); receipts also expire after 24 hours. Production migration and deployment are not authorized yet.
 
 ## What production looks like today
 Facts as of 23 Dec 2026, from earlier read-only checks and the teacher's account of what was done:

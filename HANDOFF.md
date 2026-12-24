@@ -1,3 +1,25 @@
+# Artwork production and launch polish — handoff (December 24, 2026)
+
+Branch `feature/art-production-and-launch-polish`, continued from the approved checkpoint `7319cb1b24bf4861c923f3060589f520dbc359d0`, which is untouched and stays the launch-ready fallback.
+
+**Not merged. Not deployed. Not yet reviewed.** No hosted database access, no real student data, no image credits spent. **No new migrations**: 100–102 are still the only ones waiting. No seasonal loot is active. **No fitted painting exists yet, so real painting validation is pending.** The final commit SHA is the branch head, recorded in the review package's `PACKAGE_INFO.txt`.
+
+| What | Where |
+|---|---|
+| Completed work, test results, limits | `docs/art-production/REPORT.md` |
+| **How to make the artwork in ChatGPT** | `docs/art-production/KIT-START-HERE.md`, and the kit ZIP |
+| Artwork Production Center | `docs/art-production/ART_CENTER.md` |
+| Painting importer | `docs/art-production/IMPORTER.md` |
+| Compatibility matrix and production queue | `docs/art-production/COMPATIBILITY.md`, `QUEUE.md`, `seasons/` |
+| Validation report | `docs/art-production/VALIDATION_REPORT.md` |
+| Before and after | `docs/art-production/SCREENSHOTS.md` |
+| **Launch guides and checklists, with Miller Bell Work** | `docs/launch/README.md` |
+| Independent review | `docs/art-production/GEMINI_REVIEW_PACKAGE.md` |
+
+**Still to do, each needing the teacher:** independent review; the first four helmet paintings; the Mac, iPad and projector checks; the choice between this branch and the approved checkpoint for launch; fresh production preparation; written authorization for the backup, migrations and deployment.
+
+---
+
 # Premium art and collections — handoff (December 24, 2026)
 
 Branch `feature/premium-art-and-collections`, continued from the approved checkpoint `96b1a1a0f99994e03341f54dadadb301ba5ff388`, which is untouched and stays the classroom-ready fallback.
@@ -8,7 +30,7 @@ Branch `feature/premium-art-and-collections`, continued from the approved checkp
 |---|---|
 | Completed work, test results, limits | `docs/premium-collections/REPORT.md` |
 | Before and after | `docs/premium-collections/SCREENSHOTS.md` |
-| **Equipped artwork: new direction, four-character pilot, prompts. Paintings still to be made** | `docs/premium-collections/equipped-pilot/README.md` |
+| **Equipped artwork: new direction, four-character pilot, prompts. Paintings still to be made** | `docs/art-production/README.md` |
 | Six-asset pilot (its equipment part was rejected and removed) | `docs/premium-collections/PILOT.md` |
 | Catalog preservation and artwork manifest | `docs/premium-collections/CATALOG.md`, `ARTWORK_MANIFEST.md` |
 | Image prompts and artwork still to make | `docs/premium-collections/PROMPTS.md`, `REMAINING_ART.md` |

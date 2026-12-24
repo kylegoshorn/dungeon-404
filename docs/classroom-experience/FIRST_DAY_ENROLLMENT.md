@@ -5,7 +5,7 @@ Goal: every student in each class has an approved account, a seat and a characte
 ## The day before
 1. **My Classes → Classroom Management:** check that the six classes exist (default 8.1, 8.2, 7.3, 7.4, 6.5, 6.6). If not, use **Create missing classes**; running it twice is harmless. Every class starts with registration **locked**.
 2. **Seating Chart:** the 26-seat paired-desk layout is ready for each class.
-3. *(Optional, administrator setting)* Races normally unlock at level 3. To let new students pick a race on day one, an administrator sets **Settings → Race unlock level** to 1. This stays administrator-only.
+3. All 30 races are open from Level 1. No setting is needed.
 
 ## In class
 1. **My Classes → Student Enrollment**, find the class card and **Open registration**. Choose 15, 30, 60 or 120 minutes, or until you lock it.

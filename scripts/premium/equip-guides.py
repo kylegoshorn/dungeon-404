@@ -14,9 +14,14 @@ def font(s, b=False):
     try: return ImageFont.truetype(f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if b else ''}.ttf", s)
     except OSError: return ImageFont.load_default(s)
 
+def yellow(pid, z):
+    """On flat blue, the area z in clear yellow: solid beside the character, a light tint on it, so that it reads as yellow everywhere."""
+    im = portrait(pid); a = np.asarray(on_key(im), float); own = np.asarray(im, float)[..., 3] / 255; m = (z * (1 - .65 * own))[..., None]
+    return Image.fromarray((a * (1 - m) + np.array([255, 214, 60]) * m).astype('uint8'))
 def plan(c, close=True):
-    F = 3; im = portrait(c['portrait']); base = Image.new('RGBA', im.size, BG if close else KEY + (255,)); base.alpha_composite(im)
+    F = 3; im = portrait(c['portrait']); base = Image.new('RGBA', im.size, BG); base.alpha_composite(im)
     z = Image.fromarray((zone(c['portrait']) * 88).astype('uint8')); base.paste(Image.new('RGBA', im.size, '#ffcf6b'), (0, 0), z)
+    if not close: base = yellow(c['portrait'], zone(c['portrait'])).convert('RGBA')
     big = base.resize((SIZE * F, SIZE * F), Image.LANCZOS); d = ImageDraw.Draw(big); cx, cy, rx, ry, tilt = c['rim']; h = c['height']; t = math.radians(tilt)
     def P(u, v): return ((cx + u * math.cos(t) - v * math.sin(t) + AT[0]) * F, (cy + u * math.sin(t) + v * math.cos(t) + AT[1]) * F)
     def line(pts, col='#ffffff', w=2):
@@ -42,7 +47,7 @@ def design(item):
 def mask(pid, slot): return Image.fromarray(((repaint(pid, slot) > .5) * 255).astype('uint8'))
 def marked(pid, slot):
     """The character with the repaint area in yellow."""
-    a = np.asarray(on_key(portrait(pid)), float); m = (repaint(pid, slot) * .5)[..., None]; return Image.fromarray((a * (1 - m) + np.array([255, 214, 60]) * m).astype('uint8'))
+    return yellow(pid, repaint(pid, slot))
 def view(pid): x, y, w = SPEC[owner(pid)]['crop']; return (x + AT[0], y + AT[1] - 40, x + w + AT[0], y + AT[1] - 40 + w)
 def on(im, bg=BG): b = Image.new('RGBA', im.size, bg); b.alpha_composite(im); return b.convert('RGB')
 def template(pid, slot):

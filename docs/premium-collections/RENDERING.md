@@ -40,4 +40,4 @@ background → aura → platform → painted gear behind → portrait → painte
 
 The 42-pixel character in the page header keeps the approved drawing.
 
-To add a painting: `equipped-pilot/README.md`.
+To add a painting: `docs/art-production/README.md`.
