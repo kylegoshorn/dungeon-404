@@ -71,7 +71,7 @@ try {
   const said = await word.innerText(); await pad.screenshot({ path: `${out}/signed-out-${engine}.png` })
   check('sign-in ended while writing: the student is told what to do', /sign in again/i.test(said) && !/not authorized/i.test(said), said)
   check('the answer is still in the box', await box.inputValue() === 'Turned while typing typing keyboard typing ')
-  await word.getByRole('button', { name: 'Sign in again' }).click(); await pad.waitForLoadState('networkidle')
+  await word.getByRole('button', { name: 'Sign in again' }).click(); await pad.getByLabel('First name').waitFor(); check('Sign in again opens the sign-in page', true)
   await enter(); await box.waitFor(); check('after signing in again the draft is back', await box.inputValue() === 'Turned while typing typing keyboard typing ')
   await submitBtn.dblclick(); await card.getByText(/Response saved/).waitFor()
   check('a double tap on Submit saves one answer and one on-time award', Number((await sql`select count(*) from bell_responses where student_id=${ids[c1.id][0]}`)[0].count) === 1 && await xp(ids[c1.id][0]) === 5)
