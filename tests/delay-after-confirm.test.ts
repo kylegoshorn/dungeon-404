@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { freshDb } from './helpers.ts'
 import { setSchoolDay, moveUnopenedSession } from '../src/lib/bell-work/school-day.ts'
 import { defaultSchedule, sessionWindow } from '../src/lib/bell-work/schedule.ts'
+import { attendanceAction } from '../src/lib/bell-work/attendance.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
 const iso = (d: unknown) => new Date(d as string).toISOString()
@@ -44,5 +45,22 @@ test('Bell Work with an answer, or already open, never moves', async () => {
     await db.query('delete from bell_responses where session_id=$1', [s.id]); await db.query("update bell_sessions set opens_at=now()-interval '1 minute' where id=$1", [s.id])
     const open = await times(); const cfg = { ...defaultSchedule('8th', '1')!, overrides: { [day]: 'delay' } }
     assert.equal(await db.tx(q => moveUnopenedSession(q, teacher, c.id, cfg, day)), false); assert.deepEqual(await times(), open)
+  } finally { await db.close() }
+})
+
+test('marking attendance at the same moment as the move: both succeed', async t => {
+  if (!process.env.TEST_DATABASE_URL) return t.skip('needs two PostgreSQL connections')
+  const { db, c, teacher, day, s, students, times } = await world()
+  try {
+    // The attendance mark holds the student's row while the move already holds the day.
+    let held!: () => void, go!: () => void
+    const holding = new Promise<void>(r => { held = r }), release = new Promise<void>(r => { go = r })
+    const mark = db.tx(async q => { await q.query('select 1 from bell_roster where session_id=$1 and student_id=$2 for update', [s.id, students[0]]); held(); await release; return attendanceAction(q, teacher, { sessionId: s.id, ids: [students[0]], kind: 'attendance', value: 'absent' }) })
+    await holding
+    const move = db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'delay')); await new Promise(r => setTimeout(r, 500)); go()
+    const both = await Promise.allSettled([mark, move])
+    assert.deepEqual(both.map(x => x.status === 'fulfilled' ? 'ok' : String(x.reason)), ['ok', 'ok'])
+    assert.equal((await times()).session[1], '2035-01-08T15:43:00.000Z')
+    assert.equal((await db.query('select status from bell_attendance where session_id=$1', [s.id]))[0].status, 'absent')
   } finally { await db.close() }
 })

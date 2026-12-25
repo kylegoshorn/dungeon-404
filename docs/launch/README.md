@@ -13,14 +13,15 @@
 | Tuesday, January 5 | [6_JANUARY_5_REGISTRATION.md](6_JANUARY_5_REGISTRATION.md) |
 | Any day: export, song, equipment, switches | [7_CLASSROOM_GUIDE.md](7_CLASSROOM_GUIDE.md) |
 | Something is wrong | [8_FALLBACK.md](8_FALLBACK.md) |
-| Before the release | [9_PRODUCTION_PREPARATION.md](9_PRODUCTION_PREPARATION.md) |
+| **The release, step by step** | [9_PRODUCTION_PREPARATION.md](9_PRODUCTION_PREPARATION.md) |
 
 ## Which version goes live?
 | | Commit | Reviewed by Gemini |
 |---|---|---|
 | Dungeon 404, this version | the SHA in the review package | **Not yet** |
-| Dungeon 404, approved version | `7319cb1b24bf4861c923f3060589f520dbc359d0` | Approved |
+| Dungeon 404, approved version | `9f1722bddd315a9dd3ab03c528356fe7df68f74f` | Approved |
+| Dungeon 404, approved version before it | `7319cb1b24bf4861c923f3060589f520dbc359d0` | Approved |
 | Dungeon 404, approved classroom version before the premium art | `96b1a1a0f99994e03341f54dadadb301ba5ff388` | Approved |
 | Miller Bell Work | `12ea037a720d8bc52858c786fb0dfe9ebac5852a` | Approved |
 
-**If this version is not approved in time, launch with `7319cb1`.** Students would notice almost no difference: new here are the header portrait fallback, the teacher preview gallery and the artwork tools.
+**If this version is not approved in time, launch with `9f1722b`.** It is complete, but lacks the corrections in `docs/launch-readiness/REPORT.md`. The most important ones: a delay announced after you locked in the day, and taps lost while a page is still starting.

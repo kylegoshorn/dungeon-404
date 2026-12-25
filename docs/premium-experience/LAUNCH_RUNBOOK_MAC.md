@@ -4,7 +4,7 @@
 
 Every hosted step is run by Mr. Goshorn on his own Mac, in this order, after explicit authorization. Stop at the first ✘ or `STOP:` line and send that message to Claude. Do not improvise a workaround.
 
-> **Still valid for `feature/premium-art-and-collections` and `feature/art-production-and-launch-polish`** (short checklist: `docs/launch/9_PRODUCTION_PREPARATION.md`). `feature/final-classroom-rpg-experience` and both later branches add **no migration**: 100–102 are still the only files to apply, with the same hashes. If it is approved for release, `<APPROVED COMMIT>` below is its final SHA. **Any earlier `production-prepare` run, backup receipt or preparation note made for an earlier commit (`b8ba79e`, `b6bdb15`, `96b1a1a` or `7319cb1`) must be repeated from the new commit** (steps 1–4); receipts also expire after 24 hours. Production migration and deployment are not authorized yet.
+> **Still valid for `feature/premium-art-and-collections` and `feature/art-production-and-launch-polish`** (short checklist: `docs/launch/9_PRODUCTION_PREPARATION.md`). `feature/final-classroom-rpg-experience` and both later branches add **no migration**: 100–102 are still the only files to apply, with the same hashes. **Any earlier `production-prepare` run, backup receipt or preparation note made for an earlier commit (`b8ba79e`, `b6bdb15`, `96b1a1a`, `7319cb1` or `9f1722b`) must be repeated from the new commit** (steps 1–4); receipts also expire after 24 hours. Production migration and deployment are not authorized yet.
 
 ## What production looks like today
 Facts as of 23 Dec 2026, from earlier read-only checks and the teacher's account of what was done:
@@ -27,18 +27,22 @@ Facts as of 23 Dec 2026, from earlier read-only checks and the teacher's account
 - The approved 22-file history (names joined by commas) hashes to `ea99f8adfeaf548549ccea5ccce1861b20b6c31b5e48fa1d87fc1ad4a1940278`.
 
 ## Before you start (once)
-- PostgreSQL **17** client tools: `brew install postgresql@17`, then `export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"`. Check that `pg_dump --version` says 17.
-- Node 22 (`brew install node@22`).
+- PostgreSQL **17** client tools: `brew install postgresql@17`, then `export PATH="$(brew --prefix)/opt/postgresql@17/bin:$(brew --prefix)/opt/node@22/bin:$PATH"`. Check that `pg_dump --version` says 17.
+- Node 22 (`brew install node@22`). The line above also puts it first; `node --version` must say v22.
 - The encrypted image `~/Documents/D404-Backups.dmg` (AES-256), with `.passphrase` inside at mode 600. See `docs/BACKUP_AND_RECOVERY.md` §0. The scripts refuse any other location; to use one, set `D404_VAULT_IMAGE`.
 - A quiet window: no class signed in. Suggested: Saturday Jan 2 or Sunday Jan 3, 2027.
 - Open a **new** Terminal window and keep it for the whole run. Never paste the connection string into a file, a note or chat.
 
 ```bash
 cd ~/dungeon-404 && git fetch origin
-git checkout --detach <APPROVED COMMIT>      # the full SHA from HANDOFF.md after the final review
-git status --short                            # must print nothing
+C=PASTE_THE_APPROVED_COMMIT_HERE
+git checkout --detach $C
+git status --short
 npm ci
 ```
+`C` is the full SHA from HANDOFF.md after the final review; the later commands use it as `$C`. `git status --short` must print nothing.
+
+No command on this page has a `# note` after it, on purpose: the Mac's Terminal does not treat pasted `#` as a note.
 
 ## 1. Read-only verification
 Nothing in this step can write. Every query runs inside a READ ONLY transaction, which PostgreSQL itself enforces.
@@ -61,10 +65,12 @@ bash scripts/hosted-upgrade-launch.sh production-preflight
 
 **Independent cross-check** (plain SQL, no script):
 ```bash
-read -rs DATABASE_URL && export DATABASE_URL           # paste the same string; nothing is shown
+read -rs DATABASE_URL && export DATABASE_URL
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f db/ops/launch-preflight-readonly.sql
 unset DATABASE_URL
 ```
+Paste the same connection string at the first line; nothing is shown.
+
 Expected values:
 
 | Check | Expected value |
@@ -90,7 +96,10 @@ Expected values:
 
 ## 2. Mount and verify the vault
 ```bash
-open ~/Documents/D404-Backups.dmg                    # enter the image password; it mounts at /Volumes/D404-Backups
+open ~/Documents/D404-Backups.dmg
+```
+Enter the image password and wait until `/Volumes/D404-Backups` appears. Then:
+```bash
 bash scripts/d404-backup.sh vault-check
 ```
 - Expect: `VAULT OK: /Volumes/D404-Backups is mounted from D404-Backups.dmg, encrypted, and the passphrase file is private.`
@@ -163,11 +172,11 @@ ACK_ACCOUNTS="<same value>" bash scripts/hosted-upgrade-launch.sh production-mig
 
 ## 7. Integrity and security checks
 ```bash
-bash scripts/hosted-upgrade-launch.sh production-verify     # read-only
-psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f db/ops/launch-preflight-readonly.sql   # after read -rs DATABASE_URL as in step 1
+bash scripts/hosted-upgrade-launch.sh production-verify
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f db/ops/launch-preflight-readonly.sql
 ```
 - **`production-verify`:** 25 files; 50 earlier tables plus 9 new ones; RLS on; 0 grants; 0 policies; the widened check validated; the marker present; account counts unchanged.
-- **The SQL cross-check:** `migrations_recorded 25`, `launch_files_recorded 3`, `launch_tables_present 9`; everything else as in step 1.
+- **The SQL cross-check** (after `read -rs DATABASE_URL && export DATABASE_URL` as in step 1): `migrations_recorded 25`, `launch_files_recorded 3`, `launch_tables_present 9`; everything else as in step 1.
 
 `migrate` itself has already checked that **every earlier table is identical row by row**, credentials included.
 
@@ -187,10 +196,14 @@ psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f db/ops/launch-preflight-readonly.s
 These commands are fast-forward only; never create a merge commit. Wait for Vercel **Ready** after each one.
 ```bash
 git fetch origin
-git merge-base --is-ancestor origin/main <APPROVED COMMIT> && echo "fast-forward OK"   # must print it
-git push origin <APPROVED COMMIT>:staging     # optional: builds the staging site (see step 8 about its database)
-git push origin <APPROVED COMMIT>:main        # production build
+git merge-base --is-ancestor origin/main $C && echo "fast-forward OK"
 ```
+It must print `fast-forward OK`. If it does not, stop. Then the production build:
+```bash
+git push origin $C:main
+```
+Optional before it: `git push origin $C:staging` builds the staging site (see step 8 about its database).
+
 - No new Vercel variable is needed.
 - `AUTO_MIGRATE` stays `false`.
 - `LOCAL_PGLITE_DIR` and `FAKE_NOW` are local-only and must never be added to Vercel.

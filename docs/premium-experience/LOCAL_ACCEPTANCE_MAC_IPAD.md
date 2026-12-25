@@ -15,8 +15,9 @@ Open a **fresh** Terminal window. Do not reuse the one from the migration runboo
 
 ```bash
 cd ~/dungeon-404 && git checkout --detach <APPROVED COMMIT> && npm ci && npm run build
-LAN=1 scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z reset     # launch day, 9:20 a.m. Indianapolis time
+LAN=1 scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z reset
 ```
+The time is launch day, 9:20 a.m. in Indianapolis.
 
 | Where | Address |
 |---|---|

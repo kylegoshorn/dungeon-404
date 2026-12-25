@@ -1,6 +1,6 @@
 # Tuesday, January 5: student registration
 
-About 10 minutes for each class. **One class at a time.**
+About 10 minutes for each class. **One class at a time**: the school's network allows 90 registration attempts in 10 minutes, enough for one full class with mistakes, not for three at once.
 
 ## Before the first class
 ```text
@@ -31,12 +31,23 @@ About 10 minutes for each class. **One class at a time.**
 - Points stay when the race or quarter changes.
 - They are for the game only and never change a grade.
 
+## The rest of the first week
+| Day | Different from a normal day |
+|---|---|
+| Tuesday, January 5 | Registration. Lock each class before the next one |
+| Wednesday, January 6 | Late-start bells, automatically. Nothing to press |
+| Thursday, January 7 | Register students who were absent: open the class for 15 minutes, approve, lock |
+| Friday, January 8 | Weekly Bell Work Export for grades 7 and 8 (page 7) |
+
+A student approved after Bell Work closed is not counted as missing for it. "Absent" and "excused" are separate: an absent student counts as missing until you also excuse them.
+
 ## If something goes wrong
 | Problem | Do |
 |---|---|
 | Wrong class code | Reject the request; register again |
 | "PIN conflict" on your screen | Reject; ask for a different PIN. Do not say why |
 | Forgot the PIN | Student Management > reset PIN |
+| "Your sign-in ended" while writing | Tap **Sign in again**. The answer is still there |
 | Locked out | Teach Live > Needs attention > Sign-in lockouts |
 | No requests arrive | Is the class OPEN, and has the time run out? |
 | The site is slow or down | Paper Bell Work now, register tomorrow. See [8_FALLBACK.md](8_FALLBACK.md) |

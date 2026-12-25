@@ -1,3 +1,34 @@
+# Reliability and launch readiness — handoff (December 25, 2026)
+
+Branch `feature/art-production-and-launch-polish`, continued from `9f1722bddd315a9dd3ab03c528356fe7df68f74f`, which Gemini approved. That commit is untouched and is the fallback for the launch.
+
+**Not merged. Not deployed. No new migration** (100–102 are still the only ones waiting). No hosted database, real student data or image credits used. The final commit is the branch head, recorded in the review package's `PACKAGE_INFO.txt`. **It has not been reviewed independently yet.**
+
+| Commit | What |
+|---|---|
+| `9f1722bddd315a9dd3ab03c528356fe7df68f74f` | Approved starting point |
+| `b16c829e409cb1749a3b7dd81a0fe047421938e8` | Importer: approved artwork cannot be overwritten |
+| `03c4b62` | Early taps and typing are kept; Project Help repeat; full-class rehearsal |
+| `27ed780` | Error pages; smaller Inventory pictures |
+| `e8e8fd2` | Clear words when a sign-in has ended; teacher day rehearsal |
+| `34e75b8` | A delay announced after lock-in moves unopened Bell Work; first-week rehearsal |
+| `06b8d58`, `5bf9791` | Sign in again button. **Last change to the website itself** |
+| after it | One more test, guides, runbook, report |
+
+| What | Where |
+|---|---|
+| **Corrections, results, limits, findings** | `docs/launch-readiness/REPORT.md` |
+| **The release, step by step** | `docs/launch/9_PRODUCTION_PREPARATION.md` |
+| January 4 and January 5 | `docs/launch/5_JANUARY_4_REHEARSAL.md`, `6_JANUARY_5_REGISTRATION.md` |
+| Snow, delay, paper, going back | `docs/launch/8_FALLBACK.md` |
+| Full-class rehearsal | `bash scripts/full-class/run.sh <results folder>`; parts with `FULL_CLASS_STEP=class`, `day`, `looks`, `session` or `outage` |
+| Independent review | `docs/launch-readiness/GEMINI_REVIEW_PACKAGE.md` |
+| The first painting | `docs/art-production/FIRST_PAINTING.md` |
+
+**Next:** independent review; Kyle's Mac, iPad, projector and Wi-Fi checks; then, each with its own written approval, preparation, migration and deployment. **Artwork: 0 fitted paintings exist; the launch does not depend on them.**
+
+---
+
 # Artwork production and launch polish — handoff (December 24, 2026)
 
 Branch `feature/art-production-and-launch-polish`, continued from the approved checkpoint `7319cb1b24bf4861c923f3060589f520dbc359d0`, which is untouched and stays the launch-ready fallback.
