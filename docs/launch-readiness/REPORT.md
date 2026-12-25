@@ -6,6 +6,10 @@ Branch `feature/art-production-and-launch-polish`, continued from the approved c
 
 The words used here: **done** = in the code. **Tested** = run in this sprint, log in `evidence/`. **Reported** = someone else's result. **Open** = nobody has done it.
 
+![Two-hour delay after lock-in: the message names the classes that moved](screenshots/delay-moved.jpg)
+
+More: [sign-in ended](screenshots/sign-in-ended.jpg), [page did not load](screenshots/page-did-not-load.jpg).
+
 ## Corrections
 No P0 was found. Every correction is done and tested.
 
@@ -87,9 +91,9 @@ Earlier in this branch, commit `b16c829`: the painting importer can no longer ov
 
 | | |
 |---|---|
-| Requests | 1,650 in the last run; 0 had to be tried again |
-| Database connections | 10 open at most (5 for each copy); up to 8 requests waited briefly |
-| 95% faster than | sign-in 1.4 s, registration 2.2 s, Submit 0.6 s, checkpoint answer 0.14 s |
+| Requests | about 1,650 in each run; 0 had to be tried again |
+| Database connections | 10 open at most (5 for each copy); up to 8 requests waited briefly in one run, 4 in the last |
+| 95% faster than | sign-in 1.1 s, registration 1.4 s, Submit 0.4 s, checkpoint answer 0.1 s |
 | Exactly once | registration, approval, seat, Submit, XP, class award, correction, Project Help, undo, checkpoint, loot, race |
 | Wrong classroom | 52 tries to save for another class and 52 checkpoint answers: 0 accepted |
 | First answer | On-time label, first answer and first time stay after a late change |
@@ -98,7 +102,7 @@ Earlier in this branch, commit `b16c829`: the painting importer can no longer ov
 The school's shared address allows 90 registration attempts in 10 minutes. That suits **one class at a time**, not three at once.
 
 ## Student game (Phase 3)
-- 30 races, boy and girl, three appearances each: **180 of 180 drawn** in Chromium and WebKit, with all **177** pieces worn at least once. No fitted painting exists yet, so this tests the approved original portraits and badges.
+- 30 races, boy and girl, three appearances each: **180 of 180 drawn** in Chromium and in WebKit (some WebKit runs were stopped by a crash of the test browser, see Final verification), with all **177** pieces worn at least once. No fitted painting exists yet, so this tests the approved original portraits and badges.
 - Repeated and simultaneous taps gave one race, one opening, one item, one set of stat points; items not owned are refused.
 - Race lock, attributes, Ascension, season change, downward corrections, odds, seasonal limits, Song of the Week and name rules: existing test files on both databases. No rule, price, odd or item changed.
 
@@ -127,7 +131,33 @@ WebKit does not report memory, so there the session shows only that nothing fail
 The scripts are **unchanged**. `docs/launch/9_PRODUCTION_PREPARATION.md` is now one page with three approval points. I did not combine the scripts into one command: that would have removed the pauses where Kyle decides.
 
 ## Final verification
-@@FINAL@@
+All on the final website code, commit `5bf9791` (later commits change guides and one test only). Logs: `evidence/`.
+
+| Check | Result |
+|---|---|
+| PostgreSQL 17, all tests | 689 passed, 0 failed, 22 skipped, 8 marked as future work |
+| PGlite, all tests | 640 passed, 0 failed, 71 skipped, 8 marked as future work |
+| TypeScript, lint, build | No type errors; no new lint findings (216 known); build succeeds |
+| Dependency audit | 0 known vulnerabilities |
+| Artwork importer tests | 7 of 7 |
+| Browser matrix on GitHub, Chromium and WebKit | 74 of 74 jobs |
+| Verification on GitHub | 5 of 5 jobs, **one of them on the second attempt** |
+| Collections, 18 runs: Chromium, WebKit, WebKit 18.4 | 16 at the first attempt; the other 2 passed 3 of 3 repeats |
+| Older WebKit 18.4: RPG, student pages, slow start | Passed |
+| Full class; teacher day; database away; looks; long session | 116 of 116; 23 of 23 twice; 8 of 8 twice; see below; passed |
+| Migration and backup rehearsals | 104 of 104; 53 of 53 |
+
+Skipped tests need the other kind of database, or a setting that is off by default.
+
+### Failures during verification, and what they were
+Nothing was changed in a test to make it pass. Logs: `evidence/first-failures/`.
+
+| Failure | Finding |
+|---|---|
+| GitHub: 30 sign-ins at once took 360 ms over the machine's floor; the limit is 250 | A speed check on a shared machine. No sign-in code changed since the approved commit. Passed locally and on the second attempt |
+| Gallery address did not return to the Inventory (WebKit, 1 of 4 runs) | The check reads the address once; the redirect takes about 0.3 s. Measured 20 times in each browser on this and on the approved version: 40 of 40 arrive on both, equally fast |
+| WebKit stops with "WebKit encountered an internal error" (collections on 18.4, 1 of 5 runs; character looks, 4 of 9 runs) | The **Linux test browser's** network process crashes in the Linux library `libgobject`. The kernel recorded three of these crashes, all at the same place, and the browser itself writes "This is a WebKit bug". Two of the stopped runs show the same browser message without a kernel record. In every run that was not stopped, all 180 looks were drawn. Safari on an iPad does not use that library, but **only the physical iPad check can confirm that** |
+
 
 ## Findings
 | Level | Finding | Status |
