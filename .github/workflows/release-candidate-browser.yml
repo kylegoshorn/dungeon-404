@@ -55,6 +55,8 @@ jobs:
           - { script: calendar-browser, seed: morning, viewport: landscape }
           - { script: cookbook-browser, seed: morning, viewport: portrait }
           - { script: cookbook-browser, seed: morning, viewport: landscape }
+          - { script: slow-start-browser, seed: morning, viewport: portrait }
+          - { script: slow-start-browser, seed: morning, viewport: landscape }
           - { script: morning-scopes-browser, seed: morning, viewport: portrait }
           - { script: morning-scopes-browser, seed: morning, viewport: landscape }
     steps:

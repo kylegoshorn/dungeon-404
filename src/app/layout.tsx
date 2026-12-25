@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import './local-fonts.css'
 import { PrefsBoot } from '@/components/prefs'
+import { KeepEarlyInput } from '@/components/early-input'
 import { databaseConfigured } from '@/lib/access-policy'
 import './globals.css'
 import './system.css'
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        <KeepEarlyInput />
         <a className="skip" href="#main">Skip to content</a>
         <PrefsBoot />
         {databaseConfigured() ? children : <NotConnected />}

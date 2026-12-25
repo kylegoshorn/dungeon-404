@@ -22,7 +22,12 @@ export async function recordHelp(q: Queryable, studentId: string, objectiveId: s
     const [dup] = await q.query<{ id: string }>('select id from project_help where request_id = $1', [requestId])
     if (dup) return { id: dup.id, duplicate: true }
   }
-  const [row] = await q.query<{ id: string }>('insert into project_help(student_id, objective_id, actor_id, exempt, note, request_id) values ($1,$2,$3,$4,$5,$6) returning id', [studentId, objectiveId, actorId, exempt, note.slice(0, 200), requestId])
+  // Two copies of one press can arrive at the same moment; the second waits here for the first and is then a duplicate.
+  const [row] = await q.query<{ id: string }>('insert into project_help(student_id, objective_id, actor_id, exempt, note, request_id) values ($1,$2,$3,$4,$5,$6) on conflict (request_id) do nothing returning id', [studentId, objectiveId, actorId, exempt, note.slice(0, 200), requestId])
+  if (!row) {
+    const [dup] = await q.query<{ id: string }>('select id from project_help where request_id = $1', [requestId])
+    return { id: dup.id, duplicate: true }
+  }
   await audit(q, actorId, 'help.record', 'student', studentId, { objectiveId, exempt })
   return { id: row.id, duplicate: false }
 }

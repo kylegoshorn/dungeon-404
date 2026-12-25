@@ -285,7 +285,7 @@ export function WorkspaceShell({
             </nav>
             {classes.length > 0 && !['/teacher/display','/teacher/timer','/teacher/broadcast','/teacher/teach-live'].includes(path) && <label className="cockpit-period">
               <span className="sr-only">Active class period</span>
-              <select aria-label="Active class period" value={scope?.cls?.id ?? ''} onChange={e => choose(e.target.value)}>
+              <select aria-label="Active class period" autoComplete="off" value={scope?.cls?.id ?? ''} onChange={e => choose(e.target.value)}>
                 <option value="" disabled>Choose period</option>
                 {classes.map(c => <option key={c.id} value={c.id}>{gradeLabel(c.grade)} · {periodLabel(c)}</option>)}
               </select>
@@ -347,11 +347,11 @@ export function WorkspaceShell({
           </nav>
           {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && path !== '/teacher/broadcast' && path !== '/teacher/cfu' && path !== '/teacher/teach-live' && (
             <div className="scope-choice" role="group" aria-label={path === "/teacher/bell-display" && params.get("tab") === "responses" ? "Grade" : "Grade and class period"}>
-              <select aria-label="Grade" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
+              <select aria-label="Grade" autoComplete="off" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
                 {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
               </select>
               {!(path === "/teacher/bell-display" && params.get("tab") === "responses") && <select
-                aria-label="Class period"
+                aria-label="Class period" autoComplete="off"
                 value={kind === 'grade' ? (scope.all ? 'all' : selected) : kind === 'choose' ? (scope.cls?.id ?? '') : (oneClass?.id ?? '')}
                 onChange={(e) => choose(e.target.value)}
               >
