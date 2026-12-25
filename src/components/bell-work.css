@@ -21,7 +21,7 @@
 .student-bell .bw-submit.btn.is-sending { background: #6b5d1f; color: #fff6cc; border-color: #a18f3a; opacity: 1; cursor: progress; }
 .bw-message { margin: 0; padding: .7rem .95rem; border-radius: 12px; border: 1px solid #4a6b92; background: #17273a; color: #e4f0ff; font-weight: 650; }
 .bw-message.err { border-color: #ff8a9a; background: #3a1720; color: #ffe1e5; }
-.bw-message a { display: inline-block; padding: .55rem .4rem; color: inherit; }
+.bw-message .btn { min-height: 48px; margin-top: .4rem; }
 .student-bell textarea { border-radius: 12px; }
 @media (prefers-reduced-motion: reduce) { .student-bell.bw-open::after { animation: none; opacity: .35; } }
 html[data-motion='reduce'] .student-bell.bw-open::after { animation: none; opacity: .35; }
