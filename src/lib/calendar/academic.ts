@@ -11,7 +11,7 @@ import type { SessionUser } from '../auth.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { editQuarterCalendar } from '../curriculum/quarter-calendar.ts'
-import { classSchedule, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
+import { classSchedule, moveUnopenedSession, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
 import { scheduleInput } from '../bell-work/schedule.ts'
 import {
   KIND_LABEL, applyChanges, bellKindFor, instructionalDays, isClosure, nextDaysOff, sameException, validDay, validateChanges,
@@ -183,6 +183,7 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
         const cfg = scheduleInput.parse(await classSchedule(q, { id: c.id, name: c.name, campaign_grade: '', period: null }))
         const next = scheduleInput.parse({ ...cfg, overrides: { ...cfg.overrides, [b.day]: c.custom } })
         await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()', [c.id, JSON.stringify(next), user.id])
+        await moveUnopenedSession(q, user, c.id, next, b.day)
         await audit(q, user.id, 'bell.school-day', 'classroom', c.id, { day: b.day, kind: 'custom', type: c.custom })
       }
     }

@@ -1,4 +1,4 @@
-/** Full-class rehearsal, step 2: five fictional classes of 26 use the built website for two school days. Everything a
+/** Full-class rehearsal, step 2: five fictional classes of 26 use the built website for the first school week. Everything a
  *  student or teacher does goes through the website; the database is read directly only to count what really happened. */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -37,6 +37,7 @@ const A = {
   grade: action('gradeLessonAction', 'grade-display'), bell: action('bellAction', 'bell-work'), xp: action('awardLiveXpAction', 'teacher'), undoXp: action('undoRequestAction', 'teacher'),
   help: action('helpRecordAction', 'teacher'), undoHelp: action('helpUndoAction', 'teacher'), launch: action('launchAdhocAction', 'cfu'), control: action('controlAction', 'cfu'),
   answer: action('submitCheckpointAction', 'cfu'), timer: action('timerAction', 'timer'), export: action('weeklyExportAction', 'bell-export'), box: action('openBoxAction', 'crawler'), race: action('chooseIdentityAction', 'crawler'),
+  previewDay: action('previewCalendarAction', 'calendar'), saveDay: action('saveCalendarAction', 'calendar'),
 }
 
 // Connections in use, five times a second, for the whole rehearsal (this script's own two are left out).
@@ -268,6 +269,47 @@ try {
     wednesday[time] = count(r, (x: { ok: boolean }) => x?.ok); expect(`${time}: answers saved (two students never submit)`, wednesday[time], list.length - 2)
   }
 
+  start('Thursday, two-hour delay announced after the day was already confirmed')
+  await at('07:30', '2027-01-07')
+  t1 = await teacherIn('fictional.one')
+  const setDay = async (t: Device, d: string, kind: string | null, label = '') => { const input = { changes: [{ day: d, kind, label }] }, p = await t.call('calendar preview', A.previewDay, input); if (!p?.ok) return p; const saved = await Promise.all([t, other(t)].map(x => x.call('calendar save', A.saveDay, input, p.data.token))); return saved.find(r => r?.ok) ?? saved[0] }
+  const cutoffs = async () => (await rows(`select to_char(deadline at time zone 'America/Indiana/Indianapolis','HH24:MI') as d from bell_sessions where instructional_date=$1 and classroom_id=any($2) order by array_position($2, classroom_id)`, [day, [c81.id, c82.id, c73.id]])).map(r => r.d)
+  expect('both grades confirmed before the announcement', [(await lockDay(t1, 'fictional.one', '8th')).some(r => r?.ok), (await lockDay(t1, 'fictional.one', '7th')).some(r => r?.ok), await cutoffs()], [true, true, ['09:18', '10:08', '11:30']])
+  const history = async () => JSON.stringify(await rows(`select b.session_id, b.student_id, b.status, b.original_response, b.response, b.submitted_at, s.deadline from bell_responses b join bell_sessions s on s.id=b.session_id where s.instructional_date < $1 order by 1, 2`, [day]))
+  const past = await history(), delay = await setDay(t1, day, 'two-hour-delay', 'Ice')
+  expect('the delay is saved', delay?.ok ?? delay, true)
+  expect('Bell Work that was already prepared moves to the delay bells', await cutoffs(), ['10:43', '11:18', '12:04'])
+  await at('09:20'); await signIn([s81[0], s81[1]])
+  const tooEarly = await bellOf(s81[0]), sidThu = await sessionId(c81)
+  expect('at the normal bell time nothing is late and nobody can submit yet', [(await rows('select count(*)::int as n from bell_responses where session_id=$1', [sidThu]))[0].n, tooEarly.session?.id === sidThu && Boolean((await submit(s81[0].device, tooEarly.session!, 'Early'))?.ok)], [0, false])
+
+  start('Thursday: an absent student and a student who joins late')
+  await at('10:41')
+  const absent = s81[25]
+  expect('one student marked absent', (await t1.call('attendance', A.bell, 'attendance', { sessionId: sidThu, kind: 'attendance', ids: [absent.id], value: 'absent', note: '' }))?.ok, true)
+  const late1: Student = { first: 'Newt', initial: 'Z', pin: '731846', cls: c81, device: new Device(bases[1]) }
+  await t1.call('open registration', A.open, c81.id, 15); const [{ join_code: lateCode }] = await rows('select join_code from classroom_registration where classroom_id=$1', [c81.id])
+  await late1.device.form('register', A.join, { requestId: randomUUID(), first: late1.first, initial: late1.initial, code: lateCode, pin: late1.pin, confirm: late1.pin })
+  const [ask] = await rows(`select id from student_registrations where classroom_id=$1 and status='pending'`, [c81.id])
+  const joined = await t1.call('approve', A.approve, ask?.id, null); await t1.call('lock registration', A.lock, c81.id)
+  await signIn([late1]); const newBell = await bellOf(late1)
+  expect('the new student is approved, has today’s Bell Work only, and submits on time', [joined?.ok, newBell.sessions.length, (await submit(late1.device, newBell.session!, 'First day'))?.ok, (await rows('select status from bell_responses where session_id=$1 and submitted_at < deadline', [sidThu])).map(r => r.status)], [true, 1, true, ['on time']])
+  await at('11:12')
+  // "Absent" and "excused" are separate marks on purpose: attendance never changes Bell Work by itself.
+  const marked = await board(t1, c81), pardon = await t1.call('excuse', A.bell, 'excuse-batch', { sessionId: sidThu, ids: [absent.id] }), done = await board(t1, c81)
+  expect('after class: absent alone still counts as missing; excused as well, it no longer does', [marked.missing, pardon?.ok, done.missing, done.excused], [26, true, 25, 1])
+  expect('Tuesday and Wednesday answers, times and results did not change', await history() === past, true)
+
+  start('Friday closed for snow')
+  const [friday] = await rows(`select item_id from pacing_entries where classroom_id=$1 and planned_date='2027-01-08' order by position limit 1`, [c81.id])
+  await at('15:00'); const snow = await setDay(t1, '2027-01-08', 'weather-closure', 'Snow')
+  expect('the closure is saved', snow?.ok ?? snow, true)
+  expect('Friday’s lesson moves to Monday', (await rows(`select planned_date::text as d from pacing_entries where classroom_id=$1 and item_id=$2`, [c81.id, friday.item_id]))[0]?.d, '2027-01-11')
+  await at('09:16', '2027-01-08'); t1 = await teacherIn('fictional.one'); t2 = await teacherIn('fictional.two'); await signIn([s81[0]])
+  expect('on the closed day no Bell Work opens for students', [await one('select count(*) from bell_sessions s join classrooms c on c.id=s.classroom_id join app_users u on u.id=c.teacher_id where instructional_date=$1 and u.username=$2', [day, 'fictional.one']), (await bellOf(s81[0])).session?.id === sidThu], [0, false])
+  const projected = await t1.get('projector', `/display?c=${c81.id}`), shown81 = projected.text
+  expect('the projector page opens and names no answer, PIN or private note', [projected.status, /Answer from seat|402917|"Ice"/.test(shown81)], [200, false])
+
   start('Weekly Excel export')
   await at('15:30')
   for (const [t, name, grade] of [[t1, 'fictional.one', '8th'], [t1, 'fictional.one', '7th'], [t2, 'fictional.two', '8th'], [t2, 'fictional.two', '7th']] as const) {
@@ -283,7 +325,7 @@ try {
   }
 
   start('Final counts')
-  expect('students registered, all different accounts', [await one('select count(*) from students'), await one(`select count(distinct user_id) from students`)], [130, 130])
+  expect('students registered, all different accounts', [await one('select count(*) from students'), await one(`select count(distinct user_id) from students`)], [131, 131])
   expect('no student has two answers for one lesson, or two on-time awards for one day', [await one('select count(*) from (select 1 from bell_responses group by session_id, student_id having count(*)>1) x'), await one(`select count(*) from (select 1 from xp_events where category='bell-work' group by student_id, (created_at at time zone 'America/Indiana/Indianapolis')::date having count(*)>1) x`)], [0, 0])
   expect('every answer belongs to a student on that class’s roster', await one('select count(*) from bell_responses b left join bell_roster r on r.session_id=b.session_id and r.student_id=b.student_id where r.student_id is null'), 0)
   // A correction adds an opposite entry and marks the first one undone, so every entry counts in the sum.

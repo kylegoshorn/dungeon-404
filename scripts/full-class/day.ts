@@ -39,12 +39,22 @@ const [item] = await sql`select i.id, i.version from pacing_entries e join curri
 const locked = await staff.call('confirm', A.lock, 'lock', { grade: '8th', date: '2027-01-05', itemId: item.id, version: item.version, custom: null }); if (!locked?.ok) throw Error(JSON.stringify(locked))
 const login = async (i: number, initial = 'A') => { const d = new Device(direct[i % direct.length]), r = await d.form('sign in', A.student, { method: 'name', first: NAMES[i], initial, code: '402917' }); if (!r.redirect) throw Error('sign-in ' + JSON.stringify(r)); return d }
 const xp = async (id: string) => Number((await sql`select xp from students where user_id=${id}`)[0].xp)
-await at('09:05')
-
 const browser = await (engine === 'webkit' ? webkit : chromium).launch(), errors: string[] = []
 const open = async (size: { width: number; height: number }) => { const p = await (await browser.newContext({ viewport: size, deviceScaleFactor: 1, hasTouch: true, ignoreHTTPSErrors: base.startsWith('https') })).newPage(); p.on('pageerror', (e: Error) => { if (!/Load failed|access control|Failed to fetch/.test(String(e))) errors.push(String(e)) }); return p }
 const pad = await open({ width: 768, height: 1024 })
 try {
+  console.log('\nBefore school: a delay is announced after the day was confirmed')
+  const t = await open({ width: 1440, height: 900 }); await t.goto(base + '/teacher-login', { waitUntil: 'networkidle' }).catch(() => {})
+  if (!await t.getByLabel(/username/i).count()) { await t.goto(base + '/', { waitUntil: 'networkidle' }); const l = t.getByRole('link', { name: /teacher|staff/i }).first(); if (await l.count()) { await l.click(); await t.waitForLoadState('networkidle') } else await t.getByText(/teacher|staff/i).first().click() }
+  await t.getByLabel(/username/i).fill('fictional.one'); await t.getByLabel(/password/i).first().fill(seed.password); await t.getByLabel(/password/i).first().press('Enter'); await t.waitForURL(/\/teacher/)
+  const cutoff = async () => (await sql`select to_char(deadline at time zone 'America/Indiana/Indianapolis','HH24:MI') as d from bell_sessions where classroom_id=${c1.id}`)[0].d as string
+  t.on('dialog', (d: { accept(): void }) => d.accept())
+  const setToday = async (kind: string) => { await t.goto(base + '/teacher', { waitUntil: 'networkidle' }); await t.getByLabel("Today's school schedule").selectOption(kind); await t.getByRole('button', { name: 'Apply today' }).click(); const m = t.locator('.home-schedule .notice'); await m.waitFor(); return m.innerText() }
+  const told = await setToday('delay'); await t.screenshot({ path: `${out}/delay-${engine}.png` })
+  check('Apply today moves the prepared Bell Work and says which classes', await cutoff() === '10:43' && /Moved to the new times: .+/.test(told), `${await cutoff()} ${told}`)
+  await setToday('automatic'); check('back to Automatic: normal times again', await cutoff() === '09:18', await cutoff())
+  await at('09:05')
+
   console.log('\nStudent iPad')
   const enter = async () => { await pad.goto(base + '/', { waitUntil: 'networkidle' }); await pad.getByLabel('First name').fill(NAMES[0]); await pad.getByLabel('Last initial').fill('A'); await pad.locator('input[name=code]').first().fill('402917'); await pad.locator('input[name=code]').first().press('Enter'); await pad.waitForURL(/\/crawler/); if (!/\/crawler$/.test(pad.url())) await pad.goto(base + '/crawler') }
   await enter()
@@ -67,9 +77,6 @@ try {
   check('a double tap on Submit saves one answer and one on-time award', Number((await sql`select count(*) from bell_responses where student_id=${ids[c1.id][0]}`)[0].count) === 1 && await xp(ids[c1.id][0]) === 5)
 
   console.log('\nTeacher screen')
-  const t = await open({ width: 1440, height: 900 }); await t.goto(base + '/teacher-login', { waitUntil: 'networkidle' }).catch(() => {})
-  if (!await t.getByLabel(/username/i).count()) { await t.goto(base + '/', { waitUntil: 'networkidle' }); const l = t.getByRole('link', { name: /teacher|staff/i }).first(); if (await l.count()) { await l.click(); await t.waitForLoadState('networkidle') } else await t.getByText(/teacher|staff/i).first().click() }
-  await t.getByLabel(/username/i).fill('fictional.one'); await t.getByLabel(/password/i).first().fill(seed.password); await t.getByLabel(/password/i).first().press('Enter'); await t.waitForURL(/\/teacher/)
   const room = async (c: { id: string }) => { await t.goto(`${base}/teacher/teach-live?c=${c.id}`, { waitUntil: 'networkidle' }); await t.locator('.oasis-seat.occupied').nth(25).waitFor() }
   await room(c1)
   const seats = () => t.locator('.oasis-seat.occupied').evaluateAll((l: Element[]) => l.map(e => { const r = e.getBoundingClientRect(); return `${e.querySelector('.oasis-seat-name')?.textContent}@${Math.round(r.x)},${Math.round(r.y + scrollY)},${Math.round(r.width)}x${Math.round(r.height)}` }))
@@ -96,7 +103,7 @@ try {
   let let_go = () => {}; const held = new Promise<void>(r => { let_go = r })
   await t.route('**/teacher/teach-live**', async (r: { request(): { method(): string }; continue(): Promise<void> }) => { if (r.request().method() === 'POST') await held; await r.continue().catch(() => {}) })
   const sum2 = async () => Number((await sql`select coalesce(sum(xp),0) as s from students where classroom_id=${c2.id}`)[0].s), fern = ids[c1.id][5]
-  await seat('Fern').click(); t.on('dialog', (d: { accept(): void }) => d.accept())
+  await seat('Fern').click()
   await t.getByLabel('Current class').selectOption(c2.id); await sleep(500); let_go(); await t.waitForURL(new RegExp(c2.id)); await t.unroute('**/teacher/teach-live**'); await t.waitForLoadState('networkidle'); await sleep(1200)
   check('changing class while an award is being sent: it counts for the student who was tapped, nobody in the new class', await xp(fern) === 5 + one && await sum2() === 0, [await xp(fern), await sum2()])
   check('the new class’s screen offers no undo for the old class', await t.getByRole('button', { name: /^Undo last XP \(/ }).count() === 0)

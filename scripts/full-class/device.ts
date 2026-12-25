@@ -89,7 +89,6 @@ try {
     if (cdp) { await cdp.send('Network.enable'); const img = new Set<string>()
       cdp.on('Network.responseReceived', (e: { type: string; requestId: string; response: { url: string } }) => { requests++; if (e.response.url.includes('_rsc=')) { ahead++; links.add(new URL(e.response.url).pathname) } if (e.type === 'Image') img.add(e.requestId) })
       cdp.on('Network.loadingFinished', (e: { requestId: string; encodedDataLength: number }) => { bytes += e.encodedDataLength; if (img.has(e.requestId)) images += e.encodedDataLength }) }
-    if (process.env.NO_AHEAD) await page.route(/_rsc=/, (r: { request(): { headers(): Record<string, string> }; abort(): unknown; continue(): unknown }) => r.request().headers()['next-router-prefetch'] ? r.abort() : r.continue())
     for (const visit of [1, 2]) for (const p of paths) {
       bytes = requests = images = ahead = 0; links.clear(); const t = Date.now(), before = await work()
       await page.goto(base + p, { waitUntil: 'networkidle' })

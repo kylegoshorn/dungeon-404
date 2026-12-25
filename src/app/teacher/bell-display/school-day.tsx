@@ -31,7 +31,7 @@ export function SchoolDay({ classes, today }: { classes: DayClass[]; today: stri
 
   const apply = () => {
     const lines = rows.map(r => `${r.c.label}: ${r.text}`)
-    const keep = opened.length ? `\n\nAlready opened on this date (deadlines NOT changed): ${opened.map(c => c.label).join(', ')}` : ''
+    const keep = opened.length ? `\n\nBell Work already prepared (moves to these times unless it has opened): ${opened.map(c => c.label).join(', ')}` : ''
     if (!confirm(`Set ${day} to "${DAY_LABEL[chosen]}" for all ${withBells.length} classes with bell times?\n\n${lines.join('\n')}${keep}`)) return
     start(async () => {
       const r = await bellAction('school-day', { classroomIds: withBells.map(c => c.id), day, kind: chosen, expected: withBells.map(c=>({id:c.id,config:c.config})) })
@@ -47,7 +47,7 @@ export function SchoolDay({ classes, today }: { classes: DayClass[]; today: stri
         <label>Schedule <select value={chosen} onChange={e => setKind(e.target.value as DayKind)}>{DAY_KINDS.map(k => <option key={k} value={k}>{DAY_LABEL[k]}</option>)}</select></label>
         <button type="button" className="btn primary" disabled={pending || !withBells.length || (!kind && !mixed)} onClick={apply}>Apply to all classes</button>
       </div>
-      <ul className="qd-bells">{rows.map(r => <li key={r.c.id}><strong>{r.c.label}</strong> <span className={r.ok ? '' : 'dim'}>{r.text}</span>{r.c.sessions.includes(day) && <span className="chip xs">opened · keeps its deadline</span>}</li>)}</ul>
+      <ul className="qd-bells">{rows.map(r => <li key={r.c.id}><strong>{r.c.label}</strong> <span className={r.ok ? '' : 'dim'}>{r.text}</span>{r.c.sessions.includes(day) && <span className="chip xs">prepared · moves unless opened</span>}</li>)}</ul>
       <p className="small muted">Normal days and Wednesdays need nothing: Automatic already uses the Wednesday late start on Wednesdays. Use this for a two-hour delay, no school, or a one-day exception. Each student’s on-time deadline comes from their own class period.</p>
       {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role="status">{msg.t} {msg.t.includes("updated in another tab")&&<button type="button" className="btn ghost" onClick={()=>window.location.reload()}>Reload schedule</button>}</p>}
     </div>

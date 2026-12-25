@@ -5,7 +5,7 @@
   - its saved schedule (standard / Wednesday / two-hour delay / custom types, dated overrides, no-school days);
   - the active season calendar holidays;
   - the quarter's days off;
-  - an opened Bell Work session, which keeps the times it was opened with.
+  - an opened Bell Work session, which keeps the times it was opened with (prepared but unopened Bell Work moves with the schedule).
 - All times are America/Indiana/Indianapolis (DST-safe via `schoolInstant`).
 - `currentPeriod` (the class in session, or nothing on overlap) and `autoClass` (in session → next class today → none; never a guess on overlap) both read from it.
 - Morning Setup's school-day selector writes the same schedule records, so a Wednesday or delay change there moves automatic selection everywhere.

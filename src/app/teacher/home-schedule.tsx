@@ -29,11 +29,11 @@ export function HomeSchedule({day,dateLabel,schedule,classes}:{day:string;dateLa
  const dirty=draft!==null&&draft!==current
  function save(){
   if(!chosen||!configured.length||rows.some(r=>!r.valid))return
-  if(frozen.length&&!confirm('Existing Bell Work sessions keep their original times. Apply this schedule for sessions not yet prepared today?'))return
+  if(frozen.length&&!confirm('Bell Work that has not opened yet moves to the new times. Bell Work that already opened keeps its original times. Apply this schedule for today?'))return
   start(async()=>{try{
    const r=await bellAction('school-day',{classroomIds:configured.map(c=>c.id),day,kind:chosen,todayOnly:true,expected:configured.map(c=>({id:c.id,config:c.config}))})
    if(!r.ok){setMsg({text:r.error,error:true});return}
-   setDraft(null);setMsg({text:'Schedule saved for today. '+(frozen.length?'Existing sessions kept their original deadlines.':'New Bell Work sessions will use the selected times.')});router.refresh()
+   setDraft(null);setMsg({text:'Schedule saved for today. '+(()=>{const moved=((r.result??[]) as {moved?:boolean;name:string}[]).filter(x=>x.moved).map(x=>x.name),kept=frozen.length-moved.length;return [moved.length?'Moved to the new times: '+moved.join(', ')+'.':'',kept>0?'Bell Work that already opened, or did not change, kept its times.':'',frozen.length?'':'New Bell Work sessions will use the selected times.'].filter(Boolean).join(' ')})()});router.refresh()
   }catch{setMsg({text:'Could not confirm the save. Refresh and check the schedule.',error:true})}})
  }
  return <section className="home-schedule home-schedule-editor" aria-label="Today's schedule">
@@ -45,8 +45,8 @@ export function HomeSchedule({day,dateLabel,schedule,classes}:{day:string;dateLa
   </div>
   <div className="row wrap"><button type="button" className="btn sm ghost" aria-expanded={expanded} onClick={()=>setExpanded(x=>!x)}>{expanded?'Hide bell times':'Verify bell times'}</button><Link className="btn sm ghost" href="/teacher/curriculum/dashboard#missed-days">Closure / pacing changes →</Link>{dirty&&<><small className="home-schedule-warning">Unsaved selection</small><button type="button" className="btn sm ghost" disabled={pending} onClick={()=>{setDraft(null);setMsg(null)}}>Cancel</button></>}</div>
   {expanded&&<div className="home-schedule-preview"><p className="small muted">{dirty?'Preview of the selected schedule. Apply today to save.':'Review your configured Bell Work schedule.'} All times are Indiana local time.</p>
-   {rows.map(r=><div className="home-schedule-period" key={r.id}><strong>{r.label}</strong><div>{r.text}{r.session&&<p className="home-schedule-warning">Existing session (unchanged): on time until {time(r.session.deadline)} · late until {time(r.session.closesAt)}</p>}</div></div>)}
-   {frozen.length>0&&<p className="home-schedule-warning">Today's already-prepared sessions keep their original deadlines. Changes affect only sessions prepared after saving.</p>}
+   {rows.map(r=><div className="home-schedule-period" key={r.id}><strong>{r.label}</strong><div>{r.text}{r.session&&<p className="home-schedule-warning">Prepared now: on time until {time(r.session.deadline)} · late until {time(r.session.closesAt)}</p>}</div></div>)}
+   {frozen.length>0&&<p className="home-schedule-warning">Prepared Bell Work moves to the new times unless it has already opened.</p>}
    <p className="small muted">Automatic follows the configured weekday and holiday calendar. Delays must be selected by you; this is not a live district closure feed. Overrides apply only to today. No school blocks new written Bell Work sessions on this date; use Closure / pacing changes to reschedule planned lessons separately.</p>
   </div>}
   {msg&&<p className={msg.error?'notice err':'notice ok'} role="status">{msg.text} {msg.text.includes("updated in another tab")&&<button type="button" className="btn ghost" onClick={()=>window.location.reload()}>Reload schedule</button>}</p>}

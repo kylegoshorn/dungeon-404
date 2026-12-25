@@ -1,0 +1,48 @@
+// A two-hour delay announced after the day was confirmed: unopened Bell Work moves, everything else keeps its times.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { freshDb } from './helpers.ts'
+import { setSchoolDay, moveUnopenedSession } from '../src/lib/bell-work/school-day.ts'
+import { defaultSchedule, sessionWindow } from '../src/lib/bell-work/schedule.ts'
+import type { SessionUser } from '../src/lib/auth.ts'
+
+const iso = (d: unknown) => new Date(d as string).toISOString()
+async function world() {
+  const db = await freshDb()
+  const [c] = await db.query("select id, teacher_id from classrooms where campaign_grade='8th' and period='1' limit 1")
+  const [season] = await db.query("select id from seasons where status='active'")
+  const students = (await db.query('select user_id from students where classroom_id=$1 order by user_id limit 2', [c.id])).map(r => r.user_id)
+  const teacher = { id: c.teacher_id, role: 'teacher' } as SessionUser, day = '2035-01-08' // a Monday far ahead: nothing has opened
+  const w = sessionWindow(defaultSchedule('8th', '1'), day)
+  const [s] = await db.query('insert into bell_sessions(classroom_id,season_id,instructional_date,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4::jsonb,$5,$6,$7,$8) returning id', [c.id, season.id, day, '{"body":{"bellWork":"Fictional?"}}', w.opensAt, w.deadline, w.closesAt, teacher.id])
+  const own = new Date(w.deadline.getTime() + 600000)
+  await db.query('insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at) values($1,$2,$3,$4,$6),($1,$5,$3,$7,$6)', [s.id, students[0], c.id, w.deadline, students[1], w.closesAt, own])
+  const times = async () => ({ session: (await db.query('select opens_at,deadline,closes_at from bell_sessions where id=$1', [s.id])).map(r => [iso(r.opens_at), iso(r.deadline), iso(r.closes_at)])[0], roster: Object.fromEntries((await db.query('select student_id,deadline from bell_roster where session_id=$1', [s.id])).map(r => [r.student_id, iso(r.deadline)])) })
+  return { db, c, teacher, day, w, s, students, own, times }
+}
+
+test('prepared but unopened Bell Work moves to the delay bells and back; a student’s own approved time stays', async () => {
+  const { db, c, teacher, day, w, students, own, times } = await world()
+  try {
+    const before = await times()
+    const [r] = await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'delay'))
+    assert.deepEqual([r.applied, r.existingSession, r.moved], [true, true, true])
+    const after = await times()
+    assert.deepEqual(after.session, ['2035-01-08T15:25:00.000Z', '2035-01-08T15:43:00.000Z', '2035-01-08T16:10:00.000Z'])
+    assert.equal(after.roster[students[0]], '2035-01-08T15:43:00.000Z'); assert.equal(after.roster[students[1]], own.toISOString())
+    assert.equal((await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'delay')))[0].moved, false, 'the same choice again changes nothing')
+    assert.equal((await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'none')))[0].moved, false); assert.deepEqual(await times(), after)
+    await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'normal')); assert.deepEqual((await times()).session, before.session); assert.equal(iso(w.deadline), before.roster[students[0]])
+  } finally { await db.close() }
+})
+
+test('Bell Work with an answer, or already open, never moves', async () => {
+  const { db, c, teacher, day, s, students, times, w } = await world()
+  try {
+    await db.query("insert into bell_responses(session_id,student_id,original_response,response,submitted_at,deadline,status) values($1,$2,'a','a',now(),$3,'on time')", [s.id, students[0], w.deadline])
+    const before = await times(); assert.equal((await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'delay')))[0].moved, false); assert.deepEqual(await times(), before)
+    await db.query('delete from bell_responses where session_id=$1', [s.id]); await db.query("update bell_sessions set opens_at=now()-interval '1 minute' where id=$1", [s.id])
+    const open = await times(); const cfg = { ...defaultSchedule('8th', '1')!, overrides: { [day]: 'delay' } }
+    assert.equal(await db.tx(q => moveUnopenedSession(q, teacher, c.id, cfg, day)), false); assert.deepEqual(await times(), open)
+  } finally { await db.close() }
+})
