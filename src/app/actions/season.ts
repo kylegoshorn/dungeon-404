@@ -1,4 +1,5 @@
 'use server'
+import { actionError } from '@/lib/action-error'
 import { revalidatePath } from 'next/cache'
 import { assertRole } from '@/lib/auth'
 import { getDb } from '@/lib/db'
@@ -23,7 +24,7 @@ export async function saveCalendar(
     revalidatePath('/teacher')
     return { ok: true as const, config }
   } catch (e) {
-    return { ok: false as const, error: (e as Error).message }
+    return { ok: false as const, error: actionError(e, 'Unable to save') }
   }
 }
 export async function previewCalendar(grade: string) {
@@ -40,7 +41,7 @@ export async function previewCalendar(grade: string) {
       }
     })
   } catch (e) {
-    return { ok: false as const, error: (e as Error).message }
+    return { ok: false as const, error: actionError(e, 'Unable to save') }
   }
 }
 
@@ -69,6 +70,6 @@ export async function clearCalendarOverrides(grade: string) {
     revalidatePath('/teacher')
     return { ok: true as const }
   } catch (e) {
-    return { ok: false as const, error: (e as Error).message }
+    return { ok: false as const, error: actionError(e, 'Unable to save') }
   }
 }

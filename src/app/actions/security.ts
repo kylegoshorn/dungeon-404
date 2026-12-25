@@ -1,4 +1,5 @@
 'use server'
+import { actionError } from '@/lib/action-error'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { assertRole, currentTokenHash, rateLimited } from '@/lib/auth'
@@ -25,7 +26,7 @@ export async function securityAction(action: string, payload: Record<string, unk
     revalidatePath('/teacher/security')
     return { ok: true, result: JSON.parse(JSON.stringify(result ?? null)) }
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'Unable to save' }
+    return { ok: false, error: actionError(e, 'Unable to save') }
   }
 }
 
@@ -43,7 +44,7 @@ export async function networkRecoveryAction(payload: { ref?: unknown; reason?: u
     revalidatePath('/teacher/security')
     return { ok: true, result }
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'Unable to save' }
+    return { ok: false, error: actionError(e, 'Unable to save') }
   }
 }
 
@@ -60,6 +61,6 @@ export async function changePasswordAction(_: PasswordState, form: FormData): Pr
     const prepared = await prepareOwnPassword(db, user, String(form.get('current') ?? ''), next)
     await db.tx(q => changeOwnPassword(q, user, prepared, keep))
   }
-  catch (e) { return { error: e instanceof Error ? e.message : 'Unable to change the password' } }
+  catch (e) { return { error: actionError(e, 'Unable to change the password') } }
   redirect(user.role === 'team_teacher' ? '/east-time/portal?password=changed' : '/teacher?password=changed')
 }

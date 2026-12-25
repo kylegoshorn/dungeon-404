@@ -1,5 +1,6 @@
 'use server'
 // Pacing & display readiness: the grade display editor's three separate actions.
+import { actionError } from '@/lib/action-error'
 import { assertRole } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
@@ -19,5 +20,5 @@ export async function gradeLessonAction(action: 'permanent' | 'today' | 'publish
     })
     for (const p of ['/teacher/display', '/display/lesson', '/teacher/bell-display', '/teacher/pacing', '/teacher/lessons', '/teacher/curriculum']) revalidatePath(p)
     return { ok: true as const, result: JSON.parse(JSON.stringify(result ?? null)) }
-  } catch (e) { return { ok: false as const, error: e instanceof Error ? e.message : 'Unable to save' } }
+  } catch (e) { return { ok: false as const, error: actionError(e, 'Unable to save') } }
 }

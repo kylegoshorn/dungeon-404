@@ -1,4 +1,5 @@
 'use server'
+import { actionError } from '@/lib/action-error'
 import { revalidatePath } from 'next/cache'
 import { assertRole } from '@/lib/auth'
 import { getDb } from '@/lib/db'
@@ -34,7 +35,7 @@ export async function gradingAction(action: string, payload: Record<string, unkn
     revalidatePath('/teacher/grading')
     return { ok: true, result: JSON.parse(JSON.stringify(result ?? null)) }
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Unable to save'
+    const msg = actionError(e, 'Unable to save')
     // zod errors arrive as JSON; show the first message only.
     try { const parsed = JSON.parse(msg); if (Array.isArray(parsed) && parsed[0]?.message) return { ok: false, error: parsed[0].message } } catch { /* plain message */ }
     return { ok: false, error: msg }

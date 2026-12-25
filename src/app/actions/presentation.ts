@@ -1,4 +1,5 @@
 'use server'
+import { actionError } from '@/lib/action-error'
 import { assertRole } from '@/lib/auth'
 import { getDb } from '@/lib/db'
 import { setClassroomQuiet } from '@/lib/classroom-presentation'
@@ -17,7 +18,7 @@ export async function audioStatusAction(){
   if(!await presentationReady(db))return {ok:false as const,error:'Classroom sound control needs migration 006.'}
   const classes=await staffClassrooms(db,user)
   return {ok:true as const,classes:await Promise.all(classes.map(async c=>({id:String(c.id),mode:await classroomAudio(db,String(c.id))})))}
- }catch(e){return {ok:false as const,error:e instanceof Error?e.message:'Unavailable'}}
+ }catch(e){return {ok:false as const,error:actionError(e, 'Unavailable')}}
 }
 export async function audioAction(classroomIds:string[],mode:string){
  try{
@@ -26,5 +27,5 @@ export async function audioAction(classroomIds:string[],mode:string){
   const r=await db.tx(q=>setClassroomAudio(q,user,classroomIds,mode))
   revalidatePath('/teacher')
   return {ok:true as const,...r}
- }catch(e){return {ok:false as const,error:e instanceof Error?e.message:'Unable to save'}}
+ }catch(e){return {ok:false as const,error:actionError(e, 'Unable to save')}}
 }

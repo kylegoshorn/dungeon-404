@@ -1,4 +1,5 @@
 'use server'
+import { actionError, BELL_SIGNED_OUT } from '@/lib/action-error'
 import {excuseBatch,undoExcuseBatch,attendanceAction,undoAttendanceAction,nonBellAttendanceAction,undoNonBellAttendanceAction,checkIn,finalizeRecap} from '@/lib/bell-work/attendance'
 import {assertRole} from '@/lib/auth'
 import {getDb} from '@/lib/db'
@@ -25,4 +26,4 @@ export async function bellAction(action:string,payload:any){try{
  if(action==='submit'){if(typeof payload.question!=='string')throw Error('Refresh the page before submitting Bell Work.');return submitBell(q,user,payload.sessionId,payload.response,payload.revision,payload.question)}
  throw Error('Unknown Bell Work action')})
  revalidatePath('/teacher/bell-work');if(action==='school-day'){revalidatePath('/teacher');revalidatePath('/teacher/display');revalidatePath('/teacher/bell-display')}return {ok:true as const,result:JSON.parse(JSON.stringify(result??null))}
- }catch(e){return {ok:false as const,error:e instanceof Error?e.message:'Unable to save'}}}
+ }catch(e){return {ok:false as const,error:actionError(e,'Unable to save',action==='submit'?BELL_SIGNED_OUT:undefined)}}}
