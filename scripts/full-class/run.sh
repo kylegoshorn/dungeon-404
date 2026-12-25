@@ -2,6 +2,7 @@
 # Full-class rehearsal on this computer only: a throwaway PostgreSQL 17, two copies of the built website (as a host may
 # run several), 26-student fictional classes, and a clock that can be moved through the school day.
 #   npm run build && bash scripts/full-class/run.sh [results-folder]
+# FULL_CLASS_STEP=looks, session or outage runs one iPad-sized browser on the same setup instead of the classes (device.ts).
 # Needs PostgreSQL 17 programs (D404_PG_BIN) and libfaketime (FAKETIME_LIB). It never contacts a hosted database.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); cd "$ROOT"
@@ -27,7 +28,12 @@ for port in $A $B; do
   env "${FAKE[@]}" NODE_ENV=production DEMO_MODE=false DB_POOL_MAX="$POOL" NEXT_TELEMETRY_DISABLED=1 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$port" > "$OUT/server-$port.log" 2>&1 & PIDS+=($!)
 done
 for port in $A $B; do for _ in $(seq 60); do curl --noproxy '*' -fsS -o /dev/null "http://127.0.0.1:$port/" 2>/dev/null && break; sleep .5; done; done
+if [ "${QA_ENGINE:-}" = webkit ]; then # WebKit keeps secure cookies only over HTTPS: a loopback-only certificate and relay
+  [ "$A" = 3097 ] || { echo "STOP: WebKit needs FULL_CLASS_PORT=3097." >&2; exit 1; }
+  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$T/k.pem" -out "$T/c.pem" >/dev/null 2>&1
+  QA_TLS_KEY="$T/k.pem" QA_TLS_CERT="$T/c.pem" node scripts/qa/local-https-proxy.mjs & PIDS+=($!); export QA_BASE=https://127.0.0.1:3443; sleep 1
+fi
 RC=0; FULL_CLASS_SEED="$T/seed.json" FULL_CLASS_CLOCK="$CLOCK" FULL_CLASS_BASES="http://127.0.0.1:$A,http://127.0.0.1:$B" FULL_CLASS_OUT="$OUT" DB_POOL_MAX="$POOL" \
-  node --experimental-strip-types scripts/full-class/rehearsal.ts || RC=$?
+  node --experimental-strip-types "scripts/full-class/$([ "${FULL_CLASS_STEP:-class}" = class ] && echo rehearsal || echo device).ts" || RC=$?
 grep -iE "error|unhandled" "$OUT"/server-*.log | head -20 || true
 exit $RC

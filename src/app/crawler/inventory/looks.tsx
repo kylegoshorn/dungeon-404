@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { LOOKS, type LookKind, type SceneLook, type BorderLook } from '@/lib/art/customize'
+import { sized } from '@/lib/art/sizes'
 import type { Effect } from '@/lib/art/stage/effects'
 import { chooseLookAction } from '@/app/actions/crawler'
 import { play } from '@/lib/client/sfx'
@@ -21,7 +22,7 @@ export function LookPicker({ kind, level, current, worn = true, worldImage, onPr
     <div className="looks-grid">{list.map(l => { const locked = level < l.level && chosen !== l.key, image = 'image' in l ? ('card' in l ? l.card : undefined) ?? l.image ?? (l.key === 'world' ? worldImage ?? null : null) : null, on = worn && chosen === l.key
       return <button key={l.key} type="button" className={`look look-${kind} scene-${l.key}`} aria-pressed={on} disabled={locked || pending} onClick={() => pick(l.key)}
         style={'color' in l ? { ['--look' as string]: l.color } : undefined}>
-        <span className="look-art" aria-hidden="true" style={image ? { backgroundImage: `url(${image})` } : undefined} />
+        <span className="look-art" aria-hidden="true" style={image ? { backgroundImage: `url(${sized(image, 120)})` } : undefined} />
         <span className="look-name">{l.name}</span><small>{on ? 'Wearing' : locked ? `Level ${l.level}` : 'Unlocked'}</small></button> })}</div>
     {msg && <p className="notice err" role="alert">{msg}</p>}
     <p className="sr-only" role="status">{pending ? 'Saving' : worn ? `${LOOKS[kind].find(l => l.key === chosen)?.name} is on` : ''}</p></fieldset>

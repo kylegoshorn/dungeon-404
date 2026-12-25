@@ -222,3 +222,9 @@ test('every list and grant that offers collectibles applies the release rule', (
   assert.match(read('src/app/actions/studio.ts'), /c\.data\.collection = was\.collection/)
   assert.doesNotMatch(read('src/lib/seed.ts') + read('src/lib/content/items.ts'), /collection:\s*'/)
 })
+
+test('small swatches and companions never download the large painting', () => {
+  for (const id of ['world-boot-sector', 'world-code-caverns']) assert.equal(sized(`/art/crawl/${id}.webp`, 120), `/art/crawl/t/${id}.webp`)
+  for (const r of ITEMS.filter(r => r.kind === 'companion')) { const p = paintedArt(r.id); if (p) assert.ok(sized(p, 72).includes("/t/") || statSync("public" + p).size < 30_000, `${r.id} is small in a grid`) }
+  assert.match(readFileSync('src/app/crawler/inventory/looks.tsx', 'utf8'), /url\(\$\{sized\(image, 120\)\}\)/)
+})
