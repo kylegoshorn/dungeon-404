@@ -2,7 +2,7 @@
 import sys, os, importlib.util; import numpy as np, cv2
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('objcut',os.path.join(HERE,'object.py')); O=importlib.util.module_from_spec(sp); sp.loader.exec_module(O)
-NAME={'cap':'item-the-thinking-cap','cap2':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length','goldstar':'item-star-of-gold-sticker','badge':'item-official-redundancy-badge','laptop':'item-laptop-of-zero-updates','mug':'item-coffee-mug-of-absolutely-no-coffee'}
+NAME={'cap':'item-the-thinking-cap','cap2':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length','goldstar':'item-star-of-gold-sticker','badge':'item-official-redundancy-badge','laptop':'item-laptop-of-zero-updates','mug':'item-coffee-mug-of-absolutely-no-coffee','lanyard':'item-the-golden-lanyard','pencil':'item-legendary-pencil-of-finding','toaster':'item-toaster-of-prophecy','propcrown':'item-propeller-crown-of-ascension','mahogany':'frame-executive-mahogany','lights':'frame-game-show-lights'}
 w,v=sys.argv[1:3]; R=os.path.join(HERE,'..','..','..','')
 d=np.asarray(Image.open(f'cor/{w}.design.png').convert('RGBA'),float); p=np.asarray(Image.open(f'cor/{w}-{v}.out.png').convert('RGB'),float); a=d[...,3:]/255; bg=np.array([43,37,64.])
 if w=='flag':  # the two small corner ornaments could be read as a letter: cloth from right beside them instead
@@ -26,9 +26,13 @@ if w=='cap2':  # the painted velvet ends a little inside the model's edge in pla
     for k in range(13):
         t=rs.uniform(0,2*np.pi); u=rs.uniform(90,190); x,y=817+u*np.cos(t),478+u*np.sin(t); z=rs.uniform(1.6,3.4); rr=np.hypot(xx-x,yy-y); g=np.maximum(g,.95*np.exp(-(rr/z)**2)); g=np.maximum(g,.35*np.exp(-(rr/(z*3.2))**2))
     aq=q/255; A=aq+g*(1-aq); warm=np.array([255,204,112.]); rgb=(rgb*aq[...,None]+warm*(g*(1-aq))[...,None])/np.maximum(A,1e-4)[...,None]; q=A*255
+def showlights(c):  # a purer red than the render gives (the lacquer mirrors grey light), then warm light around every bulb, as on today's frame
+    red=cv2.GaussianBlur((np.clip((c[...,2]*1.45-c[...,1])/14,0,1)*np.clip((c[...,0]-c[...,1]*1.35)/18,0,1)).astype('float32'),(0,0),1.)[...,None]; l=np.clip(c[...,0:1]/255,0,1); pure=np.concatenate([np.interp(l,[0,.3,.55,.8,1],v) for v in ([0,98,176,226,250],[0,8,20,46,120],[0,10,24,40,100])],2); c=c*(1-red*.88)+pure*red*.88
+    h=c.shape[0]/1024; b_=np.clip((c[...,1]-165)/50,0,1).astype('float32')*np.clip((c[...,0]-225)/20,0,1).astype('float32'); b_=cv2.morphologyEx(b_,cv2.MORPH_OPEN,np.ones((int(15*h),int(15*h)),'uint8')); gl=np.clip(cv2.GaussianBlur(b_,(0,0),13*h)*1.7+cv2.GaussianBlur(b_,(0,0),34*h)*1.2,0,.9)[...,None]*(1-b_[...,None]); return 255-(255-c)*(1-gl*np.array([.85,.56,.12]))
 CRISP={'laptop':.5,'mug':.3,'lanyard':.4,'pencil':.3,'toaster':.35,'propcrown':.35,'mahogany':.4,'lights':.4}   # how much of the clean model stays in the painting
 if w in CRISP: rgb=rgb*(1-CRISP[w])+d[...,:3]*CRISP[w]
 if w=='laptop': gl=cv2.GaussianBlur(np.clip((rgb[...,1]-rgb[...,0]-70)/60,0,1).astype('float32')*(np.mgrid[0:1024,0:1024][0]<560),(0,0),13)[...,None]*.42; rgb=255-(255-rgb)*(1-gl*np.array([.18,1,.45]))   # a calm glow around the check mark
+if w=='lights': rgb=showlights(rgb)
 def golden(c,k,lift):  # dark brown reflections become bright gold, the highlights stay
     l=np.clip((c@np.array([.3,.59,.11]))/255,0,1)**lift; g=np.dstack([np.interp(l,[0,.25,.5,.75,1],v) for v in ([104,186,234,253,255],[50,116,178,220,250],[10,28,62,120,214])]); return c*(1-k)+g*k
 if w=='goldstar': rgb=golden(rgb,.64,.90)
@@ -37,7 +41,11 @@ if w=='badge':
 if w in('goldstar','badge'):  # the steep outer edge of the metal rim renders with specks: three pixels less, and a soft edge
     q=cv2.GaussianBlur(cv2.erode(cv2.morphologyEx(q.astype('float32'),cv2.MORPH_OPEN,np.ones((5,5),'uint8')),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))),(0,0),1.0)
     band=((q>0)&(cv2.erode((q>200).astype('uint8'),np.ones((9,9),'uint8'))==0)).astype('float32'); med=cv2.medianBlur(rgb.clip(0,255).astype('uint8'),7).astype(float); band=cv2.GaussianBlur(band,(0,0),1.5)[...,None]; rgb=rgb*(1-band)+med*band
-im=O.frame(np.dstack([rgb,q]),768); im.save(f'cor/{w}-{v}.cut.png')
+if w in('mahogany','lights'):   # the opening is exactly that of today's frame, so that every portrait still sits in it
+    old=np.asarray(Image.open(R+f'public/art/crawl/{NAME[w]}.webp').convert('RGBA'),float); H=old.shape[0]; small=cv2.resize(np.dstack([rgb*(q/255)[...,None],q]).astype('float32'),(H,H),interpolation=cv2.INTER_AREA); al=small[...,3]/255; c=np.where(al[...,None]>.02,small[...,:3]/np.maximum(al,.02)[...,None],0)
+    hole=(al<.6).astype('uint8'); c=cv2.inpaint(c.clip(0,255).astype('uint8'),hole*(old[...,3]>0).astype('uint8'),5,cv2.INPAINT_TELEA).astype(float); print('filled',int((hole*(old[...,3]>0)).sum()),'of',int((old[...,3]>0).sum())); yy,xx=np.mgrid[0:H,0:H]/H; mid=(np.abs(xx-.5)<.40)&(np.abs(yy-.5)<.40); A=np.where(mid,old[...,3],np.minimum(al*255,np.maximum(old[...,3],0)) if w=='lights' else al*255); im=Image.fromarray(np.dstack([c,A]).clip(0,255).round().astype('uint8'))
+else: im=O.frame(np.dstack([rgb,q]),768); 
+im.save(f'cor/{w}-{v}.cut.png'); im=im.resize((768,768),Image.LANCZOS)
 old=Image.open(R+f'art-production/proposals/{NAME[w]}.webp' if os.path.exists(R+f'art-production/proposals/{NAME[w]}.webp') else R+f'public/art/crawl/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS); now=Image.open(R+f'public/art/crawl/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS)
 S=Image.new('RGB',(4*768+30,768+150),(30,24,46))
 for i,(q,c) in enumerate(((now,(43,37,64)),(old,(43,37,64)),(im,(43,37,64)),(im,(233,228,218)))):
