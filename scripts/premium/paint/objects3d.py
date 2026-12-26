@@ -1,0 +1,102 @@
+"""Models for the corrected collectibles. Usage: python objects3d.py cap|scarf|flag <out.png> [size] [samples] [flag colors] [flag relief]"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from b3d import *
+what, out = sys.argv[1], sys.argv[2]; SIZE = int(sys.argv[3]) if len(sys.argv) > 3 else 1024; SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 64
+if what == 'cap':
+    def velvet(nt, b, tc):
+        s = N(nt, 'ShaderNodeTexNoise', Scale=60, Detail=3); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.01); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
+    VELVET = mat('velvet', (.0022, .0085, .078), 0, .80, (.006, .022, .165), 0, 1.6, .22, extra=velvet); LINING = mat('lining', (.055, .02, .11), 0, .6, (.11, .045, .22), 0, 3, .4); THREAD = mat('thread', (.90, .60, .20), .7, .34, (1, .80, .40), .3, 30)
+    # spine of the cone: leans, folds, curls over to the right
+    sp = catmull([(0, 0, 0), (-.02, 0, .45), (-.06, 0, .95), (.02, 0, 1.45), (.26, 0, 1.86), (.62, -.02, 2.02), (.94, -.04, 1.86), (1.06, -.05, 1.60)], 14); n = len(sp); T, A = frame(sp)
+    def rad(s): return .80 * (1 - s) ** .86 * (1 + .060 * math.sin(s * 25 + .8) * min(1, max(0, (s - .16) * 6))) + .045
+    seg = 96; vs = []
+    def surf(s, q, off=0):
+        x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = T[i].cross(a).normalized(); r = rad(s) * (1 + .05 * math.sin(3 * q + s * 9) * s * (1 - s) * 4 + .085 * min(1, max(0, (s - .16) * 8)) * noise.noise(Vector((math.cos(q) * 1.6, math.sin(q) * 1.6, s * 9))) * 2); d = a * math.cos(q) + b * math.sin(q); return p + d * (r + off), d
+    M_ = 150; vs = [surf(i / M_, 2 * math.pi * e / seg)[0] for i in range(M_ + 1) for e in range(seg)]; mesh('cone', vs, [(i * seg + e, i * seg + (e + 1) % seg, (i + 1) * seg + (e + 1) % seg, (i + 1) * seg + e) for i in range(M_) for e in range(seg)], VELVET)
+    # brim: a wide soft disc with a wave
+    def brim(r, q): z = -.05 + .30 * max(0, (r - .75) / .85) ** 2 * (.55 * math.cos(2 * q) + .25 * math.sin(3 * q + .6) + .10) ; return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .98, z))
+    R1 = 1.52; nr = 30; vs = [brim(.70 + (R1 - .70) * j / nr, 2 * math.pi * e / 160) for j in range(nr + 1) for e in range(160)]; mesh('brim', vs, [(j * 160 + e, j * 160 + (e + 1) % 160, (j + 1) * 160 + (e + 1) % 160, (j + 1) * 160 + e) for j in range(nr) for e in range(160)], VELVET, solid=.05, sub=1)
+    tube('edge', [brim(R1 + .01, 2 * math.pi * e / 200) for e in range(200)], .034, GOLD, closed=True, seg=12); tube('edge2', [brim(R1 - .13, 2 * math.pi * e / 200) + Vector((0, 0, .032)) for e in range(200)], .012, THREAD, closed=True, seg=8)
+    vs = [v - Vector((0, 0, .034)) for v in vs]; mesh('under', vs, [(j * 160 + e, (j + 1) * 160 + e, (j + 1) * 160 + (e + 1) % 160, j * 160 + (e + 1) % 160) for j in range(nr) for e in range(160)], LINING)
+    # clockwork band
+    def bandring(z0, z1, off, m, name):
+        vs = []; prof = [(z0, 0), (z0, off), (z1, off), (z1, 0)]
+        for z, o in prof: vs += [surf(z, 2 * math.pi * e / seg, o)[0] for e in range(seg)]
+        mesh(name, vs, [(i * seg + e, i * seg + (e + 1) % seg, ((i + 1) % 4) * seg + (e + 1) % seg, ((i + 1) % 4) * seg + e) for i in range(4) for e in range(seg)], m, bev=.008)
+    bandring(.025, .150, .045, BRASS, 'band'); bandring(.012, .034, .075, GOLD, 'b1'); bandring(.142, .162, .072, GOLD, 'b2')
+    front = [e for e in range(9)]
+    big = [(-.05, .30, 14), (.40, .19, 11), (-.56, .21, 11), (.70, .145, 9), (-.95, .15, 9), (.98, .12, 9), (-1.25, .12, 9)]
+    for k, (q, r, t) in enumerate(big): p, d = surf(.086, q, .075 + .012 * (k % 2)); gear(p, d + Vector((0, 0, .10)), r, t, GOLD if k % 2 == 0 else BRASS, .045, spin=k * .3, spokes=5 if r > .16 else 4)
+    p, d = surf(.086, -.05, .15); SAPP = mat('sapphire', (.02, .10, .75), 0, .06, None, 0, 1, 0, .5); o = ball(p, .085, SAPP, (1, .7, 1)); 
+    # celestial embroidery: moon, suns, stars and constellation lines on the velvet
+    def thread(P, r=.010): tube('th', [surf(s, q, .012)[0] for s, q in P], r, THREAD, seg=8)
+    ss = lambda P: [(v.x, v.y) for v in catmull([(a, b, 0) for a, b in P], 10)]
+    C1 = [(.25, -.95), (.33, -.55), (.29, -.18), (.40, .10), (.36, .50), (.46, .85)]; C2 = [(.40, .10), (.53, .02), (.60, .42)]; C3 = [(.33, -.55), (.47, -.52), (.56, -.95)]
+    for C in (C1, C2, C3):
+        for a, b in zip(C, C[1:]): thread([(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12) for i in range(13)], .0075)
+        for s, q in C: p, d = surf(s, q, .010); star(p, d, .058, GOLD, 4, .30, .022)
+    p, d = surf(.245, .42, .012); star(p, d, .165, GOLD, 8, .50, .04); p, d = surf(.215, -.52, .012); mo = [(.16 * math.cos(q), .16 * math.sin(q)) for q in [math.radians(60 + 240 * i / 20) for i in range(21)]] + [(.06 + .113 * math.cos(q), .113 * math.sin(q)) for q in [math.radians(285 - 210 * i / 20) for i in range(21)]]
+    k = len(mo); o = mesh('moon', [(x, y, .03) for x, y in mo] + [(x, y, 0) for x, y in mo], [tuple(range(k))] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)], GOLD, smooth=False); onto(o, p, d)
+    for i in range(26): s, q = rnd.uniform(.2, .8), rnd.uniform(-1.4, 1.4); p, d = surf(s, q, .008); star(p, d, rnd.choice((.016, .022, .030)), GOLD, 4, .36, .012)
+    for i in range(24):
+        q = 2 * math.pi * i / 24; r = R1 - .27; p = brim(r, q) + Vector((0, 0, .034)); e = brim(r + .03, q) - brim(r - .03, q); f = brim(r, q + .03) - brim(r, q - .03); star(p, e.cross(f), .058 if i % 2 else .036, GOLD, 4 if i % 2 else 6, .36, .016)
+    # two orbits around the cone, with small planets and a gear as moon
+    PEARL = mat('pearl', (.55, .75, 1), .1, .18, (.85, .92, 1), .1, 3); RUBY = mat('ruby', (.45, .06, .75), 0, .08, None, 0, 1, 0, .6)
+    for cen, rr, tx, ty, pl_ in ((Vector((-.04, 0, 1.02)), 1.02, 20, -13, ((-1.95, .085, PEARL), (-.62, .062, RUBY), (-2.75, .055, SAPP))),):
+        Rm = Matrix.Rotation(math.radians(ty), 3, 'Y') @ Matrix.Rotation(math.radians(tx), 3, 'X'); pt = lambda q: cen + Rm @ Vector((rr * math.cos(q), rr * math.sin(q), 0)); tube('orbit', [pt(2 * math.pi * i / 160) for i in range(160)], .017, GOLD, seg=10, closed=True)
+        for q, r_, m_ in pl_: ball(pt(q), r_, m_); tube('pr', [pt(q) + Rm @ Vector((r_ * 1.5 * math.cos(a), r_ * 1.5 * math.sin(a), r_ * .4 * math.cos(a))) for a in [2 * math.pi * i / 40 for i in range(40)]], .009, GOLD, seg=8, closed=True)
+    # tip: brass fitting, bulb with a tiny star as filament
+    tip = sp[-1]; tube('fit', [tip + Vector((0, 0, .06 - .20 * i / 12)) for i in range(13)], lambda s: .085 + .018 * math.sin(s * 30) + .03 * s, BRASS, seg=32); tube('fit2', [tip + Vector((0, 0, -.13 - .05 * i / 4)) for i in range(5)], .135, GOLD, seg=32); c = tip + Vector((0, 0, -.40))
+    GLASS = mat('glass', (1, .80, .40), 0, .04, trans=.92, emit=.22); ball(c, .235, GLASS, (1, 1, 1.08)); FIL = mat('fil', (1, .74, .30), emit=26); star(c + Vector((0, -.02, 0)), Vector((0, -1, 0)), .12, FIL, 5, .42, .04); star(c + Vector((0, .02, 0)), Vector((0, 1, 0)), .12, FIL, 5, .42, .04)
+    for q in (0, 1, 2, 3): a = math.pi / 4 + q * math.pi / 2; tube('cage', [c + Vector((math.cos(a) * math.sin(t) * .262, math.sin(a) * math.sin(t) * .262, math.cos(t) * .285)) for t in [math.pi * i / 24 for i in range(25)]], .011, GOLD, seg=8)
+    ball(c + Vector((0, 0, -.30)), .035, GOLD); pl = bpy.data.lights.new('bulb', 'POINT'); pl.energy = 34; pl.color = (1, .72, .32); pl.shadow_soft_size = .16; po = bpy.data.objects.new('bulb', pl); scn.collection.objects.link(po); po.location = c + Vector((-.05, -.42, 0))
+    at, scale, cam_el = Vector((.02, 0, .86)), 3.42, 17
+elif what == 'scarf':
+    # one closed band in the shape of an infinity sign, crossing over itself in the middle
+    def knit(nt, b, tc):
+        uv = nt.nodes.new('ShaderNodeUVMap'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(uv.outputs[0], sep.inputs[0])
+        def M(op, a, c=None): m = nt.nodes.new('ShaderNodeMath'); m.operation = op; [nt.links.new(v, m.inputs[i]) if hasattr(v, 'node') or not isinstance(v, (int, float)) else setattr(m.inputs[i], 'default_value', v) for i, v in enumerate((a, c)) if v is not None]; return m.outputs[0]
+        # V-shaped stitches: columns along the band, each with two slanted loops
+        COL, ROW = 11, 168; u = M('MULTIPLY', sep.outputs[0], ROW); v = M('MULTIPLY', sep.outputs[1], COL); fv = M('SUBTRACT', M('FRACT', v), .5); av = M('ABSOLUTE', fv); ph = M('FRACT', M('SUBTRACT', u, M('MULTIPLY', av, 1.7))); row = M('SINE', M('MULTIPLY', ph, math.pi)); side = M('SINE', M('MULTIPLY', av, math.pi * 2)); h = M('MULTIPLY', M('POWER', M('MAXIMUM', row, .0001), .55), M('POWER', M('MAXIMUM', side, .0001), .5))
+        fz = N(nt, 'ShaderNodeTexNoise', Scale=70, Detail=4); nt.links.new(tc.outputs['Object'], fz.inputs['Vector']); hh = M('ADD', h, M('MULTIPLY', fz.outputs['Fac'], .35)); q = N(nt, 'ShaderNodeBump', Strength=1.0, Distance=.075); nt.links.new(hh, q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
+        # gold geometric embroidery: diamonds along the middle, a line on both sides
+        vv = M('ABSOLUTE', M('SUBTRACT', sep.outputs[1], .5)); d = M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('MULTIPLY', sep.outputs[0], 26)), .5)); dia = M('ADD', M('MULTIPLY', d, .36), vv); ring = M('MULTIPLY', M('LESS_THAN', dia, .185), M('GREATER_THAN', dia, .125)); dot = M('LESS_THAN', dia, .055); line = M('MULTIPLY', M('LESS_THAN', vv, .345), M('GREATER_THAN', vv, .295)); line2 = M('MULTIPLY', M('LESS_THAN', vv, .425), M('GREATER_THAN', vv, .395)); g = M('MINIMUM', M('ADD', M('ADD', ring, dot), M('ADD', line, line2)), 1.0)
+        r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (.045, .008, .13, 1); r.color_ramp.elements[1].color = (.24, .055, .56, 1); r.color_ramp.elements[0].position = .15; r.color_ramp.elements[1].position = .85; nt.links.new(h, r.inputs['Fac']); r2 = nt.nodes.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].color = (.30, .13, .03, 1); r2.color_ramp.elements[1].color = (1, .66, .22, 1); nt.links.new(h, r2.inputs['Fac'])
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(g, mx.inputs[0]); nt.links.new(r.outputs[0], mx.inputs[6]); nt.links.new(r2.outputs[0], mx.inputs[7]); nt.links.new(mx.outputs[2], b.inputs['Base Color']); nt.links.new(M('MULTIPLY', g, .55), b.inputs['Metallic'])
+    WOOL = mat('wool', (.12, .03, .35), 0, .62, None, 0, 1, .35, extra=knit); n = 420; vs, uv, fs = [], [], []; W = .60
+    P = []
+    for i in range(n): t = 2 * math.pi * i / n; k = 1 / (1 + .55 * math.sin(t) ** 2); P.append(Vector((1.62 * math.cos(t) * k, -.30 * math.sin(t) * 1.0 * (1 if True else 0), 1.30 * math.sin(2 * t) * .5 * k * 1.55)))
+    seg = 40
+    for i in range(n + 1):
+        j = i % n; p = P[j]; t = (P[(j + 1) % n] - P[(j - 1) % n]).normalized(); face = Vector((.10 * math.sin(2 * math.pi * i / n * 3), -1, .30 * math.cos(2 * math.pi * i / n))); face = (face - t * face.dot(t)).normalized(); side = t.cross(face); u_ = 2 * math.pi * i / n; wob = 1 + .07 * math.sin(u_ * 7) + .05 * math.sin(u_ * 3 + 1) + .03 * math.sin(u_ * 13)
+        for e in range(seg):  # flat, rounded cross-section with soft folds along the band
+            q = 2 * math.pi * e / seg; x = math.cos(q); y = math.sin(q); w = W * .62 * wob * (abs(x) ** .72) * (1 if x > 0 else -1); h = .15 * (abs(y) ** .8) * (1 if y > 0 else -1); fold = (.075 + .03 * math.sin(u_ * 5)) * math.cos(w * 13 + math.sin(u_ * 4) * 1.4) * (1 if y > 0 else -.6) * abs(y) ** .5
+            vs.append(p + side * w + face * (h + fold)); uv.append((i / n, .5 + .5 * w / (W * .62 * wob) if y >= 0 else .5 + .5 * w / (W * .62 * wob)))
+    fs = [(i * seg + e, i * seg + (e + 1) % seg, (i + 1) * seg + (e + 1) % seg, (i + 1) * seg + e) for i in range(n) for e in range(seg)]; mesh('band', vs, fs, WOOL, uv=uv)
+    for i in range(16):  # small lights that travel along the endless band
+        t = 2 * math.pi * (i + .3) / 16; j = int(t / (2 * math.pi) * n); p = P[j]; star(p + Vector((rnd.uniform(-.1, .1), -.36, rnd.uniform(-.3, .3))), Vector((0, -1, 0)), rnd.choice((.022, .032, .045)), mat(f's{i}', (1, .74, .32), emit=9), 4, .22, .01)
+    at, scale, cam_el = Vector((0, 0, 0)), 4.35, 6
+elif what == 'flag':
+    import numpy as np
+    img = bpy.data.images.load(sys.argv[5]); hei = bpy.data.images.load(sys.argv[6]); hei.colorspace_settings.name = 'Non-Color'
+    def cloth(nt, b, tc):
+        uv = nt.nodes.new('ShaderNodeUVMap'); a = nt.nodes.new('ShaderNodeTexImage'); a.image = img; h = nt.nodes.new('ShaderNodeTexImage'); h.image = hei; nt.links.new(uv.outputs[0], a.inputs[0]); nt.links.new(uv.outputs[0], h.inputs[0]); nt.links.new(a.outputs[0], b.inputs['Base Color']); s = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(h.outputs[0], s.inputs[0]); nt.links.new(s.outputs['Green'], b.inputs['Metallic'])
+        fz = N(nt, 'ShaderNodeTexNoise', Scale=26, Detail=6); nt.links.new(tc.outputs['Object'], fz.inputs['Vector']); q0 = N(nt, 'ShaderNodeBump', Strength=.25, Distance=.02); nt.links.new(fz.outputs['Fac'], q0.inputs['Height']); q = N(nt, 'ShaderNodeBump', Strength=1.0, Distance=.055); nt.links.new(s.outputs['Red'], q.inputs['Height']); nt.links.new(q0.outputs['Normal'], q.inputs['Normal']); nt.links.new(q.outputs['Normal'], b.inputs['Normal']); b.inputs['Sheen Weight'].default_value = .35
+    CLOTH = mat('cloth', (.2, .04, .4), 0, .55, extra=cloth); nx, nz = 150, 110; L, Hh = 2.55, 1.90; tilt = math.radians(-13)
+    def pos(u, v):
+        # u along the cloth, v from the bottom to the top; two long folds that grow toward the free end, a swallow tail
+        tail = .55 * (1 - abs(2 * v - 1)); x = u * (L - tail * u ** 3); d = x / L; z = (v - .5) * Hh * (1 - .06 * d) - .30 * d ** 1.6 + .10 * math.sin(d * 6.2 + v * 1.3) * d; y = (.30 * math.sin(d * 7.4 + v * 1.9) * (.25 + d) + .09 * math.sin(d * 17 + v * 4) * d) ; return Vector((x * (1 - .10 * d), y, z))
+    vs = [pos(i / nx, j / nz) for j in range(nz + 1) for i in range(nx + 1)]; uv = [(i / nx, j / nz) for j in range(nz + 1) for i in range(nx + 1)]; w = nx + 1; fs = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(nz) for i in range(nx)]
+    objs = [mesh('cloth', vs, fs, CLOTH, uv=uv, solid=.025)]
+    edge = [pos(i / nx, 1) for i in range(nx + 1)] + [pos(1, 1 - j / nz) for j in range(1, nz + 1)] + [pos(1 - i / nx, 0) for i in range(1, nx + 1)]; objs.append(tube('cord', edge, .026, GOLD, seg=10)); FR = mat('fringe', (.55, .30, .07), .75, .4, (.95, .62, .22), .2, 20)
+    for k in range(0, nx, 2):  # fringe on the lower edge and on the tail
+        p = pos(1 - k / nx, 0); l = .15 + .03 * rnd.random(); objs.append(tube('fr', [p, p + Vector((rnd.uniform(-.015, .015), -.01, -l * .5)), p + Vector((rnd.uniform(-.03, .03), rnd.uniform(-.02, .02), -l))], lambda s: .017 * (1 - .4 * s), FR, seg=7))
+    POLE = mat('pole', (.10, .045, .03), .1, .4, (.24, .11, .06), .25, 9); x0 = -.09; objs += [tube('pole', [Vector((x0, 0, 1.12 - 2.95 * i / 30)) for i in range(31)], .062, POLE, seg=28)]
+    for z in (1.10, .98, -.98, -1.62, -1.74): objs.append(tube('ring', [Vector((x0, 0, z + .035)), Vector((x0, 0, z + .02)), Vector((x0, 0, z - .02)), Vector((x0, 0, z - .035))], lambda s: .088 if .1 < s < .9 else .074, GOLD, seg=28))
+    for z in (.80, 0, -.80): objs.append(tube('strap', [Vector((x0 + .085 * math.cos(q) + .02, .085 * math.sin(q), z)) for q in [2 * math.pi * i / 24 for i in range(24)]], .03, GOLD, seg=10, closed=True))
+    blade = [(0, .62), (.17, .17), (.10, .05), (.045, 0), (-.045, 0), (-.10, .05), (-.17, .17)]; k = len(blade); z0 = 1.18; vs = [(x0 + x, 0, z0 + z) for x, z in blade] + [(x0, -.075, z0 + .20), (x0, .075, z0 + .20)]; objs.append(mesh('blade', vs, [((i + 1) % k, i, k) for i in range(k)] + [(i, (i + 1) % k, k + 1) for i in range(k)], GOLD, smooth=False)); objs.append(ball(Vector((x0, 0, 1.15)), .085, GOLD)); objs.append(ball(Vector((x0, 0, -1.86)), .085, GOLD)); AM = mat('gem', (.35, .06, .85), 0, .05, emit=.8); objs.append(ball(Vector((x0, -.085, 1.15)), .040, AM))
+    root = bpy.data.objects.new('r', None); scn.collection.objects.link(root)
+    for o in objs: o.parent = root
+    root.rotation_euler = (0, tilt, 0); at, scale, cam_el = Vector((1.00, 0, -.02)), 3.72, 4
+light((-3.2, -3.6, 3.2), 2.4, 430, (1, .74, .40), at); light((1.0, -5.5, 1.0), 5, 150, (1, .88, .76), at); light((3.6, 1.6, .8), 2, 620, (.52, .26, 1), at); light((3.0, -1.4, -1.6), 2, 90, (.55, .30, 1), at); light((-2.6, 3.0, 2.4), 2, 260, (1, .6, .24), at)
+render(out, SIZE, SIZE, at, cam_el, scale, SPP)

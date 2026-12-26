@@ -60,6 +60,7 @@ i=Image.open(m.ART+'/season-first-gear.webp').convert('RGBA').resize((1024,1024)
   assert.deepEqual(readdirSync(path.join(pub, 'equipped/race-human-boy')).sort(), ['body.webp', VIKING + '.webp', 't'].sort()); assert.match(readFileSync(reg, 'utf8'), /"bare": true/)
   const facts = webpFacts(path.join(pub, 'equipped/race-human-boy', VIKING + '.webp'))!; assert.deepEqual([facts.width, facts.height, facts.transparent], [1024, 1024, true]); assert.ok(facts.kb <= 250)
   await no(['import', path.join(box, HELMET + '.png')], /already in the game/); await no(['reject', HELMET, '--why', 'x'], /already in the game/)
+  assert.equal((await py([PY, 'reject', 'bg-blueprint-wide', '--why', 'Too dark'], env)).code, 0); assert.deepEqual((status()['bg-blueprint-wide'] as { problems?: string[] }).problems, ['Too dark'], 'the reason is kept')
 })
 
 test('approved artwork is never overwritten: again, with status.json reset, in a batch, or when writing fails', { skip }, async t => {

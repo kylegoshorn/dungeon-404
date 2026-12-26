@@ -7,9 +7,13 @@ AT = (128, 224)
 C = {
  # cx, cy: centre of the opening in portrait pixels; rx: half width; h: dome height; n: 2 = round, 5 = box; v0: height of the horn sockets (0-1)
  # az: horns moved toward the front (degrees); sl, sr: how far the left and right horn spread; ll, lr: their length
- 'human':   dict(cx=402, cy=92,  rx=66, ry=.98, h=68,  yaw=27, pitch=12, roll=5,   n=2.05, v0=.34, az=0,  sl=1.0, sr=1.0, ll=1.0, lr=.95, crop=(280, -110, 250)),
+ 'human':   dict(cx=398, cy=103.5,  rx=61.5, ry=.98, h=58,  yaw=27, pitch=3.2, roll=1.6,   n=2.05, v0=.36, az=0,  sl=1.0, sr=1.0, ll=.95, lr=.92, crop=(280, -110, 250)),
  'robot':   dict(cx=381, cy=102.5,  rx=55.5, ry=.92, h=62,  yaw=21, pitch=1.5, roll=-4.8, n=5.2, v0=.50, az=0,  sl=.60, sr=.86, ll=1.1, lr=1.05, crop=(250, -110, 260)),
  'raccoon': dict(cx=393, cy=107, rx=59, ry=.98, h=62,  yaw=30, pitch=13, roll=-13, n=2.1,  v0=.46, az=16, sl=.78, sr=.34, ll=1.0, lr=1.05, crop=(260, -110, 260)),
+ 'humang':  dict(cx=396, cy=98.5, rx=60.5, ry=.98, h=57, yaw=27, pitch=3.2, roll=2.0, n=2.05, v0=.36, az=0, sl=1.0, sr=1.0, ll=.95, lr=.92, crop=(276, -115, 250)),
+ 'robotg':  dict(cx=391, cy=101, rx=57.5, ry=.92, h=62, yaw=21, pitch=1.5, roll=-3.4, n=5.2, v0=.50, az=0, sl=.60, sr=.86, ll=1.1, lr=1.05, crop=(258, -112, 266)),
+ 'raccoong':dict(cx=399, cy=103.5, rx=50, ry=.98, h=55, yaw=30, pitch=13, roll=-12, n=2.1, v0=.50, az=30, sl=.42, sr=.34, ll=1.0, lr=1.05, crop=(276, -100, 240)),
+ 'slimeg':  dict(cx=386, cy=124, rx=113, ry=.98, h=108, yaw=30, pitch=13, roll=-17, n=2.05, v0=.34, az=0, sl=.86, sr=.84, ll=.90, lr=.80, crop=(160, -190, 440)),
  'slime':   dict(cx=377, cy=126, rx=119, ry=.98, h=112, yaw=30, pitch=13, roll=-19, n=2.05, v0=.34, az=0,  sl=.86, sr=.84, ll=.90, lr=.80, crop=(150, -190, 440)),
 }[who]
 rx, ry, H, N = C['rx'], C['rx'] * C['ry'], C['h'], C['n']

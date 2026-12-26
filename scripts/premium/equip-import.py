@@ -308,8 +308,8 @@ def approve(n, by, accept):
 def reject(n, why):
     status = load_status()
     if n not in queue(): sys.exit(f'{n}: not in the queue')
-    why = in_game(queue()[n], status.get(n), read_registry()[1])
-    if why: sys.exit(f'{n}: {why} {NEVER}')
+    taken = in_game(queue()[n], status.get(n), read_registry()[1])
+    if taken: sys.exit(f'{n}: {taken} {NEVER}')
     shutil.rmtree(os.path.join(WORK, 'staging', n), ignore_errors=True); status[n] = {'status': 'needs-correction', 'problems': [why], 'at': now()}; save_status(status); print(f'{n}: needs correction')
 def integrate(names):
     """Everything is checked before the first file is written, for the whole batch. If writing fails half way, all of it is taken back."""

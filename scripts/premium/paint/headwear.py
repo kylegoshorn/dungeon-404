@@ -1,0 +1,108 @@
+"""Headwear for one character, in that character's measurements and light.
+Usage: python headwear.py <crown|propeller|wizard|tophat|pirate> <head> <out.png> [scale] [samples]"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from b3d import *
+from heads import POSE
+item, who, out = sys.argv[1:4]; SC = float(sys.argv[4]) if len(sys.argv) > 4 else 3; SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 64
+C = POSE[who]; n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
+# hats with a brim lean back a little, so the brim frames the face instead of covering it
+PITCH = {'crown': 6, 'propeller': 6, 'wizard': -10, 'tophat': -4, 'pirate': 2}[item]
+def ring(t): c, s = math.cos(t), math.sin(t); r = (abs(c) ** n_ + abs(s) ** n_) ** (-1 / n_); return r * c, r * s * ry
+def circle(t, k): x, y = ring(t); return x * (1 - k) + math.cos(t) * k, y * (1 - k) + math.sin(t) * ry * k   # from the shape of the head to a round hat
+def grid(f, nu, nv, m, closed=True, **kw):
+    w = nu if closed else nu + 1; return mesh('g', [f(i / nu, j / nv) for j in range(nv + 1) for i in range(w)], [(j * w + i, j * w + (i + 1) % w, (j + 1) * w + (i + 1) % w, (j + 1) * w + i) for j in range(nv) for i in range(nu)], m, **kw)
+def loop(f, r, m, k=200, seg=12): return tube('loop', [Vector(f(2 * math.pi * i / k)) for i in range(k)], r, m, closed=True, seg=seg)
+def octa(p, n, a, b, c, m):
+    o = mesh('gem', [(a, 0, 0), (0, b, 0), (-a, 0, 0), (0, -b, 0), (a * .5, b * .5, c), (-a * .5, b * .5, c), (-a * .5, -b * .5, c), (a * .5, -b * .5, c)], [(0, 1, 4), (1, 5, 4), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 7, 6), (3, 0, 7), (0, 4, 7), (4, 5, 6, 7)], m, smooth=False); onto(o, p, n)
+    s = 1.28; q = [Vector((a * s, 0, 0)), Vector((0, b * s, 0)), Vector((-a * s, 0, 0)), Vector((0, -b * s, 0))]; P = [q[i].lerp(q[(i + 1) % 4], k / 8) for i in range(4) for k in range(8)]; f = tube('bezel', P, min(a, b) * .20, GOLD, closed=True, seg=8); onto(f, p, n)
+AMBER = mat('amber', (1, .30, .025), 0, .07, (1, .48, .08), 0, 5, emit=.55); VIOLET = mat('violet', (.38, .05, .95), 0, .07, None, 0, 1, emit=1.1); ROYAL = mat('royal', (.60, .32, .075), .92, .24, (.98, .64, .22), .10, 5); THREAD = mat('thread', (.90, .60, .20), .7, .34, (1, .80, .40), .3, 30)
+F = -math.pi / 2   # front
+def crown(peaks, base, high, front, flare, sharp):
+    def T(t): u = (t - F) / (2 * math.pi) * peaks; k = round(u); d = abs(u - k) * 2; return base + ((front if k % peaks == 0 else high) - base) * (1 - d) ** sharp
+    def wall(t, z, off=0): x, y = ring(t); r = 1 + flare * z + off; return Vector((x * r, y * r, z))
+    grid(lambda a, v: wall(F + a * 2 * math.pi, v * T(F + a * 2 * math.pi)), peaks * 28, 24, ROYAL, solid=.055, sub=1)
+    loop(lambda t: wall(t, .0, .02), .050, ROYAL); loop(lambda t: wall(t, .25, .022), .032, ROYAL); loop(lambda t: wall(t, .055, .03), .014, ROYAL)
+    def nrm(t): e = .01; a, b = wall(t + e, .2), wall(t - e, .2); d = a - b; n = Vector((d.y, -d.x, 0)).normalized(); return n if n.dot(wall(t, .2) * Vector((1, 1, 0)) if False else Vector((*ring(t), 0))) > 0 else -n
+    edge = [wall(F + 2 * math.pi * i / (peaks * 40), T(F + 2 * math.pi * i / (peaks * 40)), .0) for i in range(peaks * 40)]; tube('rim', edge, .022, GOLD, closed=True, seg=10)
+    return T, wall, nrm
+if item == 'crown':
+    T, wall, nrm = crown(8, .36, .92, 1.16, .20, 1.75)
+    for k in range(8):
+        t = F + k * math.pi / 4; n = nrm(t); octa(wall(t, T(t) - .02, .02), n + Vector((0, 0, .1)), .075, .115, .05, AMBER); octa(wall(t, .47, .045), n, .10 if k else .125, .135 if k else .19, .06, AMBER); octa(wall(t, .135, .06), n, .105 if k % 2 == 0 else .06, .055 if k % 2 == 0 else .07, .045, AMBER)
+        for o in (-.20, .20): ball(wall(t + o, .135, .06), .030, GOLD)
+        t2 = t + math.pi / 8; octa(wall(t2, .135, .06), nrm(t2), .05, .065, .04, AMBER)
+        for sg in (-1, 1):  # scrolls beside the stones
+            P = []
+            for i in range(34): a = i / 33 * 5.2; r = .085 * (1 - i / 33 * .72); P.append(wall(t + sg * (.235 + r * math.cos(a) * 1.0), .43 + r * math.sin(a), .035))
+            tube('scroll', [wall(t + sg * .10, .33, .035)] + [wall(t + sg * .22, .345, .035)] + P[::1][24:0:-1], .013, GOLD, seg=8)
+elif item == 'propeller':
+    T, wall, nrm = crown(6, .34, .70, .80, .16, 1.35)
+    for k in range(6):
+        t = F + k * math.pi / 3; n = nrm(t); ball(wall(t, T(t) + .05, .01), .088, ROYAL); octa(wall(t, .40, .045), n, .085 if k else .11, .13 if k else .17, .055, AMBER)
+        for o in (-.36, .36): ball(wall(t + o, .14, .05), .034, GOLD)
+        octa(wall(t + math.pi / 6, .14, .055), nrm(t + math.pi / 6), .05, .07, .04, AMBER)
+    A = max(.62, TOP + .20)
+    for k in range(4):
+        a = F + math.pi / 4 + k * math.pi / 2; x, y = ring(a); tube('arch', catmull([(x * 1.05, y * 1.05, .22), (x * 1.03, y * 1.03, A * .62), (x * .66, y * .66, A * .96), (0, 0, A + .05)], 12), .042, ROYAL, seg=14)
+    ball(Vector((0, 0, A + .10)), .135, ROYAL); tube('shaft', [Vector((0, 0, A + .1 + .42 * i / 6)) for i in range(7)], .055, BRASS, seg=24); tube('hub', [Vector((0, 0, A + .44 + .16 * i / 4)) for i in range(5)], .105, ROYAL, seg=28); ball(Vector((0, 0, A + .66)), .085, ROYAL)
+    for sg in (-1, 1):
+        def blade(u, v): x = .06 + 1.02 * u; w = (.05 + .19 * math.sin(min(1, u * 1.08) ** .8 * math.pi * .86) ** .8) * (v - .5) * 2; tw = .55; return Vector((sg * x, w * math.cos(tw) * sg, A + .52 + w * math.sin(tw)))
+        grid(blade, 30, 8, ROYAL, closed=False, solid=.035, sub=1)
+elif item == 'wizard':
+    def nap(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=60, Detail=3); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.01); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
+    VELVET = mat('velvet', (.050, .006, .165), 0, .74, (.125, .018, .36), 0, 1.8, .30, extra=nap); UNDER = mat('under', (.055, .008, .15), 0, .7, (.10, .02, .24), 0, 3); STEEL = mat('steel', (.10, .10, .15), .85, .36, (.30, .29, .38), .2, 6)
+    k = TALL; sp = catmull([(0, 0, 0), (-.03, 0, .5 * k), (-.02, .02, 1.02 * k), (.12, .02, 1.50 * k), (.42, .02, 1.84 * k), (.80, 0, 1.84 * k), (.98, -.02, 1.56 * k), (.84, -.04, 1.40 * k)], 14); n = len(sp); Tn, A = frame(sp)
+    def rad(s): return .90 * (1 - s) ** .95 * (1 + .055 * math.sin(s * 24 + 1) * min(1, max(0, (s - .14) * 7))) + .02
+    def surf(s, q, off=0):
+        x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = Tn[i].cross(a).normalized(); r = rad(s) * (1 + .10 * min(1, max(0, (s - .14) * 7)) * noise.noise(Vector((math.cos(q) * 1.5, math.sin(q) * 1.5, s * 9 + 3)))); d = a * math.cos(q) + b * math.sin(q); return p + d * (r + off), d
+    grid(lambda a, v: surf(v, a * 2 * math.pi)[0], 96, 150, VELVET)
+    R1 = 1.62
+    def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .34 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .22 * math.sin(5 * q) + .22) + .25 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
+    grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 180, 24, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.72 + (R1 - .74) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 180, 20, UNDER)
+    loop(lambda q: brim(R1 + .01, q), .034, GOLD); loop(lambda q: brim(R1 - .12, q) + Vector((0, 0, .03)), .012, THREAD, seg=8); loop(lambda q: brim(R1 - .12, q) - Vector((0, 0, .04)), .012, THREAD, seg=8)
+    grid(lambda a, v: surf(.02 + .115 * v, a * 2 * math.pi, .035)[0], 96, 4, STEEL, solid=.04); loop(lambda q: surf(.018, q, .055)[0], .022, GOLD); loop(lambda q: surf(.138, q, .050)[0], .022, GOLD)
+    for i in range(12): p, d = surf(.078, i * math.pi / 6 + .26, .07); octa(p, d, .05, .055, .03, VIOLET if i % 3 == 0 else STEEL)
+    p, d = surf(.085, .10, .09); star(p, d, .30, GOLD, 4, .42, .05); star(p + d * .02, d, .21, GOLD, 4, .5, .05, spin=math.pi / 4); octa(p + d * .06, d, .10, .125, .07, VIOLET)
+    def th(P, r=.012): tube('th', [surf(s, q, .012)[0] for s, q in P], r, THREAD, seg=8)
+    for q0 in (-1.1, -.35, .75, 1.6): th([(.17 + .30 * i / 24, q0 + .55 * math.sin(i / 24 * 2.6)) for i in range(25)])
+    for s, q, r in ((.27, .25, .13), (.40, -.55, .085), (.44, .45, .07), (.55, -.05, .085), (.30, -1.05, .07), (.66, .4, .05), (.25, 1.15, .08)): p, d = surf(s, q, .012); star(p, d, r, GOLD, 4, .30, .026)
+    for i in range(10): q = 2 * math.pi * i / 10 + .2; p = brim(R1 - .36, q) + Vector((0, 0, .034)); e = brim(R1 - .33, q) - brim(R1 - .39, q); f = brim(R1 - .36, q + .03) - brim(R1 - .36, q - .03); star(p, e.cross(f), .085, GOLD, 4, .30, .018)
+elif item == 'tophat':
+    def silk(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=9, Detail=5); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (9, 9, .7); nt.links.new(tc.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.10, Distance=.02); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal']); b.inputs['Coat Weight'].default_value = .5; b.inputs['Coat Roughness'].default_value = .22
+    SILK = mat('silk', (.012, .011, .018), 0, .42, (.030, .026, .040), 0, 2, .25, extra=silk); SATIN = mat('satin', (.13, .018, .34), .1, .34, (.26, .05, .58), .06, 3, .3); UNDER = mat('under', (.022, .014, .035), 0, .55); h = 1.42 * TALL
+    def rr(v): return .97 - .10 * math.sin(v * math.pi * .62) + .20 * v ** 3
+    prof = [(rr(i / 30), h * i / 30) for i in range(31)] + [(rr(1) - .02, h + .028), (rr(1) - .07, h + .035), (rr(1) - .16, h + .005), (.45, h - .035), (.001, h - .04)]
+    def side(a, v): i = v * (len(prof) - 1); j = min(len(prof) - 2, int(i)); f = i - j; r = prof[j][0] * (1 - f) + prof[j + 1][0] * f; z = prof[j][1] * (1 - f) + prof[j + 1][1] * f; q = a * 2 * math.pi; x, y = circle(q, 1); return Vector((x * r, y * r, z))
+    grid(side, 128, len(prof) - 1, SILK); loop(lambda q: (*[c * (rr(1) - .01) for c in circle(q, 1)], h + .012), .018, SILK)
+    def brim(r, q): return Vector((r * math.cos(q) * 1.04, r * math.sin(q) * .95, .30 * max(0, (r - 1) / .55) ** 1.8 * (math.cos(q) ** 2) - .06 * max(0, (r - 1) / .55) * math.sin(q) ** 2))
+    R1 = 1.50; grid(lambda a, v: brim(.80 + (R1 - .80) * v, a * 2 * math.pi), 180, 20, SILK, solid=.045, sub=1); grid(lambda a, v: brim(.80 + (R1 - .82) * v, a * 2 * math.pi) - Vector((0, 0, .03)), 180, 16, UNDER); loop(lambda q: brim(R1, q), .036, SATIN)
+    bw = .36
+    grid(lambda a, v: Vector((*[c * (rr(v * bw / h) + .028 + .012 * math.sin(v * math.pi * 4 + math.sin(a * 40) * .3)) for c in circle(a * 2 * math.pi, 1)], .02 + bw * v)), 140, 14, SATIN, solid=.02); loop(lambda q: (*[c * (rr(.02) + .05) for c in circle(q, 1)], .035), .016, GOLD); loop(lambda q: (*[c * (rr(bw / h) + .045) for c in circle(q, 1)], bw + .02), .016, GOLD)
+    qb = F + math.radians(-C['yaw'] + 34); n = Vector((math.cos(qb), math.sin(qb), 0)); p = n * (rr(.1) + .085) + Vector((0, 0, .02 + bw / 2)); X = Vector((-math.sin(qb), math.cos(qb), 0)); Z = Vector((0, 0, 1)); bwx, bh = .20, .235
+    fr = [p + X * (bwx * sx) + Z * (bh * sz) - n * (.05 * (sx * sx)) for sx, sz in [(-1, -1), (-.4, -1.08), (0, -1), (.4, -1.08), (1, -1), (1.1, -.4), (1, 0), (1.1, .4), (1, 1), (.4, 1.08), (0, 1), (-.4, 1.08), (-1, 1), (-1.1, .4), (-1, 0), (-1.1, -.4)]]
+    tube('buckle', catmull(fr, 6, True), .044, GOLD, closed=True, seg=14); tube('pin', [p + X * (bwx * s) + n * .02 for s in (-.9, -.3, .3, .95)], .024, GOLD, seg=10); octa(p + Z * bh * 1.08 + n * .03, n, .04, .05, .03, AMBER); octa(p - Z * bh * 1.08 + n * .03, n, .04, .05, .03, AMBER)
+elif item == 'pirate':
+    def hide(nt, b, tc): v = nt.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 26; nt.links.new(tc.outputs['Object'], v.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.012); nt.links.new(v.outputs['Distance'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
+    HIDE = mat('hide', (.014, .012, .014), 0, .46, (.055, .038, .030), 0, 3, extra=hide); INNER = mat('inner', (.022, .013, .012), 0, .7); PLUME = mat('plume', (.020, .022, .034), 0, .55, (.075, .080, .11), .1, 14, .5)
+    grid(lambda a, v: Vector((math.cos(a * 2 * math.pi) * (1 - .30 * v ** 3) * math.cos(max(0, v - .72) / .28 * math.pi / 2) ** .7 if v < 1 else 0, math.sin(a * 2 * math.pi) * ry * (1 - .30 * v ** 3) * math.cos(max(0, v - .72) / .28 * math.pi / 2) ** .7 if v < 1 else 0, .86 * math.sin(min(1, v * 1.02) * math.pi / 2))), 96, 40, HIDE)
+    def edge(q):
+        a = math.atan2(math.sin(q), math.cos(q))
+        if a <= 0: s = (a - F) / (math.pi / 2); return Vector((1.74 * math.sin(s * math.pi / 2) * (1 - .10 * (1 - abs(s))), -1.34 * math.cos(s * math.pi / 2) ** .8, 1.06 - .52 * math.exp(-(s / .20) ** 2) - .92 * abs(s) ** 2.4))
+        s = (a - math.pi / 2) / (math.pi / 2); return Vector((-1.74 * math.sin(s * math.pi / 2), 1.62 * math.cos(s * math.pi / 2) ** .8, .12 + .55 * math.sin(abs(s) * math.pi) ** 2 * 1.0))
+    def flap(a, v): q = a * 2 * math.pi - math.pi; b = Vector((math.cos(q) * .99, math.sin(q) * ry * .99, -.01)); e = edge(q); c = Vector((b.x * 1.42 + e.x * .22, b.y * 1.42 + e.y * .10, -.06 + .05 * e.z)); return b * (1 - v) ** 2 + c * 2 * v * (1 - v) + e * v * v
+    grid(flap, 240, 26, HIDE, solid=.045, sub=1); B = [edge(-math.pi + 2 * math.pi * i / 260) for i in range(260)]; tube('braid', B, .046, GOLD, closed=True, seg=12)
+    for i in range(0, 260, 3): p = B[i]; d = (B[(i + 1) % 260] - B[i - 1]).normalized(); tube('cord', [p + (Vector((0, -1, 0)).cross(d) * math.cos(a) + Vector((0, -1, 0)) * math.sin(a)) * .052 + d * .018 * a / 3 for a in [2 * math.pi * k / 10 for k in range(11)]], .012, GOLD, seg=6)
+    tube('line', [flap(i / 200, .84) + Vector((0, -.03, 0)) for i in range(8, 93)], .013, THREAD, seg=8)
+    qa = .5 * (1 + .30) / 2 + .02; p = flap(.345, .72) + Vector((0, -.07, 0)); n = Vector((.25, -1, .12)).normalized(); o = [(.15 * math.cos(2 * math.pi * i / 28), .15 * math.sin(2 * math.pi * i / 28)) for i in range(28)]; onto(outline(o, .05, GOLD, .015), p, n); octa(p + n * .05, n, .075, .085, .045, AMBER)
+    Q = catmull([p + Vector((0, .02, 0)), p + Vector((.14, -.02, .42)), p + Vector((.42, -.02, .86)), p + Vector((.86, 0, 1.18))], 16); tube('quill', Q, lambda s: .022 * (1 - .8 * s), mat('quill', (.35, .30, .26), 0, .5), seg=8); m_ = len(Q)
+    for i in range(5, m_ - 1):  # vane of the feather, from many thin barbs
+        s = i / (m_ - 1); d = (Q[min(i + 1, m_ - 1)] - Q[i - 1]).normalized(); sd = Vector((d.z, 0, -d.x)); L = .27 * math.sin(min(1, .14 + s * .95) * math.pi * .93) ** .75 * (1 + .12 * math.sin(i * 1.9)); L = max(L, .03)
+        for sg in (-1, 1): e = Q[i] + sd * sg * L + d * L * .95; c = Q[i] + sd * sg * L * .55 + d * L * .28; mesh('barb', [Q[i] - d * .03, Q[i] + d * .035, c + d * .05, e, c - d * .03], [(0, 1, 2, 4), (4, 2, 3)], PLUME, solid=.008)
+if item in ('crown', 'propeller') and TOP > 0:  # the head itself: invisible, but it hides what is behind it
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=(0, 0, 0)); o = bpy.context.object; o.scale = (.95, .95 * ry, TOP); o.is_holdout = True; bpy.context.view_layer.update()
+root = bpy.data.objects.new('root', None); scn.collection.objects.link(root)
+for o in list(scn.objects):
+    if o is not root and o.parent is None: m = o.matrix_world.copy(); o.parent = root; o.matrix_basis = m if o.rotation_mode else m
+root.matrix_world = Matrix.Rotation(math.radians(C['roll']), 4, 'Y') @ Matrix.Rotation(math.radians(PITCH), 4, 'X') @ Matrix.Rotation(math.radians(C['yaw']), 4, 'Z'); at = Vector((0, 0, .5))
+light((-3.4, -2.8, 2.9), 2.2, 250, (1, .68, .30), at); light((1.2, -5.0, 1.2), 4.5, 95, (1, .82, .66), at); light((3.3, 2.0, 1.0), 1.6, 270, (.50, .25, 1), at); light((2.9, -.8, -1.0), 1.3, 42, (.52, .28, 1), at); light((-3.0, 2.8, 1.4), 1.5, 130, (1, .55, .16), at); light((-.6, -1.4, 4.6), 1.6, 60, (1, .86, .66), at)
+r = C['rx']; x, y, w = C['crop']; ox, oy = C['cx'], C['cy'] - (4 if item == 'wizard' and who.startswith('robot') else 0); cen = Vector(((x + w / 2 - ox) / r, 0, -(y + w / 2 - oy) / r)); render(out, int(w * SC), int(w * SC), cen, 0, w / r, SPP)

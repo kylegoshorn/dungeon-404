@@ -5,10 +5,10 @@
   "graded": true,
   "strength": 0.8,
   "steps": 36,
-  "seed": 11,
+  "seed": 14,
   "guidance": 6,
   "out": "p_human_a.png",
-  "prompt": "stylized 3D animated movie character, cheerful boy with messy wavy dark brown hair and a ponytail wearing a weathered viking helmet, hammered steel dome, riveted bronze bands, curved ivory horns, hair sticking out from under the helmet rim, painterly 3D game art, warm golden light from the left, thin purple rim light on the right, highly detailed",
+  "prompt": "stylized 3D animated movie character, cheerful boy with messy wavy dark brown hair and a ponytail wearing a weathered viking helmet pulled down snugly to the forehead, hammered steel dome, riveted bronze bands, curved ivory horns, dark curls pressed down and sticking out from under the helmet rim, soft shadow of the rim on the hair, painterly 3D game art, warm golden light from the left, thin purple rim light on the right, highly detailed",
   "negative": "cap, hat brim, goggles, text, watermark, photo, blurry, noisy, flat, outline, extra horns, deformed"
  },
  {

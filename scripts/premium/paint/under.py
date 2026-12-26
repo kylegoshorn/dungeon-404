@@ -32,12 +32,12 @@ free = np.zeros((1024, 1024))   # how much the paint-over may change
 if who == 'human':
     cap = poly([(330, 40), (482, 40), (484, 122), (462, 124), (452, 112), (444, 105), (430, 101), (405, 101), (388, 104), (374, 111), (364, 121), (356, 132), (349, 142), (338, 142), (335, 126), (334, 100)])
     R, G, B = (orig[..., i] for i in range(3)); erase(cap)
-    paint(np.dstack([np.zeros((1024, 1024, 3)) + (38, 24, 22), poly([(341, 84), (470, 92), (463, 118), (440, 110), (400, 108), (372, 113), (357, 130), (347, 142), (337, 134), (335, 112)], 5) * 255]))
+    paint(np.dstack([np.zeros((1024, 1024, 3)) + (38, 24, 22), poly([(341, 84), (470, 92), (463, 118), (440, 110), (400, 108), (372, 113), (357, 130), (351, 144), (338, 145), (335, 112)], 5) * 255]))
     dark = [(36, 24, 22), (48, 31, 27), (62, 40, 31), (84, 54, 35), (132, 84, 40)]; cool = [(38, 24, 30), (50, 33, 42), (70, 46, 64), (104, 68, 112)]
     paint(strands([[(350, 86), (334, 100), (338, 112), (322, 126), (330, 136)], [(356, 90), (340, 108), (348, 122), (332, 134), (338, 146)], [(362, 94), (350, 112), (356, 124), (343, 136), (350, 147)], [(370, 97), (364, 108), (360, 120), (354, 128), (357, 138)], [(347, 84), (336, 94), (334, 106), (326, 114)]], 9, 17, dark, 11))
     paint(strands([[(376, 98), (370, 107), (374, 114), (362, 126)], [(388, 100), (382, 107), (379, 114)], [(420, 102), (430, 107), (434, 114)], [(402, 101), (398, 107), (392, 112)]], 5, 13, dark[:4], 7))
     paint(strands([[(458, 98), (466, 107), (459, 116), (468, 126)], [(450, 100), (458, 109), (455, 119), (463, 132)], [(463, 98), (471, 106), (465, 113), (474, 120)], [(443, 101), (451, 109), (453, 121)]], 6, 14, cool, 7))
-    free = np.maximum(free, np.asarray(Image.fromarray((np.maximum(cap, poly([(318, 90), (478, 96), (476, 134), (456, 116), (400, 112), (374, 116), (358, 136), (344, 150), (318, 140)])) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5)), float) / 255 * .92); shadow = (5, 9, .62)
+    free = np.maximum(free, np.asarray(Image.fromarray((np.maximum(cap, poly([(318, 90), (478, 96), (476, 134), (456, 116), (400, 112), (374, 116), (358, 136), (344, 150), (318, 140)])) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5)), float) / 255 * .92); shadow = (6, 11, .66)
 elif who == 'robot':
     # cables: gone. The box keeps its metal; what the cables covered on the top edge is repainted.
     top = poly([(318, 40), (446, 40), (446, 96.5), (418, 98), (398, 100), (372, 101.5), (350, 104), (336, 107), (321, 112), (317, 100)]); ant = poly([(292, 60), (319, 60), (319, 92), (321, 128), (300, 128), (300, 92), (292, 90)]); erase(top * (1 - ant))
@@ -82,6 +82,8 @@ elif who == 'slime':
 # contact shadow of the helmet on the body, only on the body and only inside the repaint area
 ha = helm[..., 3] / 255; dy, bl, st = shadow; sh = Image.fromarray((ha * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(bl)); sh = np.asarray(ImageChops.offset(sh, int(dy * .3 * f), int(dy * f)), float) / 255 * st * np.clip(Z, 0, 1)
 rgb = rgb * (1 - sh[..., None] * np.array([.80, .88, .86]))
+if who.startswith('human'):  # a second, narrow and dark shadow right under the rim: the helmet presses on the hair
+    t = Image.fromarray((ha * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(4)); t = np.asarray(ImageChops.offset(t, int(.8 * f), int(2.4 * f)), float) / 255 * .72 * np.clip(Z, 0, 1); rgb = rgb * (1 - t[..., None] * np.array([.84, .92, .90]))
 if who == 'robot':  # the antenna stays in front
     ha = ha * (1 - np.clip(ant * (orig[..., 3] / 255), 0, 1))
 a = ha * (Z > .02); body = rgb.copy(), al.copy(); out = a + al * (1 - a); rgb = np.where(out[..., None] > 1e-4, (helm[..., :3] * a[..., None] + rgb * (al * (1 - a))[..., None]) / np.maximum(out, 1e-4)[..., None], 0); al = out

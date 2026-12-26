@@ -1,4 +1,4 @@
-# How the painted helmets are made here
+# How the paintings are made here
 
 Not part of the website. Needs its own Python with `bpy` (Blender 5), `diffusers`, `torch`, `opencv-python-headless`, `pillow` and `numpy`, about 16 GB of memory, and SDXL base 1.0 in `SDXL_MODEL`. It costs nothing to run. One helmet takes 6 to 9 minutes on 4 processor cores.
 
@@ -12,4 +12,19 @@ Run everything in an empty work folder (`P` is this folder):
 | 4. Cut-out, original pixels outside the area, transparent 1024 px canvas | `python $P/finish.py human p_human_a.png` | `delivered/race-human-boy__….png` |
 | 5. The importer decides | `python3 scripts/premium/equip-import.py check <picture>` | Pass or refuse |
 
-`human`, `robot`, `raccoon` and `slime` are prepared. The helmet itself is one object, so further heads reuse it with new measurements. `collectibles.json` holds the 12 collectible proposals, `seasons.json` the 30 seasonal objects. `object.py` cuts an object out. A stopped list goes on where it was. Run nothing else that needs much memory at the same time.
+`human`, `robot`, `raccoon` and `slime` are the boys. `humang`, `robotg`, `raccoong` and `slimeg` are the girls.
+
+## Every other hat, and the helmet on the girls
+
+| Step | Command | Result |
+|---|---|---|
+| 1. The head without its old headwear, once per character | `python $P/bare.py human`, paint `b_human.in.png` inside `b_human.mask.png`, `python $P/bare.py human b_human.out.png` | `b_human.png` |
+| 2. The hat as a 3D object for this head | `python $P/headwear.py crown human h_crown_human.png 3 40` (`crown`, `propeller`, `wizard`, `tophat`, `pirate`), or `helmet.py humang h_viking_humang.png 3 40` | `h_*.png` |
+| 3. Hat on the head, contact shadow, mask | `python $P/fit.py under crown human` | `u_*.png`, `m_*.png` |
+| 4. Paint-over | `python $P/paint.py <list>` | `o_*.png` |
+| 5. Finish | `python $P/fit.py done crown human o_crown_human.png` | `delivered/*.png` |
+
+`heads.py` holds the measurements of the eight heads, `b3d.py` the shared 3D helpers. `objects3d.py` models the Thinking Cap, the scarf and the flag; `flag_crest.py` draws the crest with its nine stars. The models carry no letters, so none can appear by accident.
+
+## Collectibles
+ `collectibles.json` holds the 12 collectible proposals, `seasons.json` the 30 seasonal objects. `object.py` cuts an object out. A stopped list goes on where it was. Run nothing else that needs much memory at the same time.

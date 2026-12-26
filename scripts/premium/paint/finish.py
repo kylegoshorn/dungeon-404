@@ -24,6 +24,9 @@ n, lab, st, _ = cv2.connectedComponentsWithStats((al > .15).astype('uint8')); ke
 n, lab, st, _ = cv2.connectedComponentsWithStats((al < .97).astype('uint8'), connectivity=4); outer = set(lab[0]) | set(lab[:, 0]) | set(lab[:, -1])
 for i in range(1, n):  # pinholes inside the hair are not background
     if i not in outer and st[i][4] < 2600: al[lab == i] = 1
+if who == 'human':  # above the rim line there is only metal: hair that the paint-over put behind the dome is removed
+    import math; from heads import POSE; h_ = POSE['human']; yy, xx = np.mgrid[0:1024, 0:1024]; x0_, y0_ = W[who][1][:2]; r_ = math.radians(h_['roll']); v_ = (-(xx / f + x0_ - h_['cx']) * math.sin(r_) + (yy / f + y0_ - h_['cy']) * math.cos(r_)) / h_['rx']; al = np.where(v_ < -.13, ha, al)
+if who == 'human': al = np.where(near & (ha < .5), np.minimum(al, np.clip((d - 9) / 12, 0, 1)), al)  # gaps between the curls stay open, also on light pages
 rgb0 = rgb.copy(); a = al[..., None]; rgb = np.where(a > .04, (rgb - (1 - a) * bg) / np.maximum(a, .04), 0).clip(0, 255)
 # colour of nearly clear pixels: taken from their solid neighbours, so no dark fringe is left
 pre = cv2.GaussianBlur(np.dstack([rgb * (al > .9)[..., None], (al > .9).astype(float)]), (0, 0), 2.5); near_rgb = pre[..., :3] / np.maximum(pre[..., 3:], 1e-3); t = np.clip((.85 - al) / .5, 0, 1)[..., None] * (pre[..., 3:] > .02); rgb = rgb * (1 - t) + near_rgb * t
