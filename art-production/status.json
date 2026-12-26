@@ -1,4 +1,17 @@
 {
+  "race-human-boy__item-crown-of-temporary-royalty": {
+    "status": "validated",
+    "source": "9d2481aedd586fb5e3105d23123efcd8e0e0048e62ca88c7c542da71cc716fd4",
+    "look": "0000000000000000000000000000000000000000000000000000001000000000000000111000000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100110100000000100101010000000010010100000000001001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-boy/item-crown-of-temporary-royalty.webp": "8c1ad42b8ca6545d7a7f4c4542d2aee6f53afd964797628c1563665ad49abf87",
+      "equipped/race-human-boy/t/item-crown-of-temporary-royalty.webp": "c9b58fb8c62c284e6fadb55f81890ab9ec1573e022785c6c34fc97f550191fbd",
+      "equipped/race-human-boy/body.webp": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85",
+      "equipped/race-human-boy/t/body.webp": "bb60631c4f6b183385f2ae5eb863df88e15216a756d0f80c036d43622be6a56e"
+    },
+    "at": "2026-12-26T23:53Z"
+  },
   "race-human-boy__item-viking-helmet-of-indoor-voice": {
     "status": "validated",
     "source": "574665e67040ceaa4c5d17d3e60943904b7ba360a8eb23fb87b70d95d8ac5193",
