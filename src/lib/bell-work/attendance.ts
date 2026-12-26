@@ -24,7 +24,9 @@ export async function attendanceAction(q:Queryable,user:SessionUser,raw:unknown)
  await q.query('update bell_roster set disposition=$3,exception_note=$4 where session_id=$1 and student_id=$2',[s.id,id,p.value,p.note])
  }else if(p.kind==='technical')await q.query('update bell_roster set technical_problem=$3 where session_id=$1 and student_id=$2',[s.id,id,p.value==='true'])
  else {
- if(!p.note||!p.deadline||!p.closesAt||Date.parse(p.deadline)>Date.parse(p.closesAt)||Date.parse(p.deadline)<new Date(s.opens_at).getTime())throw Error('Enter an exception reason and valid deadline/end timestamps')
+ // Read again now that the student's row is held: a school-day change may just have moved the opening time.
+ const [{opens_at}]=await q.query('select opens_at from bell_sessions where id=$1',[s.id])
+ if(!p.note||!p.deadline||!p.closesAt||Date.parse(p.deadline)>Date.parse(p.closesAt)||Date.parse(p.deadline)<new Date(opens_at).getTime())throw Error('Enter an exception reason and valid deadline/end timestamps')
  if(p.kind==='makeup'){
  const [now]=await q.query('select clock_timestamp() as now');if(new Date(p.deadline)<=new Date(now.now))throw Error('Makeup deadline must be in the future')
  const [m]=await q.query('insert into bell_makeups(session_id,student_id,opens_at,deadline,closes_at,reason,created_by) values($1,$2,$3,$4,$5,$6,$7) returning id',[s.id,id,now.now,p.deadline,p.closesAt,p.note,user.id])

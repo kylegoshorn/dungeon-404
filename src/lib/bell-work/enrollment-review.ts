@@ -7,6 +7,7 @@ import type { SessionUser } from '../auth.ts'
 import { z } from 'zod'
 import { sessionStaff } from './attendance.ts'
 import { audit } from '../game/engine.ts'
+import { lockClassRoster } from './roster.ts'
 
 export type ReviewRow = { student_id: string; name: string; reason: string }
 
@@ -42,6 +43,8 @@ const decision = z.object({
  *  forged list cannot add a student from another classroom or release a student who already responded. */
 export async function applyEnrollmentReview(q: Queryable, user: SessionUser, raw: unknown) {
   const p = decision.parse(raw)
+  // Same lock as a school-day change, so an added student gets the class times that are in force, not ones just replaced.
+  await lockClassRoster(q, (await sessionStaff(q, user, p.sessionId)).classroom_id)
   const review = await enrollmentReview(q, user, p.sessionId)
   const joined = new Set(review.joined.map(r => r.student_id)), departed = new Set(review.departed.map(r => r.student_id))
   const [s] = await q.query('select * from bell_sessions where id = $1', [p.sessionId])

@@ -11,7 +11,7 @@ import type { SessionUser } from '../auth.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { editQuarterCalendar } from '../curriculum/quarter-calendar.ts'
-import { classSchedule, moveUnopenedSession, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
+import { approvedTooEarly, classSchedule, moveUnopenedSession, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
 import { scheduleInput } from '../bell-work/schedule.ts'
 import {
   KIND_LABEL, applyChanges, bellKindFor, instructionalDays, isClosure, nextDaysOff, sameException, validDay, validateChanges,
@@ -164,6 +164,7 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
   }
   const digest = createHash('sha256').update(JSON.stringify([user.id, today, before, after, semesterChanges, ownedSemesters, pacing.map(p => [p.quarterId, p.start, p.end, p.daysOff, p.token]), bell])).digest('hex')
 
+  const tooEarly: { name: string; tooEarly: number }[] = [] // approved student times that now end before Bell Work opens
   if (apply) {
     if (token !== digest) throw new GameError('The calendar or lesson plans changed since your preview. Preview again before saving.')
     for (const day of changedDays) {
@@ -178,12 +179,14 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     for (const b of bell) {
       const kinds = new Map<string, string[]>()
       for (const c of b.classes.filter(c => c.apply && c.bellKind)) kinds.set(c.bellKind!, [...(kinds.get(c.bellKind!) ?? []), c.id])
-      for (const [kind, ids] of kinds) await setSchoolDay(q, user, ids, b.day, kind as 'none')
+      for (const [kind, ids] of kinds) tooEarly.push(...(await setSchoolDay(q, user, ids, b.day, kind as 'none')).filter(r => r.tooEarly))
       for (const c of b.classes.filter(c => c.apply && c.custom)) {
         const cfg = scheduleInput.parse(await classSchedule(q, { id: c.id, name: c.name, campaign_grade: '', period: null }))
         const next = scheduleInput.parse({ ...cfg, overrides: { ...cfg.overrides, [b.day]: c.custom } })
         await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()', [c.id, JSON.stringify(next), user.id])
         await moveUnopenedSession(q, user, c.id, next, b.day)
+        const [session] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [c.id, b.day]), n = session ? await approvedTooEarly(q, session.id) : 0
+        if (n) tooEarly.push({ name: c.name, tooEarly: n })
         await audit(q, user.id, 'bell.school-day', 'classroom', c.id, { day: b.day, kind: 'custom', type: c.custom })
       }
     }
@@ -194,5 +197,5 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     }
     await audit(q, user.id, 'calendar.exceptions', 'app_user', user.id, { ...summary, days: changedDays, quarters: pacing.map(p => p.quarterId), semesters: semesterChanges.length })
   }
-  return { token: digest, today, summary, pacing, bell, semesters: semesterChanges.length }
+  return { token: digest, today, summary, pacing, bell, semesters: semesterChanges.length, tooEarly }
 }

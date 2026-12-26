@@ -20,6 +20,14 @@ export async function classSchedule(q: Queryable, cls: Cls) {
   return (saved?.config ?? defaultSchedule(cls.campaign_grade, cls.period ?? '')) as Schedule | null
 }
 
+/** Students whose times on this session a teacher approved individually. The approval itself is the evidence: every timing
+ *  exception and makeup writes its audit entry in the same transaction as the times (attendance.ts), and entries are never
+ *  deleted. Times that happen to equal the class times, and the free-text note, decide nothing. */
+export async function approvedTimes(q: Queryable, sessionId: string): Promise<string[]> {
+  return (await q.query<{ id: string }>(`select r.student_id as id from bell_roster r where r.session_id = $1 and (to_jsonb(r)->>'makeup_id' is not null
+    or r.student_id::text in (select a.metadata->>'studentId' from audit_log a where a.entity_type = 'bell-session' and a.entity_id = $1::text and a.action in ('bell.timing', 'bell.makeup')))`, [sessionId])).map(r => r.id)
+}
+
 /** Same condition as correcting a question: not opened, nothing submitted. A student with their own approved times keeps them. */
 export async function moveUnopenedSession(q: Queryable, user: SessionUser, classroomId: string, config: unknown, day: string) {
   let w; try { w = sessionWindow(config, day) } catch { return false } // no school that day: a prepared session is left for the teacher to excuse
@@ -27,10 +35,21 @@ export async function moveUnopenedSession(q: Queryable, user: SessionUser, class
   const [s] = await q.query(`select id, opens_at, deadline, closes_at from bell_sessions where classroom_id=$1 and instructional_date=$2 and opens_at > clock_timestamp()
     and not exists(select 1 from bell_responses r where r.session_id=bell_sessions.id) for update`, [classroomId, day])
   if (!s || new Date(s.deadline).getTime() === w.deadline.getTime() && new Date(s.closes_at).getTime() === w.closesAt.getTime()) return false
-  await q.query('update bell_roster r set deadline=$2, closes_at=$3 from bell_sessions s where s.id=$1 and r.session_id=s.id and r.deadline=s.deadline and r.closes_at=s.closes_at', [s.id, w.deadline, w.closesAt])
+  // Hold the rows first (same order as attendanceAction), then read the approvals in a new statement: one being saved at this moment is seen.
+  await q.query('select 1 from bell_roster where session_id=$1 order by student_id for update', [s.id])
+  const own = await approvedTimes(q, s.id)
+  // Comparing times only ever holds a row back: one that differs without a recorded approval is of unknown origin and is left alone.
+  await q.query('update bell_roster r set deadline=$2, closes_at=$3 from bell_sessions s where s.id=$1 and r.session_id=s.id and r.student_id <> all($4::uuid[]) and r.deadline=s.deadline and r.closes_at=s.closes_at', [s.id, w.deadline, w.closesAt, own])
   await q.query('update bell_sessions set opens_at=$2, deadline=$3, closes_at=$4 where id=$1', [s.id, w.opensAt, w.deadline, w.closesAt])
-  await audit(q, user.id, 'bell.reschedule', 'bell-session', s.id, { day, from: s.deadline, to: w.deadline })
+  await audit(q, user.id, 'bell.reschedule', 'bell-session', s.id, { day, from: s.deadline, to: w.deadline, ownTimesKept: own.length })
   return true
+}
+
+/** Approved times that end before Bell Work now opens, so the teacher can set a new one. A schedule change never alters an approval itself. */
+export async function approvedTooEarly(q: Queryable, sessionId: string) {
+  const own = await approvedTimes(q, sessionId); if (!own.length) return 0
+  const [r] = await q.query<{ n: number }>(`select count(*)::int as n from bell_roster r join bell_sessions s on s.id=r.session_id where s.id=$1 and r.student_id = any($2::uuid[]) and r.disposition='required' and r.deadline <= s.opens_at`, [sessionId, own])
+  return r.n
 }
 
 /** One date, many classes, one transaction. Classes without bell times (6th grade) are reported, never invented. */
@@ -39,7 +58,7 @@ export async function setSchoolDay(q: Queryable, user: SessionUser, classroomIds
   if (!(DAY_KINDS as readonly string[]).includes(kind)) throw Error('Choose a school-day type')
   if (!validDate(day)) throw Error('Invalid date')
   if (!Array.isArray(classroomIds) || !classroomIds.length || classroomIds.length > 40) throw Error('Choose at least one class')
-  const results: { classroomId: string; name: string; applied: boolean; note: string; existingSession: boolean; moved: boolean }[] = []
+  const results: { classroomId: string; name: string; applied: boolean; note: string; existingSession: boolean; moved: boolean; tooEarly: number }[] = []
   const ids=[...new Set(classroomIds)]
   if(expected&&(!Array.isArray(expected)||expected.length!==ids.length||ids.some(id=>expected.filter(x=>x.id===id).length!==1)))throw Error('Refresh the schedule before saving.')
   for(const id of [...ids].sort()){await assertClassroom(q,user,id);await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[id])}
@@ -47,12 +66,12 @@ export async function setSchoolDay(q: Queryable, user: SessionUser, classroomIds
     const cls = await assertClassroom(q, user, id) as unknown as Cls
     const config = await classSchedule(q, { ...cls, id })
     if(expected&&!sameSchedule(config,expected.find(x=>x.id===id)!.config))throw Error(SCHEDULE_CONFLICT)
-    if (!config) { results.push({ classroomId: id, name: cls.name, applied: false, note: 'No bell times (6th grade opens with Typing.com)', existingSession: false, moved: false }); continue }
+    if (!config) { results.push({ classroomId: id, name: cls.name, applied: false, note: 'No bell times (6th grade opens with Typing.com)', existingSession: false, moved: false, tooEarly: 0 }); continue }
     const next = withDayKind(config, day, kind)
     await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()', [id, JSON.stringify(next), user.id])
     const [s] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [id, day])
     const moved = Boolean(s) && await moveUnopenedSession(q, user, id, next, day)
-    results.push({ classroomId: id, name: cls.name, applied: true, note: '', existingSession: Boolean(s), moved })
+    results.push({ classroomId: id, name: cls.name, applied: true, note: '', existingSession: Boolean(s), moved, tooEarly: s && kind !== 'none' ? await approvedTooEarly(q, s.id) : 0 })
     await audit(q, user.id, 'bell.school-day', 'classroom', id, { day, kind, existingSession: Boolean(s) })
   }
   return results

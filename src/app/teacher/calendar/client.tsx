@@ -2,6 +2,7 @@
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { previewCalendarAction, saveCalendarAction } from '@/app/actions/calendar'
+import { tooEarlyNotice } from '@/lib/bell-work/school-day-model'
 import {
   CLOSURE_KINDS, MODIFIED_KINDS, KIND_LABEL, KIND_TAG, applyChanges, datesInRange, isClosure, isWeekend, monthGrid, validDay,
   type CalendarException, type ExceptionChange, type ExceptionKind,
@@ -80,7 +81,7 @@ export function AcademicCalendar({ data }: { data: Data }) {
   const save = () => start(async () => {
     if (!preview) return
     const r = await saveCalendarAction(input(), (preview as { token: string }).token)
-    if (r.ok) { setChanges(new Map()); setPreview(null); setMsg({ t: 'Calendar saved. Lessons and bell schedules are updated.' }); router.refresh() }
+    if (r.ok) { setChanges(new Map()); setPreview(null); setMsg({ t: 'Calendar saved. Lessons and bell schedules are updated.' + tooEarlyNotice(r.data.tooEarly) }); router.refresh() }
     else { setPreview(null); setMsg({ t: r.error, err: true }) }
   })
 
