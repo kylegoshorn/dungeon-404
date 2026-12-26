@@ -5,7 +5,7 @@ Branch `feature/premium-art-production-marathon`, one straight line from the rel
 ## What to check
 | Question | Where |
 |---|---|
-| Did anything outside artwork change? | `git diff --stat e9fe371..HEAD -- db src public .github package.json`. Expected: one CSS rule in `src/components/character-stage.css`, two files in `src/lib/art/production/` (used by the Production Center only), nothing in `db`, `public`, routes, timing, XP or loot |
+| Did anything outside artwork change? | `git diff --stat e9fe371..HEAD -- db src public .github package.json`. Expected: one CSS rule in `src/components/character-stage.css`, two files in `src/lib/art/production/` (for the Production Center; the teacher's Collections page reads only the list of names from `queue.ts`, and that list is identical to before), nothing in `db`, `public`, routes, timing, XP or loot |
 | Was the one CSS rule needed, and is it safe? | `.workspace img { max-width: 100% }` in `src/app/system.css` squeezed the canvas of worn pieces, which is wider than the stage on purpose. Test: `tests/art-production.test.ts`. `scripts/premium/stage-rule-check.cjs` compared 192 characters without and 96 with today's equipment: not one pixel changes |
 | Are the fitted paintings honest paintings? | `docs/art-marathon/batches/`, method in `scripts/premium/paint/README.md`. They are not pasted inventory pictures |
 | Was a check of the importer weakened? | `git diff e9fe371..HEAD -- scripts/premium/equip-import.py`: one correction, in `reject()`. The reason that a person typed was overwritten by an internal variable; now it is saved. No check became weaker. The repaint areas of the Slime boy and the Human boy were corrected in the pilot data; the face stays outside (test "repaint areas never touch a face") |
