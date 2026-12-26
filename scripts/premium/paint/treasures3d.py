@@ -111,7 +111,9 @@ elif what in ('mahogany', 'lights'):
     def contour(h, r, per=360):   # points all the way around, same parameter for the outer and the inner edge
         P = []
         for side_ in range(4):
-            for k in range(per): t = -1 + 2 * k / per; x, y = t * h, h; ex = max(0, abs(x) - (h - r)); y = h - r + math.sqrt(max(0, r * r - ex * ex)) if r else h; a = -side_ * math.pi / 2; P.append((x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), side_, t))
+            for k in range(per):   # each side ends on the diagonal, in the middle of the round corner
+                t = -1 + 2 * k / per; x = t * (h - r + r * math.sqrt(.5)); ex = max(0, abs(x) - (h - r)); y = h - r + math.sqrt(max(0, r * r - ex * ex)); a = -side_ * math.pi / 2
+                P.append((x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), side_, t))
         return P
     O, I = contour(half, ro), contour(hole, ri); n = len(O); V = 90
     if what == 'mahogany':
@@ -129,7 +131,7 @@ elif what in ('mahogany', 'lights'):
         SKIN = mat('mahog', (.2, .04, .02), 0, .50, extra=grain)
     else:
         def prof(v): return .22 * math.sqrt(max(0, 1 - (1 - min(1, v / .10)) ** 2)) - .11 * (.5 + .5 * math.tanh((v - .16) / .012)) + .10 * (.5 + .5 * math.tanh((v - .85) / .012)) - .10 * max(0, (v - .92) / .08) ** 2
-        SKIN = mat('red', (.34, .008, .012), .25, .28, (.50, .020, .020), .02, 3, extra=coat)
+        SKIN = mat('red', (.30, .003, .008), 0, .46, (.46, .010, .014), .02, 3, extra=lambda nt, b, tc: (setattr(b.inputs['Coat Weight'], 'default_value', .35), setattr(b.inputs['Coat Roughness'], 'default_value', .22)))
     vs, uv = [], []
     for i in range(n):
         for j in range(V + 1):
