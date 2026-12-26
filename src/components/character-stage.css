@@ -13,6 +13,9 @@
 .cst-portrait { aspect-ratio: 1; }
 .cst-vector .art, .cst-vector svg { display: block; width: 100% !important; height: 100% !important; }
 .cst-item { transform: var(--at); }
+/* The canvas of a worn piece is wider than the stage on purpose. A page rule such as `.workspace img { max-width: 100% }` would
+   squeeze it, and a helmet would float above the head. */
+.cst .cst-item { max-width: none; }
 .cst-shadow { width: 56%; height: 9%; transform: translate(-50%, -55%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); }
 .cst-frame { position: absolute; inset: 0; pointer-events: none; }
 .cst-frame > *, .cst-frame svg { width: 100% !important; height: 100% !important; }

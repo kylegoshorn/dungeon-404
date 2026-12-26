@@ -1,6 +1,6 @@
 # Artwork production
 
-**Status: the pipeline is ready. No fitted painting exists yet, so real painting validation is PENDING.** Until paintings are approved, worn gear shows as a round badge beside the character.
+**Status: four genuine helmet paintings exist and pass every check. They wait for Kyle's approval and are not in the game.** Until paintings are approved, worn gear shows as a round badge beside the character. Results of December 26: [art-marathon/REPORT.md](../art-marathon/REPORT.md).
 
 | I want to | Open |
 |---|---|
@@ -10,14 +10,15 @@
 | Understand how paintings are checked | [IMPORTER.md](IMPORTER.md) |
 | Bring the first painting in, step by step | [FIRST_PAINTING.md](FIRST_PAINTING.md) |
 | Know which character can wear what | [COMPATIBILITY.md](COMPATIBILITY.md) |
+| See what should be improved in the 177 collectibles | [AUDIT.md](AUDIT.md) |
 | Follow the five planned seasons | [seasons/](seasons/) (all hidden) |
 | See iPad speed and safety rules | [PERFORMANCE.md](PERFORMANCE.md) |
 | See screenshots | [SCREENSHOTS.md](SCREENSHOTS.md) |
 | Read results and limits | [REPORT.md](REPORT.md), [VALIDATION_REPORT.md](VALIDATION_REPORT.md) |
 
 ## From picture to game
-1. Kyle makes the picture in ChatGPT with the kit.
-2. Kyle uploads it to Claude, or puts it in the Artwork Production Center.
+1. Kyle makes the picture in ChatGPT with the kit, or Claude paints it on its own computer without cost ([how](../../scripts/premium/paint/README.md)).
+2. A picture from Kyle is uploaded to Claude, or put in the Artwork Production Center.
 3. The importer checks it. A refused picture never reaches the game, and the report says why.
 4. Kyle looks at before and after, and approves.
 5. Only then is it integrated, tested and committed on a branch. Going live is a separate release.

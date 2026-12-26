@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -15,6 +15,9 @@ import { EQUIPPED, equippedFiles } from '../src/lib/art/stage/equipped.ts'
 import { compose } from '../src/lib/art/stage/compose.ts'
 import { sized } from '../src/lib/art/sizes.ts'
 import { stagedArt, start, webpFacts } from '../tools/art-center/server.ts'
+import { FACES, LOOKS, REVEALS, REVEAL_MS, SEASON_BOARDS } from '../src/lib/art/production/boards.ts'
+import { AURAS, PLATFORMS } from '../src/lib/art/stage/effects.ts'
+import { REVEAL } from '../src/lib/loot/reveal.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), rows = libraryRows(), live = new Map(rows.map(r => [r.id, r]))
 const HELMET = 'race-human-boy__' + VIKING
@@ -101,3 +104,35 @@ test('the Center reads file facts, and shows only checked paintings', () => {
   assert.equal(statusOf(QUEUE[0], {}).status, 'ready')
 })
 
+test('review boards: only pieces that exist, seasons stay plans, and loot ideas are never longer than today', () => {
+  const art = (f: string) => readdirSync(path.join(ROOT, 'public/art/crawl')).includes(f + '.webp'), aura = new Set(AURAS.map(a => a.key)), stand = new Set(PLATFORMS.map(p => p.key))
+  for (const [r, o] of Object.entries(LOOKS)) {
+    for (const id of [o.background, o.frame, o.companion, o.artifact, o.headwear]) if (id) assert.ok(live.has(id), `${r}: ${id}`)
+    assert.ok(aura.has(o.aura) && stand.has(o.platform), r)
+  }
+  for (const [family, race] of Object.entries(FACES)) for (const l of ['boy', 'girl']) assert.equal(compatOf(`race-${race}-${l}`)?.family, family)
+  assert.deepEqual(Object.keys(SEASON_BOARDS), EXPANSIONS.map(e => e.key))
+  for (const e of EXPANSIONS) { const b = SEASON_BOARDS[e.key]; assert.ok(compatOf(`race-${b.race}-${b.look}`) && e.concepts.some(c => c.art === b.signature) && aura.has(b.aura) && stand.has(b.platform), e.key); for (const c of e.concepts) assert.ok(!live.has(c.art)) }
+  for (const r of REVEALS) for (const id of [r.chest, r.platform, r.aura, r.item]) if (id) assert.ok(art(id), id)
+  for (const [k, ms] of Object.entries(REVEAL_MS.signal)) assert.equal(ms, REVEAL[k as keyof typeof REVEAL].signalMs)
+  const used = (readdirSync(path.join(ROOT, 'src'), { recursive: true }) as string[]).filter(f => /\.tsx?$/.test(f) && readFileSync(path.join(ROOT, 'src', f), 'utf8').includes('production/boards')); assert.deepEqual(used, [], 'the website never loads the boards')
+})
+test('a decision about a proposal is written down and changes nothing else', async t => {
+  const work = mkdtempSync(path.join(tmpdir(), 'art-boards-')), before = process.env.ART_WORK; t.after(() => rmSync(work, { recursive: true, force: true }))
+  assert.equal(before, undefined, 'this test starts its own Center')
+  mkdirSync(path.join(work, 'proposals')); cpSync(path.join(ROOT, 'public/art/crawl/item-banana-for-scale.webp'), path.join(work, 'proposals/item-banana-for-scale.webp'))
+  const row = (id: string, file: string) => ({ id, name: id, kind: 'item', slot: 'tool', rarity: 'common', verdict: 'first', why: 'x', proposal: { kind: 'repaint', file, size: 384 } })
+  writeFileSync(path.join(work, 'audit.json'), JSON.stringify({ items: [row('item-banana-for-scale', 'item-banana-for-scale.webp'), row('item-gone', 'item-gone.webp'), row('item-escape', '../status.json')] })); writeFileSync(path.join(work, 'status.json'), '{}')
+  const code = `const { start } = await import(${JSON.stringify(path.join(ROOT, 'tools/art-center/server.ts'))}); const { server, token, url } = await start({ port: 0, app: false })
+const post = async (b, h = {}) => { const r = await fetch(url + '/decide', { method: 'POST', headers: { origin: url, 'x-art-token': token, ...h }, body: JSON.stringify(b) }); return [r.status, r.status === 403 ? null : (await r.json()).ok] }
+const ok = { ids: ['item-banana-for-scale'], choice: 'yes', by: 'Test' }, data = await (await fetch(url + '/data.json')).json()
+console.log(JSON.stringify({ offered: data.reviewed.filter(r => r.proposal).map(r => r.id), noToken: await post(ok, { 'x-art-token': 'x' }), noName: await post({ ...ok, by: ' ' }), badChoice: await post({ ...ok, choice: 'constructor' }), gone: await post({ ...ok, ids: ['item-gone'] }), good: await post(ok), picture: (await fetch(url + '/proposals/item-banana-for-scale.webp')).status, outside: (await fetch(url + '/proposals/..%2fstatus.json')).status })); server.close()`
+  const out = JSON.parse(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', code], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ART_WORK: work, NODE_ENV: 'test' } })) as Record<string, unknown>
+  assert.deepEqual(out, { offered: ['item-banana-for-scale'], noToken: [403, null], noName: [400, false], badChoice: [400, false], gone: [400, false], good: [200, true], picture: 200, outside: 404 })
+  const saved = JSON.parse(readFileSync(path.join(work, 'decisions.json'), 'utf8')) as Record<string, { choice: string; by: string }>
+  assert.deepEqual(Object.keys(saved), ['item-banana-for-scale']); assert.equal(saved['item-banana-for-scale'].by, 'Test'); assert.equal(readFileSync(path.join(work, 'status.json'), 'utf8'), '{}')
+})
+test('a worn piece keeps its wide canvas on every page', () => {
+  // `.workspace img { max-width: 100% }` surrounds all student pages. Without this rule every fitted hat would float above the head.
+  assert.match(readFileSync(path.join(ROOT, 'src/components/character-stage.css'), 'utf8'), /\.cst \.cst-item \{ max-width: none; \}/)
+})

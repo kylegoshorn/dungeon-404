@@ -2,7 +2,7 @@
 
 Checks a finished painting, prepares the game files, and brings them into the game only after a person approved them.
 
-**Not yet proven with a real painting.** It was tested with real character pictures from the game and with invented shapes in place of helmets. The first four ChatGPT paintings are the real test, and the limits below may need adjusting then.
+**Proven with four genuine paintings** on December 26, 2026 ([results](VALIDATION_REPORT.md)). They were painted on top of the original portraits. A picture that ChatGPT redraws completely has not been tried yet, so the limits below may still need adjusting then.
 
 ## Commands
 Run from the project folder. The Artwork Production Center has buttons for the first four.
@@ -67,11 +67,13 @@ No single check catches everything (the Slime girl passes the color check). Toge
 | Folder in `art-production/` | Contents | In Git? |
 |---|---|---|
 | `inbox/` | Pictures you added | No |
-| `staging/` | Prepared files and `look.jpg` (before and after) | No |
+| `staging/` | Prepared files and `look.jpg` (before and after) | Only the four pilot helmets |
 | `rejected/` | Refused pictures | No |
 | `reports/validation.json`, `validation.md` | Report for the computer, and for you | No |
 | `queue.json` | The plan | Yes |
-| `status.json` | What was validated and approved | Yes, once it exists |
+| `status.json` | What was validated and approved | Yes |
+| `audit.json`, `proposals/` | The review of all 177 collectibles, and the proposed pictures | Yes |
+| `decisions.json` | Kyle's yes, no or later for each proposal | Yes, once it exists |
 
 Rejected and staged pictures are never in `public/`, so the website cannot show them. Seasonal pictures can be checked and approved but are not integrated until their season is approved.
 

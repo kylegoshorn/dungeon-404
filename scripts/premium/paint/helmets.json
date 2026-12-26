@@ -1,0 +1,50 @@
+[
+ {
+  "init": "u_human_flat.png",
+  "mask": "m_human.png",
+  "graded": true,
+  "strength": 0.8,
+  "steps": 36,
+  "seed": 11,
+  "guidance": 6,
+  "out": "p_human_a.png",
+  "prompt": "stylized 3D animated movie character, cheerful boy with messy wavy dark brown hair and a ponytail wearing a weathered viking helmet, hammered steel dome, riveted bronze bands, curved ivory horns, hair sticking out from under the helmet rim, painterly 3D game art, warm golden light from the left, thin purple rim light on the right, highly detailed",
+  "negative": "cap, hat brim, goggles, text, watermark, photo, blurry, noisy, flat, outline, extra horns, deformed"
+ },
+ {
+  "init": "u_robot_flat.png",
+  "mask": "m_robot.png",
+  "graded": true,
+  "strength": 0.8,
+  "steps": 36,
+  "seed": 12,
+  "guidance": 6,
+  "out": "p_robot_a.png",
+  "prompt": "stylized 3D animated movie robot with a box shaped head and a green smiling screen wearing a weathered viking helmet, hammered steel dome, riveted bronze bands, curved ivory horns with fine cracks, painterly 3D game art, warm golden light from the left, thin purple rim light on the right, highly detailed",
+  "negative": "cables, hair, text, watermark, photo, blurry, noisy, flat, outline, extra horns, deformed"
+ },
+ {
+  "init": "u_slime_flat.png",
+  "mask": "m_slime.png",
+  "graded": true,
+  "strength": 0.8,
+  "steps": 36,
+  "seed": 21,
+  "guidance": 6,
+  "out": "p_slime_a.png",
+  "prompt": "stylized 3D animated movie character, cute translucent green slime creature with glossy gel body, bubbles and golden caustic light inside, wearing a weathered viking helmet, soft slime bulging out below the helmet rim, hammered steel dome, riveted bronze bands, curved ivory horns with fine cracks, painterly 3D game art, warm golden light from the left, thin purple rim light on the right, highly detailed",
+  "negative": "cap, hat brim, goggles, hair, text, watermark, photo, blurry, noisy, flat, outline, extra horns, deformed"
+ },
+ {
+  "init": "u_raccoon_flat.png",
+  "mask": "m_raccoon.png",
+  "graded": true,
+  "strength": 0.8,
+  "steps": 36,
+  "seed": 31,
+  "guidance": 6,
+  "out": "p_raccoon_a.png",
+  "prompt": "stylized 3D animated movie raccoon with soft grey fur wearing a weathered viking helmet between its ears, tufts of fur pushed out below the helmet rim, hammered steel dome, riveted bronze bands, curved ivory horns with fine cracks, painterly 3D game art, warm golden light from the left, thin purple rim light on the right, highly detailed",
+  "negative": "hat, hair tuft on top, text, watermark, photo, blurry, noisy, flat, outline, extra horns, deformed"
+ }
+]

@@ -57,7 +57,7 @@ def template(pid, slot):
     for x, a in ((20, 'BEFORE: approved portrait'), (W + 40, 'AFTER: painting not made yet')): d.text((x, 34), a, font=font(28, True), fill='white')
     d.multiline_text((W + 40 + W // 2, 90 + W // 2), 'The importer fills this in\nautomatically (look.jpg)', font=font(26), fill='#cdd3df', anchor='mm', align='center'); return s
 def overview():
-    W = 420; cs = PILOT['characters']; s = Image.new('RGB', (150 + 3 * (W + 16), 96 + len(cs) * (W + 16)), '#171127'); d = ImageDraw.Draw(s)
+    W = 420; cs = PILOT['characters'][:4]; s = Image.new('RGB', (150 + 3 * (W + 16), 96 + len(cs) * (W + 16)), '#171127'); d = ImageDraw.Draw(s)
     for i, (a, b, col) in enumerate((('Original portrait', 'approved, unchanged', '#cdd3df'), ('Area that may be repainted', 'yellow; everything else stays', '#ffd63c'), ('Guide: PAINTING NOT MADE YET', 'white lines: where the helmet sits', '#ffe08a'))):
         d.text((150 + i * (W + 16), 18), a, font=font(19, True), fill=col); d.text((150 + i * (W + 16), 48), b, font=font(16), fill='#cdd3df')
     for r, c in enumerate(cs):

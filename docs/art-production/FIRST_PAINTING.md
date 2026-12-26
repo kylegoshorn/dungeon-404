@@ -2,7 +2,7 @@
 
 **Kyle needs no Terminal for this.** Upload the picture in the Dungeon 404 chat and write *"Check this painting with the importer."* Claude runs the steps below and stops at step 5 until Kyle says yes or no.
 
-**No genuine painting has been checked yet.** The commands were rehearsed in a throwaway copy with an invented oval, which was never saved in the project.
+**The four pilot helmets have already done steps 1 to 3.** They wait at step 4 and 5: Kyle looks and decides. Nothing is integrated.
 
 Run everything from the project folder, in one Terminal window. The first line gives the picture its short name `$N`:
 ```bash

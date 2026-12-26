@@ -1,0 +1,66 @@
+{
+  "race-human-boy__item-viking-helmet-of-indoor-voice": {
+    "status": "validated",
+    "source": "bc28260d561e7dd03a28149ba9f83eb286db91599ab9493250688a26840034ef",
+    "look": "0000000000000000000000000000000000000001001000000000011011000000000001001100000000000100111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100110100000000100101010000000010010100000000001001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp": "a0b425a33971b3435e7e46af8a25600082f6b4b79965a285348998cbe11d2361",
+      "equipped/race-human-boy/t/item-viking-helmet-of-indoor-voice.webp": "1afbbfd2b003d5f5788b7c4fd02bf383ffc0a4e5029e4df7d0725731c9d23646",
+      "equipped/race-human-boy/body.webp": "b3c8bc9b88f792ca17a87c1257817b3ae13428928f9388b1f580df85d6ebc909",
+      "equipped/race-human-boy/t/body.webp": "13d9848b26b6d4b66e61437203c5b70bc8b1f757ab50d8b4423343defe2c5d24"
+    },
+    "at": "2026-12-26T20:22Z"
+  },
+  "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice": {
+    "status": "validated",
+    "source": "a7540dbfed813c667d07920fcec9042c5b928258e680ab467a1c0fbdab4e52f0",
+    "look": "0000000000000000000000000000000000000000010000000000001110100000000001001101000000000100111000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-raccoonfolk-boy/item-viking-helmet-of-indoor-voice.webp": "f3ab72aefc211b4cc3b21fc4abc346883cd491ddcaa9c9ed7556a50256820bf2",
+      "equipped/race-raccoonfolk-boy/t/item-viking-helmet-of-indoor-voice.webp": "95ed4e054c27f4b6a6b94f5bc5bd5110c82c8dc803155a2e65ffc84c0ca63d92",
+      "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
+      "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
+    },
+    "at": "2026-12-26T20:37Z"
+  },
+  "race-robot-boy__item-viking-helmet-of-indoor-voice": {
+    "status": "validated",
+    "source": "94be6ef4633572a876026665c1fab1de1d31d8911d812f487183c0a59dd86b7d",
+    "look": "0000000000000000000000000000000000000001010000000000011010000000000001001101000000001010110100000000100011000000000001001101000000001001111000000000010011000000000001001110000000000000110100000000100111010000000010000101000000000000011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-robot-boy/item-viking-helmet-of-indoor-voice.webp": "875fa95fc668f4aef5e16e1d5d31777c692a1892835538da2628bd8d8ad618c5",
+      "equipped/race-robot-boy/t/item-viking-helmet-of-indoor-voice.webp": "5fed0a1d0d5a218c648ea158b13d849feb2c3f13bbba5c3385810654f305c1be",
+      "equipped/race-robot-boy/body.webp": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675",
+      "equipped/race-robot-boy/t/body.webp": "047d2934606bcb6553a531a23534ff324425ea2667e1c6903f5a89992dddc0d8"
+    },
+    "at": "2026-12-26T20:22Z"
+  },
+  "race-slime-boy__item-viking-helmet-of-indoor-voice": {
+    "status": "validated",
+    "source": "2822f26fa0aab6ad7caf82426d2e2542f39a53cb50622ba93929a7363b280860",
+    "look": "0000000010000000000000000110000000000010110100000001001011010000000110000101000000001001110100000001011011101000000011000100100000101100100010000101100001100100000100011110010000000011110000000001001111000100001100010011001000011001010000000000100111001000",
+    "warnings": [],
+    "files": {
+      "equipped/race-slime-boy/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+      "equipped/race-slime-boy/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+      "equipped/race-slime-boy/body.webp": "e24c5d7d32339c3d82b0789bebc71f6cc1684ea47d5406203535e68ca8a7795c",
+      "equipped/race-slime-boy/t/body.webp": "39b36336a3c91c9147d1d01cb67caf4649851246cc7393704d5c906885015a94",
+      "equipped/race-slime-boy-adventurer/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+      "equipped/race-slime-boy-adventurer/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+      "equipped/race-slime-boy-adventurer/body.webp": "64d32348caa58a961cf9fba9433b70c76a97827e7f3912d5e715a15c075fc59e",
+      "equipped/race-slime-boy-adventurer/t/body.webp": "880492d201aaa1eb3b67dbe23ea01762e5e2bed35e8d0f4775d75757a0192d0c",
+      "equipped/race-slime-boy-vanguard/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+      "equipped/race-slime-boy-vanguard/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+      "equipped/race-slime-boy-vanguard/body.webp": "032a6f172126cfca2612bac3a20f907ed6a36f5a9ccc675a361ac6bbe9fb7a47",
+      "equipped/race-slime-boy-vanguard/t/body.webp": "0c42678b3576d7908e7bceb2415517735f861d4bd476187794e1d3e741afaaa1",
+      "equipped/race-slime-boy-champion/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+      "equipped/race-slime-boy-champion/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+      "equipped/race-slime-boy-champion/body.webp": "161d6bebe3ab6811fbf8e9bca8a4dfc53745ab626edd19acb081036ad3f347d9",
+      "equipped/race-slime-boy-champion/t/body.webp": "479a77a029d26d3efda265b957774755a2b215886b66030f55ecc003ae1943a4"
+    },
+    "at": "2026-12-26T20:30Z"
+  }
+}

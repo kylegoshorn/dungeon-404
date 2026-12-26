@@ -85,7 +85,7 @@ Stay with badges on purpose: Astronaut Helmet and Flaming Helmet (they cover the
 
 ### P2 Viking helmet, girl portraits (4 pictures, fitted painting)
 
-The repaint area is measured after the pilot is approved. Boy and girl portraits cannot share a painting.
+Wait for the pilot decision. Boy and girl portraits cannot share a painting.
 
 | File to deliver | Item | Item ID | Character | Size | Goes to |
 |---|---|---|---|---|---|

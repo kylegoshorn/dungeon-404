@@ -7,19 +7,21 @@ import { compatOf, FAMILY_NAME, FIT_SLOTS } from '@/lib/art/production/compat'
 import { STATUSES, type Entry, type Job, type Status } from '@/lib/art/production/queue'
 import { withStaged, type PreviewItem } from '@/lib/art/production/preview'
 import type { EquippedArt } from '@/lib/art/stage/equipped'
+import type { Decision, Reviewed } from '@/lib/art/production/boards'
 import { RACES } from '@/lib/content/races'
+import { Boards } from './boards'
 import '@/app/globals.css'
 import '@/app/system.css'
 import './art-center.css'
 
-type Facts = { width: number; height: number; kb: number; transparent: boolean; file: string; thumb: boolean } | null
-type Item = PreviewItem & { facts: Facts; fitted: string[] }
-type Row = Job & { state: Entry; look: boolean }
+export type Facts = { width: number; height: number; kb: number; transparent: boolean; file: string; thumb: boolean } | null
+export type Item = PreviewItem & { facts: Facts; fitted: string[] }
+export type Row = Job & { state: Entry; look: boolean }
 type Result = { file: string; name: string; result: string; problems: string[]; warnings: string[]; facts: Record<string, unknown>; files?: { path: string; size: number[]; kb: number }[] }
-type Data = { items: Item[]; portraits: { id: string; facts: Facts }[]; seasons: PreviewSeason[]; jobs: Row[]; staged: EquippedArt; report: { made: string; dryRun: boolean; results: Result[] } | null }
+export type Data = { items: Item[]; portraits: { id: string; facts: Facts }[]; seasons: PreviewSeason[]; jobs: Row[]; staged: EquippedArt; report: { made: string; dryRun: boolean; results: Result[] } | null; reviewed: Reviewed[]; decisions: Record<string, Decision> }
 const token = document.querySelector<HTMLMetaElement>('meta[name="art-token"]')!.content
 const post = async (path: string, body: BodyInit) => { const r = await fetch(path, { method: 'POST', headers: { 'x-art-token': token }, body }); return r.json() as Promise<{ ok: boolean; text: string }> }
-const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'], TABS = ['Make artwork', 'Catalog', 'Characters', 'Preview gallery', 'Last check'] as const
+const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'], TABS = ['Make artwork', 'Catalog', 'Characters', 'Preview gallery', 'Review boards', 'Last check'] as const
 const raceOf = (p: string) => p.replace(/^race-/, '').replace(/-(boy|girl)(-[a-z]+)?$/, ''), lookOf = (p: string) => /-(boy|girl)/.exec(p)?.[1] ?? 'shared'
 const CATEGORY: Record<string, string> = { headwear: 'Hats and helmets', accessory: 'Accessories and capes', tool: 'Tools', artifact: 'Artifacts', companion: 'Companions', frame: 'Frames', background: 'Backgrounds', title: 'Titles' }
 const catOf = (i: { kind: string; slot: string | null }) => i.kind === 'item' ? i.slot! : i.kind
@@ -74,6 +76,13 @@ function App() {
       <small>{FIT_SLOTS.map(s => <span key={s} className={`ac-fit is-${c.fit[s]}`}>{{ headwear: 'hats', back: 'capes', neck: 'neck', face: 'glasses', hand: 'tools' }[s]}: {c.fit[s] === 'own' ? 'paint' : c.fit[s] === 'adapted' ? 'adapted' : 'badge'}</span>)}</small><small>{c.shares ? `Shares hats with ${compatName(c.shares)}. ` : ''}{c.note}</small></li> })}</ul></>}
 
     {tab === 'Preview gallery' && <section className="panel"><PreviewRoom items={data.items.filter(i => i.kind !== 'title')} seasons={data.seasons} queued={data.jobs.filter(j => j.type === 'equipped').map(j => j.name)} staged={data.staged} /></section>}
+
+    {tab === 'Review boards' && <Boards data={data} busy={busy} nameOf={compatName} decide={(ids, choice, by, note) => act(() => post('/decide', JSON.stringify({ ids, choice, by, note })))}
+      settle={answers => act(async () => { // one painting at a time, exactly like the buttons under "Make artwork"
+        const said: string[] = []; let ok = true
+        for (const { name, ...a } of answers) { const r = await post('/run', JSON.stringify({ do: a.why ? 'reject' : 'approve', names: [name], ...a })); ok &&= r.ok; said.push(r.text) }
+        return { ok, text: said.join('\n') }
+      })} />}
 
     {tab === 'Last check' && (data.report ? <section className="stack"><p className="dim">{data.report.made}{data.report.dryRun ? ' · only checked, nothing prepared' : ''}</p>{data.report.results.map(r => <Outcome key={r.file} r={r} />)}</section> : <p>No painting has been checked yet.</p>)}
   </main>

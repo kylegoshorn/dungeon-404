@@ -1,0 +1,122 @@
+[
+ {
+  "init": "prop/item-bowtie-of-the-executive.in.png",
+  "strength": 0.66,
+  "steps": 28,
+  "seed": 41,
+  "guidance": 6.5,
+  "out": "prop/item-bowtie-of-the-executive.out.png",
+  "prompt": "legendary royal bow tie of black velvet with raised gold filigree embroidery along the wings, sculpted gold knot holding a large faceted ruby, small diamonds, rich folds of cloth, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-the-thinking-cap.in.png",
+  "strength": 0.6,
+  "steps": 28,
+  "seed": 42,
+  "guidance": 6.5,
+  "out": "prop/item-the-thinking-cap.out.png",
+  "prompt": "mythic wizard hat of deep violet velvet with embroidered golden stars and constellations, curled brim with gold trim, a glowing glass light bulb with golden filament hanging from the bent tip, sculpted brass gears on the band, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-cape-of-the-overachiever.in.png",
+  "strength": 0.62,
+  "steps": 28,
+  "seed": 43,
+  "guidance": 6.5,
+  "out": "prop/item-cape-of-the-overachiever.out.png",
+  "prompt": "epic heroic cape of golden satin with deep folds, embroidered laurel leaf border, sculpted gold shoulder clasps with a chain and amber gem, violet silk lining, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-gavel-of-the-committee.in.png",
+  "strength": 0.62,
+  "steps": 28,
+  "seed": 44,
+  "guidance": 6.5,
+  "out": "prop/item-gavel-of-the-committee.out.png",
+  "prompt": "epic ceremonial judge gavel of carved dark walnut wood with engraved gold rings and inlaid amethyst gems, polished highlights, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-flag-of-floor-nine.in.png",
+  "strength": 0.62,
+  "steps": 28,
+  "seed": 45,
+  "guidance": 6.5,
+  "out": "prop/item-flag-of-floor-nine.out.png",
+  "prompt": "epic heraldic war banner of heavy purple velvet with embroidered gold border and tassels, waving in the wind, on an ornate gold tipped spear pole, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-scarf-of-infinite-length.in.png",
+  "strength": 0.62,
+  "steps": 28,
+  "seed": 46,
+  "guidance": 6.5,
+  "out": "prop/item-scarf-of-infinite-length.out.png",
+  "prompt": "legendary knitted scarf of shimmering purple and gold threads coiled in an endless loop, glowing golden runes woven along the edge, golden tassels with small amethyst beads, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-rocket-of-rapid-progress.in.png",
+  "strength": 0.6,
+  "steps": 28,
+  "seed": 47,
+  "guidance": 6.5,
+  "out": "prop/item-rocket-of-rapid-progress.out.png",
+  "prompt": "legendary brass and crimson enamel rocket with engraved gold panels, riveted golden fins, round crystal porthole, roaring golden fire and sparks, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-laptop-of-zero-updates.in.png",
+  "strength": 0.58,
+  "steps": 28,
+  "seed": 48,
+  "guidance": 6.5,
+  "out": "prop/item-laptop-of-zero-updates.out.png",
+  "prompt": "legendary laptop made of white marble and sculpted gold corners, engraved gold filigree frame, crystal screen with one glowing green check mark, ivory keys, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-coffee-mug-of-absolutely-no-coffee.in.png",
+  "strength": 0.6,
+  "steps": 28,
+  "seed": 49,
+  "guidance": 6.5,
+  "out": "prop/item-coffee-mug-of-absolutely-no-coffee.out.png",
+  "prompt": "empty hand glazed teal ceramic mug with a hammered copper rim, speckled glaze drips, small chip on the handle, soft reflections, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-star-of-gold-sticker.in.png",
+  "strength": 0.6,
+  "steps": 28,
+  "seed": 50,
+  "guidance": 6.5,
+  "out": "prop/item-star-of-gold-sticker.out.png",
+  "prompt": "thick hammered gold star medal with beveled facets, tiny engraved rays and a slightly peeled sticker edge, polished highlights, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-official-redundancy-badge.in.png",
+  "strength": 0.55,
+  "steps": 28,
+  "seed": 51,
+  "guidance": 6.5,
+  "out": "prop/item-official-redundancy-badge.out.png",
+  "prompt": "two identical golden stars on a red enamel badge with an engraved gold border and four rivets, glossy enamel reflections, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "prop/item-top-hat-of-corporate-formality.in.png",
+  "strength": 0.55,
+  "steps": 28,
+  "seed": 52,
+  "guidance": 6.5,
+  "out": "prop/item-top-hat-of-corporate-formality.out.png",
+  "prompt": "elegant black silk top hat with soft velvet sheen, wide violet satin band and an ornate gold buckle, curved brim, premium painterly 3D game art, sculpted materials, crisp clean silhouette, warm golden key light from the upper left, thin purple rim light on the right, centered single object on a plain dark violet background, highly detailed",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ }
+]

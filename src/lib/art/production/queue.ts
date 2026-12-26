@@ -26,6 +26,13 @@ const BODY: Record<string, { name: string; hat: string; cape: string }> = {
   'race-raccoonfolk-boy': { name: 'Raccoonfolk', hat: 'Remove the tuft of hair. Both ears stay whole and stick out through or beside the hat, which sits between them and follows the brow, tilted up to the right. A little fur is pushed out under the front edge.', cape: 'The cape is fastened over the orange scarf, which still shows at the throat, and lies over the backpack.' },
   'race-slime-boy': { name: 'Slime', hat: 'Remove the cap and goggles. There is no skull: the soft green body fills the hat, which has sunk in a little on the left, and a small roll of slime bulges out under its edge. Both eyes and both eyebrows stay completely free.', cape: 'There are no shoulders: the cape is fastened below the mouth, sinks into the soft body a little, and green light shines through its edge.' },
 }
+/** The same four races as girls. They have their own hair, ribbons and measurements, so they never share a painting with the boys. */
+const GIRL: Record<string, { name: string; hat: string; cape: string }> = {
+  'race-human-girl': { name: 'Human girl', hat: 'Remove the cap and goggles. Paint flattened dark hair where the cap was. The fringe, the loose strand beside the ear and the ponytail stay. The hat sits just above the eyebrows; both eyebrows stay visible.', cape: '' },
+  'race-robot-girl': { name: 'Robot girl', hat: 'Remove both braided cable loops and their metal sockets. The head is a box: the hat sits flat on the metal top edge and follows its square corners. The antenna stays whole. The whole screen and its metal border stay visible.', cape: '' },
+  'race-raccoonfolk-girl': { name: 'Raccoonfolk girl', hat: 'Remove only the tuft on top of the head. Both ears stay whole; the hat is narrow, sits between them and follows the brow, tilted up to the right. The long fringe comes out from under the front edge and still sweeps to the left. The ponytail, the gear, the lantern charm and the teal ribbon stay exactly as they are.', cape: '' },
+  'race-slime-girl': { name: 'Slime girl', hat: 'Remove the cap and goggles. The purple bow and its gear stay. There is no skull: the soft green body fills the hat, which has sunk in a little on the left, and a small roll of slime bulges out under its edge. Both eyes and both eyebrows stay completely free.', cape: '' },
+}
 const PILOT_FIT: Record<string, string> = {
   'race-human-boy': 'The band covers the tops of the ears.', 'race-robot-boy': 'The antenna passes through a small riveted slot in the left side.',
   'race-raccoonfolk-boy': 'The ears pass through two leather-edged openings behind the horns; the horns must not hide them.', 'race-slime-boy': 'Green light glows on the inside of the rim.',
@@ -45,10 +52,10 @@ const EQUIPPED_CRITERIA = ['The picture is square and at least 1024 x 1024', 'Tr
 const OBJECT_CRITERIA = ['Correct shape and size', 'Clean transparent edge (backgrounds: no transparency)', 'Nothing cut off at the edge', 'No text, logo or real person', 'A person has looked at it and approved it']
 
 function equippedPrompt(portrait: string, item: string, slot: 'headwear' | 'back') {
-  const b = BODY[portrait], hat = slot === 'headwear'
+  const b = BODY[portrait] ?? GIRL[portrait], hat = slot === 'headwear'
   return `Edit the FIRST image. It is a finished game character on a flat blue background. ${hat ? 'Paint the headwear' : 'Paint the cape'} from the SECOND image onto this exact character so that it is really worn. The THIRD image ${hat && item === VIKING ? 'is a construction drawing: the white lines show where the helmet sits, how it is turned and how big it is, and the yellow area is the only part you may change' : 'shows in yellow the only area you may change' + (hat ? '' : ', together with the empty background around the body')}. Do not draw any of those lines and do not copy the yellow tint.
 
-For this character: ${hat ? b.hat : b.cape}${item === VIKING ? ' ' + PILOT_FIT[portrait] : ''}
+For this character: ${hat ? b.hat : b.cape}${item === VIKING ? ' ' + PILOT_FIT[portrait.replace(/girl$/, 'boy')] : ''}
 
 The piece: ${LOOK[item]}. Repaint it from the character's own viewpoint: the character is turned to the viewer's right and seen at eye level, so the middle of the piece is right of center and its far side is shorter. ${hat ? 'The inside of the hat is hidden.' : 'Most of the cape hangs behind the body and shows on both sides; only the collar and shoulders are in front.'} Do not paste the second image.
 
@@ -85,7 +92,7 @@ const PIECE = { headwear: 'object', back: 'object', companion: 'object', artifac
 export const QUEUE: readonly Job[] = [
   ...PILOTS.map(p => equipped(1, 'P1 Viking helmet', p, VIKING, 'headwear')),
   ...HATS.flatMap(h => PILOTS.map(p => equipped(2, `P2 ${rows.get(h)!.name}`, p, h, 'headwear'))),
-  ...PILOTS.map(p => equipped(2, 'P2 Viking helmet, girl portraits', p.replace(/boy$/, 'girl'), VIKING, 'headwear', false, 'The repaint area is measured after the pilot is approved. Boy and girl portraits cannot share a painting.')),
+  ...Object.keys(GIRL).map(p => equipped(2, 'P2 Viking helmet, girl portraits', p, VIKING, 'headwear', true, 'Wait for the pilot decision. Boy and girl portraits cannot share a painting.')),
   ...['item-cape-of-the-overachiever', 'item-cape-of-unnecessary-flourish'].flatMap(c => PILOTS.map(p => equipped(3, `P3 ${rows.get(c)!.name}`, p, c, 'back'))),
   ...Object.entries(PLACES).map(([id, subject]) => object({ name: id + '-wide', item: id, itemName: rows.get(id)!.name, rarity: rows.get(id)!.rarity ?? 'common', priority: 4, batch: 'P4 Wide backgrounds', kind: 'background', subject, reference: id, note: 'Optional. The approved square painting stays in use until the large character page is taught to use a wide one.' })),
   ...EXPANSIONS.flatMap(e => [

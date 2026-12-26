@@ -13,6 +13,7 @@ import { EXPANSIONS } from '../../src/lib/collections/seasonal.ts'
 import { PORTRAIT_IDS } from '../../src/lib/art/production/compat.ts'
 import { QUEUE, jobOf, statusOf, type Entry } from '../../src/lib/art/production/queue.ts'
 import { EQUIPPED, type EquippedArt } from '../../src/lib/art/stage/equipped.ts'
+import { CHOICES, type Decision, type Reviewed } from '../../src/lib/art/production/boards.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../..'), WORK = process.env.ART_WORK ?? path.join(ROOT, 'art-production'), APP = path.join(WORK, 'app'), PUBLIC = path.join(ROOT, 'public')
 const MAX = 25 * 1024 * 1024, TYPES: Record<string, string> = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
@@ -43,6 +44,19 @@ export function stagedArt(all: Record<string, Entry & { files?: Record<string, s
   }
   return out
 }
+/** The review of all collectibles (scripts/premium/art-audit.py), with only those proposals whose picture is really there. */
+const reviewed = () => { const a = json<{ items: Reviewed[]; portraits?: Reviewed[] }>('audit.json', { items: [] }); return [...a.items, ...a.portraits ?? []].map(({ proposal, ...r }): Reviewed => ({ ...r, ...(proposal && /^[a-z0-9-]+\.webp$/.test(proposal.file) && inside(path.join(WORK, 'proposals'), proposal.file) ? { proposal } : {}) })) }
+const decisions = () => json<Record<string, Decision>>('decisions.json', {})
+/** Writes down an answer about a proposal. It never touches the game: a yes is a note for the person who makes the change. */
+function decide(ids: string[], choice: string, by: string, note: string) {
+  const known = new Set(reviewed().filter(r => r.proposal).map(r => r.id)), who = by.trim().slice(0, 40), why = note.trim().slice(0, 300)
+  if (!Object.hasOwn(CHOICES, choice) || !ids.length || ids.some(i => !known.has(i))) return { ok: false, text: 'Unknown choice or picture.' }
+  if (!who) return { ok: false, text: 'Write who decides.' }
+  const all = { ...decisions() }, at = new Date().toISOString().slice(0, 16) + 'Z'
+  for (const i of ids) all[i] = { choice: choice as Decision['choice'], by: who, ...(why ? { note: why } : {}), at }
+  const f = path.join(WORK, 'decisions.json'); writeFileSync(f + '.new', JSON.stringify(Object.fromEntries(Object.entries(all).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); renameSync(f + '.new', f)
+  return { ok: true, text: `Saved for ${ids.length} ${ids.length === 1 ? 'picture' : 'pictures'}. The game was not changed.` }
+}
 const art = (id: string) => { const f = `art/crawl/${id}.webp`, x = webpFacts(path.join(PUBLIC, f)); return x && { ...x, file: `public/${f}`, thumb: existsSync(path.join(PUBLIC, `art/crawl/t/${id}.webp`)) } }
 export function data() {
   const all = saved()
@@ -51,7 +65,7 @@ export function data() {
     portraits: PORTRAIT_IDS.map(id => ({ id, facts: art(id) })),
     seasons: EXPANSIONS.map(e => ({ key: e.key, name: e.name, image: `/art/crawl/season-${e.key}.webp`, concepts: e.concepts })),
     jobs: QUEUE.map(j => ({ ...j, state: current(j.name, statusOf(j, all)), look: existsSync(path.join(WORK, 'staging', j.name, 'look.jpg')) })),
-    staged: stagedArt(all), report: json<unknown>('reports/validation.json', null),
+    staged: stagedArt(all), report: json<unknown>('reports/validation.json', null), reviewed: reviewed(), decisions: decisions(),
   }
 }
 
@@ -69,6 +83,7 @@ function inside(base: string, rel: string) {
 function find(p: string) {
   if (p.startsWith('/app/')) return inside(APP, p.slice(5))
   if (p.startsWith('/look/')) { const n = p.slice(6).replace(/\.jpg$/, ''); return jobOf(n) ? inside(path.join(WORK, 'staging', n), 'look.jpg') : null }
+  if (p.startsWith('/proposals/')) return inside(path.join(WORK, 'proposals'), p.slice(11))
   if (p.startsWith('/art/equipped/')) for (const [n, e] of Object.entries(saved())) if (e.files && Object.hasOwn(e.files, p.slice(5)) && !e.integrated && ['validated', 'approved'].includes(e.status)) { const f = inside(path.join(WORK, 'staging', n), p); if (f) return f }
   return p.startsWith('/art/') ? inside(path.join(PUBLIC, 'art'), p.slice(5)) : null
 }
@@ -115,6 +130,10 @@ export async function start({ port = 4040, app = true } = {}) {
         const name = url.searchParams.get('name') ?? ''
         if (!jobOf(name)) return reply(res, 400, { ok: false, text: `“${name.slice(0, 120)}” is not a file name from the queue. Rename the file exactly as shown.` })
         const b = await body(req, MAX), f = path.join(WORK, 'inbox', name + '.png'); writeFileSync(f + '.new', b); renameSync(f + '.new', f); return reply(res, 200, { ok: true, text: 'Saved' })
+      }
+      if (p === '/decide') {
+        const q = JSON.parse((await body(req, 20_000)).toString()) as { ids?: unknown; choice?: unknown; by?: unknown; note?: unknown }, r = decide(Array.isArray(q.ids) ? q.ids.map(String).slice(0, 200) : [], String(q.choice), String(q.by ?? ''), String(q.note ?? ''))
+        return reply(res, r.ok ? 200 : 400, r)
       }
       if (p === '/run') {
         const q = JSON.parse((await body(req, 20_000)).toString()) as { do?: unknown; names?: unknown; by?: unknown; why?: unknown; accept?: unknown }, names = Array.isArray(q.names) ? q.names.map(String) : []

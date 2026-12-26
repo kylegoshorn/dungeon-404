@@ -10,7 +10,7 @@ It is not part of the website. It has no database and no student data, it can on
 Open a **new** Terminal window and paste:
 
 ```bash
-cd ~/dungeon-404 && git fetch origin && git checkout --detach origin/feature/art-production-and-launch-polish && npm ci
+cd ~/dungeon-404 && git fetch origin && git checkout --detach origin/feature/premium-art-production-marathon && npm ci
 python3 -m venv ~/.d404-art && ~/.d404-art/bin/pip install pillow numpy
 ```
 It needs Node 22. If Git says you have local changes, stop and ask. Do not overwrite your artwork.
@@ -21,14 +21,29 @@ cd ~/dungeon-404 && PYTHON=~/.d404-art/bin/python3 npm run art:center
 ```
 Open **http://127.0.0.1:4040**. Press Control-C in Terminal to stop.
 
-## The five tabs
+## The six tabs
 | Tab | What it does |
 |---|---|
+| **Review boards** | **Start here.** Everything that waits for your decision, side by side. See below |
 | **Make artwork** | Every planned picture with its prompt, exact file name, size and status. Add finished pictures here, check them, compare before and after, approve or send back. |
 | **Catalog** | All 177 collectibles, with search and filters for category and rarity, file name, size and transparency. |
 | **Characters** | All 96 portraits, with filters for race and appearance, and what each can wear. |
 | **Preview gallery** | Any character with any equipment, frame, companion, background, aura and platform, beside the original. |
 | **Last check** | The full report of the last import. |
+
+## Review boards
+| Board | What you see | Your decision |
+|---|---|---|
+| **Waiting for your yes** | Paintings that passed the checks, before and after | Approve or send back, one or several at once. Nothing is selected for you |
+| Helmet pilot | The four helmets, without and with, and the later Slime outfits | Look only |
+| Characters by rarity | Every body family, boy and girl, in a common, rare, epic and legendary look | Look only |
+| Rarity side by side | The same kind of item in every rarity. Hide the colors to see whether the craft alone tells them apart | Look only |
+| Better item pictures | Every proposal beside the picture in the game | Yes, no or later, with a note |
+| Planned seasons | Palette, materials, signature pieces, companion, stage and prompts of the five hidden seasons | Look only |
+| Loot moments | Seven ideas for the reward moment | Look only |
+
+- **Approve** on the first board does the same as the importer's `approve`: it writes your name and the time. The game does not change until the painting is integrated.
+- **Yes** on "Better item pictures" is written to `art-production/decisions.json` and nothing else happens. Claude reads it for the next step.
 
 ## Statuses
 | Status | Meaning |

@@ -1,0 +1,3050 @@
+{
+ "about": "Written by scripts/premium/art-audit.py. Proposals only: nothing here changes the game.",
+ "items": [
+  {
+   "id": "item-helmet-of-selective-hearing",
+   "name": "Helmet of Selective Hearing",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "uncommon",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 69 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 70.3,
+    "fill": 0.69,
+    "detail": 19.3,
+    "outline": 0.23
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-helmet-of-selective-hearing.webp",
+    "size": 591
+   }
+  },
+  {
+   "id": "item-traffic-cone-of-authority",
+   "name": "Traffic Cone of Authority",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "common",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 75 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 50.4,
+    "fill": 0.75,
+    "detail": 11.5,
+    "outline": 0.01
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-traffic-cone-of-authority.webp",
+    "size": 646
+   }
+  },
+  {
+   "id": "item-propeller-cap-of-lift",
+   "name": "Propeller Cap of Mild Lift",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "common",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 65 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 49.6,
+    "fill": 0.65,
+    "detail": 9.8,
+    "outline": 0.25
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-propeller-cap-of-lift.webp",
+    "size": 556
+   }
+  },
+  {
+   "id": "item-wizard-hat-of-questionable-origin",
+   "name": "Wizard Hat of Questionable Origin",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "rare",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 70 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 46.5,
+    "fill": 0.7,
+    "detail": 21.2,
+    "outline": 0.29
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-wizard-hat-of-questionable-origin.webp",
+    "size": 593
+   }
+  },
+  {
+   "id": "item-top-hat-of-corporate-formality",
+   "name": "Top Hat of Corporate Formality",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "uncommon",
+   "verdict": "first",
+   "why": "Large even black areas. Silk nap, a satin band and an engraved buckle.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 15.5,
+    "fill": 0.94,
+    "detail": 6.5,
+    "outline": 1.0
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "item-crown-of-temporary-royalty",
+   "name": "Crown of Temporary Royalty",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 30.7,
+    "fill": 0.94,
+    "detail": 20.4,
+    "outline": 0.38
+   }
+  },
+  {
+   "id": "item-beanie-of-cozy-focus",
+   "name": "Beanie of Cozy Focus",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 26.3,
+    "fill": 0.94,
+    "detail": 11.4,
+    "outline": 0.83
+   }
+  },
+  {
+   "id": "item-backwards-cap-of-confidence",
+   "name": "Backwards Cap of Confidence",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 16.1,
+    "fill": 0.95,
+    "detail": 7.3,
+    "outline": 0.96
+   }
+  },
+  {
+   "id": "item-goggles-of-overprotection",
+   "name": "Goggles of Overprotection",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 21.8,
+    "fill": 0.94,
+    "detail": 17.5,
+    "outline": 0.87
+   }
+  },
+  {
+   "id": "item-hard-hat-of-ongoing-construction",
+   "name": "Hard Hat of Ongoing Construction",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 22.6,
+    "fill": 0.94,
+    "detail": 11.2,
+    "outline": 0.39
+   }
+  },
+  {
+   "id": "item-headphones-of-focus",
+   "name": "Noise-Canceling Headphones of Focus",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 31.3,
+    "fill": 0.87,
+    "detail": 15.5,
+    "outline": 0.91
+   }
+  },
+  {
+   "id": "item-tiara-of-tech-support",
+   "name": "Tiara of Tech Support",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 61.4,
+    "fill": 0.88,
+    "detail": 30.1,
+    "outline": 0.21
+   }
+  },
+  {
+   "id": "item-chef-hat-of-flavor-text",
+   "name": "Chef Hat of Flavor Text",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "uncommon",
+   "verdict": "later",
+   "why": "Smooth white folds. Linen weave, a stitched band and flour marks.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 16.1,
+    "fill": 0.94,
+    "detail": 6.7,
+    "outline": 0.01
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "item-antenna-headband-of-signal",
+   "name": "Antenna Headband of Reception",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 43.7,
+    "fill": 0.89,
+    "detail": 10.2,
+    "outline": 0.62
+   }
+  },
+  {
+   "id": "item-viking-helmet-of-indoor-voice",
+   "name": "Viking Helmet of Indoor Voice",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 21.0,
+    "fill": 0.94,
+    "detail": 14.2,
+    "outline": 0.97
+   }
+  },
+  {
+   "id": "item-party-hat-of-scheduled-fun",
+   "name": "Party Hat of Scheduled Fun",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Flat paper cone. Printed foil and a frayed pom-pom.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 16.7,
+    "fill": 0.94,
+    "detail": 8.0,
+    "outline": 0.52
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "item-halo-of-turned-in-homework",
+   "name": "Halo of Turned-In Homework",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 42.3,
+    "fill": 0.86,
+    "detail": 12.6,
+    "outline": 0.0
+   }
+  },
+  {
+   "id": "item-astronaut-helmet-of-deep-space",
+   "name": "Astronaut Helmet of Deep Space",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 27.9,
+    "fill": 0.94,
+    "detail": 16.8,
+    "outline": 0.62
+   }
+  },
+  {
+   "id": "item-pirate-hat-of-legal-sailing",
+   "name": "Pirate Hat of Fully Legal Sailing",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 16.6,
+    "fill": 0.94,
+    "detail": 9.3,
+    "outline": 0.9
+   }
+  },
+  {
+   "id": "item-flaming-helmet-of-enthusiasm",
+   "name": "Helmet of Unstoppable Enthusiasm",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "legendary",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 27.8,
+    "fill": 0.94,
+    "detail": 16.7,
+    "outline": 0.7
+   }
+  },
+  {
+   "id": "item-propeller-crown-of-ascension",
+   "name": "Propeller Crown of Ascension",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "legendary",
+   "verdict": "later",
+   "why": "Legendary: strong idea, thin propeller. Heavier brass gearing.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 29.6,
+    "fill": 0.94,
+    "detail": 15.4,
+    "outline": 0.7
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "item-the-thinking-cap",
+   "name": "The Original Thinking Cap",
+   "kind": "item",
+   "slot": "headwear",
+   "rarity": "mythic",
+   "verdict": "first",
+   "why": "Mythic, but a pink party-shop hat with a light bulb. The most valuable hat should look like one: midnight velvet, brass clockwork, a living bulb.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 33.3,
+    "fill": 0.92,
+    "detail": 11.2,
+    "outline": 0.52
+   },
+   "craft": "A shape nothing else in the game has, precious or impossible material, and light that falls on the object from within."
+  },
+  {
+   "id": "item-socks-of-mild-inconvenience",
+   "name": "Socks of Mild Inconvenience",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 32.6,
+    "fill": 0.95,
+    "detail": 12.7,
+    "outline": 0.64
+   }
+  },
+  {
+   "id": "item-backpack-of-questionable-organization",
+   "name": "Backpack of Questionable Organization",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "uncommon",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 74 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 84.3,
+    "fill": 0.74,
+    "detail": 17.1,
+    "outline": 0.32
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-backpack-of-questionable-organization.webp",
+    "size": 629
+   }
+  },
+  {
+   "id": "item-official-redundancy-badge",
+   "name": "Official Department of Redundancy Badge",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "uncommon",
+   "verdict": "first",
+   "why": "Flat red square. Enamel over stamped metal, worn corners, two raised stars.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 15.1,
+    "fill": 0.94,
+    "detail": 10.3,
+    "outline": 0.32
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "item-bow-tie-of-presentation-day",
+   "name": "Bow Tie of Presentation Day",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "common",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 72 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 55.1,
+    "fill": 0.72,
+    "detail": 14.7,
+    "outline": 0.36
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-bow-tie-of-presentation-day.webp",
+    "size": 618
+   }
+  },
+  {
+   "id": "item-scarf-of-dramatic-wind",
+   "name": "Scarf of Dramatic Wind",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 29.8,
+    "fill": 0.95,
+    "detail": 13.1,
+    "outline": 0.5
+   }
+  },
+  {
+   "id": "item-cape-of-unnecessary-flourish",
+   "name": "Cape of Unnecessary Flourish",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 64.4,
+    "fill": 0.84,
+    "detail": 14.3,
+    "outline": 0.07
+   }
+  },
+  {
+   "id": "item-medal-of-participation-plus",
+   "name": "Medal of Participation Plus",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 20.7,
+    "fill": 0.94,
+    "detail": 17.0,
+    "outline": 0.7
+   }
+  },
+  {
+   "id": "item-amulet-of-semi-protection",
+   "name": "Amulet of Semi-Protection",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 24.7,
+    "fill": 0.93,
+    "detail": 24.7,
+    "outline": 0.62
+   }
+  },
+  {
+   "id": "item-wristwatch-of-almost-on-time",
+   "name": "Wristwatch of Almost On Time",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 26.0,
+    "fill": 0.94,
+    "detail": 18.9,
+    "outline": 0.71
+   }
+  },
+  {
+   "id": "item-lanyard-of-visitor-access",
+   "name": "Lanyard of Visitor Access",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Large blank white card. A worn pass with a stamped hologram, no readable text.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 23.5,
+    "fill": 0.95,
+    "detail": 3.6,
+    "outline": 0.57
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "item-glasses-of-reading-the-manual",
+   "name": "Glasses of Reading the Manual",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 24.4,
+    "fill": 0.94,
+    "detail": 12.5,
+    "outline": 0.46
+   }
+  },
+  {
+   "id": "item-fanny-pack-of-preparedness",
+   "name": "Fanny Pack of Total Preparedness",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 28.0,
+    "fill": 0.94,
+    "detail": 16.5,
+    "outline": 0.59
+   }
+  },
+  {
+   "id": "item-friendship-bracelet-of-teamwork",
+   "name": "Friendship Bracelet of Teamwork",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 34.7,
+    "fill": 0.94,
+    "detail": 20.4,
+    "outline": 0.27
+   }
+  },
+  {
+   "id": "item-monocle-of-sudden-sophistication",
+   "name": "Monocle of Sudden Sophistication",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "rare",
+   "verdict": "later",
+   "why": "The glass is an empty grey disc. A real reflection.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 33.1,
+    "fill": 0.93,
+    "detail": 23.0,
+    "outline": 0.35
+   },
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+  },
+  {
+   "id": "item-sunglasses-of-being-unbothered",
+   "name": "Sunglasses of Being Unbothered",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 13.1,
+    "fill": 0.94,
+    "detail": 10.7,
+    "outline": 0.91
+   }
+  },
+  {
+   "id": "item-pocket-protector-of-the-ancients",
+   "name": "Pocket Protector of the Ancients",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 18.8,
+    "fill": 0.94,
+    "detail": 13.5,
+    "outline": 0.16
+   }
+  },
+  {
+   "id": "item-cape-of-the-overachiever",
+   "name": "Cape of the Overachiever",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "epic",
+   "verdict": "first",
+   "why": "Epic, but one flat yellow surface. Heavy gold brocade, embroidered border, sculpted shoulder clasps.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 19.0,
+    "fill": 0.95,
+    "detail": 6.8,
+    "outline": 0.28
+   },
+   "craft": "Rich material, layered shape and a light source inside the object itself."
+  },
+  {
+   "id": "item-necklace-of-the-semicolon",
+   "name": "Pendant of the Proper Semicolon",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "epic",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 79 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 43.0,
+    "fill": 0.79,
+    "detail": 23.7,
+    "outline": 0.1
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-necklace-of-the-semicolon.webp",
+    "size": 673
+   }
+  },
+  {
+   "id": "item-badge-of-hall-pass-mastery",
+   "name": "Badge of Hall Pass Mastery",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 25.4,
+    "fill": 0.94,
+    "detail": 16.2,
+    "outline": 0.63
+   }
+  },
+  {
+   "id": "item-gauntlets-of-gentle-typing",
+   "name": "Gauntlets of Gentle Typing",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "epic",
+   "verdict": "later",
+   "why": "Epic, but mostly plain brown leather. Metal knuckle plates like small keys, without letters.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 34.9,
+    "fill": 0.94,
+    "detail": 15.9,
+    "outline": 0.87
+   },
+   "craft": "Rich material, layered shape and a light source inside the object itself."
+  },
+  {
+   "id": "item-employee-of-the-minute-pin",
+   "name": "Employee of the Minute Pin",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 34.7,
+    "fill": 0.95,
+    "detail": 24.3,
+    "outline": 0.55
+   }
+  },
+  {
+   "id": "item-bowtie-of-the-executive",
+   "name": "Bow Tie of the Executive Suite",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "legendary",
+   "verdict": "first",
+   "why": "Legendary, but reads as a plain bow tie with one stone. Velvet with raised gold filigree and a sculpted gold knot.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 17.8,
+    "fill": 0.94,
+    "detail": 11.7,
+    "outline": 0.75
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "item-scarf-of-infinite-length",
+   "name": "Scarf of Infinite Length",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "legendary",
+   "verdict": "first",
+   "why": "Legendary, but the same knitted scarf as the uncommon one in purple. It should visibly have no end: a loop of star-lit yarn.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 35.8,
+    "fill": 0.94,
+    "detail": 12.7,
+    "outline": 0.77
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "item-the-golden-lanyard",
+   "name": "The Golden Lanyard",
+   "kind": "item",
+   "slot": "accessory",
+   "rarity": "mythic",
+   "verdict": "later",
+   "why": "Mythic, but the same shape as the common lanyard in gold. Woven gold thread and a sculpted seal instead of a blank card.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 57.4,
+    "fill": 0.9,
+    "detail": 8.6,
+    "outline": 0.03
+   },
+   "craft": "A shape nothing else in the game has, precious or impossible material, and light that falls on the object from within."
+  },
+  {
+   "id": "item-chromebook-of-eternal-loading",
+   "name": "Chromebook of Eternal Loading",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 18.7,
+    "fill": 0.94,
+    "detail": 11.4,
+    "outline": 0.88
+   }
+  },
+  {
+   "id": "item-duct-tape-of-questionable-engineering",
+   "name": "Duct Tape of Questionable Engineering",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 58 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 51.9,
+    "fill": 0.58,
+    "detail": 14.1,
+    "outline": 0.02
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-duct-tape-of-questionable-engineering.webp",
+    "size": 493
+   }
+  },
+  {
+   "id": "item-spoon-of-unnecessary-power",
+   "name": "Spoon of Unnecessary Power",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "rare",
+   "verdict": "later",
+   "why": "Good stone, plain bowl. Engraved bowl and a stronger blue light.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 16.3,
+    "fill": 0.94,
+    "detail": 20.4,
+    "outline": 0.6
+   },
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+  },
+  {
+   "id": "item-legendary-pencil-of-finding",
+   "name": "Legendary Pencil of Finding",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "legendary",
+   "verdict": "later",
+   "why": "Legendary: strong idea, simple body. Deeper carving and a gem at the ferrule.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 42.3,
+    "fill": 0.88,
+    "detail": 16.1,
+    "outline": 0.04
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "item-calculator-of-emotional-support",
+   "name": "Calculator of Emotional Support",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 73 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 61.1,
+    "fill": 0.73,
+    "detail": 21.2,
+    "outline": 0.1
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-calculator-of-emotional-support.webp",
+    "size": 624
+   }
+  },
+  {
+   "id": "item-keyboard-of-unreasonable-confidence",
+   "name": "Keyboard of Unreasonable Confidence",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 21.4,
+    "fill": 0.94,
+    "detail": 21.8,
+    "outline": 0.69
+   }
+  },
+  {
+   "id": "item-usb-cable-of-incorrect-orientation",
+   "name": "USB Cable of Incorrect Orientation",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "rare",
+   "verdict": "later",
+   "why": "Thin at small size. A thicker braid and a brass plug.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 37.7,
+    "fill": 0.94,
+    "detail": 17.8,
+    "outline": 0.8
+   },
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+  },
+  {
+   "id": "item-stapler-of-binding-agreements",
+   "name": "Stapler of Binding Agreements",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 21.1,
+    "fill": 0.94,
+    "detail": 14.8,
+    "outline": 0.95
+   }
+  },
+  {
+   "id": "item-mop-of-cosmic-cleanliness",
+   "name": "Mop of Cosmic Cleanliness",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 19.4,
+    "fill": 0.94,
+    "detail": 15.6,
+    "outline": 0.65
+   }
+  },
+  {
+   "id": "item-magnifying-glass-of-obvious-clues",
+   "name": "Magnifying Glass of Obvious Clues",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 34.5,
+    "fill": 0.94,
+    "detail": 21.6,
+    "outline": 0.58
+   }
+  },
+  {
+   "id": "item-flask-of-mystery-juice",
+   "name": "Flask of Mystery Juice",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 16.8,
+    "fill": 0.94,
+    "detail": 11.7,
+    "outline": 0.09
+   }
+  },
+  {
+   "id": "item-spatula-of-breakfast-justice",
+   "name": "Spatula of Breakfast Justice",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 20.4,
+    "fill": 0.94,
+    "detail": 16.0,
+    "outline": 0.64
+   }
+  },
+  {
+   "id": "item-clipboard-of-perceived-authority",
+   "name": "Clipboard of Perceived Authority",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Large empty page. Leather board and a forged clip.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 17.9,
+    "fill": 0.94,
+    "detail": 8.8,
+    "outline": 0.87
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "item-wand-of-minor-inconvenience",
+   "name": "Wand of Minor Inconvenience",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 43.7,
+    "fill": 0.91,
+    "detail": 15.1,
+    "outline": 0.57
+   }
+  },
+  {
+   "id": "item-broom-of-quick-cleanup",
+   "name": "Broom of Quick Cleanup",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 22.7,
+    "fill": 0.94,
+    "detail": 17.4,
+    "outline": 0.67
+   }
+  },
+  {
+   "id": "item-remote-of-universal-pause",
+   "name": "Remote of Universal Pause",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 24.8,
+    "fill": 0.94,
+    "detail": 16.2,
+    "outline": 0.91
+   }
+  },
+  {
+   "id": "item-megaphone-of-indoor-announcements",
+   "name": "Megaphone of Indoor Announcements",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 23.1,
+    "fill": 0.95,
+    "detail": 11.3,
+    "outline": 0.85
+   }
+  },
+  {
+   "id": "item-phone-of-unanswered-calls",
+   "name": "Phone of Unanswered Calls",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Even red surface. Aged bakelite and brass rings.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 20.1,
+    "fill": 0.95,
+    "detail": 11.0,
+    "outline": 0.89
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "item-floppy-disk-of-ancient-saves",
+   "name": "Floppy Disk of Ancient Saves",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "rare",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 70 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 66.1,
+    "fill": 0.7,
+    "detail": 13.2,
+    "outline": 0.2
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-floppy-disk-of-ancient-saves.webp",
+    "size": 596
+   }
+  },
+  {
+   "id": "item-battery-pack-of-last-percent",
+   "name": "Battery Pack of the Last 1%",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 24.3,
+    "fill": 0.94,
+    "detail": 13.4,
+    "outline": 0.95
+   }
+  },
+  {
+   "id": "item-paperclip-of-infinite-uses",
+   "name": "Paperclip of Infinite Uses",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "later",
+   "why": "Thin at small size. A heavier forged wire.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 64.0,
+    "fill": 0.9,
+    "detail": 26.2,
+    "outline": 0.21
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "item-rubber-band-of-elastic-deadlines",
+   "name": "Rubber Band of Elastic Deadlines",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "common",
+   "verdict": "later",
+   "why": "One flat red loop. Stretched rubber with stress marks.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 40.3,
+    "fill": 0.94,
+    "detail": 11.0,
+    "outline": 0.69
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "item-sword-of-refactoring",
+   "name": "Sword of Refactoring",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 39.0,
+    "fill": 0.94,
+    "detail": 15.9,
+    "outline": 0.48
+   }
+  },
+  {
+   "id": "item-gavel-of-the-committee",
+   "name": "Gavel of the Conditional Committee",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "epic",
+   "verdict": "first",
+   "why": "Epic, but an ordinary wooden gavel. Dark carved wood, a banded gold head, engraved seal.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 23.3,
+    "fill": 0.94,
+    "detail": 12.2,
+    "outline": 0.98
+   },
+   "craft": "Rich material, layered shape and a light source inside the object itself."
+  },
+  {
+   "id": "item-chip-of-overclocked-thinking",
+   "name": "Chip of Overclocked Thinking",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 68.7,
+    "fill": 0.92,
+    "detail": 20.3,
+    "outline": 0.45
+   }
+  },
+  {
+   "id": "item-envelope-of-good-news",
+   "name": "Envelope of Good News",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "uncommon",
+   "verdict": "later",
+   "why": "Flat paper and simple rays. Laid paper, a deep wax seal, light from inside the flap.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 42.2,
+    "fill": 0.91,
+    "detail": 8.3,
+    "outline": 0.0
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "item-rocket-of-rapid-progress",
+   "name": "Pocket Rocket of Rapid Progress",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "legendary",
+   "verdict": "first",
+   "why": "Legendary, but a toy rocket. Polished enamel, brass ribs, a jewel porthole, a sculpted flame.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 28.5,
+    "fill": 0.91,
+    "detail": 11.6,
+    "outline": 0.66
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "item-laptop-of-zero-updates",
+   "name": "Laptop of Zero Pending Updates",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "legendary",
+   "verdict": "first",
+   "why": "Legendary, but less impressive than the uncommon Chromebook. Ivory and gold case, engraved lid, a calm green light.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 21.2,
+    "fill": 0.94,
+    "detail": 17.9,
+    "outline": 0.19
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "item-magnifier-of-the-final-bug",
+   "name": "Magnifier of the Final Bug",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 36.7,
+    "fill": 0.92,
+    "detail": 24.7,
+    "outline": 0.33
+   }
+  },
+  {
+   "id": "item-the-universal-adapter",
+   "name": "The Universal Adapter",
+   "kind": "item",
+   "slot": "tool",
+   "rarity": "mythic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 35.7,
+    "fill": 0.94,
+    "detail": 19.8,
+    "outline": 0.5
+   }
+  },
+  {
+   "id": "item-the-sacred-chicken-nugget",
+   "name": "The Sacred Chicken Nugget",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "mythic",
+   "verdict": "later",
+   "why": "Mythic joke that works; the cushion could be richer velvet.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 47.9,
+    "fill": 0.9,
+    "detail": 9.5,
+    "outline": 0.32
+   },
+   "craft": "A shape nothing else in the game has, precious or impossible material, and light that falls on the object from within."
+  },
+  {
+   "id": "item-the-missing-semicolon",
+   "name": "The Missing Semicolon",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 35.6,
+    "fill": 0.85,
+    "detail": 15.5,
+    "outline": 0.13
+   }
+  },
+  {
+   "id": "item-coffee-mug-of-absolutely-no-coffee",
+   "name": "Coffee Mug of Absolutely No Coffee",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "uncommon",
+   "verdict": "first",
+   "why": "The flattest painting of all (surface detail 2.8). Glazed stoneware with drips, a chip and a used spoon ring.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 17.4,
+    "fill": 0.94,
+    "detail": 4.9,
+    "outline": 0.54
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "item-certificate-of-questionable-qualifications",
+   "name": "Certificate of Questionable Qualifications",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 21.5,
+    "fill": 0.94,
+    "detail": 10.2,
+    "outline": 0.31
+   }
+  },
+  {
+   "id": "item-rubber-duck-of-infinite-wisdom",
+   "name": "Rubber Duck of Infinite Wisdom",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "epic",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 61 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 38.7,
+    "fill": 0.61,
+    "detail": 10.9,
+    "outline": 0.01
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "item-rubber-duck-of-infinite-wisdom.webp",
+    "size": 519
+   }
+  },
+  {
+   "id": "item-orb-of-mild-foresight",
+   "name": "Orb of Mild Foresight",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 41.9,
+    "fill": 0.9,
+    "detail": 9.9,
+    "outline": 0.34
+   }
+  },
+  {
+   "id": "item-gem-of-uncommon-sense",
+   "name": "Gem of Uncommon Sense",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 53.3,
+    "fill": 0.85,
+    "detail": 9.4,
+    "outline": 0.18
+   }
+  },
+  {
+   "id": "item-trophy-of-adequate-performance",
+   "name": "Trophy of Adequate Performance",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Good shape, even grey. Tarnish and a dented cup.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 27.5,
+    "fill": 0.95,
+    "detail": 14.2,
+    "outline": 0.61
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "item-dice-of-predetermined-outcomes",
+   "name": "Dice of Predetermined Outcomes",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 22.3,
+    "fill": 0.94,
+    "detail": 12.1,
+    "outline": 0.85
+   }
+  },
+  {
+   "id": "item-cookie-of-the-break-room",
+   "name": "Cookie of the Break Room",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 29.7,
+    "fill": 0.94,
+    "detail": 10.1,
+    "outline": 0.62
+   }
+  },
+  {
+   "id": "item-banana-for-scale",
+   "name": "Banana for Scale",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Very smooth. Freckles and a small brass measuring tag.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 16.7,
+    "fill": 0.94,
+    "detail": 4.3,
+    "outline": 0.09
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "item-the-copper-keycard",
+   "name": "Copper Keycard Replica",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 26.3,
+    "fill": 0.94,
+    "detail": 19.7,
+    "outline": 0.64
+   }
+  },
+  {
+   "id": "item-cube-of-compressed-files",
+   "name": "Cube of Compressed Files",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 48.0,
+    "fill": 0.86,
+    "detail": 12.4,
+    "outline": 0.0
+   }
+  },
+  {
+   "id": "item-star-of-gold-sticker",
+   "name": "Gold Star of Excellent Work",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "uncommon",
+   "verdict": "first",
+   "why": "A single flat gold shape. Embossed foil with a peeling corner and tiny scratches.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 51.1,
+    "fill": 0.92,
+    "detail": 8.7,
+    "outline": 0.03
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "item-houseplant-of-the-office",
+   "name": "Houseplant of the Office",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 29.8,
+    "fill": 0.94,
+    "detail": 10.7,
+    "outline": 0.49
+   }
+  },
+  {
+   "id": "item-bolt-in-a-bottle",
+   "name": "Lightning Bolt in a Bottle",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 24.5,
+    "fill": 0.95,
+    "detail": 14.2,
+    "outline": 0.12
+   }
+  },
+  {
+   "id": "item-disc-of-the-ancient-installer",
+   "name": "Disc of the Ancient Installer",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 32.3,
+    "fill": 0.94,
+    "detail": 9.8,
+    "outline": 0.01
+   }
+  },
+  {
+   "id": "item-pizza-slice-of-friday",
+   "name": "Friday Pizza Slice",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 40.7,
+    "fill": 0.95,
+    "detail": 14.5,
+    "outline": 0.32
+   }
+  },
+  {
+   "id": "item-sandwich-of-the-long-meeting",
+   "name": "Sandwich of the Long Meeting",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 28.3,
+    "fill": 0.94,
+    "detail": 13.4,
+    "outline": 0.41
+   }
+  },
+  {
+   "id": "item-toaster-of-prophecy",
+   "name": "Toaster of Prophecy",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "legendary",
+   "verdict": "later",
+   "why": "Legendary that looks like a normal toaster with a pattern. Engraved bronze plates and an oracle light.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 33.7,
+    "fill": 0.86,
+    "detail": 15.8,
+    "outline": 0.56
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "item-eye-of-the-hall-monitor",
+   "name": "Eye of the Hall Monitor",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "legendary",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 39.0,
+    "fill": 0.93,
+    "detail": 22.5,
+    "outline": 0.48
+   }
+  },
+  {
+   "id": "item-heart-of-the-dungeon",
+   "name": "Heart of the Dungeon",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "legendary",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 31.7,
+    "fill": 0.94,
+    "detail": 13.0,
+    "outline": 0.74
+   }
+  },
+  {
+   "id": "item-flag-of-floor-nine",
+   "name": "Flag of Floor Nine",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "epic",
+   "verdict": "first",
+   "why": "Epic, but an empty purple cloth. Heavy fringe, embroidered crest, a forged spear tip.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 23.0,
+    "fill": 0.94,
+    "detail": 8.7,
+    "outline": 0.78
+   },
+   "craft": "Rich material, layered shape and a light source inside the object itself."
+  },
+  {
+   "id": "item-the-first-commit",
+   "name": "The First Commit",
+   "kind": "item",
+   "slot": "artifact",
+   "rarity": "mythic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 60.9,
+    "fill": 0.9,
+    "detail": 13.3,
+    "outline": 0.33
+   }
+  },
+  {
+   "id": "comp-sir-sleeps-a-lot",
+   "name": "Sir Sleeps-a-Lot",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 60 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 49.2,
+    "fill": 0.6,
+    "detail": 20.3,
+    "outline": 0.07
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "comp-sir-sleeps-a-lot.webp",
+    "size": 510
+   }
+  },
+  {
+   "id": "comp-his-royal-starchness",
+   "name": "His Royal Starchness",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "later",
+   "why": "Legendary companion with a simple face and a flat body. Real potato skin, richer fur and gold.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 28.9,
+    "fill": 0.94,
+    "detail": 13.5,
+    "outline": 0.41
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "comp-emotionally-stable-capybara",
+   "name": "Gerald, the Emotionally Stable Capybara",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 67 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 46.5,
+    "fill": 0.67,
+    "detail": 8.2,
+    "outline": 0.15
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "comp-emotionally-stable-capybara.webp",
+    "size": 571
+   }
+  },
+  {
+   "id": "comp-wizard-duck",
+   "name": "Quackmire the Wise",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 73 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 56.9,
+    "fill": 0.73,
+    "detail": 17.5,
+    "outline": 0.07
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "comp-wizard-duck.webp",
+    "size": 622
+   }
+  },
+  {
+   "id": "comp-mini-monster-truck",
+   "name": "Lil' Crusher",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 36.5,
+    "fill": 0.94,
+    "detail": 17.5,
+    "outline": 0.66
+   }
+  },
+  {
+   "id": "comp-suspicious-toaster",
+   "name": "The Suspiciously Intelligent Toaster",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "later",
+   "why": "Drawn with an outline; brushed metal would match.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 30.1,
+    "fill": 0.94,
+    "detail": 15.3,
+    "outline": 0.67
+   },
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+  },
+  {
+   "id": "comp-briefcase-goose",
+   "name": "Margaret, Goose of Business",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "later",
+   "why": "Drawn with an outline; feather detail would match.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 25.2,
+    "fill": 0.94,
+    "detail": 11.5,
+    "outline": 0.23
+   },
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+  },
+  {
+   "id": "comp-outdated-robot",
+   "name": "Unit 0.9 (Needs Updating)",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 79 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 77.6,
+    "fill": 0.79,
+    "detail": 25.7,
+    "outline": 0.18
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "comp-outdated-robot.webp",
+    "size": 679
+   }
+  },
+  {
+   "id": "comp-cool-slime",
+   "name": "Slimothy",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 48 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 27.7,
+    "fill": 0.48,
+    "detail": 13.7,
+    "outline": 0.02
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "comp-cool-slime.webp",
+    "size": 411
+   }
+  },
+  {
+   "id": "comp-raccoon-accountant",
+   "name": "Bandit, CPA",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 34.5,
+    "fill": 0.94,
+    "detail": 16.4,
+    "outline": 0.73
+   }
+  },
+  {
+   "id": "comp-floating-keyboard",
+   "name": "Keys",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "later",
+   "why": "Drawn with an outline and thin wings.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 24.9,
+    "fill": 0.94,
+    "detail": 25.7,
+    "outline": 0.09
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "comp-nugget-buddy",
+   "name": "Nugget Jr.",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "later",
+   "why": "Drawn with an outline; softer light would match the painted companions.",
+   "facts": {
+    "width": 384,
+    "height": 384,
+    "kb": 21.6,
+    "fill": 0.94,
+    "detail": 8.3,
+    "outline": 0.35
+   },
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+  },
+  {
+   "id": "comp-dramatic-goldfish",
+   "name": "Bartholomew the Dramatic",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 34.1,
+    "fill": 0.94,
+    "detail": 13.8,
+    "outline": 0.0
+   }
+  },
+  {
+   "id": "comp-portal-to-nowhere",
+   "name": "The Portal to Nowhere",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 33.5,
+    "fill": 0.94,
+    "detail": 13.4,
+    "outline": 0.76
+   }
+  },
+  {
+   "id": "comp-ambitious-box",
+   "name": "Box With a Plan",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Drawn with an outline; cardboard texture would match.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 27.9,
+    "fill": 0.94,
+    "detail": 12.2,
+    "outline": 0.32
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "comp-houseplant-of-wisdom",
+   "name": "Fernando",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 40.5,
+    "fill": 0.94,
+    "detail": 13.4,
+    "outline": 0.48
+   }
+  },
+  {
+   "id": "comp-hardhat-pigeon",
+   "name": "Foreman Pidge",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 26.0,
+    "fill": 0.94,
+    "detail": 13.5,
+    "outline": 0.56
+   }
+  },
+  {
+   "id": "comp-buffering-caterpillar",
+   "name": "The Buffering Caterpillar",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "later",
+   "why": "Drawn with an outline; softer light would match.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 31.0,
+    "fill": 0.94,
+    "detail": 9.9,
+    "outline": 0.23
+   },
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+  },
+  {
+   "id": "comp-tiny-ufo",
+   "name": "Zorp",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "recrop",
+   "why": "Good painting, but it fills only 56 % of its picture. The same painting, moved closer.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 36.4,
+    "fill": 0.56,
+    "detail": 20.4,
+    "outline": 0.01
+   },
+   "proposal": {
+    "kind": "recrop",
+    "file": "comp-tiny-ufo.webp",
+    "size": 477
+   }
+  },
+  {
+   "id": "comp-pet-rock",
+   "name": "Dwayne the Pet Rock",
+   "kind": "companion",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "later",
+   "why": "Drawn with an outline; stone texture is already good.",
+   "facts": {
+    "width": 448,
+    "height": 448,
+    "kb": 32.8,
+    "fill": 0.94,
+    "detail": 8.6,
+    "outline": 0.55
+   },
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+  },
+  {
+   "id": "title-the-unproven",
+   "name": "The Unproven",
+   "kind": "title",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-freshly-spawned",
+   "name": "Freshly Spawned",
+   "kind": "title",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-tutorial-survivor",
+   "name": "Tutorial Survivor",
+   "kind": "title",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-hall-pass-holder",
+   "name": "Hall Pass Holder",
+   "kind": "title",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-professional-crawler",
+   "name": "Professional Crawler",
+   "kind": "title",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-debugger-in-training",
+   "name": "Debugger in Training",
+   "kind": "title",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-friend-of-the-duck",
+   "name": "Friend of the Duck",
+   "kind": "title",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-snack-diplomat",
+   "name": "Snack Diplomat",
+   "kind": "title",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-keeper-of-the-semicolon",
+   "name": "Keeper of the Semicolon",
+   "kind": "title",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-wi-fi-whisperer",
+   "name": "Wi-Fi Whisperer",
+   "kind": "title",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-certified-problem-solver",
+   "name": "Certified Problem Solver",
+   "kind": "title",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-loot-goblin-affectionate",
+   "name": "Loot Goblin (Affectionate)",
+   "kind": "title",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-floor-champion",
+   "name": "Floor Champion",
+   "kind": "title",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-the-unbothered",
+   "name": "The Unbothered",
+   "kind": "title",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-lord-of-the-loading-bar",
+   "name": "Lord of the Loading Bar",
+   "kind": "title",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-dungeon-celebrity",
+   "name": "Dungeon Celebrity",
+   "kind": "title",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-corporate-mystery",
+   "name": "Corporate Mystery",
+   "kind": "title",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-unexpected-protagonist",
+   "name": "Unexpected Protagonist",
+   "kind": "title",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-slayer-of-the-infinite-loop",
+   "name": "Slayer of the Infinite Loop",
+   "kind": "title",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-executive-of-vibes",
+   "name": "Executive of Vibes",
+   "kind": "title",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-legend-of-floor-nine",
+   "name": "Legend of Floor Nine",
+   "kind": "title",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-mythbuster-of-bugs",
+   "name": "Mythbuster of Bugs",
+   "kind": "title",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-the-chosen-crawler",
+   "name": "The Chosen Crawler",
+   "kind": "title",
+   "slot": null,
+   "rarity": "mythic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-sovereign-of-the-sacred-nugget",
+   "name": "Sovereign of the Sacred Nugget",
+   "kind": "title",
+   "slot": null,
+   "rarity": "mythic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-employee-of-the-minute",
+   "name": "Employee of the Minute",
+   "kind": "title",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-probably-qualified",
+   "name": "Probably Qualified",
+   "kind": "title",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-very-busy-crawler",
+   "name": "Very Busy Crawler",
+   "kind": "title",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-season-survivor",
+   "name": "Season Survivor",
+   "kind": "title",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-keyboard-warrior-polite",
+   "name": "Keyboard Warrior (Polite)",
+   "kind": "title",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "title-collector-of-curiosities",
+   "name": "Collector of Curiosities",
+   "kind": "title",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "text",
+   "why": "A title is text. It has no picture on purpose."
+  },
+  {
+   "id": "frame-standard-issue",
+   "name": "Standard Issue",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "The plain starter frame is drawn by the website. It is meant to look like nothing special."
+  },
+  {
+   "id": "frame-hazard-tape",
+   "name": "Hazard Tape",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 30.8,
+    "fill": 0.94,
+    "detail": 16.2,
+    "outline": 0.99
+   }
+  },
+  {
+   "id": "frame-chrome-bolts",
+   "name": "Chrome Bolts",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 20.6,
+    "fill": 0.94,
+    "detail": 14.9,
+    "outline": 0.79
+   }
+  },
+  {
+   "id": "frame-circuit-trace",
+   "name": "Circuit Trace",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "later",
+   "why": "Thin and dark at small size. Raised copper traces.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 26.6,
+    "fill": 0.94,
+    "detail": 22.4,
+    "outline": 0.92
+   },
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+  },
+  {
+   "id": "frame-slime-drip",
+   "name": "Slime Drip",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 44.6,
+    "fill": 0.98,
+    "detail": 11.6,
+    "outline": 0.16
+   }
+  },
+  {
+   "id": "frame-pixel-border",
+   "name": "Pixel Border",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 23.6,
+    "fill": 0.94,
+    "detail": 13.5,
+    "outline": 0.39
+   }
+  },
+  {
+   "id": "frame-neon-portal",
+   "name": "Neon Portal",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 130.5,
+    "fill": 1.0,
+    "detail": 14.1,
+    "outline": 0.0
+   }
+  },
+  {
+   "id": "frame-cardboard-certified",
+   "name": "Cardboard Certified",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 47.1,
+    "fill": 1.0,
+    "detail": 11.4,
+    "outline": 0.07
+   }
+  },
+  {
+   "id": "frame-bureaucratic-stamps",
+   "name": "Bureaucratic Stamps",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 38.2,
+    "fill": 0.94,
+    "detail": 8.7,
+    "outline": 0.03
+   }
+  },
+  {
+   "id": "frame-loading-bar",
+   "name": "Loading Bar",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 20.6,
+    "fill": 0.94,
+    "detail": 23.2,
+    "outline": 1.0
+   }
+  },
+  {
+   "id": "frame-starfield",
+   "name": "Starfield",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 29.8,
+    "fill": 0.94,
+    "detail": 11.3,
+    "outline": 1.0
+   }
+  },
+  {
+   "id": "frame-game-show-lights",
+   "name": "Game Show Lights",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "later",
+   "why": "Epic with one flat red border. Enamel, brass sockets and real bulbs.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 25.1,
+    "fill": 0.94,
+    "detail": 16.1,
+    "outline": 0.86
+   },
+   "craft": "Rich material, layered shape and a light source inside the object itself."
+  },
+  {
+   "id": "frame-gold-filigree",
+   "name": "Gold Filigree",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 51.0,
+    "fill": 0.96,
+    "detail": 29.4,
+    "outline": 0.31
+   }
+  },
+  {
+   "id": "frame-executive-mahogany",
+   "name": "Executive Mahogany",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "later",
+   "why": "Legendary, but plain wood. Deep carving, inlay, sculpted corner brackets.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 27.9,
+    "fill": 0.96,
+    "detail": 10.6,
+    "outline": 0.92
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  },
+  {
+   "id": "frame-mythic-prism",
+   "name": "Mythic Prism",
+   "kind": "frame",
+   "slot": null,
+   "rarity": "mythic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 47.3,
+    "fill": 0.94,
+    "detail": 15.7,
+    "outline": 0.0
+   }
+  },
+  {
+   "id": "bg-holding-cell",
+   "name": "The Holding Cell",
+   "kind": "background",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 33.1,
+    "fill": 1.0,
+    "detail": 9.5,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-server-room",
+   "name": "Server Room",
+   "kind": "background",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 33.8,
+    "fill": 1.0,
+    "detail": 10.2,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-portal-chamber",
+   "name": "Portal Chamber",
+   "kind": "background",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 28.2,
+    "fill": 1.0,
+    "detail": 8.6,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-hazard-zone",
+   "name": "Hazard Zone",
+   "kind": "background",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 41.8,
+    "fill": 1.0,
+    "detail": 11.3,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-cafeteria-of-doom",
+   "name": "Cafeteria of Doom",
+   "kind": "background",
+   "slot": null,
+   "rarity": "uncommon",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 34.0,
+    "fill": 1.0,
+    "detail": 9.9,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-loading-screen",
+   "name": "Loading Screen",
+   "kind": "background",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 24.0,
+    "fill": 1.0,
+    "detail": 7.3,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-deep-space",
+   "name": "Deep Space",
+   "kind": "background",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 32.0,
+    "fill": 1.0,
+    "detail": 10.1,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-corporate-office",
+   "name": "Corporate Office",
+   "kind": "background",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 20.5,
+    "fill": 1.0,
+    "detail": 6.9,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-slime-pit",
+   "name": "Slime Pit",
+   "kind": "background",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 29.4,
+    "fill": 1.0,
+    "detail": 9.1,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-forbidden-library",
+   "name": "Forbidden Library",
+   "kind": "background",
+   "slot": null,
+   "rarity": "epic",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 38.9,
+    "fill": 1.0,
+    "detail": 11.2,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-game-show-stage",
+   "name": "Game Show Stage",
+   "kind": "background",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "keep",
+   "why": "Good shape, material and light. No change needed.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 31.1,
+    "fill": 1.0,
+    "detail": 11.5,
+    "outline": 0
+   }
+  },
+  {
+   "id": "bg-blueprint",
+   "name": "Dungeon Blueprint",
+   "kind": "background",
+   "slot": null,
+   "rarity": "legendary",
+   "verdict": "later",
+   "why": "Legendary, but the emptiest background. A drafting hall where the lines rise off the paper.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 26.8,
+    "fill": 1.0,
+    "detail": 10.0,
+    "outline": 0
+   },
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+  }
+ ],
+ "portraits": [
+  {
+   "id": "race-frogfolk-girl",
+   "name": "Frogfolk, girl",
+   "kind": "portrait",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "clean",
+   "why": "A grey haze behind the head ends in a hard line on dark backgrounds. The same portrait without the haze; the character is untouched.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 152.2,
+    "fill": 0.88,
+    "detail": 21.1,
+    "outline": 0.04
+   },
+   "proposal": {
+    "kind": "clean",
+    "file": "race-frogfolk-girl.webp",
+    "size": 768
+   }
+  },
+  {
+   "id": "race-lizardfolk-girl",
+   "name": "Lizardfolk, girl",
+   "kind": "portrait",
+   "slot": null,
+   "rarity": "common",
+   "verdict": "clean",
+   "why": "A grey haze behind the head ends in a hard line on dark backgrounds. The same portrait without the haze; the character is untouched.",
+   "facts": {
+    "width": 768,
+    "height": 768,
+    "kb": 107.5,
+    "fill": 0.86,
+    "detail": 23.2,
+    "outline": 0.04
+   },
+   "proposal": {
+    "kind": "clean",
+    "file": "race-lizardfolk-girl.webp",
+    "size": 768
+   }
+  },
+  {
+   "id": "aura-arcane-current",
+   "name": "Arcane Current aura",
+   "kind": "aura",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "lighter",
+   "why": "The same picture, 186 KB now and 97 KB saved again. No visible difference; quicker on school Wi-Fi.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 185.5,
+    "fill": 0.84,
+    "detail": 19.4,
+    "outline": 0.0
+   },
+   "proposal": {
+    "kind": "lighter",
+    "file": "aura-arcane-current.webp",
+    "size": 512
+   }
+  },
+  {
+   "id": "aura-data-stream",
+   "name": "Data Stream aura",
+   "kind": "aura",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "lighter",
+   "why": "The same picture, 175 KB now and 99 KB saved again. No visible difference; quicker on school Wi-Fi.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 174.9,
+    "fill": 0.88,
+    "detail": 8.8,
+    "outline": 0.0
+   },
+   "proposal": {
+    "kind": "lighter",
+    "file": "aura-data-stream.webp",
+    "size": 512
+   }
+  },
+  {
+   "id": "aura-ember-glow",
+   "name": "Ember Glow aura",
+   "kind": "aura",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "lighter",
+   "why": "The same picture, 155 KB now and 75 KB saved again. No visible difference; quicker on school Wi-Fi.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 155.4,
+    "fill": 0.84,
+    "detail": 12.8,
+    "outline": 0.0
+   },
+   "proposal": {
+    "kind": "lighter",
+    "file": "aura-ember-glow.webp",
+    "size": 512
+   }
+  },
+  {
+   "id": "aura-frost-field",
+   "name": "Frost Field aura",
+   "kind": "aura",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "lighter",
+   "why": "The same picture, 169 KB now and 93 KB saved again. No visible difference; quicker on school Wi-Fi.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 168.6,
+    "fill": 0.88,
+    "detail": 20.3,
+    "outline": 0.0
+   },
+   "proposal": {
+    "kind": "lighter",
+    "file": "aura-frost-field.webp",
+    "size": 512
+   }
+  },
+  {
+   "id": "aura-legendary-radiance",
+   "name": "Legendary Radiance aura",
+   "kind": "aura",
+   "slot": null,
+   "rarity": "rare",
+   "verdict": "lighter",
+   "why": "The same picture, 153 KB now and 84 KB saved again. No visible difference; quicker on school Wi-Fi.",
+   "facts": {
+    "width": 512,
+    "height": 512,
+    "kb": 153.0,
+    "fill": 0.98,
+    "detail": 4.1,
+    "outline": 0.0
+   },
+   "proposal": {
+    "kind": "lighter",
+    "file": "aura-legendary-radiance.webp",
+    "size": 512
+   }
+  }
+ ]
+}
