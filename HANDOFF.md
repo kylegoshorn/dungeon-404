@@ -1,3 +1,29 @@
+# Artwork marathon — handoff (December 26, 2026)
+
+Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Artwork and presentation only. Not merged, not deployed, no migration, no season switched on, no credits spent.** The January 5 launch does not depend on it, and the Bell Work timing correction below is unchanged.
+
+**Waiting for Kyle: yes or no to the four painted Viking helmets.** They pass the importer without a warning and are neither approved nor in the game. Until then: do not integrate them and do not start the other 36 fitted paintings.
+
+| What | Where |
+|---|---|
+| **Results, open decisions, remaining work** | `docs/art-marathon/REPORT.md` |
+| The four helmets, before and after | `docs/art-marathon/helmets/` |
+| Showcases, seasons, loot ideas | `docs/art-marathon/boards/` |
+| Review of all 177 collectibles, with proposals | `docs/art-production/AUDIT.md`, `art-production/proposals/` |
+| Numbers and SHA-256 of the paintings | `docs/art-production/VALIDATION_REPORT.md` |
+| iPad review | `docs/art-production/PERFORMANCE.md` |
+| Decide with buttons, on the Mac | `npm run art:center`, tab "Review boards" (`docs/art-production/ART_CENTER.md`) |
+| How the paintings are made | `scripts/premium/paint/README.md` |
+| Independent review | `docs/art-marathon/GEMINI_REVIEW_PACKAGE.md` |
+
+**One change to the website itself:** a CSS rule in `src/components/character-stage.css`. Without it, painted helmets would have floated above the head on the student pages.
+
+**After a yes:** `python3 scripts/premium/equip-import.py approve <name> --by Kyle`, then `integrate`, then the tests in `docs/art-production/FIRST_PAINTING.md`. The prepared files of the four helmets are on this branch, so this works on any computer.
+
+**Good to know:** the image model needs about 12 GB of memory. Do not run it together with the test suite.
+
+---
+
 # Approved Bell Work times, P1 correction — handoff (December 26, 2026)
 
 ChatGPT Work tested `912717445dc37c57762bec125be385c0ddb4dcc4` and found one launch-blocking defect: a student's individually approved Bell Work time was overwritten after a two-hour delay was set and undone.

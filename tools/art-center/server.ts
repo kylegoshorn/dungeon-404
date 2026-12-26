@@ -83,6 +83,7 @@ function inside(base: string, rel: string) {
 function find(p: string) {
   if (p.startsWith('/app/')) return inside(APP, p.slice(5))
   if (p.startsWith('/look/')) { const n = p.slice(6).replace(/\.jpg$/, ''); return jobOf(n) ? inside(path.join(WORK, 'staging', n), 'look.jpg') : null }
+  if (p.startsWith('/staged/')) { const n = p.slice(8).replace(/\.webp$/, ''), e = saved()[n]; return jobOf(n)?.type === 'object' && e?.files && ['validated', 'approved'].includes(e.status) ? inside(path.join(WORK, 'staging', n), `art/crawl/${n}.webp`) : null }
   if (p.startsWith('/proposals/')) return inside(path.join(WORK, 'proposals'), p.slice(11))
   if (p.startsWith('/art/equipped/')) for (const [n, e] of Object.entries(saved())) if (e.files && Object.hasOwn(e.files, p.slice(5)) && !e.integrated && ['validated', 'approved'].includes(e.status)) { const f = inside(path.join(WORK, 'staging', n), p); if (f) return f }
   return p.startsWith('/art/') ? inside(path.join(PUBLIC, 'art'), p.slice(5)) : null

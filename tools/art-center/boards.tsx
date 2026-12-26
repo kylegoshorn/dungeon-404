@@ -46,7 +46,7 @@ function Waiting({ data, waiting, busy, nameOf, settle }: Props & { waiting: Row
       <span role="status">{yes} approved, {chosen.length - yes} to correct, {waiting.length - chosen.length} not now{open.length ? '. One answer still needs a word from you.' : ''}</span></div></section>
 }
 function Pair({ j, data }: { j: Row; data: Data }) {
-  if (j.type === 'object') return <div className="rb-pair"><figure><img src={`/art/crawl/${j.design ?? j.item}.webp`} alt="" loading="lazy" /><figcaption>Before: the small design</figcaption></figure><figure><img src={`/look/${j.name}.jpg?${j.state.at}`} alt="" loading="lazy" /><figcaption>The new painting, checked</figcaption></figure></div>
+  if (j.type === 'object') return <div className="rb-pair"><figure><img src={`/art/crawl/${j.design ?? j.item}.webp`} alt="" loading="lazy" /><figcaption>Before: the small design</figcaption></figure><figure><img src={`/staged/${j.name}.webp?${j.state.at}`} alt="" loading="lazy" /><figcaption>The new painting, checked</figcaption></figure></div>
   const item = find(data, j.item) as Item
   return <div className="rb-pair"><figure><CharacterStage {...who(j.portrait)} pixels={420} label="Before" /><figcaption>Before</figcaption></figure><figure><CharacterStage key={j.state.at} {...who(j.portrait)} pixels={420} label="After" equipped={withStaged(data.staged)} {...{ [item.slot!]: item }} /><figcaption>After, exactly as the game draws it</figcaption></figure></div>
 }
@@ -99,6 +99,7 @@ function Better({ data, busy, decide }: Props) {
 }
 
 function Seasons({ data }: Props) {
+  const fresh = (id: string) => data.jobs.some(j => j.name === id && ['validated', 'approved'].includes(j.state.status))
   const [key, setKey] = useState(data.seasons[0].key), s = data.seasons.find(x => x.key === key)!, b = SEASON_BOARDS[key], job = (art: string) => data.jobs.find(j => j.name === art), of = (kind: string) => s.concepts.find(c => c.kind === kind)
   const pet = of('companion'), look: StageLook = { raceArt: b.race, appearance: b.look, aura: b.aura, platform: b.platform }
   return <section className="stack"><div className="row">{data.seasons.map(x => <button key={x.key} type="button" className="btn" aria-pressed={x.key === key} onClick={() => setKey(x.key)}>{x.name}</button>)}</div>
@@ -107,7 +108,7 @@ function Seasons({ data }: Props) {
       <div className="rb-hero"><CharacterStage key={key} {...look} layout="hero" pixels={460} label={s.name} />{pet && <img src={`/art/crawl/${pet.art}.webp`} alt={pet.name} />}</div>
       <div className="rb-about"><h2>{s.name}</h2><ul className="rb-palette">{b.palette.map(([n, c]) => <li key={c}><i style={{ background: c }} /><small>{n}<br />{c}</small></li>)}</ul>
         <dl><div><dt>Materials</dt><dd>{b.materials}</dd></div><div><dt>Light</dt><dd>{b.light}</dd></div><div><dt>Signature piece</dt><dd>{s.concepts.find(c => c.art === b.signature)?.name}</dd></div><div><dt>Aura and platform</dt><dd>{b.aura.replaceAll('-', ' ')}, {b.platform.replaceAll('-', ' ')} (both exist today)</dd></div><div><dt>On a character</dt><dd>{b.fitted}</dd></div></dl></div>
-      <ul className="rb-concepts">{s.concepts.map(c => <li key={c.art} style={{ ['--rc' as string]: color(c.rarity) }}><img src={`/art/crawl/${c.art}.webp`} alt="" loading="lazy" /><b>{c.name}</b><small>{c.kind}, {c.rarity}</small></li>)}</ul></div>
+      <ul className="rb-concepts">{s.concepts.map(c => <li key={c.art} style={{ ['--rc' as string]: color(c.rarity) }}><img src={fresh(c.art) ? `/staged/${c.art}.webp` : `/art/crawl/${c.art}.webp`} alt="" loading="lazy" /><b>{c.name}</b><small>{c.kind}, {c.rarity}</small>{fresh(c.art) && <Kind k="new">New painting</Kind>}</li>)}</ul></div>
     <h3>Prompts for the final paintings</h3>{[...s.concepts.map(c => c.art), `season-${key}`].map(a => { const j = job(a); return j?.prompt && <details key={a}><summary>{j.itemName} <small>({j.width} × {j.height}, {j.state.status === 'validated' ? 'painted and checked, needs your yes' : 'not painted'})</small></summary><pre>{j.prompt}</pre></details> })}</section>
 }
 

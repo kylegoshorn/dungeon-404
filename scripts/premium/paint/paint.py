@@ -30,4 +30,5 @@ def run(j):
         else: free = (m > .02).float() if j.get('graded') else (m > .5).float(); z = z * free + z0 * (1 - free)
     o = vae.decode(z.float() / vae.config.scaling_factor).sample[0].permute(1, 2, 0).clamp(-1, 1).numpy(); Image.fromarray(((o + 1) * 127.5).round().astype('uint8')).save(j['out']); print(j['out'], f'{time.time() - t0:.0f}s', len(ts), 'steps', flush=True)
 if __name__ == '__main__':
-    for j in json.load(open(sys.argv[1])): run(j)
+    for j in json.load(open(sys.argv[1])):
+        if not os.path.exists(j['out']): run(j)  # a stopped list goes on where it was
