@@ -57,7 +57,7 @@ elif item == 'wizard':
     grid(lambda a, v: surf(v, a * 2 * math.pi)[0], 96, 150, VELVET)
     R1 = 1.62
     def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .34 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .22 * math.sin(5 * q) + .22) + .25 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
-    grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 180, 24, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.72 + (R1 - .74) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 180, 20, UNDER)
+    grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 180, 24, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.03 + (R1 - .05) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 180, 30, UNDER)   # closed: the opening must not show above the forehead
     loop(lambda q: brim(R1 + .01, q), .034, GOLD); loop(lambda q: brim(R1 - .12, q) + Vector((0, 0, .03)), .012, THREAD, seg=8); loop(lambda q: brim(R1 - .12, q) - Vector((0, 0, .04)), .012, THREAD, seg=8)
     grid(lambda a, v: surf(.02 + .115 * v, a * 2 * math.pi, .035)[0], 96, 4, STEEL, solid=.04); loop(lambda q: surf(.018, q, .055)[0], .022, GOLD); loop(lambda q: surf(.138, q, .050)[0], .022, GOLD)
     for i in range(12): p, d = surf(.078, i * math.pi / 6 + .26, .07); octa(p, d, .05, .055, .03, VIOLET if i % 3 == 0 else STEEL)
