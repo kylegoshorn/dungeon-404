@@ -1,4 +1,4 @@
-"""Models for the corrected collectibles. Usage: python objects3d.py cap|scarf|flag <out.png> [size] [samples] [flag colors] [flag relief]"""
+"""Models for the corrected collectibles. Usage: python objects3d.py cap|scarf|flag|goldstar|badge|laptop|mug <out.png> [size] [samples] [flag colors] [flag relief]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b3d import *
 what, out = sys.argv[1], sys.argv[2]; SIZE = int(sys.argv[3]) if len(sys.argv) > 3 else 1024; SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 64
@@ -108,5 +108,113 @@ elif what == 'flag':
     root = bpy.data.objects.new('r', None); scn.collection.objects.link(root)
     for o in objs: o.parent = root
     root.rotation_euler = (0, tilt, 0); at, scale, cam_el = Vector((1.00, 0, -.02)), 3.72, 4
+elif what in ('goldstar', 'badge'):
+    def seg_d(p, a, b): ab = b - a; t = max(0, min(1, (p - a).dot(ab) / ab.dot(ab))); return (p - a - ab * t).length
+    def dist(p, P): return min(seg_d(p, P[i], P[(i + 1) % len(P)]) for i in range(len(P)))
+    def star_pts(r, k, n=5, at=(0, 0)): return [Vector((at[0] + (r if i % 2 == 0 else r * k) * math.sin(math.pi * i / n), at[1] + (r if i % 2 == 0 else r * k) * math.cos(math.pi * i / n))) for i in range(2 * n)]
+    def rounded(P, r, n=10):   # the outline with round corners, and evenly spaced points
+        o = []
+        for i in range(len(P)):
+            a, b, c = P[i - 1], P[i], P[(i + 1) % len(P)]; u, w = (a - b).normalized(), (c - b).normalized(); half = math.acos(max(-1, min(1, u.dot(w)))) / 2; t = min(r / math.tan(half), .42 * (a - b).length); p0, p1 = b + u * t, b + w * t; o += [p0 * (1 - q) ** 2 + b * 2 * q * (1 - q) + p1 * q * q for q in [k / n for k in range(n + 1)]]
+        L = [(o[(i + 1) % len(o)] - o[i]).length for i in range(len(o))]; T = sum(L); M = 720; res = []; i = 0; acc = 0
+        for k in range(M):
+            w = T * k / M
+            while acc + L[i] < w: acc += L[i]; i += 1
+            res.append(o[i].lerp(o[(i + 1) % len(o)], (w - acc) / max(L[i], 1e-9)))
+        return res
+    def relief(name, O, h, m, rings=110, c=(0, 0), y=0, back=.10):   # a plate whose front follows the height h(point, distance to the edge)
+        c = Vector(c); k = len(O); C = O[::6]; vs, fs = [], []
+        for j in range(rings):
+            s = 1 - (j / (rings - 1)) ** 1.7 * .998
+            for q in O: p = c + (q - c) * s; vs.append(Vector((p.x, y - h(p, dist(p, C) if j else 0), p.y)))
+        vs += [Vector((q.x * .985 + c.x * .015, y + back, q.y * .985 + c.y * .015)) for q in O]; n = rings * k
+        fs = [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(rings - 1) for i in range(k)] + [((i + 1) % k, i, n + i, n + (i + 1) % k) for i in range(k)]; return mesh(name, vs, fs, m)
+    def gauge(p, P, c=(0, 0)):   # 0 in the middle, 1 on the sharp star: gives the straight facets
+        d = p - Vector(c); a = math.atan2(d.x, d.y) % (2 * math.pi); i = int(a / (math.pi / 5)) % 10; A, B = P[i] - Vector(c), P[(i + 1) % 10] - Vector(c); D = A.x * B.y - A.y * B.x; return ((d.x * B.y - d.y * B.x) + (A.x * d.y - A.y * d.x)) / D
+    def rim(d, w, h): return h * math.sqrt(max(0, 1 - (1 - min(1, d / (w * .42))) ** 2)) * (1 if d < w * .62 else max(0, math.cos((d - w * .62) / (w * .38) * math.pi / 2)) if d < w else 0)
+    FOIL = mat('foil', (.70, .40, .10), .95, .24, (1, .70, .26), .10, 9); POLISH = mat('polish', (.60, .31, .07), .95, .17, (.95, .60, .20), .06, 5)
+    if what == 'goldstar':
+        P = star_pts(1.75, .56); O = rounded(P, .20); I = star_pts(1.30, .50); RI = rounded(I, .045)
+        relief('rim', O, lambda p, d: .02 + rim(d, .27, .24) + (.03 if d >= .27 else 0), POLISH, 90)
+        def face(p, d): g = min(1, gauge(p, I)); a = math.atan2(p.x, p.y); ray = .010 * abs(math.sin(a * 30)) ** .5 * min(1, g * 2.4) * min(1, max(0, d - .05) * 9); return .05 + .44 * (1 - g) + .05 * min(1, d / .04) - ray
+        relief('face', RI, face, FOIL, 150, y=-.02); tube('bead', [Vector((q.x * 1.035, -.085, q.y * 1.035)) for q in RI], .020, GOLD, closed=True, seg=10); at, scale, cam_el = Vector((0, 0, -.02)), 3.72, 5
+    else:
+        W_, H_ = 1.62, 1.48; O = rounded([Vector((-W_, H_)), Vector((W_, H_)), Vector((W_, -H_)), Vector((-W_, -H_))], .30, 16); wi, hi = W_ - .20, H_ - .20; J = rounded([Vector((-wi, hi)), Vector((wi, hi)), Vector((wi, -hi)), Vector((-wi, -hi))], .16, 16)
+        relief('rim', O, lambda p, d: .02 + rim(d, .24, .22), POLISH, 80)
+        def enamel(nt, b, tc):   # clear red enamel over an engraved sunburst: the surface stays smooth, only the metal below is cut
+            b.inputs['Coat Weight'].default_value = 1; b.inputs['Coat Roughness'].default_value = .06; sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sep.inputs[0])
+            def M(op, *v):
+                m = nt.nodes.new('ShaderNodeMath'); m.operation = op
+                for i, x in enumerate(v): setattr(m.inputs[i], 'default_value', x) if isinstance(x, (int, float)) else nt.links.new(x, m.inputs[i])
+                return m.outputs[0]
+            ang = M('ARCTAN2', sep.outputs[0], sep.outputs[2]); r = M('SQRT', M('ADD', M('MULTIPLY', sep.outputs[0], sep.outputs[0]), M('MULTIPLY', sep.outputs[2], sep.outputs[2]))); wave = M('MULTIPLY', M('COSINE', M('MULTIPLY', ang, 36)), M('MINIMUM', M('MULTIPLY', r, 1.2), 1.0))
+            c = nt.nodes.new('ShaderNodeValToRGB'); c.color_ramp.elements[0].color = (.16, .003, .008, 1); c.color_ramp.elements[1].color = (.62, .022, .018, 1); nt.links.new(M('ADD', M('MULTIPLY', wave, .5), .5), c.inputs['Fac']); nt.links.new(c.outputs[0], b.inputs['Base Color']); q = N(nt, 'ShaderNodeBump', Strength=.30, Distance=.02); nt.links.new(wave, q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
+        RED = mat('enamel', (.30, .006, .010), .35, .42, extra=enamel)
+        relief('panel', J, lambda p, d: .035 + .05 * min(1, d / .06) ** .6 + .03 * max(0, 1 - p.length / 2.2), RED, 120); tube('bead', [Vector((q.x * .985, -.10, q.y * .985)) for q in J], .022, GOLD, closed=True, seg=10)
+        for sx in (-.665, .665):
+            Q = star_pts(.60, .44, at=(sx, -.03)); SO = rounded(Q, .030); relief('star', SO, lambda p, d, Q=Q, sx=sx: .02 + .05 * min(1, d / .03) + .20 * (1 - min(1, gauge(p, Q, (sx, -.03)))), FOIL, 70, c=(sx, -.03), y=-.135); B = star_pts(.70, .46, at=(sx, -.03)); relief('under', rounded(B, .04), lambda p, d: .02 + .02 * min(1, d / .02), POLISH, 24, c=(sx, -.03), y=-.115)
+        for x in (-1, 1):
+            for z in (-1, 1): ball(Vector((x * (wi - .19), -.10, z * (hi - .19))), .095, POLISH, (1, .75, 1)); tube('ring', [Vector((x * (wi - .19) + .115 * math.cos(q), -.10, z * (hi - .19) + .115 * math.sin(q))) for q in [2 * math.pi * i / 40 for i in range(40)]], .018, GOLD, closed=True, seg=8)
+        at, scale, cam_el = Vector((0, 0, 0)), 3.52, 4
+elif what == 'laptop':
+    def lacquer(nt, b, tc): b.inputs['Coat Weight'].default_value = 1; b.inputs['Coat Roughness'].default_value = .08; b.inputs['Subsurface Weight'].default_value = .15
+    IVORY = mat('ivory', (.46, .39, .30), 0, .38, (.58, .51, .42), 0, 3, extra=lacquer); INK = mat('ink', (.006, .030, .032), .2, .12, extra=lacquer); GREEN = mat('green', (.05, .85, .22), emit=1.6); GLOW = mat('glow', (.02, .38, .15), emit=.7); EMER = mat('emerald', (.02, .62, .20), 0, .06, emit=.9); PEARL = mat('pearl', (.62, .58, .55), .35, .22); FINE = mat('fine', (.92, .60, .20), .95, .22)
+    def rr(w, h, r, n=8, c=(0, 0)): return [(c[0] + sx * (w / 2 - r) + r * math.cos(a), c[1] + sy * (h / 2 - r) + r * math.sin(a)) for sx, sy, a0 in ((1, 1, 0), (-1, 1, 1), (-1, -1, 2), (1, -1, 3)) for a in [math.pi / 2 * (a0 + k / n) for k in range(n + 1)]]
+    def ngon(poly, z, th, m, bev=.01):   # a plate from z to z + th
+        n = len(poly); o = mesh('p', [(x, y, z) for x, y in poly] + [(x, y, z + th) for x, y in poly], [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], m, smooth=False); b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 3; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(40); return o
+    def corner(sx, sy, w, h, z, th, L=.34):   # gold guard around a corner, with a stepped inner edge and a rivet
+        X, Y, r = w / 2 + .018, h / 2 + .018, .13; arc = [(X - r + r * math.cos(a), Y - r + r * math.sin(a)) for a in [math.pi / 2 * k / 8 for k in range(9)]]; q = [(X, Y - L)] + arc + [(X - L, Y), (X - L, Y - .07), (X - L + .10, Y - .10), (X - .17, Y - .17), (X - .10, Y - L + .10), (X - .07, Y - L)]; q = [(sx * x, sy * y) for x, y in q]; q = q[::-1] if sx * sy < 0 else q
+        a = [ngon(q, z - .014, th + .028, FINE, .012)]; a.append(ball(Vector((sx * (X - .115), sy * (Y - .115), z + th + .012)), .026, GOLD, (1, 1, .5))); return a
+    W_, D_, T_ = 2.30, 1.55, .13; base = [ngon(rr(W_, D_, .12), 0, T_, IVORY, .022), tube('trim', [Vector((x * 1.004, y * 1.004, T_ * .5)) for x, y in rr(W_, D_, .12, 14)], .014, FINE, closed=True, seg=8)]
+    for sx in (-1, 1):
+        for sy in (-1, 1): base += corner(sx, sy, W_, D_, 0, T_)
+    base += [ngon(rr(1.86, .80, .05, c=(0, .20)), T_ - .012, .016, GLOW, .004), tube('kb', [Vector((x, y, T_ + .004)) for x, y in rr(1.90, .84, .06, 8, (0, .20))], .011, FINE, closed=True, seg=8)]
+    for row in range(5):
+        y = .20 + .31 - row * .155
+        if row < 4:
+            n = 12
+            for k in range(n): base.append(ngon(rr(1.80 / n - .022, .131, .022, 4, (-.90 + 1.80 / n * (k + .5), y)), T_ + .004, .040, FINE, .011))
+        else:
+            for x, w in ((-.80, .20), (-.585, .19), (-.02, .90), (.585, .19), (.80, .20)): base.append(ngon(rr(w - .022, .131, .022, 4, (x, y)), T_ + .004, .040, FINE, .011))
+    base += [ngon(rr(.62, .34, .04, c=(0, -.51)), T_ - .004, .012, PEARL, .004), tube('tp', [Vector((x, y, T_ + .006)) for x, y in rr(.65, .37, .05, 8, (0, -.51))], .009, FINE, closed=True, seg=8), ball(Vector((0, -D_ / 2 - .005, T_ * .5)), .052, EMER, (1.5, .6, .75)), tube('gemr', [Vector((.095 * math.cos(a), -D_ / 2 - .012, T_ * .5 + .052 * math.sin(a))) for a in [2 * math.pi * k / 40 for k in range(40)]], .012, FINE, closed=True, seg=8)]
+    for k in range(3): base.append(ngon(rr(.15, .055, .012, 3, (0, 0)), 0, .02, INK, .004)); o = base[-1]; onto(o, Vector((W_ / 2 - .008, -.12 + k * .22, T_ * .5)), Vector((1, 0, 0)))
+    HL, TL = 1.52, .085; lid = [ngon(rr(W_, HL, .12, c=(0, HL / 2)), -TL, TL, IVORY, .02), tube('trim', [Vector((x * 1.004, HL / 2 + (y - HL / 2) * 1.004, -TL * .5)) for x, y in rr(W_, HL, .12, 14, (0, HL / 2))], .012, FINE, closed=True, seg=8), ngon(rr(1.98, 1.20, .06, c=(0, .79)), -.004, .012, INK, .004), tube('sc', [Vector((x, y, .010)) for x, y in rr(2.00, 1.22, .07, 10, (0, .79))], .014, FINE, closed=True, seg=8)]
+    up = []
+    for sx in (-1, 1):
+        for sy in (-1, 1): up += corner(sx, sy, W_, HL, -TL, TL)
+    for o in up: o.location.y += HL / 2
+    lid += up; C = Vector((0, .79, .15)); chk = [(-.30, .015), (-.21, .105), (-.085, -.02), (.21, .275), (.30, .185), (-.085, -.20)]; o = ngon([(x * 1.12, y * 1.12 - .04) for x, y in chk][::-1], 0, .055, GREEN, .014); o.location = C; lid.append(o)
+    for r, w in ((.47, .0085), (.405, .004)): lid.append(tube('halo', [C + Vector((r * math.cos(a), r * math.sin(a), -.06)) for a in [2 * math.pi * k / 90 for k in range(90)]], w, GREEN, closed=True, seg=8))
+    for k in range(24): a = 2 * math.pi * k / 24; l = .035 if k % 3 else .065; lid.append(tube('tick', [C + Vector((math.cos(a) * r, math.sin(a) * r, -.06)) for r in (.43 - l / 2, .43 + l / 2)], .0055, GREEN, seg=6))
+    lid += [ngon([(-.30, -.05), (-.20, .055), (.20, .055), (.30, -.05), (.12, -.075), (-.12, -.075)][::-1], -TL - .012, TL + .034, FINE, .012), ball(Vector((0, 0, .026)), .036, EMER, (1, 1, .6))]
+    for o in lid[-2:]: o.location.y += HL - .035
+    lr = bpy.data.objects.new('lr', None); br = bpy.data.objects.new('br', None); root = bpy.data.objects.new('r', None); [scn.collection.objects.link(e) for e in (lr, br, root)]
+    for o in lid: o.parent = lr
+    for o in base: o.parent = br
+    lr.rotation_euler = (math.radians(90 - 17), 0, 0); lr.location = (0, D_ / 2 - .05, T_ + .035); hinges = [tube('hinge', [Vector((x + d, D_ / 2 - .055, T_ + .028)) for d in (-.17, -.155, .155, .17)], lambda s: .055 if .05 < s < .95 else .040, FINE, seg=24) for x in (-.68, .68)]
+    for o in hinges + [lr, br]: o.parent = root
+    root.rotation_euler = (0, 0, math.radians(-27)); bpy.context.view_layer.update(); light((0, 0, 0), .8, 2.6, (.25, 1, .5), lr.matrix_world @ Vector((0, .79, .75))); at, scale, cam_el = Vector((.10, .22, .66)), 3.16, 25
+elif what == 'mug':
+    def glaze(col, col2):
+        def f(nt, b, tc): b.inputs['Coat Weight'].default_value = 1; b.inputs['Coat Roughness'].default_value = .05; b.inputs['Subsurface Weight'].default_value = .08
+        return f
+    TEAL = mat('teal', (.010, .16, .165), 0, .30, (.022, .33, .31), .10, 2.6, extra=glaze(0, 0)); CREAM = mat('cream', (.66, .58, .46), 0, .28, (.80, .73, .62), .05, 3, extra=glaze(0, 0)); CLAY = mat('clay', (.20, .085, .045), 0, .85, (.42, .20, .11), .8, 22); SLIP = mat('slip', (.80, .72, .58), 0, .35, (.92, .86, .74), .06, 6, extra=glaze(0, 0)); BEAN = mat('bean', (.10, .035, .018), 0, .34, (.20, .075, .035), .08, 5, extra=glaze(0, 0)); S = 360
+    def R(z): t = (z + 1.05) / 2.05; return .74 + .30 * (1 - (1 - max(0, min(1, t))) ** 2.1) - .10 * max(0, .12 - t) * 6
+    def drip(q): return -.70 + .10 * math.sin(3 * q + 1) + .07 * math.sin(7 * q + 2) - .20 * max(0, math.sin(5 * q + .4)) ** 5 - .16 * max(0, math.sin(8 * q + 2.3)) ** 7
+    def lathe(name, prof, m): n = len(prof); return mesh(name, [(r * math.cos(2 * math.pi * e / S), r * math.sin(2 * math.pi * e / S), z) for r, z in prof for e in range(S)], [(i * S + e, i * S + (e + 1) % S, (i + 1) * S + (e + 1) % S, (i + 1) * S + e) for i in range(n - 1) for e in range(S)], m)
+    lathe('clay', [(0.01, -1.05), (.66, -1.05), (.70, -1.03)] + [(R(z) - .012, z) for z in [-1.0 + 1.9 * k / 60 for k in range(61)]], CLAY); M_ = 90; vs = []
+    for i in range(M_ + 1):
+        for e in range(S): q = 2 * math.pi * e / S; zb = drip(q); s = i / M_; z = 1.0 + (zb - 1.0) * s; near = (z - zb); off = .030 * min(1, math.sqrt(max(0, near) / .05)) + .022 * math.exp(-((near - .07) / .06) ** 2); r = R(z) + off; vs.append((r * math.cos(q), r * math.sin(q), z))
+    mesh('glaze', vs, [(i * S + e, (i + 1) * S + e, (i + 1) * S + (e + 1) % S, i * S + (e + 1) % S) for i in range(M_) for e in range(S)], TEAL); r1 = R(1.0) + .03; lathe('lip', [(r1 - .062 + .064 * math.cos(a), 1.0 + .062 * math.sin(a)) for a in [-.25 + (math.pi + .4) * k / 20 for k in range(21)]] + [(R(z) - .105, z) for z in [.95 - 1.85 * k / 40 for k in range(41)]] + [(.5, -.955), (.01, -.965)], CREAM); tube('gold', [Vector(((r1 + .006) * math.cos(a), (r1 + .006) * math.sin(a), .925)) for a in [2 * math.pi * k / 240 for k in range(240)]], .017, GOLD, closed=True, seg=10)
+    hp = catmull([(.95, 0, .66), (1.22, 0, .76), (1.52, 0, .62), (1.62, 0, .22), (1.46, 0, -.18), (1.16, 0, -.42), (.90, 0, -.50)], 16); h = tube('handle', hp, lambda s: .125 + .05 * (abs(2 * s - 1) ** 5), TEAL, seg=32, flat=1.25); g = tube('hg', [p + (p - Vector((1.02, 0, .1))).normalized() * .128 for p in hp[14:-16]], .012, GOLD, seg=8)
+    piv = bpy.data.objects.new('piv', None); scn.collection.objects.link(piv); h.parent = piv; g.parent = piv; piv.rotation_euler = (0, 0, math.radians(-14)); Q0 = -math.pi / 2 - .16
+    def on(u, v, d): z = .06 + v; r = R(z) + .030 + d; q = Q0 + u / 1.0; return Vector((r * math.cos(q), r * math.sin(q), z))
+    ELL = [(a, k) for k in range(1) for a in [2 * math.pi * i / 72 for i in range(72)]]; rn = 26; vs = [on(0, 0, .02)]; c, si = math.cos(-.55), math.sin(-.55)
+    disc = [on(.40 * math.cos(a) * k / 14, .40 * math.sin(a) * k / 14, .010) for k in range(15) for a in [2 * math.pi * i / 72 for i in range(72)]]; mesh('disc', disc, [(k * 72 + i, k * 72 + (i + 1) % 72, (k + 1) * 72 + (i + 1) % 72, (k + 1) * 72 + i) for k in range(14) for i in range(72)], SLIP)
+    pts = []
+    for k in range(rn + 1):
+        for i in range(120): a = 2 * math.pi * i / 120; rho = k / rn; x, y = .155 * rho * math.cos(a), .235 * rho * math.sin(a); hgt = .012 + .095 * math.sqrt(max(0, 1 - rho ** 2)); w = x - .035 * math.sin(y * 13); hgt -= .055 * math.exp(-(w / .018) ** 2) * (1 - rho ** 4); pts.append(on(x * c - y * si, x * si + y * c, hgt))
+    mesh('bean', pts, [(k * 120 + i, k * 120 + (i + 1) % 120, (k + 1) * 120 + (i + 1) % 120, (k + 1) * 120 + i) for k in range(rn) for i in range(120)], BEAN); RED = mat('red', (.55, .020, .020), 0, .25, (.72, .045, .03), .05, 6, extra=glaze(0, 0)); tube('ring', [on(.40 * math.cos(a), .40 * math.sin(a), .02) for a in [2 * math.pi * i / 90 for i in range(90)]], .042, RED, closed=True, seg=14); tube('slash', [on(-.285 + .57 * i / 24, .285 - .57 * i / 24, .025 + .105 * math.sin(math.pi * i / 24) ** .6) for i in range(25)], .036, RED, seg=14)
+    at, scale, cam_el = Vector((.27, 0, .02)), 3.05, 27
 light((-3.2, -3.6, 3.2), 2.4, 430, (1, .74, .40), at); light((1.0, -5.5, 1.0), 5, 150, (1, .88, .76), at); light((3.6, 1.6, .8), 2, 620, (.52, .26, 1), at); light((3.0, -1.4, -1.6), 2, 90, (.55, .30, 1), at); light((-2.6, 3.0, 2.4), 2, 260, (1, .6, .24), at)
 render(out, SIZE, SIZE, at, cam_el, scale, SPP)

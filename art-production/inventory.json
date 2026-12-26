@@ -9,9 +9,9 @@
   },
   "Collectible repaints": {
    "approved": 4,
-   "pending": 3,
+   "pending": 5,
    "rejected": 0,
-   "unfinished": 36
+   "unfinished": 34
   },
   "Wide backgrounds (optional)": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 28,
+   "pending": 30,
    "rejected": 0,
-   "unfinished": 119
+   "unfinished": 117
   }
  },
  "rows": [
@@ -990,10 +990,17 @@
    "group": "Collectible repaints",
    "id": "item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality (uncommon)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-top-hat-of-corporate-formality.webp",
+     "kb": 24.8,
+     "size": "768 x 768",
+     "sha256": "67cbbd6bc99cc662baa2de6b6daaeb2e635bc74e8ca164e1884eeff50a24c7b7"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
@@ -1396,10 +1403,17 @@
    "group": "Collectible repaints",
    "id": "item-star-of-gold-sticker",
    "what": "Gold Star of Excellent Work (uncommon)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-star-of-gold-sticker.webp",
+     "kb": 57.0,
+     "size": "768 x 768",
+     "sha256": "8ccad45f01db0d4c57b4c3ef4b2b6d7d435d79b854f6bdd0b7127c07772c8d75"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",

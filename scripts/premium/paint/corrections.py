@@ -1,8 +1,8 @@
-"""Finishing of the corrected collectibles: python corrections.py <cap2|flag|scarf> <version>. Reads cor/<name>.design.png (3D model) and cor/<name>-<version>.out.png (painting), writes the cut-out and a comparison sheet."""
+"""Finishing of collectibles made from a 3D model: python corrections.py <cap2|flag|scarf|goldstar|badge|laptop|mug> <version>. Reads cor/<name>.design.png (model) and cor/<name>-<version>.out.png (painting), writes the cut-out and a comparison sheet."""
 import sys, os, importlib.util; import numpy as np, cv2
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('objcut',os.path.join(HERE,'object.py')); O=importlib.util.module_from_spec(sp); sp.loader.exec_module(O)
-NAME={'cap':'item-the-thinking-cap','cap2':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length'}
+NAME={'cap':'item-the-thinking-cap','cap2':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length','goldstar':'item-star-of-gold-sticker','badge':'item-official-redundancy-badge','laptop':'item-laptop-of-zero-updates','mug':'item-coffee-mug-of-absolutely-no-coffee'}
 w,v=sys.argv[1:3]; R=os.path.join(HERE,'..','..','..','')
 d=np.asarray(Image.open(f'cor/{w}.design.png').convert('RGBA'),float); p=np.asarray(Image.open(f'cor/{w}-{v}.out.png').convert('RGB'),float); a=d[...,3:]/255; bg=np.array([43,37,64.])
 if w=='flag':  # the two small corner ornaments could be read as a letter: cloth from right beside them instead
@@ -26,8 +26,16 @@ if w=='cap2':  # the painted velvet ends a little inside the model's edge in pla
     for k in range(13):
         t=rs.uniform(0,2*np.pi); u=rs.uniform(90,190); x,y=817+u*np.cos(t),478+u*np.sin(t); z=rs.uniform(1.6,3.4); rr=np.hypot(xx-x,yy-y); g=np.maximum(g,.95*np.exp(-(rr/z)**2)); g=np.maximum(g,.35*np.exp(-(rr/(z*3.2))**2))
     aq=q/255; A=aq+g*(1-aq); warm=np.array([255,204,112.]); rgb=(rgb*aq[...,None]+warm*(g*(1-aq))[...,None])/np.maximum(A,1e-4)[...,None]; q=A*255
+def golden(c,k,lift):  # dark brown reflections become bright gold, the highlights stay
+    l=np.clip((c@np.array([.3,.59,.11]))/255,0,1)**lift; g=np.dstack([np.interp(l,[0,.25,.5,.75,1],v) for v in ([104,186,234,253,255],[50,116,178,220,250],[10,28,62,120,214])]); return c*(1-k)+g*k
+if w=='goldstar': rgb=golden(rgb,.64,.90)
+if w=='badge':
+    red=((rgb[...,1]<rgb[...,2]*1.35+14)&(rgb[...,0]>rgb[...,1]*1.5)).astype('uint8'); red=cv2.morphologyEx(cv2.morphologyEx(red,cv2.MORPH_OPEN,np.ones((5,5),'uint8')),cv2.MORPH_CLOSE,np.ones((5,5),'uint8')); red=cv2.GaussianBlur(red.astype('float32'),(0,0),1.2)[...,None]; rgb=rgb*red+golden(rgb,.60,.80)*(1-red)
+if w in('goldstar','badge'):  # the steep outer edge of the metal rim renders with specks: three pixels less, and a soft edge
+    q=cv2.GaussianBlur(cv2.erode(cv2.morphologyEx(q.astype('float32'),cv2.MORPH_OPEN,np.ones((5,5),'uint8')),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))),(0,0),1.0)
+    band=((q>0)&(cv2.erode((q>200).astype('uint8'),np.ones((9,9),'uint8'))==0)).astype('float32'); med=cv2.medianBlur(rgb.clip(0,255).astype('uint8'),7).astype(float); band=cv2.GaussianBlur(band,(0,0),1.5)[...,None]; rgb=rgb*(1-band)+med*band
 im=O.frame(np.dstack([rgb,q]),768); im.save(f'cor/{w}-{v}.cut.png')
-old=Image.open(R+f'art-production/proposals/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS); now=Image.open(R+f'public/art/crawl/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS)
+old=Image.open(R+f'art-production/proposals/{NAME[w]}.webp' if os.path.exists(R+f'art-production/proposals/{NAME[w]}.webp') else R+f'public/art/crawl/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS); now=Image.open(R+f'public/art/crawl/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS)
 S=Image.new('RGB',(4*768+30,768+150),(30,24,46))
 for i,(q,c) in enumerate(((now,(43,37,64)),(old,(43,37,64)),(im,(43,37,64)),(im,(233,228,218)))):
     b=Image.new('RGBA',(768,768),(*c,255)); b.alpha_composite(q); S.paste(b.convert('RGB'),(i*778,0)); S.paste(b.convert('RGB').resize((128,128),Image.LANCZOS),(i*778+10,780)); S.paste(b.convert('RGB').resize((64,64),Image.LANCZOS),(i*778+160,780))

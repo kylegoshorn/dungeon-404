@@ -105,7 +105,12 @@
     "detail": 6.5,
     "outline": 1.0
    },
-   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-top-hat-of-corporate-formality.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-crown-of-temporary-royalty",
@@ -1643,7 +1648,12 @@
     "detail": 8.7,
     "outline": 0.03
    },
-   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-star-of-gold-sticker.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-houseplant-of-the-office",

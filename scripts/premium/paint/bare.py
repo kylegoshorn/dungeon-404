@@ -47,10 +47,16 @@ elif who in ('slime', 'slimeg'):
     else:
         old = poly([(190, 10), (580, 10), (580, 190), (530, 184), (520, 178), (508, 160), (496, 148), (482, 139), (462, 131), (447, 128), (430, 135), (412, 145), (394, 154), (376, 163), (352, 172), (336, 178), (318, 182), (306, 180), (301, 163), (290, 154), (268, 153), (240, 152), (190, 150)])
         edge = curve([(262, 214), (258, 196), (262, 176), (276, 150), (300, 125), (330, 104), (364, 88), (400, 79), (434, 77), (464, 82), (484, 95), (497, 113), (508, 138), (519, 166), (527, 190), (541, 218)])
+    dark = (orig[..., 0] > orig[..., 1] * .84) & (orig[..., :3].sum(2) < 330) & (cv2.dilate((old > .5).astype('uint8'), np.ones((61, 61))) > 0) & (Z > .5)   # what is left of the shadow under the old cap
+    old = np.maximum(old, cv2.GaussianBlur(cv2.dilate(dark.astype('uint8'), np.ones((13, 13))).astype(float), (0, 0), 2) * (Z > .5))
     m = np.asarray(Image.fromarray((poly(edge + [(541, 320), (262, 320)]) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.3)), float) / 255; old = old * Z1; keep = al * (1 - old)
     hole = ((m > .3) & (keep < .98)).astype('uint8'); src = np.where(keep[..., None] > .98, rgb, 0); wt = (keep > .98).astype(float); s1 = cv2.GaussianBlur(src * wt[..., None], (0, 0), 60); s0 = cv2.GaussianBlur(wt, (0, 0), 60)[..., None]; fill = s1 / np.maximum(s0, 1e-4)
     fill = fill * .45 + np.array([98, 176, 120]) * .55; yy, xx = np.mgrid[0:1024, 0:1024]; X, Y = xx / f + x0, yy / f + y0; q = np.clip((X - 410) / 110, 0, 1)[..., None]; fill = fill * (1 - .35 * q) + np.array([132, 140, 190]) * .35 * q
     e_ = np.clip((X - 375) / 85, 0, 1)[..., None]; e_ = e_ * e_ * (3 - 2 * e_); inside = cv2.distanceTransform((m > .5).astype('uint8'), cv2.DIST_L2, 5) / f; g = np.exp(-(inside / 3) ** 2)[..., None] * .85 + np.exp(-(inside / 13) ** 2)[..., None] * .30; fill = fill * (1 - g) + (np.array([255, 226, 118]) * (1 - e_) + np.array([188, 142, 245]) * e_) * g
+    gp, gb, _ = region('slime'); gel = np.asarray(up(portrait(gp), gb), float)   # real gel of this folk, with folds of light and bubbles, turned to follow the round forehead
+    for sx, sy, w_, h_, cx, cy, ang, sc, st in (((372, 905, 330, 210, 455, 700, -14, 1.15, .95), (372, 905, 330, 210, 640, 625, 12, .9, .55)) if who == 'slime' else ((372, 905, 330, 210, 500, 690, -8, 1.1, .9), (372, 905, 330, 210, 690, 640, 14, .9, .55))):
+        g_ = cv2.getRotationMatrix2D((sx, sy), ang, sc); g_[:, 2] += (cx - sx, cy - sy); mv = cv2.warpAffine(gel[..., :3].astype('float32'), g_, (1024, 1024), flags=cv2.INTER_CUBIC); full = (gel[..., 3] > 250).astype('uint8'); full[-2:] = 0; full[:, :2] = 0; full = cv2.erode(full, np.ones((3, 3)), iterations=34)
+        ok = cv2.warpAffine(cv2.GaussianBlur(full.astype('float32'), (0, 0), 16), g_, (1024, 1024)); el = np.clip(1.25 - np.hypot((xx - cx) / (w_ * .62), (yy - cy) / (h_ * .62)), 0, 1) * ok; el = cv2.GaussianBlur(el.astype('float32'), (0, 0), 14)[..., None] * st; fill = fill * (1 - el) + mv.clip(0, 255) * el
     im = Image.new('RGBA', (1024, 1024)); d = ImageDraw.Draw(im)
     for a, b, c, wd in (((300, 150), (345, 112), (410, 96), 7), ((330, 168), (372, 134), (430, 116), 4), ((292, 182), (312, 160), (340, 146), 5)): d.line(P(curve([a, b, c])), fill=(236, 250, 150, 170), width=int(wd * f), joint='curve')
     for x, y, r in ((372, 120, 7), (392, 106, 4), (440, 104, 5), (352, 140, 3.5), (466, 118, 3)): d.ellipse(((x - r - x0) * f, (y - r - y0) * f, (x + r - x0) * f, (y + r - y0) * f), outline=(238, 252, 200, 220), width=int(1.1 * f)); d.ellipse(((x - r * .5 - x0) * f, (y - r * .6 - y0) * f, (x - x0) * f, (y - r * .1 - y0) * f), fill=(255, 255, 235, 230))
@@ -67,6 +73,10 @@ else: save().save(f'b_{who}.png'); sys.exit()   # raccoonfolk never wore anythin
 if len(sys.argv) < 3:
     pic = save(); over(pic).save(f'b_{who}.in.png'); Image.fromarray((np.asarray(Image.fromarray((free * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5)), float) * np.clip(Z, 0, 1)).clip(0, 255).astype('uint8')).save(f'b_{who}.mask.png'); sys.exit()
 q = np.asarray(Image.open(sys.argv[2]).convert('RGB'), float); bg = np.median(q[:100].reshape(-1, 3), axis=0); d = cv2.GaussianBlur(np.sqrt((((q - bg) * np.array([1, 1.15, 1])) ** 2).sum(axis=2)), (0, 0), 1.0); soft = np.clip((d - 7) / 13, 0, 1)
+if who in ('slime', 'slimeg'):   # the new gel takes over the color of the old gel where they meet, and slowly returns to its own
+    G = lambda v, r: cv2.GaussianBlur(v.astype('float32'), (0, 0), r); tone = orig[..., :3].sum(2); ring = (cv2.dilate((free > .5).astype('uint8'), np.ones((45, 45))) > 0) & (Z < .05) & (orig[..., 3] > 250) & (orig[..., 1] > orig[..., 0] * .95) & (tone > 210) & (tone < 560)
+    inn = (free > .9) & (soft > .95) & (cv2.dilate(ring.astype('uint8'), np.ones((61, 61))) > 0); far = cv2.distanceTransform((~ring).astype('uint8'), cv2.DIST_L2, 5); wide = lambda v, m: G(v * m[..., None], 34) / np.maximum(G(m, 34), 1e-6)[..., None]
+    dif = wide(orig[..., :3], ring) - wide(q, inn); ok = np.clip(np.minimum(G(ring, 34), G(inn, 34)) * 60, 0, 1); dif = G(dif * ok[..., None], 14); q = q + dif * (np.exp(-(far / 70) ** 2) * np.clip(free, 0, 1) * soft)[..., None]
 body = cv2.morphologyEx((soft > .5).astype('uint8'), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))); n, lab, st, _ = cv2.connectedComponentsWithStats(1 - body, connectivity=4); outer = set(lab[0]) | set(lab[:, 0]) | set(lab[:, -1])
 for i in range(1, n):
     if i not in outer and st[i][4] < 6000: body[lab == i] = 1

@@ -2,12 +2,16 @@
 
 Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Artwork and presentation only. Not merged, not deployed, no migration, no season switched on, no credits spent.** The January 5 launch does not depend on it, and the Bell Work timing correction below is unchanged.
 
-**Waiting for Kyle: yes or no to the four painted Viking helmets.** They pass the importer without a warning and are neither approved nor in the game. Until then: do not integrate them and do not start the other 36 fitted paintings.
+**Kyle approved seven designs by eye on December 26:** the Viking helmet for the Robot, Raccoonfolk and Slime boys, and the repaints of the Bow Tie, the Cape of the Overachiever, the Gavel and the Pocket Rocket. The approvals are recorded in `art-production/decisions.json`. **They allow no merge, no deployment and no step into the game.**
+
+**Waiting for Kyle:** the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), then every newer painting. Nothing new is ever approved by a script.
 
 | What | Where |
 |---|---|
+| **All artwork with its state: approved, pending, rejected, unfinished** | `docs/art-production/INVENTORY.md` |
 | **Results, open decisions, remaining work** | `docs/art-marathon/REPORT.md` |
-| The four helmets, before and after | `docs/art-marathon/helmets/` |
+| The four corrections, before and after | `docs/art-marathon/corrections/` |
+| Fitted paintings, one board for each batch | `docs/art-marathon/batches/` |
 | Showcases, seasons, loot ideas | `docs/art-marathon/boards/` |
 | Review of all 177 collectibles, with proposals | `docs/art-production/AUDIT.md`, `art-production/proposals/` |
 | Numbers and SHA-256 of the paintings | `docs/art-production/VALIDATION_REPORT.md` |
@@ -16,11 +20,11 @@ Branch `feature/premium-art-production-marathon`, continued from the release can
 | How the paintings are made | `scripts/premium/paint/README.md` |
 | Independent review | `docs/art-marathon/GEMINI_REVIEW_PACKAGE.md` |
 
-**One change to the website itself:** a CSS rule in `src/components/character-stage.css`. Without it, painted helmets would have floated above the head on the student pages.
+**One change to the website itself:** a CSS rule in `src/components/character-stage.css`. Without it, painted helmets would have floated above the head on the student pages. Checked again on 192 characters without equipment: not one pixel changes (`scripts/premium/stage-rule-check.cjs`).
 
-**After a yes:** `python3 scripts/premium/equip-import.py approve <name> --by Kyle`, then `integrate`, then the tests in `docs/art-production/FIRST_PAINTING.md`. The prepared files of the four helmets are on this branch, so this works on any computer.
+**To put an approved painting into the game (only when Kyle asks for that step):** `python3 scripts/premium/equip-import.py approve <name> --by Kyle`, then `integrate`, then the tests in `docs/art-production/FIRST_PAINTING.md`.
 
-**Good to know:** the image model needs about 12 GB of memory. Do not run it together with the test suite.
+**Good to know:** the image model needs about 12 GB of memory. Do not run it together with Blender or the test suite.
 
 ---
 

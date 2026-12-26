@@ -6,13 +6,13 @@
 | Group | Approved by Kyle | Waiting for Kyle | Rejected | Not painted yet | Together |
 |---|---:|---:|---:|---:|---:|
 | Fitted paintings | 3 | 1 | 0 | 36 | 40 |
-| Collectible repaints | 4 | 3 | 0 | 36 | 43 |
+| Collectible repaints | 4 | 5 | 0 | 34 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
 | Seasonal artwork | 0 | 0 | 0 | 35 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **28** | **0** | **119** | **154** |
+| **All** | **7** | **30** | **0** | **117** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -69,10 +69,11 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Bow Tie of the Executive Suite (legendary)<br>`item-bowtie-of-the-executive` | Approved by Kyle | Genuine painting | item-bowtie-of-the-executive.webp: 768 x 768, 36.3 KB | `310d62632ce1` |
 | Gavel of the Conditional Committee (epic)<br>`item-gavel-of-the-committee` | Approved by Kyle | Genuine painting | item-gavel-of-the-committee.webp: 768 x 768, 31.7 KB | `ec55d5c63b19` |
 | Pocket Rocket of Rapid Progress (legendary)<br>`item-rocket-of-rapid-progress` | Approved by Kyle | Genuine painting | item-rocket-of-rapid-progress.webp: 768 x 768, 60.6 KB | `4b483e428fdf` |
+| Top Hat of Corporate Formality (uncommon)<br>`item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 768 x 768, 24.8 KB | `67cbbd6bc99c` |
 | The Original Thinking Cap (mythic)<br>`item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 768 x 768, 94.5 KB | `12453b59ec6f` |
 | Scarf of Infinite Length (legendary)<br>`item-scarf-of-infinite-length` | Waiting for Kyle | Genuine painting | item-scarf-of-infinite-length.webp: 768 x 768, 84.2 KB | `41649270a659` |
+| Gold Star of Excellent Work (uncommon)<br>`item-star-of-gold-sticker` | Waiting for Kyle | Genuine painting | item-star-of-gold-sticker.webp: 768 x 768, 57.0 KB | `8ccad45f01db` |
 | Flag of Floor Nine (epic)<br>`item-flag-of-floor-nine` | Waiting for Kyle | Genuine painting | item-flag-of-floor-nine.webp: 768 x 768, 68.6 KB | `00df121c84f3` |
-| Top Hat of Corporate Formality (uncommon)<br>`item-top-hat-of-corporate-formality` | Not painted yet | Idea | – | – |
 | Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Not painted yet | Idea | – | – |
 | Party Hat of Scheduled Fun (common)<br>`item-party-hat-of-scheduled-fun` | Not painted yet | Idea | – | – |
 | Propeller Crown of Ascension (legendary)<br>`item-propeller-crown-of-ascension` | Not painted yet | Idea | – | – |
@@ -94,7 +95,6 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Coffee Mug of Absolutely No Coffee (uncommon)<br>`item-coffee-mug-of-absolutely-no-coffee` | Not painted yet | Idea | – | – |
 | Trophy of Adequate Performance (common)<br>`item-trophy-of-adequate-performance` | Not painted yet | Idea | – | – |
 | Banana for Scale (common)<br>`item-banana-for-scale` | Not painted yet | Idea | – | – |
-| Gold Star of Excellent Work (uncommon)<br>`item-star-of-gold-sticker` | Not painted yet | Idea | – | – |
 | Toaster of Prophecy (legendary)<br>`item-toaster-of-prophecy` | Not painted yet | Idea | – | – |
 | His Royal Starchness (legendary)<br>`comp-his-royal-starchness` | Not painted yet | Idea | – | – |
 | The Suspiciously Intelligent Toaster (rare)<br>`comp-suspicious-toaster` | Not painted yet | Idea | – | – |
