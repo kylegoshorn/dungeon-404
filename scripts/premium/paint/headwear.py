@@ -1,12 +1,12 @@
 """Headwear for one character, in that character's measurements and light.
-Usage: python headwear.py <crown|propeller|wizard|tophat|pirate> <head> <out.png> [scale] [samples]"""
+Usage: python headwear.py <crown|propeller|wizard|tophat|pirate|cap> <head> <out.png> [scale] [samples]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b3d import *
 from heads import POSE
 item, who, out = sys.argv[1:4]; SC = float(sys.argv[4]) if len(sys.argv) > 4 else 3; SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 64
 C = POSE[who]; n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
 # hats with a brim lean back a little, so the brim frames the face instead of covering it
-PITCH = {'crown': 6, 'propeller': 6, 'wizard': -10, 'tophat': -4, 'pirate': 2}[item]
+PITCH = {'crown': 6, 'propeller': 6, 'wizard': -10, 'cap': -10, 'tophat': -4, 'pirate': 2}[item]
 def ring(t): c, s = math.cos(t), math.sin(t); r = (abs(c) ** n_ + abs(s) ** n_) ** (-1 / n_); return r * c, r * s * ry
 def circle(t, k): x, y = ring(t); return x * (1 - k) + math.cos(t) * k, y * (1 - k) + math.sin(t) * ry * k   # from the shape of the head to a round hat
 def grid(f, nu, nv, m, closed=True, **kw):
@@ -66,6 +66,34 @@ elif item == 'wizard':
     for q0 in (-1.1, -.35, .75, 1.6): th([(.17 + .30 * i / 24, q0 + .55 * math.sin(i / 24 * 2.6)) for i in range(25)])
     for s, q, r in ((.27, .25, .13), (.40, -.55, .085), (.44, .45, .07), (.55, -.05, .085), (.30, -1.05, .07), (.66, .4, .05), (.25, 1.15, .08)): p, d = surf(s, q, .012); star(p, d, r, GOLD, 4, .30, .026)
     for i in range(10): q = 2 * math.pi * i / 10 + .2; p = brim(R1 - .36, q) + Vector((0, 0, .034)); e = brim(R1 - .33, q) - brim(R1 - .39, q); f = brim(R1 - .36, q + .03) - brim(R1 - .36, q - .03); star(p, e.cross(f), .085, GOLD, 4, .30, .018)
+elif item == 'cap':   # The Original Thinking Cap: the design of objects3d.py on a brim that fits a head
+    def nap(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=60, Detail=3); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.01); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
+    VELVET = mat('velvet', (.0030, .0110, .098), 0, .78, (.008, .028, .20), 0, 1.6, .28, extra=nap); UNDER = mat('under', (.020, .012, .085), 0, .7, (.04, .025, .15), 0, 3); SAPP = mat('sapphire', (.02, .10, .75), 0, .06, None, 0, 1, 0, .5); PEARL = mat('pearl', (.55, .75, 1), .1, .18, (.85, .92, 1), .1, 3)
+    k = TALL; sp = catmull([(0, 0, 0), (-.03, 0, .5 * k), (-.02, .02, 1.02 * k), (.10, .02, 1.46 * k), (.40, .02, 1.76 * k), (.78, 0, 1.78 * k), (1.02, -.02, 1.58 * k), (1.06, -.04, 1.38 * k)], 14); n = len(sp); Tn, A = frame(sp)
+    def rad(s): return .90 * (1 - s) ** .92 * (1 + .055 * math.sin(s * 24 + 1) * min(1, max(0, (s - .16) * 7))) + .045
+    def surf(s, q, off=0):
+        x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = Tn[i].cross(a).normalized(); r = rad(s) * (1 + .10 * min(1, max(0, (s - .16) * 7)) * noise.noise(Vector((math.cos(q) * 1.5, math.sin(q) * 1.5, s * 9 + 3)))); d = a * math.cos(q) + b * math.sin(q); return p + d * (r + off), d
+    grid(lambda a, v: surf(v, a * 2 * math.pi)[0], 96, 150, VELVET); R1 = 1.56
+    def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .32 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .22 * math.sin(5 * q) + .22) + .25 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
+    grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 180, 24, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.03 + (R1 - .05) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 180, 30, UNDER)
+    loop(lambda q: brim(R1 + .01, q), .038, GOLD); loop(lambda q: brim(R1 - .13, q) + Vector((0, 0, .03)), .013, THREAD, seg=8); loop(lambda q: brim(R1 - .13, q) - Vector((0, 0, .04)), .013, THREAD, seg=8)
+    grid(lambda a, v: surf(.02 + .15 * v, a * 2 * math.pi, .040)[0], 96, 4, BRASS, solid=.04); loop(lambda q: surf(.020, q, .068)[0], .028, GOLD); loop(lambda q: surf(.170, q, .062)[0], .026, GOLD)
+    Q0 = next(q for q in [i * math.pi / 180 for i in range(360)] if surf(.09, q)[1].dot(Vector((math.sin(math.radians(C['yaw'])), -math.cos(math.radians(C['yaw'])), 0))) > .998)   # the side that is seen
+    for j, (q, r, t) in enumerate([(0, .27, 14), (.42, .18, 11), (-.46, .19, 11), (.74, .14, 9), (-.80, .14, 9), (1.02, .11, 9), (-1.08, .11, 9)]): p, d = surf(.094, Q0 + q, .075 + .012 * (j % 2)); gear(p, d + Vector((0, 0, .10)), r, t, GOLD if j % 2 == 0 else BRASS, .045, spin=j * .3, spokes=5 if r > .16 else 4)
+    p, d = surf(.094, Q0, .14); ball(p, .080, SAPP)
+    def th(P, r=.009): tube('th', [surf(s, Q0 + q, .012)[0] for s, q in P], r, THREAD, seg=8)
+    C1 = [(.27, -.95), (.35, -.55), (.31, -.18), (.42, .10), (.38, .50), (.48, .85)]; C2 = [(.42, .10), (.55, .02), (.62, .42)]; C3 = [(.35, -.55), (.49, -.52), (.58, -.95)]
+    for L in (C1, C2, C3):
+        for a, b in zip(L, L[1:]): th([(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12) for i in range(13)])
+        for s, q in L: p, d = surf(s, Q0 + q, .010); star(p, d, .064, GOLD, 4, .30, .022)
+    p, d = surf(.255, Q0 + .55, .012); star(p, d, .15, GOLD, 8, .50, .04)
+    for i in range(22): s, q = rnd.uniform(.24, .8), rnd.uniform(-1.4, 1.4); p, d = surf(s, Q0 + q, .008); star(p, d, rnd.choice((.018, .024, .032)), GOLD, 4, .36, .012)
+    Rm = Matrix.Rotation(math.radians(-12), 3, 'Y') @ Matrix.Rotation(math.radians(16), 3, 'X'); pt = lambda q: Vector((-.02, 0, 1.02 * k)) + Rm @ Vector((.98 * math.cos(q), .98 * math.sin(q), 0)); tube('orbit', [pt(2 * math.pi * i / 160) for i in range(160)], .017, GOLD, seg=10, closed=True)
+    for q, r_, m_ in ((-2.2, .085, PEARL), (-.75, .062, VIOLET), (-2.95, .055, SAPP)): ball(pt(q), r_, m_); tube('pr', [pt(q) + Rm @ Vector((r_ * 1.5 * math.cos(a), r_ * 1.5 * math.sin(a), r_ * .4 * math.cos(a))) for a in [2 * math.pi * i / 40 for i in range(40)]], .009, GOLD, seg=8, closed=True)
+    tip = sp[-1]; tube('fit', [tip + Vector((0, 0, .06 - .18 * i / 12)) for i in range(13)], lambda s: .085 + .018 * math.sin(s * 30) + .03 * s, BRASS, seg=32); tube('fit2', [tip + Vector((0, 0, -.11 - .05 * i / 4)) for i in range(5)], .13, GOLD, seg=32); c = tip + Vector((0, 0, -.36))
+    GLASS = mat('glass', (1, .80, .40), 0, .04, trans=.92, emit=.22); ball(c, .215, GLASS, (1, 1, 1.08)); FIL = mat('fil', (1, .74, .30), emit=26); star(c + Vector((0, -.02, 0)), Vector((0, -1, 0)), .11, FIL, 5, .42, .04)
+    for q in range(4): a = math.pi / 4 + q * math.pi / 2; tube('cage', [c + Vector((math.cos(a) * math.sin(t) * .24, math.sin(a) * math.sin(t) * .24, math.cos(t) * .26)) for t in [math.pi * i / 24 for i in range(25)]], .011, GOLD, seg=8)
+    ball(c + Vector((0, 0, -.275)), .032, GOLD); pl = bpy.data.lights.new('bulb', 'POINT'); pl.energy = 26; pl.color = (1, .72, .32); pl.shadow_soft_size = .15; po = bpy.data.objects.new('bulb', pl); scn.collection.objects.link(po); po.location = c + Vector((-.05, -.40, 0))
 elif item == 'tophat':
     def silk(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=9, Detail=5); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (9, 9, .7); nt.links.new(tc.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.10, Distance=.02); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal']); b.inputs['Coat Weight'].default_value = .5; b.inputs['Coat Roughness'].default_value = .22
     SILK = mat('silk', (.012, .011, .018), 0, .42, (.030, .026, .040), 0, 2, .25, extra=silk); SATIN = mat('satin', (.13, .018, .34), .1, .34, (.26, .05, .58), .06, 3, .3); UNDER = mat('under', (.022, .014, .035), 0, .55); h = 1.42 * TALL
@@ -106,4 +134,4 @@ root.matrix_world = Matrix.Rotation(math.radians(C['roll']), 4, 'Y') @ Matrix.Ro
 light((-3.4, -2.8, 2.9), 2.2, 250, (1, .68, .30), at); light((1.2, -5.0, 1.2), 4.5, 95, (1, .82, .66), at)
 if item in ('crown', 'propeller'): light((-.8, -5.5, -1.6), 6.5, 330, (1, .80, .50), at); light((-4.5, -4.5, .4), 3.5, 120, (1, .86, .60), at)   # gold needs something bright to mirror
 light((1.2, -5.0, 1.2), 4.5, 1, (1, .82, .66), at); light((3.3, 2.0, 1.0), 1.6, 270, (.50, .25, 1), at); light((2.9, -.8, -1.0), 1.3, 42, (.52, .28, 1), at); light((-3.0, 2.8, 1.4), 1.5, 130, (1, .55, .16), at); light((-.6, -1.4, 4.6), 1.6, 60, (1, .86, .66), at)
-r = C['rx']; x, y, w = C['crop']; ox, oy = C['cx'], C['cy'] - (4 if item == 'wizard' and who.startswith('robot') else 0); cen = Vector(((x + w / 2 - ox) / r, 0, -(y + w / 2 - oy) / r)); render(out, int(w * SC), int(w * SC), cen, 0, w / r, SPP)
+r = C['rx']; x, y, w = C['crop']; ox, oy = C['cx'], C['cy'] - (4 if item in ('wizard', 'cap') and who.startswith('robot') else 0); cen = Vector(((x + w / 2 - ox) / r, 0, -(y + w / 2 - oy) / r)); render(out, int(w * SC), int(w * SC), cen, 0, w / r, SPP)

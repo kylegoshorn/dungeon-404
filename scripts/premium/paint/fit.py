@@ -26,7 +26,7 @@ def setup(item, who, render):
 def compose(item, who, render):
     p, box, f, C, hat, u, v, Z, ears = setup(item, who, render); head = np.asarray(Image.open(f'b_{who}.png'), float); rgb, al = head[..., :3], head[..., 3] / 255; ha = hat[..., 3] / 255
     ear = blur(ears, 1.5) * al if ears.any() else ears
-    if item == 'wizard': hat[..., :3] *= (1 - .62 * np.exp(-((v + .02) / .17) ** 2) * np.clip((1.25 - np.abs(u)) / .3, 0, 1))[..., None]   # the underside is dark where the head goes in
+    if item in ('wizard', 'cap'): hat[..., :3] *= (1 - .62 * np.exp(-((v + .02) / .17) ** 2) * np.clip((1.25 - np.abs(u)) / .3, 0, 1))[..., None]   # the underside is dark where the head goes in
     # the part of the head that is inside the hat: gone, unless the hat is open
     line = -.06; inside = np.clip((line - v) / .05, 0, 1)
     if item in OPEN: inside = np.maximum(inside * np.clip((np.abs(u) - .90) / .06, 0, 1), np.clip((-v - C['top'] * np.sqrt(np.clip(1 - (u / .95) ** 2, 0, 1))) / .04, 0, 1) * (v < -.04))   # pressed down to the height that headwear.py expects
