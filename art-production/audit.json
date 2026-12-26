@@ -465,7 +465,12 @@
     "detail": 10.3,
     "outline": 0.32
    },
-   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-official-redundancy-badge.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-bow-tie-of-presentation-day",

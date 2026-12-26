@@ -7,6 +7,7 @@ item, who, out = sys.argv[1:4]; SC = float(sys.argv[4]) if len(sys.argv) > 4 els
 C = POSE[who]; n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
 # hats with a brim lean back a little, so the brim frames the face instead of covering it
 PITCH = {'crown': 6, 'propeller': 6, 'wizard': -10, 'cap': -10, 'tophat': -4, 'pirate': 2}[item]
+if who == 'item': PITCH = 13
 def ring(t): c, s = math.cos(t), math.sin(t); r = (abs(c) ** n_ + abs(s) ** n_) ** (-1 / n_); return r * c, r * s * ry
 def circle(t, k): x, y = ring(t); return x * (1 - k) + math.cos(t) * k, y * (1 - k) + math.sin(t) * ry * k   # from the shape of the head to a round hat
 def grid(f, nu, nv, m, closed=True, **kw):
@@ -125,7 +126,7 @@ elif item == 'pirate':
     for i in range(5, m_ - 1):  # vane of the feather, from many thin barbs
         s = i / (m_ - 1); d = (Q[min(i + 1, m_ - 1)] - Q[i - 1]).normalized(); sd = Vector((d.z, 0, -d.x)); L = .27 * math.sin(min(1, .14 + s * .95) * math.pi * .93) ** .75 * (1 + .12 * math.sin(i * 1.9)); L = max(L, .03)
         for sg in (-1, 1): e = Q[i] + sd * sg * L + d * L * .95; c = Q[i] + sd * sg * L * .55 + d * L * .28; mesh('barb', [Q[i] - d * .03, Q[i] + d * .035, c + d * .05, e, c - d * .03], [(0, 1, 2, 4), (4, 2, 3)], PLUME, solid=.008)
-if item in ('crown', 'propeller') and TOP > 0:  # the head itself: invisible, but it hides what is behind it
+if item in ('crown', 'propeller') and TOP > 0 and who != 'item':  # the head itself: invisible, but it hides what is behind it
     bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=(0, 0, 0)); o = bpy.context.object; o.scale = (.95, .95 * ry, TOP); o.is_holdout = True; bpy.context.view_layer.update()
 root = bpy.data.objects.new('root', None); scn.collection.objects.link(root)
 for o in list(scn.objects):

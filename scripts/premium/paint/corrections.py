@@ -30,7 +30,7 @@ def golden(c,k,lift):  # dark brown reflections become bright gold, the highligh
     l=np.clip((c@np.array([.3,.59,.11]))/255,0,1)**lift; g=np.dstack([np.interp(l,[0,.25,.5,.75,1],v) for v in ([104,186,234,253,255],[50,116,178,220,250],[10,28,62,120,214])]); return c*(1-k)+g*k
 if w=='goldstar': rgb=golden(rgb,.64,.90)
 if w=='badge':
-    red=((rgb[...,1]<rgb[...,2]*1.35+14)&(rgb[...,0]>rgb[...,1]*1.5)).astype('uint8'); red=cv2.morphologyEx(cv2.morphologyEx(red,cv2.MORPH_OPEN,np.ones((5,5),'uint8')),cv2.MORPH_CLOSE,np.ones((5,5),'uint8')); red=cv2.GaussianBlur(red.astype('float32'),(0,0),1.2)[...,None]; rgb=rgb*red+golden(rgb,.60,.80)*(1-red)
+    red=((rgb[...,1]<rgb[...,2]*1.35+14)&(rgb[...,0]>rgb[...,1]*1.5)).astype('uint8'); red=cv2.morphologyEx(cv2.morphologyEx(red,cv2.MORPH_OPEN,np.ones((5,5),'uint8')),cv2.MORPH_CLOSE,np.ones((5,5),'uint8')); red[:112]=red[912:]=0; red[:,:112]=red[:,912:]=0; n_,l_,s_,_=cv2.connectedComponentsWithStats(red); red=np.isin(l_,[k for k in range(1,n_) if s_[k][4]>900]).astype('uint8'); red=cv2.GaussianBlur(red.astype('float32'),(0,0),1.2)[...,None]; rgb=rgb*red+golden(rgb,.62,.98)*(1-red)
 if w in('goldstar','badge'):  # the steep outer edge of the metal rim renders with specks: three pixels less, and a soft edge
     q=cv2.GaussianBlur(cv2.erode(cv2.morphologyEx(q.astype('float32'),cv2.MORPH_OPEN,np.ones((5,5),'uint8')),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))),(0,0),1.0)
     band=((q>0)&(cv2.erode((q>200).astype('uint8'),np.ones((9,9),'uint8'))==0)).astype('float32'); med=cv2.medianBlur(rgb.clip(0,255).astype('uint8'),7).astype(float); band=cv2.GaussianBlur(band,(0,0),1.5)[...,None]; rgb=rgb*(1-band)+med*band

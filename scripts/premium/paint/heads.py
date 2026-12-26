@@ -2,6 +2,7 @@
 cx, cy: middle of the opening; rx: half its width; ry: depth against width; yaw, roll: how the head is turned; n: 2 = round, 5 = box;
 top: how far hair, fur or body reaches above the opening (in rx); tall: hats lower than usual (1 = normal); crop: square that is rendered (x, y, width)."""
 POSE = {
+    'item':      dict(cx=0, cy=0, rx=100, ry=1.0, yaw=9, roll=0, n=2.0, top=.55, tall=1.0, crop=(-132, -188, 264)),   # not a head: the piece alone, for the inventory picture
  'human':     dict(cx=398, cy=103.5, rx=61.5, ry=.98, yaw=27, roll=1.6,   n=2.05, top=.62, tall=1.0, crop=(258, -120, 290)),
  'humang':    dict(cx=396, cy=98,    rx=60.5, ry=.98, yaw=27, roll=2.0,   n=2.05, top=.58, tall=1.0, crop=(256, -125, 290)),
  'robot':     dict(cx=381, cy=101,   rx=56,   ry=.92, yaw=21, roll=-4.8,  n=5.2,  top=0,   tall=1.0, crop=(236, -125, 290)),

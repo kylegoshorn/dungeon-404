@@ -9,9 +9,9 @@
   },
   "Collectible repaints": {
    "approved": 4,
-   "pending": 5,
+   "pending": 6,
    "rejected": 0,
-   "unfinished": 34
+   "unfinished": 33
   },
   "Wide backgrounds (optional)": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 30,
+   "pending": 31,
    "rejected": 0,
-   "unfinished": 117
+   "unfinished": 116
   }
  },
  "rows": [
@@ -1065,10 +1065,17 @@
    "group": "Collectible repaints",
    "id": "item-official-redundancy-badge",
    "what": "Official Department of Redundancy Badge (uncommon)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-official-redundancy-badge.webp",
+     "kb": 49.8,
+     "size": "768 x 768",
+     "sha256": "af6b6a1c5aded548a534aef2e699b23879b787006032ccdb8b30d3032dfe2676"
+    }
+   ]
   },
   {
    "group": "Same painting, moved closer",
