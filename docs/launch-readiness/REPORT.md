@@ -1,5 +1,7 @@
 # Reliability and launch readiness: report
 
+> **December 26:** independent testing found one P1 in this checkpoint: an individually approved Bell Work time could be lost after a delay was undone. It is corrected in `docs/timing-correction/REPORT.md`.
+
 Branch `feature/art-production-and-launch-polish`, continued from the approved commit `9f1722bddd315a9dd3ab03c528356fe7df68f74f`. December 25, 2026.
 
 **Not merged. Not deployed. No hosted database touched. No new migration. No image credits spent.** All people in all tests are fictional. All timings are from one Linux computer and say nothing about the hosted website.

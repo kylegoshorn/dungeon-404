@@ -1,3 +1,18 @@
+# Approved Bell Work times, P1 correction — handoff (December 26, 2026)
+
+ChatGPT Work tested `912717445dc37c57762bec125be385c0ddb4dcc4` and found one launch-blocking defect: a student's individually approved Bell Work time was overwritten after a two-hour delay was set and undone.
+
+**Corrected in `4407b278750f19f115ebda0adab63fbea4ecc0a5`** on `feature/art-production-and-launch-polish`. Later commits change documents only. **Not reviewed independently yet. The release stays on hold until it is.** Not merged, not deployed, no new migration (100–102 are still the only ones waiting).
+
+- What now decides: the recorded approval, never equal times. Details, results and open findings: `docs/timing-correction/REPORT.md`
+- For the reviewers: `docs/timing-correction/GEMINI_REVIEW_PACKAGE.md`
+- Permanent tests: `tests/approved-times.test.ts` (tests 9 to 12 need a disposable PostgreSQL 17)
+- Browser rehearsal: `FULL_CLASS_STEP=approved bash scripts/full-class/run.sh <results folder>`
+
+**Next:** Gemini's review and ChatGPT Work's retest. **Kyle decides:** whether to correct random starting names that end in 69 (P3, in the report). The rest of the launch steps below are unchanged.
+
+---
+
 # Reliability and launch readiness — handoff (December 25, 2026)
 
 Branch `feature/art-production-and-launch-polish`, continued from `9f1722bddd315a9dd3ab03c528356fe7df68f74f`, which Gemini approved. That commit is untouched and is the fallback for the launch.
