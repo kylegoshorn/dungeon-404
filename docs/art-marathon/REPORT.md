@@ -98,4 +98,5 @@ Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
 | Importer, queue, compatibility, boards, collections | 34 of 34 pass |
 | TypeScript | No errors |
 | Lint | No new findings |
-| Rest of the test suite, production build | Not finished yet |
+| Whole test suite with the built-in test database | 734 tests: 651 pass, 0 fail, 75 skipped (most need a real PostgreSQL server; nothing in the database changed), 8 to-do |
+| Production build | Passes |

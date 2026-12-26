@@ -1,0 +1,302 @@
+[
+ {
+  "init": "sea/season-rackmount-helm.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 61,
+  "guidance": 6,
+  "out": "sea/season-rackmount-helm.out.png",
+  "prompt": "weathered brass helmet built from server panels, row of glowing amber lamps, vents, screws, open front, worn patina, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-comp-rust-hound.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 62,
+  "guidance": 6,
+  "out": "sea/season-comp-rust-hound.out.png",
+  "prompt": "cute clockwork puppy made of weathered brass plates, glowing amber eyes, gears, wind-up key on its back, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-holo-visor.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 63,
+  "guidance": 6,
+  "out": "sea/season-holo-visor.out.png",
+  "prompt": "futuristic holographic visor headband, cyan to pink glowing smoked glass, black rubber strap, brushed metal clasps, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-comp-pixel-fox.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 64,
+  "guidance": 6,
+  "out": "sea/season-comp-pixel-fox.out.png",
+  "prompt": "cute neon fox, glowing cyan and pink fluffy fur, big ears, tail dissolving into small glowing cubes, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-icicle-crown.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 65,
+  "guidance": 6,
+  "out": "sea/season-icicle-crown.out.png",
+  "prompt": "royal crown of clear ice crystals on an engraved frosted silver band, trapped bubbles, cold inner light, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-comp-crystal-owl.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 66,
+  "guidance": 6,
+  "out": "sea/season-comp-crystal-owl.out.png",
+  "prompt": "cute owl sculpted from faceted clear ice crystal, glowing pale blue eyes, light refracting inside, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-dragonsmith-helm.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 67,
+  "guidance": 6,
+  "out": "sea/season-dragonsmith-helm.out.png",
+  "prompt": "forged black iron dragon helmet, curved bronze horns, glowing molten cracks, hammered steel, amber gem, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-comp-cinder-drake.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 68,
+  "guidance": 6,
+  "out": "sea/season-comp-cinder-drake.out.png",
+  "prompt": "cute baby dragon with charcoal scales, big glowing amber eyes, ember cracks, small leathery wings, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-astrolabe-key.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 69,
+  "guidance": 6,
+  "out": "sea/season-astrolabe-key.out.png",
+  "prompt": "ornate golden key with an astrolabe as its handle, engraved rings, small golden planet in the middle, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-comp-star-jelly.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 70,
+  "guidance": 6,
+  "out": "sea/season-comp-star-jelly.out.png",
+  "prompt": "cute smiling jellyfish of translucent violet and blue glass, tiny golden stars inside, flowing ribbons, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-wings-cable-loom.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 81,
+  "guidance": 6,
+  "out": "sea/season-wings-cable-loom.out.png",
+  "prompt": "pair of mechanical wings woven from copper plates and teal glowing cables, brass joints, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-last-backup.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 82,
+  "guidance": 6,
+  "out": "sea/season-last-backup.out.png",
+  "prompt": "antique brass and glass case with a big magnetic tape reel inside, engraved corners, violet light, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-maintenance-lantern.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 83,
+  "guidance": 6,
+  "out": "sea/season-maintenance-lantern.out.png",
+  "prompt": "old iron lantern with a teal magical flame behind glass, rust, moss, ring handle, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-breaker-panel-frame.in.png",
+  "strength": 0.4,
+  "steps": 28,
+  "seed": 84,
+  "guidance": 6,
+  "out": "sea/season-breaker-panel-frame.out.png",
+  "prompt": "empty square picture frame, hollow center, riveted steel border with amber lamp, red lamp, switches and cables, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-light-trail-wings.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 85,
+  "guidance": 6,
+  "out": "sea/season-light-trail-wings.out.png",
+  "prompt": "pair of glowing feather wings made of cyan and pink light, translucent glass feathers, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-signal-prism.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 86,
+  "guidance": 6,
+  "out": "sea/season-signal-prism.out.png",
+  "prompt": "clear glass pyramid prism splitting a beam of light into rainbow colors, sharp facets, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-hologram-projector.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 87,
+  "guidance": 6,
+  "out": "sea/season-hologram-projector.out.png",
+  "prompt": "brass and violet metal projector showing a holographic ringed planet in a cone of cyan light, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-tube-light-frame.in.png",
+  "strength": 0.4,
+  "steps": 28,
+  "seed": 88,
+  "guidance": 6,
+  "out": "sea/season-tube-light-frame.out.png",
+  "prompt": "empty square picture frame, hollow center, cyan and pink glowing neon glass tubes held by polished brass pipe corners, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-snowflake-mantle.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 89,
+  "guidance": 6,
+  "out": "sea/season-snowflake-mantle.out.png",
+  "prompt": "royal white fur cape with silver embroidery, large ice snowflake clasps, pale blue silk, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-heart-of-the-glacier.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 90,
+  "guidance": 6,
+  "out": "sea/season-heart-of-the-glacier.out.png",
+  "prompt": "large faceted clear blue ice crystal with cold mist and a glowing inner heart, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-frost-scanner.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 91,
+  "guidance": 6,
+  "out": "sea/season-frost-scanner.out.png",
+  "prompt": "handheld scanner covered in frost and icicles, round radar screen glowing blue, worn steel, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-frame-hexagon-shield.in.png",
+  "strength": 0.4,
+  "steps": 28,
+  "seed": 92,
+  "guidance": 6,
+  "out": "sea/season-frame-hexagon-shield.out.png",
+  "prompt": "empty square picture frame, hollow center, thick carved blocks of clear blue ice with trapped bubbles, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-wings-ember.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 93,
+  "guidance": 6,
+  "out": "sea/season-wings-ember.out.png",
+  "prompt": "pair of black leathery dragon wings with glowing ember edges, bone claws, cracked skin, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-first-gear.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 94,
+  "guidance": 6,
+  "out": "sea/season-first-gear.out.png",
+  "prompt": "ancient golden gear wheel with engraved spokes, two comets of sparks circling around it, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-molten-mallet.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 95,
+  "guidance": 6,
+  "out": "sea/season-molten-mallet.out.png",
+  "prompt": "forged black iron war hammer with glowing molten rune patterns, leather wrapped handle, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-frame-anvil.in.png",
+  "strength": 0.4,
+  "steps": 28,
+  "seed": 96,
+  "guidance": 6,
+  "out": "sea/season-frame-anvil.out.png",
+  "prompt": "empty square picture frame, hollow center, hammered black iron border with glowing lava cracks and corner bolts, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-halo-of-orbits.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 97,
+  "guidance": 6,
+  "out": "sea/season-halo-of-orbits.out.png",
+  "prompt": "floating golden halo ring with tiny jewel planets orbiting on thin gold lines, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-nebula-wings.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 98,
+  "guidance": 6,
+  "out": "sea/season-nebula-wings.out.png",
+  "prompt": "pair of feather wings made of deep violet nebula with tiny golden stars inside, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-pocket-singularity.in.png",
+  "strength": 0.45,
+  "steps": 28,
+  "seed": 99,
+  "guidance": 6,
+  "out": "sea/season-pocket-singularity.out.png",
+  "prompt": "polished black sphere with a glowing golden accretion ring, light bending around it, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ },
+ {
+  "init": "sea/season-constellation-frame.in.png",
+  "strength": 0.4,
+  "steps": 28,
+  "seed": 100,
+  "guidance": 6,
+  "out": "sea/season-constellation-frame.out.png",
+  "prompt": "empty square picture frame, hollow center, midnight blue enamel border with golden stars linked by fine gold chains, premium painterly 3D game art, sculpted materials, crisp silhouette, warm key light upper left, thin purple rim light right, single object, plain dark violet background",
+  "negative": "text, letters, numbers, watermark, logo, thick black outline, cartoon outline, flat colors, blurry, noisy, person, hand, duplicate, cropped"
+ }
+]

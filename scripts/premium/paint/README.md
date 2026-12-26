@@ -12,4 +12,4 @@ Run everything in an empty work folder (`P` is this folder):
 | 4. Cut-out, original pixels outside the area, transparent 1024 px canvas | `python $P/finish.py human p_human_a.png` | `delivered/race-human-boy__….png` |
 | 5. The importer decides | `python3 scripts/premium/equip-import.py check <picture>` | Pass or refuse |
 
-`human`, `robot`, `raccoon` and `slime` are prepared. The helmet itself is one object, so further heads reuse it with new measurements. `collectibles.json` holds the prompts of the 12 collectible proposals.
+`human`, `robot`, `raccoon` and `slime` are prepared. The helmet itself is one object, so further heads reuse it with new measurements. `collectibles.json` holds the 12 collectible proposals, `seasons.json` the 30 seasonal objects. `object.py` cuts an object out. A stopped list goes on where it was. Run nothing else that needs much memory at the same time.

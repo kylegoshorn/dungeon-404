@@ -11,7 +11,7 @@ def cut(paint, old, glow=False, reach=34):
     d = cv2.GaussianBlur(np.sqrt((((p - bg) * np.array([1, 1.15, 1])) ** 2).sum(axis=2)), (0, 0), 1); m = np.where(sure > 0, cv2.GC_FGD, np.where(may == 0, cv2.GC_BGD, np.where((o > 0) & (d > 9), cv2.GC_PR_FGD, np.where(d > 26, cv2.GC_PR_FGD, cv2.GC_PR_BGD)))).astype('uint8')
     cv2.grabCut(cv2.cvtColor(p.clip(0, 255).astype('uint8'), cv2.COLOR_RGB2BGR), m, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK); fg = np.isin(m, (1, 3)).astype('uint8')
     fg = cv2.morphologyEx(cv2.morphologyEx(fg, cv2.MORPH_CLOSE, k(3)), cv2.MORPH_OPEN, k(2)); n, lab, st, _ = cv2.connectedComponentsWithStats(fg); fg = np.isin(lab, [i for i in range(1, n) if st[i][4] > 500]).astype('float32')
-    a = np.clip((cv2.GaussianBlur(fg, (0, 0), 1.6) - .32) / .5, 0, 1)
+    a = np.clip((cv2.GaussianBlur(fg, (0, 0), 2) - .6) / .36, 0, 1)  # a hair inside the edge, so no dark line of the background is left
     if glow: a = np.maximum(a, np.clip((d - 10) / 90, 0, 1) * cv2.GaussianBlur(may.astype('float32'), (0, 0), 10))
     A = a[..., None]; rgb = np.where(A > .05, (p - (1 - A) * bg) / np.maximum(A, .05), 0).clip(0, 255); solid = (a > .96).astype('float32'); near = cv2.GaussianBlur(np.dstack([rgb * solid[..., None], solid]), (0, 0), 3); t = np.clip((.9 - a) / .5, 0, 1)[..., None] * (near[..., 3:] > .02) * (0 if glow else 1)
     rgb = rgb * (1 - t) + near[..., :3] / np.maximum(near[..., 3:], 1e-3) * t; return np.dstack([rgb, a * 255])
