@@ -16,7 +16,7 @@ def loop(f, r, m, k=200, seg=12): return tube('loop', [Vector(f(2 * math.pi * i 
 def octa(p, n, a, b, c, m):
     o = mesh('gem', [(a, 0, 0), (0, b, 0), (-a, 0, 0), (0, -b, 0), (a * .5, b * .5, c), (-a * .5, b * .5, c), (-a * .5, -b * .5, c), (a * .5, -b * .5, c)], [(0, 1, 4), (1, 5, 4), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 7, 6), (3, 0, 7), (0, 4, 7), (4, 5, 6, 7)], m, smooth=False); onto(o, p, n)
     s = 1.28; q = [Vector((a * s, 0, 0)), Vector((0, b * s, 0)), Vector((-a * s, 0, 0)), Vector((0, -b * s, 0))]; P = [q[i].lerp(q[(i + 1) % 4], k / 8) for i in range(4) for k in range(8)]; f = tube('bezel', P, min(a, b) * .20, GOLD, closed=True, seg=8); onto(f, p, n)
-AMBER = mat('amber', (1, .30, .025), 0, .07, (1, .48, .08), 0, 5, emit=.55); VIOLET = mat('violet', (.38, .05, .95), 0, .07, None, 0, 1, emit=1.1); ROYAL = mat('royal', (.60, .32, .075), .92, .24, (.98, .64, .22), .10, 5); THREAD = mat('thread', (.90, .60, .20), .7, .34, (1, .80, .40), .3, 30)
+AMBER = mat('amber', (.62, .070, .002), 0, .05, (.95, .20, .010), 0, 3.2, emit=.20); VIOLET = mat('violet', (.38, .05, .95), 0, .07, None, 0, 1, emit=1.1); ROYAL = mat('royal', (.60, .32, .075), .92, .24, (.98, .64, .22), .10, 5); THREAD = mat('thread', (.90, .60, .20), .7, .34, (1, .80, .40), .3, 30)
 F = -math.pi / 2   # front
 def crown(peaks, base, high, front, flare, sharp):
     def T(t): u = (t - F) / (2 * math.pi) * peaks; k = round(u); d = abs(u - k) * 2; return base + ((front if k % peaks == 0 else high) - base) * (1 - d) ** sharp
