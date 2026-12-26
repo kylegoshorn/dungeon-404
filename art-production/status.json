@@ -52,6 +52,19 @@
     },
     "at": "2026-12-26T23:35Z"
   },
+  "race-robot-boy__item-crown-of-temporary-royalty": {
+    "status": "validated",
+    "source": "8fe6eaec334846cb4b7fb200b96dd7316cf7a5ddda80aa210cd80e6547421df8",
+    "look": "0000000000000000000000000000000000000000000000000000000110000000000000110010000000001010110100000000100011000000000001001101000000001001111000000000010011000000000001001110000000000000110100000000100111010000000010000101000000000000011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-robot-boy/item-crown-of-temporary-royalty.webp": "7f11a314ae3473f020f88acaacc1b4eaf4018dd38cf8025367f9eac4d6910cab",
+      "equipped/race-robot-boy/t/item-crown-of-temporary-royalty.webp": "00610db99cc590721a1f8217ff541c6984c58c6c7bafac25c19da7bea132df7f",
+      "equipped/race-robot-boy/body.webp": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675",
+      "equipped/race-robot-boy/t/body.webp": "047d2934606bcb6553a531a23534ff324425ea2667e1c6903f5a89992dddc0d8"
+    },
+    "at": "2026-12-26T23:46Z"
+  },
   "race-robot-boy__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
     "source": "94be6ef4633572a876026665c1fab1de1d31d8911d812f487183c0a59dd86b7d",
