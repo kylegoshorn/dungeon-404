@@ -124,8 +124,9 @@ elif what in ('mahogany', 'lights'):
             st = abs((v - .5) * .66); return max(best, .040 * max(0, 1 - (st / .016) ** 2))
         def prof(v): return .30 * (.5 + .5 * math.sin(min(1, v / .13) * math.pi - math.pi / 2)) - .10 * math.exp(-((v - .19) / .035) ** 2) - .055 * (1 if .235 < v < .765 else 0) - .08 * math.exp(-((v - .82) / .03) ** 2) - .12 * max(0, (v - .88) / .12) ** 1.5
         def grain(nt, b, tc):
-            coat(nt, b, tc); uv = nt.nodes.new('ShaderNodeUVMap'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (4.5, 26, 1); nt.links.new(uv.outputs[0], mp.inputs[0]); t = N(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=8, Distortion=1.3); nt.links.new(mp.outputs[0], t.inputs['Vector']); r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .36; r.color_ramp.elements[1].position = .66; r.color_ramp.elements[0].color = (.060, .010, .005, 1); r.color_ramp.elements[1].color = (.33, .072, .028, 1); nt.links.new(t.outputs['Fac'], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color'])
-        SKIN = mat('mahog', (.2, .04, .02), 0, .32, extra=grain)
+            uv = nt.nodes.new('ShaderNodeUVMap')   # satin wood without varnish: varnish reflects the lamps and turns the carving grey
+            mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (4.5, 26, 1); nt.links.new(uv.outputs[0], mp.inputs[0]); t = N(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=8, Distortion=1.3); nt.links.new(mp.outputs[0], t.inputs['Vector']); r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .36; r.color_ramp.elements[1].position = .66; r.color_ramp.elements[0].color = (.060, .010, .005, 1); r.color_ramp.elements[1].color = (.33, .072, .028, 1); nt.links.new(t.outputs['Fac'], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color'])
+        SKIN = mat('mahog', (.2, .04, .02), 0, .50, extra=grain)
     else:
         def prof(v): return .22 * math.sqrt(max(0, 1 - (1 - min(1, v / .10)) ** 2)) - .11 * (.5 + .5 * math.tanh((v - .16) / .012)) + .10 * (.5 + .5 * math.tanh((v - .85) / .012)) - .10 * max(0, (v - .92) / .08) ** 2
         SKIN = mat('red', (.34, .008, .012), .25, .28, (.50, .020, .020), .02, 3, extra=coat)
@@ -154,5 +155,5 @@ elif what in ('mahogany', 'lights'):
         for sg in (-1, 1):
             for k in (-1.5, -.5, .5, 1.5): objs += [facet((k * .67, sg * m_), .075, .42, .11, .045, RICH, 4), facet((sg * m_, k * .67), .075, .42, .11, .045, RICH, 4)]
     group(objs, stand(0, 0, 0)); at, scale, cam_el = Vector((0, 0, 0)), 5.12, 0; warm = .8
-light((-3.2, -3.6, 3.2), 2.4, 400 * warm, (1, .76, .44), at); light((1.0, -5.5, 1.0), 5, 170 * warm, (1, .88, .76), at); light((-1.0, -5.0, -2.2), 5, 150 * warm, (1, .82, .56), at); light((3.6, 1.6, .8), 2, 560, (.52, .26, 1), at); light((3.0, -1.6, -1.6), 2, 90, (.55, .30, 1), at); light((-2.6, 3.0, 2.4), 2, 240, (1, .6, .24), at)
+light((-3.2, -3.6, 3.2), 2.4, 400 * warm, (1, .76, .44), at); light((1.0, -5.5, 1.0), 5, 170 * warm, (1, .88, .76), at); light((-1.0, -5.0, -2.2), 5, 150 * warm, (1, .82, .56), at); frame = what in ('mahogany', 'lights'); light((5.4, 1.6, 2.6) if frame else (3.6, 1.6, .8), 2, 420 if frame else 560, (.52, .26, 1), at)   # a frame reaches the edge of the picture: its purple lamp stands further away; light((3.0, -1.6, -1.6), 2, 90, (.55, .30, 1), at); light((-2.6, 3.0, 2.4), 2, 240, (1, .6, .24), at)
 render(out, SIZE, SIZE, at, cam_el, scale, SPP)

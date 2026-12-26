@@ -40,6 +40,19 @@
     "at": "2026-12-26T21:38Z",
     "approvedBy": "Kyle"
   },
+  "race-robot-girl__item-viking-helmet-of-indoor-voice": {
+    "status": "validated",
+    "source": "096bd5a02e573adaa31832e1fc031c6017b2298402810352440d8942074a9ddc",
+    "look": "0000000000000000000000000000000000000001010000000000001010010000000000101101000000000000010000000000010011010000000001001100000000001001111000000000010011000000000001001110100000000000110000000000000101010000000010010100000000000000011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-robot-girl/item-viking-helmet-of-indoor-voice.webp": "80333a6986a2d8e52f9335535664994c0f8c594c53676957054f9aaa9272adfa",
+      "equipped/race-robot-girl/t/item-viking-helmet-of-indoor-voice.webp": "809b952dff1c0e6bccde2de69df3781eccbfba05c34c48fb88cd3a2d61de881a",
+      "equipped/race-robot-girl/body.webp": "84ad269117aadc1511b848c7bcf7dfc7465ea56447bde701a3578041b3f5a051",
+      "equipped/race-robot-girl/t/body.webp": "625fe440a1e23f9173ced1e153ad5be0d112633218c457143d7b3384288a8b15"
+    },
+    "at": "2026-12-26T23:26Z"
+  },
   "race-slime-boy__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
     "source": "2822f26fa0aab6ad7caf82426d2e2542f39a53cb50622ba93929a7363b280860",
