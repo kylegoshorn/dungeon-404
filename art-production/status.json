@@ -104,5 +104,18 @@
     },
     "at": "2026-12-26T21:38Z",
     "approvedBy": "Kyle"
+  },
+  "race-slime-girl__item-viking-helmet-of-indoor-voice": {
+    "status": "validated",
+    "source": "e9f922b0881fcfe3c285b41ae0bd702866b7acbaeff924fb72d39384959493be",
+    "look": "0000000001000000000000000010000000000000110100000000101001010000000010000100000000001001110000000001001010001000000111100100100000001101100010000101100001100100000100011110010000000011110001000001001111000100101100010011001000011001010000000000100111001000",
+    "warnings": [],
+    "files": {
+      "equipped/race-slime-girl/item-viking-helmet-of-indoor-voice.webp": "74cd26d172cea12f083867fdf7a43fa913a72775eac647de9494ba365f5d7269",
+      "equipped/race-slime-girl/t/item-viking-helmet-of-indoor-voice.webp": "c4452a16b2d0cb9660c9fdac886fdb0b0d9e7f0701c418ec30a672662f97298a",
+      "equipped/race-slime-girl/body.webp": "c570f86b912374b6f3af75ca03d3ae31333aa50d016cfe15db0b1cba92f65add",
+      "equipped/race-slime-girl/t/body.webp": "fa58129b98d3865867b3f8cc032d06f680b18aae218cafac5730181b06468a48"
+    },
+    "at": "2026-12-26T23:45Z"
   }
 }
