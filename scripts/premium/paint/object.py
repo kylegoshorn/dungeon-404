@@ -15,6 +15,8 @@ def cut(paint, old, reach=30):
     cv2.grabCut(cv2.cvtColor(p.clip(0, 255).astype('uint8'), cv2.COLOR_RGB2BGR), m, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK); fg = np.isin(m, (1, 3)).astype('uint8')
     fg = cv2.morphologyEx(cv2.morphologyEx(fg, cv2.MORPH_CLOSE, k(3)), cv2.MORPH_OPEN, k(3)); fg = (cv2.GaussianBlur(fg.astype('float32'), (0, 0), 4.5) > .52).astype('uint8')  # an even line without small teeth
     n, lab, st, _ = cv2.connectedComponentsWithStats(fg); fg = np.isin(lab, [i for i in range(1, n) if st[i][4] > 500]).astype('float32')
+    plain = cv2.morphologyEx(((d < 13) & (fg > 0)).astype('uint8'), cv2.MORPH_OPEN, k(2)); n, lab = cv2.connectedComponents(plain); rim = cv2.dilate((fg == 0).astype('uint8'), k(5))
+    gap = np.isin(lab, [i for i in np.unique(lab[rim > 0]) if i]).astype('uint8'); fg = (cv2.GaussianBlur(np.where(cv2.dilate(gap, k(2)) > 0, 0, fg).astype('float32'), (0, 0), 1.5) > .5).astype('float32')  # background showing between folds and tassels
     a = np.clip((cv2.GaussianBlur(fg, (0, 0), 2) - .6) / .36, 0, 1)  # a hair inside the edge, so no dark line of the background is left
     A = a[..., None]; rgb = np.where(A > .05, (p - (1 - A) * bg) / np.maximum(A, .05), 0).clip(0, 255); solid = (a > .96).astype('float32'); near = cv2.GaussianBlur(np.dstack([rgb * solid[..., None], solid]), (0, 0), 3); t = np.clip((.9 - a) / .5, 0, 1)[..., None] * (near[..., 3:] > .02)
     rgb = rgb * (1 - t) + near[..., :3] / np.maximum(near[..., 3:], 1e-3) * t

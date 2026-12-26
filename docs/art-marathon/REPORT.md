@@ -15,8 +15,8 @@ December 26, 2026. Branch `feature/premium-art-production-marathon`, from the re
 | Kind | Number | State |
 |---|---:|---|
 | **Finished paintings, fitted** | 4 | Pass the importer without a warning. Not approved, not in the game |
-| **Repaints of the weakest items** | 0 of 12 so far | Being made. Each is looked at before it becomes a proposal |
-| **Seasonal paintings** | 0 of 35 so far | Ten are prepared as the next batch. The seasons stay hidden |
+| **Repaints of the weakest items** | 7 of 12 so far | Proposals. Not approved, not in the game. The other 5 are being made |
+| **Seasonal paintings** | 0 of 35 so far | The 30 objects are next in line. The seasons stay hidden |
 | Small corrections of existing pictures | 24 | 17 items moved closer, 2 portraits without a haze, 5 lighter auras. Proposals |
 | Visual concepts | 7 loot moments, 5 season boards | Made from existing artwork. Ideas, not finished art |
 | Showcases | 64 | 8 body families, boy and girl, 4 rarities. Existing items, plus the four new helmets |
@@ -53,7 +53,17 @@ The four boys show the new helmet in the rare, epic and legendary look. Everyone
 
 The main finding: **rarity does not show in the craft.** A mythic hat has less surface detail than a common one. [All details](../art-production/AUDIT.md) · [Rarity side by side](boards/rarity.jpg)
 
-The 12 repaints are being made. Until then the board shows today's picture and the idea.
+**Repaints so far: 7 of 12.** [Improve first, before and after](boards/items-improve-first.jpg) · [Move closer](boards/items-move-closer.jpg). Where no second picture stands beside the first, the repaint is not finished.
+
+| Repaint | Better | Where to look twice |
+|---|---|---|
+| Bow Tie of the Executive Suite (legendary) | Gold filigree, cut ruby, real folds | |
+| The Original Thinking Cap (mythic) | Sculpted stars, a living bulb | **Still pink.** The idea was midnight velvet and clockwork |
+| Cape of the Overachiever (epic) | Heavy gold cloth, sculpted clasps, a gem | |
+| Gavel of the Conditional Committee (epic) | Turned dark wood, gold band, a gem in the head | A gem instead of an engraved seal |
+| Flag of Floor Nine (epic) | Fringe, forged spear tip, gold pole | The middle is still empty. The crests are small |
+| Scarf of Infinite Length (legendary) | Thick yarn, gold border | Not an endless loop. The gold pattern looks a little like letters but says nothing |
+| Pocket Rocket of Rapid Progress (legendary) | Enamel, brass ribs, painted flame | |
 
 ## Seasons (all hidden)
 [Forgotten Infrastructure](boards/season-forgotten-infrastructure.jpg) · [Neon Awakening](boards/season-neon-awakening.jpg) · [Frozen Firewall](boards/season-frozen-firewall.jpg) · [Rise of the Forge](boards/season-rise-of-the-forge.jpg) · [Beyond the Dungeon](boards/season-beyond-the-dungeon.jpg)
@@ -87,7 +97,8 @@ The scripts and prompts are in `scripts/premium/paint`. SDXL is published under 
 |---|---:|---|
 | Fitted paintings: boys and girls, hats, crowns, wings, capes | 36 | Kyle's yes to the pilot |
 | Wide backgrounds, 1536 × 1024 | 12 optional and 5 seasonal | Time |
-| Seasonal pictures | 30 | Time. They stay hidden |
+| Repaints of the weakest items | 5 | Being made |
+| Seasonal pictures | 30 | Being made next. They stay hidden |
 | Items marked "improve later" | 31 | Time |
 
 Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).

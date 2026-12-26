@@ -6,6 +6,8 @@
 # the final classroom and RPG branch uses: SPRINT=final-classroom-rpg BASE=b6bdb15 DOCS=docs/final-classroom-rpg BRANCH=feature/final-classroom-rpg-experience
 # the classroom acceptance branch uses: SPRINT=classroom-acceptance BASE=b8ba79e DOCS=docs/classroom-acceptance BRANCH=feature/classroom-acceptance-polish
 # the premium sprint uses: SPRINT=premium-experience BASE=2471c04 DOCS=docs/premium-experience BRANCH=feature/premium-unified-experience
+# the artwork marathon uses: SPRINT=art-marathon BASE=e9fe371 DOCS=docs/art-marathon BRANCH=feature/premium-art-production-marathon \
+#   EXTRA="tools art-production docs/art-production docs/launch public vercel.json"
 # Contents come only from committed files at HEAD (git archive), so nothing untracked (.env*, .data, .rehearsal,
 # qa-artifacts, local databases) can be included. Optional evidence (test logs, browser summaries) is copied from
 # EVIDENCE_DIR and scanned like everything else. The script refuses to finish if a scan finds a credential pattern,

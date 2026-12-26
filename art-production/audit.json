@@ -398,7 +398,12 @@
     "detail": 11.2,
     "outline": 0.52
    },
-   "craft": "A shape nothing else in the game has, precious or impossible material, and light that falls on the object from within."
+   "craft": "A shape nothing else in the game has, precious or impossible material, and light that falls on the object from within.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-the-thinking-cap.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-socks-of-mild-inconvenience",
@@ -701,7 +706,12 @@
     "detail": 6.8,
     "outline": 0.28
    },
-   "craft": "Rich material, layered shape and a light source inside the object itself."
+   "craft": "Rich material, layered shape and a light source inside the object itself.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-cape-of-the-overachiever.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-necklace-of-the-semicolon",
@@ -793,7 +803,12 @@
     "detail": 11.7,
     "outline": 0.75
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-bowtie-of-the-executive.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-scarf-of-infinite-length",
@@ -811,7 +826,12 @@
     "detail": 12.7,
     "outline": 0.77
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-scarf-of-infinite-length.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-the-golden-lanyard",
@@ -1260,7 +1280,12 @@
     "detail": 12.2,
     "outline": 0.98
    },
-   "craft": "Rich material, layered shape and a light source inside the object itself."
+   "craft": "Rich material, layered shape and a light source inside the object itself.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-gavel-of-the-committee.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-chip-of-overclocked-thinking",
@@ -1313,7 +1338,12 @@
     "detail": 11.6,
     "outline": 0.66
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-rocket-of-rapid-progress.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-laptop-of-zero-updates",
@@ -1768,7 +1798,12 @@
     "detail": 8.7,
     "outline": 0.78
    },
-   "craft": "Rich material, layered shape and a light source inside the object itself."
+   "craft": "Rich material, layered shape and a light source inside the object itself.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-flag-of-floor-nine.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-the-first-commit",
