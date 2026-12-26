@@ -79,7 +79,7 @@ def main():
         if v in ('first', 'later'): e['craft'] = CRAFT[r['rarity']]
         if v == 'recrop': e['proposal'] = {'kind': 'recrop', 'file': i + '.webp', 'size': recrop(i, m)}
         p = os.path.join(OUT, 'proposals', i + '.webp')
-        if v == 'first' and os.path.exists(p): e['proposal'] = {'kind': 'repaint', 'file': i + '.webp', 'size': Image.open(p).width}
+        if v in ('first', 'later') and os.path.exists(p): e['proposal'] = {'kind': 'repaint', 'file': i + '.webp', 'size': Image.open(p).width}
         done.append(e)
     missing = (set(FIRST) | set(LATER)) - {r['id'] for r in rows}; assert not missing, missing
     json.dump({'about': 'Written by scripts/premium/art-audit.py. Proposals only: nothing here changes the game.', 'items': done, 'portraits': portraits}, open(os.path.join(OUT, 'audit.json'), 'w'), indent=1, ensure_ascii=False); open(os.path.join(OUT, 'audit.json'), 'a').write('\n')

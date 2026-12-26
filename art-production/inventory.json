@@ -1,0 +1,1746 @@
+{
+ "about": "Written by scripts/premium/inventory.py",
+ "counts": {
+  "Fitted paintings": {
+   "approved": 3,
+   "pending": 1,
+   "rejected": 0,
+   "unfinished": 36
+  },
+  "Collectible repaints": {
+   "approved": 4,
+   "pending": 3,
+   "rejected": 0,
+   "unfinished": 36
+  },
+  "Wide backgrounds (optional)": {
+   "approved": 0,
+   "pending": 0,
+   "rejected": 0,
+   "unfinished": 12
+  },
+  "Seasonal artwork": {
+   "approved": 0,
+   "pending": 0,
+   "rejected": 0,
+   "unfinished": 35
+  },
+  "Same painting, moved closer": {
+   "approved": 0,
+   "pending": 17,
+   "rejected": 0,
+   "unfinished": 0
+  },
+  "Portraits without a haze": {
+   "approved": 0,
+   "pending": 2,
+   "rejected": 0,
+   "unfinished": 0
+  },
+  "Lighter auras": {
+   "approved": 0,
+   "pending": 5,
+   "rejected": 0,
+   "unfinished": 0
+  },
+  "All": {
+   "approved": 7,
+   "pending": 28,
+   "rejected": 0,
+   "unfinished": 119
+  }
+ },
+ "rows": [
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, human boy",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 11.2,
+     "size": "1024 x 1024",
+     "sha256": "3af64fd37c898eaa19ee20a4037afdec78566a00a011b1456bbec431ecf0b75f"
+    },
+    {
+     "file": "equipped/race-human-boy/body.webp",
+     "kb": 58.1,
+     "size": "768 x 768",
+     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, robot boy",
+   "state": "approved",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 11.0,
+     "size": "1024 x 1024",
+     "sha256": "875fa95fc668f4aef5e16e1d5d31777c692a1892835538da2628bd8d8ad618c5"
+    },
+    {
+     "file": "equipped/race-robot-boy/body.webp",
+     "kb": 63.5,
+     "size": "768 x 768",
+     "sha256": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, raccoonfolk boy",
+   "state": "approved",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 13.6,
+     "size": "1024 x 1024",
+     "sha256": "f3ab72aefc211b4cc3b21fc4abc346883cd491ddcaa9c9ed7556a50256820bf2"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/body.webp",
+     "kb": 112.4,
+     "size": "768 x 768",
+     "sha256": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, slime boy",
+   "state": "approved",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 20.8,
+     "size": "1024 x 1024",
+     "sha256": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2"
+    },
+    {
+     "file": "equipped/race-slime-boy/body.webp",
+     "kb": 90.2,
+     "size": "768 x 768",
+     "sha256": "e24c5d7d32339c3d82b0789bebc71f6cc1684ea47d5406203535e68ca8a7795c"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 20.8,
+     "size": "1024 x 1024",
+     "sha256": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/body.webp",
+     "kb": 79.0,
+     "size": "768 x 768",
+     "sha256": "64d32348caa58a961cf9fba9433b70c76a97827e7f3912d5e715a15c075fc59e"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 20.8,
+     "size": "1024 x 1024",
+     "sha256": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/body.webp",
+     "kb": 81.5,
+     "size": "768 x 768",
+     "sha256": "032a6f172126cfca2612bac3a20f907ed6a36f5a9ccc675a361ac6bbe9fb7a47"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 20.8,
+     "size": "1024 x 1024",
+     "sha256": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/body.webp",
+     "kb": 92.7,
+     "size": "768 x 768",
+     "sha256": "161d6bebe3ab6811fbf8e9bca8a4dfc53745ab626edd19acb081036ad3f347d9"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-crown-of-temporary-royalty",
+   "what": "Crown of Temporary Royalty, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-crown-of-temporary-royalty",
+   "what": "Crown of Temporary Royalty, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-crown-of-temporary-royalty",
+   "what": "Crown of Temporary Royalty, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-crown-of-temporary-royalty",
+   "what": "Crown of Temporary Royalty, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-wizard-hat-of-questionable-origin",
+   "what": "Wizard Hat of Questionable Origin, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-wizard-hat-of-questionable-origin",
+   "what": "Wizard Hat of Questionable Origin, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin",
+   "what": "Wizard Hat of Questionable Origin, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-wizard-hat-of-questionable-origin",
+   "what": "Wizard Hat of Questionable Origin, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-pirate-hat-of-legal-sailing",
+   "what": "Pirate Hat of Fully Legal Sailing, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-pirate-hat-of-legal-sailing",
+   "what": "Pirate Hat of Fully Legal Sailing, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing",
+   "what": "Pirate Hat of Fully Legal Sailing, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-pirate-hat-of-legal-sailing",
+   "what": "Pirate Hat of Fully Legal Sailing, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-top-hat-of-corporate-formality",
+   "what": "Top Hat of Corporate Formality, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-top-hat-of-corporate-formality",
+   "what": "Top Hat of Corporate Formality, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-top-hat-of-corporate-formality",
+   "what": "Top Hat of Corporate Formality, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-top-hat-of-corporate-formality",
+   "what": "Top Hat of Corporate Formality, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-propeller-crown-of-ascension",
+   "what": "Propeller Crown of Ascension, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-propeller-crown-of-ascension",
+   "what": "Propeller Crown of Ascension, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-propeller-crown-of-ascension",
+   "what": "Propeller Crown of Ascension, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-propeller-crown-of-ascension",
+   "what": "Propeller Crown of Ascension, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-the-thinking-cap",
+   "what": "The Original Thinking Cap, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-the-thinking-cap",
+   "what": "The Original Thinking Cap, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-the-thinking-cap",
+   "what": "The Original Thinking Cap, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-the-thinking-cap",
+   "what": "The Original Thinking Cap, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, human girl",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-girl__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, robot girl",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, raccoonfolk girl",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-girl__item-viking-helmet-of-indoor-voice",
+   "what": "Viking Helmet of Indoor Voice, slime girl",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-cape-of-the-overachiever",
+   "what": "Cape of the Overachiever, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-cape-of-the-overachiever",
+   "what": "Cape of the Overachiever, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-cape-of-the-overachiever",
+   "what": "Cape of the Overachiever, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-cape-of-the-overachiever",
+   "what": "Cape of the Overachiever, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-boy__item-cape-of-unnecessary-flourish",
+   "what": "Cape of Unnecessary Flourish, human boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-robot-boy__item-cape-of-unnecessary-flourish",
+   "what": "Cape of Unnecessary Flourish, robot boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish",
+   "what": "Cape of Unnecessary Flourish, raccoonfolk boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-slime-boy__item-cape-of-unnecessary-flourish",
+   "what": "Cape of Unnecessary Flourish, slime boy",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-holding-cell-wide",
+   "what": "bg-holding-cell-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-server-room-wide",
+   "what": "bg-server-room-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-portal-chamber-wide",
+   "what": "bg-portal-chamber-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-hazard-zone-wide",
+   "what": "bg-hazard-zone-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-cafeteria-of-doom-wide",
+   "what": "bg-cafeteria-of-doom-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-loading-screen-wide",
+   "what": "bg-loading-screen-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-deep-space-wide",
+   "what": "bg-deep-space-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-corporate-office-wide",
+   "what": "bg-corporate-office-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-slime-pit-wide",
+   "what": "bg-slime-pit-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-forbidden-library-wide",
+   "what": "bg-forbidden-library-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-game-show-stage-wide",
+   "what": "bg-game-show-stage-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Wide backgrounds (optional)",
+   "id": "bg-blueprint-wide",
+   "what": "bg-blueprint-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-rackmount-helm",
+   "what": "season-rackmount-helm",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-wings-cable-loom",
+   "what": "season-wings-cable-loom",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-comp-rust-hound",
+   "what": "season-comp-rust-hound",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-last-backup",
+   "what": "season-last-backup",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-maintenance-lantern",
+   "what": "season-maintenance-lantern",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-breaker-panel-frame",
+   "what": "season-breaker-panel-frame",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-forgotten-infrastructure-wide",
+   "what": "season-forgotten-infrastructure-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-holo-visor",
+   "what": "season-holo-visor",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-light-trail-wings",
+   "what": "season-light-trail-wings",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-comp-pixel-fox",
+   "what": "season-comp-pixel-fox",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-signal-prism",
+   "what": "season-signal-prism",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-hologram-projector",
+   "what": "season-hologram-projector",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-tube-light-frame",
+   "what": "season-tube-light-frame",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-neon-awakening-wide",
+   "what": "season-neon-awakening-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-icicle-crown",
+   "what": "season-icicle-crown",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-snowflake-mantle",
+   "what": "season-snowflake-mantle",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-comp-crystal-owl",
+   "what": "season-comp-crystal-owl",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-heart-of-the-glacier",
+   "what": "season-heart-of-the-glacier",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-frost-scanner",
+   "what": "season-frost-scanner",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-frame-hexagon-shield",
+   "what": "season-frame-hexagon-shield",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-frozen-firewall-wide",
+   "what": "season-frozen-firewall-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-dragonsmith-helm",
+   "what": "season-dragonsmith-helm",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-wings-ember",
+   "what": "season-wings-ember",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-comp-cinder-drake",
+   "what": "season-comp-cinder-drake",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-first-gear",
+   "what": "season-first-gear",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-molten-mallet",
+   "what": "season-molten-mallet",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-frame-anvil",
+   "what": "season-frame-anvil",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-rise-of-the-forge-wide",
+   "what": "season-rise-of-the-forge-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-halo-of-orbits",
+   "what": "season-halo-of-orbits",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-nebula-wings",
+   "what": "season-nebula-wings",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-comp-star-jelly",
+   "what": "season-comp-star-jelly",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-pocket-singularity",
+   "what": "season-pocket-singularity",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-astrolabe-key",
+   "what": "season-astrolabe-key",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-constellation-frame",
+   "what": "season-constellation-frame",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Seasonal artwork",
+   "id": "season-beyond-the-dungeon-wide",
+   "what": "season-beyond-the-dungeon-wide",
+   "state": "unfinished",
+   "kind": "Guide and prompt",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-helmet-of-selective-hearing",
+   "what": "Helmet of Selective Hearing (uncommon)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-helmet-of-selective-hearing.webp",
+     "kb": 84.4,
+     "size": "591 x 591",
+     "sha256": "ce93c9b3375a9bdd9cfb5006aab494f0a6fb26a800e13129917096f7d2ae090d"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-traffic-cone-of-authority",
+   "what": "Traffic Cone of Authority (common)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-traffic-cone-of-authority.webp",
+     "kb": 60.2,
+     "size": "646 x 646",
+     "sha256": "eb2a68c6b06899d18792eed8a69d44b093764a92debd5ee428b77b390894cb1d"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-propeller-cap-of-lift",
+   "what": "Propeller Cap of Mild Lift (common)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-propeller-cap-of-lift.webp",
+     "kb": 67.1,
+     "size": "556 x 556",
+     "sha256": "dbfb20054b3972440991862b68c50d703f7ec3bd87ab564d9412d818c8381e2c"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-wizard-hat-of-questionable-origin",
+   "what": "Wizard Hat of Questionable Origin (rare)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-wizard-hat-of-questionable-origin.webp",
+     "kb": 57.1,
+     "size": "593 x 593",
+     "sha256": "a6cb8e2c49d373589923dc5f6a6ae492522137a62283828434580d1b80f53a99"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-top-hat-of-corporate-formality",
+   "what": "Top Hat of Corporate Formality (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-chef-hat-of-flavor-text",
+   "what": "Chef Hat of Flavor Text (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-party-hat-of-scheduled-fun",
+   "what": "Party Hat of Scheduled Fun (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-propeller-crown-of-ascension",
+   "what": "Propeller Crown of Ascension (legendary)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-the-thinking-cap",
+   "what": "The Original Thinking Cap (mythic)",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-the-thinking-cap.webp",
+     "kb": 77.9,
+     "size": "768 x 768",
+     "sha256": "e80703944a902f0f7914a217684f3be9698b782e6c892d7e4e55a5fee7c47984"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-backpack-of-questionable-organization",
+   "what": "Backpack of Questionable Organization (uncommon)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-backpack-of-questionable-organization.webp",
+     "kb": 102.1,
+     "size": "629 x 629",
+     "sha256": "525163c2f4acbcd19fb259eb9230b34c62369dd97a9bdac5f1f3784341ca2048"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-official-redundancy-badge",
+   "what": "Official Department of Redundancy Badge (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-bow-tie-of-presentation-day",
+   "what": "Bow Tie of Presentation Day (common)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-bow-tie-of-presentation-day.webp",
+     "kb": 69.8,
+     "size": "618 x 618",
+     "sha256": "26260ae8e5cfb36a9d28e698887e328f60f4ee73d5e1de26730f4a53850260b6"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-lanyard-of-visitor-access",
+   "what": "Lanyard of Visitor Access (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-monocle-of-sudden-sophistication",
+   "what": "Monocle of Sudden Sophistication (rare)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-cape-of-the-overachiever",
+   "what": "Cape of the Overachiever (epic)",
+   "state": "approved",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-cape-of-the-overachiever.webp",
+     "kb": 34.1,
+     "size": "768 x 768",
+     "sha256": "67f15227b665ab5865cd4dba53252294baad7eaf286da741a8d4b6aa37d32819"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-necklace-of-the-semicolon",
+   "what": "Pendant of the Proper Semicolon (epic)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-necklace-of-the-semicolon.webp",
+     "kb": 50.5,
+     "size": "673 x 673",
+     "sha256": "02f63bc00aebcf865ce34a2adccf5d1293030c8dcf09ab1a9bf889814c37b281"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-gauntlets-of-gentle-typing",
+   "what": "Gauntlets of Gentle Typing (epic)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-bowtie-of-the-executive",
+   "what": "Bow Tie of the Executive Suite (legendary)",
+   "state": "approved",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-bowtie-of-the-executive.webp",
+     "kb": 36.3,
+     "size": "768 x 768",
+     "sha256": "310d62632ce1687add8dbbc5cd53f8fef42ea7362754348d4724fca428731f6f"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-scarf-of-infinite-length",
+   "what": "Scarf of Infinite Length (legendary)",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-scarf-of-infinite-length.webp",
+     "kb": 59.1,
+     "size": "768 x 768",
+     "sha256": "26f9d7c5a51a4e1baaec0e5ca6a39e8277412dfaff1f27fbf516ecb987018a17"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-the-golden-lanyard",
+   "what": "The Golden Lanyard (mythic)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-duct-tape-of-questionable-engineering",
+   "what": "Duct Tape of Questionable Engineering (common)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-duct-tape-of-questionable-engineering.webp",
+     "kb": 67.1,
+     "size": "493 x 493",
+     "sha256": "e758aa4f497c0e1234a3834bcc22eebcb41a53c889addbc193719fcdf6f8181f"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-spoon-of-unnecessary-power",
+   "what": "Spoon of Unnecessary Power (rare)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-legendary-pencil-of-finding",
+   "what": "Legendary Pencil of Finding (legendary)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-calculator-of-emotional-support",
+   "what": "Calculator of Emotional Support (uncommon)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-calculator-of-emotional-support.webp",
+     "kb": 74.6,
+     "size": "624 x 624",
+     "sha256": "dd7c229531fb6fb9de15950b564f7e0d98e88f8a330a3c599cd22f91717663d8"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-usb-cable-of-incorrect-orientation",
+   "what": "USB Cable of Incorrect Orientation (rare)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-clipboard-of-perceived-authority",
+   "what": "Clipboard of Perceived Authority (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-phone-of-unanswered-calls",
+   "what": "Phone of Unanswered Calls (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-floppy-disk-of-ancient-saves",
+   "what": "Floppy Disk of Ancient Saves (rare)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-floppy-disk-of-ancient-saves.webp",
+     "kb": 87.3,
+     "size": "596 x 596",
+     "sha256": "9d6a046cb5d1dd11a6ad18c00e2b57634803aca709aeec938b0c57dd73e96456"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-paperclip-of-infinite-uses",
+   "what": "Paperclip of Infinite Uses (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-rubber-band-of-elastic-deadlines",
+   "what": "Rubber Band of Elastic Deadlines (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-gavel-of-the-committee",
+   "what": "Gavel of the Conditional Committee (epic)",
+   "state": "approved",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-gavel-of-the-committee.webp",
+     "kb": 31.7,
+     "size": "768 x 768",
+     "sha256": "ec55d5c63b19c62c2c0283bbdc25818fd0d7c5a457e548d4ea5dd6fb9653fa40"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-envelope-of-good-news",
+   "what": "Envelope of Good News (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-rocket-of-rapid-progress",
+   "what": "Pocket Rocket of Rapid Progress (legendary)",
+   "state": "approved",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-rocket-of-rapid-progress.webp",
+     "kb": 60.6,
+     "size": "768 x 768",
+     "sha256": "4b483e428fdfed4e3bc91fdd22ba61b87c1c5c1d02f2eaa27a82931c02d86243"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-laptop-of-zero-updates",
+   "what": "Laptop of Zero Pending Updates (legendary)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-the-sacred-chicken-nugget",
+   "what": "The Sacred Chicken Nugget (mythic)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-coffee-mug-of-absolutely-no-coffee",
+   "what": "Coffee Mug of Absolutely No Coffee (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "item-rubber-duck-of-infinite-wisdom",
+   "what": "Rubber Duck of Infinite Wisdom (epic)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-rubber-duck-of-infinite-wisdom.webp",
+     "kb": 49.0,
+     "size": "519 x 519",
+     "sha256": "37a2c92c3d8d7cb3f3476f51e22f0a196be327541e32f5e0231d809642eb8852"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-trophy-of-adequate-performance",
+   "what": "Trophy of Adequate Performance (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-banana-for-scale",
+   "what": "Banana for Scale (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-star-of-gold-sticker",
+   "what": "Gold Star of Excellent Work (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-toaster-of-prophecy",
+   "what": "Toaster of Prophecy (legendary)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "item-flag-of-floor-nine",
+   "what": "Flag of Floor Nine (epic)",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "item-flag-of-floor-nine.webp",
+     "kb": 36.1,
+     "size": "768 x 768",
+     "sha256": "f7b81cb624de33aa9228d65951090d68e3de89c3ee9473998e833db8f45df54e"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "comp-sir-sleeps-a-lot",
+   "what": "Sir Sleeps-a-Lot (epic)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "comp-sir-sleeps-a-lot.webp",
+     "kb": 62.4,
+     "size": "510 x 510",
+     "sha256": "8cbd540676154b3e47b65f36a41427e1de15009981355227526af668fb17fc12"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-his-royal-starchness",
+   "what": "His Royal Starchness (legendary)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "comp-emotionally-stable-capybara",
+   "what": "Gerald, the Emotionally Stable Capybara (rare)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "comp-emotionally-stable-capybara.webp",
+     "kb": 59.2,
+     "size": "571 x 571",
+     "sha256": "0f2f606d755c60107111540781fc2404a5062a152e81b509f927c541f12cd2ec"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "comp-wizard-duck",
+   "what": "Quackmire the Wise (epic)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "comp-wizard-duck.webp",
+     "kb": 66.0,
+     "size": "622 x 622",
+     "sha256": "50810d60ea4954d0fb7ab925a1dfee1e37dab7b557778ec999e91dc3992fb049"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-suspicious-toaster",
+   "what": "The Suspiciously Intelligent Toaster (rare)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-briefcase-goose",
+   "what": "Margaret, Goose of Business (rare)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "comp-outdated-robot",
+   "what": "Unit 0.9 (Needs Updating) (common)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "comp-outdated-robot.webp",
+     "kb": 94.5,
+     "size": "679 x 679",
+     "sha256": "22a66eb77cc3d7678bc6065a1a027257ac9361db8e1c6f0516b7ca99d5a68c0a"
+    }
+   ]
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "comp-cool-slime",
+   "what": "Slimothy (common)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "comp-cool-slime.webp",
+     "kb": 35.6,
+     "size": "411 x 411",
+     "sha256": "eb49b4ba57ecc7a1a97c44b76e99f4a661bc4693ce14e94a0e0a658ddc7f533a"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-floating-keyboard",
+   "what": "Keys (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-nugget-buddy",
+   "what": "Nugget Jr. (rare)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-ambitious-box",
+   "what": "Box With a Plan (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-buffering-caterpillar",
+   "what": "The Buffering Caterpillar (rare)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Same painting, moved closer",
+   "id": "comp-tiny-ufo",
+   "what": "Zorp (epic)",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "comp-tiny-ufo.webp",
+     "kb": 48.4,
+     "size": "477 x 477",
+     "sha256": "93a1b3fc9f856c50b74ee0df911c08c55b77c50552b6672be87451a7d6b95f01"
+    }
+   ]
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "comp-pet-rock",
+   "what": "Dwayne the Pet Rock (common)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "frame-circuit-trace",
+   "what": "Circuit Trace (uncommon)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "frame-game-show-lights",
+   "what": "Game Show Lights (epic)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "frame-executive-mahogany",
+   "what": "Executive Mahogany (legendary)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Collectible repaints",
+   "id": "bg-blueprint",
+   "what": "Dungeon Blueprint (legendary)",
+   "state": "unfinished",
+   "kind": "Idea",
+   "warnings": [],
+   "files": []
+  },
+  {
+   "group": "Portraits without a haze",
+   "id": "race-frogfolk-girl",
+   "what": "Frogfolk, girl",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "race-frogfolk-girl.webp",
+     "kb": 94.6,
+     "size": "768 x 768",
+     "sha256": "64c30fcfd7545199e79ed5e228c95dc20b88fc032f9ec3b3ae138c9aaf3dd8fd"
+    }
+   ]
+  },
+  {
+   "group": "Portraits without a haze",
+   "id": "race-lizardfolk-girl",
+   "what": "Lizardfolk, girl",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "race-lizardfolk-girl.webp",
+     "kb": 65.3,
+     "size": "768 x 768",
+     "sha256": "740a26a2e6321172b6219c83d362cb3d8e9aeb4f54bb584b03be03fed6eee9aa"
+    }
+   ]
+  },
+  {
+   "group": "Lighter auras",
+   "id": "aura-arcane-current",
+   "what": "Arcane Current aura",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "aura-arcane-current.webp",
+     "kb": 96.6,
+     "size": "512 x 512",
+     "sha256": "b7c4c7f2a3bc9c990c381d2b8f1645fb80b6985d9d706a50c2b98337809993c9"
+    }
+   ]
+  },
+  {
+   "group": "Lighter auras",
+   "id": "aura-data-stream",
+   "what": "Data Stream aura",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "aura-data-stream.webp",
+     "kb": 99.1,
+     "size": "512 x 512",
+     "sha256": "43ea93c38fe3a72624b27acaf6090bf7188b840463e899a0f6717b88ba8d5488"
+    }
+   ]
+  },
+  {
+   "group": "Lighter auras",
+   "id": "aura-ember-glow",
+   "what": "Ember Glow aura",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "aura-ember-glow.webp",
+     "kb": 75.2,
+     "size": "512 x 512",
+     "sha256": "79f190b46ecd66d14f389935c48c2284a966b18f79daedbf19cf3769dd6146fe"
+    }
+   ]
+  },
+  {
+   "group": "Lighter auras",
+   "id": "aura-frost-field",
+   "what": "Frost Field aura",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "aura-frost-field.webp",
+     "kb": 92.8,
+     "size": "512 x 512",
+     "sha256": "d3b9c89ac3b53cdd88dbdc0bfdcd1e292b85a838cec1792edac113153b4325a8"
+    }
+   ]
+  },
+  {
+   "group": "Lighter auras",
+   "id": "aura-legendary-radiance",
+   "what": "Legendary Radiance aura",
+   "state": "pending",
+   "kind": "Correction",
+   "warnings": [],
+   "files": [
+    {
+     "file": "aura-legendary-radiance.webp",
+     "kb": 84.3,
+     "size": "512 x 512",
+     "sha256": "77aa250f608aafce2d4af773a19312d068340026cd065945d81260ae2b222a28"
+    }
+   ]
+  }
+ ]
+}

@@ -24,6 +24,8 @@ Run everything in an empty work folder (`P` is this folder):
 | 4. Paint-over | `python $P/paint.py <list>` | `o_*.png` |
 | 5. Finish | `python $P/fit.py done crown human o_crown_human.png` | `delivered/*.png` |
 
+Capes: `cape.py gold human c_gold_human_back.png - 2 40`, `cape.py gold human - c_gold_human_front.png 2 40` (`gold` or `violet`), `drape.py under gold human`, paint, `drape.py done gold human <painted>`. The long sheet lies behind the body, the mantle on the shoulders.
+
 `heads.py` holds the measurements of the eight heads, `b3d.py` the shared 3D helpers. `objects3d.py` models the Thinking Cap, the scarf and the flag; `flag_crest.py` draws the crest with its nine stars. The models carry no letters, so none can appear by accident.
 
 ## Collectibles

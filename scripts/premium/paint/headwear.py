@@ -31,10 +31,9 @@ if item == 'crown':
         t = F + k * math.pi / 4; n = nrm(t); octa(wall(t, T(t) - .02, .02), n + Vector((0, 0, .1)), .075, .115, .05, AMBER); octa(wall(t, .47, .045), n, .10 if k else .125, .135 if k else .19, .06, AMBER); octa(wall(t, .135, .06), n, .105 if k % 2 == 0 else .06, .055 if k % 2 == 0 else .07, .045, AMBER)
         for o in (-.20, .20): ball(wall(t + o, .135, .06), .030, GOLD)
         t2 = t + math.pi / 8; octa(wall(t2, .135, .06), nrm(t2), .05, .065, .04, AMBER)
-        for sg in (-1, 1):  # scrolls beside the stones
-            P = []
-            for i in range(34): a = i / 33 * 5.2; r = .085 * (1 - i / 33 * .72); P.append(wall(t + sg * (.235 + r * math.cos(a) * 1.0), .43 + r * math.sin(a), .035))
-            tube('scroll', [wall(t + sg * .10, .33, .035)] + [wall(t + sg * .22, .345, .035)] + P[::1][24:0:-1], .013, GOLD, seg=8)
+        for sg in (-1, 1):  # a small spiral on both sides of each stone, on the metal
+            L = [(.30, .315), (.24, .318)] + [(.185 + .056 * (1 - i / 40 * .85) * math.cos(-math.pi / 2 - i / 40 * 9.4), .385 + .062 * (1 - i / 40 * .85) * math.sin(-math.pi / 2 - i / 40 * 9.4)) for i in range(41)]
+            tube('scroll', [wall(t + sg * a, z, .035) for a, z in L], lambda q: .013 - .005 * q, GOLD, seg=8)
 elif item == 'propeller':
     T, wall, nrm = crown(6, .34, .70, .80, .16, 1.35)
     for k in range(6):
@@ -104,5 +103,7 @@ root = bpy.data.objects.new('root', None); scn.collection.objects.link(root)
 for o in list(scn.objects):
     if o is not root and o.parent is None: m = o.matrix_world.copy(); o.parent = root; o.matrix_basis = m if o.rotation_mode else m
 root.matrix_world = Matrix.Rotation(math.radians(C['roll']), 4, 'Y') @ Matrix.Rotation(math.radians(PITCH), 4, 'X') @ Matrix.Rotation(math.radians(C['yaw']), 4, 'Z'); at = Vector((0, 0, .5))
-light((-3.4, -2.8, 2.9), 2.2, 250, (1, .68, .30), at); light((1.2, -5.0, 1.2), 4.5, 95, (1, .82, .66), at); light((3.3, 2.0, 1.0), 1.6, 270, (.50, .25, 1), at); light((2.9, -.8, -1.0), 1.3, 42, (.52, .28, 1), at); light((-3.0, 2.8, 1.4), 1.5, 130, (1, .55, .16), at); light((-.6, -1.4, 4.6), 1.6, 60, (1, .86, .66), at)
+light((-3.4, -2.8, 2.9), 2.2, 250, (1, .68, .30), at); light((1.2, -5.0, 1.2), 4.5, 95, (1, .82, .66), at)
+if item in ('crown', 'propeller'): light((-.8, -5.5, -1.6), 6.5, 330, (1, .80, .50), at); light((-4.5, -4.5, .4), 3.5, 120, (1, .86, .60), at)   # gold needs something bright to mirror
+light((1.2, -5.0, 1.2), 4.5, 1, (1, .82, .66), at); light((3.3, 2.0, 1.0), 1.6, 270, (.50, .25, 1), at); light((2.9, -.8, -1.0), 1.3, 42, (.52, .28, 1), at); light((-3.0, 2.8, 1.4), 1.5, 130, (1, .55, .16), at); light((-.6, -1.4, 4.6), 1.6, 60, (1, .86, .66), at)
 r = C['rx']; x, y, w = C['crop']; ox, oy = C['cx'], C['cy'] - (4 if item == 'wizard' and who.startswith('robot') else 0); cen = Vector(((x + w / 2 - ox) / r, 0, -(y + w / 2 - oy) / r)); render(out, int(w * SC), int(w * SC), cen, 0, w / r, SPP)
