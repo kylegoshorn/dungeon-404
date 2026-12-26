@@ -39,6 +39,10 @@ def compose(item, who, render):
     out = a + al * (1 - a); col = np.where(out[..., None] > 1e-4, (hat[..., :3] * a[..., None] + rgb * (al * (1 - a))[..., None]) / np.maximum(out, 1e-4)[..., None], 0)
     lost = float((ha * (1 - Z)).sum() / max(1, ha.sum())); free = np.maximum(cv2.dilate((hat_a > .3).astype('uint8'), np.ones((13, 13))).astype(float) * .9, np.clip(sh * 1.4, 0, .8) * (al > .02)); free = free * (1 - ear)
     return p, box, f, col, out, hat_a, free * Z, lost, inside, ear, sh
+def ear_roots(new, prem):
+    """An open crown shows the roots of both ears: her or his own fur comes back underneath, where the head was taken away up to the crown."""
+    m = Image.new('L', (4096, 4096)); d = ImageDraw.Draw(m); [d.polygon([(x * 4, y * 4) for x, y in q], fill=255) for q in ([(449, 319), (470, 323), (470, 346), (452, 346)], [(574, 307), (590, 301), (590, 320), (574, 320)])]
+    k = blur(np.asarray(m.resize((1024, 1024), Image.LANCZOS), float) / 255, .6)[..., None]; return new + prem * k * (1 - new[..., 3:] / 255)
 def slime_girl_brow(new, prem, ha, box, w):
     """The visor of the old cap hid the far side of her head. The gel roll that showed under it stays as painted; behind it a rounded head goes up into the hat, with gel and edge light from her own cheek."""
     from scipy.interpolate import splprep, splev
@@ -75,7 +79,7 @@ def finish(item, who, painted, mix=.35):
     A = al[..., None]; clean = np.where(A > .04, (rgb - (1 - A) * bg) / np.maximum(A, .04), 0).clip(0, 255); rgb = clean * k + np.where(A > 0, col, 0) * (1 - k)
     pre = np.dstack([rgb * (al > .9)[..., None], (al > .9).astype(float)]); pre = blur(pre, 2.5); t = np.clip((.85 - al) / .5, 0, 1)[..., None] * (pre[..., 3:] > .02) * near[..., None]; rgb = rgb * (1 - t) + pre[..., :3] / np.maximum(pre[..., 3:], 1e-3) * t   # no dark fringe
     n, lab, st, _ = cv2.connectedComponentsWithStats((al > .15).astype('uint8')); al = al * cv2.dilate(np.isin(lab, [i for i in range(1, n) if st[i][4] > 1500]).astype('uint8'), np.ones((3, 3)))
-    small = cv2.resize(np.dstack([rgb * al[..., None], al * 255]).astype('float32'), (w, w), interpolation=cv2.INTER_AREA); full = np.asarray(portrait(p), float); prem = np.dstack([full[..., :3] * full[..., 3:] / 255, full[..., 3]]); new = prem.copy(); new[box[1]:box[3], box[0]:box[2]] = small; new = slime_girl_brow(new, prem, ha, box, w) if who == 'slimeg' else new; z = zone(p)[..., None]; m = new * z + prem * (1 - z)
+    small = cv2.resize(np.dstack([rgb * al[..., None], al * 255]).astype('float32'), (w, w), interpolation=cv2.INTER_AREA); full = np.asarray(portrait(p), float); prem = np.dstack([full[..., :3] * full[..., 3:] / 255, full[..., 3]]); new = prem.copy(); new[box[1]:box[3], box[0]:box[2]] = small; new = slime_girl_brow(new, prem, ha, box, w) if who == 'slimeg' else new; new = ear_roots(new, prem) if who == 'raccoon' and item in OPEN else new; z = zone(p)[..., None]; m = new * z + prem * (1 - z)
     res = np.dstack([np.where(m[..., 3:] > 0, m[..., :3] * 255 / np.maximum(m[..., 3:], 1e-3), 0), m[..., 3]]); res = np.where(z > 0, res, full).clip(0, 255).round().astype('uint8'); assert (res[z[..., 0] == 0] == np.asarray(portrait(p))[z[..., 0] == 0]).all()
     os.makedirs('delivered', exist_ok=True); im = Image.fromarray(res); im.save(f'delivered/{p}__{ID[item]}.png'); return im, p, box
 if __name__ == '__main__':
