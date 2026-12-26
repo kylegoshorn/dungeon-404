@@ -4,7 +4,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b3d import *
 what, out = sys.argv[1], sys.argv[2]; SIZE = int(sys.argv[3]) if len(sys.argv) > 3 else 1024; SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 64
 def coat(nt, b, tc): b.inputs['Coat Weight'].default_value = 1; b.inputs['Coat Roughness'].default_value = .06
-RICH = mat('rich', (.66, .36, .08), .95, .20, (1, .68, .24), .06, 6); SATIN = mat('satin', (.60, .32, .08), .9, .36, (.92, .58, .20), .22, 9); SAPP = mat('sapp', (.02, .09, .80), 0, .05, None, 0, 1, emit=.35, extra=coat); AMETH = mat('ameth', (.30, .05, .85), 0, .05, None, 0, 1, emit=.7, extra=coat); LIGHT = mat('light', (1, .66, .22), emit=5)
+RICH = mat('rich', (.66, .36, .08), .95, .20, (1, .68, .24), .06, 6); SATIN = mat('satin', (.60, .32, .08), .9, .36, (.92, .58, .20), .22, 9); SAPP = mat('sapp', (.02, .09, .80), 0, .05, None, 0, 1, emit=.35, extra=coat); AMETH = mat('ameth', (.30, .05, .85), 0, .05, None, 0, 1, emit=.7, extra=coat); LIGHT = mat('light', (1, .60, .16), emit=2.1)
 def rr(w, h, r, n=10, c=(0, 0)): return [(c[0] + sx * (w / 2 - r) + r * math.cos(a), c[1] + sy * (h / 2 - r) + r * math.sin(a)) for sx, sy, a0 in ((1, 1, 0), (-1, 1, 1), (-1, -1, 2), (1, -1, 3)) for a in [math.pi / 2 * (a0 + k / n) for k in range(n + 1)]]
 def plate(poly, z, th, m, bev=.01, seg=3): n = len(poly); o = mesh('p', [(x, y, z) for x, y in poly] + [(x, y, z + th) for x, y in poly], [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], m, smooth=False); b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = seg; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(40); return o
 def ring(pts, r, m, seg=10): return tube('ring', [Vector(p) for p in pts], r, m, closed=True, seg=seg)
@@ -49,7 +49,7 @@ if what == 'lanyard':
     at, scale, cam_el = Vector((0, 0, .08)), 4.35, 2
 elif what == 'pencil':
     def lacq(nt, b, tc): coat(nt, b, tc)
-    BODY = mat('body', (.52, .20, .018), .35, .30, (.82, .40, .05), .05, 4, extra=lacq); WOOD = mat('wood', (.42, .22, .10), 0, .55, (.70, .44, .23), .35, 7); TIP = mat('tip', (1, .62, .16), .2, .2, emit=2.6); PINK = mat('pink', (.55, .075, .12), 0, .48, (.74, .16, .20), .12, 9); S = 144; x0, x1 = -2.10, 1.32
+    BODY = mat('body', (.20, .045, .005), .25, .34, (.42, .13, .012), .05, 3.2, extra=lacq); WOOD = mat('wood', (.42, .22, .10), 0, .55, (.70, .44, .23), .35, 7); TIP = mat('tip', (1, .62, .16), .2, .2, emit=2.6); PINK = mat('pink', (.55, .075, .12), 0, .48, (.74, .16, .20), .12, 9); S = 144; x0, x1 = -2.10, 1.32
     def hexr(q): a = (q + math.pi / 6) % (math.pi / 3) - math.pi / 6; return .40 * math.cos(math.pi / 6) / math.cos(a) * (1 - .025 * (abs(a) / (math.pi / 6)) ** 8)
     xs = [x0 + (x1 - x0) * (i / 260) for i in range(261)]; vs = []; kind = []
     for i, x in enumerate(xs):
@@ -62,19 +62,19 @@ elif what == 'pencil':
     path = lambda s: (-.98 + 1.72 * s, .085 * math.sin(s * 11.5 + .6))
     for k in range(17):
         if k % 1 == 0: a, b = path(k / 17), path((k + .55) / 17); tube('dash', [face(*a, .004)[0], face((a[0] + b[0]) / 2, path((k + .28) / 17)[1], .010)[0], face(*b, .004)[0]], .016, LIGHT, seg=8)
-    p, n = face(.98, 0, .012); star(p, n, .165, RICH, 5, .44, .035, spin=0); o = ball(face(.98, 0, .055)[0], .040, SAPP)
+    p, n = face(.98, 0, .012); star(p, n, .175, SATIN, 5, .44, .020, spin=0); o = ball(face(.98, 0, .055)[0], .040, SAPP)
     for j in (1, 5):
         for k in range(9): p, n = face(-.75 + k * .235, 0, .004, j); star(p, n, .050 if k % 2 else .075, RICH, 4, .30, .014, spin=0)
     # ferrule: a small compass with a blue stone
     prof = [(1.30, .405), (1.32, .44), (1.38, .455), (1.42, .425), (1.50, .420), (1.70, .420), (1.78, .425), (1.82, .455), (1.88, .44), (1.90, .40)]; Q = 96; mesh('ferrule', [(x, -r * math.cos(2 * math.pi * e / Q), r * math.sin(2 * math.pi * e / Q)) for x, r in prof for e in range(Q)], [(i * Q + e, i * Q + (e + 1) % Q, (i + 1) * Q + (e + 1) % Q, (i + 1) * Q + e) for i in range(len(prof) - 1) for e in range(Q)], RICH)
     for e in range(28): a = 2 * math.pi * e / 28; tube('rib', [Vector((x, -.424 * math.cos(a), .424 * math.sin(a))) for x in (1.47, 1.73)], .016, RICH, seg=6) if abs(math.sin(a)) > .5 or math.cos(a) < 0 else None
-    M = Matrix.Translation((1.60, -.415, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Rotation(-math.radians(47), 4, 'Z'); NIGHT = mat('night', (.010, .016, .14), .1, .14, extra=coat); group([plate([(x, y) for x, y, _ in circ((0, 0), .20, 60)], -.03, .07, NIGHT, .01), ring(circ((0, 0), .205, 60, .045), .028, RICH), facet((0, 0), .175, .26, .045, .05, RICH, 4), facet((0, 0), .10, .34, .05, .035, SATIN, 4, math.pi / 4)] + gemcut((0, 0), .042, .092, SAPP, 6), M)
+    M = Matrix.Translation((1.60, -.415, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Rotation(-math.radians(47), 4, 'Z'); NIGHT = mat('night', (.005, .008, .085), 0, .6); group([plate([(x, y) for x, y, _ in circ((0, 0), .20, 60)], -.03, .07, NIGHT, .01), ring(circ((0, 0), .205, 60, .045), .028, RICH), facet((0, 0), .175, .26, .045, .05, RICH, 4), facet((0, 0), .10, .34, .05, .035, SATIN, 4, math.pi / 4)] + gemcut((0, 0), .042, .092, SAPP, 6), M)
     ep = [(1.88, .385), (2.20, .388), (2.29, .365), (2.345, .30), (2.365, .20), (2.37, .02)]; mesh('eraser', [(x, -r * math.cos(2 * math.pi * e / Q), r * math.sin(2 * math.pi * e / Q)) for x, r in ep for e in range(Q)], [(i * Q + e, i * Q + (e + 1) % Q, (i + 1) * Q + (e + 1) % Q, (i + 1) * Q + e) for i in range(len(ep) - 1) for e in range(Q)], PINK)
     for x, z, r in ((-2.45, .34, .055), (-2.15, -.42, .07), (-1.75, .62, .04), (-1.55, -.60, .035), (-2.62, -.12, .035), (.2, .78, .04), (.9, -.75, .035)): star(Vector((x, -.3, z)), Vector((0, -1, 0)), r, LIGHT, 4, .20, .01, spin=math.pi / 2 + math.radians(47))
     light((-2.35, -.55, .05), .3, 5, (1, .62, .2), (0, 0, 0)); root = bpy.data.objects.new('root', None); scn.collection.objects.link(root)
     for o in list(scn.objects):
         if o is not root and o.parent is None: bpy.context.view_layer.update(); o.parent = root
-    root.rotation_euler = (0, math.radians(-47), 0); at, scale, cam_el = Vector((-.09, 0, -.09)), 4.05, 0
+    root.rotation_euler = (0, math.radians(-47), 0); at, scale, cam_el = Vector((-.05, 0, -.03)), 4.30, 0
 elif what == 'toaster':
     STEEL = mat('steel', (.30, .165, .085), .92, .26, (.52, .30, .15), .10, 4); INK = mat('ink', (.008, .010, .05), .1, .10, (.05, .018, .16), 0, 2.2, extra=coat); HOT = mat('hot', (1, .36, .05), emit=3.4); TOAST = mat('toast', (.42, .19, .06), 0, .75, (.72, .42, .17), .5, 13); CRUST = mat('crust', (.17, .055, .015), 0, .7, (.28, .10, .03), .4, 14); STEELD = mat('steeld', (.07, .045, .05), .8, .35); W_, D_, H_ = 2.25, 1.20, 1.45
     bpy.ops.mesh.primitive_cube_add(size=1); b = bpy.context.object; b.scale = (W_, D_, H_); bpy.ops.object.transform_apply(scale=True); b.data.materials.append(STEEL); q = b.modifiers.new('b', 'BEVEL'); q.width = .27; q.segments = 12; b.data.polygons.foreach_set('use_smooth', [True] * 6); objs = [b]

@@ -26,6 +26,9 @@ if w=='cap2':  # the painted velvet ends a little inside the model's edge in pla
     for k in range(13):
         t=rs.uniform(0,2*np.pi); u=rs.uniform(90,190); x,y=817+u*np.cos(t),478+u*np.sin(t); z=rs.uniform(1.6,3.4); rr=np.hypot(xx-x,yy-y); g=np.maximum(g,.95*np.exp(-(rr/z)**2)); g=np.maximum(g,.35*np.exp(-(rr/(z*3.2))**2))
     aq=q/255; A=aq+g*(1-aq); warm=np.array([255,204,112.]); rgb=(rgb*aq[...,None]+warm*(g*(1-aq))[...,None])/np.maximum(A,1e-4)[...,None]; q=A*255
+CRISP={'laptop':.5,'mug':.3,'lanyard':.4,'pencil':.3,'toaster':.35,'propcrown':.35,'mahogany':.4,'lights':.4}   # how much of the clean model stays in the painting
+if w in CRISP: rgb=rgb*(1-CRISP[w])+d[...,:3]*CRISP[w]
+if w=='laptop': gl=cv2.GaussianBlur(np.clip((rgb[...,1]-rgb[...,0]-70)/60,0,1).astype('float32')*(np.mgrid[0:1024,0:1024][0]<560),(0,0),13)[...,None]*.42; rgb=255-(255-rgb)*(1-gl*np.array([.18,1,.45]))   # a calm glow around the check mark
 def golden(c,k,lift):  # dark brown reflections become bright gold, the highlights stay
     l=np.clip((c@np.array([.3,.59,.11]))/255,0,1)**lift; g=np.dstack([np.interp(l,[0,.25,.5,.75,1],v) for v in ([104,186,234,253,255],[50,116,178,220,250],[10,28,62,120,214])]); return c*(1-k)+g*k
 if w=='goldstar': rgb=golden(rgb,.64,.90)
