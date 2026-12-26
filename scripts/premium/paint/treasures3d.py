@@ -76,7 +76,7 @@ elif what == 'pencil':
         if o is not root and o.parent is None: bpy.context.view_layer.update(); o.parent = root
     root.rotation_euler = (0, math.radians(-47), 0); at, scale, cam_el = Vector((-.05, 0, -.03)), 4.30, 0
 elif what == 'toaster':
-    STEEL = mat('steel', (.30, .165, .085), .92, .26, (.52, .30, .15), .10, 4); INK = mat('ink', (.008, .010, .05), .1, .10, (.05, .018, .16), 0, 2.2, extra=coat); HOT = mat('hot', (1, .36, .05), emit=3.4); TOAST = mat('toast', (.42, .19, .06), 0, .75, (.72, .42, .17), .5, 13); CRUST = mat('crust', (.17, .055, .015), 0, .7, (.28, .10, .03), .4, 14); STEELD = mat('steeld', (.07, .045, .05), .8, .35); W_, D_, H_ = 2.25, 1.20, 1.45
+    STEEL = mat('steel', (.30, .165, .085), .92, .26, (.52, .30, .15), .10, 4); INK = mat('ink', (.004, .005, .045), 0, .6, (.022, .008, .11), 0, 2.2); HOT = mat('hot', (1, .36, .05), emit=3.4); TOAST = mat('toast', (.42, .19, .06), 0, .75, (.72, .42, .17), .5, 13); CRUST = mat('crust', (.17, .055, .015), 0, .7, (.28, .10, .03), .4, 14); STEELD = mat('steeld', (.07, .045, .05), .8, .35); W_, D_, H_ = 2.25, 1.20, 1.45
     bpy.ops.mesh.primitive_cube_add(size=1); b = bpy.context.object; b.scale = (W_, D_, H_); bpy.ops.object.transform_apply(scale=True); b.data.materials.append(STEEL); q = b.modifiers.new('b', 'BEVEL'); q.width = .27; q.segments = 12; b.data.polygons.foreach_set('use_smooth', [True] * 6); objs = [b]
     def skirt(z, g, r, m): return ring([(x, y, z) for x, y in rr(W_ + g, D_ + g, .27 + g / 2, 12)], r, m, 14)
     objs += [skirt(-H_ / 2 + .20, .02, .045, RICH), skirt(-H_ / 2 + .11, -.02, .075, STEELD), skirt(-H_ / 2 + .02, -.02, .040, RICH)]
@@ -86,20 +86,18 @@ elif what == 'toaster':
     tp = [(-.50, 0), (.50, 0), (.50, .42), (.60, .50), (.62, .66), (.50, .78), (.25, .80), (0, .76), (-.25, .80), (-.50, .78), (-.62, .66), (-.60, .50), (-.50, .42)]; tq = [(p.x, p.y) for p in catmull([(x, y, 0) for x, y in tp], 5, True)]
     for y, h in ((.23, .04), (-.23, -.12)):
         M = Matrix.Translation((0, y + .055, H_ / 2 - .22 + h)) @ Matrix.Rotation(math.pi / 2, 4, 'X'); sl = [plate(tq[::1], 0, .11, CRUST, .02), plate([(x * .90, .04 + y_ * .91) for x, y_ in tq], .104, .012, TOAST, .008)]
-        if y < 0: sl += [mesh('moon', [(.0 + .19 * math.cos(a), .53 + .19 * math.sin(a), .125) for a in [math.radians(60 + 240 * k / 30) for k in range(31)]] + [(.075 + .155 * math.cos(a), .53 + .155 * math.sin(a) + .0, .125) for a in [math.radians(68 + 224 * k / 30) for k in range(31)]], [(k, k + 1, 32 + k, 31 + k) for k in range(30)], LIGHT, smooth=False), facet((.17, .56), .075, .30, .123, .02, LIGHT, 4)]
+        if y < 0: sl += [facet((0, .55), .205, .56, .123, .02, LIGHT, 12), ring(circ((0, .55), .245, 60, .124), .008, LIGHT, 6)]   # a sun on one slice, a star on the other
         else: sl += [facet((0, .56), .14, .42, .123, .02, LIGHT, 5)]
         objs.append(group(sl, M))
     # the long side: a dark crystal window with a star map, under an arch with the phases of the moon
     def side(o): return group(o, Matrix.Translation((0, -D_ / 2 - .002, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-    arch = [(-.80, -.42)] + [(-.80, y) for y in (-.2, .08)] + [(.80 * math.cos(a), .08 + .47 * math.sin(a)) for a in [math.pi - math.pi * k / 40 for k in range(1, 40)]] + [(.80, y) for y in (.08, -.2)] + [(.80, -.42)]; s_ = [plate(arch[::-1], -.02, .035, INK, .004), ring([(x, y, .016) for x, y in arch], .040, RICH), ring([(x * .925, -.37 if y < -.4 else y * .925 - .005, .016) for x, y in arch], .010, RICH, 8)]
+    arch = [(-.80, -.42)] + [(-.80, y) for y in (-.2, .08)] + [(.80 * math.cos(a), .08 + .47 * math.sin(a)) for a in [math.pi - math.pi * k / 40 for k in range(1, 40)]] + [(.80, y) for y in (.08, -.2)] + [(.80, -.42)]; rot = arch[20:] + arch[:20]; s_ = [plate(arch[::-1], -.02, .035, INK, .004), ring([(x, y, .016) for x, y in rot], .040, RICH), ring([(x * .925, -.37 if y < -.4 else y * .925 - .005, .016) for x, y in rot], .010, RICH, 8)]
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=.30, location=(0, -.02, .03)); orb = bpy.context.object; orb.scale = (1, 1, .55); ORB = mat('orb', (.09, .035, .55), 0, .04, (.45, .12, .95), 0, 2.4, emit=.55, extra=coat); orb.data.materials.append(ORB); orb.data.polygons.foreach_set('use_smooth', [True] * len(orb.data.polygons)); s_ += [orb, ring(circ((0, -.02), .315, 80, .03), .034, RICH), facet((0, -.02), .15, .22, .185, .02, LIGHT, 4), facet((0, -.02), .07, .3, .186, .02, LIGHT, 4, math.pi / 4)]
     for k in range(5):
         a = math.radians(162 - 36 * k); c = (.60 * math.cos(a), .10 + .325 * math.sin(a) - .02); r = .062; s_.append(ring(circ(c, r + .012, 30, .020), .008, RICH, 6)); ph = (k - 2) / 2; L = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t), .022) for t in [math.pi / 2 - math.pi * j / 20 for j in range(21)]]; sgn = -1 if k < 2 else 1; e = {0: .72, 1: 0, 2: -1, 3: 0, 4: .72}[k]
         s_.append(mesh('ph', [(c[0] + sgn * (x - c[0]), y, z) for x, y, z in L] + [(c[0] + sgn * e * (x - c[0]), y, z) for x, y, z in L], [(j, j + 1, 22 + j, 21 + j) for j in range(20)], LIGHT, smooth=False))
     for sg in (-1, 1):
-        pts = [(sg * .42, -.26), (sg * .60, -.16), (sg * .52, .02), (sg * .68, -.30)]
-        for p in pts: s_.append(facet(p, .038, .34, .018, .012, LIGHT, 4))
-        for a, b_ in ((0, 1), (1, 2), (0, 3)): s_.append(tube('cl', [Vector((*pts[a], .018)), Vector((*pts[b_], .018))], .004, LIGHT, seg=6))
+        for x, y_, r in ((.46, -.26, .030), (.62, -.15, .052), (.50, .03, .026), (.69, -.30, .024), (.55, -.32, .018), (.70, -.02, .020)): s_.append(facet((sg * x, y_), r, .30, .018, .012, LIGHT, 4))   # stars without lines: lines would look like letters
     objs.append(side(s_))
     # the short side: lever with a gem, dial, two small stones
     e_ = [plate(rr(.10, .72, .045, c=(0, .12)), -.012, .02, STEELD, .003), ring([(x, y, .010) for x, y in rr(.15, .77, .07, 8, (0, .12))], .016, RICH, 8), plate(rr(.42, .13, .06, c=(0, .26)), .03, .13, RICH, .035)] + gemcut((0, .26), .045, .162, AMETH, 6) + [plate([(x, y) for x, y, _ in circ((0, -.36), .145, 60)], -.01, .10, RICH, .02), ring(circ((0, -.36), .19, 60, .008), .014, RICH, 8), tube('mark', [Vector((0, -.36, .095)), Vector((.055, -.27, .095))], .012, LIGHT, seg=6)] + gemcut((-.31, -.22), .042, .006, SAPP, 6) + gemcut((.31, -.22), .042, .006, mat('ruby', (.75, .02, .03), 0, .05, emit=.4, extra=coat), 6)

@@ -6,13 +6,13 @@
 | Group | Approved by Kyle | Waiting for Kyle | Rejected | Not painted yet | Together |
 |---|---:|---:|---:|---:|---:|
 | Fitted paintings | 3 | 1 | 0 | 36 | 40 |
-| Collectible repaints | 4 | 6 | 0 | 33 | 43 |
+| Collectible repaints | 4 | 8 | 0 | 31 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
 | Seasonal artwork | 0 | 0 | 0 | 35 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **31** | **0** | **116** | **154** |
+| **All** | **7** | **33** | **0** | **114** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -73,6 +73,8 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | The Original Thinking Cap (mythic)<br>`item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 768 x 768, 94.5 KB | `12453b59ec6f` |
 | Official Department of Redundancy Badge (uncommon)<br>`item-official-redundancy-badge` | Waiting for Kyle | Genuine painting | item-official-redundancy-badge.webp: 768 x 768, 49.8 KB | `af6b6a1c5ade` |
 | Scarf of Infinite Length (legendary)<br>`item-scarf-of-infinite-length` | Waiting for Kyle | Genuine painting | item-scarf-of-infinite-length.webp: 768 x 768, 84.2 KB | `41649270a659` |
+| Laptop of Zero Pending Updates (legendary)<br>`item-laptop-of-zero-updates` | Waiting for Kyle | Genuine painting | item-laptop-of-zero-updates.webp: 768 x 768, 55.8 KB | `fcf0f0c14ece` |
+| Coffee Mug of Absolutely No Coffee (uncommon)<br>`item-coffee-mug-of-absolutely-no-coffee` | Waiting for Kyle | Genuine painting | item-coffee-mug-of-absolutely-no-coffee.webp: 768 x 768, 40.6 KB | `68f7ac48d420` |
 | Gold Star of Excellent Work (uncommon)<br>`item-star-of-gold-sticker` | Waiting for Kyle | Genuine painting | item-star-of-gold-sticker.webp: 768 x 768, 57.0 KB | `8ccad45f01db` |
 | Flag of Floor Nine (epic)<br>`item-flag-of-floor-nine` | Waiting for Kyle | Genuine painting | item-flag-of-floor-nine.webp: 768 x 768, 68.6 KB | `00df121c84f3` |
 | Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Not painted yet | Idea | – | – |
@@ -90,9 +92,7 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Paperclip of Infinite Uses (uncommon)<br>`item-paperclip-of-infinite-uses` | Not painted yet | Idea | – | – |
 | Rubber Band of Elastic Deadlines (common)<br>`item-rubber-band-of-elastic-deadlines` | Not painted yet | Idea | – | – |
 | Envelope of Good News (uncommon)<br>`item-envelope-of-good-news` | Not painted yet | Idea | – | – |
-| Laptop of Zero Pending Updates (legendary)<br>`item-laptop-of-zero-updates` | Not painted yet | Idea | – | – |
 | The Sacred Chicken Nugget (mythic)<br>`item-the-sacred-chicken-nugget` | Not painted yet | Idea | – | – |
-| Coffee Mug of Absolutely No Coffee (uncommon)<br>`item-coffee-mug-of-absolutely-no-coffee` | Not painted yet | Idea | – | – |
 | Trophy of Adequate Performance (common)<br>`item-trophy-of-adequate-performance` | Not painted yet | Idea | – | – |
 | Banana for Scale (common)<br>`item-banana-for-scale` | Not painted yet | Idea | – | – |
 | Toaster of Prophecy (legendary)<br>`item-toaster-of-prophecy` | Not painted yet | Idea | – | – |

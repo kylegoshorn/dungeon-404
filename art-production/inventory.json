@@ -9,9 +9,9 @@
   },
   "Collectible repaints": {
    "approved": 4,
-   "pending": 6,
+   "pending": 8,
    "rejected": 0,
-   "unfinished": 33
+   "unfinished": 31
   },
   "Wide backgrounds (optional)": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 31,
+   "pending": 33,
    "rejected": 0,
-   "unfinished": 116
+   "unfinished": 114
   }
  },
  "rows": [
@@ -1349,10 +1349,17 @@
    "group": "Collectible repaints",
    "id": "item-laptop-of-zero-updates",
    "what": "Laptop of Zero Pending Updates (legendary)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-laptop-of-zero-updates.webp",
+     "kb": 55.8,
+     "size": "768 x 768",
+     "sha256": "fcf0f0c14ece7342c21aa8dcd9f006b8a58d6f4e28ca0c66c8cdc08b18cc204d"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
@@ -1367,10 +1374,17 @@
    "group": "Collectible repaints",
    "id": "item-coffee-mug-of-absolutely-no-coffee",
    "what": "Coffee Mug of Absolutely No Coffee (uncommon)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-coffee-mug-of-absolutely-no-coffee.webp",
+     "kb": 40.6,
+     "size": "768 x 768",
+     "sha256": "68f7ac48d420ce5fc5be807c32ae71f623a0e0dd75627da211b86b2c104ea8eb"
+    }
+   ]
   },
   {
    "group": "Same painting, moved closer",

@@ -1371,7 +1371,12 @@
     "detail": 17.9,
     "outline": 0.19
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-laptop-of-zero-updates.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-magnifier-of-the-final-bug",
@@ -1458,7 +1463,12 @@
     "detail": 4.9,
     "outline": 0.54
    },
-   "craft": "One crafted detail: a brass fitting, a carved edge or a second material."
+   "craft": "One crafted detail: a brass fitting, a carved edge or a second material.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-coffee-mug-of-absolutely-no-coffee.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-certificate-of-questionable-qualifications",
