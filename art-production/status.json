@@ -12,6 +12,19 @@
     },
     "at": "2026-12-26T22:03Z"
   },
+  "race-human-girl__item-viking-helmet-of-indoor-voice": {
+    "status": "validated",
+    "source": "c368b0643c7cd0aea46377f389240d31a9272540c832ff44f8582fc42068cf1f",
+    "look": "0000000000000000000000000000000000000001001000000000011011010000000001101101000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-viking-helmet-of-indoor-voice.webp": "38b16fd963ceb89d0df5f577a2878000acf1e5e0de3309f14667edfc7e4ff9fc",
+      "equipped/race-human-girl/t/item-viking-helmet-of-indoor-voice.webp": "1afe9e29e4856dd8c182fe9d8c7efec6d3340c5cec1f1cb2617efe519210893b",
+      "equipped/race-human-girl/body.webp": "bbae37a56f25b3a8aea8102d66ecc7959fa9fc64804a78130a7623044a57ac67",
+      "equipped/race-human-girl/t/body.webp": "b174b1ed6635e53bdd773f86ef7b7a50561164aa707788c35bc1540712843dc3"
+    },
+    "at": "2026-12-26T23:38Z"
+  },
   "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
     "source": "a7540dbfed813c667d07920fcec9042c5b928258e680ab467a1c0fbdab4e52f0",
