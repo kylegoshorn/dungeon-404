@@ -69,9 +69,9 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Bow Tie of the Executive Suite (legendary)<br>`item-bowtie-of-the-executive` | Approved by Kyle | Genuine painting | item-bowtie-of-the-executive.webp: 768 x 768, 36.3 KB | `310d62632ce1` |
 | Gavel of the Conditional Committee (epic)<br>`item-gavel-of-the-committee` | Approved by Kyle | Genuine painting | item-gavel-of-the-committee.webp: 768 x 768, 31.7 KB | `ec55d5c63b19` |
 | Pocket Rocket of Rapid Progress (legendary)<br>`item-rocket-of-rapid-progress` | Approved by Kyle | Genuine painting | item-rocket-of-rapid-progress.webp: 768 x 768, 60.6 KB | `4b483e428fdf` |
-| The Original Thinking Cap (mythic)<br>`item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 768 x 768, 77.9 KB | `e80703944a90` |
-| Scarf of Infinite Length (legendary)<br>`item-scarf-of-infinite-length` | Waiting for Kyle | Genuine painting | item-scarf-of-infinite-length.webp: 768 x 768, 59.1 KB | `26f9d7c5a51a` |
-| Flag of Floor Nine (epic)<br>`item-flag-of-floor-nine` | Waiting for Kyle | Genuine painting | item-flag-of-floor-nine.webp: 768 x 768, 36.1 KB | `f7b81cb624de` |
+| The Original Thinking Cap (mythic)<br>`item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 768 x 768, 94.5 KB | `12453b59ec6f` |
+| Scarf of Infinite Length (legendary)<br>`item-scarf-of-infinite-length` | Waiting for Kyle | Genuine painting | item-scarf-of-infinite-length.webp: 768 x 768, 84.2 KB | `41649270a659` |
+| Flag of Floor Nine (epic)<br>`item-flag-of-floor-nine` | Waiting for Kyle | Genuine painting | item-flag-of-floor-nine.webp: 768 x 768, 68.6 KB | `00df121c84f3` |
 | Top Hat of Corporate Formality (uncommon)<br>`item-top-hat-of-corporate-formality` | Not painted yet | Idea | – | – |
 | Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Not painted yet | Idea | – | – |
 | Party Hat of Scheduled Fun (common)<br>`item-party-hat-of-scheduled-fun` | Not painted yet | Idea | – | – |

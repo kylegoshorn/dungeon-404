@@ -1,8 +1,8 @@
-"""Finishing of the corrected collectibles: python corrections.py <cap|flag|scarf> <version>. Reads cor/<name>.design.png (3D model) and cor/<name>-<version>.out.png (painting), writes the cut-out and a comparison sheet."""
+"""Finishing of the corrected collectibles: python corrections.py <cap2|flag|scarf> <version>. Reads cor/<name>.design.png (3D model) and cor/<name>-<version>.out.png (painting), writes the cut-out and a comparison sheet."""
 import sys, os, importlib.util; import numpy as np, cv2
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('objcut',os.path.join(HERE,'object.py')); O=importlib.util.module_from_spec(sp); sp.loader.exec_module(O)
-NAME={'cap':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length'}
+NAME={'cap':'item-the-thinking-cap','cap2':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length'}
 w,v=sys.argv[1:3]; R=os.path.join(HERE,'..','..','..','')
 d=np.asarray(Image.open(f'cor/{w}.design.png').convert('RGBA'),float); p=np.asarray(Image.open(f'cor/{w}-{v}.out.png').convert('RGB'),float); a=d[...,3:]/255; bg=np.array([43,37,64.])
 if w=='flag':  # the two small corner ornaments could be read as a letter: cloth from right beside them instead
@@ -13,7 +13,20 @@ if w=='flag':  # the render ended a few pixels too early: complete the round kno
     cx,cy,r=345.,950.,21.; yy,xx=np.mgrid[0:1024,0:1024]; c=np.clip(r-np.hypot(xx-cx,yy-cy)+.5,0,1); new=(yy>=954); src=np.clip(954-(yy-954)*.8,0,1023).astype(int); xs=np.clip(cx+(xx-cx)*1.15,0,1023).astype(int); fill=p[src,xs]*(1-.045*np.clip(yy-954,0,18))[...,None]; m=((new)&(np.abs(xx-cx)<30)&(yy<975))
     p=np.where((m&(c>0))[...,None],fill*c[...,None]+bg*(1-c[...,None]),np.where(m[...,None],bg,p)); al=np.where(m,c*255,d[...,3]); d=np.dstack([np.where(m[...,None],fill,d[...,:3]),al]); a=d[...,3:]/255
 rgb=np.where(a>.06,(p-(1-a)*bg)/np.maximum(a,.06),d[...,:3]).clip(0,255); solid=np.clip((a-.75)/.2,0,1); rgb=rgb*solid+d[...,:3]*(1-solid)
-im=O.frame(np.dstack([rgb,d[...,3]]),768); im.save(f'cor/{w}-{v}.cut.png')
+q=d[...,3].copy()
+if w=='cap2':  # a gap in the model between the band and the brim: closed with the dark velvet around it
+    n,lab,st,ce=cv2.connectedComponentsWithStats((q<250).astype('uint8'))
+    for k in range(1,n):
+        x,y,ww,hh,ar=st[k]
+        if y>740 and ar<4000 and x>300 and x+ww<760: h=cv2.dilate((lab==k).astype('uint8'),np.ones((5,5),'uint8')); rgb=cv2.inpaint(rgb.clip(0,255).astype('uint8'),h,5,cv2.INPAINT_TELEA).astype(float); q[h>0]=255; print('gap closed',x,y,ww,hh,ar)
+if w=='cap2':  # the painted velvet ends a little inside the model's edge in places: take that rim away, then a soft warm light around the bulb and a few sparks
+    far=np.sqrt((((p-np.median(p[:60].reshape(-1,3),axis=0))*np.array([1,1.15,1]))**2).sum(2)); near=cv2.distanceTransform((q>128).astype('uint8'),cv2.DIST_L2,5); rim=(near<9)&(far<30)&(q>0); lab=cv2.connectedComponentsWithStats(rim.astype('uint8'))[1]; edge=np.isin(lab,np.unique(lab[(near<2)&rim]))&rim; q=q*(1-cv2.GaussianBlur(cv2.morphologyEx(edge.astype('uint8'),cv2.MORPH_OPEN,np.ones((2,2),'uint8')).astype('float32'),(0,0),.8))
+    cloth=cv2.GaussianBlur(np.clip((rgb[...,2]-rgb[...,0]-6)/22,0,1).astype('float32'),(0,0),.8)[...,None]*(1-np.clip((rgb.min(2)-120)/60,0,1))[...,None]; rgb=rgb*(1-cloth)+rgb*np.array([.66,.86,.93])*cloth   # from violet to midnight blue
+    yy,xx=np.mgrid[0:1024,0:1024]; r=np.hypot(xx-817,yy-478); g=.44*np.exp(-(r/98)**2)+.10*np.exp(-(r/170)**2); g=np.where(g<.012,0,g-.012); rs=np.random.default_rng(7)
+    for k in range(13):
+        t=rs.uniform(0,2*np.pi); u=rs.uniform(90,190); x,y=817+u*np.cos(t),478+u*np.sin(t); z=rs.uniform(1.6,3.4); rr=np.hypot(xx-x,yy-y); g=np.maximum(g,.95*np.exp(-(rr/z)**2)); g=np.maximum(g,.35*np.exp(-(rr/(z*3.2))**2))
+    aq=q/255; A=aq+g*(1-aq); warm=np.array([255,204,112.]); rgb=(rgb*aq[...,None]+warm*(g*(1-aq))[...,None])/np.maximum(A,1e-4)[...,None]; q=A*255
+im=O.frame(np.dstack([rgb,q]),768); im.save(f'cor/{w}-{v}.cut.png')
 old=Image.open(R+f'art-production/proposals/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS); now=Image.open(R+f'public/art/crawl/{NAME[w]}.webp').convert('RGBA').resize((768,768),Image.LANCZOS)
 S=Image.new('RGB',(4*768+30,768+150),(30,24,46))
 for i,(q,c) in enumerate(((now,(43,37,64)),(old,(43,37,64)),(im,(43,37,64)),(im,(233,228,218)))):
