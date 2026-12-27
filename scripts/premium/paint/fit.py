@@ -27,7 +27,7 @@ def setup(item, who, render):
 def compose(item, who, render):
     p, box, f, C, hat, u, v, Z, ears = setup(item, who, render); head = np.asarray(Image.open(f'b_{who}.png'), float); rgb, al = head[..., :3], head[..., 3] / 255; ha = hat[..., 3] / 255
     ear = blur(ears, 1.5) * al if ears.any() else ears
-    if item in ('wizard', 'cap'): hat[..., :3] *= (1 - .62 * np.exp(-((v + .02) / .17) ** 2) * np.clip((1.25 - np.abs(u)) / .3, 0, 1))[..., None]   # the underside is dark where the head goes in
+    if item == 'wizard': hat[..., :3] *= (1 - .62 * np.exp(-((v + .02) / .17) ** 2) * np.clip((1.25 - np.abs(u)) / .3, 0, 1))[..., None]   # the underside is dark where the head goes in
     # the part of the head that is inside the hat: gone, unless the hat is open
     line = -.06; inside = np.clip((line - v) / .05, 0, 1)
     if item in OPEN: inside = np.maximum(inside * np.clip((np.abs(u) - .90) / .06, 0, 1), np.clip((-v - C['top'] * np.sqrt(np.clip(1 - (u / .95) ** 2, 0, 1))) / .04, 0, 1) * (v < -.04))   # pressed down to the height that headwear.py expects
@@ -74,7 +74,7 @@ def finish(item, who, painted, mix=.35):
     yy, xx = np.mgrid[0:1024, 0:1024]; r = math.radians(C['roll']); v = (-(xx / f + x0 - C['cx']) * math.sin(r) + (yy / f + y0 - C['cy']) * math.cos(r)) / C['rx']
     # the hat: brushwork of the paint-over, with the crisp light and edges of the 3D render
     hm = blur(ha, 1.2) * mix
-    if item in ('wizard', 'pirate'): hm = np.maximum(hm, ha * blur(np.clip((flat[..., 0] - flat[..., 2] - 12) / 40, 0, 1), .8) * .72)   # the embroidery is finer than the brush: its shape stays
+    if item in ('wizard', 'pirate', 'cap'): hm = np.maximum(hm, ha * blur(np.clip((flat[..., 0] - flat[..., 2] - 12) / 40, 0, 1), .8) * .72)   # the embroidery is finer than the brush: its shape stays
     if item == 'pirate':   # the feather is gray, as on the inventory picture; the painter likes to make it blue. Brushwork from the paint-over, color from the model
         lab_ = cv2.cvtColor((paint / 255).astype('float32'), cv2.COLOR_RGB2LAB); own_ = cv2.cvtColor((flat / 255).astype('float32'), cv2.COLOR_RGB2LAB)
         hot = blur(cv2.dilate(cv2.morphologyEx(((own_[..., 0] > 56) & (own_[..., 2] < 0) & (own_[..., 1] > 8) & (ha > .5)).astype('uint8'), cv2.MORPH_OPEN, np.ones((5, 5))), np.ones((7, 7))), 1.5) * ha * (own_[..., 2] < 4); print('overlit leather', int((hot > .5).sum()))   # the flap behind the medallion catches too much rim light: violet leather, not white
