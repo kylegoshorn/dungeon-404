@@ -11,6 +11,7 @@ OPEN = ('crown', 'propeller')   # the top of the head shows through these
 # ears that stand in front of the hat (portrait pixels); everything else of the head goes under it
 EARS = {'raccoon': [[(262, 78), (300, 78), (322, 100), (330, 128), (322, 150), (262, 160)], [(455, 88), (462, 60), (486, 36), (512, 60), (512, 124), (486, 128), (470, 104)]],
         'raccoong': [[(290, 88), (322, 90), (348, 106), (352, 126), (330, 152), (290, 170)], [(441, 84), (456, 60), (478, 40), (512, 60), (512, 124), (490, 126), (468, 110), (452, 100)]]}
+EARS['pirate', 'robot'] = [[(293, 62), (321, 62), (322, 90), (327, 119), (306, 119), (296, 92)]]   # his antenna: mounted on the outside of the head, so it stands in front of the turned-up brim
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
 def square(item, who):
     if item != 'viking': return POSE[who]['crop']
@@ -22,7 +23,7 @@ def setup(item, who, render):
     yy, xx = np.mgrid[0:1024, 0:1024]; X, Y = xx / f + x0, yy / f + y0; r = math.radians(C['roll']); dx, dy = X - C['cx'], Y - C['cy']; u, v = (dx * math.cos(r) + dy * math.sin(r)) / C['rx'], (-dx * math.sin(r) + dy * math.cos(r)) / C['rx']   # along the rim, and below it
     Z = np.clip(np.asarray(Image.fromarray((zone(p) * 255).astype('uint8')).crop(box).resize((1024, 1024), Image.BICUBIC), float) / 255, 0, 1)
     ears = np.zeros((1024, 1024))
-    for e in EARS.get(who, []): m = Image.new('L', (1024, 1024)); ImageDraw.Draw(m).polygon([((x - x0) * f, (y - y0) * f) for x, y in e], fill=255); ears = np.maximum(ears, np.asarray(m, float) / 255)
+    for e in EARS.get((item, who), EARS.get(who, [])): m = Image.new('L', (1024, 1024)); ImageDraw.Draw(m).polygon([((x - x0) * f, (y - y0) * f) for x, y in e], fill=255); ears = np.maximum(ears, np.asarray(m, float) / 255)
     return p, box, f, C, hat, u, v, Z, ears
 def compose(item, who, render):
     p, box, f, C, hat, u, v, Z, ears = setup(item, who, render); head = np.asarray(Image.open(f'b_{who}.png'), float); rgb, al = head[..., :3], head[..., 3] / 255; ha = hat[..., 3] / 255
@@ -34,6 +35,8 @@ def compose(item, who, render):
     if who.startswith('robot'):   # the antenna stays; the box is flat, so nothing of it is above the rim
         inside = inside * (np.abs(u) < 1.02)
     al = al * (1 - inside * (1 - ear) * (Z > .02))
+    if (item, who) in EARS:   # what stands in front throws a soft shadow on the hat: tight beside it, wider to the lower right
+        cast = np.clip(blur(np.roll(ear, (round(1.2 * f), round(1.6 * f)), (0, 1)), 1.1 * f) * .62 + blur(np.roll(ear, (round(3 * f), round(4 * f)), (0, 1)), 3 * f) * .4, 0, .72); hat[..., :3] *= (1 - cast * (1 - ear))[..., None]
     # contact: a narrow dark line under the rim, a wider soft shadow further down
     sh = np.clip(blur(np.roll(ha, round(4 * f / 3.2), 0), 2.2 * f / 3.2) * .55 + blur(np.roll(ha, round(12 * f / 3.2), 0), 8 * f / 3.2) * .50, 0, .74) * (1 - ear * (.6 if item in ('viking', 'crown') else 1)) * np.clip(cv2.distanceTransform((Z > .5).astype('uint8'), cv2.DIST_L2, 5) / (7 * f), 0, 1)   # fades out before the area ends, so no line is left there; an ear in front of a wide brim gets no shadow from it
     shade = (1 - sh)[..., None]; tint = np.array([1.0, .90, .96]); rgb = rgb * shade * (1 - sh[..., None] * (1 - tint)); hat_a = ha * (1 - ear); a = hat_a * Z

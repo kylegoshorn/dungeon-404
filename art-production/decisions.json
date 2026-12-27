@@ -1,9 +1,105 @@
 {
+ "aura-arcane-current": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "aura-data-stream": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "aura-ember-glow": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "aura-frost-field": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "aura-legendary-radiance": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "comp-cool-slime": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "comp-emotionally-stable-capybara": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "comp-outdated-robot": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "comp-sir-sleeps-a-lot": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "comp-tiny-ufo": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "comp-wizard-duck": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "frame-executive-mahogany": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "frame-game-show-lights": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-backpack-of-questionable-organization": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-bow-tie-of-presentation-day": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
  "item-bowtie-of-the-executive": {
   "choice": "yes",
   "by": "Kyle",
   "note": "Visual quality approved by Kyle on December 26, 2026. Not a go-ahead to deploy or merge.",
   "at": "2026-12-26T21:38Z"
+ },
+ "item-calculator-of-emotional-support": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
  },
  "item-cape-of-the-overachiever": {
   "choice": "yes",
@@ -11,11 +107,29 @@
   "note": "Visual quality approved by Kyle on December 26, 2026. Not a go-ahead to deploy or merge.",
   "at": "2026-12-26T21:38Z"
  },
- "item-flag-of-floor-nine": {
-  "choice": "later",
+ "item-coffee-mug-of-absolutely-no-coffee": {
+  "choice": "yes",
   "by": "Kyle",
-  "note": "Correction asked for by Kyle on December 26, 2026. A new version comes back for approval.",
-  "at": "2026-12-26T21:38Z"
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-duct-tape-of-questionable-engineering": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-flag-of-floor-nine": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-floppy-disk-of-ancient-saves": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
  },
  "item-gavel-of-the-committee": {
   "choice": "yes",
@@ -23,22 +137,136 @@
   "note": "Visual quality approved by Kyle on December 26, 2026. Not a go-ahead to deploy or merge.",
   "at": "2026-12-26T21:38Z"
  },
+ "item-helmet-of-selective-hearing": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-lanyard-of-visitor-access": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-laptop-of-zero-updates": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-legendary-pencil-of-finding": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-monocle-of-sudden-sophistication": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-necklace-of-the-semicolon": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-official-redundancy-badge": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-propeller-cap-of-lift": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-propeller-crown-of-ascension": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
  "item-rocket-of-rapid-progress": {
   "choice": "yes",
   "by": "Kyle",
   "note": "Visual quality approved by Kyle on December 26, 2026. Not a go-ahead to deploy or merge.",
   "at": "2026-12-26T21:38Z"
  },
- "item-scarf-of-infinite-length": {
-  "choice": "later",
+ "item-rubber-band-of-elastic-deadlines": {
+  "choice": "yes",
   "by": "Kyle",
-  "note": "Correction asked for by Kyle on December 26, 2026. A new version comes back for approval.",
-  "at": "2026-12-26T21:38Z"
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-rubber-duck-of-infinite-wisdom": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-scarf-of-infinite-length": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-star-of-gold-sticker": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-the-golden-lanyard": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
  },
  "item-the-thinking-cap": {
-  "choice": "later",
+  "choice": "yes",
   "by": "Kyle",
-  "note": "Correction asked for by Kyle on December 26, 2026. A new version comes back for approval.",
-  "at": "2026-12-26T21:38Z"
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-toaster-of-prophecy": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-top-hat-of-corporate-formality": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-traffic-cone-of-authority": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "item-wizard-hat-of-questionable-origin": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "race-frogfolk-girl": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
+ },
+ "race-lizardfolk-girl": {
+  "choice": "yes",
+  "by": "Kyle",
+  "note": "Visual design approved by Kyle on December 27, 2026, after the review of package 093a8ed. Not a go-ahead to integrate, merge or deploy.",
+  "at": "2026-12-27T06:59Z"
  }
 }
