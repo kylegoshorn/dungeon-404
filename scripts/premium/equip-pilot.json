@@ -22,7 +22,7 @@
       "keep": [{ "name": "left ear", "at": [[276, 86], [306, 88], [318, 128], [286, 140]] }, { "name": "right ear", "at": [[466, 50], [494, 58], [498, 104], [476, 104]] }], "also": [],
       "fit": "Both ears stay whole and pass through two leather-edged openings behind the horns; the horns curve in front of and between the ears without hiding them. The helmet is narrower, so it sits between the ears. Remove the tuft of hair, except a little fur pushed out under the front rim. The band follows the brow, which tilts up to the right." },
     { "portrait": "race-slime-boy", "kind": "Non-humanoid", "name": "Slime", "rim": [384, 130, 118, 18, -19], "height": 104, "crop": [125, -30, 480],
-      "zone": [[190, 266], [248, 266], [300, 222], [345, 184], [385, 154], [415, 146], [470, 138], [482, 146], [491, 149], [499, 155], [506, 167], [512, 176], [520, 181], [540, 184], [580, 186]],
+      "zone": [[190, 266], [248, 266], [300, 222], [345, 184], [368, 172], [374.4, 168.4], [380.7, 161.7], [384.3, 162.2], [397.5, 161.5], [406.1, 158], [413, 151], [424, 146], [470, 138], [482, 146], [491, 149], [499, 155], [506, 167], [512, 176], [520, 181], [540, 184], [580, 186]],
       "back": [[150, 330], [240, 292], [330, 284], [430, 288], [510, 284], [552, 300], [600, 372], [560, 372], [500, 326], [420, 320], [320, 322], [240, 350], [150, 392]],
       "face": [[382, 166], [498, 163], [512, 230], [500, 272], [430, 262], [382, 236]],
       "gone": [[[520, 106], [543, 122], [543, 150], [520, 150]], [[362, 58], [412, 58], [412, 84], [362, 84]]], "keep": [],
