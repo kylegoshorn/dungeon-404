@@ -33,3 +33,8 @@ Capes: `cape.py gold human c_gold_human_back.png - 2 40`, `cape.py gold human - 
 
 ## Seasonal pictures
 `seasons.json` is painted over the small approved designs. `season.py <id>` finishes one: the shape and the outline come from the design, the surface from the painting. Look at `z.png` afterwards. If the painter broke a detail, add its place to `BACK` and run it again. `../season-review.py <season>` draws the review board.
+
+## Everyday treasures and wide scenes
+`everyday3d.py monocle|envelope|visitor|rubberband <out.png>` builds four everyday treasures in Blender. The envelope was built and not proposed, because today's picture is better.
+
+`wide.py start <picture>` puts a square background in the middle of a wide canvas and fills both sides with its mirrored, softened edges. `wide.json` holds the painting jobs: the middle may change only a little, the sides a lot. `wide.py finish <picture>` cuts the result to exactly 3 : 2 and enlarges it from 1248 x 832 to 1536 x 1024. **Look for letters in signs and screens:** the image model likes to invent them. `neonsign.py` replaced such a sign with light tubes.

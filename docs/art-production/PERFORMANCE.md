@@ -42,7 +42,19 @@ The rules and measurements of the approved version still apply: [premium-collect
 
 All 454 pictures are WebP and take 20.2 MB together. Nobody downloads the whole set.
 
-**The painted helmets**, as the importer prepared them:
+**All new paintings**, measured on December 27, 2026:
+
+| Set | Files | Average | Smallest | Largest | Compared with today |
+|---|---:|---:|---:|---:|---|
+| Fitted hats: hat layer and body together | 32 | 97 KB | 67 KB | 131 KB | The portrait they replace weighs 94 KB on average |
+| Fitted capes: cape layer only, the portrait stays | 8 | 45 KB | 39 KB | 50 KB | Added to the portrait |
+| Small copies of one fitted painting | 40 | 31 KB | 17 KB | 43 KB | |
+| Large season paintings (hidden) | 30 | 89 KB | 38 KB | 180 KB | The small designs weigh 41 KB on average |
+| Collectible proposals | 45 | 63 KB | 25 KB | 102 KB | Today 58 KB, because the five auras get lighter |
+
+No fitted or season painting goes over the limit that the importer sets for its kind.
+
+**The first painted helmets**, one by one:
 
 | Character | Helmet layer | Body | Both, instead of the portrait | Small copies together |
 |---|---:|---:|---:|---:|

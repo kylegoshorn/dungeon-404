@@ -6,7 +6,9 @@ Branch `feature/premium-art-production-marathon`, continued from the release can
 
 **All 40 fitted paintings are painted and passed the importer.** Three are approved.
 
-**Waiting for Kyle:** batches 1 to 5 of the fitted paintings, the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), six rebuilt treasures and the last five priority repaints. The list with all links stands at the top of the report. Nothing new is ever approved by a script.
+**All 30 large season paintings are finished and passed the importer.** They stay hidden, and no season is switched on.
+
+**Waiting for Kyle:** batches 1 to 5 of the fitted paintings, the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), nine rebuilt treasures, the last five priority repaints and the season paintings. The list with all links stands at the top of the report. Nothing new is ever approved by a script.
 
 | What | Where |
 |---|---|
@@ -14,7 +16,8 @@ Branch `feature/premium-art-production-marathon`, continued from the release can
 | **Results, open decisions, remaining work** | `docs/art-marathon/REPORT.md` |
 | The four corrections, before and after | `docs/art-marathon/corrections/` |
 | Fitted paintings, one board for each batch | `docs/art-marathon/batches/` |
-| Showcases, seasons, loot ideas | `docs/art-marathon/boards/` |
+| Season paintings beside their designs | `docs/art-marathon/seasons/` |
+| Showcases, season boards, loot ideas | `docs/art-marathon/boards/` |
 | Review of all 177 collectibles, with proposals | `docs/art-production/AUDIT.md`, `art-production/proposals/` |
 | Numbers and SHA-256 of the paintings | `docs/art-production/VALIDATION_REPORT.md` |
 | iPad review | `docs/art-production/PERFORMANCE.md` |
@@ -25,6 +28,8 @@ Branch `feature/premium-art-production-marathon`, continued from the release can
 **One change to the website itself:** a CSS rule in `src/components/character-stage.css`. Without it, painted helmets would have floated above the head on the student pages. Checked again on 192 characters without equipment: not one pixel changes (`scripts/premium/stage-rule-check.cjs`).
 
 **To put an approved painting into the game (only when Kyle asks for that step):** `python3 scripts/premium/equip-import.py approve <name> --by Kyle`, then `integrate`, then the tests in `docs/art-production/FIRST_PAINTING.md`.
+
+**After every import:** `python3 scripts/premium/inventory.py` and `python3 scripts/premium/validation-report.py` write the lists again. The second one also compares every prepared file with its stored checksum.
 
 **Good to know:** the image model needs about 12 GB of memory. Do not run it together with Blender or the test suite.
 
