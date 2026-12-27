@@ -64,6 +64,19 @@
     },
     "at": "2026-12-27T01:50Z"
   },
+  "race-human-boy__item-the-thinking-cap": {
+    "status": "validated",
+    "source": "3c6bfea353d30383c8aab5ae39c14ea8557217e199a54384e61d417b591e5605",
+    "look": "0000000001000000000000011000000000000010011000000000011011010000000010001110000000000101111000000000010011010000000010001100000000001000111000000000010011010000000001001100000000000100110100000000100101010000000010010100000000001001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-boy/item-the-thinking-cap.webp": "5071fe0b6817a5665fa3f178917cc8e3e908fcdc1e26db00791b85bf26d177b9",
+      "equipped/race-human-boy/t/item-the-thinking-cap.webp": "4fc045a3b6e8b65eb09dffc4439cf805405bf0b2b66bbed63abc30978d95ae33",
+      "equipped/race-human-boy/body.webp": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85",
+      "equipped/race-human-boy/t/body.webp": "bb60631c4f6b183385f2ae5eb863df88e15216a756d0f80c036d43622be6a56e"
+    },
+    "at": "2026-12-27T02:28Z"
+  },
   "race-human-boy__item-top-hat-of-corporate-formality": {
     "status": "validated",
     "source": "115f7fd3e304b26acd58122a6ef8bbdd99f2a271161123d88eea152d4369000a",
