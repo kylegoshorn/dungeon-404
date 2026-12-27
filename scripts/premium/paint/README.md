@@ -30,3 +30,6 @@ Capes: `cape.py gold human c_gold_human_back.png - 2 40`, `cape.py gold human - 
 
 ## Collectibles
  `collectibles.json` holds the 12 collectible proposals, `seasons.json` the 30 seasonal objects. `object.py` cuts an object out. A stopped list goes on where it was. Run nothing else that needs much memory at the same time.
+
+## Seasonal pictures
+`seasons.json` is painted over the small approved designs. `season.py <id>` finishes one: the shape and the outline come from the design, the surface from the painting. Look at `z.png` afterwards. If the painter broke a detail, add its place to `BACK` and run it again. `../season-review.py <season>` draws the review board.
