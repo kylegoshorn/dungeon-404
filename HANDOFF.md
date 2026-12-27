@@ -12,6 +12,12 @@
 
 **Order, when Kyle asks for it: C, then A, then B.** Each is one commit and can be taken back alone. D and E are separate future work.
 
+## After the freeze: three pilots, waiting for Kyle
+Kyle asked for a better fit of the human hats: worn on the skull, not placed on the hair. Three refined paintings of the human boy are ready (Crown of Temporary Royalty, Viking Helmet, Original Thinking Cap). They passed the importer and are **not approved**. The approved versions still count and are backed up in `art-production/backups`.
+- Pictures and method: `docs/art-marathon/hair-aware/README.md`. Files: `art-production/pilots/hair-aware`
+- **Do not apply it to the other human hats before Kyle has approved the three.** Remaining after that: Wizard Hat, Top Hat, Pirate Hat, Propeller Crown, and the human girl's Viking helmet
+- Decide this before step B: step B as planned would bring in the older versions of these hats
+
 ## Still open
 1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/INTEGRATION_PLAN.md`, section "On a real iPad, before any release".
 2. **Before step B: buttons in narrow windows.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler.

@@ -1,0 +1,180 @@
+{
+  "made": "2026-12-27T16:21Z",
+  "dryRun": false,
+  "results": [
+    {
+      "file": "race-human-boy__item-crown-of-temporary-royalty.png",
+      "name": "race-human-boy__item-crown-of-temporary-royalty",
+      "result": "passed",
+      "problems": [],
+      "warnings": [],
+      "facts": {
+        "size": "1024 x 1024",
+        "file_kb": 293,
+        "sha256": "a986f0e82e9dee0d14fd6510e2fb891bd164542f9dbfa176462b236165ce1497",
+        "background": "clear",
+        "moved": [
+          0,
+          0
+        ],
+        "resized": 1.0,
+        "character difference": 0.0,
+        "outline match": 1.0,
+        "largest change in the face": 0.0,
+        "changed clothes or body": 0.0,
+        "newly painted pixels": 5610,
+        "crosses the boundary": 0.0
+      },
+      "files": [
+        {
+          "path": "public/art/equipped/race-human-boy/item-crown-of-temporary-royalty.webp",
+          "size": [
+            1024,
+            1024
+          ],
+          "kb": 10.6
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/item-crown-of-temporary-royalty.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 3.1
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/body.webp",
+          "size": [
+            768,
+            768
+          ],
+          "kb": 58.1
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/body.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 21.3
+        }
+      ]
+    },
+    {
+      "file": "race-human-boy__item-the-thinking-cap.png",
+      "name": "race-human-boy__item-the-thinking-cap",
+      "result": "passed",
+      "problems": [],
+      "warnings": [],
+      "facts": {
+        "size": "1024 x 1024",
+        "file_kb": 318,
+        "sha256": "8912723fafbd8790c23133926a679e16980e4e45190548f8f7da6fb84f15d99b",
+        "background": "clear",
+        "moved": [
+          0,
+          0
+        ],
+        "resized": 1.0,
+        "character difference": 0.0,
+        "outline match": 1.0,
+        "largest change in the face": 0.0,
+        "changed clothes or body": 0.0,
+        "newly painted pixels": 14397,
+        "crosses the boundary": 0.0
+      },
+      "files": [
+        {
+          "path": "public/art/equipped/race-human-boy/item-the-thinking-cap.webp",
+          "size": [
+            1024,
+            1024
+          ],
+          "kb": 15.2
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/item-the-thinking-cap.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 4.3
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/body.webp",
+          "size": [
+            768,
+            768
+          ],
+          "kb": 58.1
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/body.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 21.3
+        }
+      ]
+    },
+    {
+      "file": "race-human-boy__item-viking-helmet-of-indoor-voice.png",
+      "name": "race-human-boy__item-viking-helmet-of-indoor-voice",
+      "result": "passed",
+      "problems": [],
+      "warnings": [],
+      "facts": {
+        "size": "1024 x 1024",
+        "file_kb": 298,
+        "sha256": "9f045fbe1f07d87eff5926da3ee33b6fc07bae3b3e9ef8ff6e830e07ed9cb9a9",
+        "background": "clear",
+        "moved": [
+          0,
+          0
+        ],
+        "resized": 1.0,
+        "character difference": 0.0,
+        "outline match": 1.0,
+        "largest change in the face": 0.0,
+        "changed clothes or body": 0.0,
+        "newly painted pixels": 7646,
+        "crosses the boundary": 0.0
+      },
+      "files": [
+        {
+          "path": "public/art/equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp",
+          "size": [
+            1024,
+            1024
+          ],
+          "kb": 10.6
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/item-viking-helmet-of-indoor-voice.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 3.4
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/body.webp",
+          "size": [
+            768,
+            768
+          ],
+          "kb": 58.1
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/body.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 21.3
+        }
+      ]
+    }
+  ]
+}
