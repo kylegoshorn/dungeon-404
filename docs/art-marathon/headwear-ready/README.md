@@ -1,4 +1,4 @@
-# Human headwear on a headwear-ready head: three approved, Thinking Cap open
+# Human headwear on a headwear-ready head
 
 | | State |
 |---|---|
@@ -6,18 +6,19 @@
 | Crown of Temporary Royalty, boy | **Approved by Kyle** on December 27, 2026 |
 | Viking Helmet, girl | **Approved by Kyle** on December 27, 2026 |
 | Headwear-ready head, boy and girl | **Approved as internal references.** Never game art |
-| The Original Thinking Cap, boy | **Open.** Still slightly too large. Three smaller sizes are below |
+| The Original Thinking Cap, boy | **Size B approved by Kyle** on December 27, 2026: 12% smaller |
+| Wizard Hat, Top Hat, Pirate Hat, Propeller Crown, boy | **Finished, waiting for Kyle's look:** [picture](../final/four-hats-close-up.jpg) |
 
-The three approved hats replaced the earlier versions in the artwork list, so the total is still 132 designs. The earlier versions are in `art-production/backups/*/2026-12-27-approved`. For the Thinking Cap, the version approved earlier still counts until Kyle chooses a size. Nothing is in the game, and the default student character was not replaced.
+The new hats replaced the earlier versions in the artwork list, so the total is still 132 designs: 128 approved, 4 waiting. The earlier versions are in `art-production/backups/*/2026-12-27-approved`. Nothing is in the game, and the default student character was not replaced.
 
-## Thinking Cap: three sizes to choose from
+## Thinking Cap: the three sizes Kyle chose from
 **[Comparison](../skin-tones/thinking-cap-sizes.jpg)** and **[all six proposed skin tones](../skin-tones/thinking-cap-tones.jpg)**. Compared with the new version in column 5:
 
 | | Asked for | Measured width of the brim | Height |
 |---|---|---|---|
 | Column 5 | | 219 px | 179 px |
 | A | 8% smaller | 202 px, 7.8% smaller | 165 px |
-| **B, Kyle's expected choice** | 12% smaller | 193 px, 11.9% smaller | 159 px |
+| **B, approved** | 12% smaller | 193 px, 11.9% smaller | 159 px |
 | C | 15% smaller | 187 px, 14.6% smaller | 153 px |
 
 - **Not just scaled:** each size is the 3D hat made smaller around the same head and painted again. The opening still fits the skull, so the hat does not float
@@ -68,5 +69,10 @@ The new hats are larger than the previous ones and a little smaller than the app
 ## Checks
 All four passed the importer: face, clothes and body unchanged. See `art-production/pilots/headwear-ready/reports/validation.md`. The importer and its rules were not changed. Robot, Raccoonfolk and Slime artwork was not touched.
 
-## After the Thinking Cap is decided
-The same head then carries the remaining human headwear: Wizard Hat, Top Hat, Pirate Hat and Propeller Crown of the boy. Not started, because Kyle asked to approve the Thinking Cap first. The commands are in `scripts/premium/paint/README.md`, section "The headwear-ready head".
+## The last four hats of the boy
+Wizard Hat, Top Hat, Pirate Hat and Propeller Crown now sit on the same head. [Close](../final/four-hats-close-up.jpg) · [Whole character](../final/four-hats-whole.jpg) · [All headwear together](../final/human-set.jpg)
+
+- **Lower and closer:** the brim or band touches the forehead and goes around the head. The designs are the approved ones
+- **All four passed the importer.** No limit was changed for them. Hair sticks out at most 10 pixels, 60 are allowed
+- **The pirate hat was refused once:** its dark leather looked too much like the brim of the old cap. The violet edge light of the earlier approved version went back in, and it passed
+- Paintings: `art-production/pilots/human-hats-final/inbox`. Commands: `scripts/premium/paint/README.md`

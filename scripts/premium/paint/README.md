@@ -57,14 +57,24 @@ Replaces the hair-aware fit. The hair is changed first, then the hat is made for
 - `fit.py done` for the crown and the helmet of the boy was run with `.55`, for the Thinking Cap with `.5`
 - `CAP_SIZE=.88` in front of `headwear.py`, `fit.py` and the paint-over makes the Thinking Cap 12% smaller (`.92` and `.85` are the other two pilots). Without it, everything comes out as before
 
-## Skin tones (proposal, human boy and girl, waiting for approval)
+### The last four hats of the human boy
+| Step | Command | Result |
+|---|---|---|
+| 1. | `python $P/headwear.py wizard humanready h_wizard_humanready.png 4 64` (also `tophat`, `pirate`, `propeller`) | `h_*.png` |
+| 2. | `python $P/fit.py under wizard humanready` | `u_*.png`, `m_*.png` |
+| 3. | `paint.py` with strength .36 | `o_*.png` |
+| 4. | `python $P/fit.py done wizard humanready o_wizard_humanready.png .5` | the painting for the importer |
+
+Brims are a little narrower on the headwear-ready heads (`headwear.py`), and `fit.py` closes tiny holes where a brim meets the hair. Both apply only there. Every earlier hat still comes out the same, pixel by pixel.
+
+## Skin tones (human boy and girl, approved by Kyle on December 27, 2026)
 | Command | Result |
 |---|---|
 | `python $P/skin.py mask <folder>` | The two skin regions as pictures |
 | `python $P/skin.py files <folder>` | 12 characters and 12 headwear-ready heads, large and small, as the game would load them |
 | `python $P/skin.py equipment <folder>` | Hats and capes without any skin in them, plus `layers.json` with the measurements |
 
-**For new human equipment:** paint it on the headwear-ready head, put the picture into `art-production/pilots/headwear-ready/inbox`, run `equipment` and look at `skin_color_in_layer`. Gold and bronze can cause a few pixels; skin causes hundreds. One painting then fits all six tones. Details: `docs/art-marathon/skin-tones/PLAN.md`.
+**For new human equipment:** paint it on the headwear-ready head and import it as usual. `scripts/premium/layers.py` takes the skin out, so one painting fits all six tones. `skin.py equipment` is the earlier prototype; it repeats the approved examples. Details: `docs/art-marathon/skin-tones/PLAN.md`.
 
 `heads.py` holds the measurements of the eight heads, `b3d.py` the shared 3D helpers. `objects3d.py` models the Thinking Cap, the scarf and the flag; `flag_crest.py` draws the crest with its nine stars. The models carry no letters, so none can appear by accident.
 

@@ -1,6 +1,6 @@
 {
  "note": "A plan. Nothing in it has been carried out.",
- "base": "e034fecdc36416126f2aa1e1e80063a3f3ccc61b",
+ "base": "c6751a5fa299219010c8db2ad1da3bdd7616a048",
  "groups": {
   "A": "38 repaints and closer cuts of collectibles",
   "B": "40 fitted hats and capes",
@@ -594,8 +594,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/body.webp",
    "before": null,
-   "after": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85",
-   "bytes": 59526,
+   "after": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956",
+   "bytes": 60196,
    "pieces": [
     "race-human-boy__item-crown-of-temporary-royalty",
     "race-human-boy__item-pirate-hat-of-legal-sailing",
@@ -611,8 +611,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "f5c590d09e92aa0bec6b9e7764d3ec559cc916fdb7dfb5bfdf8fb7a04cab8544",
-   "bytes": 33522,
+   "after": "a259f834e00827f2b9f964a766febb9911f0ca6e0d4bedd626d2d731cabf49fb",
+   "bytes": 31612,
    "pieces": [
     "race-human-boy__item-cape-of-the-overachiever"
    ],
@@ -633,8 +633,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "d0d01635121ae5006baf84850a7b60a33f8c9c9c5125d514cdb908d02486eff3",
-   "bytes": 39786,
+   "after": "2e8ee7095e5dc17d61cfddc1905de7673019ed66f801ce446dac74d20f1ce0bc",
+   "bytes": 37912,
    "pieces": [
     "race-human-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -655,8 +655,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-crown-of-temporary-royalty.webp",
    "before": null,
-   "after": "0f24b4f889d2b4484051bead64562821019e24354c9896ba817460cbe5afebd1",
-   "bytes": 10632,
+   "after": "2c247f7d68e246f1b67d8b388a460e5a403f01e6399408c2fed12c802d53d19b",
+   "bytes": 8726,
    "pieces": [
     "race-human-boy__item-crown-of-temporary-royalty"
    ],
@@ -666,30 +666,30 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-pirate-hat-of-legal-sailing.webp",
    "before": null,
-   "after": "6144b6585250fab12f642345001f1124ad87023fff22b0cbe68a54d74a96d508",
-   "bytes": 11574,
+   "after": "00dff9b270a94e191a6ae277f373de98318aa06bc840d62122e62c99630980c1",
+   "bytes": 8890,
    "pieces": [
     "race-human-boy__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-propeller-crown-of-ascension.webp",
    "before": null,
-   "after": "28baada34bbeb5997bf1dbf134c211b962b3816a6eb0df495699d245526430a7",
-   "bytes": 13618,
+   "after": "033fbfa27d5f3f084319fe17fa1c077412f75baff5f5a31388a2274a96e52bae",
+   "bytes": 10680,
    "pieces": [
     "race-human-boy__item-propeller-crown-of-ascension"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-the-thinking-cap.webp",
    "before": null,
-   "after": "5071fe0b6817a5665fa3f178917cc8e3e908fcdc1e26db00791b85bf26d177b9",
-   "bytes": 19478,
+   "after": "bffe0b692a8f9fc91c38dc3debeeaf3af337864df24b3d0bba4106ed645dac74",
+   "bytes": 12410,
    "pieces": [
     "race-human-boy__item-the-thinking-cap"
    ],
@@ -699,19 +699,19 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-top-hat-of-corporate-formality.webp",
    "before": null,
-   "after": "3ee998ac7d3e0685638670e3840910e92bb98774b49323bad7bc8ca5611f736d",
-   "bytes": 8706,
+   "after": "7354c6f1cf812befe235692c360c2629ad726561c87e4e0b4c78ee994c47cd62",
+   "bytes": 6584,
    "pieces": [
     "race-human-boy__item-top-hat-of-corporate-formality"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "593afd001c63da2e7302968e4f1b78413175dcf60c13f37274d1d9f13758e2ad",
-   "bytes": 10246,
+   "after": "10e8ddc950e84c8f34849753d0a68f036df8c538bb22123ef662c4c0a1e5149e",
+   "bytes": 8380,
    "pieces": [
     "race-human-boy__item-viking-helmet-of-indoor-voice"
    ],
@@ -721,19 +721,19 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-wizard-hat-of-questionable-origin.webp",
    "before": null,
-   "after": "10635ff45dead6d256ac3d4152c9fa903aa84d243e4c6cf01792e4e6f73a87b7",
-   "bytes": 12664,
+   "after": "2011acde822fd6062e31118fb82c6ab5f6b7e6efae12e46e71b695d695453a0e",
+   "bytes": 9876,
    "pieces": [
     "race-human-boy__item-wizard-hat-of-questionable-origin"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/body.webp",
    "before": null,
-   "after": "bb60631c4f6b183385f2ae5eb863df88e15216a756d0f80c036d43622be6a56e",
-   "bytes": 21768,
+   "after": "687046bb8fd261a6a49b8608c8c31d9a3238ce7e3c557ca8545a3623d97d8c07",
+   "bytes": 22446,
    "pieces": [
     "race-human-boy__item-crown-of-temporary-royalty",
     "race-human-boy__item-pirate-hat-of-legal-sailing",
@@ -749,8 +749,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "00cfd5f432dc739c2cce8ddb49c6b99c57d79ec5a75785bdcc68d2366878fabc",
-   "bytes": 14860,
+   "after": "2e2b412623e6adeaa96f1943ab15764de2d8df16dae29b29dc209d82e61f6fa5",
+   "bytes": 13910,
    "pieces": [
     "race-human-boy__item-cape-of-the-overachiever"
    ],
@@ -771,8 +771,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "815522b71c95ae2699a42f40afb2bf18b99087ce6b32f3038641dd92624b4c96",
-   "bytes": 16500,
+   "after": "c95925f345932606cebb652a0a2ebdb1cef8f34824a56a79d2e12b90a96a1054",
+   "bytes": 15560,
    "pieces": [
     "race-human-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -793,8 +793,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-crown-of-temporary-royalty.webp",
    "before": null,
-   "after": "a8e6fc8895c09e984273fb79ce174de86f721de9b5f0477f791f42e37eb64375",
-   "bytes": 3074,
+   "after": "cb56ba93b749ee4a0efe75473a1e4bc61dea1d19c2761989cb87c2086c4b958a",
+   "bytes": 2854,
    "pieces": [
     "race-human-boy__item-crown-of-temporary-royalty"
    ],
@@ -804,30 +804,30 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-pirate-hat-of-legal-sailing.webp",
    "before": null,
-   "after": "80c6f3668c99bd9ceefec6011333a1d3b6a664edb96ea0aa1ac66a208f8f7b0a",
-   "bytes": 3714,
+   "after": "bbea42306f44ff089b33adfa9c43f9ca2bdeb5d42c058990400df9dc569a15f4",
+   "bytes": 3240,
    "pieces": [
     "race-human-boy__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-propeller-crown-of-ascension.webp",
    "before": null,
-   "after": "12bb8d6bc7e45fa40201142d255169cea6a53410c0b133449069f8b96e78fb6a",
-   "bytes": 4386,
+   "after": "5447eff76c1bfc33277361db614b18f8ec386c6799c3288c2cadf7f036ca18a9",
+   "bytes": 3742,
    "pieces": [
     "race-human-boy__item-propeller-crown-of-ascension"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-the-thinking-cap.webp",
    "before": null,
-   "after": "4fc045a3b6e8b65eb09dffc4439cf805405bf0b2b66bbed63abc30978d95ae33",
-   "bytes": 5582,
+   "after": "be262f82c8b129c0317e565c9f63111f8f3106012bf9a340167c5bc430c2147d",
+   "bytes": 3968,
    "pieces": [
     "race-human-boy__item-the-thinking-cap"
    ],
@@ -837,19 +837,19 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-top-hat-of-corporate-formality.webp",
    "before": null,
-   "after": "3e498da9f92033774716eca6e4f6643a0c64f900472850b8ea96b5dc6eb728f2",
-   "bytes": 3010,
+   "after": "50fade92bbe08c22d8666ca3317c8ff949db455268b1e73b33dbf5d75856ba62",
+   "bytes": 2570,
    "pieces": [
     "race-human-boy__item-top-hat-of-corporate-formality"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "c9f90128c57c16502515193a59fdbbc9fe171ad422c4baa364b859935cb21b35",
-   "bytes": 3372,
+   "after": "4ee9635dbb7fa83284ca01e7a2b85d5a248f7979a1faadf9078610b10c260a8b",
+   "bytes": 3156,
    "pieces": [
     "race-human-boy__item-viking-helmet-of-indoor-voice"
    ],
@@ -859,19 +859,19 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-wizard-hat-of-questionable-origin.webp",
    "before": null,
-   "after": "948663b11e00224cb51ccb23cae3086862c70045d6d1a404aa02c6368f5ac667",
-   "bytes": 3836,
+   "after": "c79c34d6a33a53166272cb435200827bc611b5a71cf241eed8a532454e4d8565",
+   "bytes": 3312,
    "pieces": [
     "race-human-boy__item-wizard-hat-of-questionable-origin"
    ],
-   "waiting": false
+   "waiting": true
   },
   {
    "group": "B",
    "path": "public/art/equipped/race-human-girl/body.webp",
    "before": null,
-   "after": "bbae37a56f25b3a8aea8102d66ecc7959fa9fc64804a78130a7623044a57ac67",
-   "bytes": 61228,
+   "after": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
+   "bytes": 62646,
    "pieces": [
     "race-human-girl__item-viking-helmet-of-indoor-voice"
    ],
@@ -881,8 +881,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-girl/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "f56d609e84c9eef39755322c68ed3e9fa079a4a0513ab3c7703f7b9b98d4f5d8",
-   "bytes": 11448,
+   "after": "9069fa2d08593fbbdd1cb9f140acf7e2dc6214e74a069c861896de453c1be079",
+   "bytes": 9364,
    "pieces": [
     "race-human-girl__item-viking-helmet-of-indoor-voice"
    ],
@@ -892,8 +892,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-girl/t/body.webp",
    "before": null,
-   "after": "b174b1ed6635e53bdd773f86ef7b7a50561164aa707788c35bc1540712843dc3",
-   "bytes": 22456,
+   "after": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97",
+   "bytes": 23232,
    "pieces": [
     "race-human-girl__item-viking-helmet-of-indoor-voice"
    ],
@@ -903,8 +903,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-girl/t/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "d99b6ec94000d390a24fae37376c397230c68604b4edb98451a8b3c4fac7ef21",
-   "bytes": 3778,
+   "after": "3cba499c45aee98b851913afca94b557a990b9fea826018e2d94782a9648184c",
+   "bytes": 3512,
    "pieces": [
     "race-human-girl__item-viking-helmet-of-indoor-voice"
    ],
@@ -931,8 +931,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "ab3e0a544da76b76eb4789c94f9cafd0002290a37caea000b115f32922a6e837",
-   "bytes": 36696,
+   "after": "ed9cb4cd60319e8aac1b83870acca2d255f7b377482f911d9a4cebdbf51b4015",
+   "bytes": 32248,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-the-overachiever"
    ],
@@ -953,8 +953,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "6a3daba57b7048453ba7e19dcc96690ca6b83b9e53a3b578bca79a20c3387795",
-   "bytes": 43234,
+   "after": "f210f42e82e2e61b78887da4e5b4e1788b95293c59824f8516078cbcf8c378b2",
+   "bytes": 37900,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -1069,8 +1069,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "f5e27543b185b088fa7b126449c7050f36347fcf92e7b73cd81db0e3397c5065",
-   "bytes": 14848,
+   "after": "c3e23f0ae44017b06172b1d0b398d8fca6cabedb087c8b86efdd661b8bc384ad",
+   "bytes": 13238,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-the-overachiever"
    ],
@@ -1091,8 +1091,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "9419782e53396bfafcc06756b113fad640479b69e8965f8686c5bef6c9ac6c09",
-   "bytes": 16418,
+   "after": "017879e377385d34e0b076d9494321c078fee644683910d767cd206d2550ec9e",
+   "bytes": 14498,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -1251,8 +1251,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "e905306d477ab41a0e1c1e4f819f0e4e56cc6067df73c3e6ad1018fe4ac1ee1e",
-   "bytes": 34322,
+   "after": "c29837506a4126486d56666ffae39a84d83fb572b9a66197866c7b3728941df5",
+   "bytes": 32448,
    "pieces": [
     "race-robot-boy__item-cape-of-the-overachiever"
    ],
@@ -1273,8 +1273,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "201113c3f4d1002ff183b76cdd94ee1492431bd93c3497d2edcb466bf405696d",
-   "bytes": 40810,
+   "after": "08710b2260aa9ffbac2289d0da8f8fe1693fb1121d622640b9c79c4b09510927",
+   "bytes": 39274,
    "pieces": [
     "race-robot-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -1389,8 +1389,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/t/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "185cc6f1e27d4c692926f4dfc1e073ca4cc1fe39cc1cc8b9219e50bbddeeee46",
-   "bytes": 15034,
+   "after": "3e3265d000b4768e64c8c3025bdde93666c3403f52e915c45b79405a13d02676",
+   "bytes": 14410,
    "pieces": [
     "race-robot-boy__item-cape-of-the-overachiever"
    ],
@@ -1411,8 +1411,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "276c278b33ec5bb9230eecec271a489384ef6057620673470bb6208a9696a07b",
-   "bytes": 16898,
+   "after": "04013430cac1570940b63fc2fa188eae63cc2f91a02ead384fae87eff1cee2c3",
+   "bytes": 16362,
    "pieces": [
     "race-robot-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -2135,8 +2135,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "e91e239c3eac17b2aadf68518ee5d2540eac8605211946a7c392f5f41d7ae52b",
-   "bytes": 38522,
+   "after": "c34ccf973441de0c4e126908b68f91d747811b1b62d490c9043a910936220691",
+   "bytes": 37572,
    "pieces": [
     "race-slime-boy__item-cape-of-the-overachiever"
    ],
@@ -2157,8 +2157,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "9b6387d6b2df5542d5f1af69216ac7c84a7696d19eca6fe27b751419b120be05",
-   "bytes": 43958,
+   "after": "4c442e0349bd896376c33987498908be87a11211e4468751a4f1cfcb718f76ce",
+   "bytes": 42534,
    "pieces": [
     "race-slime-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -2273,8 +2273,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/t/item-cape-of-the-overachiever-back.webp",
    "before": null,
-   "after": "b2c876e057ccfed2d6b6b0cb00bf5a876a6dd67e53f40bae9021db5fa0ec7c2c",
-   "bytes": 16684,
+   "after": "dd478b898f4cbfc3a00be546dc2750be48a0cc725eb224616ce369ee03fa4319",
+   "bytes": 16404,
    "pieces": [
     "race-slime-boy__item-cape-of-the-overachiever"
    ],
@@ -2295,8 +2295,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish-back.webp",
    "before": null,
-   "after": "a56fa330b56371262f5df40e96e629ae91a359293cef8df0180cac1b137806e9",
-   "bytes": 17604,
+   "after": "9a0928be0ba0826dbd0bb0d5380bf3c9309a837544a7d5dd6fdf9e4b82a5dcee",
+   "bytes": 17394,
    "pieces": [
     "race-slime-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -2438,7 +2438,7 @@
    "group": "B",
    "path": "src/lib/art/stage/equipped-list.ts",
    "before": "568dbb7870fe9a1e6859154c4982f7bfbe0e1139dad828046f09fe2764de8403",
-   "after": "a2e6950ab9e4acf4e412fb6dbbab45a90ae2c3ccb54764294a515892728d89a7",
+   "after": "2f1bcf54378fe64caee6df07e09bbd128403ae82f059ba06e99ee7eaa5e0e5ca",
    "bytes": 5836
   },
   {

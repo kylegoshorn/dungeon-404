@@ -5,32 +5,34 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 **Not merged, not deployed, no season switched on, no database touched, no credits spent.** The January 5 launch does not depend on anything here.
 
 ## State: frozen
-**Artwork development ended on December 27, 2026.** All 132 designs are approved by Kyle. Nothing is in the game, and nothing goes there without a new order.
+**Artwork development ended on December 27, 2026.** Nothing is in the game, and nothing goes there without a new order. Start here: **[final acceptance package](final/README.md)**.
 
 | What | Pictures | State |
 |---|---:|---|
-| **Approved as designs** | **132** | All of them. Waiting: 0. Rejected: 0 |
-| Of these, ready for a controlled integration: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. **Step B has two open points,** see below |
-| Of these, wide backgrounds: step D | 12 | Optional. The game cannot show them. It needs a page change first, as an order of its own |
-| Of these, season artwork: step E | 35 | Hidden. No season is switched on, and no season has items |
+| **Approved as designs** | **128** | Rejected: 0 |
+| **Waiting for Kyle's look** | **4** | [Wizard Hat, Top Hat, Pirate Hat, Propeller Crown of the human boy](final/four-hats-close-up.jpg). Kyle had approved their earlier versions and ordered the new fit |
+| Of all 132: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. The four waiting hats belong to step B |
+| Of all 132, wide backgrounds: step D | 12 | Optional. The game cannot show them. It needs a page change first, as an order of its own |
+| Of all 132, season artwork: step E | 35 | Hidden. No season is switched on, and no season has items |
 
 An approval is about the picture only. It allows no step into the game, no merge and no deployment.
 
-**Reconciled:** 7 approvals on December 26, 124 on December 27, then the last 2. The Slime Viking helmet counts once, although Kyle approved it twice: before and after its correction. 7 + 124 + 2 - 1 = 132. The records agree: 45 in `art-production/decisions.json`, 87 in `status.json`.
+**Reconciled:** 7 approvals on December 26, 124 on December 27, then the last 2. The Slime Viking helmet counts once, although Kyle approved it twice: before and after its correction. 7 + 124 + 2 - 1 = 132 designs. Kyle then approved a better fit for four human hats, and four more were fitted anew and wait. The records agree: 45 approvals in `art-production/decisions.json`, 83 in `status.json`, 4 waiting there.
 
 ## Still open
 | Open | What it means |
 |---|---|
 | **Physical iPad** | Nobody has looked at this artwork on a real iPad. The checklist is in the [integration plan](INTEGRATION_PLAN.md#on-a-real-ipad) |
-| **Step B: buttons in narrow windows** | In windows up to 700 pixels wide (iPad Split View, phones) a fitted piece covers the buttons above the character, and "Customize" cannot be tapped. Full-size iPads are fine |
-| **Step B: while a hat is loading** | Until the hat arrives, the head looks cut flat. On weak Wi-Fi this can last longer than a moment |
+| **Four hats** | Kyle's look at the new fit |
+| **Human girl** | One fitted piece, the boy has nine. Her other pieces appear as badges. [Audit](final/GIRL_AUDIT.md) |
+| **Skin tones** | Approved as a design, storage tested, not built. [Handoff](final/SKIN_TONE_HANDOFF.md) |
 
-Both points of step B were found on December 27. **They are not corrected, because they were not part of the order.** They have to be solved before step B is released. [Details](ACCEPTANCE.md#step-b)
+**Corrected on December 27, on Kyle's order:** covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. [Details](ACCEPTANCE.md#step-b)
 
 ## Checked together, ready for a decision
 | Document | In short |
 |---|---|
-| [Combined equipment, student pages, two CSS rules](ACCEPTANCE.md) | 12 boards, 3 browsers, no fault in the artwork. The three tall Slime hats are whole on a landscape iPad now |
+| [Combined equipment, student pages, display corrections](ACCEPTANCE.md) | 12 boards, 3 browsers, no fault in the artwork. Four display defects corrected |
 | [Performance](PERFORMANCE.md) | Pages stay as light as today. Not tested on a physical iPad |
 | [Integration plan](INTEGRATION_PLAN.md) | Five separate steps, each can be taken back. Rehearsed in a throwaway clone, **not carried out** |
 
@@ -48,9 +50,11 @@ Both points of step B were found on December 27. **They are not corrected, becau
 ## Fitted paintings
 Each hat is built once as a 3D object, then fitted, tilted and lit for each head. Capes are draped the same way around each body. An image model paints over it together with the hair, fur or slime around the edge. Every pixel outside the repaint area comes from the original portrait. No inventory picture is pasted.
 
-**All 40 are painted and passed the importer. All 40 are approved.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
+**All 40 are painted and passed the importer. 36 are approved, 4 wait for Kyle.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
 
 [Batch 1](batches/1-viking-girls-and-crowns.jpg) · [Batch 2](batches/2-capes.jpg) · [Batch 3](batches/3-wizard-and-top-hats.jpg) · [Batch 4](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5](batches/5-thinking-caps.jpg). **Boards 0 and 4 show the Slime Viking helmet and the Robot pirate hat as they were before the last correction.** The corrected ones are on [this board](corrections/final-two.jpg).
+
+**The human hats on these boards are the earlier versions.** The current ones: [all human headwear](final/human-set.jpg).
 
 [Batch 0: the four Viking helmets](batches/0-viking-boys.jpg). The human helmet was made again after Kyle's review: lower on the head, with the hair pressed out under the rim.
 
@@ -122,7 +126,7 @@ The pieces on the boards are the approved small designs (384 to 448 pixels). All
 - A painted helmet costs 70 to 126 KB in total, instead of the portrait. The inventory lists every file size.
 - The five auras weigh twice what they need. Lighter copies are ready.
 - Two portraits have a visible haze behind the head. Clean copies are ready.
-- **One real fault was found and fixed:** a page rule would have squeezed every worn piece by 6 % on the student pages, so painted helmets would have floated. It is one CSS rule in `src/components/character-stage.css`. With the later rule for the Slime's tall hats in `src/app/crawler/cinematic.css`, there are **two changes to the website, both CSS**.
+- **One real fault was found and fixed:** a page rule would have squeezed every worn piece by 6 % on the student pages, so painted helmets would have floated. It is one CSS rule in `src/components/character-stage.css`. All changes to the website are listed in the [review brief](GEMINI_REVIEW_PACKAGE.md#website).
 
 ## How the pictures were made, and what it costs
 | Way | State |
@@ -141,14 +145,10 @@ What is left are the steps of the [integration plan](INTEGRATION_PLAN.md), only 
 
 The [original queue](../art-production/QUEUE.md) shows the plan before the work began. Its states are out of date.
 
+<a id="tests"></a>
 ## Tests, December 27, 2026
-Full suite on commit `f2c9845`. Later commits change artwork, artwork scripts and documents, not the website.
-
-| Database | Tests | Passed | Failed | Skipped | To do |
-|---|---:|---:|---:|---:|---:|
-| PostgreSQL 17.12 | 735 | 705 | **0** | 22 | 8 |
-| PostgreSQL 16.16 | 735 | 705 | **0** | 22 | 8 |
+%TESTS%
 
 **PostgreSQL 16 and 17 are not the same coverage.** The hosted database runs 17, the automatic check on GitHub runs 16. Both were run here. Neither run used the hosted database.
 
-**One sign-in timing test has failed twice before, both times while something else was using the computer:** once on PostgreSQL 17 on the base release (407 ms, limit 250 ms, a second suite ran beside it), once on PostgreSQL 16 on this branch (221 ms, limit 150 ms, the type check ran beside it). Repeated alone, it passed 39 of 39 on each side, and it passed in both full runs above. It measures speed, not correctness. The limits were not changed.
+**One sign-in timing test has failed twice before, both times while something else was using the computer:** once on PostgreSQL 17 on the base release (407 ms, limit 250 ms, a second suite ran beside it), once on PostgreSQL 16 on this branch (221 ms, limit 150 ms, the type check ran beside it). Repeated alone, it passed 39 of 39 on each side. %TIMING% It measures speed, not correctness. The limits were not changed.

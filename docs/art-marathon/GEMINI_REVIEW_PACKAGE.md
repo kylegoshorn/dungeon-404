@@ -5,14 +5,17 @@ Branch `feature/premium-art-production-marathon`, one straight line from the rel
 ## What to check
 | Question | Where |
 |---|---|
-| Did anything outside artwork change? | `git diff --stat e9fe371..HEAD -- db src public .github package.json`. Expected: one CSS rule in `src/components/character-stage.css`, one in `src/app/crawler/cinematic.css`, two files in `src/lib/art/production/` (for the Production Center; the teacher's Collections page reads only the list of names from `queue.ts`, and that list is identical to before), nothing in `db`, `public`, routes, timing, XP or loot |
+| Did anything outside artwork change? | `git diff --stat e9fe371..HEAD -- db src public .github package.json`. Expected: the files in the [list below](#website), nothing in `db`, `public`, routes, timing, XP or loot |
 | Was the first CSS rule needed, and is it safe? | `.workspace img { max-width: 100% }` in `src/app/system.css` squeezed the canvas of worn pieces, which is wider than the stage on purpose. Test: `tests/art-production.test.ts`. `scripts/premium/stage-rule-check.cjs` compared 192 characters without and 96 with today's equipment: not one pixel changes |
 | Are the fitted paintings honest paintings? | `docs/art-marathon/batches/`, method in `scripts/premium/paint/README.md`. They are not pasted inventory pictures. Seasonal paintings beside their designs: `docs/art-marathon/seasons/`. Wide backgrounds: `docs/art-marathon/boards/backgrounds-wide.jpg` |
 | Do the prepared files match the importer's records? | `python3 scripts/premium/validation-report.py` compares every file with its stored checksum |
-| Was a check of the importer weakened? | `git diff e9fe371..HEAD -- scripts/premium/equip-import.py`: one correction, in `reject()`. The reason that a person typed was overwritten by an internal variable; now it is saved. No check became weaker. The repaint areas of the Slime boy, the Human boy and the Slime girl were corrected in the pilot data (they still protected parts of the old cap); the face stays outside (test "repaint areas never touch a face") |
-| Is anything approved without Kyle, or in the game? | Kyle approved all 132 designs in writing on December 26 and 27, as visual designs only. Recorded: 45 in `art-production/decisions.json`, 87 in `art-production/status.json`. `src/lib/art/stage/equipped-list.ts` and `public/` have no differences, so nothing is in the game |
+| Was a check of the importer weakened? | `git diff e9fe371..HEAD -- scripts/premium/equip-import.py`. No limit became weaker, two were added: the head under a human hat must be the approved headwear-ready head, and hair may stick out beside a hat by at most 60 pixels. New is also how the game files are cut (`scripts/premium/layers.py`): human hats without skin, capes 4 pixels further behind the body. One correction in `reject()`: the reason that a person typed is saved now. The repaint areas of the Slime boy, the Human boy and the Slime girl were corrected in the pilot data (they still protected parts of the old cap); the face stays outside (test "repaint areas never touch a face") |
+| Is anything approved without Kyle, or in the game? | Kyle approved 128 designs in writing on December 26 and 27, as visual designs only. Recorded: 45 in `art-production/decisions.json`, 83 in `art-production/status.json`. Four newly fitted hats have the state `validated`: they wait for Kyle, and `equip-import.py integrate` refuses them. `src/lib/art/stage/equipped-list.ts` and `public/` have no differences, so nothing is in the game |
 | Is the rule for the Slime's tall hats narrow enough? | `src/app/crawler/cinematic.css`, test "only the three tall Slime hats" in `tests/art-production.test.ts`, [ACCEPTANCE.md, section 4](ACCEPTANCE.md#4-the-tall-slime-hats). Repeat: `scripts/qa/hat-check.mjs` |
-| What is known and not corrected? | Buttons in narrow windows, and the head while a hat is loading: [ACCEPTANCE.md, section 5](ACCEPTANCE.md#step-b). Both have to be solved before step B is released |
+| Are the four display defects really corrected? | [ACCEPTANCE.md, section 5](ACCEPTANCE.md#step-b). `scripts/qa/narrow-buttons.mjs` and `scripts/qa/stage-loading.mjs` find the faults in the earlier version and none now |
+| Does the new loading logic change anything for today's students? | `scripts/qa/undressed-same.mjs` compares two builds: 96 views of characters without fitted pieces, no pixel and no element differs |
+| Can a skin tone be saved without a migration? | [PLAN.md](skin-tones/PLAN.md), `scripts/premium/skin-tone-storage-proof.ts`. Nothing of it is built into the game |
+| What is known and open? | A real iPad, the four waiting hats, and the girl's unpainted pieces: [final/README.md](final/README.md) |
 | Were the two corrections made without loosening the importer? | `docs/art-marathon/corrections/final-two.jpg`, `python3 scripts/premium/equip-import.py`. The earlier approved version is in `art-production/backups` |
 | Does several equipment pieces at once work, and on the real pages? | [ACCEPTANCE.md](ACCEPTANCE.md): how each number was measured, and how to repeat it |
 | Is the integration plan honest and reversible? | [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md). Repeat the rehearsal: `PY=<python with Pillow and NumPy> bash scripts/premium/integration-rehearsal.sh <new folder>`. It works in a throwaway clone |
@@ -20,6 +23,15 @@ Branch `feature/premium-art-production-marathon`, one straight line from the rel
 | Are the seasons still hidden? | `src/lib/collections/seasonal.ts` has no differences |
 | Can the new decision buttons change the game? | `tools/art-center/server.ts`, `POST /decide`: writes `art-production/decisions.json` only |
 | Can this branch start a deployment? | `vercel.json` switches it off, as for every earlier work branch |
+
+<a id="website"></a>
+## Every change to the website
+| File | What | Today |
+|---|---|---|
+| `src/components/character-stage.css` | Worn pieces keep their size. The character's scene catches no taps | Without fitted pieces, no visible effect |
+| `src/app/crawler/cinematic.css` | Room above the Slime's tall hats in landscape. Room above a dressed character in windows up to 700 pixels | No effect without fitted pieces |
+| `src/components/character-stage.tsx`, `src/lib/art/stage/outfit.ts` | A new look appears only when all its pictures have arrived | Without fitted pieces, the portrait appears as before |
+| `src/lib/art/production/` (two files) | For the Production Center. The teacher's Collections page reads only the list of names from `queue.ts`, which is the same as before | No effect |
 
 ## Tests
 ```bash
