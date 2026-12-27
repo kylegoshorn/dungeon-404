@@ -4,7 +4,8 @@ import sys, importlib.util, os; import numpy as np, cv2
 from PIL import Image, ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('objcut',os.path.join(HERE,'object.py')); O=importlib.util.module_from_spec(sp); sp.loader.exec_module(O); A=os.path.join(HERE,'..','..','..','public','art','crawl','')
 # places where the painter broke a detail: there the small design's own drawing comes back (pixels of the 1024 painting: center, radii)
-BACK={'season-wings-ember':[(446,508,56,76),(570,508,56,76)],'season-first-gear':[(376,256,72,58),(300,390,30,26)],
+BACK={'season-halo-of-orbits':[(761,285,46,46),(664,386,56,34),(812,455,34,46)],'season-nebula-wings':[(645,676,46,54),(700,742,40,42),(182,258,20,20),(182,392,20,20)],
+ 'season-wings-ember':[(446,508,56,76),(570,508,56,76)],'season-first-gear':[(376,256,72,58),(300,390,30,26)],
  'season-snowflake-mantle':[(350,350,92,62),(672,350,92,62)],'season-frost-scanner':[(448,445,38,30),(455,300,118,118),(712,318,84,72)],'season-heart-of-the-glacier':[(515,480,150,235),(655,400,80,110)],'season-frame-hexagon-shield':[(530,118,70,44)],
  'season-signal-prism':[(435,455,46,52),(690,385,96,78)],'season-hologram-projector':[(705,780,76,66),(785,715,46,66),(340,775,78,66),(595,860,26,26),(420,892,28,28)],
  'season-comp-cinder-drake':[(872,650,92,78),(452,466,52,42),(137,452,38,34),(598,750,44,44),(565,645,64,44)],'season-astrolabe-key':[(688,308,255,255,.6)],
