@@ -4,7 +4,8 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b3d import *
 from heads import POSE
 item, who, out = sys.argv[1:4]; SC = float(sys.argv[4]) if len(sys.argv) > 4 else 3; SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 64
-C = POSE[who]; n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
+C = dict(POSE[who]); C.update(yaw=3) if (item, who) == ('propeller', 'item') else None   # the treasure faces us, as on today's picture
+n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
 # hats with a brim lean back a little, so the brim frames the face instead of covering it
 PITCH = {'crown': 6, 'propeller': 6, 'wizard': -10, 'cap': -10, 'tophat': -4, 'pirate': 2}[item]
 if who == 'item': PITCH = 13
