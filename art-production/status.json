@@ -454,7 +454,7 @@
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-robot-boy__item-pirate-hat-of-legal-sailing": {
-    "status": "validated",
+    "status": "approved",
     "source": "83c3d0efbeeefcaff3a72c383fa7b7f39c732de8b8a976a8795d2ac9de74a024",
     "look": "0000000000000000000000000000000000000001100000000000011001100000000000001110000000001000110100000000100011000000000001001101000000001001111000000000010011000000000001001110000000000000110100000000100111010000000010000101000000000000011000000000000110000000",
     "warnings": [],
@@ -464,7 +464,8 @@
       "equipped/race-robot-boy/body.webp": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675",
       "equipped/race-robot-boy/t/body.webp": "047d2934606bcb6553a531a23534ff324425ea2667e1c6903f5a89992dddc0d8"
     },
-    "at": "2026-12-27T07:01Z"
+    "at": "2026-12-27T13:39Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-robot-boy__item-propeller-crown-of-ascension": {
     "status": "approved",
@@ -709,7 +710,7 @@
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-slime-boy__item-viking-helmet-of-indoor-voice": {
-    "status": "validated",
+    "status": "approved",
     "source": "22a6b546142448fd8eab1de5af4ddf0939b72e34b98f11e348366ce73166854b",
     "look": "0000000010000000000000000110000000000010110100000001001011010000000110000101000000001001011000000001010011101000000011000100100000101100100010000101100001100100000100011110010000000011110000000001001111000100001100010011001000011001010000000000100111001000",
     "warnings": [],
@@ -731,7 +732,8 @@
       "equipped/race-slime-boy-champion/body.webp": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a",
       "equipped/race-slime-boy-champion/t/body.webp": "40f0ff4433f4815ec864c845af5f4483b829c26157307a6017cc8c6332bc7e4a"
     },
-    "at": "2026-12-27T07:02Z"
+    "at": "2026-12-27T13:39Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-slime-boy__item-wizard-hat-of-questionable-origin": {
     "status": "approved",

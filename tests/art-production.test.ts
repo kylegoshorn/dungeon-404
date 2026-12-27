@@ -136,3 +136,13 @@ test('a worn piece keeps its wide canvas on every page', () => {
   // `.workspace img { max-width: 100% }` surrounds all student pages. Without this rule every fitted hat would float above the head.
   assert.match(readFileSync(path.join(ROOT, 'src/components/character-stage.css'), 'utf8'), /\.cst \.cst-item \{ max-width: none; \}/)
 })
+test('only the three tall Slime hats get more room, and only in landscape', () => {
+  const css = readFileSync(path.join(ROOT, 'src/app/crawler/cinematic.css'), 'utf8'), rules = [...css.matchAll(/^.*\.cx-hero:has\(.*$/gm)].map(m => m[0].trim())
+  assert.match(css, /@media \(orientation: landscape\) \{\n {2}\.cx-hero:has\([^\n]*\n {2}\.cx-hero:has\([^\n]*\n\}/); assert.equal(rules.length, 2, 'both rules stand inside the landscape block')
+  for (const r of rules) { assert.match(r, /\[data-src\*='\/race-slime-'\]/); assert.match(r, /\{ padding-top: (16|40)px; \}$/, 'room above the character, nothing else') }
+  const named = rules.flatMap(r => [...r.matchAll(/\[data-src\$='\/(item-[a-z-]+)\.webp'\]/g)].map(m => m[1])).sort()
+  assert.deepEqual(named, ['item-pirate-hat-of-legal-sailing', 'item-the-thinking-cap', 'item-viking-helmet-of-indoor-voice'])
+  for (const id of named) assert.ok(QUEUE.some(j => j.name === `race-slime-boy__${id}`), `${id} is a fitted hat of the Slime`)
+  // The rule finds a hat by the address that the stage writes into data-src.
+  assert.equal(equippedFiles('race-slime-boy', 'item-the-thinking-cap', { 'race-slime-boy': { items: { 'item-the-thinking-cap': { front: true } } } })?.front, '/art/equipped/race-slime-boy/item-the-thinking-cap.webp')
+})

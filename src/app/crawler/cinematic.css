@@ -122,6 +122,12 @@
 /* A soft floor shadow instead of a filter on the moving character (Safari). */
 .cx-hero::after { content: ''; position: absolute; z-index: 1; left: 50%; bottom: 7%; width: min(56%, 300px); height: 34px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .62), transparent); }
 .cx-portrait > .cst { width: 100% !important; }
+/* Three fitted hats of the Slime are so tall that the scene's upper edge cut off their tip on a landscape iPad. Only with such a hat on, the scene
+   gets the room it lacks: the hat, the 6 px that the character floats, a little air. Room that is there already is used first. */
+@media (orientation: landscape) {
+  .cx-hero:has([data-src*='/race-slime-'][data-src$='/item-viking-helmet-of-indoor-voice.webp']) { padding-top: 16px; }
+  .cx-hero:has([data-src*='/race-slime-']:is([data-src$='/item-the-thinking-cap.webp'], [data-src$='/item-pirate-hat-of-legal-sailing.webp'])) { padding-top: 40px; }
+}
 /* The chosen background, framed directly behind the character (the character art is transparent). */
 .cx-window { position: absolute; z-index: 0; left: 50%; bottom: 9%; width: min(90%, clamp(260px, 32vw, 460px)); aspect-ratio: 1; transform: translateX(-50%); border-radius: 28px; border: 3px solid var(--border, var(--world));
   background-size: cover; background-position: center; box-shadow: 0 0 34px color-mix(in srgb, var(--border, var(--world)) 40%, transparent), inset 0 -60px 60px -30px rgba(5, 6, 12, .75); }
