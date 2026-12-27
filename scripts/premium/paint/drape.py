@@ -12,8 +12,16 @@ def poly(pts, s=1.0): m = Image.new('L', (1024 * 3,) * 2); ImageDraw.Draw(m).pol
 def big(f): return np.asarray(Image.open(f).convert('RGBA').resize((1024, 1024), Image.LANCZOS), float)
 def lay(top, base): a, b = top[..., 3:] / 255, base[..., 3:] / 255; o = a + b * (1 - a); return np.dstack([np.where(o > 1e-4, (top[..., :3] * a + base[..., :3] * b * (1 - a)) / np.maximum(o, 1e-4), 0), o * 255])
 def shade(p, k): q = p.copy(); q[..., :3] = q[..., :3] * (1 - k[..., None]) * (1 - k[..., None] * np.array([0, .10, .04])); return q
+RAMP = [(0, (26, 10, 5)), (38, (70, 34, 13)), (66, (108, 60, 22)), (90, (138, 84, 33)), (112, (166, 110, 42)), (135, (198, 138, 46)), (165, (228, 174, 62)), (205, (249, 212, 106)), (255, (255, 242, 184))]   # tones of the approved Cape of the Overachiever
+def golden(p, top, pct, hem=0.):
+    """same light and folds, in the gold of the approved cape; the amethyst stays violet; the hem is lighter, as on the approved picture"""
+    q = p.copy(); r, g, b = q[..., 0], q[..., 1], q[..., 2]; l = r * .3 + g * .59 + b * .11; gain = top / np.percentile(l[(p[..., 3] > 235) & (b < g * 1.05)], pct)   # every character's cape ends up equally bright
+    ys = np.where(p[..., 3].max(1) > 40)[0]; f = np.clip((np.arange(len(p)) - ys[0]) / max(1, ys[-1] - ys[0]), 0, 1)[:, None]
+    l = l * gain * (1 + hem * (f - .35)); l = np.clip((l - 105) * 1.22 + 100, 0, 255); c = np.dstack([np.interp(l, [k for k, _ in RAMP], [v[i] for _, v in RAMP]) for i in range(3)]); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (p[..., 3] > 60), 1)[..., None]
+    q[..., :3] = (c * .86 + np.clip(p[..., :3] * gain, 0, 255) * .14) * (1 - stone) + p[..., :3] * stone; return q
 def compose(kind, who):
     p = PID[who]; body = np.asarray(portrait(p), float); ba = body[..., 3] / 255; z = repaint(p, 'back'); inside = area(SPEC[p]['back'], 1); bk, fr = big(f'c_{kind}_{who}_back.png'), big(f'c_{kind}_{who}_front.png'); fr[..., 3] *= np.clip(inside * 1.6 - .3, 0, 1)
+    if kind == 'gold': bk, fr = golden(bk, 158, 90, .40), golden(fr, 134, 55)
     over = np.minimum(poly(OVER[who]), np.clip(inside * 1.6 - .3, 0, 1)) if who in OVER else np.zeros((1024, 1024)); ov = bk.copy(); ov[..., 3] *= over; fa, oa = fr[..., 3] / 255, ov[..., 3] / 255
     keep = np.clip(ba - oa, 0, 1); r = lambda a, x, y: np.roll(a, (y, x), (0, 1))
     under = shade(bk, np.clip(blur(r(keep, 5, 7), 7) * .55 + blur(r(keep, 2, 3), 2.5) * .25, 0, .72)); ov = shade(ov, np.clip(blur(r(np.clip(keep - over, 0, 1), -4, 4), 4) * .6 + blur(r(fa, 0, 5), 4) * .45, 0, .65)); lit = shade(body, np.clip(blur(r(fa, 0, 4), 2.5) * .45 + blur(r(fa, 1, 9), 6) * .35, 0, .6) * np.clip(z, 0, 1) * (ba > .3))
