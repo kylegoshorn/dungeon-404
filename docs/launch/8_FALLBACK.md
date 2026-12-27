@@ -36,6 +36,7 @@ Start at the top. Teaching goes on with paper whenever a step takes longer than 
 
 ## A two-hour delay or snow day
 - **Delay:** Morning Setup > **Today's schedule** > **Two-hour delay** > **Apply today**. This works even after you locked in the day: Bell Work that has not opened yet moves to the delay times, and the message names the classes. Do it before 9:00.
-- A student with their own approved time keeps it. If the message says an approved time now ends before Bell Work opens, open the **Bell Work** page and approve a new time for that student.
+- A student with their own approved time keeps it. If the message says **"cannot submit"**, open the **Bell Work** page and approve a new time for that student. If it says **"can still submit"**, the answer would count as late; approve a new time if you do not want that.
+- If it says "Bell Work opened while saving. Nothing changed", press **Apply today** again.
 - Bell Work that already opened keeps its times. Then excuse the students, or use paper.
 - **No school:** press **Closure / pacing changes** there, then **School closure**, before you lock in the day. The lessons move to the next school day. Once a day is locked in it counts as a teaching day and cannot be closed; ask Claude, or excuse the class.

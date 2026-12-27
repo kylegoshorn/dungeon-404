@@ -1,5 +1,7 @@
 # Approved Bell Work times: P1 correction (December 26, 2026)
 
+> **December 27:** the retest did not approve this version. Bell Work could still move at the opening moment (P1), and the teacher message in section 3 did not separate late from closed (P2). Both are corrected in `docs/opening-boundary/REPORT.md`.
+
 **The defect is reproduced, corrected and covered by permanent tests. It has not been reviewed independently yet.**
 Starting point `912717445dc37c57762bec125be385c0ddb4dcc4`. Fix commit `4407b278750f19f115ebda0adab63fbea4ecc0a5`; later commits change documents only.
 No new migration, no game or artwork change, nothing merged or deployed, no hosted database touched. Fictional data only.

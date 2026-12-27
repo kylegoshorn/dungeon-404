@@ -1,3 +1,20 @@
+# Bell Work at the opening moment — handoff (December 27, 2026)
+
+The retest did not approve `e9fe371df6287c3b75f75beb5ca44b6c7d361677`. Kyle authorized two corrections, and only those:
+
+- **P1:** Bell Work could move after it had opened, when a schedule change was waiting at that moment.
+- **P2:** the teacher message did not say whether a student with an approved time can still submit late.
+
+**Both corrected in `4ee471e26911c9bf8c8e9aa5c8f87cf605a4713e`** on `feature/art-production-and-launch-polish`. **Not reviewed independently yet. The release stays on hold until it is.** Not merged, not deployed, no new migration (100–102 are still the only ones waiting).
+
+- Cause, correction, results, limits: `docs/opening-boundary/REPORT.md`
+- For the reviewers: `docs/opening-boundary/GEMINI_REVIEW_PACKAGE.md`
+- Permanent tests: `tests/opening-boundary.test.ts` (8 of 12 need a disposable PostgreSQL 17)
+
+**Next:** ChatGPT Work's independent acceptance. After approval: the launch package needs the approved commit in place of `e9fe371`, then the iPad, projector and Wi-Fi checks on that version. The older P3 findings are unchanged, as instructed.
+
+---
+
 # Approved Bell Work times, P1 correction — handoff (December 26, 2026)
 
 ChatGPT Work tested `912717445dc37c57762bec125be385c0ddb4dcc4` and found one launch-blocking defect: a student's individually approved Bell Work time was overwritten after a two-hour delay was set and undone.
