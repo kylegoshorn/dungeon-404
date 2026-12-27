@@ -26,7 +26,7 @@ Run everything in an empty work folder (`P` is this folder):
 
 Capes: `cape.py gold human c_gold_human_back.png - 2 40`, `cape.py gold human - c_gold_human_front.png 2 40` (`gold` or `violet`), `drape.py under gold human`, paint, `drape.py done gold human <painted>`. The long sheet lies behind the body, the mantle on the shoulders.
 
-## The hair-aware fit (pilot, human boy, waiting for approval)
+## The hair-aware fit (earlier attempt, human boy, not used)
 
 The first hats were measured on the outline of the hair. Hair is puffy, so they sat high, level and too wide. The new fit measures the skull, and it takes the angle from the character's own cap: low at the back, high at the forehead.
 
@@ -39,9 +39,9 @@ The first hats were measured on the outline of the hair. Hair is puffy, so they 
 
 `humanfit` in `heads.py` holds the measurements of the skull. `FIT='{"roll": -12}'` in front of a command tries another angle without changing a file. The repaint area and the protected face are the same as before.
 
-## The headwear-ready head (pilot, human boy and girl, waiting for approval)
+## The headwear-ready head (human boy and girl, approved by Kyle on December 27, 2026)
 
-Replaces the hair-aware fit if Kyle approves it. The hair is changed first, then the hat is made for that head.
+Replaces the hair-aware fit. The hair is changed first, then the hat is made for that head.
 
 | Step | Command | Result |
 |---|---|---|
@@ -54,6 +54,17 @@ Replaces the hair-aware fit if Kyle approves it. The hair is changed first, then
 - `lean(back, yaw)` in `heads.py` turns "leans back 10 degrees" into the two angles that belong together. Do not set a sideways tilt alone
 - An invisible head inside each hat hides the back of the rim, so the hat goes around the head
 - The references are internal. Do not copy them into `public/`
+- `fit.py done` for the crown and the helmet of the boy was run with `.55`, for the Thinking Cap with `.5`
+- `CAP_SIZE=.88` in front of `headwear.py`, `fit.py` and the paint-over makes the Thinking Cap 12% smaller (`.92` and `.85` are the other two pilots). Without it, everything comes out as before
+
+## Skin tones (proposal, human boy and girl, waiting for approval)
+| Command | Result |
+|---|---|
+| `python $P/skin.py mask <folder>` | The two skin regions as pictures |
+| `python $P/skin.py files <folder>` | 12 characters and 12 headwear-ready heads, large and small, as the game would load them |
+| `python $P/skin.py equipment <folder>` | Hats and capes without any skin in them, plus `layers.json` with the measurements |
+
+**For new human equipment:** paint it on the headwear-ready head, put the picture into `art-production/pilots/headwear-ready/inbox`, run `equipment` and look at `skin_color_in_layer`. Gold and bronze can cause a few pixels; skin causes hundreds. One painting then fits all six tones. Details: `docs/art-marathon/skin-tones/PLAN.md`.
 
 `heads.py` holds the measurements of the eight heads, `b3d.py` the shared 3D helpers. `objects3d.py` models the Thinking Cap, the scarf and the flag; `flag_crest.py` draws the crest with its nine stars. The models carry no letters, so none can appear by accident.
 

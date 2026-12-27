@@ -25,6 +25,8 @@ POSE['humangready'] = dict(cx=395.5, cy=105.5, rx=58.5, ry=.98, **lean(10, 30), 
 def pose(item, who):
     import json, os; return {**POSE[who], **FIT.get((item, who), {}), **(json.loads(os.environ['FIT']) if os.environ.get('FIT') else {})}   # FIT='{"roll": -8}': to try something out
 # portrait pixels that a hat sits higher than the opening, so that its brim stays clear of the face
+# The Original Thinking Cap in a smaller size (CAP_SIZE=.88 in front of a command: brim, curls, cone and bulb 12% smaller). Its band shrinks much less, so it still goes round the skull.
+def cap_size(): import os; k = float(os.environ.get('CAP_SIZE') or 1); return k, 1 - (1 - k) * .42
 LIFT = {('wizard', 'robot'): 4, ('wizard', 'robotg'): 4, ('cap', 'robot'): 9, ('cap', 'human'): 10, ('cap', 'raccoon'): 1}
 # portrait, square of the 1024 canvas that is painted at 1024 px (portrait pixels x, y, width)
 REGION = {'human': ('race-human-boy', (243, -112, 320)), 'humanfit': ('race-human-boy', (243, -112, 320)), 'humanready': ('race-human-boy', (243, -112, 320)), 'humangready': ('race-human-girl', (240, -115, 320)), 'robot': ('race-robot-boy', (226, -122, 320)), 'raccoon': ('race-raccoonfolk-boy', (214, -92, 330)), 'slime': ('race-slime-boy', (150, -168, 440)),

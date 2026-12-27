@@ -4,7 +4,8 @@ def velvet(nt, b, tc):   # short pile: fine grain, and crushed places that catch
     s = N(nt, 'ShaderNodeTexNoise', Scale=75, Detail=4); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.22, Distance=.012); nt.links.new(s.outputs['Fac'], q.inputs['Height']); w = N(nt, 'ShaderNodeTexNoise', Scale=5.5, Detail=5); nt.links.new(tc.outputs['Object'], w.inputs['Vector']); q2 = N(nt, 'ShaderNodeBump', Strength=.35, Distance=.07); nt.links.new(w.outputs['Fac'], q2.inputs['Height']); nt.links.new(q.outputs['Normal'], q2.inputs['Normal']); nt.links.new(q2.outputs['Normal'], b.inputs['Normal'])
 VELVET = mat('velvet', (.0014, .0040, .050), 0, .72, (.0055, .017, .160), 0, 2.4, .62, extra=velvet); LINING = mat('lining', (.055, .02, .11), 0, .6, (.11, .045, .22), 0, 3, .4); THREAD = mat('thread', (.92, .58, .17), .75, .30, (1, .82, .42), .3, 30); ENAMEL = mat('enamel', (.004, .010, .085), .1, .12); SAPP = mat('sapphire', (.02, .10, .75), 0, .06, None, 0, 1, 0, .6)
 sp = catmull([(0, 0, 0), (-.03, 0, .45), (-.10, 0, .92), (-.02, 0, 1.40), (.22, 0, 1.80), (.60, -.02, 1.98), (.95, -.04, 1.84), (1.10, -.05, 1.58)], 14); n = len(sp); T, A = frame(sp)
-def rad(s): return .82 * (1 - s) ** .90 * (1 + .075 * math.sin(s * 27 + .8) * min(1, max(0, (s - .19) * 7))) + .045
+from heads import cap_size; SIZE_, BAND_ = cap_size()
+def rad(s): return (.82 * (1 - s) ** .90 * (1 + .075 * math.sin(s * 27 + .8) * min(1, max(0, (s - .19) * 7))) + .045) * (1 + (BAND_ / SIZE_ - 1) * max(0, 1 - s / .42) ** 1.4)
 seg = 160
 def surf(s, q, off=0):
     x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = T[i].cross(a).normalized(); g = min(1, max(0, (s - .19) * 7)); c1 = Vector((math.cos(q) * 1.6, math.sin(q) * 1.6, s * 9))

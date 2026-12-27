@@ -79,6 +79,9 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 - It needs the CSS rule that keeps worn pieces at their size ([evidence](ACCEPTANCE.md#the-one-css-rule)).
 - It also needs the second CSS rule, for the Slime's three tall hats ([evidence](ACCEPTANCE.md#4-the-tall-slime-hats)). Both rules are on this branch, and both do nothing as long as no fitted piece is in the game.
 - **Two points have to be solved before the release of step B.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler. And while a hat is still loading, the head looks cut flat. Neither is corrected, both need Kyle's yes ([details](ACCEPTANCE.md#step-b)).
+- **Capes show a hairline on light pages,** not on the dark scenes of the game. A ready correction: `ACCEPTANCE.md`, section 5
+- **Human headwear is still being decided** (Thinking Cap, then Wizard Hat, Top Hat, Pirate Hat, Propeller Crown). Carry out step B only after that, and rehearse it again, because three of its hats changed on December 27
+- **Recommended for these hats: the headwear-ready head as the picture under the hat.** Today's plan still puts the old, cut head under them, which leaves a faint trace of the old hair beside the crown and the flat cut while a hat is loading. The files exist in `art-production/pilots/skin-tones/files`
 - Hats exist for four characters (Human, Robot, Raccoonfolk, Slime). Everyone else sees the round badge, as today.
 - If a picture does not load, the whole original portrait and the badge come back.
 

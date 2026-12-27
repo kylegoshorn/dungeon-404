@@ -11,11 +11,11 @@
 
 | Painting | Result | State | SHA-256 of the delivered picture |
 |---|---|---|---|
-| Viking Helmet of Indoor Voice, human boy | PASS | Approved by Kyle | `574665e67040ceaa4c5d17d3e60943904b7ba360a8eb23fb87b70d95d8ac5193` |
+| Viking Helmet of Indoor Voice, human boy | PASS | Approved by Kyle | `933dedbd1b57af2f8a10d15a52a4cd737dbf11c03c3a5016ee6bb36425ffb0fd` |
 | Viking Helmet of Indoor Voice, robot boy | PASS | Approved by Kyle | `94be6ef4633572a876026665c1fab1de1d31d8911d812f487183c0a59dd86b7d` |
 | Viking Helmet of Indoor Voice, raccoonfolk boy | PASS | Approved by Kyle | `a7540dbfed813c667d07920fcec9042c5b928258e680ab467a1c0fbdab4e52f0` |
 | Viking Helmet of Indoor Voice, slime boy | PASS | Approved by Kyle | `22a6b546142448fd8eab1de5af4ddf0939b72e34b98f11e348366ce73166854b` |
-| Crown of Temporary Royalty, human boy | PASS | Approved by Kyle | `9d2481aedd586fb5e3105d23123efcd8e0e0048e62ca88c7c542da71cc716fd4` |
+| Crown of Temporary Royalty, human boy | PASS | Approved by Kyle | `821b4ec8e0020216f73b36b0557faf0aac0560c595f9c2e94988f229820f561f` |
 | Crown of Temporary Royalty, robot boy | PASS | Approved by Kyle | `8fe6eaec334846cb4b7fb200b96dd7316cf7a5ddda80aa210cd80e6547421df8` |
 | Crown of Temporary Royalty, raccoonfolk boy | PASS | Approved by Kyle | `72377d469cc48a1affb1e778679804506822cf12671040e6cf81e4296a3bae99` |
 | Crown of Temporary Royalty, slime boy | PASS | Approved by Kyle | `bc4eafca5935a8966c515624942af544d73ab16be975d810bae094c41361af24` |
@@ -39,7 +39,7 @@
 | The Original Thinking Cap, robot boy | PASS | Approved by Kyle | `0bb86c5c9c755e07a89612363ce9b1cb6883851f0d792d69ab03be30c0d5a9dc` |
 | The Original Thinking Cap, raccoonfolk boy | PASS | Approved by Kyle | `0536927b937b6adc525a1e421159c83263f7e2a62b9fdf6e2fba422000d537c0` |
 | The Original Thinking Cap, slime boy | PASS | Approved by Kyle | `5d6b6b4ef6e985f9d6b34069296e8b9ab421f319cc7d8269e9709912e9f2325c` |
-| Viking Helmet of Indoor Voice, human girl | PASS | Approved by Kyle | `c368b0643c7cd0aea46377f389240d31a9272540c832ff44f8582fc42068cf1f` |
+| Viking Helmet of Indoor Voice, human girl | PASS | Approved by Kyle | `d01b80bcbc12d191742aff9707284c5aa7b1a6e319e5bd1f6c6dcad122b32c35` |
 | Viking Helmet of Indoor Voice, robot girl | PASS | Approved by Kyle | `096bd5a02e573adaa31832e1fc031c6017b2298402810352440d8942074a9ddc` |
 | Viking Helmet of Indoor Voice, raccoonfolk girl | PASS | Approved by Kyle | `450dbf316ee85d3227d44bac8bafb728294fc8dedc26e8d0e8aa989b6fa6392b` |
 | Viking Helmet of Indoor Voice, slime girl | PASS | Approved by Kyle | `a380c59ba46ced6924c0376bffa175007588c4c9f480a58e895ee714f3719ff6` |

@@ -1,0 +1,64 @@
+{
+  "made": "2026-12-27T18:23Z",
+  "dryRun": false,
+  "results": [
+    {
+      "file": "race-human-boy__item-the-thinking-cap.png",
+      "name": "race-human-boy__item-the-thinking-cap",
+      "result": "passed",
+      "problems": [],
+      "warnings": [],
+      "facts": {
+        "size": "1024 x 1024",
+        "file_kb": 316,
+        "sha256": "5c8048122eeff5aace7c9592b820ea6ac3b19852cc55458528389d7904a317d7",
+        "background": "clear",
+        "moved": [
+          0,
+          0
+        ],
+        "resized": 1.0,
+        "character difference": 0.0,
+        "outline match": 1.0,
+        "largest change in the face": 0.0,
+        "changed clothes or body": 0.0,
+        "newly painted pixels": 14721,
+        "crosses the boundary": 0.0
+      },
+      "files": [
+        {
+          "path": "public/art/equipped/race-human-boy/item-the-thinking-cap.webp",
+          "size": [
+            1024,
+            1024
+          ],
+          "kb": 14.4
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/item-the-thinking-cap.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 4.1
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/body.webp",
+          "size": [
+            768,
+            768
+          ],
+          "kb": 58.1
+        },
+        {
+          "path": "public/art/equipped/race-human-boy/t/body.webp",
+          "size": [
+            384,
+            384
+          ],
+          "kb": 21.3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+ "race-human-boy__item-crown-of-temporary-royalty": {
+  "shadow_on_skin": 101,
+  "skin_color_in_layer": 23,
+  "rebuild_error_mean": 0.003,
+  "rebuild_pixels_over_24": 14
+ },
+ "race-human-boy__item-the-thinking-cap": {
+  "shadow_on_skin": 105,
+  "skin_color_in_layer": 0,
+  "rebuild_error_mean": 0.003,
+  "rebuild_pixels_over_24": 2
+ },
+ "race-human-boy__item-the-thinking-cap-A": {
+  "shadow_on_skin": 101,
+  "skin_color_in_layer": 0,
+  "rebuild_error_mean": 0.003,
+  "rebuild_pixels_over_24": 5
+ },
+ "race-human-boy__item-the-thinking-cap-B": {
+  "shadow_on_skin": 102,
+  "skin_color_in_layer": 0,
+  "rebuild_error_mean": 0.003,
+  "rebuild_pixels_over_24": 3
+ },
+ "race-human-boy__item-the-thinking-cap-C": {
+  "shadow_on_skin": 105,
+  "skin_color_in_layer": 0,
+  "rebuild_error_mean": 0.003,
+  "rebuild_pixels_over_24": 8
+ },
+ "race-human-boy__item-viking-helmet-of-indoor-voice": {
+  "shadow_on_skin": 95,
+  "skin_color_in_layer": 24,
+  "rebuild_error_mean": 0.003,
+  "rebuild_pixels_over_24": 10
+ },
+ "race-human-boy__item-cape-of-the-overachiever": {
+  "skin_color_behind_before": 414,
+  "gap_before": 1359,
+  "gap_now": 14
+ },
+ "race-human-boy__item-cape-of-unnecessary-flourish": {
+  "skin_color_behind_before": 0,
+  "gap_before": 1481,
+  "gap_now": 17
+ },
+ "race-human-girl__item-viking-helmet-of-indoor-voice": {
+  "shadow_on_skin": 93,
+  "skin_color_in_layer": 65,
+  "rebuild_error_mean": 0.009,
+  "rebuild_pixels_over_24": 92
+ }
+}

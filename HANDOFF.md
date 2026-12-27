@@ -12,21 +12,27 @@
 
 **Order, when Kyle asks for it: C, then A, then B.** Each is one commit and can be taken back alone. D and E are separate future work.
 
-## After the freeze: four pilots, waiting for Kyle
-Kyle did not approve the three refined human hats: the hair under them was still too voluminous. New approach: first a head that is ready for headwear, then hats fitted to it. Four paintings are ready and **not approved**: Crown, Viking Helmet and Original Thinking Cap of the human boy, Viking Helmet of the human girl. All four passed the unchanged importer. The approved versions still count and are backed up in `art-production/backups`.
-- Pictures and method: `docs/art-marathon/headwear-ready/README.md`. Files: `art-production/pilots/headwear-ready`
-- The two heads without hats in its `reference` folder are internal references. They do not replace the student characters and never go into `public/`
-- The previous attempt is kept for comparison: `docs/art-marathon/hair-aware`, `art-production/pilots/hair-aware`
-- **Do not apply the approach to other hats before Kyle has approved these.** Remaining after that: the boy's Wizard Hat, Top Hat, Pirate Hat and Propeller Crown
+## After the freeze: human headwear and skin tones, waiting for Kyle
+**Approved by Kyle on December 27:** the refined Viking Helmet and Crown of the human boy, the refined Viking Helmet of the human girl, and both headwear-ready heads as internal references. The three hats replaced the earlier versions in the artwork list. The number stays 132.
+
+**Waiting for Kyle's eyes:**
+1. **The Original Thinking Cap** in three smaller sizes: A 8%, B 12% (Kyle's expected choice), C 15%. `docs/art-marathon/headwear-ready/README.md`
+2. **Six skin tones for the human boy and girl:** previews, equipment on every tone, a clickable selector. `docs/art-marathon/skin-tones/README.md`. Technical plan, storage and performance: `PLAN.md` beside it
+
+- **Nothing of this is in the game.** No page, no database and no migration was touched. The skin tones need their own order after the visual approval and do not delay January 5
+- **Do not apply the new fit to the boy's Wizard Hat, Top Hat, Pirate Hat and Propeller Crown before Kyle has chosen the Thinking Cap.** Kyle has already said that they follow after that
+- The headwear-ready heads are internal references. They do not replace the student characters and never go into `public/`
 - Robot, Raccoonfolk and Slime artwork is unchanged
-- Decide this before step B: step B as planned would bring in the older versions of these hats
+- **Decide this before step B.** The final review ZIP comes after it as well
+- Earlier attempt, for comparison only: `docs/art-marathon/hair-aware`
 
 ## Still open
 1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/INTEGRATION_PLAN.md`, section "On a real iPad, before any release".
 2. **Before step B: buttons in narrow windows.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler.
 3. **Before step B: while a hat is loading.** Until it arrives, the head looks cut flat.
+4. **Before step B, small: a hairline between body and cape,** only on light pages, on all eight capes. A ready correction exists.
 
-Points 2 and 3 were found on December 27 and are not corrected, because they were not part of the order. Kyle decides. Details: `docs/art-marathon/ACCEPTANCE.md`, section 5.
+Points 2 to 4 were found on December 27 and are not corrected, because they were not part of the order. Kyle decides. Details: `docs/art-marathon/ACCEPTANCE.md`, section 5.
 
 ## Tests
 Full suite on `f2c9845`, each database alone: **PostgreSQL 17.12: 705 passed, 0 failed. PostgreSQL 16.16: 705 passed, 0 failed.** Each time 735 tests, 22 skipped, 8 to do. The hosted database runs 17, GitHub's check runs 16. The sign-in timing test failed twice earlier while something else used the computer, and passed 39 of 39 alone each time. Details: `docs/art-marathon/REPORT.md`, section "Tests".

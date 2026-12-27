@@ -100,6 +100,7 @@ elif item == 'wizard':   # today's hat: heavy violet velvet in deep folds, steel
 elif item == 'cap':   # The Original Thinking Cap: the treasure itself, scaled until its band fits the head
     import thinking_cap
     grow, tall = (1.13, 1.0) if TALL == 1 else (1.05, .95); vb = next(n for n in thinking_cap.VELVET.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); vb.inputs['Sheen Weight'].default_value = .30; vb.inputs['Sheen Tint'].default_value = (.16, .30, 1, 1); bpy.context.view_layer.update()
+    grow *= thinking_cap.SIZE_
     for o in list(scn.objects): o.matrix_world = Matrix.Diagonal((grow, grow * .98, grow * tall, 1)) @ o.matrix_world
     bpy.context.view_layer.update()
 elif item == 'tophat':

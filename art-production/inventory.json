@@ -61,9 +61,9 @@
    "files": [
     {
      "file": "equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp",
-     "kb": 11.2,
+     "kb": 10.0,
      "size": "1024 x 1024",
-     "sha256": "3af64fd37c898eaa19ee20a4037afdec78566a00a011b1456bbec431ecf0b75f"
+     "sha256": "593afd001c63da2e7302968e4f1b78413175dcf60c13f37274d1d9f13758e2ad"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
@@ -185,9 +185,9 @@
    "files": [
     {
      "file": "equipped/race-human-boy/item-crown-of-temporary-royalty.webp",
-     "kb": 11.3,
+     "kb": 10.4,
      "size": "1024 x 1024",
-     "sha256": "8c1ad42b8ca6545d7a7f4c4542d2aee6f53afd964797628c1563665ad49abf87"
+     "sha256": "0f24b4f889d2b4484051bead64562821019e24354c9896ba817460cbe5afebd1"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
@@ -929,9 +929,9 @@
    "files": [
     {
      "file": "equipped/race-human-girl/item-viking-helmet-of-indoor-voice.webp",
-     "kb": 11.7,
+     "kb": 11.2,
      "size": "1024 x 1024",
-     "sha256": "38b16fd963ceb89d0df5f577a2878000acf1e5e0de3309f14667edfc7e4ff9fc"
+     "sha256": "f56d609e84c9eef39755322c68ed3e9fa079a4a0513ab3c7703f7b9b98d4f5d8"
     },
     {
      "file": "equipped/race-human-girl/body.webp",

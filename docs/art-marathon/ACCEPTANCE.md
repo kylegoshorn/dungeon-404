@@ -20,7 +20,7 @@ Browsers: Chromium 159, WebKit 26.6 and **WebKit 18.4**, the older version that 
 | Original headwear underneath? | No. A hat always comes with its own body picture without the old cap |
 | Anything floating by accident, wrong size, wrong order, twice, missing? | No. 174 characters with 200 painted pieces and 118 badges on 12 boards, in each of the three browsers: **0 problems** |
 | Clipping through faces or bodies? | No. All 117 combinations of hats and capes were measured: no hat pixel lies over a cape, no body part is missing. The face is the original one; the only difference is what saving a picture again always causes |
-| Light or dark edges? | None that can be seen. The softest edge is on the Robot's top hat and looks clean |
+| Light or dark edges? | None that can be seen in the game's dark scenes. The softest edge is on the Robot's top hat and looks clean. **On a light page, all eight fitted capes show a hairline** between body and cape, see [section 5](#step-b) |
 | Unsupported combinations? | The round badge appears, as today, and the character stays whole |
 
 **The check itself was tested:** seven faults were built in on purpose, and all seven were found. One hidden character on each board was found on all 12.
@@ -92,8 +92,8 @@ The rule stands in `src/app/crawler/cinematic.css`. It works only in landscape a
 **One detail for step B:** the rule needs `:has()`, which Safari knows since version 15.4. An older iPad would show the hat as before, with its tip cut off.
 
 <a id="narrow-windows"></a><a id="step-b"></a>
-## 5. Found, not corrected: two points for step B
-**Nobody is affected today,** because no fitted piece is in the game. Neither is corrected, because Kyle's order covered only the landscape correction. Both have to be solved before step B is released.
+## 5. Found, not corrected: three points for step B
+**Nobody is affected today,** because no fitted piece is in the game. None is corrected, because Kyle's orders did not cover them. The first two have to be solved before step B is released. The third shows only on light pages.
 
 ### Buttons in narrow windows
 In windows **up to 700 pixels wide**, My Crawler puts the character below the text and buttons. The picture of a fitted piece is larger than the piece itself, and its transparent part lies over the three buttons above the character.
@@ -109,7 +109,19 @@ In windows **up to 700 pixels wide**, My Crawler puts the character below the te
 ### While a hat is loading
 **[Pictures](slime-hats/while-loading.jpg).** Body and hat are two pictures. The body has no hair where the hat covers it. If the body arrives first, the head looks cut flat until the hat is there: on a fast connection for a moment, on weak Wi-Fi longer. Found on December 27 by delaying only the hat by 4 seconds, in Chromium.
 
-If the hat does not arrive at all, the stage already shows the normal portrait with a badge. Only the waiting time is open. **A likely solution, not tried:** show the normal portrait until all fitted pictures are ready.
+If the hat does not arrive at all, the stage already shows the normal portrait with a badge. Only the waiting time is open. **A likely solution, not tried:** show the normal portrait until all fitted pictures are ready. The headwear-ready head would solve it as well: it is a complete head with hair.
+
+### A hairline between body and cape
+Found on December 27 while testing skin tones. The far side of a cape ends exactly where the body begins, and both edges are softly transparent. The background shines through between them. On the dark scenes of the game this cannot be seen, on a light page it is a thin light line.
+
+| | Edge pixels where the background shines through | With the cape continued 4 pixels behind the body |
+|---|---:|---:|
+| Human boy, two capes | 1,362 and 1,480 | 17 and 17 |
+| Robot boy | 1,614 and 1,798 | 20 and 6 |
+| Raccoonfolk boy | 624 and 763 | 9 and 18 |
+| Slime boy | 1,424 and 1,530 | 5 and 5 |
+
+**The solution exists** (`cape_back` in `scripts/premium/paint/skin.py`) and changes only the hidden strip behind the body. The approved files were not changed. For the human boy it is needed for skin tones anyway, because one cape also carries a little of the old skin color there.
 
 ## How to repeat it
 ```bash
