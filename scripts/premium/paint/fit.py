@@ -69,7 +69,7 @@ def finish(item, who, painted, mix=.35):
     yy, xx = np.mgrid[0:1024, 0:1024]; r = math.radians(C['roll']); v = (-(xx / f + x0 - C['cx']) * math.sin(r) + (yy / f + y0 - C['cy']) * math.cos(r)) / C['rx']
     # the hat: brushwork of the paint-over, with the crisp light and edges of the 3D render
     hm = blur(ha, 1.2) * mix
-    if item == 'wizard': hm = np.maximum(hm, ha * blur(np.clip((flat[..., 0] - flat[..., 2] - 12) / 40, 0, 1), .8) * .72)   # the embroidery is finer than the brush: its shape stays
+    if item in ('wizard', 'pirate'): hm = np.maximum(hm, ha * blur(np.clip((flat[..., 0] - flat[..., 2] - 12) / 40, 0, 1), .8) * .72)   # the embroidery is finer than the brush: its shape stays
     hm = hm[..., None]; rgb = paint * (1 - hm) + flat * hm; al = out.copy(); near = (cv2.dilate((free > .3).astype('uint8'), np.ones((9, 9))) > 0) & (ear < .5); h1 = np.clip(ha * 1.02, 0, 1)
     if human:   # hair pressed out under the rim comes from the paint-over; the gaps between the curls stay open
         d = blur(np.sqrt((((paint - bg) * np.array([1, 1.15, 1])) ** 2).sum(axis=2)), 1.0); soft = np.clip((d - 9) / 12, 0, 1); low = near & (v > -.13) & (h1 < .5); n, lab, st, _ = cv2.connectedComponentsWithStats((soft < .9).astype('uint8'), connectivity=4)
