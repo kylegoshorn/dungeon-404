@@ -77,7 +77,10 @@ def build_front():
         for k in range(3): u = [mantle(s0 + sg * (.026 + .050 * q / 8 * (1 - k * .22)) * (3.4 * hgt / wid + .35), .5 + (-.20 + .20 * k) * (1 + q / 14) , 3 + 2 * math.sin(q / 8 * math.pi)) for q in range(9)]; tube('leaf', u, lambda q: .024 * (1 - .75 * q), GOLD, seg=8)
         for q in ((.30,) if kind == 'gold' else (.20, .34)): s = s0 + sg * q; p = mantle(max(.03, min(.97, s)), .40, 2.5); ball(p, .024, GOLD)
 def lights():
-    at = Vector((3.9, 0, -3.6)); near = back == '-'; light((.2, -7.5, .8), 3.2 if who != 'slime' else 7, (250 if kind == 'violet' else 460) if near else 560, (1, .68, .32), at)   # the mantle lies closer to the lamps than the sheet; light((5.0, -10, -1.6), 8.0, 150, (1, .82, .66), at); light((9.2, 1.0, -1.5), 3.2, 640, (.50, .25, 1), at); light((8.6, -4.2, -6.0), 3.0, 130, (.52, .28, 1), at); light((-3.0, .6, -2.0), 3.0, 210, (1, .55, .16), at)
+    at = Vector((3.9, 0, -3.6)); near = back == '-'   # the mantle lies closer to the lamps than the sheet, so it gets less light
+    far = 1.9 if who == 'slime' else 1   # the Slime's cape is so wide that it would reach past the lamps: they stand further away
+    def light(off, size, power, col, at, lamp=light): lamp(tuple(c * far for c in off), size * far, power * far ** 2, col, at)
+    light((.2, -7.5, .8), 3.2, (250 if kind == 'violet' else 460) if near else 560, (1, .68, .32), at); light((5.0, -10, -1.6), 8.0, 150, (1, .82, .66), at); light((9.2, 1.0, -1.5), 3.2, 640, (.50, .25, 1), at); light((8.6, -4.2, -6.0), 3.0, 130, (.52, .28, 1), at); light((-3.0, .6, -2.0), 3.0, 210, (1, .55, .16), at)
     if near: light((1.0, -9, -7.0), 5.0, 90 if kind == 'violet' else 200, (1, .76, .44), at)
 n = int(1024 * SC); view = (Vector((3.84, 0, -2.88)), 0, 10.24)
 (build_back if front == '-' else build_front)(); lights(); render(back if front == '-' else front, n, n, view[0], view[1], view[2], SPP)
