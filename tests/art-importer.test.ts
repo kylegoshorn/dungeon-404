@@ -118,7 +118,8 @@ w=m.pretend('race-human-boy',(70,40,150)); r=m.SPEC['race-human-boy']['rim']; x,
 
 test('a hat for a headwear-ready head comes alone: the head stays whole under it, and a changed head is refused', { skip }, async t => {
   const dir = mkdtempSync(path.join(tmpdir(), 'art-heads-')); t.after(() => rmSync(dir, { recursive: true, force: true })); const work = path.join(dir, 'work'), box = path.join(dir, 'in'); mkdirSync(work); mkdirSync(box)
-  const env = { ART_WORK: work, ART_PUBLIC: path.join(dir, 'public'), ART_REGISTRY: path.join(ROOT, 'src/lib/art/stage/equipped-list.ts') }, heads = JSON.parse(readFileSync(path.join(ROOT, 'art-production/heads.json'), 'utf8')) as Record<string, Record<string, string>>
+  const reg = path.join(dir, 'list.ts'); writeFileSync(reg, "import type { EquippedArt } from './equipped.ts'\n\nexport const EQUIPPED_LIST: EquippedArt = {}\n")   // an empty game, whatever is integrated in the real one
+  const env = { ART_WORK: work, ART_PUBLIC: path.join(dir, 'public'), ART_REGISTRY: reg }, heads = JSON.parse(readFileSync(path.join(ROOT, 'art-production/heads.json'), 'utf8')) as Record<string, Record<string, string>>
   assert.deepEqual(Object.keys(heads).sort(), ['race-human-boy', 'race-human-girl'], 'only the two heads that Kyle approved')
   for (const e of Object.values(heads)) for (const k of ['head', 'skin']) { mkdirSync(path.dirname(path.join(work, e[k])), { recursive: true }); cpSync(path.join(ROOT, 'art-production', e[k]), path.join(work, e[k])) }
   writeFileSync(path.join(work, 'heads.json'), JSON.stringify(heads))
