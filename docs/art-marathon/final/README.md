@@ -36,7 +36,16 @@ December 27, 2026. Branch `feature/premium-art-production-marathon`. **The branc
 ## Tested in emulated browsers, not on an iPad
 Chromium, the Safari 26 engine and the Safari 18 engine, on a Linux computer, upright and sideways.
 
-%RESULTS%
+| Check | Result |
+|---|---|
+| Importer | All 40 fitted pieces pass, no warnings. No limit was loosened |
+| Real student pages, 207 checks each way and browser | 0 problems |
+| Pictures in every order, missing pictures, quick changes, late page program: about 4,300 checks | 0 problems. The earlier version: 122 |
+| Buttons in 23 window sizes, 828 taps for each browser | 0 problems. Before: 10 window sizes with covered buttons |
+| 12 boards with several pieces at once, 174 characters | 0 problems |
+| Tall Slime hats in 27 window sizes, 972 views | 0 problems |
+| Characters without fitted pieces, old and new version, 96 views | No difference |
+| Full test suite on PostgreSQL 17 and 16 | %SUITE% |
 
 ## Decisions for later, none is urgent
 1. **The four hats:** approve or correct

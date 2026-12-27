@@ -18,7 +18,7 @@ Browsers: Chromium 159, WebKit 26.6 and **WebKit 18.4**, the older version that 
 | Kyle's question | Result |
 |---|---|
 | Original headwear underneath? | No. A hat always comes with its own body picture without the old cap |
-| Anything floating by accident, wrong size, wrong order, twice, missing? | No. 174 characters with 200 painted pieces and 118 badges on 12 boards, in each of the three browsers: **0 problems** |
+| Anything floating by accident, wrong size, wrong order, twice, missing? | No. 174 characters with 200 painted pieces and 118 badges on 12 boards, in each of the three browsers: **0 problems**. In Safari 18, one first photo was taken before a character was complete; the check now waits for the finished character, and three repeats passed |
 | Clipping through faces or bodies? | No. All 117 combinations of hats and capes were measured: no hat pixel lies over a cape, no body part is missing. The face is the original one; the only difference is what saving a picture again always causes |
 | Light or dark edges? | None that can be seen in the game's dark scenes. The softest edge is on the Robot's top hat and looks clean. The hairline of the capes on light pages is corrected, see [section 5](#step-b) |
 | Unsupported combinations? | The round badge appears, as today, and the character stays whole |
