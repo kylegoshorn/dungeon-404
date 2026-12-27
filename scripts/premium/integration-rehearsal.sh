@@ -14,9 +14,12 @@ import hashlib,json,subprocess
 P={p['path']:p for p in json.load(open('art-production/integration-plan.json'))['files']}; ch=[f for f in subprocess.run(['git','diff','--name-only','HEAD~1','HEAD'],capture_output=True,text=True).stdout.split('\n') if f.startswith('public/')]
 bad=[f for f in ch if f not in P or hashlib.sha256(open(f,'rb').read()).hexdigest()!=P[f]['after']]; print(f'  {len(ch)} pictures changed, all exactly as in the plan' if not bad else f'  NOT AS PLANNED: {bad[:5]}'); raise SystemExit(bool(bad))
 P
- node --experimental-strip-types --no-warnings --test tests/art-importer.test.ts tests/art-production.test.ts tests/premium-collections.test.ts > test.log 2>&1 && ok=0 || ok=1; echo "  artwork tests: $(grep -E '^(# |ℹ )(tests|pass|fail|skipped)' test.log | tr -d '#ℹ' | tr '\n' ' ')"; rm -f test.log.old; grep -E '^(not ok|✖)' test.log | head -5 || true; return 0; }
-for g in ${ORDER:-C A B}; do echo "step $g: $(apply $g)"; check; done; all=$(git rev-parse HEAD^{tree}); [ -n "${NO_TSC:-}" ] || { npx tsc --noEmit -p . && echo "TypeScript with all steps: 0 errors"; }
+ git worktree add -q --detach "$TO-after-$1" HEAD; ln -s "$TO/node_modules" "$TO-after-$1/node_modules"; }   # the tests of every step run side by side in their own folder
+tests(){ cd "$TO-after-$1"; node --experimental-strip-types --no-warnings --test tests/art-importer.test.ts tests/art-production.test.ts tests/premium-collections.test.ts > "$TO-after-$1.log" 2>&1 || true; }
+for g in ${ORDER:-C A B}; do echo "step $g: $(apply $g)"; check $g; done; all=$(git rev-parse HEAD^{tree}); for g in A B C; do tests $g & done; npx tsc --noEmit -p . && echo "TypeScript with all steps: 0 errors"; wait
+bad=0; for g in ${ORDER:-C A B}; do echo "artwork tests after step $g: $(grep -E '^(# |ℹ )(tests|pass|fail|skipped)' "$TO-after-$g.log" | tr -d '#ℹ' | tr '\n' ' ')"; grep -E '^(not ok|✖)' "$TO-after-$g.log" && bad=1 || true; done
 # each step alone can be taken back while the others stay
 for g in A B C; do c=$(git log --format=%H --grep="^Artwork step $g$" -1); git revert --no-edit "$c" >/dev/null; echo "step $g taken back alone: $(git diff --name-only HEAD~1 HEAD | wc -l) files"; git reset -q --hard HEAD~1; done
 for c in $(git log --format=%H "$start"..HEAD); do git revert --no-edit "$c" >/dev/null; done; [ "$(git rev-parse HEAD^{tree})" = "$base" ] && echo "all steps taken back: the project is exactly as before ($base)" || { echo "NOT the same as before"; exit 1; }
 echo "tree with all steps: $all"
+exit $bad

@@ -60,7 +60,9 @@ test('every portrait has an anchor decision, and every anchor stays on the pictu
 test('an inventory picture is never placed on a character as worn or held equipment', () => {
   for (const r of ITEMS.filter(r => r.kind === 'item')) for (const p of [...PORTRAITS, null]) {
     const c = compose({ portrait: p, [r.slot!]: r, art: anyArt })
-    assert.equal(c.placed.length + c.badges.length, 1, `${r.id} on ${p} is shown exactly once`)
+    // Painted on the character OR a badge, never both and never twice. A cape is one piece in two layers, each at most once: one behind the body, one in front.
+    assert.equal(new Set(c.placed.map(x => x.item.id)).size + c.badges.length, 1, `${r.id} on ${p} is shown exactly once`)
+    assert.equal(new Set(c.placed.map(x => x.layer)).size, c.placed.length, `${r.id} on ${p}: no layer twice`); assert.ok(c.placed.length <= 2 && (c.placed.length < 2 || c.placed.some(x => x.layer === 'back')), `${r.id} on ${p}: at most front and back`)
     for (const x of c.placed) assert.ok(x.layer === 'floating' ? FLOATING.includes(x.item.id) : x.src.startsWith('/art/equipped/'), `${r.id} on ${p}: inventory art on the body`)
   }
   for (const id of FLOATING) assert.equal(ITEMS.find(r => r.id === id)?.slot, 'artifact', `${id} is a live artifact`)
@@ -70,7 +72,9 @@ test('an inventory picture is never placed on a character as worn or held equipm
 test('a piece without its own painting, or whose picture did not arrive, is a badge and the character stays whole', () => {
   const badges = (o: object) => { const c = compose({ portrait: 'race-robot-boy', ...outfit, art: anyArt, equipped: SAMPLE, ...o }); return [c.badges.map(b => b.slot), c.body] }
   const all = ['headwear', 'accessory', 'tool']
-  assert.deepEqual(badges({ equipped: undefined }), [all, undefined], 'as shipped')
+  assert.deepEqual(badges({ equipped: {} }), [all, undefined], 'no painting for anybody')
+  // As shipped, whatever the list holds today: a badge exactly for the pieces that have no painting for this character.
+  const own = EQUIPPED['race-robot-boy']?.items ?? {}; assert.deepEqual(badges({ equipped: undefined })[0], all.filter(slot => !own[(outfit as unknown as Record<string, { id: string }>)[slot].id]), 'as shipped')
   assert.deepEqual(badges({ portrait: 'race-robot-girl' }), [all, undefined], 'painted for another body')
   assert.deepEqual(badges({ portrait: null }), [all, undefined], 'drawn portrait')
   assert.deepEqual(badges({ usable: (s: string) => !s.endsWith('/body.webp') }), [['headwear'], undefined], 'no painted hat over the old cap')
