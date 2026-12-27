@@ -481,6 +481,31 @@
     },
     "at": "2026-12-27T02:02Z"
   },
+  "race-slime-boy__item-the-thinking-cap": {
+    "status": "validated",
+    "source": "5d6b6b4ef6e985f9d6b34069296e8b9ab421f319cc7d8269e9709912e9f2325c",
+    "look": "0000010010000000000001001110000000001001100100000000100110110000000010011011010000000001011010000000011011101000000011000100100000101100100010000101100001100100000100011110010000000011110000000001001111000100001100010011001000011001010000000000100111001000",
+    "warnings": [],
+    "files": {
+      "equipped/race-slime-boy/item-the-thinking-cap.webp": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+      "equipped/race-slime-boy/t/item-the-thinking-cap.webp": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+      "equipped/race-slime-boy/body.webp": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee",
+      "equipped/race-slime-boy/t/body.webp": "e0f891441ad795ba016d264ff81087e99282952e13395b4508749df6a5f1daa3",
+      "equipped/race-slime-boy-adventurer/item-the-thinking-cap.webp": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+      "equipped/race-slime-boy-adventurer/t/item-the-thinking-cap.webp": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+      "equipped/race-slime-boy-adventurer/body.webp": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01",
+      "equipped/race-slime-boy-adventurer/t/body.webp": "dee4f111e1747217737528e8215b3d5951a12e0e66bd6657549f0bdbd01dd7d5",
+      "equipped/race-slime-boy-vanguard/item-the-thinking-cap.webp": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+      "equipped/race-slime-boy-vanguard/t/item-the-thinking-cap.webp": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+      "equipped/race-slime-boy-vanguard/body.webp": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e",
+      "equipped/race-slime-boy-vanguard/t/body.webp": "38dbbb8855362d17f3558453d088a47a42494c92ddf93d2162129050c530ccc6",
+      "equipped/race-slime-boy-champion/item-the-thinking-cap.webp": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+      "equipped/race-slime-boy-champion/t/item-the-thinking-cap.webp": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+      "equipped/race-slime-boy-champion/body.webp": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a",
+      "equipped/race-slime-boy-champion/t/body.webp": "40f0ff4433f4815ec864c845af5f4483b829c26157307a6017cc8c6332bc7e4a"
+    },
+    "at": "2026-12-27T02:33Z"
+  },
   "race-slime-boy__item-top-hat-of-corporate-formality": {
     "status": "validated",
     "source": "7317372a50bdd88ae7c425829db438beaf69949f48f4241e19aa89e64ee65cd6",
