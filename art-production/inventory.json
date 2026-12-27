@@ -21,9 +21,9 @@
   },
   "Seasonal artwork": {
    "approved": 0,
-   "pending": 25,
+   "pending": 26,
    "rejected": 0,
-   "unfinished": 10
+   "unfinished": 9
   },
   "Same painting, moved closer": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 100,
+   "pending": 101,
    "rejected": 0,
-   "unfinished": 47
+   "unfinished": 46
   }
  },
  "rows": [
@@ -1676,10 +1676,17 @@
    "group": "Seasonal artwork",
    "id": "season-molten-mallet",
    "what": "season-molten-mallet",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-molten-mallet.webp",
+     "kb": 87.2,
+     "size": "768 x 768",
+     "sha256": "68679cee79521365ea0799d1eca44738b70ae231fe856844a13bca05efd50762"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",

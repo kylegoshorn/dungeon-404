@@ -8,11 +8,11 @@
 | Fitted paintings | 3 | 37 | 0 | 0 | 40 |
 | Collectible repaints | 4 | 14 | 0 | 25 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
-| Seasonal artwork | 0 | 25 | 0 | 10 | 35 |
+| Seasonal artwork | 0 | 26 | 0 | 9 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **100** | **0** | **47** | **154** |
+| **All** | **7** | **101** | **0** | **46** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -154,13 +154,13 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | season-wings-ember<br>`season-wings-ember` | Waiting for Kyle | Genuine painting | season-wings-ember.webp: 768 x 768, 56.6 KB | `1c1df5f9b991` |
 | season-comp-cinder-drake<br>`season-comp-cinder-drake` | Waiting for Kyle | Genuine painting | season-comp-cinder-drake.webp: 768 x 768, 72.1 KB | `d6d274df6fab` |
 | season-first-gear<br>`season-first-gear` | Waiting for Kyle | Genuine painting | season-first-gear.webp: 768 x 768, 179.5 KB | `52984b26cf10` |
+| season-molten-mallet<br>`season-molten-mallet` | Waiting for Kyle | Genuine painting | season-molten-mallet.webp: 768 x 768, 87.2 KB | `68679cee7952` |
 | season-frame-anvil<br>`season-frame-anvil` | Waiting for Kyle | Genuine painting | season-frame-anvil.webp: 768 x 768, 53.9 KB | `6b108d39fd9c` |
 | season-comp-star-jelly<br>`season-comp-star-jelly` | Waiting for Kyle | Genuine painting | season-comp-star-jelly.webp: 768 x 768, 139.5 KB | `3814132adee8` |
 | season-astrolabe-key<br>`season-astrolabe-key` | Waiting for Kyle | Genuine painting | season-astrolabe-key.webp: 768 x 768, 78.7 KB | `004445d3a52b` |
 | season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Unfinished | Guide and prompt | – | – |
 | season-neon-awakening-wide<br>`season-neon-awakening-wide` | Unfinished | Guide and prompt | – | – |
 | season-frozen-firewall-wide<br>`season-frozen-firewall-wide` | Unfinished | Guide and prompt | – | – |
-| season-molten-mallet<br>`season-molten-mallet` | Unfinished | Guide and prompt | – | – |
 | season-rise-of-the-forge-wide<br>`season-rise-of-the-forge-wide` | Unfinished | Guide and prompt | – | – |
 | season-halo-of-orbits<br>`season-halo-of-orbits` | Unfinished | Guide and prompt | – | – |
 | season-nebula-wings<br>`season-nebula-wings` | Unfinished | Guide and prompt | – | – |

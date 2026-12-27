@@ -13,7 +13,7 @@ def main():
     jobs = json.load(open(os.path.join(W, 'queue.json')))['jobs']; st = json.load(open(os.path.join(W, 'status.json'))); C, H = 430, 500
     for season in sys.argv[1:]:
         L = [j for j in jobs if j.get('season') == season and j['type'] != 'equipped' and not j['name'].endswith('-wide')]; assert L, season; rows = -(-len(L) // 2)
-        S = Image.new('RGB', (2 * (C * 4 + 30) + 20, 96 + rows * H), (30, 24, 46)); d = ImageDraw.Draw(S); d.text((24, 18), season.replace('-', ' ').title() + ': preview, not switched on', font=B.font(30, True), fill=B.INK)
+        S = Image.new('RGB', (2 * (C * 4 + 30) + 20, 96 + rows * H), (30, 24, 46)); d = ImageDraw.Draw(S); d.text((24, 18), ' '.join(w if w in ('of', 'the') else w.capitalize() for w in season.split('-')) + ': preview, not switched on', font=B.font(30, True), fill=B.INK)
         d.text((24, 58), 'Small design (384 to 448 pixels)  ·  Large painting  ·  Design, close  ·  Painting, close', font=B.font(18), fill=B.SOFT)
         for n, j in enumerate(L):
             i, e = j['name'], st.get(j['name']); x0, y0 = 20 + (n % 2) * (C * 4 + 30), 96 + (n // 2) * H; old = Image.open(os.path.join(B.ROOT, f'public/art/crawl/{i}.webp')).convert('RGBA'); f = os.path.join(W, 'staging', i, 'art/crawl', i + '.webp'); pics = [old]

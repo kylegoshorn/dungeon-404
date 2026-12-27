@@ -30,20 +30,21 @@ def chain(P, pitch, wid, r, m):
 STEEL = mat('steel', (.34, .36, .40), .95, .26, (.62, .64, .68), .10, 7); warm = 1.0; cold = 560
 if what == 'monocle':
     def dusk(nt, b, tc):
-        M = nodes(nt); s = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], s.inputs[0]); nt.links.new(ramp(nt, M('ADD', M('MULTIPLY', M('SUBTRACT', s.outputs[1], s.outputs[0]), .24), .5), [(0, (.10, .035, .26)), (.45, (.010, .045, .13)), (1, (.016, .15, .24))]), b.inputs['Base Color']); b.inputs['IOR'].default_value = 1.9; b.inputs['Coat Weight'].default_value = 1; b.inputs['Coat Roughness'].default_value = .02
+        M = nodes(nt); s = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], s.inputs[0]); nt.links.new(ramp(nt, M('ADD', M('MULTIPLY', M('SUBTRACT', s.outputs[1], s.outputs[0]), .24), .5), [(0, (.10, .035, .26)), (.45, (.010, .045, .13)), (1, (.016, .15, .24))]), b.inputs['Base Color']); nt.links.new(b.inputs['Base Color'].links[0].from_socket, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .75; b.inputs['IOR'].default_value = 1.9; b.inputs['Coat Weight'].default_value = 1; b.inputs['Coat Roughness'].default_value = .02
     GLASS = mat('glass', (.02, .06, .12), 0, .05, extra=dusk); A = 1.16; q = math.radians(36); R = A / math.sin(q)
     objs = [lathe([(max(R * math.sin(q * k / 40), .0005), R * math.cos(q * k / 40) - R * math.cos(q) + .02) for k in range(41)], GLASS)]
     objs += [lathe([(1.12, .02), (1.13, .10), (1.17, .15), (1.22, .14), (1.25, .09), (1.27, .07), (1.40, .085), (1.52, .06), (1.54, .08), (1.57, .12), (1.62, .12), (1.65, .06), (1.65, -.06), (1.60, -.12), (1.12, -.12)], RICH)]
-    for k in range(20):   # leaf garland on the band
-        a = 2 * math.pi * k / 20; b = a + math.radians(13); c = a + math.radians(5); objs += [leaf((1.33 * math.cos(a), 1.33 * math.sin(a)), (1.48 * math.cos(b), 1.48 * math.sin(b)), .034, .082, SATIN, .040), leaf((1.45 * math.cos(c), 1.45 * math.sin(c)), (1.32 * math.cos(b + .05), 1.32 * math.sin(b + .05)), .026, .080, SATIN, .034), ball(Vector((1.395 * math.cos(a - .045), 1.395 * math.sin(a - .045), .095)), .020, RICH)]
+    v_ = lambda a, d=0: ((1.395 + .042 * math.sin(9 * a) + d) * math.cos(a), (1.395 + .042 * math.sin(9 * a) + d) * math.sin(a)); objs.append(ring([(*v_(2 * math.pi * k / 240), .092) for k in range(240)], .011, SATIN, 8))
+    for k in range(18):   # a leaf vine on the band
+        a = math.pi * 2 * (k + .5) / 18 - math.pi / 36; sg = -1 if k % 2 else 1; p = v_(a); q_ = math.atan2(p[1], p[0]) + math.radians(11.5); R_ = 1.395 - sg * .055; objs += [leaf(p, (R_ * math.cos(q_), R_ * math.sin(q_)), .044, .080, RICH, .050), leaf(p, ((1.395 + sg * .075) * math.cos(q_ - math.radians(6)), (1.395 + sg * .075) * math.sin(q_ - math.radians(6))), .024, .080, RICH, .034), ball(Vector((*v_(a - math.radians(7), -sg * .045), .092)), .017, RICH)]
     hx = 1.70; objs += [plate(rr(.26, .34, .06, c=(hx, 0)), -.09, .20, RICH, .025)] + gemcut((hx, 0), .085, .11, SAPP, 8, .85, .6)
     group(objs, stand(-.42, 0, .55, (0, 0, math.radians(-9)))); ex = -.42 + 1.98 * math.cos(math.radians(9)); ring([(ex + .16 * math.cos(a), -.32, .55 + .16 * math.sin(a)) for a in [2 * math.pi * k / 60 for k in range(60)]], .038, RICH)
     P = catmull([(ex + .02, -.33, .40), (ex + .06, -.34, -.10), (ex + .02, -.34, -.75), (ex - .26, -.34, -1.38), (ex - .86, -.34, -1.66), (ex - 1.42, -.34, -1.46)], 24); chain(P, .150, .066, .021, RICH)
     e = P[-1]; ring([(e.x - .10 + .085 * math.cos(a), e.y, e.z + .05 + .085 * math.sin(a)) for a in [2 * math.pi * k / 40 for k in range(40)]], .024, RICH); c = (e.x - .34, e.y, e.z + .16); group([lathe([(.0005, .07), (.10, .068), (.13, .05), (.15, .07), (.19, .07), (.205, .03), (.205, -.03), (.0005, -.03)], RICH, 72), facet((0, 0), .115, .42, .068, .035, SATIN, 5)], stand(*c))   # the chain ends at a small waistcoat button
-    win = mat('win', (1, .74, .36), emit=15); W_, H_ = .92, 1.05; panes = [rr(W_, H_, .03, c=(sx * (W_ / 2 + .07), sy * (H_ / 2 + .07) - .25)) for sx in (-1, 1) for sy in (-1, 1)] + [[(sx * .07, H_ - .02)] + [(sx * (.07 + W_ * math.cos(a)), H_ + W_ * math.sin(a) - .02) for a in [math.pi / 2 * k / 12 for k in range(13)]] for sx in (-1, 1)]
+    win = mat('win', (1, .74, .36), emit=5.5); W_, H_ = 1.30, 1.45; panes = [rr(W_, H_, .03, c=(sx * (W_ / 2 + .07), sy * (H_ / 2 + .07) - .25)) for sx in (-1, 1) for sy in (-1, 1)] + [[(sx * .07, H_ - .02)] + [(sx * (.07 + W_ * math.cos(a)), H_ + W_ * math.sin(a) - .02) for a in [math.pi / 2 * k / 12 for k in range(13)]] for sx in (-1, 1)]
     d = Vector((-.50, -.72, .52)).normalized() * 5.6; o_ = [mesh('pane', [(x, y, 0) for x, y in p], [tuple(range(len(p)))], win, smooth=False) for p in panes]; g = bpy.data.objects.new('w', None); scn.collection.objects.link(g); z = -d.normalized(); x = Vector((0, 0, 1)).cross(z).normalized(); g.matrix_world = Matrix.Translation(d + Vector((-.42, 0, .55))) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
     for o in o_: o.parent = g; o.visible_camera = False
-    at, scale, cam_el = Vector((-.04, 0, .06)), 4.55, 0
+    glass = objs[0]; warm = .72; at, scale, cam_el = Vector((-.04, 0, .06)), 4.40, 0
 elif what == 'envelope':
     def laid(nt, b, tc):   # fine lines of laid paper and a few fibres
         w = N(nt, 'ShaderNodeTexWave', Scale=17, Distortion=.5, Detail=1); w.bands_direction = 'Y'; nt.links.new(tc.outputs['Object'], w.inputs['Vector']); f = N(nt, 'ShaderNodeTexNoise', Scale=26, Detail=5); nt.links.new(tc.outputs['Object'], f.inputs['Vector']); M = nodes(nt); q = N(nt, 'ShaderNodeBump', Strength=.30, Distance=.02); nt.links.new(M('ADD', M('MULTIPLY', w.outputs['Fac'], .55), f.outputs['Fac']), q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal']); b.inputs['Sheen Weight'].default_value = .2
@@ -92,4 +93,8 @@ elif what == 'rubberband':
         for u, v in sec: vs.append(p + no * (u * (.80 + .20 * k) + lean * v * .8) + Vector((0, 0, v * k)))
     o = mesh('band', vs, [(i * q + e, ((i + 1) % n) * q + e, ((i + 1) % n) * q + (e + 1) % q, i * q + (e + 1) % q) for i in range(n) for e in range(q)], RUB); o.rotation_euler = (0, 0, math.radians(33)); at, scale, cam_el = Vector((0, 0, 0)), 4.35, 50; warm = .9; cold = 380
 light((-3.2, -3.6, 3.2), 2.4, 400 * warm, (1, .76, .44), at); light((1.0, -5.5, 1.0), 5, 170 * warm, (1, .88, .76), at); light((-1.0, -5.0, -2.2), 5, 130 * warm, (1, .82, .56), at); light((3.6, 1.6, .8), 2, cold, (.52, .26, 1), at); light((3.0, -1.6, -1.6), 2, 80, (.55, .30, 1), at); light((-2.6, 3.0, 2.4), 2, 240, (1, .6, .24), at)
+if what == 'monocle':   # the glass mirrors only the window, not the lamps of the studio
+    k = bpy.data.collections.new('noglass'); k.objects.link(glass); k.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+    for o in scn.objects:
+        if o.type == 'LIGHT': o.light_linking.receiver_collection = k
 render(out, SIZE, SIZE, at, cam_el, scale, SPP)
