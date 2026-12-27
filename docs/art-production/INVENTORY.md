@@ -5,14 +5,14 @@
 
 | Group | Approved by Kyle | Waiting for Kyle | Rejected | Unfinished | Together |
 |---|---:|---:|---:|---:|---:|
-| Fitted paintings | 40 | 0 | 0 | 0 | 40 |
+| Fitted paintings | 40 | 8 | 0 | 0 | 48 |
 | Collectible repaints | 21 | 0 | 0 | 22 | 43 |
 | Wide backgrounds (optional) | 12 | 0 | 0 | 0 | 12 |
 | Seasonal artwork | 35 | 0 | 0 | 0 | 35 |
 | Same painting, moved closer | 17 | 0 | 0 | 0 | 17 |
 | Portraits without a haze | 2 | 0 | 0 | 0 | 2 |
 | Lighter auras | 5 | 0 | 0 | 0 | 5 |
-| **All** | **132** | **0** | **0** | **22** | **154** |
+| **All** | **132** | **8** | **0** | **22** | **162** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -62,6 +62,14 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Cape of Unnecessary Flourish, robot boy<br>`race-robot-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 4.6 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 38.4 KB | `ec5cd83fc09d`<br>`08710b2260aa` |
 | Cape of Unnecessary Flourish, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.3 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 37.0 KB | `953d141793d5`<br>`f210f42e82e2` |
 | Cape of Unnecessary Flourish, slime boy<br>`race-slime-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.1 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 41.5 KB | `40e939cf3b71`<br>`4c442e0349bd` |
+| Crown of Temporary Royalty, human girl<br>`race-human-girl__item-crown-of-temporary-royalty` | Waiting for Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 9.4 KB<br>body.webp: 768 x 768, 61.2 KB | `c35b1192ee8e`<br>`b1d0e8432002` |
+| Wizard Hat of Questionable Origin, human girl<br>`race-human-girl__item-wizard-hat-of-questionable-origin` | Waiting for Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 10.1 KB<br>body.webp: 768 x 768, 61.2 KB | `0a3127d6a685`<br>`b1d0e8432002` |
+| Pirate Hat of Fully Legal Sailing, human girl<br>`race-human-girl__item-pirate-hat-of-legal-sailing` | Waiting for Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 9.4 KB<br>body.webp: 768 x 768, 61.2 KB | `697d5288e8e7`<br>`b1d0e8432002` |
+| Top Hat of Corporate Formality, human girl<br>`race-human-girl__item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 7.1 KB<br>body.webp: 768 x 768, 61.2 KB | `30743b59580e`<br>`b1d0e8432002` |
+| Propeller Crown of Ascension, human girl<br>`race-human-girl__item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 1024 x 1024, 11.1 KB<br>body.webp: 768 x 768, 61.2 KB | `6ecea0eb1ce4`<br>`b1d0e8432002` |
+| The Original Thinking Cap, human girl<br>`race-human-girl__item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 1024 x 1024, 12.8 KB<br>body.webp: 768 x 768, 61.2 KB | `7003b31b2bba`<br>`b1d0e8432002` |
+| Cape of the Overachiever, human girl<br>`race-human-girl__item-cape-of-the-overachiever` | Waiting for Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 6.0 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 30.6 KB | `0fcfab00d707`<br>`6f550b4dabd3` |
+| Cape of Unnecessary Flourish, human girl<br>`race-human-girl__item-cape-of-unnecessary-flourish` | Waiting for Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 5.7 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 36.5 KB | `d4c59bcf63f3`<br>`c737fe9d8fab` |
 
 ## Collectible repaints
 

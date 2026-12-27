@@ -3,7 +3,7 @@
  "counts": {
   "Fitted paintings": {
    "approved": 40,
-   "pending": 0,
+   "pending": 8,
    "rejected": 0,
    "unfinished": 0
   },
@@ -45,7 +45,7 @@
   },
   "All": {
    "approved": 132,
-   "pending": 0,
+   "pending": 8,
    "rejected": 0,
    "unfinished": 22
   }
@@ -1009,6 +1009,138 @@
   },
   {
    "group": "Fitted paintings",
+   "id": "race-human-girl__item-crown-of-temporary-royalty",
+   "what": "Crown of Temporary Royalty, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-crown-of-temporary-royalty.webp",
+     "kb": 9.4,
+     "size": "1024 x 1024",
+     "sha256": "c35b1192ee8e755eb14024db89f60ff9569a61ee1e4c3ca1962e0aa55edc259d"
+    },
+    {
+     "file": "equipped/race-human-girl/body.webp",
+     "kb": 61.2,
+     "size": "768 x 768",
+     "sha256": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-wizard-hat-of-questionable-origin",
+   "what": "Wizard Hat of Questionable Origin, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 10.1,
+     "size": "1024 x 1024",
+     "sha256": "0a3127d6a685712c8d0cc882721f596b21cf5fd4bd82cb12e18f19d3fbe98e00"
+    },
+    {
+     "file": "equipped/race-human-girl/body.webp",
+     "kb": 61.2,
+     "size": "768 x 768",
+     "sha256": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-pirate-hat-of-legal-sailing",
+   "what": "Pirate Hat of Fully Legal Sailing, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 9.4,
+     "size": "1024 x 1024",
+     "sha256": "697d5288e8e74aac34691501f7a13d640da21d1d3e47c082474136ffa17fa5df"
+    },
+    {
+     "file": "equipped/race-human-girl/body.webp",
+     "kb": 61.2,
+     "size": "768 x 768",
+     "sha256": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-top-hat-of-corporate-formality",
+   "what": "Top Hat of Corporate Formality, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-top-hat-of-corporate-formality.webp",
+     "kb": 7.1,
+     "size": "1024 x 1024",
+     "sha256": "30743b59580e10d1ee556f93ff4f383113c4b29728d0be25a8ae304c4c0485c0"
+    },
+    {
+     "file": "equipped/race-human-girl/body.webp",
+     "kb": 61.2,
+     "size": "768 x 768",
+     "sha256": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-propeller-crown-of-ascension",
+   "what": "Propeller Crown of Ascension, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-propeller-crown-of-ascension.webp",
+     "kb": 11.1,
+     "size": "1024 x 1024",
+     "sha256": "6ecea0eb1ce4141d21a1cd47724eb4e830e1dbe1c9b39e8322d2db5dddfb7bd6"
+    },
+    {
+     "file": "equipped/race-human-girl/body.webp",
+     "kb": 61.2,
+     "size": "768 x 768",
+     "sha256": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-the-thinking-cap",
+   "what": "The Original Thinking Cap, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-the-thinking-cap.webp",
+     "kb": 12.8,
+     "size": "1024 x 1024",
+     "sha256": "7003b31b2bba6db3bc5d941b3ec913ae877174501ab7d839a7ac0b6d3a5c7fd5"
+    },
+    {
+     "file": "equipped/race-human-girl/body.webp",
+     "kb": 61.2,
+     "size": "768 x 768",
+     "sha256": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
    "id": "race-human-boy__item-cape-of-the-overachiever",
    "what": "Cape of the Overachiever, human boy",
    "state": "approved",
@@ -1180,6 +1312,50 @@
      "kb": 41.5,
      "size": "1024 x 1024",
      "sha256": "4c442e0349bd896376c33987498908be87a11211e4468751a4f1cfcb718f76ce"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-cape-of-the-overachiever",
+   "what": "Cape of the Overachiever, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-cape-of-the-overachiever.webp",
+     "kb": 6.0,
+     "size": "1024 x 1024",
+     "sha256": "0fcfab00d7077e1aba28b40b3e0da744489eb55b4fcc1c4a57021764475a7bd8"
+    },
+    {
+     "file": "equipped/race-human-girl/item-cape-of-the-overachiever-back.webp",
+     "kb": 30.6,
+     "size": "1024 x 1024",
+     "sha256": "6f550b4dabd34bebcfbab05571cedf3d46121291c6f2bb711e65d3bec0951b9c"
+    }
+   ]
+  },
+  {
+   "group": "Fitted paintings",
+   "id": "race-human-girl__item-cape-of-unnecessary-flourish",
+   "what": "Cape of Unnecessary Flourish, human girl",
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [],
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-cape-of-unnecessary-flourish.webp",
+     "kb": 5.7,
+     "size": "1024 x 1024",
+     "sha256": "d4c59bcf63f3d252c7a5c0f88ccd1abe6477890ba058a2b12f123cc4dd07a9b7"
+    },
+    {
+     "file": "equipped/race-human-girl/item-cape-of-unnecessary-flourish-back.webp",
+     "kb": 36.5,
+     "size": "1024 x 1024",
+     "sha256": "c737fe9d8fabe9c2f1bd20e89f0f53ef64c5af3831676aab5a90ee19c3f749ce"
     }
    ]
   },

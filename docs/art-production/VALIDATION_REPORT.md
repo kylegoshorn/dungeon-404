@@ -1,13 +1,13 @@
 # Asset validation report
 <!-- Written by scripts/premium/validation-report.py. Run it again after each import. -->
 
-**87 genuine paintings passed the importer.** 87 are approved by Kyle, 0 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
+**95 genuine paintings passed the importer.** 87 are approved by Kyle, 8 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
 
-**Files:** 321 prepared files compared with the checksums that the importer stored: all match.
+**Files:** 353 prepared files compared with the checksums that the importer stored: all match.
 
 **Notes of the importer:** none.
 
-## Fitted paintings: 40
+## Fitted paintings: 48
 
 | Painting | Result | State | SHA-256 of the delivered picture |
 |---|---|---|---|
@@ -43,6 +43,12 @@
 | Viking Helmet of Indoor Voice, robot girl | PASS | Approved by Kyle | `096bd5a02e573adaa31832e1fc031c6017b2298402810352440d8942074a9ddc` |
 | Viking Helmet of Indoor Voice, raccoonfolk girl | PASS | Approved by Kyle | `450dbf316ee85d3227d44bac8bafb728294fc8dedc26e8d0e8aa989b6fa6392b` |
 | Viking Helmet of Indoor Voice, slime girl | PASS | Approved by Kyle | `a380c59ba46ced6924c0376bffa175007588c4c9f480a58e895ee714f3719ff6` |
+| Crown of Temporary Royalty, human girl | PASS | Waiting for Kyle | `ccd5e635d19ad5bd4cb97b44af0bf3424515a9ab1bd1a0d53b7ec035fe6d0e65` |
+| Wizard Hat of Questionable Origin, human girl | PASS | Waiting for Kyle | `8ca1bf149677f30cb983a5b4ae0a16d1ae24db3e47b44133efb1a2f842131eec` |
+| Pirate Hat of Fully Legal Sailing, human girl | PASS | Waiting for Kyle | `999927b8d7055ba082821c848d000234ed96fb616a34c018d36d447017c1ca00` |
+| Top Hat of Corporate Formality, human girl | PASS | Waiting for Kyle | `ca585fd994524dd79aae7539be6b5a4610c66d9bfd2fbd073f3fbf5eb09b2460` |
+| Propeller Crown of Ascension, human girl | PASS | Waiting for Kyle | `71cecb0619d7443e9f9bce2199995f132e6bfbe7e446eed7006311d79c1c09dd` |
+| The Original Thinking Cap, human girl | PASS | Waiting for Kyle | `7462f27c8257077636a88c3a9b901f10b7170ff4383f44c98b4d366863040a11` |
 | Cape of the Overachiever, human boy | PASS | Approved by Kyle | `2c0e7ced83ced08644e5131d6c8e250d54d394d94995d32d2e69e37121362df8` |
 | Cape of the Overachiever, robot boy | PASS | Approved by Kyle | `0b89473a067b0449d49401a9d4ff1d4810145cdd42d3f71110a3c120ff905689` |
 | Cape of the Overachiever, raccoonfolk boy | PASS | Approved by Kyle | `d0cb949bf4b513be277d39e5a7472dd75ea12e0508c7181ea3a85eb83716bc05` |
@@ -51,6 +57,8 @@
 | Cape of Unnecessary Flourish, robot boy | PASS | Approved by Kyle | `9f20b5a7631fa9207fcd3151818db27a4df58499e840ba8130c9a05030f2e196` |
 | Cape of Unnecessary Flourish, raccoonfolk boy | PASS | Approved by Kyle | `f1737602ecedb96bd14faaa7ceff8aec3b1608fff36dc641e2c7ea654f6d648b` |
 | Cape of Unnecessary Flourish, slime boy | PASS | Approved by Kyle | `1068162801032f11cb0e0386d9be53231ca53583ebcc1281d69f9398673cddf0` |
+| Cape of the Overachiever, human girl | PASS | Waiting for Kyle | `66ca1bf27625dac3e62b3929a2b9f8f60ab1b74a083e8a7cc81acb099ffb9270` |
+| Cape of Unnecessary Flourish, human girl | PASS | Waiting for Kyle | `cba48481d2491e951f7ed6af7a481ed731716a76d8f46ae8e5b0158a064ca1f8` |
 
 ## Seasonal paintings (hidden): 35
 
