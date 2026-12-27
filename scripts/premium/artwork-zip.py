@@ -31,7 +31,7 @@ Every picture here is newly painted. Nothing here is in the game, and nothing wa
 | 3-seasons-hidden: six items and one wide scene for each season, not switched on | {n['3-seasons-hidden']} | {c['Seasonal artwork']['approved']} | {c['Seasonal artwork']['pending']} |
 | 4-wide-backgrounds: optional, the game cannot show them yet | {n['4-wide-backgrounds']} | {c['Wide backgrounds (optional)']['approved']} | {c['Wide backgrounds (optional)']['pending']} |
 
-**Waiting for Kyle:** the two paintings in `1-fitted-paintings/waiting`. Before and after: `boards/corrections/final-two.jpg`. The boards for batches 0 and 4 show these two as they were before the correction.
+**All of these designs are approved by Kyle, as pictures only.** The two last corrections, before and after: `boards/corrections/final-two.jpg`. The boards for batches 0 and 4 show these two as they were before the correction.
 
 **Then look at the folder `boards`.** It shows each new picture beside today's or beside its design, and in `boards/worn-together` several pieces on one character.
 

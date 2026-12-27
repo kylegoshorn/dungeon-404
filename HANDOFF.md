@@ -14,7 +14,10 @@
 
 ## Still open
 1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/INTEGRATION_PLAN.md`, section "On a real iPad, before any release".
-2. **Before step B: buttons in narrow windows.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler. One line solves it, but it was not part of the order, so it is not built in. Kyle decides.
+2. **Before step B: buttons in narrow windows.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler.
+3. **Before step B: while a hat is loading.** Until it arrives, the head looks cut flat.
+
+Points 2 and 3 were found on December 27 and are not corrected, because they were not part of the order. Kyle decides. Details: `docs/art-marathon/ACCEPTANCE.md`, section 5.
 
 ## Tests
 @@HANDOFFTESTS@@

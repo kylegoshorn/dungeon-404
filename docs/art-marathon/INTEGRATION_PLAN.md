@@ -9,7 +9,7 @@ Every file that a step adds or replaces is listed with its SHA-256 before and af
 |---|---|---|---:|---|
 | **C. Portraits and auras** | 2 clean portraits, 5 lighter auras | 9 replaced | 0.7 MB, **0.5 MB less than today** | Ready, all approved |
 | **A. Collectibles** | 21 repaints, 17 cut closer | 55 replaced, 19 new small copies, 1 list | 3.1 MB | Ready, all approved |
-| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.1 MB | All approved. **Correct the narrow windows first,** see below |
+| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.1 MB | All approved. **Two points first,** see below |
 | **D. Wide backgrounds** | 12 pictures | 12 new | 1.4 MB | Approved, but the game cannot show them. Needs a separate order |
 | **E. Seasons** | 30 paintings, 5 wide scenes | 30 replaced, 35 new | 4.3 MB | Approved as pictures. All seasons stay hidden |
 
@@ -67,7 +67,7 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 | B | My Crawler and Inventory with hat and cape. Change the hat ten times. Turn the iPad each time |
 | B | A Slime with the Thinking Cap, iPad sideways: the tip is whole while the character floats |
 | B | Split View, half and one third: every button on My Crawler can be tapped |
-| All | Reduce Motion on: nothing moves. Weak Wi-Fi: no empty character |
+| All | Reduce Motion on: nothing moves. Weak Wi-Fi: no empty character, and no head without its hat |
 
 ## Things to know before each step
 **A. Collectibles**
@@ -78,7 +78,7 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 **B. Fitted equipment**
 - It needs the CSS rule that keeps worn pieces at their size ([evidence](ACCEPTANCE.md#the-one-css-rule)).
 - It also needs the second CSS rule, for the Slime's three tall hats ([evidence](ACCEPTANCE.md#4-the-tall-slime-hats)). Both rules are on this branch, and both do nothing as long as no fitted piece is in the game.
-- **Before the release of step B: buttons in narrow windows.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler. One line solves it, but it is not built in and needs Kyle's yes ([details](ACCEPTANCE.md#narrow-windows)).
+- **Two points have to be solved before the release of step B.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler. And while a hat is still loading, the head looks cut flat. Neither is corrected, both need Kyle's yes ([details](ACCEPTANCE.md#step-b)).
 - Hats exist for four characters (Human, Robot, Raccoonfolk, Slime). Everyone else sees the round badge, as today.
 - If a picture does not load, the whole original portrait and the badge come back.
 

@@ -51,7 +51,7 @@ Six fictional students, one for each rarity, went through the real app. Every pa
 | Finding | Meaning |
 |---|---|
 | The tip of three Slime hats was cut off on My Crawler with the iPad sideways | **Corrected on December 27,** see [section 4](#4-the-tall-slime-hats) |
-| **In narrow windows a fitted piece covers buttons** | Not corrected, see [below](#narrow-windows) |
+| **In narrow windows a fitted piece covers buttons. While a hat loads, the head looks cut flat** | Not corrected, see [section 5](#step-b) |
 | **Leaderboards have no portraits** | They show rank, gamer tag, level and XP. So there is nothing to replace. Portraits would be a new feature of a classroom page |
 | The small portrait at the top of every page never shows equipment | The same today. It uses the approved portrait |
 | Auras and platforms are switched off in the live game | They are on in this preview only. Teacher > Collections decides |
@@ -78,10 +78,24 @@ The rule stands in `src/app/crawler/cinematic.css`. It works only in landscape a
 
 **More than the 30 pixels of the first trial,** because that trial measured a character that stands still. On the page it floats up and down by 6 pixels, and 30 would still have cut 1 to 2 pixels at the top. The Viking helmet of the Slime girl is included for the same reason.
 
-@@HATS@@
+**Checked with 12 fictional students at 27 window sizes in Chromium, WebKit 26.6 and WebKit 18.4: 972 views, 0 problems.** Each view was measured with and without the rule.
 
-<a id="narrow-windows"></a>
-## 5. Found, not corrected: narrow windows
+| Kyle's condition | Result |
+|---|---|
+| The entire hat is visible | Yes, at every landscape size, also at the highest point of the movement. Least room above the hat: 8 pixels (Thinking Cap, Pirate Hat), 6 (Viking helmet, boy), 11 (girl). Before, 31 pixels of the two tall hats were missing at the worst size |
+| Size and alignment of the character stay the same | Same size, same distance from the left. The character moves down together with the scene. Pedestal, companion and class medallion follow by at most 1, 3 and 6 pixels |
+| No scrolling and no unwanted empty space | The page never scrolls sideways. It scrolled down before and still does, by at most 40 pixels more. The room is added only where it is missing: nothing changes at 1024 x 768, 1366 x 1024 and 1376 x 1032 |
+| Characters without equipment stay the same | 0 elements move. The same holds for the wizard hat, for badges, and for these three hats on other characters |
+| Portrait and landscape | In portrait, 0 elements move |
+| Other classroom pages | 57 student and teacher pages in each direction and browser: only My Crawler in landscape changes, and only for the student with the hat |
+
+**One detail for step B:** the rule needs `:has()`, which Safari knows since version 15.4. An older iPad would show the hat as before, with its tip cut off.
+
+<a id="narrow-windows"></a><a id="step-b"></a>
+## 5. Found, not corrected: two points for step B
+**Nobody is affected today,** because no fitted piece is in the game. Neither is corrected, because Kyle's order covered only the landscape correction. Both have to be solved before step B is released.
+
+### Buttons in narrow windows
 In windows **up to 700 pixels wide**, My Crawler puts the character below the text and buttons. The picture of a fitted piece is larger than the piece itself, and its transparent part lies over the three buttons above the character.
 
 | Window | What happens with any fitted hat or cape |
@@ -90,7 +104,12 @@ In windows **up to 700 pixels wide**, My Crawler puts the character below the te
 | 375, 507 and 678 pixels wide (iPad Split View, phones) | "Customize" cannot be tapped. "Race, class and look" and "Allocate Stat Points" are covered partly or completely. The Slime's tall hats also cover them visibly |
 | A character without fitted pieces | Nothing is covered |
 
-**Nobody is affected today,** because no fitted piece is in the game. It has to be solved before step B is released. One line does it: `.cst .cst-item { pointer-events: none; }`. It was tried on the open page, and the button worked again. The visible overlap of about 45 pixels would need a little more room as well. Neither is built in: Kyle's order covered the landscape correction only.
+**A likely solution:** `.cst .cst-item { pointer-events: none; }`. It was tried on the open page, and the button worked again. The visible overlap of about 45 pixels would need a little more room as well.
+
+### While a hat is loading
+**[Pictures](slime-hats/while-loading.jpg).** Body and hat are two pictures. The body has no hair where the hat covers it. If the body arrives first, the head looks cut flat until the hat is there: on a fast connection for a moment, on weak Wi-Fi longer. Found on December 27 by delaying only the hat by 4 seconds, in Chromium.
+
+If the hat does not arrive at all, the stage already shows the normal portrait with a badge. Only the waiting time is open. **A likely solution, not tried:** show the normal portrait until all fitted pictures are ready.
 
 ## How to repeat it
 ```bash

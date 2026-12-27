@@ -10,7 +10,7 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 | What | Pictures | State |
 |---|---:|---|
 | **Approved as designs** | **132** | All of them. Waiting: 0. Rejected: 0 |
-| Of these, ready for a controlled integration: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. **Step B has one open point,** see below |
+| Of these, ready for a controlled integration: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. **Step B has two open points,** see below |
 | Of these, wide backgrounds: step D | 12 | Optional. The game cannot show them. It needs a page change first, as an order of its own |
 | Of these, season artwork: step E | 35 | Hidden. No season is switched on, and no season has items |
 
@@ -22,7 +22,10 @@ An approval is about the picture only. It allows no step into the game, no merge
 | Open | What it means |
 |---|---|
 | **Physical iPad** | Nobody has looked at this artwork on a real iPad. The checklist is in the [integration plan](INTEGRATION_PLAN.md#on-a-real-ipad) |
-| **Step B in narrow windows** | In windows up to 700 pixels wide (iPad Split View, phones) a fitted piece covers the buttons above the character, and "Customize" cannot be tapped. Full-size iPads are fine. Found on December 27, **not corrected, because it was not part of the order**. [Details](ACCEPTANCE.md#narrow-windows) |
+| **Step B: buttons in narrow windows** | In windows up to 700 pixels wide (iPad Split View, phones) a fitted piece covers the buttons above the character, and "Customize" cannot be tapped. Full-size iPads are fine |
+| **Step B: while a hat is loading** | Until the hat arrives, the head looks cut flat. On weak Wi-Fi this can last longer than a moment |
+
+Both points of step B were found on December 27. **They are not corrected, because they were not part of the order.** They have to be solved before step B is released. [Details](ACCEPTANCE.md#step-b)
 
 ## Checked together, ready for a decision
 | Document | In short |
@@ -136,6 +139,6 @@ The scripts and prompts are in `scripts/premium/paint`. SDXL is published under 
 
 What is left are the steps of the [integration plan](INTEGRATION_PLAN.md), only when Kyle asks for them.
 
-Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
+The [original queue](../art-production/QUEUE.md) shows the plan before the work began. Its states are out of date.
 
 @@TESTS@@
