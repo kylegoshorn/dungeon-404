@@ -48,8 +48,8 @@ if what == 'lanyard':
     for x, z, r in ((-1.15, -.10, .05), (1.30, .28, .06), (-1.30, -1.55, .045), (1.32, -.95, .05), (-.72, .10, .032), (.95, -.18, .035), (1.18, -1.98, .035)): star(Vector((x, -.3, z)), Vector((0, -1, 0)), r, LIGHT, 4, .20, .01)
     at, scale, cam_el = Vector((0, 0, .08)), 4.35, 2
 elif what == 'pencil':
-    def lacq(nt, b, tc): coat(nt, b, tc)
-    BODY = mat('body', (.20, .045, .005), .25, .34, (.42, .13, .012), .05, 3.2, extra=lacq); WOOD = mat('wood', (.42, .22, .10), 0, .55, (.70, .44, .23), .35, 7); TIP = mat('tip', (1, .62, .16), .2, .2, emit=2.6); PINK = mat('pink', (.55, .075, .12), 0, .48, (.74, .16, .20), .12, 9); S = 144; x0, x1 = -2.10, 1.32
+    def lacq(nt, b, tc): coat(nt, b, tc); b.inputs['Coat Weight'].default_value = .25
+    BODY = mat('body', (.42, .150, .001), .10, .50, (.58, .235, .002), .10, 3.2, extra=lacq); WOOD = mat('wood', (.46, .25, .075), 0, .62, (.74, .47, .17), .35, 7); TIP = mat('tip', (1, .62, .16), .2, .2, emit=2.6); PINK = mat('pink', (.55, .075, .12), 0, .48, (.74, .16, .20), .12, 9); S = 144; x0, x1 = -2.10, 1.32
     def hexr(q): a = (q + math.pi / 6) % (math.pi / 3) - math.pi / 6; return .40 * math.cos(math.pi / 6) / math.cos(a) * (1 - .025 * (abs(a) / (math.pi / 6)) ** 8)
     xs = [x0 + (x1 - x0) * (i / 260) for i in range(261)]; vs = []; kind = []
     for i, x in enumerate(xs):
@@ -76,7 +76,7 @@ elif what == 'pencil':
         if o is not root and o.parent is None: bpy.context.view_layer.update(); o.parent = root
     root.rotation_euler = (0, math.radians(-47), 0); at, scale, cam_el = Vector((-.05, 0, -.03)), 4.30, 0
 elif what == 'toaster':
-    STEEL = mat('steel', (.30, .165, .085), .92, .26, (.52, .30, .15), .10, 4); INK = mat('ink', (.004, .005, .045), 0, .6, (.022, .008, .11), 0, 2.2); HOT = mat('hot', (1, .36, .05), emit=3.4); TOAST = mat('toast', (.42, .19, .06), 0, .75, (.72, .42, .17), .5, 13); CRUST = mat('crust', (.17, .055, .015), 0, .7, (.28, .10, .03), .4, 14); STEELD = mat('steeld', (.07, .045, .05), .8, .35); W_, D_, H_ = 2.25, 1.20, 1.45
+    STEEL = mat('steel', (.17, .30, .58), .94, .27, (.30, .46, .80), .10, 4); INK = mat('ink', (.004, .005, .045), 0, .6, (.022, .008, .11), 0, 2.2); HOT = mat('hot', (1, .36, .05), emit=3.4); TOAST = mat('toast', (.40, .16, .010), 0, .8, (.70, .36, .035), .5, 13); CRUST = mat('crust', (.15, .040, .004), 0, .75, (.26, .085, .010), .4, 14); STEELD = mat('steeld', (.02, .035, .08), .8, .35); W_, D_, H_ = 2.25, 1.20, 1.45
     bpy.ops.mesh.primitive_cube_add(size=1); b = bpy.context.object; b.scale = (W_, D_, H_); bpy.ops.object.transform_apply(scale=True); b.data.materials.append(STEEL); q = b.modifiers.new('b', 'BEVEL'); q.width = .27; q.segments = 12; b.data.polygons.foreach_set('use_smooth', [True] * 6); objs = [b]
     def skirt(z, g, r, m): return ring([(x, y, z) for x, y in rr(W_ + g, D_ + g, .27 + g / 2, 12)], r, m, 14)
     objs += [skirt(-H_ / 2 + .20, .02, .045, RICH), skirt(-H_ / 2 + .11, -.02, .075, STEELD), skirt(-H_ / 2 + .02, -.02, .040, RICH)]
