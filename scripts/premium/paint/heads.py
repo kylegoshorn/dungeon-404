@@ -12,6 +12,8 @@ POSE = {
  'slime':     dict(cx=377, cy=126,   rx=117,  ry=.98, yaw=30, roll=-19,   n=2.05, top=.26, tall=.80, crop=(120, -215, 500)),
  'slimeg':    dict(cx=386, cy=124,   rx=112,  ry=.98, yaw=30, roll=-17,   n=2.05, top=.26, tall=.80, crop=(130, -215, 500)),
 }
+# portrait pixels that a hat sits higher than the opening, so that its brim stays clear of the face
+LIFT = {('wizard', 'robot'): 4, ('wizard', 'robotg'): 4, ('cap', 'robot'): 9, ('cap', 'human'): 10, ('cap', 'raccoon'): 1}
 # portrait, square of the 1024 canvas that is painted at 1024 px (portrait pixels x, y, width)
 REGION = {'human': ('race-human-boy', (243, -112, 320)), 'robot': ('race-robot-boy', (226, -122, 320)), 'raccoon': ('race-raccoonfolk-boy', (214, -92, 330)), 'slime': ('race-slime-boy', (150, -168, 440)),
           'humang': ('race-human-girl', (240, -115, 320)), 'robotg': ('race-robot-girl', (232, -122, 320)), 'raccoong': ('race-raccoonfolk-girl', (226, -112, 340)), 'slimeg': ('race-slime-girl', (150, -168, 440))}

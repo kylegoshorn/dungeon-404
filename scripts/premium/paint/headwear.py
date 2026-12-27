@@ -2,7 +2,7 @@
 Usage: python headwear.py <crown|propeller|wizard|tophat|pirate|cap> <head> <out.png> [scale] [samples]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b3d import *
-from heads import POSE
+from heads import POSE, LIFT
 item, who, out = sys.argv[1:4]; SC = float(sys.argv[4]) if len(sys.argv) > 4 else 3; SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 64
 C = dict(POSE[who]); C.update(yaw=3) if (item, who) == ('propeller', 'item') else None   # the treasure faces us, as on today's picture
 n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
@@ -99,7 +99,7 @@ elif item == 'wizard':   # today's hat: heavy violet velvet in deep folds, steel
     for z, q, r in ((.178, -.12, .150), (.330, .16, .125), (.255, -1.10, .07), (.300, .85, .06), (.435, .45, .05), (.150, 1.15, .06)): p, d = at_(z, q, .030); star(p, d, r, STITCH, 4, .28, .026); star(p + d * .018, d, r * .50, VELVET, 4, .32, .018)
 elif item == 'cap':   # The Original Thinking Cap: the treasure itself, scaled until its band fits the head
     import thinking_cap
-    grow = 1.13; tall = 1.0 if TALL == 1 else .92; bpy.context.view_layer.update()
+    grow, tall = (1.13, 1.0) if TALL == 1 else (1.05, .95); next(n for n in thinking_cap.VELVET.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Sheen Weight'].default_value = .26; bpy.context.view_layer.update()
     for o in list(scn.objects): o.matrix_world = Matrix.Diagonal((grow, grow * .98, grow * tall, 1)) @ o.matrix_world
     bpy.context.view_layer.update()
 elif item == 'tophat':
@@ -149,4 +149,4 @@ light((-3.4, -2.8, 2.9), 2.2, 250, (1, .68, .30), at); light((1.2, -5.0, 1.2), 4
 if item in ('crown', 'propeller'): light((-.8, -5.5, -1.6), 6.5, 330, (1, .80, .50), at); light((-4.5, -4.5, .4), 3.5, 120, (1, .86, .60), at)   # gold needs something bright to mirror
 if item == 'propeller': light((.5, 1.6, 5.4), 5.0, 190, (1, .82, .50), at)   # and the blades look up
 light((1.2, -5.0, 1.2), 4.5, 1, (1, .82, .66), at); light((3.3, 2.0, 1.0), 1.6, 270, (.50, .25, 1), at); light((2.9, -.8, -1.0), 1.3, 42, (.52, .28, 1), at); light((-3.0, 2.8, 1.4), 1.5, 130, (1, .55, .16), at); light((-.6, -1.4, 4.6), 1.6, 60, (1, .86, .66), at)
-r = C['rx']; x, y, w = C['crop']; ox, oy = C['cx'], C['cy'] - (4 if item in ('wizard', 'cap') and who.startswith('robot') else 0); cen = Vector(((x + w / 2 - ox) / r, 0, -(y + w / 2 - oy) / r)); render(out, int(w * SC), int(w * SC), cen, 0, w / r, SPP)
+r = C['rx']; x, y, w = C['crop']; ox, oy = C['cx'], C['cy'] - LIFT.get((item, who), 0); cen = Vector(((x + w / 2 - ox) / r, 0, -(y + w / 2 - oy) / r)); render(out, int(w * SC), int(w * SC), cen, 0, w / r, SPP)
