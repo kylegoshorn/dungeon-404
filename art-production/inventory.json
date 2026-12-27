@@ -21,9 +21,9 @@
   },
   "Seasonal artwork": {
    "approved": 0,
-   "pending": 17,
+   "pending": 22,
    "rejected": 0,
-   "unfinished": 18
+   "unfinished": 13
   },
   "Same painting, moved closer": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 92,
+   "pending": 97,
    "rejected": 0,
-   "unfinished": 55
+   "unfinished": 50
   }
  },
  "rows": [
@@ -1482,10 +1482,17 @@
    "group": "Seasonal artwork",
    "id": "season-tube-light-frame",
    "what": "season-tube-light-frame",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-tube-light-frame.webp",
+     "kb": 99.0,
+     "size": "768 x 768",
+     "sha256": "d2315a0f6ada373178bc4d9a1d522f497d8cd0ed95a7fc189c088471e8f385ad"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1516,10 +1523,17 @@
    "group": "Seasonal artwork",
    "id": "season-snowflake-mantle",
    "what": "season-snowflake-mantle",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-snowflake-mantle.webp",
+     "kb": 80.4,
+     "size": "768 x 768",
+     "sha256": "dec125e368ec7d7c9b4048f0738e568b1c3dd5ffff5028d464afaf75c394bb48"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1541,28 +1555,49 @@
    "group": "Seasonal artwork",
    "id": "season-heart-of-the-glacier",
    "what": "season-heart-of-the-glacier",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-heart-of-the-glacier.webp",
+     "kb": 114.4,
+     "size": "768 x 768",
+     "sha256": "8b1a3b63f085b7a6c7ac3dbcf12b966918c49c69951844634ab8b234c6a408d0"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
    "id": "season-frost-scanner",
    "what": "season-frost-scanner",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-frost-scanner.webp",
+     "kb": 58.3,
+     "size": "768 x 768",
+     "sha256": "7e09ecc71ed2efa7b5f4c2133d84e0056a2e764eff929f0279a80e038ec23367"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
    "id": "season-frame-hexagon-shield",
    "what": "season-frame-hexagon-shield",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-frame-hexagon-shield.webp",
+     "kb": 63.9,
+     "size": "768 x 768",
+     "sha256": "552ed547d81be08542880d52ebb1454878d1447ac7d755fd51f043c3c725e5f0"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
