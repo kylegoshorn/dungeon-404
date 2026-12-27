@@ -8,11 +8,11 @@
 | Fitted paintings | 3 | 37 | 0 | 0 | 40 |
 | Collectible repaints | 4 | 14 | 0 | 25 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
-| Seasonal artwork | 0 | 12 | 0 | 23 | 35 |
+| Seasonal artwork | 0 | 17 | 0 | 18 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **87** | **0** | **60** | **154** |
+| **All** | **7** | **92** | **0** | **55** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -132,24 +132,24 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 
 | Picture | State | Kind | Files | SHA-256 (start) |
 |---|---|---|---|---|
-| season-rackmount-helm<br>`season-rackmount-helm` | Waiting for Kyle | Genuine painting | season-rackmount-helm.webp: 768 x 768, 58.9 KB | `6dc6a4d3c1df` |
-| season-wings-cable-loom<br>`season-wings-cable-loom` | Waiting for Kyle | Genuine painting | season-wings-cable-loom.webp: 768 x 768, 95.0 KB | `866808c4a475` |
-| season-comp-rust-hound<br>`season-comp-rust-hound` | Waiting for Kyle | Genuine painting | season-comp-rust-hound.webp: 768 x 768, 92.7 KB | `8a6281a5d9b3` |
-| season-last-backup<br>`season-last-backup` | Waiting for Kyle | Genuine painting | season-last-backup.webp: 768 x 768, 65.9 KB | `f9335a5230cf` |
-| season-holo-visor<br>`season-holo-visor` | Waiting for Kyle | Genuine painting | season-holo-visor.webp: 768 x 768, 70.1 KB | `85a08db1aa03` |
-| season-comp-pixel-fox<br>`season-comp-pixel-fox` | Waiting for Kyle | Genuine painting | season-comp-pixel-fox.webp: 768 x 768, 133.1 KB | `d46827d51f7d` |
-| season-icicle-crown<br>`season-icicle-crown` | Waiting for Kyle | Genuine painting | season-icicle-crown.webp: 768 x 768, 101.3 KB | `82521d41b87d` |
-| season-comp-crystal-owl<br>`season-comp-crystal-owl` | Waiting for Kyle | Genuine painting | season-comp-crystal-owl.webp: 768 x 768, 68.3 KB | `da1f0ad56157` |
-| season-dragonsmith-helm<br>`season-dragonsmith-helm` | Waiting for Kyle | Genuine painting | season-dragonsmith-helm.webp: 768 x 768, 66.9 KB | `cef0d5d229c6` |
-| season-comp-cinder-drake<br>`season-comp-cinder-drake` | Waiting for Kyle | Genuine painting | season-comp-cinder-drake.webp: 768 x 768, 73.7 KB | `29d146b0dd9c` |
-| season-comp-star-jelly<br>`season-comp-star-jelly` | Waiting for Kyle | Genuine painting | season-comp-star-jelly.webp: 768 x 768, 129.0 KB | `8a51e21deb77` |
-| season-astrolabe-key<br>`season-astrolabe-key` | Waiting for Kyle | Genuine painting | season-astrolabe-key.webp: 768 x 768, 80.7 KB | `1a2a826c16b8` |
-| season-maintenance-lantern<br>`season-maintenance-lantern` | Unfinished | Guide and prompt | – | – |
-| season-breaker-panel-frame<br>`season-breaker-panel-frame` | Unfinished | Guide and prompt | – | – |
+| season-rackmount-helm<br>`season-rackmount-helm` | Waiting for Kyle | Genuine painting | season-rackmount-helm.webp: 768 x 768, 59.0 KB | `f0869198b500` |
+| season-wings-cable-loom<br>`season-wings-cable-loom` | Waiting for Kyle | Genuine painting | season-wings-cable-loom.webp: 768 x 768, 94.9 KB | `89e638d4e93c` |
+| season-comp-rust-hound<br>`season-comp-rust-hound` | Waiting for Kyle | Genuine painting | season-comp-rust-hound.webp: 768 x 768, 92.8 KB | `d1d5a29d1581` |
+| season-last-backup<br>`season-last-backup` | Waiting for Kyle | Genuine painting | season-last-backup.webp: 768 x 768, 65.9 KB | `25cdbfd9d877` |
+| season-maintenance-lantern<br>`season-maintenance-lantern` | Waiting for Kyle | Genuine painting | season-maintenance-lantern.webp: 768 x 768, 39.2 KB | `cd36286c9574` |
+| season-breaker-panel-frame<br>`season-breaker-panel-frame` | Waiting for Kyle | Genuine painting | season-breaker-panel-frame.webp: 768 x 768, 54.3 KB | `13f58dec6fc0` |
+| season-holo-visor<br>`season-holo-visor` | Waiting for Kyle | Genuine painting | season-holo-visor.webp: 768 x 768, 70.2 KB | `bd6b9c5239b4` |
+| season-light-trail-wings<br>`season-light-trail-wings` | Waiting for Kyle | Genuine painting | season-light-trail-wings.webp: 768 x 768, 116.5 KB | `c2eef7184cba` |
+| season-comp-pixel-fox<br>`season-comp-pixel-fox` | Waiting for Kyle | Genuine painting | season-comp-pixel-fox.webp: 768 x 768, 133.0 KB | `69c0827a8f44` |
+| season-signal-prism<br>`season-signal-prism` | Waiting for Kyle | Genuine painting | season-signal-prism.webp: 768 x 768, 97.3 KB | `f3de94bea881` |
+| season-hologram-projector<br>`season-hologram-projector` | Waiting for Kyle | Genuine painting | season-hologram-projector.webp: 768 x 768, 92.2 KB | `3d9e1ba6dc63` |
+| season-icicle-crown<br>`season-icicle-crown` | Waiting for Kyle | Genuine painting | season-icicle-crown.webp: 768 x 768, 101.4 KB | `c572e1f4a02e` |
+| season-comp-crystal-owl<br>`season-comp-crystal-owl` | Waiting for Kyle | Genuine painting | season-comp-crystal-owl.webp: 768 x 768, 68.2 KB | `3c646728a152` |
+| season-dragonsmith-helm<br>`season-dragonsmith-helm` | Waiting for Kyle | Genuine painting | season-dragonsmith-helm.webp: 768 x 768, 67.0 KB | `79b72c96222a` |
+| season-comp-cinder-drake<br>`season-comp-cinder-drake` | Waiting for Kyle | Genuine painting | season-comp-cinder-drake.webp: 768 x 768, 73.8 KB | `2e7a8c7d5d6c` |
+| season-comp-star-jelly<br>`season-comp-star-jelly` | Waiting for Kyle | Genuine painting | season-comp-star-jelly.webp: 768 x 768, 128.9 KB | `2e9e14d441ce` |
+| season-astrolabe-key<br>`season-astrolabe-key` | Waiting for Kyle | Genuine painting | season-astrolabe-key.webp: 768 x 768, 80.7 KB | `c2020706eef2` |
 | season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Unfinished | Guide and prompt | – | – |
-| season-light-trail-wings<br>`season-light-trail-wings` | Unfinished | Guide and prompt | – | – |
-| season-signal-prism<br>`season-signal-prism` | Unfinished | Guide and prompt | – | – |
-| season-hologram-projector<br>`season-hologram-projector` | Unfinished | Guide and prompt | – | – |
 | season-tube-light-frame<br>`season-tube-light-frame` | Unfinished | Guide and prompt | – | – |
 | season-neon-awakening-wide<br>`season-neon-awakening-wide` | Unfinished | Guide and prompt | – | – |
 | season-snowflake-mantle<br>`season-snowflake-mantle` | Unfinished | Guide and prompt | – | – |

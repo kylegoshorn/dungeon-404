@@ -4,8 +4,9 @@ import sys, importlib.util, os; import numpy as np, cv2
 from PIL import Image, ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('objcut',os.path.join(HERE,'object.py')); O=importlib.util.module_from_spec(sp); sp.loader.exec_module(O); A=os.path.join(HERE,'..','..','..','public','art','crawl','')
 # places where the painter broke a detail: there the small design's own drawing comes back (pixels of the 1024 painting: center, radii)
-BACK={'season-comp-cinder-drake':[(872,650,92,78),(452,466,52,42),(137,452,38,34),(598,750,44,44),(565,645,64,44)],'season-astrolabe-key':[(688,308,255,255,.6)],
- 'season-wings-cable-loom':[(272,432,42,34),(752,432,34,32),(395,640,48,38),(628,640,48,38),(682,612,34,24),(340,612,34,24)],'season-last-backup':[(845,278,44,50),(780,480,48,170),(262,250,62,66),(205,420,44,190),(446,475,82,86),(692,272,32,32),(690,885,34,34),(787,322,24,24)],'season-comp-crystal-owl':[(300,765,72,62),(368,848,120,56),(552,872,104,66)],'season-comp-pixel-fox':[(222,420,48,52),(372,425,78,50),(787,168,24,24)],'season-dragonsmith-helm':[(505,712,46,66),(737,565,72,92)],'season-comp-rust-hound':[(490,172,42,56),(428,428,92,50),(702,622,52,80)],'season-rackmount-helm':[(790,770,72,105)]}
+BACK={'season-signal-prism':[(435,455,46,52),(690,385,96,78)],'season-hologram-projector':[(705,780,76,66),(785,715,46,66),(340,775,78,66),(595,860,26,26),(420,892,28,28)],
+ 'season-comp-cinder-drake':[(872,650,92,78),(452,466,52,42),(137,452,38,34),(598,750,44,44),(565,645,64,44)],'season-astrolabe-key':[(688,308,255,255,.6)],
+ 'season-wings-cable-loom':[(350,520,54,78),(676,520,54,78),(272,432,42,34),(752,432,34,32),(395,640,48,38),(628,640,48,38),(682,612,34,24),(340,612,34,24)],'season-last-backup':[(845,278,44,50),(780,480,48,170),(262,250,62,66),(205,420,44,190),(446,475,82,86),(692,272,32,32),(690,885,34,34),(787,322,24,24)],'season-comp-crystal-owl':[(300,765,72,62),(368,848,120,56),(552,872,104,66)],'season-comp-pixel-fox':[(222,420,48,52),(372,425,78,50),(787,168,24,24)],'season-dragonsmith-helm':[(505,712,46,66),(737,565,72,92)],'season-comp-rust-hound':[(490,172,42,56),(428,428,92,50),(702,622,52,80)],'season-rackmount-helm':[(790,770,72,105)]}
 HALO={'season-icicle-crown':(196,224,244)}
 # pieces with a drawn outline that the painter lost: shape and outline come from the approved design, the surface inside from the painting (width of the kept line in pixels, usually 6; 0: the painting decides its own edge)
 RIM={'season-astrolabe-key':7,'season-wings-cable-loom':7,'season-last-backup':8}
@@ -18,7 +19,7 @@ def rim(D,src,p,w):
     old,fit=O.place(D,src); z=fit[1]; o=(1024-z)//2; q=np.zeros((1024,1024,4),'float32'); d=np.asarray(D,'float32').copy(); d[...,:3]*=d[...,3:]/255; q[o:o+z,o:o+z]=cv2.resize(d,(z,z),interpolation=cv2.INTER_LANCZOS4).clip(0,255)
     al=np.minimum(q[...,3:],255); y,x=np.mgrid[0:1024,0:1024]; t=al[...,0]>1.5; Y,X=((v[0],v[-1]) for v in (np.where(t.any(1))[0],np.where(t.any(0))[0])); e=np.clip(np.minimum.reduce([x-X[0],X[1]-x,y-Y[0],Y[1]-y])/(z*.055),0,1); e=e*e*(3-2*e); solid=np.clip((al[...,0]-90)/80,0,1); al=np.where(al<90,np.maximum(al-5,0)*90/85,al)*(solid+(1-solid)*e)[...,None]   # the glow of the small designs ends in a faint box: let it fade out
     own=np.where(al>2,(q[...,:3]*255/np.maximum(al,2)).clip(0,255),0); far=cv2.distanceTransform((al[...,0]>215).astype('uint8'),cv2.DIST_L2,5); m=np.clip((far-w)/8,0,1)[...,None]; m=m*m*(3-2*m)
-    P=np.asarray(p,'float32'); body=(al>215).astype('float32'); g=lambda x: cv2.GaussianBlur(x,(0,0),14); lum=lambda x: (x@np.array([.3,.59,.11],'float32'))[...,None]*body; n=np.maximum(g(body[...,0]),.02); own=own+((g(lum(P)[...,0])-g(lum(own)[...,0]))/n)[...,None].clip(-22,22)*body*.6
+    P=np.asarray(p,'float32'); t=np.maximum(al,200)/255; P=((P-(1-t)*np.median(np.asarray(src,'float32')[:14].reshape(-1,3),axis=0))/t).clip(0,255); body=(al>215).astype('float32'); g=lambda x: cv2.GaussianBlur(x,(0,0),14); lum=lambda x: (x@np.array([.3,.59,.11],'float32'))[...,None]*body; n=np.maximum(g(body[...,0]),.02); own=own+((g(lum(P)[...,0])-g(lum(own)[...,0]))/n)[...,None].clip(-22,22)*body*.6
     return np.dstack([(P*m+own*(1-m)).clip(0,255),al])
 ids=sys.argv[1:]; S=Image.new('RGB',(3*800,len(ids)*820),(30,24,46)); d=ImageDraw.Draw(S)
 for n,i in enumerate(ids):
@@ -27,7 +28,8 @@ for n,i in enumerate(ids):
         yy,xx=np.mgrid[0:1024,0:1024]; h=np.hypot((xx-cx)/rx,(yy-cy)/ry); m=(np.clip((1.15-h)/.3,0,1)*(np.clip((h-hole[0])/.06,0,1) if hole else 1))[...,None]; a,b=(np.asarray(q,float) for q in (p,src))
         lo=lambda q: cv2.GaussianBlur(q @ np.array([.3,.59,.11]),(0,0),26)[...,None]; b=b+(lo(a)-lo(b))*.8; p=Image.fromarray((a*(1-m)+b*m).clip(0,255).round().astype('uint8'))   # drawing of the design, light of the painting
     if 'frame' in i:
-        al=np.asarray(D.getchannel('A').resize((932,932),Image.LANCZOS)); new=Image.fromarray(np.dstack([np.asarray(p.crop((46,46,978,978))),al])); new=new.resize((1024,1024),Image.LANCZOS)
+        a=rim(D,src,p,RIM.get(i,6)); z=O.place(D,src)[1][1]; o=(1024-z)//2; a=a[o:o+z,o:o+z]; P=cv2.resize(np.dstack([a[...,:3]*a[...,3:]/255,a[...,3]]).astype('float32'),(1024,1024),interpolation=cv2.INTER_CUBIC).clip(0,255); al=P[...,3:]   # a frame keeps its place on the canvas, so it fits around the portrait like the design
+        new=Image.fromarray(np.dstack([np.where(al>0,(P[...,:3]*255/np.maximum(al,1e-3)).clip(0,255),0),al]).round().astype('uint8'))
     elif RIM.get(i,6): new=whole(rim(D,src,p,RIM.get(i,6)))
     else: old,fit=O.place(D,src if src.size==(1024,1024) else src.resize((1024,1024))); new=O.frame(O.cut(p,old),1024)
     if i in HALO and RIM.get(i,6)==0:   # loose specks in the glow of the design: outside the body only an even, soft glow stays
