@@ -1,12 +1,13 @@
 /** Fitted equipment on the real student pages while its pictures are slow, arrive in any order, or never arrive. Emulated browser, not a physical iPad.
  *  QA_ENGINE, QA_WEBKIT, QA_BASE, QA_NAME, QA_VIEWPORT=portrait|landscape as in student-looks-browser.mjs. Needs the students of seed-student-looks.ts and a copy of the game with fitted pictures in it.
- *  QA_SET=girl: the human girl in four outfits instead of four bodies.
+ *  QA_SET=girl: the human girl in four outfits instead of four bodies. QA_OWNER=2 or 3: another student for changing clothes. Browsers that run at the same time each need their own, or one
+ *  sees the hat that the other one put on.
  *  A recorder looks at every character on every frame. What it may see: one whole character, either the normal portrait or a complete outfit. Never: a head without its cap and without a hat, a hat
  *  without its head, one side of a cape, two hats, a picture that has not arrived. */
 import {chromium,webkit} from 'playwright'
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
 const END=process.env.QA_SET==='girl'?'-girl':'',engine=process.env.QA_ENGINE??'chromium',viewport=process.env.QA_VIEWPORT??'portrait',name=process.env.QA_NAME??engine,base=process.env.QA_BASE??'http://127.0.0.1:3097';if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
-const size={portrait:{width:810,height:1080},landscape:{width:1080,height:810}}[viewport],looks=JSON.parse(readFileSync(`qa-artifacts/looks${END}.json`,'utf8')),owner=JSON.parse(readFileSync(`qa-artifacts/owners${END}.json`,'utf8'))[viewport],out='qa-artifacts/loading';mkdirSync(out,{recursive:true})
+const size={portrait:{width:810,height:1080},landscape:{width:1080,height:810}}[viewport],looks=JSON.parse(readFileSync(`qa-artifacts/looks${END}.json`,'utf8')),owner=JSON.parse(readFileSync(`qa-artifacts/owners${END}.json`,'utf8'))[viewport+(process.env.QA_OWNER?'-'+process.env.QA_OWNER:'')],out='qa-artifacts/loading';mkdirSync(out,{recursive:true})
 const list=JSON.parse(readFileSync('src/lib/art/stage/equipped-list.ts','utf8').split('EquippedArt = ')[1]),browser=await(engine==='webkit'?webkit:chromium).launch(process.env.QA_WEBKIT?{executablePath:process.env.QA_WEBKIT}:{}),bad=[],rows=[];let checks=0
 const must=(c,m)=>{checks++;if(!c)bad.push(m)},plain=u=>u.replace(/\/t\//,'/').replace(/-384\.webp$/,'.webp'),HOLD=/\/art\/equipped\//
 /** Runs in the page from its first moment. Writes down every different sight, not every frame. */

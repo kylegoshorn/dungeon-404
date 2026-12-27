@@ -30,11 +30,11 @@ try{
   for(let i=0;i<8;i++)await db.tx(q=>grantBox(q,u.id,boxes[n].id,'Fictional box',`qa-looks${END}:${r}:${i}`))
   out[r]={id:u.id,name:`${GIRL?"Girl":"Fictional"}-${r}`,portrait:`race-${l.race}-${l.look}`,box:boxes[n].id,boxName:boxes[n].name,wear:l.wear,rarities:Object.fromEntries(Object.entries(l.wear).map(([s,i])=>[s,kind.get(i)]))}
  }
- // Two students who own nearly everything, one per layout, so that two test runs never change the same student's clothes.
+ // Students who own nearly everything: three per layout, one for each browser that runs at the same time (QA_OWNER=2, 3), so that two test runs never change the same student's clothes.
  const owners:Record<string,unknown>={}
- for(const v of ['portrait','landscape']){const l=LOOKS.legendary
+ for(const v of ['portrait','landscape','portrait-2','landscape-2','portrait-3','landscape-3']){const l=LOOKS.legendary,[way,n]=v.split('-')
   const [u]=await db.query<{id:string}>("insert into app_users(role,username,display_name,is_demo) values('student',$1,$1,true) returning id",[`Fictionalowner${END}${v}`])
-  await db.query("insert into students(user_id,classroom_id,real_name,crawler_name,race_id,level,prefs) values($1,$2,$3,$4,$5,20,$6::jsonb)",[u.id,room,`Fictional Owner ${END}${v}`,`Owner${END}-${v}`,`race-${l.race}`,JSON.stringify({avatarAppearance:l.look,crawlerAura:l.aura,crawlerPlatform:l.platform})])
+  await db.query("insert into students(user_id,classroom_id,real_name,crawler_name,race_id,level,prefs) values($1,$2,$3,$4,$5,20,$6::jsonb)",[u.id,room,`Fictional Owner ${END}${v}`,`Own${n??'er'}${END}-${way}`,`race-${l.race}`,JSON.stringify({avatarAppearance:l.look,crawlerAura:l.aura,crawlerPlatform:l.platform})])
   await db.tx(async q=>{for(const id of [...kind.keys()].filter(i=>/^(item|comp|frame|bg|title)-/.test(i)))await grantContent(q,u.id,id,'Fictional fixture');for(const [slot,id] of Object.entries(l.wear))await equip(q,u.id,slot as never,id)})
   owners[v]={id:u.id,portrait:`race-${l.race}-${l.look}`,wear:l.wear}
  }
