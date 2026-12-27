@@ -194,6 +194,19 @@
     },
     "at": "2026-12-27T01:47Z"
   },
+  "race-raccoonfolk-boy__item-the-thinking-cap": {
+    "status": "validated",
+    "source": "f48d93b055fd02cd7ceff3667085807b2190e772d3d6b9cd3864255c828e8c03",
+    "look": "0000000010000000000000010000000000000010110000000000010010000000000001001100000000000101011000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-raccoonfolk-boy/item-the-thinking-cap.webp": "b5ebcb494227ded2e5e00e59bb6bd7b9a994243f61e7bcff5f687491767918ed",
+      "equipped/race-raccoonfolk-boy/t/item-the-thinking-cap.webp": "2d35f04e60c187c97eed3e86d6e2b085682cf5b0a11e6d9216e126a0645073aa",
+      "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
+      "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
+    },
+    "at": "2026-12-27T02:31Z"
+  },
   "race-raccoonfolk-boy__item-top-hat-of-corporate-formality": {
     "status": "validated",
     "source": "6896671b90e482778814830485eafc4851bc7d6c5bd0722edb0da80e39e40e7a",
