@@ -8,7 +8,7 @@ sp = importlib.util.spec_from_file_location('bb', os.path.join(H, 'batch-board.p
 ROOT = os.path.dirname(os.path.dirname(H)); WORK = os.path.join(ROOT, 'art-production'); PAGE, INK, SOFT, BG, LIGHT = (30, 24, 46), bb.INK, bb.SOFT, bb.DARK, bb.LIGHT; BOY, GIRL, VIKING = 'race-human-boy', 'race-human-girl', 'item-viking-helmet-of-indoor-voice'
 HATS = (('item-the-thinking-cap', 'The Original\nThinking Cap', 'approved, size B'), ('item-viking-helmet-of-indoor-voice', 'Viking Helmet', 'approved'), ('item-crown-of-temporary-royalty', 'Crown of\nTemporary Royalty', 'approved'), ('item-wizard-hat-of-questionable-origin', 'Wizard Hat', 'approved'),
         ('item-top-hat-of-corporate-formality', 'Top Hat', 'approved'), ('item-pirate-hat-of-legal-sailing', 'Pirate Hat', 'approved'), ('item-propeller-crown-of-ascension', 'Propeller Crown', 'approved'))
-CAPES = (('item-cape-of-the-overachiever', 'Cape of the\nOverachiever'), ('item-cape-of-unnecessary-flourish', 'Cape of\nUnnecessary\nFlourish')); FACE, NEAR, WHOLE, HIPS = (374, 150, 654, 430), (394, 136, 700, 442), (232, 150, 792, 1004), (262, 150, 762, 700)
+CAPES = (('item-cape-of-the-overachiever', 'Cape of the\nOverachiever'), ('item-cape-of-unnecessary-flourish', 'Cape of\nUnnecessary\nFlourish')); FACE, NEAR, WHOLE, HIPS = (374, 150, 654, 430), (394, 136, 700, 442), (290, 170, 950, 1004), (262, 150, 762, 700)
 def on(f):
     """a game file (768 or 1024 px) on the canvas"""
     im = Image.open(f).convert('RGBA'); c = Image.new('RGBA', (1024, 1024)); c.alpha_composite(im, (128, 224) if im.size[0] == 768 else (0, 0)); return c
@@ -38,13 +38,13 @@ def main(out, *only):
     if go('hats'):   # what waits for Kyle's look, beside the approved piece of the boy
         new = [h for h in HATS if h[0] != VIKING]; row = lambda f: [f(BOY, BG), f(GIRL, BG), f(GIRL, LIGHT)]
         sheet(out, 'girl-hats-close-up', "Human girl: her six new hats", "Left: the approved hat of the boy. Middle and right: the same hat, fitted and painted for the girl.", ['Boy, approved', 'Girl, new', 'Girl, new, light page'], [(n, '', row(lambda w, bg: cut(dressed(w, i), NEAR, 400, bg))) for i, n, _ in new])
-        sheet(out, 'girl-capes', 'Human girl: her two new capes', 'Left: the approved cape of the boy. Middle and right: the same cape, fitted and painted for the girl.', ['Boy, approved', 'Girl, new', 'Girl, new, light page'], [(n, '', row(lambda w, bg: cut(dressed(w, cape=i), WHOLE, 480, bg))) for i, n in CAPES], 220)
+        sheet(out, 'girl-capes', 'Human girl: her two new capes', 'Left: the approved cape of the boy. Middle and right: the same cape, fitted and painted for the girl.', ['Boy, approved', 'Girl, new', 'Girl, new, light page'], [(n, '', row(lambda w, bg: cut(dressed(w, cape=i), WHOLE, 540, bg))) for i, n in CAPES], 220)
     if go('set'):
         sheet(out, 'human-set', 'All fitted headwear of the human characters', 'The same seven hats for both. The same head under every hat.', short, [(n, t, [cut(dressed(w, i), FACE, 300, bg) for i, _, _ in HATS]) for w, n in both for bg, t in pages], 130)
-        sheet(out, 'human-capes', 'Both fitted capes of the human characters', 'The same two capes for both.', [f"{n}, {t.split()[0]}" for w, n in both for bg, t in pages], [(n, '', [cut(dressed(w, cape=i), WHOLE, 380, bg) for w, _ in both for bg, _ in pages]) for i, n in CAPES], 220)
+        sheet(out, 'human-capes', 'Both fitted capes of the human characters', 'The same two capes for both.', [f"{n}, {t.split()[0]}" for w, n in both for bg, t in pages], [(n, '', [cut(dressed(w, cape=i), WHOLE, 420, bg) for w, _ in both for bg, _ in pages]) for i, n in CAPES], 220)
     for w, n in both:
         if go('combinations-' + n.lower()):
-            sheet(out, 'hats-and-capes-' + n.lower(), f'Human {n.lower()}: every hat with every cape', '14 combinations, each on a dark and on a light page. Put together from the prepared files, no extra paintings.', short, [(c, t, [cut(dressed(w, h, i), WHOLE, 250, bg) for h, _, _ in HATS]) for i, c in CAPES for bg, t in pages], 200)
+            sheet(out, 'hats-and-capes-' + n.lower(), f'Human {n.lower()}: every hat with every cape', '14 combinations, each on a dark and on a light page. Put together from the prepared files, no extra paintings.', short, [(c, t, [cut(dressed(w, h, i), WHOLE, 290, bg) for h, _, _ in HATS]) for i, c in CAPES for bg, t in pages], 200)
     if go('twelve'):
         sheet(out, 'twelve-appearances', 'The twelve human appearances', 'Approved by Kyle on December 27, 2026. Tan is the artwork of today, unchanged. Not in the game.', names, [(n, '', [cut(dressed(w, tone=t), (322, 206, 702, 1004), 300) for t in tones]) for w, n in ((BOY, 'Boy'), (GIRL, 'Girl'))], 90)
         sheet(out, 'twelve-appearances-close-up', 'The twelve human appearances, close-up', 'Same painting, same expression, same light. Only skin changes.', names, [(n, '', [cut(dressed(w, tone=t), (420, 240, 652, 472), 300) for t in tones]) for w, n in ((BOY, 'Boy'), (GIRL, 'Girl'))], 90)
