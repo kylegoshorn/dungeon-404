@@ -16,9 +16,10 @@ def tones():
     """the tones of the approved Cape of the Overachiever, from its darkest to its brightest place"""
     a = np.asarray(Image.open(os.path.join(ROOT, 'art-production/proposals/item-cape-of-the-overachiever.webp')).convert('RGBA'), float).reshape(-1, 4); r, g, b, al = a.T; a = a[(al > 245) & (r > g) & (g > b)][:, :3]
     l = a @ [.3, .59, .11]; a = a[np.argsort(l)]; q = np.array([c.mean(0) for c in np.array_split(a, 64)]); m = q.mean(1, keepdims=True); return ((m + (q - m) * 1.18) * [1.03, .965, .92]).clip(0, 255)
-def golden(p, lo, hi, trim):
+def golden(p, lo, hi, trim, smooth=.6):
     """the model's light and folds, in the gold of the approved cape and with its dark gold border; the amethyst stays violet. lo..hi: which part of the approved tones is used"""
-    T = tones(); q = p.copy(); r, g, b, a = [q[..., i] for i in range(4)]; l = blur(r * .3 + g * .59 + b * .11, .6); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (a > 60), 1)
+    T = tones(); q = p.copy(); r, g, b, a = [q[..., i] for i in range(4)]; w = np.where(a > 40, 1., 0.); l = blur((r * .3 + g * .59 + b * .11) * w, smooth) / np.maximum(blur(w, smooth), .05); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (a > 60), 1)
+    if smooth > 1: near = blur(cv2.dilate((stone > .3).astype('uint8'), np.ones((21, 21))).astype(float), 2); l = l * (1 - near) + blur(r * .3 + g * .59 + b * .11, .6) * near   # the setting of the gem stays sharp
     k = np.sort(l[(a > 235) & (stone < .1)]); rank = np.interp(l, k[::max(1, len(k) // 400)], np.linspace(0, 1, len(k[::max(1, len(k) // 400)]))); lin = np.clip((l - k[len(k) // 50]) / (k[-len(k) // 50] - k[len(k) // 50]), 0, 1); t = lo + (hi - lo) * (rank * .65 + lin * .35)
     c = np.dstack([np.interp(t * 63, range(64), T[:, i]) for i in range(3)])
     n = len(a); d = cv2.distanceTransform((blur(cv2.resize(a, (n * 3, n * 3), interpolation=cv2.INTER_CUBIC), 2.5) > 128).astype('uint8'), cv2.DIST_L2, 5) / 3; f = blur(cv2.resize(d, (n, n), interpolation=cv2.INTER_AREA), .6) / trim; lit = (.72 + .5 * t)[..., None]
@@ -29,7 +30,7 @@ def golden(p, lo, hi, trim):
 def compose(kind, who):
     p = PID[who]; body = np.asarray(portrait(p), float); ba = body[..., 3] / 255; z = repaint(p, 'back'); inside = area(SPEC[p]['back'], 1); bk, fr = big(f'c_{kind}_{who}_back.png'), big(f'c_{kind}_{who}_front.png'); fr[..., 3] *= np.clip(inside * 1.6 - .3, 0, 1)
     if (kind, who) == ('violet', 'raccoon'): bk[:444, :440, 3] = 0   # the left collar point only peeked out behind the cheek fur as a speck
-    if kind == 'gold': bk, fr = golden(bk, .04, 1, 5.5), golden(fr, .10, .90, 4.5)
+    if kind == 'gold': bk, fr = golden(bk, .04, 1, 5.5), golden(fr, .10, .90, 4.5) if who != 'slime' else golden(fr, .34, .98, 4.5, 2.2)   # the narrow band on the slime would look like carved wood
     if (kind, who) == ('gold', 'raccoon'): bk = lay(bk, np.dstack([np.full((1024, 1024), v, float) for v in (84, 46, 18)] + [poly([(297, 230), (320, 233), (344, 238), (346, 254), (328, 252), (299, 242)], .7) * 255]))   # the lining seen between the tips of the cheek fur
     over = np.minimum(poly(OVER[who]), np.clip(inside * 1.6 - .3, 0, 1)) if who in OVER else np.zeros((1024, 1024)); ov = bk.copy(); ov[..., 3] *= over; fa, oa = fr[..., 3] / 255, ov[..., 3] / 255
     keep = np.clip(ba - oa, 0, 1); r = lambda a, x, y: np.roll(a, (y, x), (0, 1))
@@ -41,7 +42,7 @@ if __name__ == '__main__':
     if mode == 'under': im.save(f'k_{k}.png'); flat.save(f'k_{k}_flat.png'); Image.fromarray((blur(paint_area(cape, z), 2) * 230).clip(0, 255).astype('uint8')).save(f'km_{k}.png'); print(k, 'ready')
     else:
         mix = float(sys.argv[5]) if len(sys.argv) > 5 else .35; q = np.asarray(Image.open(sys.argv[4]).convert('RGB'), float); a = out[..., 3:] / 255; m = (blur(cape, .8) * np.clip(z, 0, 1))[..., None]; m = np.clip(m, 0, 1)
-        col = np.where(a > .04, (q - (1 - a) * np.array(BG)) / np.maximum(a, .04), out[..., :3]).clip(0, 255); solid = np.clip((a - .80) / .18, 0, 1); col = col * solid + out[..., :3] * (1 - solid); o3 = out[..., :3]; gem = ((fa > .5) & (o3[..., 2] > 135) & (o3[..., 2] > o3[..., 1] * 1.45) & (o3[..., 0] > 105)).astype('uint8') if kind == 'gold' else np.zeros(fa.shape, 'uint8'); gem = blur(cv2.dilate(cv2.morphologyEx(gem, cv2.MORPH_OPEN, np.ones((3, 3))), np.ones((9, 9))).astype(float), 1); mix = np.clip(np.maximum(mix + .30 * blur(fa, 1.5), gem), 0, 1)[..., None]; rgb = (col * (1 - mix) + out[..., :3] * mix) * m   # the mantle with its clasp is small: more of the model stays, so the stone keeps its shape
+        col = np.where(a > .04, (q - (1 - a) * np.array(BG)) / np.maximum(a, .04), out[..., :3]).clip(0, 255); solid = np.clip((a - .80) / .18, 0, 1); col = col * solid + out[..., :3] * (1 - solid); o3 = out[..., :3]; gem = ((fa > .5) & (o3[..., 2] > 135) & (o3[..., 2] > o3[..., 1] * 1.45) & (o3[..., 0] > 105)).astype('uint8') if kind == 'gold' else np.zeros(fa.shape, 'uint8'); gem = blur(cv2.dilate(cv2.morphologyEx(gem, cv2.MORPH_OPEN, np.ones((3, 3))), np.ones((9, 9))).astype(float), 1); mix = np.clip(np.maximum(mix + .30 * blur(fa, 1.5), gem), 0, 1); mix = np.maximum(mix, .92 * blur(fa, 1.5)) if k == 'gold_slime' else mix; mix = mix[..., None]; rgb = (col * (1 - mix) + out[..., :3] * mix) * m   # the mantle with its clasp is small: more of the model stays, so the stone keeps its shape
         rgb = rgb + out[..., :3] * (1 - m)
         res = np.dstack([rgb, out[..., 3]]); lock = (z <= 0) & (body[..., 3] > 250); res = np.where(lock[..., None], body, res).clip(0, 255).round().astype('uint8'); os.makedirs('delivered', exist_ok=True); im = Image.fromarray(res); im.save(f'delivered/{p}__{ID[kind]}.png'); s = Image.new('RGB', (2020, 1000))
         for i, c in enumerate(((43, 37, 64), (225, 220, 210))): s.paste(globals()['over'](im, c).resize((1000, 1000), Image.LANCZOS), (i * 1020, 0))
