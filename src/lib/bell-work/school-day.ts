@@ -30,19 +30,20 @@ export async function approvedTimes(q: Queryable, sessionId: string): Promise<st
 
 /** Every lock a schedule change needs, taken before anything is decided and in one fixed order: classes, then their
  *  prepared sessions, then the student rows. Otherwise a class already moved would stay locked, past its own opening,
- *  while the change waits for another class. Returns each session's opening time as it was. */
+ *  while the change waits for another class. Returns each session's times as they were. */
 export async function holdPreparedDays(q: Queryable, classroomIds: string[], days: string[]) {
   const ids = [...new Set(classroomIds)].sort()
   for (const id of ids) await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [id])
   for (const id of ids) await lockClassRoster(q, id)
-  const held = await q.query<{ id: string; opens: string }>('select id, opens_at::text as opens from bell_sessions where classroom_id=any($1::uuid[]) and instructional_date=any($2::date[]) order by classroom_id, instructional_date for update', [ids, days])
+  const held = await q.query<{ id: string; opens: string; times: string }>('select id, opens_at::text as opens, (opens_at, deadline, closes_at)::text as times from bell_sessions where classroom_id=any($1::uuid[]) and instructional_date=any($2::date[]) order by classroom_id, instructional_date for update', [ids, days])
   if (held.length) await q.query('select 1 from bell_roster where session_id=any($1::uuid[]) order by session_id, student_id for update', [held.map(s => s.id)])
   return held
 }
 
-/** Last step before saving. Work on many classes takes a moment; if a moved session reached its old opening time meanwhile, nothing is saved. */
-export async function confirmUnopened(q: Queryable, held: { id: string; opens: string }[]) {
-  const late = await q.query('select 1 from unnest($1::uuid[], $2::text[]) h(id, opens) join bell_sessions s on s.id=h.id where s.opens_at <> h.opens::timestamptz and h.opens::timestamptz <= clock_timestamp()', [held.map(s => s.id), held.map(s => s.opens)])
+/** Last step before saving. Work on many classes takes a moment; if a session with any changed time (opening,
+ *  deadline or closing) reached its old opening meanwhile, nothing is saved. */
+export async function confirmUnopened(q: Queryable, held: { id: string; opens: string; times: string }[]) {
+  const late = await q.query('select 1 from unnest($1::uuid[], $2::text[], $3::text[]) h(id, opens, times) join bell_sessions s on s.id=h.id where (s.opens_at, s.deadline, s.closes_at)::text <> h.times and h.opens::timestamptz <= clock_timestamp()', [held.map(s => s.id), held.map(s => s.opens), held.map(s => s.times)])
   if (late.length) throw new GameError('Bell Work opened while saving. Nothing changed. Save the schedule again; Bell Work that is open keeps its times.')
 }
 
@@ -51,7 +52,7 @@ export async function moveUnopenedSession(q: Queryable, user: SessionUser, class
   let w; try { w = sessionWindow(config, day) } catch { return false } // no school that day: a prepared session is left for the teacher to excuse
   await lockClassRoster(q, classroomId)
   const [s] = await q.query(`select id, opens_at, deadline, closes_at from bell_sessions where classroom_id=$1 and instructional_date=$2 for update`, [classroomId, day])
-  if (!s || new Date(s.deadline).getTime() === w.deadline.getTime() && new Date(s.closes_at).getTime() === w.closesAt.getTime()) return false
+  if (!s || new Date(s.opens_at).getTime() === w.opensAt.getTime() && new Date(s.deadline).getTime() === w.deadline.getTime() && new Date(s.closes_at).getTime() === w.closesAt.getTime()) return false
   // Hold the rows first (same order as attendanceAction), then decide in new statements: whatever was being saved at this moment is seen.
   await q.query('select 1 from bell_roster where session_id=$1 order by student_id for update', [s.id])
   // Either lock may have been waited for, so the clock and the answers are read only now that both are held.
