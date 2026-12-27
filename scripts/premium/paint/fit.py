@@ -74,6 +74,11 @@ def finish(item, who, painted, mix=.35):
     # the hat: brushwork of the paint-over, with the crisp light and edges of the 3D render
     hm = blur(ha, 1.2) * mix
     if item in ('wizard', 'pirate'): hm = np.maximum(hm, ha * blur(np.clip((flat[..., 0] - flat[..., 2] - 12) / 40, 0, 1), .8) * .72)   # the embroidery is finer than the brush: its shape stays
+    if item == 'pirate':   # the feather is gray, as on the inventory picture; the painter likes to make it blue. Brushwork from the paint-over, color from the model
+        lab_ = cv2.cvtColor((paint / 255).astype('float32'), cv2.COLOR_RGB2LAB); own_ = cv2.cvtColor((flat / 255).astype('float32'), cv2.COLOR_RGB2LAB)
+        plume = ha * (own_[..., 0] > 26) * (np.hypot(own_[..., 1], own_[..., 2]) < 26) * (own_[..., 2] < 14); n, lb, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx((plume > .5).astype('uint8'), cv2.MORPH_OPEN, np.ones((5, 5)))); top = min(range(1, n), key=lambda i: st[i][1] if st[i][4] > 1500 else 9999) if n > 1 else 0
+        plume = cv2.morphologyEx(cv2.copyMakeBorder((lb == top).astype('uint8'), 60, 60, 60, 60, cv2.BORDER_CONSTANT), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71)))[60:-60, 60:-60]; plume = blur(cv2.dilate(plume, np.ones((9, 9))) * (top > 0) * (own_[..., 2] < 16), 1.5) * ha; print('feather', int((lb == top).sum()), st[top][:4]); gray = blur(own_[..., 1], 5) * .35, blur(own_[..., 2], 5) * .35
+        lab_[..., 1], lab_[..., 2] = (lab_[..., i + 1] * (1 - plume) + gray[i] * plume for i in (0, 1)); lab_[..., 0] = lab_[..., 0] + 6 * plume; paint = cv2.cvtColor(lab_, cv2.COLOR_LAB2RGB).clip(0, 1) * 255.0; own_[..., 1] = own_[..., 1] * (1 - plume * .6); own_[..., 2] = own_[..., 2] * (1 - plume * .6); flat = cv2.cvtColor(own_, cv2.COLOR_LAB2RGB).clip(0, 1) * 255.0
     hm = hm[..., None]; rgb = paint * (1 - hm) + flat * hm; al = out.copy(); near = (cv2.dilate((free > .3).astype('uint8'), np.ones((9, 9))) > 0) & (ear < .5); h1 = np.clip(ha * 1.02, 0, 1)
     if human:   # hair pressed out under the rim comes from the paint-over; the gaps between the curls stay open
         d = blur(np.sqrt((((paint - bg) * np.array([1, 1.15, 1])) ** 2).sum(axis=2)), 1.0); soft = np.clip((d - 9) / 12, 0, 1); low = near & (v > -.13) & (h1 < .5); n, lab, st, _ = cv2.connectedComponentsWithStats((soft < .9).astype('uint8'), connectivity=4)
