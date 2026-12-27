@@ -21,9 +21,9 @@
   },
   "Seasonal artwork": {
    "approved": 0,
-   "pending": 22,
+   "pending": 25,
    "rejected": 0,
-   "unfinished": 13
+   "unfinished": 10
   },
   "Same painting, moved closer": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 97,
+   "pending": 100,
    "rejected": 0,
-   "unfinished": 50
+   "unfinished": 47
   }
  },
  "rows": [
@@ -1303,9 +1303,9 @@
    "files": [
     {
      "file": "crawl/season-rackmount-helm.webp",
-     "kb": 59.0,
+     "kb": 58.1,
      "size": "768 x 768",
-     "sha256": "f0869198b500e7b2010f1af0d01577d3eaf1cb7ebd065d9bf9bdf1012a6edeca"
+     "sha256": "05cdba3342d24e968f372ec46042d71c6c65d2e97c9045a524fabba2c7e29d71"
     }
    ]
   },
@@ -1319,9 +1319,9 @@
    "files": [
     {
      "file": "crawl/season-wings-cable-loom.webp",
-     "kb": 94.9,
+     "kb": 93.1,
      "size": "768 x 768",
-     "sha256": "89e638d4e93c7182f36764aec5e81e50c95bf78d24df14d67150b504c4ff491f"
+     "sha256": "a79ecab21fab0d065f4762716a415eab2f302e9033d7af7d94f8e5ee5ea5bf61"
     }
    ]
   },
@@ -1335,9 +1335,9 @@
    "files": [
     {
      "file": "crawl/season-comp-rust-hound.webp",
-     "kb": 92.8,
+     "kb": 91.3,
      "size": "768 x 768",
-     "sha256": "d1d5a29d1581535e75d9151cba139da289eeac721c7e95f55276caba004f7865"
+     "sha256": "7ccb6c3d20f0f3243bcee497a8dbc9ab522502e231a6c65539898fbab64b20a0"
     }
    ]
   },
@@ -1351,9 +1351,9 @@
    "files": [
     {
      "file": "crawl/season-last-backup.webp",
-     "kb": 65.9,
+     "kb": 64.8,
      "size": "768 x 768",
-     "sha256": "25cdbfd9d8774debd4b8032969c0ae656bbc2f225ffe229d71910055d4f6566b"
+     "sha256": "8121e4b56ab274df4d4f86d9bfc5a1fa94070149024e640a1a6cea4aa6942f17"
     }
    ]
   },
@@ -1367,9 +1367,9 @@
    "files": [
     {
      "file": "crawl/season-maintenance-lantern.webp",
-     "kb": 39.2,
+     "kb": 38.2,
      "size": "768 x 768",
-     "sha256": "cd36286c95743039bbb8fcbd40988d05ac3fd7f1b9de67ffee96b96e409e0ec7"
+     "sha256": "2e9df29fb6c9dc33ba49e162016cf88b0d0a4c220333c7a17453f1045441e660"
     }
    ]
   },
@@ -1383,9 +1383,9 @@
    "files": [
     {
      "file": "crawl/season-breaker-panel-frame.webp",
-     "kb": 54.3,
+     "kb": 53.5,
      "size": "768 x 768",
-     "sha256": "13f58dec6fc081df1c05f1c1c9babbd989d9b30d4501c6f7f3a326a39d6b8e85"
+     "sha256": "7c9b1ddf4d118292f6de6d64480a240d021d386c5d2651677bfd28e34fb30e74"
     }
    ]
   },
@@ -1408,9 +1408,9 @@
    "files": [
     {
      "file": "crawl/season-holo-visor.webp",
-     "kb": 70.2,
+     "kb": 72.4,
      "size": "768 x 768",
-     "sha256": "bd6b9c5239b48199d690313992b3caa84d38ddeeed52d7772487744aabbd4475"
+     "sha256": "715f06eeef74823a494f955cc92329b6d4e349ef006cd796291f833839eedd6d"
     }
    ]
   },
@@ -1424,9 +1424,9 @@
    "files": [
     {
      "file": "crawl/season-light-trail-wings.webp",
-     "kb": 116.5,
+     "kb": 122.2,
      "size": "768 x 768",
-     "sha256": "c2eef7184cbaa9b74f8d6a988c13ab52d8cc0c485eed266470dc22f340f68f0b"
+     "sha256": "1540db3fe2dc097755733adb84c05e92f9415b40fc09798936e3f0779d33bed1"
     }
    ]
   },
@@ -1440,9 +1440,9 @@
    "files": [
     {
      "file": "crawl/season-comp-pixel-fox.webp",
-     "kb": 133.0,
+     "kb": 140.8,
      "size": "768 x 768",
-     "sha256": "69c0827a8f4431277ce126c8ed836305dd5262def9ea38eeb52fdeb9ac5bdf8f"
+     "sha256": "db674a43383983811fa97403b93189278de6534c896e8d194e7a7efa46228943"
     }
    ]
   },
@@ -1456,9 +1456,9 @@
    "files": [
     {
      "file": "crawl/season-signal-prism.webp",
-     "kb": 97.3,
+     "kb": 108.6,
      "size": "768 x 768",
-     "sha256": "f3de94bea881554a816a13cb8184de3bdbadd3f455fce0232ac6da3c444a3b18"
+     "sha256": "c25492adb72a9af0eede11f5954b805ccac3fd6587fc594edefb72d0e4e5e063"
     }
    ]
   },
@@ -1472,9 +1472,9 @@
    "files": [
     {
      "file": "crawl/season-hologram-projector.webp",
-     "kb": 92.2,
+     "kb": 95.9,
      "size": "768 x 768",
-     "sha256": "3d9e1ba6dc63c75b272f41dbce0286f25875eee0eac243ad24cdc4120869cc91"
+     "sha256": "dbb08dc141da3e87340ccea9a2f060e955105c12becd6fe95831991986d364ea"
     }
    ]
   },
@@ -1488,9 +1488,9 @@
    "files": [
     {
      "file": "crawl/season-tube-light-frame.webp",
-     "kb": 99.0,
+     "kb": 104.1,
      "size": "768 x 768",
-     "sha256": "d2315a0f6ada373178bc4d9a1d522f497d8cd0ed95a7fc189c088471e8f385ad"
+     "sha256": "3b26a2e17b435f200b479fb72babd68c8ad97550e9b1bf1ca96360f27f730550"
     }
    ]
   },
@@ -1513,9 +1513,9 @@
    "files": [
     {
      "file": "crawl/season-icicle-crown.webp",
-     "kb": 101.4,
+     "kb": 106.0,
      "size": "768 x 768",
-     "sha256": "c572e1f4a02ead0d5bd460f72efa5674cdca38f527577704e9664cc37e17f518"
+     "sha256": "c3048e8c4aebe6723dc5e688c8b5db139cdda6c9fefc990012c8bf7b23d85b52"
     }
    ]
   },
@@ -1529,9 +1529,9 @@
    "files": [
     {
      "file": "crawl/season-snowflake-mantle.webp",
-     "kb": 80.4,
+     "kb": 78.9,
      "size": "768 x 768",
-     "sha256": "dec125e368ec7d7c9b4048f0738e568b1c3dd5ffff5028d464afaf75c394bb48"
+     "sha256": "bfecd24c565b5de84b75bf2ae422bb0b7980dcd21ef9d2b90217e86cc5b44b2b"
     }
    ]
   },
@@ -1545,9 +1545,9 @@
    "files": [
     {
      "file": "crawl/season-comp-crystal-owl.webp",
-     "kb": 68.2,
+     "kb": 67.4,
      "size": "768 x 768",
-     "sha256": "3c646728a152e25d3beec93f85fa02c28a8e12abebc475130d1e5ca4076938df"
+     "sha256": "3c31b7334d95959b8c5f7c0f2e0bb0193f8ffaffef8ab4fd00fa84a578a52100"
     }
    ]
   },
@@ -1561,9 +1561,9 @@
    "files": [
     {
      "file": "crawl/season-heart-of-the-glacier.webp",
-     "kb": 115.5,
+     "kb": 131.2,
      "size": "768 x 768",
-     "sha256": "2c7f8cd9194aa39f53d878027a989eb62aa79ef565a54baf5ef12c66151b7c2e"
+     "sha256": "80b27677b7c8236b73ac05fbe924b3e6f06169bb845c25e075ee7786679a35f1"
     }
    ]
   },
@@ -1577,9 +1577,9 @@
    "files": [
     {
      "file": "crawl/season-frost-scanner.webp",
-     "kb": 58.4,
+     "kb": 57.9,
      "size": "768 x 768",
-     "sha256": "f28a4c908082ffa0cb009d4a257e92fe769aea935c113525f0919e7611e8e2bb"
+     "sha256": "d20aee3ac7e4e54fee80cef0cf0fee4c4ef482ed6c7097b6a93f786ba917acf5"
     }
    ]
   },
@@ -1593,9 +1593,9 @@
    "files": [
     {
      "file": "crawl/season-frame-hexagon-shield.webp",
-     "kb": 63.9,
+     "kb": 64.4,
      "size": "768 x 768",
-     "sha256": "552ed547d81be08542880d52ebb1454878d1447ac7d755fd51f043c3c725e5f0"
+     "sha256": "951b92c4dcab9dd0b2478451215099cc88c88d9421768a18a4f8a6e32fa8d1f6"
     }
    ]
   },
@@ -1618,9 +1618,9 @@
    "files": [
     {
      "file": "crawl/season-dragonsmith-helm.webp",
-     "kb": 67.0,
+     "kb": 65.2,
      "size": "768 x 768",
-     "sha256": "79b72c96222a2a723745c1961e9d5da55af562390f10cb9288e8703fe23125c1"
+     "sha256": "764325a1ae2706a9dc99b04eb1e36e620ae8c89d53bbde384ac44f9a2061c39e"
     }
    ]
   },
@@ -1628,10 +1628,17 @@
    "group": "Seasonal artwork",
    "id": "season-wings-ember",
    "what": "season-wings-ember",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-wings-ember.webp",
+     "kb": 56.6,
+     "size": "768 x 768",
+     "sha256": "1c1df5f9b991a68ec5771aa3221c7e2adfa7591d66d1712ccce45deea1f35a14"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1643,9 +1650,9 @@
    "files": [
     {
      "file": "crawl/season-comp-cinder-drake.webp",
-     "kb": 73.8,
+     "kb": 72.1,
      "size": "768 x 768",
-     "sha256": "2e7a8c7d5d6cf30e6b5f13670ff9db8496bdb4c3d3a981f127ef180826f0f64a"
+     "sha256": "d6d274df6fab8288e0299020a2f0fb464bc34b54a7ae9dda5610f19c493af697"
     }
    ]
   },
@@ -1653,10 +1660,17 @@
    "group": "Seasonal artwork",
    "id": "season-first-gear",
    "what": "season-first-gear",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-first-gear.webp",
+     "kb": 179.5,
+     "size": "768 x 768",
+     "sha256": "52984b26cf1033b101d6c34e7c602afebc3e4019c568f364731641854e26d1fa"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1671,10 +1685,17 @@
    "group": "Seasonal artwork",
    "id": "season-frame-anvil",
    "what": "season-frame-anvil",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-frame-anvil.webp",
+     "kb": 53.9,
+     "size": "768 x 768",
+     "sha256": "6b108d39fd9c2882d3cfd279b6312930def85394ce7ba194919b1a67bcfa774d"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1713,9 +1734,9 @@
    "files": [
     {
      "file": "crawl/season-comp-star-jelly.webp",
-     "kb": 128.9,
+     "kb": 139.5,
      "size": "768 x 768",
-     "sha256": "2e9e14d441ce5d44a05612648da52cfcb132b5da5b7fcaa31838a5122d2ba774"
+     "sha256": "3814132adee85a6a5305048e37db3175e1b05c1a00453321246f4b4940a227c1"
     }
    ]
   },
@@ -1738,9 +1759,9 @@
    "files": [
     {
      "file": "crawl/season-astrolabe-key.webp",
-     "kb": 80.7,
+     "kb": 78.7,
      "size": "768 x 768",
-     "sha256": "c2020706eef2e5e1c5eade97268cfee03ea050319339ddfe58b33942b0b6c109"
+     "sha256": "004445d3a52b5b2db5712892681256770fd5681a320cd417d66e0af7aaa0cf32"
     }
    ]
   },
