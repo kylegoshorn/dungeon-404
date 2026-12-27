@@ -25,8 +25,8 @@ __pycache__/
 # Artwork production work folder (scripts/premium/equip-import.py): pictures stay local, decisions are committed
 art-production/inbox/
 art-production/staging/*
-# the four pilot helmets travel with the branch, so they can be approved on another computer
-!art-production/staging/race-*-boy__item-viking-helmet-of-indoor-voice/
+# every painting that passed the importer travels with the branch, so nothing is lost and it can be approved on another computer
+!art-production/staging/race-*__item-*/
 art-production/rejected/
 art-production/reports/
 art-production/kit/

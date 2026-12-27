@@ -91,6 +91,19 @@
     },
     "at": "2026-12-26T23:46Z"
   },
+  "race-robot-boy__item-top-hat-of-corporate-formality": {
+    "status": "validated",
+    "source": "ad1d9e336ea9b10a54501fc07e5e1b4a6f4e197dacb5388a4cb5c37af1d5bd63",
+    "look": "0000000000000000000000001000000000000011000000000000010010000000000001001100000000001000110100000000100011000000000001001101000000001001111000000000010011000000000001001110000000000000110100000000100111010000000010000101000000000000011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-robot-boy/item-top-hat-of-corporate-formality.webp": "f3d07c07c3e912fac1051ae20352a67b9a3072ee7eb30033de32dba9ccadc168",
+      "equipped/race-robot-boy/t/item-top-hat-of-corporate-formality.webp": "964def9523ce7ef5c0ec74d8555e4712758051bc6a23b0f3fbdb1b092495a847",
+      "equipped/race-robot-boy/body.webp": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675",
+      "equipped/race-robot-boy/t/body.webp": "047d2934606bcb6553a531a23534ff324425ea2667e1c6903f5a89992dddc0d8"
+    },
+    "at": "2026-12-27T00:33Z"
+  },
   "race-robot-boy__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
     "source": "94be6ef4633572a876026665c1fab1de1d31d8911d812f487183c0a59dd86b7d",
