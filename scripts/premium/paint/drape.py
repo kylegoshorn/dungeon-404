@@ -24,7 +24,7 @@ def golden(p, lo, hi, trim):
     n = len(a); d = cv2.distanceTransform((blur(cv2.resize(a, (n * 3, n * 3), interpolation=cv2.INTER_CUBIC), 2.5) > 128).astype('uint8'), cv2.DIST_L2, 5) / 3; f = blur(cv2.resize(d, (n, n), interpolation=cv2.INTER_AREA), .6) / trim; lit = (.72 + .5 * t)[..., None]
     band = lambda x0, x1, s=.18: (np.clip((f - x0) / s, 0, 1) * np.clip((x1 - f) / s, 0, 1))[..., None]
     for x0, x1, col, w in ((-9, .30, (88, 58, 16), .85), (.30, .95, (226, 172, 58), .80), (.95, 1.35, (92, 56, 18), .50)): m = band(x0, x1) * w; c = c * (1 - m) + np.array(col) * (lit if col[0] > 200 else 1) * m
-    q[..., :3] = np.clip(c, 0, 255) * (1 - stone[..., None]) + p[..., :3] * stone[..., None]; return q
+    q[..., :3] = np.clip(c, 0, 255) * (1 - stone[..., None]) + p[..., :3] * [.74, .58, .90] * stone[..., None]; return q   # a deep violet amethyst
 
 def compose(kind, who):
     p = PID[who]; body = np.asarray(portrait(p), float); ba = body[..., 3] / 255; z = repaint(p, 'back'); inside = area(SPEC[p]['back'], 1); bk, fr = big(f'c_{kind}_{who}_back.png'), big(f'c_{kind}_{who}_front.png'); fr[..., 3] *= np.clip(inside * 1.6 - .3, 0, 1)
@@ -40,7 +40,7 @@ if __name__ == '__main__':
     if mode == 'under': im.save(f'k_{k}.png'); flat.save(f'k_{k}_flat.png'); Image.fromarray((blur(paint_area(cape, z), 2) * 230).clip(0, 255).astype('uint8')).save(f'km_{k}.png'); print(k, 'ready')
     else:
         mix = float(sys.argv[5]) if len(sys.argv) > 5 else .35; q = np.asarray(Image.open(sys.argv[4]).convert('RGB'), float); a = out[..., 3:] / 255; m = (blur(cape, .8) * np.clip(z, 0, 1))[..., None]; m = np.clip(m, 0, 1)
-        col = np.where(a > .04, (q - (1 - a) * np.array(BG)) / np.maximum(a, .04), out[..., :3]).clip(0, 255); solid = np.clip((a - .80) / .18, 0, 1); col = col * solid + out[..., :3] * (1 - solid); mix = (mix + .30 * blur(fa, 1.5))[..., None]; rgb = (col * (1 - mix) + out[..., :3] * mix) * m   # the mantle with its clasp is small: more of the model stays, so the stone keeps its shape
+        col = np.where(a > .04, (q - (1 - a) * np.array(BG)) / np.maximum(a, .04), out[..., :3]).clip(0, 255); solid = np.clip((a - .80) / .18, 0, 1); col = col * solid + out[..., :3] * (1 - solid); o3 = out[..., :3]; gem = ((fa > .5) & (o3[..., 2] > 135) & (o3[..., 2] > o3[..., 1] * 1.45) & (o3[..., 0] > 105)).astype('uint8') if kind == 'gold' else np.zeros(fa.shape, 'uint8'); gem = blur(cv2.dilate(cv2.morphologyEx(gem, cv2.MORPH_OPEN, np.ones((3, 3))), np.ones((9, 9))).astype(float), 1); mix = np.clip(np.maximum(mix + .30 * blur(fa, 1.5), gem), 0, 1)[..., None]; rgb = (col * (1 - mix) + out[..., :3] * mix) * m   # the mantle with its clasp is small: more of the model stays, so the stone keeps its shape
         rgb = rgb + out[..., :3] * (1 - m)
         res = np.dstack([rgb, out[..., 3]]); lock = (z <= 0) & (body[..., 3] > 250); res = np.where(lock[..., None], body, res).clip(0, 255).round().astype('uint8'); os.makedirs('delivered', exist_ok=True); im = Image.fromarray(res); im.save(f'delivered/{p}__{ID[kind]}.png'); s = Image.new('RGB', (2020, 1000))
         for i, c in enumerate(((43, 37, 64), (225, 220, 210))): s.paste(globals()['over'](im, c).resize((1000, 1000), Image.LANCZOS), (i * 1020, 0))
