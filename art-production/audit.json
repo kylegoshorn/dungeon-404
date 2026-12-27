@@ -385,7 +385,12 @@
     "detail": 15.4,
     "outline": 0.7
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-propeller-crown-of-ascension.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-the-thinking-cap",
@@ -859,7 +864,12 @@
     "detail": 8.6,
     "outline": 0.03
    },
-   "craft": "A shape nothing else in the game has, precious or impossible material, and light that falls on the object from within."
+   "craft": "A shape nothing else in the game has, precious or impossible material, and light that falls on the object from within.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-the-golden-lanyard.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-chromebook-of-eternal-loading",
@@ -934,7 +944,12 @@
     "detail": 16.1,
     "outline": 0.04
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-legendary-pencil-of-finding.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-calculator-of-emotional-support",
@@ -1771,7 +1786,12 @@
     "detail": 15.8,
     "outline": 0.56
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-toaster-of-prophecy.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-eye-of-the-hall-monitor",
@@ -2691,7 +2711,12 @@
     "detail": 16.1,
     "outline": 0.86
    },
-   "craft": "Rich material, layered shape and a light source inside the object itself."
+   "craft": "Rich material, layered shape and a light source inside the object itself.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "frame-game-show-lights.webp",
+    "size": 512
+   }
   },
   {
    "id": "frame-gold-filigree",
@@ -2726,7 +2751,12 @@
     "detail": 10.6,
     "outline": 0.92
    },
-   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light."
+   "craft": "Master craft: sculpted gold or steel, deep relief, a gem or moving part as the center, dramatic key light.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "frame-executive-mahogany.webp",
+    "size": 512
+   }
   },
   {
    "id": "frame-mythic-prism",

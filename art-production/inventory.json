@@ -3,15 +3,15 @@
  "counts": {
   "Fitted paintings": {
    "approved": 3,
-   "pending": 1,
+   "pending": 37,
    "rejected": 0,
-   "unfinished": 36
+   "unfinished": 0
   },
   "Collectible repaints": {
    "approved": 4,
-   "pending": 8,
+   "pending": 14,
    "rejected": 0,
-   "unfinished": 31
+   "unfinished": 25
   },
   "Wide backgrounds (optional)": {
    "approved": 0,
@@ -21,9 +21,9 @@
   },
   "Seasonal artwork": {
    "approved": 0,
-   "pending": 0,
+   "pending": 2,
    "rejected": 0,
-   "unfinished": 35
+   "unfinished": 33
   },
   "Same painting, moved closer": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 33,
+   "pending": 77,
    "rejected": 0,
-   "unfinished": 114
+   "unfinished": 70
   }
  },
  "rows": [
@@ -179,325 +179,1011 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-crown-of-temporary-royalty",
    "what": "Crown of Temporary Royalty, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-crown-of-temporary-royalty.webp",
+     "kb": 11.3,
+     "size": "1024 x 1024",
+     "sha256": "8c1ad42b8ca6545d7a7f4c4542d2aee6f53afd964797628c1563665ad49abf87"
+    },
+    {
+     "file": "equipped/race-human-boy/body.webp",
+     "kb": 58.1,
+     "size": "768 x 768",
+     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-crown-of-temporary-royalty",
    "what": "Crown of Temporary Royalty, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-crown-of-temporary-royalty.webp",
+     "kb": 11.1,
+     "size": "1024 x 1024",
+     "sha256": "7f11a314ae3473f020f88acaacc1b4eaf4018dd38cf8025367f9eac4d6910cab"
+    },
+    {
+     "file": "equipped/race-robot-boy/body.webp",
+     "kb": 63.5,
+     "size": "768 x 768",
+     "sha256": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-crown-of-temporary-royalty",
    "what": "Crown of Temporary Royalty, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-crown-of-temporary-royalty.webp",
+     "kb": 13.9,
+     "size": "1024 x 1024",
+     "sha256": "98f09e3c187e3674dc1029005a8b25de85b10c2060a68dd92b8af38fd83ca18e"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/body.webp",
+     "kb": 112.4,
+     "size": "768 x 768",
+     "sha256": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-crown-of-temporary-royalty",
    "what": "Crown of Temporary Royalty, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-crown-of-temporary-royalty.webp",
+     "kb": 25.3,
+     "size": "1024 x 1024",
+     "sha256": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea"
+    },
+    {
+     "file": "equipped/race-slime-boy/body.webp",
+     "kb": 90.3,
+     "size": "768 x 768",
+     "sha256": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/item-crown-of-temporary-royalty.webp",
+     "kb": 25.3,
+     "size": "1024 x 1024",
+     "sha256": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/body.webp",
+     "kb": 79.2,
+     "size": "768 x 768",
+     "sha256": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/item-crown-of-temporary-royalty.webp",
+     "kb": 25.3,
+     "size": "1024 x 1024",
+     "sha256": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/body.webp",
+     "kb": 81.8,
+     "size": "768 x 768",
+     "sha256": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/item-crown-of-temporary-royalty.webp",
+     "kb": 25.3,
+     "size": "1024 x 1024",
+     "sha256": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/body.webp",
+     "kb": 92.5,
+     "size": "768 x 768",
+     "sha256": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-boy__item-wizard-hat-of-questionable-origin",
    "what": "Wizard Hat of Questionable Origin, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 12.4,
+     "size": "1024 x 1024",
+     "sha256": "10635ff45dead6d256ac3d4152c9fa903aa84d243e4c6cf01792e4e6f73a87b7"
+    },
+    {
+     "file": "equipped/race-human-boy/body.webp",
+     "kb": 58.1,
+     "size": "768 x 768",
+     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-wizard-hat-of-questionable-origin",
    "what": "Wizard Hat of Questionable Origin, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 11.7,
+     "size": "1024 x 1024",
+     "sha256": "28e26550011e8fc83234529ddf86319c064370d12e886e834b9e1b024f7d708e"
+    },
+    {
+     "file": "equipped/race-robot-boy/body.webp",
+     "kb": 63.5,
+     "size": "768 x 768",
+     "sha256": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin",
    "what": "Wizard Hat of Questionable Origin, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 13.7,
+     "size": "1024 x 1024",
+     "sha256": "10a3bc7c45ac8faffc0bc9cab2d3ec7b7dde82bbec426633622a6e209910e39f"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/body.webp",
+     "kb": 112.4,
+     "size": "768 x 768",
+     "sha256": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-wizard-hat-of-questionable-origin",
    "what": "Wizard Hat of Questionable Origin, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 25.6,
+     "size": "1024 x 1024",
+     "sha256": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b"
+    },
+    {
+     "file": "equipped/race-slime-boy/body.webp",
+     "kb": 90.3,
+     "size": "768 x 768",
+     "sha256": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 25.6,
+     "size": "1024 x 1024",
+     "sha256": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/body.webp",
+     "kb": 79.2,
+     "size": "768 x 768",
+     "sha256": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 25.6,
+     "size": "1024 x 1024",
+     "sha256": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/body.webp",
+     "kb": 81.8,
+     "size": "768 x 768",
+     "sha256": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/item-wizard-hat-of-questionable-origin.webp",
+     "kb": 25.6,
+     "size": "1024 x 1024",
+     "sha256": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/body.webp",
+     "kb": 92.5,
+     "size": "768 x 768",
+     "sha256": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-boy__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 11.3,
+     "size": "1024 x 1024",
+     "sha256": "6144b6585250fab12f642345001f1124ad87023fff22b0cbe68a54d74a96d508"
+    },
+    {
+     "file": "equipped/race-human-boy/body.webp",
+     "kb": 58.1,
+     "size": "768 x 768",
+     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
-   "warnings": [],
-   "files": []
+   "state": "pending",
+   "kind": "Genuine painting",
+   "warnings": [
+    "The antenna changed or is covered. Make sure it still looks whole and natural."
+   ],
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 10.5,
+     "size": "1024 x 1024",
+     "sha256": "cf8b423d037308dfa40df8b8e25d4e4e549a5068be388afb97787de413a86c8d"
+    },
+    {
+     "file": "equipped/race-robot-boy/body.webp",
+     "kb": 63.5,
+     "size": "768 x 768",
+     "sha256": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 12.6,
+     "size": "1024 x 1024",
+     "sha256": "609e93cca043ac087d8d61ae8b24beacebed7e869261e9f4e11b4222be39e958"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/body.webp",
+     "kb": 112.4,
+     "size": "768 x 768",
+     "sha256": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 24.1,
+     "size": "1024 x 1024",
+     "sha256": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb"
+    },
+    {
+     "file": "equipped/race-slime-boy/body.webp",
+     "kb": 90.3,
+     "size": "768 x 768",
+     "sha256": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 24.1,
+     "size": "1024 x 1024",
+     "sha256": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/body.webp",
+     "kb": 79.2,
+     "size": "768 x 768",
+     "sha256": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 24.1,
+     "size": "1024 x 1024",
+     "sha256": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/body.webp",
+     "kb": 81.8,
+     "size": "768 x 768",
+     "sha256": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/item-pirate-hat-of-legal-sailing.webp",
+     "kb": 24.1,
+     "size": "1024 x 1024",
+     "sha256": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/body.webp",
+     "kb": 92.5,
+     "size": "768 x 768",
+     "sha256": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-boy__item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-top-hat-of-corporate-formality.webp",
+     "kb": 8.5,
+     "size": "1024 x 1024",
+     "sha256": "3ee998ac7d3e0685638670e3840910e92bb98774b49323bad7bc8ca5611f736d"
+    },
+    {
+     "file": "equipped/race-human-boy/body.webp",
+     "kb": 58.1,
+     "size": "768 x 768",
+     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-top-hat-of-corporate-formality.webp",
+     "kb": 8.6,
+     "size": "1024 x 1024",
+     "sha256": "f3d07c07c3e912fac1051ae20352a67b9a3072ee7eb30033de32dba9ccadc168"
+    },
+    {
+     "file": "equipped/race-robot-boy/body.webp",
+     "kb": 63.5,
+     "size": "768 x 768",
+     "sha256": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-top-hat-of-corporate-formality.webp",
+     "kb": 11.2,
+     "size": "1024 x 1024",
+     "sha256": "35fe40304c1789fc4d4eec90c66613f36ec09d742c7b385d4be669d1823456f6"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/body.webp",
+     "kb": 112.4,
+     "size": "768 x 768",
+     "sha256": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-top-hat-of-corporate-formality.webp",
+     "kb": 17.8,
+     "size": "1024 x 1024",
+     "sha256": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840"
+    },
+    {
+     "file": "equipped/race-slime-boy/body.webp",
+     "kb": 90.3,
+     "size": "768 x 768",
+     "sha256": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/item-top-hat-of-corporate-formality.webp",
+     "kb": 17.8,
+     "size": "1024 x 1024",
+     "sha256": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/body.webp",
+     "kb": 79.2,
+     "size": "768 x 768",
+     "sha256": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/item-top-hat-of-corporate-formality.webp",
+     "kb": 17.8,
+     "size": "1024 x 1024",
+     "sha256": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/body.webp",
+     "kb": 81.8,
+     "size": "768 x 768",
+     "sha256": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/item-top-hat-of-corporate-formality.webp",
+     "kb": 17.8,
+     "size": "1024 x 1024",
+     "sha256": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/body.webp",
+     "kb": 92.5,
+     "size": "768 x 768",
+     "sha256": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-boy__item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-propeller-crown-of-ascension.webp",
+     "kb": 13.3,
+     "size": "1024 x 1024",
+     "sha256": "28baada34bbeb5997bf1dbf134c211b962b3816a6eb0df495699d245526430a7"
+    },
+    {
+     "file": "equipped/race-human-boy/body.webp",
+     "kb": 58.1,
+     "size": "768 x 768",
+     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-propeller-crown-of-ascension.webp",
+     "kb": 13.2,
+     "size": "1024 x 1024",
+     "sha256": "d322d384b0119c4b136c844e2bf79b163db3500760d54a878aa367a618ed5332"
+    },
+    {
+     "file": "equipped/race-robot-boy/body.webp",
+     "kb": 63.5,
+     "size": "768 x 768",
+     "sha256": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-propeller-crown-of-ascension.webp",
+     "kb": 15.2,
+     "size": "1024 x 1024",
+     "sha256": "5de73e34ff2cfed818f334b43bda8cc494f06bc9a00b7c667d4fb424a05bd4f7"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/body.webp",
+     "kb": 112.4,
+     "size": "768 x 768",
+     "sha256": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-propeller-crown-of-ascension.webp",
+     "kb": 28.0,
+     "size": "1024 x 1024",
+     "sha256": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a"
+    },
+    {
+     "file": "equipped/race-slime-boy/body.webp",
+     "kb": 90.3,
+     "size": "768 x 768",
+     "sha256": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/item-propeller-crown-of-ascension.webp",
+     "kb": 28.0,
+     "size": "1024 x 1024",
+     "sha256": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/body.webp",
+     "kb": 79.2,
+     "size": "768 x 768",
+     "sha256": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/item-propeller-crown-of-ascension.webp",
+     "kb": 28.0,
+     "size": "1024 x 1024",
+     "sha256": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/body.webp",
+     "kb": 81.8,
+     "size": "768 x 768",
+     "sha256": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/item-propeller-crown-of-ascension.webp",
+     "kb": 28.0,
+     "size": "1024 x 1024",
+     "sha256": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/body.webp",
+     "kb": 92.5,
+     "size": "768 x 768",
+     "sha256": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-boy__item-the-thinking-cap",
    "what": "The Original Thinking Cap, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-the-thinking-cap.webp",
+     "kb": 19.0,
+     "size": "1024 x 1024",
+     "sha256": "5071fe0b6817a5665fa3f178917cc8e3e908fcdc1e26db00791b85bf26d177b9"
+    },
+    {
+     "file": "equipped/race-human-boy/body.webp",
+     "kb": 58.1,
+     "size": "768 x 768",
+     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-the-thinking-cap",
    "what": "The Original Thinking Cap, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-the-thinking-cap.webp",
+     "kb": 17.5,
+     "size": "1024 x 1024",
+     "sha256": "effb55e321f5f7e7845574f0813ebdf6d8c9a43c3004acaefe99fc931bd61755"
+    },
+    {
+     "file": "equipped/race-robot-boy/body.webp",
+     "kb": 63.5,
+     "size": "768 x 768",
+     "sha256": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-the-thinking-cap",
    "what": "The Original Thinking Cap, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-the-thinking-cap.webp",
+     "kb": 18.7,
+     "size": "1024 x 1024",
+     "sha256": "6c694e4470c0802672e0b8c7146f7451f886200debd55cec4eb1427811f15041"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/body.webp",
+     "kb": 112.4,
+     "size": "768 x 768",
+     "sha256": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-the-thinking-cap",
    "what": "The Original Thinking Cap, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-the-thinking-cap.webp",
+     "kb": 39.4,
+     "size": "1024 x 1024",
+     "sha256": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f"
+    },
+    {
+     "file": "equipped/race-slime-boy/body.webp",
+     "kb": 90.3,
+     "size": "768 x 768",
+     "sha256": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/item-the-thinking-cap.webp",
+     "kb": 39.4,
+     "size": "1024 x 1024",
+     "sha256": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f"
+    },
+    {
+     "file": "equipped/race-slime-boy-adventurer/body.webp",
+     "kb": 79.2,
+     "size": "768 x 768",
+     "sha256": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/item-the-thinking-cap.webp",
+     "kb": 39.4,
+     "size": "1024 x 1024",
+     "sha256": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f"
+    },
+    {
+     "file": "equipped/race-slime-boy-vanguard/body.webp",
+     "kb": 81.8,
+     "size": "768 x 768",
+     "sha256": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/item-the-thinking-cap.webp",
+     "kb": 39.4,
+     "size": "1024 x 1024",
+     "sha256": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f"
+    },
+    {
+     "file": "equipped/race-slime-boy-champion/body.webp",
+     "kb": 92.5,
+     "size": "768 x 768",
+     "sha256": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-girl__item-viking-helmet-of-indoor-voice",
    "what": "Viking Helmet of Indoor Voice, human girl",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-girl/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 11.7,
+     "size": "1024 x 1024",
+     "sha256": "38b16fd963ceb89d0df5f577a2878000acf1e5e0de3309f14667edfc7e4ff9fc"
+    },
+    {
+     "file": "equipped/race-human-girl/body.webp",
+     "kb": 59.8,
+     "size": "768 x 768",
+     "sha256": "bbae37a56f25b3a8aea8102d66ecc7959fa9fc64804a78130a7623044a57ac67"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-girl__item-viking-helmet-of-indoor-voice",
    "what": "Viking Helmet of Indoor Voice, robot girl",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-girl/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 12.1,
+     "size": "1024 x 1024",
+     "sha256": "80333a6986a2d8e52f9335535664994c0f8c594c53676957054f9aaa9272adfa"
+    },
+    {
+     "file": "equipped/race-robot-girl/body.webp",
+     "kb": 62.8,
+     "size": "768 x 768",
+     "sha256": "84ad269117aadc1511b848c7bcf7dfc7465ea56447bde701a3578041b3f5a051"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice",
    "what": "Viking Helmet of Indoor Voice, raccoonfolk girl",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-girl/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 10.4,
+     "size": "1024 x 1024",
+     "sha256": "ab4129651defff26985b2e727fbd99269de1b1212ee169345d782294a7555097"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-girl/body.webp",
+     "kb": 119.0,
+     "size": "768 x 768",
+     "sha256": "8b10f78653119303abd4c070583d51e59c19d1994b4327e5ab082dfe146ad1cd"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-girl__item-viking-helmet-of-indoor-voice",
    "what": "Viking Helmet of Indoor Voice, slime girl",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-girl/item-viking-helmet-of-indoor-voice.webp",
+     "kb": 19.3,
+     "size": "1024 x 1024",
+     "sha256": "e2758263c69c357e40ac36490a9e216c0d1c090d65ee5ca0a0f37c15def42c5d"
+    },
+    {
+     "file": "equipped/race-slime-girl/body.webp",
+     "kb": 91.4,
+     "size": "768 x 768",
+     "sha256": "c570f86b912374b6f3af75ca03d3ae31333aa50d016cfe15db0b1cba92f65add"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-boy__item-cape-of-the-overachiever",
    "what": "Cape of the Overachiever, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-cape-of-the-overachiever.webp",
+     "kb": 7.0,
+     "size": "1024 x 1024",
+     "sha256": "3e8d8409adf46bbdf4b495c677b4f979979cadc75c5a7f87a1b42deaa9cc3c5a"
+    },
+    {
+     "file": "equipped/race-human-boy/item-cape-of-the-overachiever-back.webp",
+     "kb": 32.7,
+     "size": "1024 x 1024",
+     "sha256": "f5c590d09e92aa0bec6b9e7764d3ec559cc916fdb7dfb5bfdf8fb7a04cab8544"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-cape-of-the-overachiever",
    "what": "Cape of the Overachiever, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-cape-of-the-overachiever.webp",
+     "kb": 5.5,
+     "size": "1024 x 1024",
+     "sha256": "12b6e3493ca8d9f8b3b41aab9acac9dc66393310c605e7b3860b2112368cd76e"
+    },
+    {
+     "file": "equipped/race-robot-boy/item-cape-of-the-overachiever-back.webp",
+     "kb": 33.5,
+     "size": "1024 x 1024",
+     "sha256": "e905306d477ab41a0e1c1e4f819f0e4e56cc6067df73c3e6ad1018fe4ac1ee1e"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-cape-of-the-overachiever",
    "what": "Cape of the Overachiever, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever.webp",
+     "kb": 9.2,
+     "size": "1024 x 1024",
+     "sha256": "e42049d018a20064881ebb18ba76cfadd2220f2985e08b7ea9a8e6503bf65cf7"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever-back.webp",
+     "kb": 35.8,
+     "size": "1024 x 1024",
+     "sha256": "ab3e0a544da76b76eb4789c94f9cafd0002290a37caea000b115f32922a6e837"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-cape-of-the-overachiever",
    "what": "Cape of the Overachiever, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-cape-of-the-overachiever.webp",
+     "kb": 7.6,
+     "size": "1024 x 1024",
+     "sha256": "be49c1b457c3ec6aa3ed7d1166bf5b6782b306e5f9f202ffe9f9b00c32320a61"
+    },
+    {
+     "file": "equipped/race-slime-boy/item-cape-of-the-overachiever-back.webp",
+     "kb": 37.6,
+     "size": "1024 x 1024",
+     "sha256": "e91e239c3eac17b2aadf68518ee5d2540eac8605211946a7c392f5f41d7ae52b"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-human-boy__item-cape-of-unnecessary-flourish",
    "what": "Cape of Unnecessary Flourish, human boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-human-boy/item-cape-of-unnecessary-flourish.webp",
+     "kb": 5.7,
+     "size": "1024 x 1024",
+     "sha256": "4a8cf20870ce450722322d3fc6b9bda8a0e0a40f7b21065b6c698a4bda9ae80c"
+    },
+    {
+     "file": "equipped/race-human-boy/item-cape-of-unnecessary-flourish-back.webp",
+     "kb": 38.9,
+     "size": "1024 x 1024",
+     "sha256": "d0d01635121ae5006baf84850a7b60a33f8c9c9c5125d514cdb908d02486eff3"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-cape-of-unnecessary-flourish",
    "what": "Cape of Unnecessary Flourish, robot boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp",
+     "kb": 4.6,
+     "size": "1024 x 1024",
+     "sha256": "ec5cd83fc09d61569a292c482ccd3c7f8d304e2ad181b902de4ddcc92c1be34d"
+    },
+    {
+     "file": "equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp",
+     "kb": 39.9,
+     "size": "1024 x 1024",
+     "sha256": "201113c3f4d1002ff183b76cdd94ee1492431bd93c3497d2edcb466bf405696d"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish",
    "what": "Cape of Unnecessary Flourish, raccoonfolk boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp",
+     "kb": 7.3,
+     "size": "1024 x 1024",
+     "sha256": "953d141793d5ebd1622e42b22c2c807fc7725673024b33b51819e342ab9179fe"
+    },
+    {
+     "file": "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp",
+     "kb": 42.2,
+     "size": "1024 x 1024",
+     "sha256": "6a3daba57b7048453ba7e19dcc96690ca6b83b9e53a3b578bca79a20c3387795"
+    }
+   ]
   },
   {
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-cape-of-unnecessary-flourish",
    "what": "Cape of Unnecessary Flourish, slime boy",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp",
+     "kb": 7.1,
+     "size": "1024 x 1024",
+     "sha256": "40e939cf3b710575594b32954799633ca97b070716ca91f11725960efaf7b308"
+    },
+    {
+     "file": "equipped/race-slime-boy/item-cape-of-unnecessary-flourish-back.webp",
+     "kb": 42.9,
+     "size": "1024 x 1024",
+     "sha256": "9b6387d6b2df5542d5f1af69216ac7c84a7696d19eca6fe27b751419b120be05"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
@@ -611,10 +1297,17 @@
    "group": "Seasonal artwork",
    "id": "season-rackmount-helm",
    "what": "season-rackmount-helm",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-rackmount-helm.webp",
+     "kb": 50.5,
+     "size": "768 x 768",
+     "sha256": "1b61acab5f7b7fda4ac2774b92f8a2441df4e19664d0558ef6a24d32f8749583"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -629,10 +1322,17 @@
    "group": "Seasonal artwork",
    "id": "season-comp-rust-hound",
    "what": "season-comp-rust-hound",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-comp-rust-hound.webp",
+     "kb": 83.9,
+     "size": "768 x 768",
+     "sha256": "ce63b5463924eab43e0b12e86f7354e3becbcaa7025e9a99d6b9cb97459c74cb"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1024,10 +1724,17 @@
    "group": "Collectible repaints",
    "id": "item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension (legendary)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-propeller-crown-of-ascension.webp",
+     "kb": 68.7,
+     "size": "768 x 768",
+     "sha256": "d93e638ccaaf1db5a520dd56e977fff1370f0b90e6132cb9b55082313ae092ff"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
@@ -1148,7 +1855,7 @@
    "id": "item-gauntlets-of-gentle-typing",
    "what": "Gauntlets of Gentle Typing (epic)",
    "state": "unfinished",
-   "kind": "Idea",
+   "kind": "Tried once, today's picture is better: Better leather and copper, but the clasps become uneven and the glowing keys lose their light.",
    "warnings": [],
    "files": []
   },
@@ -1188,10 +1895,17 @@
    "group": "Collectible repaints",
    "id": "item-the-golden-lanyard",
    "what": "The Golden Lanyard (mythic)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-the-golden-lanyard.webp",
+     "kb": 58.3,
+     "size": "768 x 768",
+     "sha256": "b4a75db830bfcfe8a4e692b0a21c7733d3869bf650ec74fdb75e436787954ce2"
+    }
+   ]
   },
   {
    "group": "Same painting, moved closer",
@@ -1222,10 +1936,17 @@
    "group": "Collectible repaints",
    "id": "item-legendary-pencil-of-finding",
    "what": "Legendary Pencil of Finding (legendary)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-legendary-pencil-of-finding.webp",
+     "kb": 40.1,
+     "size": "768 x 768",
+     "sha256": "d6667f5ada0c6c6cb617075285356353fa5acc30f4ca84827c5893c49061c604"
+    }
+   ]
   },
   {
    "group": "Same painting, moved closer",
@@ -1366,7 +2087,7 @@
    "id": "item-the-sacred-chicken-nugget",
    "what": "The Sacred Chicken Nugget (mythic)",
    "state": "unfinished",
-   "kind": "Idea",
+   "kind": "Tried once, today's picture is better: The pillow gets richer, but the nugget loses its crisp breading and reads as a lump of gold.",
    "warnings": [],
    "files": []
   },
@@ -1440,10 +2161,17 @@
    "group": "Collectible repaints",
    "id": "item-toaster-of-prophecy",
    "what": "Toaster of Prophecy (legendary)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-toaster-of-prophecy.webp",
+     "kb": 65.8,
+     "size": "768 x 768",
+     "sha256": "f5b8bdf99c1fb8789a31f054fd2c66de6658072dd4f9cd0554e7bb05f8016fff"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
@@ -1482,7 +2210,7 @@
    "id": "comp-his-royal-starchness",
    "what": "His Royal Starchness (legendary)",
    "state": "unfinished",
-   "kind": "Idea",
+   "kind": "Tried once, today's picture is better: Slightly softer fur and volume. Too small a difference to be worth a change.",
    "warnings": [],
    "files": []
   },
@@ -1642,26 +2370,40 @@
    "group": "Collectible repaints",
    "id": "frame-game-show-lights",
    "what": "Game Show Lights (epic)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "frame-game-show-lights.webp",
+     "kb": 27.9,
+     "size": "512 x 512",
+     "sha256": "a491b4a1ebb220fc60130d2111ac0ab4da98f3bc455a90134bea3183d0ea6930"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
    "id": "frame-executive-mahogany",
    "what": "Executive Mahogany (legendary)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "frame-executive-mahogany.webp",
+     "kb": 30.9,
+     "size": "512 x 512",
+     "sha256": "b995efd2dfe0fe084f6bf54eec627039d1ca75252901bf2d97b8375d37dc93a9"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
    "id": "bg-blueprint",
    "what": "Dungeon Blueprint (legendary)",
    "state": "unfinished",
-   "kind": "Idea",
+   "kind": "Tried once, today's picture is better: Stronger light, but the upper windows and the fine grid are lost. It reads as neon, not as a drafted blueprint.",
    "warnings": [],
    "files": []
   },

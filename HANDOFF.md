@@ -1,10 +1,12 @@
-# Artwork marathon — handoff (December 26, 2026)
+# Artwork marathon — handoff (December 27, 2026)
 
 Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Artwork and presentation only. Not merged, not deployed, no migration, no season switched on, no credits spent.** The January 5 launch does not depend on it, and the Bell Work timing correction below is unchanged.
 
 **Kyle approved seven designs by eye on December 26:** the Viking helmet for the Robot, Raccoonfolk and Slime boys, and the repaints of the Bow Tie, the Cape of the Overachiever, the Gavel and the Pocket Rocket. The approvals are recorded in `art-production/decisions.json`. **They allow no merge, no deployment and no step into the game.**
 
-**Waiting for Kyle:** the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), then every newer painting. Nothing new is ever approved by a script.
+**All 40 fitted paintings are painted and passed the importer.** Three are approved.
+
+**Waiting for Kyle:** batches 1 to 5 of the fitted paintings, the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), six rebuilt treasures and the last five priority repaints. The list with all links stands at the top of the report. Nothing new is ever approved by a script.
 
 | What | Where |
 |---|---|

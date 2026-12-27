@@ -3,18 +3,20 @@
 
 **Approved** means: Kyle likes the picture. It does not mean that it is in the game. No picture of this branch is in the game, and only Kyle can approve.
 
-| Group | Approved by Kyle | Waiting for Kyle | Rejected | Not painted yet | Together |
+| Group | Approved by Kyle | Waiting for Kyle | Rejected | Unfinished | Together |
 |---|---:|---:|---:|---:|---:|
-| Fitted paintings | 3 | 1 | 0 | 36 | 40 |
-| Collectible repaints | 4 | 8 | 0 | 31 | 43 |
+| Fitted paintings | 3 | 37 | 0 | 0 | 40 |
+| Collectible repaints | 4 | 14 | 0 | 25 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
-| Seasonal artwork | 0 | 0 | 0 | 35 | 35 |
+| Seasonal artwork | 0 | 2 | 0 | 33 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **33** | **0** | **114** | **154** |
+| **All** | **7** | **77** | **0** | **70** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
+
+**Unfinished** means: today's picture stays, and nothing is missing in the game. 4 of these repaints were painted, but today's picture is better. The reason stands in the list.
 
 ## Fitted paintings
 
@@ -24,42 +26,42 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Viking Helmet of Indoor Voice, raccoonfolk boy<br>`race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 13.6 KB<br>body.webp: 768 x 768, 112.4 KB | `f3ab72aefc21`<br>`34cb12bb316a` |
 | Viking Helmet of Indoor Voice, slime boy<br>`race-slime-boy__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 20.8 KB<br>body.webp: 768 x 768, 90.2 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 20.8 KB<br>body.webp: 768 x 768, 79.0 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 20.8 KB<br>body.webp: 768 x 768, 81.5 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 20.8 KB<br>body.webp: 768 x 768, 92.7 KB | `9fbbf0d7f95c`<br>`e24c5d7d3233`<br>`9fbbf0d7f95c`<br>`64d32348caa5`<br>`9fbbf0d7f95c`<br>`032a6f172126`<br>`9fbbf0d7f95c`<br>`161d6bebe3ab` |
 | Viking Helmet of Indoor Voice, human boy<br>`race-human-boy__item-viking-helmet-of-indoor-voice` | Waiting for Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 11.2 KB<br>body.webp: 768 x 768, 58.1 KB | `3af64fd37c89`<br>`fc30decef902` |
-| Crown of Temporary Royalty, human boy<br>`race-human-boy__item-crown-of-temporary-royalty` | Not painted yet | Guide and prompt | – | – |
-| Crown of Temporary Royalty, robot boy<br>`race-robot-boy__item-crown-of-temporary-royalty` | Not painted yet | Guide and prompt | – | – |
-| Crown of Temporary Royalty, raccoonfolk boy<br>`race-raccoonfolk-boy__item-crown-of-temporary-royalty` | Not painted yet | Guide and prompt | – | – |
-| Crown of Temporary Royalty, slime boy<br>`race-slime-boy__item-crown-of-temporary-royalty` | Not painted yet | Guide and prompt | – | – |
-| Wizard Hat of Questionable Origin, human boy<br>`race-human-boy__item-wizard-hat-of-questionable-origin` | Not painted yet | Guide and prompt | – | – |
-| Wizard Hat of Questionable Origin, robot boy<br>`race-robot-boy__item-wizard-hat-of-questionable-origin` | Not painted yet | Guide and prompt | – | – |
-| Wizard Hat of Questionable Origin, raccoonfolk boy<br>`race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin` | Not painted yet | Guide and prompt | – | – |
-| Wizard Hat of Questionable Origin, slime boy<br>`race-slime-boy__item-wizard-hat-of-questionable-origin` | Not painted yet | Guide and prompt | – | – |
-| Pirate Hat of Fully Legal Sailing, human boy<br>`race-human-boy__item-pirate-hat-of-legal-sailing` | Not painted yet | Guide and prompt | – | – |
-| Pirate Hat of Fully Legal Sailing, robot boy<br>`race-robot-boy__item-pirate-hat-of-legal-sailing` | Not painted yet | Guide and prompt | – | – |
-| Pirate Hat of Fully Legal Sailing, raccoonfolk boy<br>`race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing` | Not painted yet | Guide and prompt | – | – |
-| Pirate Hat of Fully Legal Sailing, slime boy<br>`race-slime-boy__item-pirate-hat-of-legal-sailing` | Not painted yet | Guide and prompt | – | – |
-| Top Hat of Corporate Formality, human boy<br>`race-human-boy__item-top-hat-of-corporate-formality` | Not painted yet | Guide and prompt | – | – |
-| Top Hat of Corporate Formality, robot boy<br>`race-robot-boy__item-top-hat-of-corporate-formality` | Not painted yet | Guide and prompt | – | – |
-| Top Hat of Corporate Formality, raccoonfolk boy<br>`race-raccoonfolk-boy__item-top-hat-of-corporate-formality` | Not painted yet | Guide and prompt | – | – |
-| Top Hat of Corporate Formality, slime boy<br>`race-slime-boy__item-top-hat-of-corporate-formality` | Not painted yet | Guide and prompt | – | – |
-| Propeller Crown of Ascension, human boy<br>`race-human-boy__item-propeller-crown-of-ascension` | Not painted yet | Guide and prompt | – | – |
-| Propeller Crown of Ascension, robot boy<br>`race-robot-boy__item-propeller-crown-of-ascension` | Not painted yet | Guide and prompt | – | – |
-| Propeller Crown of Ascension, raccoonfolk boy<br>`race-raccoonfolk-boy__item-propeller-crown-of-ascension` | Not painted yet | Guide and prompt | – | – |
-| Propeller Crown of Ascension, slime boy<br>`race-slime-boy__item-propeller-crown-of-ascension` | Not painted yet | Guide and prompt | – | – |
-| The Original Thinking Cap, human boy<br>`race-human-boy__item-the-thinking-cap` | Not painted yet | Guide and prompt | – | – |
-| The Original Thinking Cap, robot boy<br>`race-robot-boy__item-the-thinking-cap` | Not painted yet | Guide and prompt | – | – |
-| The Original Thinking Cap, raccoonfolk boy<br>`race-raccoonfolk-boy__item-the-thinking-cap` | Not painted yet | Guide and prompt | – | – |
-| The Original Thinking Cap, slime boy<br>`race-slime-boy__item-the-thinking-cap` | Not painted yet | Guide and prompt | – | – |
-| Viking Helmet of Indoor Voice, human girl<br>`race-human-girl__item-viking-helmet-of-indoor-voice` | Not painted yet | Guide and prompt | – | – |
-| Viking Helmet of Indoor Voice, robot girl<br>`race-robot-girl__item-viking-helmet-of-indoor-voice` | Not painted yet | Guide and prompt | – | – |
-| Viking Helmet of Indoor Voice, raccoonfolk girl<br>`race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice` | Not painted yet | Guide and prompt | – | – |
-| Viking Helmet of Indoor Voice, slime girl<br>`race-slime-girl__item-viking-helmet-of-indoor-voice` | Not painted yet | Guide and prompt | – | – |
-| Cape of the Overachiever, human boy<br>`race-human-boy__item-cape-of-the-overachiever` | Not painted yet | Guide and prompt | – | – |
-| Cape of the Overachiever, robot boy<br>`race-robot-boy__item-cape-of-the-overachiever` | Not painted yet | Guide and prompt | – | – |
-| Cape of the Overachiever, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-the-overachiever` | Not painted yet | Guide and prompt | – | – |
-| Cape of the Overachiever, slime boy<br>`race-slime-boy__item-cape-of-the-overachiever` | Not painted yet | Guide and prompt | – | – |
-| Cape of Unnecessary Flourish, human boy<br>`race-human-boy__item-cape-of-unnecessary-flourish` | Not painted yet | Guide and prompt | – | – |
-| Cape of Unnecessary Flourish, robot boy<br>`race-robot-boy__item-cape-of-unnecessary-flourish` | Not painted yet | Guide and prompt | – | – |
-| Cape of Unnecessary Flourish, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-unnecessary-flourish` | Not painted yet | Guide and prompt | – | – |
-| Cape of Unnecessary Flourish, slime boy<br>`race-slime-boy__item-cape-of-unnecessary-flourish` | Not painted yet | Guide and prompt | – | – |
+| Crown of Temporary Royalty, human boy<br>`race-human-boy__item-crown-of-temporary-royalty` | Waiting for Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 11.3 KB<br>body.webp: 768 x 768, 58.1 KB | `8c1ad42b8ca6`<br>`fc30decef902` |
+| Crown of Temporary Royalty, robot boy<br>`race-robot-boy__item-crown-of-temporary-royalty` | Waiting for Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 11.1 KB<br>body.webp: 768 x 768, 63.5 KB | `7f11a314ae34`<br>`f28213c9a9ac` |
+| Crown of Temporary Royalty, raccoonfolk boy<br>`race-raccoonfolk-boy__item-crown-of-temporary-royalty` | Waiting for Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 13.9 KB<br>body.webp: 768 x 768, 112.4 KB | `98f09e3c187e`<br>`34cb12bb316a` |
+| Crown of Temporary Royalty, slime boy<br>`race-slime-boy__item-crown-of-temporary-royalty` | Waiting for Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 25.3 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-crown-of-temporary-royalty.webp: 1024 x 1024, 25.3 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-crown-of-temporary-royalty.webp: 1024 x 1024, 25.3 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-crown-of-temporary-royalty.webp: 1024 x 1024, 25.3 KB<br>body.webp: 768 x 768, 92.5 KB | `b0bd8f7b0a2e`<br>`e43a3d4eff47`<br>`b0bd8f7b0a2e`<br>`8ab47e2c3ebc`<br>`b0bd8f7b0a2e`<br>`848ccfd7184d`<br>`b0bd8f7b0a2e`<br>`0c486414daed` |
+| Wizard Hat of Questionable Origin, human boy<br>`race-human-boy__item-wizard-hat-of-questionable-origin` | Waiting for Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 12.4 KB<br>body.webp: 768 x 768, 58.1 KB | `10635ff45dea`<br>`fc30decef902` |
+| Wizard Hat of Questionable Origin, robot boy<br>`race-robot-boy__item-wizard-hat-of-questionable-origin` | Waiting for Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 11.7 KB<br>body.webp: 768 x 768, 63.5 KB | `28e26550011e`<br>`f28213c9a9ac` |
+| Wizard Hat of Questionable Origin, raccoonfolk boy<br>`race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin` | Waiting for Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 13.7 KB<br>body.webp: 768 x 768, 112.4 KB | `10a3bc7c45ac`<br>`34cb12bb316a` |
+| Wizard Hat of Questionable Origin, slime boy<br>`race-slime-boy__item-wizard-hat-of-questionable-origin` | Waiting for Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 92.5 KB | `08b0cbe2b25b`<br>`e43a3d4eff47`<br>`08b0cbe2b25b`<br>`8ab47e2c3ebc`<br>`08b0cbe2b25b`<br>`848ccfd7184d`<br>`08b0cbe2b25b`<br>`0c486414daed` |
+| Pirate Hat of Fully Legal Sailing, human boy<br>`race-human-boy__item-pirate-hat-of-legal-sailing` | Waiting for Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 11.3 KB<br>body.webp: 768 x 768, 58.1 KB | `6144b6585250`<br>`fc30decef902` |
+| Pirate Hat of Fully Legal Sailing, robot boy<br>`race-robot-boy__item-pirate-hat-of-legal-sailing` | Waiting for Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 10.5 KB<br>body.webp: 768 x 768, 63.5 KB | `cf8b423d0373`<br>`f28213c9a9ac` |
+| Pirate Hat of Fully Legal Sailing, raccoonfolk boy<br>`race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing` | Waiting for Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 12.6 KB<br>body.webp: 768 x 768, 112.4 KB | `609e93cca043`<br>`34cb12bb316a` |
+| Pirate Hat of Fully Legal Sailing, slime boy<br>`race-slime-boy__item-pirate-hat-of-legal-sailing` | Waiting for Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 92.5 KB | `986dd86014dc`<br>`e43a3d4eff47`<br>`986dd86014dc`<br>`8ab47e2c3ebc`<br>`986dd86014dc`<br>`848ccfd7184d`<br>`986dd86014dc`<br>`0c486414daed` |
+| Top Hat of Corporate Formality, human boy<br>`race-human-boy__item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 8.5 KB<br>body.webp: 768 x 768, 58.1 KB | `3ee998ac7d3e`<br>`fc30decef902` |
+| Top Hat of Corporate Formality, robot boy<br>`race-robot-boy__item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 8.6 KB<br>body.webp: 768 x 768, 63.5 KB | `f3d07c07c3e9`<br>`f28213c9a9ac` |
+| Top Hat of Corporate Formality, raccoonfolk boy<br>`race-raccoonfolk-boy__item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 11.2 KB<br>body.webp: 768 x 768, 112.4 KB | `35fe40304c17`<br>`34cb12bb316a` |
+| Top Hat of Corporate Formality, slime boy<br>`race-slime-boy__item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 17.8 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-top-hat-of-corporate-formality.webp: 1024 x 1024, 17.8 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-top-hat-of-corporate-formality.webp: 1024 x 1024, 17.8 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-top-hat-of-corporate-formality.webp: 1024 x 1024, 17.8 KB<br>body.webp: 768 x 768, 92.5 KB | `c0ae6660e6f5`<br>`e43a3d4eff47`<br>`c0ae6660e6f5`<br>`8ab47e2c3ebc`<br>`c0ae6660e6f5`<br>`848ccfd7184d`<br>`c0ae6660e6f5`<br>`0c486414daed` |
+| Propeller Crown of Ascension, human boy<br>`race-human-boy__item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 1024 x 1024, 13.3 KB<br>body.webp: 768 x 768, 58.1 KB | `28baada34bbe`<br>`fc30decef902` |
+| Propeller Crown of Ascension, robot boy<br>`race-robot-boy__item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 1024 x 1024, 13.2 KB<br>body.webp: 768 x 768, 63.5 KB | `d322d384b011`<br>`f28213c9a9ac` |
+| Propeller Crown of Ascension, raccoonfolk boy<br>`race-raccoonfolk-boy__item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 1024 x 1024, 15.2 KB<br>body.webp: 768 x 768, 112.4 KB | `5de73e34ff2c`<br>`34cb12bb316a` |
+| Propeller Crown of Ascension, slime boy<br>`race-slime-boy__item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 1024 x 1024, 28.0 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-propeller-crown-of-ascension.webp: 1024 x 1024, 28.0 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-propeller-crown-of-ascension.webp: 1024 x 1024, 28.0 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-propeller-crown-of-ascension.webp: 1024 x 1024, 28.0 KB<br>body.webp: 768 x 768, 92.5 KB | `cc8a8a5314f8`<br>`e43a3d4eff47`<br>`cc8a8a5314f8`<br>`8ab47e2c3ebc`<br>`cc8a8a5314f8`<br>`848ccfd7184d`<br>`cc8a8a5314f8`<br>`0c486414daed` |
+| The Original Thinking Cap, human boy<br>`race-human-boy__item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 1024 x 1024, 19.0 KB<br>body.webp: 768 x 768, 58.1 KB | `5071fe0b6817`<br>`fc30decef902` |
+| The Original Thinking Cap, robot boy<br>`race-robot-boy__item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 1024 x 1024, 17.5 KB<br>body.webp: 768 x 768, 63.5 KB | `effb55e321f5`<br>`f28213c9a9ac` |
+| The Original Thinking Cap, raccoonfolk boy<br>`race-raccoonfolk-boy__item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 1024 x 1024, 18.7 KB<br>body.webp: 768 x 768, 112.4 KB | `6c694e4470c0`<br>`34cb12bb316a` |
+| The Original Thinking Cap, slime boy<br>`race-slime-boy__item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 1024 x 1024, 39.4 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-the-thinking-cap.webp: 1024 x 1024, 39.4 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-the-thinking-cap.webp: 1024 x 1024, 39.4 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-the-thinking-cap.webp: 1024 x 1024, 39.4 KB<br>body.webp: 768 x 768, 92.5 KB | `545bfea510cc`<br>`e43a3d4eff47`<br>`545bfea510cc`<br>`8ab47e2c3ebc`<br>`545bfea510cc`<br>`848ccfd7184d`<br>`545bfea510cc`<br>`0c486414daed` |
+| Viking Helmet of Indoor Voice, human girl<br>`race-human-girl__item-viking-helmet-of-indoor-voice` | Waiting for Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 11.7 KB<br>body.webp: 768 x 768, 59.8 KB | `38b16fd963ce`<br>`bbae37a56f25` |
+| Viking Helmet of Indoor Voice, robot girl<br>`race-robot-girl__item-viking-helmet-of-indoor-voice` | Waiting for Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 12.1 KB<br>body.webp: 768 x 768, 62.8 KB | `80333a6986a2`<br>`84ad269117aa` |
+| Viking Helmet of Indoor Voice, raccoonfolk girl<br>`race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice` | Waiting for Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 10.4 KB<br>body.webp: 768 x 768, 119.0 KB | `ab4129651def`<br>`8b10f7865311` |
+| Viking Helmet of Indoor Voice, slime girl<br>`race-slime-girl__item-viking-helmet-of-indoor-voice` | Waiting for Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 19.3 KB<br>body.webp: 768 x 768, 91.4 KB | `e2758263c69c`<br>`c570f86b9123` |
+| Cape of the Overachiever, human boy<br>`race-human-boy__item-cape-of-the-overachiever` | Waiting for Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 7.0 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 32.7 KB | `3e8d8409adf4`<br>`f5c590d09e92` |
+| Cape of the Overachiever, robot boy<br>`race-robot-boy__item-cape-of-the-overachiever` | Waiting for Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 5.5 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 33.5 KB | `12b6e3493ca8`<br>`e905306d477a` |
+| Cape of the Overachiever, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-the-overachiever` | Waiting for Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 9.2 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 35.8 KB | `e42049d018a2`<br>`ab3e0a544da7` |
+| Cape of the Overachiever, slime boy<br>`race-slime-boy__item-cape-of-the-overachiever` | Waiting for Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 7.6 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 37.6 KB | `be49c1b457c3`<br>`e91e239c3eac` |
+| Cape of Unnecessary Flourish, human boy<br>`race-human-boy__item-cape-of-unnecessary-flourish` | Waiting for Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 5.7 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 38.9 KB | `4a8cf20870ce`<br>`d0d01635121a` |
+| Cape of Unnecessary Flourish, robot boy<br>`race-robot-boy__item-cape-of-unnecessary-flourish` | Waiting for Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 4.6 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 39.9 KB | `ec5cd83fc09d`<br>`201113c3f4d1` |
+| Cape of Unnecessary Flourish, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-unnecessary-flourish` | Waiting for Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.3 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 42.2 KB | `953d141793d5`<br>`6a3daba57b70` |
+| Cape of Unnecessary Flourish, slime boy<br>`race-slime-boy__item-cape-of-unnecessary-flourish` | Waiting for Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.1 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 42.9 KB | `40e939cf3b71`<br>`9b6387d6b2df` |
 
 ## Collectible repaints
 
@@ -70,101 +72,101 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Gavel of the Conditional Committee (epic)<br>`item-gavel-of-the-committee` | Approved by Kyle | Genuine painting | item-gavel-of-the-committee.webp: 768 x 768, 31.7 KB | `ec55d5c63b19` |
 | Pocket Rocket of Rapid Progress (legendary)<br>`item-rocket-of-rapid-progress` | Approved by Kyle | Genuine painting | item-rocket-of-rapid-progress.webp: 768 x 768, 60.6 KB | `4b483e428fdf` |
 | Top Hat of Corporate Formality (uncommon)<br>`item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 768 x 768, 24.8 KB | `67cbbd6bc99c` |
+| Propeller Crown of Ascension (legendary)<br>`item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 768 x 768, 68.7 KB | `d93e638ccaaf` |
 | The Original Thinking Cap (mythic)<br>`item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 768 x 768, 94.5 KB | `12453b59ec6f` |
 | Official Department of Redundancy Badge (uncommon)<br>`item-official-redundancy-badge` | Waiting for Kyle | Genuine painting | item-official-redundancy-badge.webp: 768 x 768, 49.8 KB | `af6b6a1c5ade` |
 | Scarf of Infinite Length (legendary)<br>`item-scarf-of-infinite-length` | Waiting for Kyle | Genuine painting | item-scarf-of-infinite-length.webp: 768 x 768, 84.2 KB | `41649270a659` |
+| The Golden Lanyard (mythic)<br>`item-the-golden-lanyard` | Waiting for Kyle | Genuine painting | item-the-golden-lanyard.webp: 768 x 768, 58.3 KB | `b4a75db830bf` |
+| Legendary Pencil of Finding (legendary)<br>`item-legendary-pencil-of-finding` | Waiting for Kyle | Genuine painting | item-legendary-pencil-of-finding.webp: 768 x 768, 40.1 KB | `d6667f5ada0c` |
 | Laptop of Zero Pending Updates (legendary)<br>`item-laptop-of-zero-updates` | Waiting for Kyle | Genuine painting | item-laptop-of-zero-updates.webp: 768 x 768, 55.8 KB | `fcf0f0c14ece` |
 | Coffee Mug of Absolutely No Coffee (uncommon)<br>`item-coffee-mug-of-absolutely-no-coffee` | Waiting for Kyle | Genuine painting | item-coffee-mug-of-absolutely-no-coffee.webp: 768 x 768, 40.6 KB | `68f7ac48d420` |
 | Gold Star of Excellent Work (uncommon)<br>`item-star-of-gold-sticker` | Waiting for Kyle | Genuine painting | item-star-of-gold-sticker.webp: 768 x 768, 57.0 KB | `8ccad45f01db` |
+| Toaster of Prophecy (legendary)<br>`item-toaster-of-prophecy` | Waiting for Kyle | Genuine painting | item-toaster-of-prophecy.webp: 768 x 768, 65.8 KB | `f5b8bdf99c1f` |
 | Flag of Floor Nine (epic)<br>`item-flag-of-floor-nine` | Waiting for Kyle | Genuine painting | item-flag-of-floor-nine.webp: 768 x 768, 68.6 KB | `00df121c84f3` |
-| Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Not painted yet | Idea | – | – |
-| Party Hat of Scheduled Fun (common)<br>`item-party-hat-of-scheduled-fun` | Not painted yet | Idea | – | – |
-| Propeller Crown of Ascension (legendary)<br>`item-propeller-crown-of-ascension` | Not painted yet | Idea | – | – |
-| Lanyard of Visitor Access (common)<br>`item-lanyard-of-visitor-access` | Not painted yet | Idea | – | – |
-| Monocle of Sudden Sophistication (rare)<br>`item-monocle-of-sudden-sophistication` | Not painted yet | Idea | – | – |
-| Gauntlets of Gentle Typing (epic)<br>`item-gauntlets-of-gentle-typing` | Not painted yet | Idea | – | – |
-| The Golden Lanyard (mythic)<br>`item-the-golden-lanyard` | Not painted yet | Idea | – | – |
-| Spoon of Unnecessary Power (rare)<br>`item-spoon-of-unnecessary-power` | Not painted yet | Idea | – | – |
-| Legendary Pencil of Finding (legendary)<br>`item-legendary-pencil-of-finding` | Not painted yet | Idea | – | – |
-| USB Cable of Incorrect Orientation (rare)<br>`item-usb-cable-of-incorrect-orientation` | Not painted yet | Idea | – | – |
-| Clipboard of Perceived Authority (common)<br>`item-clipboard-of-perceived-authority` | Not painted yet | Idea | – | – |
-| Phone of Unanswered Calls (common)<br>`item-phone-of-unanswered-calls` | Not painted yet | Idea | – | – |
-| Paperclip of Infinite Uses (uncommon)<br>`item-paperclip-of-infinite-uses` | Not painted yet | Idea | – | – |
-| Rubber Band of Elastic Deadlines (common)<br>`item-rubber-band-of-elastic-deadlines` | Not painted yet | Idea | – | – |
-| Envelope of Good News (uncommon)<br>`item-envelope-of-good-news` | Not painted yet | Idea | – | – |
-| The Sacred Chicken Nugget (mythic)<br>`item-the-sacred-chicken-nugget` | Not painted yet | Idea | – | – |
-| Trophy of Adequate Performance (common)<br>`item-trophy-of-adequate-performance` | Not painted yet | Idea | – | – |
-| Banana for Scale (common)<br>`item-banana-for-scale` | Not painted yet | Idea | – | – |
-| Toaster of Prophecy (legendary)<br>`item-toaster-of-prophecy` | Not painted yet | Idea | – | – |
-| His Royal Starchness (legendary)<br>`comp-his-royal-starchness` | Not painted yet | Idea | – | – |
-| The Suspiciously Intelligent Toaster (rare)<br>`comp-suspicious-toaster` | Not painted yet | Idea | – | – |
-| Margaret, Goose of Business (rare)<br>`comp-briefcase-goose` | Not painted yet | Idea | – | – |
-| Keys (uncommon)<br>`comp-floating-keyboard` | Not painted yet | Idea | – | – |
-| Nugget Jr. (rare)<br>`comp-nugget-buddy` | Not painted yet | Idea | – | – |
-| Box With a Plan (common)<br>`comp-ambitious-box` | Not painted yet | Idea | – | – |
-| The Buffering Caterpillar (rare)<br>`comp-buffering-caterpillar` | Not painted yet | Idea | – | – |
-| Dwayne the Pet Rock (common)<br>`comp-pet-rock` | Not painted yet | Idea | – | – |
-| Circuit Trace (uncommon)<br>`frame-circuit-trace` | Not painted yet | Idea | – | – |
-| Game Show Lights (epic)<br>`frame-game-show-lights` | Not painted yet | Idea | – | – |
-| Executive Mahogany (legendary)<br>`frame-executive-mahogany` | Not painted yet | Idea | – | – |
-| Dungeon Blueprint (legendary)<br>`bg-blueprint` | Not painted yet | Idea | – | – |
+| Game Show Lights (epic)<br>`frame-game-show-lights` | Waiting for Kyle | Genuine painting | frame-game-show-lights.webp: 512 x 512, 27.9 KB | `a491b4a1ebb2` |
+| Executive Mahogany (legendary)<br>`frame-executive-mahogany` | Waiting for Kyle | Genuine painting | frame-executive-mahogany.webp: 512 x 512, 30.9 KB | `b995efd2dfe0` |
+| Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Unfinished | Idea | – | – |
+| Party Hat of Scheduled Fun (common)<br>`item-party-hat-of-scheduled-fun` | Unfinished | Idea | – | – |
+| Lanyard of Visitor Access (common)<br>`item-lanyard-of-visitor-access` | Unfinished | Idea | – | – |
+| Monocle of Sudden Sophistication (rare)<br>`item-monocle-of-sudden-sophistication` | Unfinished | Idea | – | – |
+| Gauntlets of Gentle Typing (epic)<br>`item-gauntlets-of-gentle-typing` | Unfinished | Tried once, today's picture is better: Better leather and copper, but the clasps become uneven and the glowing keys lose their light. | – | – |
+| Spoon of Unnecessary Power (rare)<br>`item-spoon-of-unnecessary-power` | Unfinished | Idea | – | – |
+| USB Cable of Incorrect Orientation (rare)<br>`item-usb-cable-of-incorrect-orientation` | Unfinished | Idea | – | – |
+| Clipboard of Perceived Authority (common)<br>`item-clipboard-of-perceived-authority` | Unfinished | Idea | – | – |
+| Phone of Unanswered Calls (common)<br>`item-phone-of-unanswered-calls` | Unfinished | Idea | – | – |
+| Paperclip of Infinite Uses (uncommon)<br>`item-paperclip-of-infinite-uses` | Unfinished | Idea | – | – |
+| Rubber Band of Elastic Deadlines (common)<br>`item-rubber-band-of-elastic-deadlines` | Unfinished | Idea | – | – |
+| Envelope of Good News (uncommon)<br>`item-envelope-of-good-news` | Unfinished | Idea | – | – |
+| The Sacred Chicken Nugget (mythic)<br>`item-the-sacred-chicken-nugget` | Unfinished | Tried once, today's picture is better: The pillow gets richer, but the nugget loses its crisp breading and reads as a lump of gold. | – | – |
+| Trophy of Adequate Performance (common)<br>`item-trophy-of-adequate-performance` | Unfinished | Idea | – | – |
+| Banana for Scale (common)<br>`item-banana-for-scale` | Unfinished | Idea | – | – |
+| His Royal Starchness (legendary)<br>`comp-his-royal-starchness` | Unfinished | Tried once, today's picture is better: Slightly softer fur and volume. Too small a difference to be worth a change. | – | – |
+| The Suspiciously Intelligent Toaster (rare)<br>`comp-suspicious-toaster` | Unfinished | Idea | – | – |
+| Margaret, Goose of Business (rare)<br>`comp-briefcase-goose` | Unfinished | Idea | – | – |
+| Keys (uncommon)<br>`comp-floating-keyboard` | Unfinished | Idea | – | – |
+| Nugget Jr. (rare)<br>`comp-nugget-buddy` | Unfinished | Idea | – | – |
+| Box With a Plan (common)<br>`comp-ambitious-box` | Unfinished | Idea | – | – |
+| The Buffering Caterpillar (rare)<br>`comp-buffering-caterpillar` | Unfinished | Idea | – | – |
+| Dwayne the Pet Rock (common)<br>`comp-pet-rock` | Unfinished | Idea | – | – |
+| Circuit Trace (uncommon)<br>`frame-circuit-trace` | Unfinished | Idea | – | – |
+| Dungeon Blueprint (legendary)<br>`bg-blueprint` | Unfinished | Tried once, today's picture is better: Stronger light, but the upper windows and the fine grid are lost. It reads as neon, not as a drafted blueprint. | – | – |
 
 ## Wide backgrounds (optional)
 
 | Picture | State | Kind | Files | SHA-256 (start) |
 |---|---|---|---|---|
-| bg-holding-cell-wide<br>`bg-holding-cell-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-server-room-wide<br>`bg-server-room-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-portal-chamber-wide<br>`bg-portal-chamber-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-hazard-zone-wide<br>`bg-hazard-zone-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-cafeteria-of-doom-wide<br>`bg-cafeteria-of-doom-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-loading-screen-wide<br>`bg-loading-screen-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-deep-space-wide<br>`bg-deep-space-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-corporate-office-wide<br>`bg-corporate-office-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-slime-pit-wide<br>`bg-slime-pit-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-forbidden-library-wide<br>`bg-forbidden-library-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-game-show-stage-wide<br>`bg-game-show-stage-wide` | Not painted yet | Guide and prompt | – | – |
-| bg-blueprint-wide<br>`bg-blueprint-wide` | Not painted yet | Guide and prompt | – | – |
+| bg-holding-cell-wide<br>`bg-holding-cell-wide` | Unfinished | Guide and prompt | – | – |
+| bg-server-room-wide<br>`bg-server-room-wide` | Unfinished | Guide and prompt | – | – |
+| bg-portal-chamber-wide<br>`bg-portal-chamber-wide` | Unfinished | Guide and prompt | – | – |
+| bg-hazard-zone-wide<br>`bg-hazard-zone-wide` | Unfinished | Guide and prompt | – | – |
+| bg-cafeteria-of-doom-wide<br>`bg-cafeteria-of-doom-wide` | Unfinished | Guide and prompt | – | – |
+| bg-loading-screen-wide<br>`bg-loading-screen-wide` | Unfinished | Guide and prompt | – | – |
+| bg-deep-space-wide<br>`bg-deep-space-wide` | Unfinished | Guide and prompt | – | – |
+| bg-corporate-office-wide<br>`bg-corporate-office-wide` | Unfinished | Guide and prompt | – | – |
+| bg-slime-pit-wide<br>`bg-slime-pit-wide` | Unfinished | Guide and prompt | – | – |
+| bg-forbidden-library-wide<br>`bg-forbidden-library-wide` | Unfinished | Guide and prompt | – | – |
+| bg-game-show-stage-wide<br>`bg-game-show-stage-wide` | Unfinished | Guide and prompt | – | – |
+| bg-blueprint-wide<br>`bg-blueprint-wide` | Unfinished | Guide and prompt | – | – |
 
 ## Seasonal artwork
 
 | Picture | State | Kind | Files | SHA-256 (start) |
 |---|---|---|---|---|
-| season-rackmount-helm<br>`season-rackmount-helm` | Not painted yet | Guide and prompt | – | – |
-| season-wings-cable-loom<br>`season-wings-cable-loom` | Not painted yet | Guide and prompt | – | – |
-| season-comp-rust-hound<br>`season-comp-rust-hound` | Not painted yet | Guide and prompt | – | – |
-| season-last-backup<br>`season-last-backup` | Not painted yet | Guide and prompt | – | – |
-| season-maintenance-lantern<br>`season-maintenance-lantern` | Not painted yet | Guide and prompt | – | – |
-| season-breaker-panel-frame<br>`season-breaker-panel-frame` | Not painted yet | Guide and prompt | – | – |
-| season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Not painted yet | Guide and prompt | – | – |
-| season-holo-visor<br>`season-holo-visor` | Not painted yet | Guide and prompt | – | – |
-| season-light-trail-wings<br>`season-light-trail-wings` | Not painted yet | Guide and prompt | – | – |
-| season-comp-pixel-fox<br>`season-comp-pixel-fox` | Not painted yet | Guide and prompt | – | – |
-| season-signal-prism<br>`season-signal-prism` | Not painted yet | Guide and prompt | – | – |
-| season-hologram-projector<br>`season-hologram-projector` | Not painted yet | Guide and prompt | – | – |
-| season-tube-light-frame<br>`season-tube-light-frame` | Not painted yet | Guide and prompt | – | – |
-| season-neon-awakening-wide<br>`season-neon-awakening-wide` | Not painted yet | Guide and prompt | – | – |
-| season-icicle-crown<br>`season-icicle-crown` | Not painted yet | Guide and prompt | – | – |
-| season-snowflake-mantle<br>`season-snowflake-mantle` | Not painted yet | Guide and prompt | – | – |
-| season-comp-crystal-owl<br>`season-comp-crystal-owl` | Not painted yet | Guide and prompt | – | – |
-| season-heart-of-the-glacier<br>`season-heart-of-the-glacier` | Not painted yet | Guide and prompt | – | – |
-| season-frost-scanner<br>`season-frost-scanner` | Not painted yet | Guide and prompt | – | – |
-| season-frame-hexagon-shield<br>`season-frame-hexagon-shield` | Not painted yet | Guide and prompt | – | – |
-| season-frozen-firewall-wide<br>`season-frozen-firewall-wide` | Not painted yet | Guide and prompt | – | – |
-| season-dragonsmith-helm<br>`season-dragonsmith-helm` | Not painted yet | Guide and prompt | – | – |
-| season-wings-ember<br>`season-wings-ember` | Not painted yet | Guide and prompt | – | – |
-| season-comp-cinder-drake<br>`season-comp-cinder-drake` | Not painted yet | Guide and prompt | – | – |
-| season-first-gear<br>`season-first-gear` | Not painted yet | Guide and prompt | – | – |
-| season-molten-mallet<br>`season-molten-mallet` | Not painted yet | Guide and prompt | – | – |
-| season-frame-anvil<br>`season-frame-anvil` | Not painted yet | Guide and prompt | – | – |
-| season-rise-of-the-forge-wide<br>`season-rise-of-the-forge-wide` | Not painted yet | Guide and prompt | – | – |
-| season-halo-of-orbits<br>`season-halo-of-orbits` | Not painted yet | Guide and prompt | – | – |
-| season-nebula-wings<br>`season-nebula-wings` | Not painted yet | Guide and prompt | – | – |
-| season-comp-star-jelly<br>`season-comp-star-jelly` | Not painted yet | Guide and prompt | – | – |
-| season-pocket-singularity<br>`season-pocket-singularity` | Not painted yet | Guide and prompt | – | – |
-| season-astrolabe-key<br>`season-astrolabe-key` | Not painted yet | Guide and prompt | – | – |
-| season-constellation-frame<br>`season-constellation-frame` | Not painted yet | Guide and prompt | – | – |
-| season-beyond-the-dungeon-wide<br>`season-beyond-the-dungeon-wide` | Not painted yet | Guide and prompt | – | – |
+| season-rackmount-helm<br>`season-rackmount-helm` | Waiting for Kyle | Genuine painting | season-rackmount-helm.webp: 768 x 768, 50.5 KB | `1b61acab5f7b` |
+| season-comp-rust-hound<br>`season-comp-rust-hound` | Waiting for Kyle | Genuine painting | season-comp-rust-hound.webp: 768 x 768, 83.9 KB | `ce63b5463924` |
+| season-wings-cable-loom<br>`season-wings-cable-loom` | Unfinished | Guide and prompt | – | – |
+| season-last-backup<br>`season-last-backup` | Unfinished | Guide and prompt | – | – |
+| season-maintenance-lantern<br>`season-maintenance-lantern` | Unfinished | Guide and prompt | – | – |
+| season-breaker-panel-frame<br>`season-breaker-panel-frame` | Unfinished | Guide and prompt | – | – |
+| season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Unfinished | Guide and prompt | – | – |
+| season-holo-visor<br>`season-holo-visor` | Unfinished | Guide and prompt | – | – |
+| season-light-trail-wings<br>`season-light-trail-wings` | Unfinished | Guide and prompt | – | – |
+| season-comp-pixel-fox<br>`season-comp-pixel-fox` | Unfinished | Guide and prompt | – | – |
+| season-signal-prism<br>`season-signal-prism` | Unfinished | Guide and prompt | – | – |
+| season-hologram-projector<br>`season-hologram-projector` | Unfinished | Guide and prompt | – | – |
+| season-tube-light-frame<br>`season-tube-light-frame` | Unfinished | Guide and prompt | – | – |
+| season-neon-awakening-wide<br>`season-neon-awakening-wide` | Unfinished | Guide and prompt | – | – |
+| season-icicle-crown<br>`season-icicle-crown` | Unfinished | Guide and prompt | – | – |
+| season-snowflake-mantle<br>`season-snowflake-mantle` | Unfinished | Guide and prompt | – | – |
+| season-comp-crystal-owl<br>`season-comp-crystal-owl` | Unfinished | Guide and prompt | – | – |
+| season-heart-of-the-glacier<br>`season-heart-of-the-glacier` | Unfinished | Guide and prompt | – | – |
+| season-frost-scanner<br>`season-frost-scanner` | Unfinished | Guide and prompt | – | – |
+| season-frame-hexagon-shield<br>`season-frame-hexagon-shield` | Unfinished | Guide and prompt | – | – |
+| season-frozen-firewall-wide<br>`season-frozen-firewall-wide` | Unfinished | Guide and prompt | – | – |
+| season-dragonsmith-helm<br>`season-dragonsmith-helm` | Unfinished | Guide and prompt | – | – |
+| season-wings-ember<br>`season-wings-ember` | Unfinished | Guide and prompt | – | – |
+| season-comp-cinder-drake<br>`season-comp-cinder-drake` | Unfinished | Guide and prompt | – | – |
+| season-first-gear<br>`season-first-gear` | Unfinished | Guide and prompt | – | – |
+| season-molten-mallet<br>`season-molten-mallet` | Unfinished | Guide and prompt | – | – |
+| season-frame-anvil<br>`season-frame-anvil` | Unfinished | Guide and prompt | – | – |
+| season-rise-of-the-forge-wide<br>`season-rise-of-the-forge-wide` | Unfinished | Guide and prompt | – | – |
+| season-halo-of-orbits<br>`season-halo-of-orbits` | Unfinished | Guide and prompt | – | – |
+| season-nebula-wings<br>`season-nebula-wings` | Unfinished | Guide and prompt | – | – |
+| season-comp-star-jelly<br>`season-comp-star-jelly` | Unfinished | Guide and prompt | – | – |
+| season-pocket-singularity<br>`season-pocket-singularity` | Unfinished | Guide and prompt | – | – |
+| season-astrolabe-key<br>`season-astrolabe-key` | Unfinished | Guide and prompt | – | – |
+| season-constellation-frame<br>`season-constellation-frame` | Unfinished | Guide and prompt | – | – |
+| season-beyond-the-dungeon-wide<br>`season-beyond-the-dungeon-wide` | Unfinished | Guide and prompt | – | – |
 
 ## Same painting, moved closer
 

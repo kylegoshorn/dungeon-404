@@ -1,38 +1,44 @@
 # Artwork marathon: results
 
-December 26, 2026. Branch `feature/premium-art-production-marathon`, from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`.
+December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`.
 
 **Not merged, not deployed, no season switched on, no database touched, no credits spent.** The January 5 launch does not depend on anything here.
 
 ## Kyle decides
 | Decision | Where to look |
 |---|---|
-| **1. The four corrections: yes, no, or what to change** | [Human helmet](corrections/human-helmet.jpg) · [Thinking Cap, Flag, Scarf](corrections/collectibles.jpg) |
-| **2. The last five priority repaints** | [items-priority-last-five.jpg](boards/items-priority-last-five.jpg) |
-| 3. Items moved closer, clean portraits, lighter auras | [Moved closer](boards/items-move-closer.jpg) · [Portraits](boards/portraits-clean.jpg) · [Auras](boards/auras-lighter.jpg) |
-| 4. Each batch of fitted paintings | [batches](batches/), one board for each batch |
+| **1. Fitted paintings, batch by batch** | [Batch 1: Viking helmets for the girls, crowns](batches/1-viking-girls-and-crowns.jpg) · [Batch 2: capes](batches/2-capes.jpg) · [Batch 3: wizard and top hats](batches/3-wizard-and-top-hats.jpg) · [Batch 4: pirate hats and propeller crowns](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5: Thinking Cap](batches/5-thinking-caps.jpg) |
+| **2. The four corrections** | [Human helmet](corrections/human-helmet.jpg) · [Thinking Cap, Flag, Scarf](corrections/collectibles.jpg) |
+| **3. Slime boy's approved Viking helmet:** a narrow strip of the old cap shows under the rim. Leave it or remove it? | [Batch 0](batches/0-viking-boys.jpg) |
+| **4. Six high-rarity treasures, built again** | [items-six-rebuilt.jpg](boards/items-six-rebuilt.jpg) |
+| **5. The last five priority repaints** | [items-priority-last-five.jpg](boards/items-priority-last-five.jpg) |
+| 6. Items moved closer, clean portraits, lighter auras | [Moved closer](boards/items-move-closer.jpg) · [Portraits](boards/portraits-clean.jpg) · [Auras](boards/auras-lighter.jpg) |
 
 **Approved by Kyle on December 26, by eye:** the Viking helmet for the Robot, Raccoonfolk and Slime boys, and the repaints of the Bow Tie, the Cape of the Overachiever, the Gavel and the Pocket Rocket. An approval allows no merge, no deployment and no step into the game.
 
 ## What is what
-**Every picture with its state, size and checksum: [../art-production/INVENTORY.md](../art-production/INVENTORY.md).** It is written by a script, so its numbers are always the current ones: approved, waiting, rejected, not painted yet.
+**Every picture with its state, size and checksum: [../art-production/INVENTORY.md](../art-production/INVENTORY.md).** It is written by a script, so its numbers are always the current ones: approved, waiting, rejected, unfinished.
 
 | Kind | What it is |
 |---|---|
-| **Genuine paintings** | Fitted equipment, repaints of collectibles, seasonal pictures. Made as a 3D object first, then painted |
+| **Genuine paintings** | Fitted equipment and rebuilt collectibles: made as a 3D object first, then painted. Seasonal pictures: large final versions, painted over the small approved designs |
 | **Corrections of existing pictures** | 17 items moved closer, 2 portraits without a haze, 5 lighter auras. The same painting as today |
 | **Concepts** | 7 loot moments and 5 season boards, made from existing artwork. Ideas, not finished art |
 | **Showcases** | 64 characters: 8 body families, boy and girl, 4 rarities. Existing items, plus the painted helmets |
-| **Prepared, not painted** | Guide, mask, reference and prompt are ready. Listed as "Not painted yet" |
+| **Prepared, not painted** | Guide, mask, reference and prompt are ready. Listed as "Unfinished" |
 
 ## Fitted paintings
 Each hat is built once as a 3D object, then fitted, tilted and lit for each head. Capes are draped the same way around each body. An image model paints over it together with the hair, fur or slime around the edge. Every pixel outside the repaint area comes from the original portrait. No inventory picture is pasted.
+
+**All 40 are painted and passed the importer.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
 
 [Batch 0: the four Viking helmets](batches/0-viking-boys.jpg). The human helmet was made again after Kyle's review: lower on the head, with the hair pressed out under the rim.
 
 Numbers and SHA-256: [../art-production/VALIDATION_REPORT.md](../art-production/VALIDATION_REPORT.md).
 
-**Refused by Claude before anyone had to look:** the first version of the robot girl's helmet. The image model had turned the metal green and added two blue stones that looked like eyes. It was painted again, closer to the approved design.
+**Refused by Claude before anyone had to look:** the first version of the robot girl's helmet. The image model had turned the metal green and added two blue stones that looked like eyes. It was painted again, closer to the approved design. The importer refused the first propeller crown of the Robot, because it looked too much like its other crown. It was built again with a tall mast. **No check was loosened.**
+
+**Checked at the end of batch 5:** all 40 pictures for gaps where the page behind the character would show. Found and closed: a slit in the Robot's Thinking Cap, a fine line on the Slime girl's forehead, hairlines between ear and hat on the Raccoonfolk. The boards show the corrected pictures.
 
 ## Showcases
 [Human and humanoid](boards/showcase-humanoid.jpg) · [Robotic](boards/showcase-robotic.jpg) · [Feline](boards/showcase-feline.jpg) · [Small animal](boards/showcase-small-animal.jpg) · [Large animal](boards/showcase-large-animal.jpg) · [Slime and amorphous](boards/showcase-amorphous.jpg) · [Living object](boards/showcase-object.jpg) · [Unusual fantasy](boards/showcase-fantasy.jpg)
@@ -67,12 +73,14 @@ The main finding: **rarity does not show in the craft.** A mythic hat has less s
 | Gold Star of Excellent Work (uncommon) | Pressed foil with fine rays | Waiting |
 | Top Hat of Corporate Formality (uncommon) | Cleaner silk and band. **The smallest change of all: keeping today's picture is fine too** | Waiting |
 
+**Improve later, 31 pictures.** [Six of high rarity were built again in 3D](boards/items-six-rebuilt.jpg) and wait for Kyle: The Golden Lanyard, Executive Mahogany, Game Show Lights, Toaster of Prophecy, Legendary Pencil of Finding, Propeller Crown of Ascension. Four others were painted over once and **not** proposed, because today's picture is better; the reasons are in the inventory. A light repaint seldom improves a picture that is already well painted. A new 3D build does.
+
 ## Seasons (all hidden)
 [Forgotten Infrastructure](boards/season-forgotten-infrastructure.jpg) · [Neon Awakening](boards/season-neon-awakening.jpg) · [Frozen Firewall](boards/season-frozen-firewall.jpg) · [Rise of the Forge](boards/season-rise-of-the-forge.jpg) · [Beyond the Dungeon](boards/season-beyond-the-dungeon.jpg)
 
 Each board has palette, materials, light, signature piece, companion, background, aura, platform and the notes for wearing the pieces. The prompts are in the Center and in [../art-production/seasons](../art-production/seasons).
 
-The pieces on the boards are the approved small designs. No final seasonal painting exists yet.
+The pieces on the boards are the approved small designs (384 pixels). The large final paintings are being made now; the inventory shows which ones exist. They stay hidden, and no season is switched on.
 
 ## Loot moments (ideas)
 [All seven](boards/loot-moments.jpg): chest opening, common, rare, epic and legendary discovery, collection completed, newly equipped. The real opening is unchanged. Each idea lasts no longer than today's animation, keeps the Skip button, and stands still under Reduced Motion.
@@ -95,7 +103,7 @@ The pieces on the boards are the approved small designs. No final seasonal paint
 The scripts and prompts are in `scripts/premium/paint`. SDXL is published under the CreativeML Open RAIL++-M license, which allows use of the pictures. The license text was not read again for this project.
 
 ## Remaining
-The numbers are in the [inventory](../art-production/INVENTORY.md), column "Not painted yet": fitted paintings, lower-priority collectibles, seasonal pictures (they stay hidden) and wide backgrounds (optional). Nothing of it is needed for January 5.
+The numbers are in the [inventory](../art-production/INVENTORY.md), column "Unfinished": lower-priority collectibles, seasonal pictures (they stay hidden) and wide backgrounds (optional). Nothing of it is needed for January 5.
 
 Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
 
