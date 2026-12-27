@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "source": "8305a341481dd784d3efcb99b12d4e90bbdfce392116207bc13e3b6d2953f142",
+  "look": "0000000000000000000000000000000000000000010000000000000110000000000000100100000000000100011000000000100111001000000010011111000000000001101110110001000010011110000010001100110000001000000111000000100011111010000010000110010000001001011010000000000110000000",
+  "warnings": [],
+  "files": {
+    "equipped/race-human-boy/item-cape-of-unnecessary-flourish.webp": "4a8cf20870ce450722322d3fc6b9bda8a0e0a40f7b21065b6c698a4bda9ae80c",
+    "equipped/race-human-boy/t/item-cape-of-unnecessary-flourish.webp": "93017b3778988ec7e47afe1b45bd2de6e8344ae5657f1cea994cb99d49db0073",
+    "equipped/race-human-boy/item-cape-of-unnecessary-flourish-back.webp": "2e8ee7095e5dc17d61cfddc1905de7673019ed66f801ce446dac74d20f1ce0bc",
+    "equipped/race-human-boy/t/item-cape-of-unnecessary-flourish-back.webp": "c95925f345932606cebb652a0a2ebdb1cef8f34824a56a79d2e12b90a96a1054"
+  },
+  "at": "2026-12-27T19:01Z",
+  "approvedBy": "Kyle, design only (not integration)"
+}

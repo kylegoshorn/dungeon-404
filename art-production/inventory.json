@@ -2,8 +2,8 @@
  "about": "Written by scripts/premium/inventory.py",
  "counts": {
   "Fitted paintings": {
-   "approved": 40,
-   "pending": 8,
+   "approved": 48,
+   "pending": 0,
    "rejected": 0,
    "unfinished": 0
   },
@@ -44,8 +44,8 @@
    "unfinished": 0
   },
   "All": {
-   "approved": 132,
-   "pending": 8,
+   "approved": 140,
+   "pending": 0,
    "rejected": 0,
    "unfinished": 22
   }
@@ -1011,7 +1011,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-crown-of-temporary-royalty",
    "what": "Crown of Temporary Royalty, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -1033,7 +1033,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-wizard-hat-of-questionable-origin",
    "what": "Wizard Hat of Questionable Origin, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -1055,7 +1055,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -1077,7 +1077,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -1099,7 +1099,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -1121,7 +1121,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-the-thinking-cap",
    "what": "The Original Thinking Cap, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -1149,9 +1149,9 @@
    "files": [
     {
      "file": "equipped/race-human-boy/item-cape-of-the-overachiever.webp",
-     "kb": 7.0,
+     "kb": 6.0,
      "size": "1024 x 1024",
-     "sha256": "3e8d8409adf46bbdf4b495c677b4f979979cadc75c5a7f87a1b42deaa9cc3c5a"
+     "sha256": "ae7c386a0125416462c628f5b0da554d380f69eab6388c28ec16c3bce9d08410"
     },
     {
      "file": "equipped/race-human-boy/item-cape-of-the-overachiever-back.webp",
@@ -1171,9 +1171,9 @@
    "files": [
     {
      "file": "equipped/race-robot-boy/item-cape-of-the-overachiever.webp",
-     "kb": 5.5,
+     "kb": 5.0,
      "size": "1024 x 1024",
-     "sha256": "12b6e3493ca8d9f8b3b41aab9acac9dc66393310c605e7b3860b2112368cd76e"
+     "sha256": "1162ecb2f37a639d5ab2ee8bddc366d465636c47408a1ffdbf988a985c4386f2"
     },
     {
      "file": "equipped/race-robot-boy/item-cape-of-the-overachiever-back.webp",
@@ -1193,9 +1193,9 @@
    "files": [
     {
      "file": "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever.webp",
-     "kb": 9.2,
+     "kb": 6.7,
      "size": "1024 x 1024",
-     "sha256": "e42049d018a20064881ebb18ba76cfadd2220f2985e08b7ea9a8e6503bf65cf7"
+     "sha256": "255bdb1fbcd2b9081d605c096ca14e96b8ca1b33607f5ca4c891a16c7df7307c"
     },
     {
      "file": "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever-back.webp",
@@ -1215,9 +1215,9 @@
    "files": [
     {
      "file": "equipped/race-slime-boy/item-cape-of-the-overachiever.webp",
-     "kb": 7.6,
+     "kb": 7.2,
      "size": "1024 x 1024",
-     "sha256": "be49c1b457c3ec6aa3ed7d1166bf5b6782b306e5f9f202ffe9f9b00c32320a61"
+     "sha256": "9882b1b06193313baaa0fff03b83044401a31df2712fde4af9220ee374f2a246"
     },
     {
      "file": "equipped/race-slime-boy/item-cape-of-the-overachiever-back.webp",
@@ -1237,9 +1237,9 @@
    "files": [
     {
      "file": "equipped/race-human-boy/item-cape-of-unnecessary-flourish.webp",
-     "kb": 5.7,
+     "kb": 5.3,
      "size": "1024 x 1024",
-     "sha256": "4a8cf20870ce450722322d3fc6b9bda8a0e0a40f7b21065b6c698a4bda9ae80c"
+     "sha256": "ea3776f236ffd562d7bac9c700456fd14b1cc6d4e5cfd1634a4f152459ef5342"
     },
     {
      "file": "equipped/race-human-boy/item-cape-of-unnecessary-flourish-back.webp",
@@ -1259,9 +1259,9 @@
    "files": [
     {
      "file": "equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp",
-     "kb": 4.6,
+     "kb": 4.5,
      "size": "1024 x 1024",
-     "sha256": "ec5cd83fc09d61569a292c482ccd3c7f8d304e2ad181b902de4ddcc92c1be34d"
+     "sha256": "f2926fbd8ab05c84b7a0c262fdc12ac52b5b0e751455f9f4d2db8b7ec8ab7595"
     },
     {
      "file": "equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp",
@@ -1281,9 +1281,9 @@
    "files": [
     {
      "file": "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp",
-     "kb": 7.3,
+     "kb": 6.7,
      "size": "1024 x 1024",
-     "sha256": "953d141793d5ebd1622e42b22c2c807fc7725673024b33b51819e342ab9179fe"
+     "sha256": "bfef2dcec900700234160369ce8f2caef06bd1550e12afe88e7db38e46e8c387"
     },
     {
      "file": "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp",
@@ -1303,9 +1303,9 @@
    "files": [
     {
      "file": "equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp",
-     "kb": 7.1,
+     "kb": 6.9,
      "size": "1024 x 1024",
-     "sha256": "40e939cf3b710575594b32954799633ca97b070716ca91f11725960efaf7b308"
+     "sha256": "f367da7ea8726a32b7dd20fc7c46249cde18bfefd58e4b1dd1f0be60130a8dbc"
     },
     {
      "file": "equipped/race-slime-boy/item-cape-of-unnecessary-flourish-back.webp",
@@ -1319,7 +1319,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-cape-of-the-overachiever",
    "what": "Cape of the Overachiever, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -1341,7 +1341,7 @@
    "group": "Fitted paintings",
    "id": "race-human-girl__item-cape-of-unnecessary-flourish",
    "what": "Cape of Unnecessary Flourish, human girl",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [

@@ -137,12 +137,12 @@
     "look": "0000000000000000000000000000000000000000010000000000000110000000000000100100000000000100011000000000010011010000000001001101000000001100111000000000110011000000000010001110100000001000011010000000100101101000000010010110000000000001011000000000000110000000",
     "warnings": [],
     "files": {
-      "equipped/race-human-boy/item-cape-of-the-overachiever.webp": "3e8d8409adf46bbdf4b495c677b4f979979cadc75c5a7f87a1b42deaa9cc3c5a",
-      "equipped/race-human-boy/t/item-cape-of-the-overachiever.webp": "907f0c1b0ed3cd4bf11b777110642a0fbbd7eab68805fd2934f83c1f7befbc8b",
+      "equipped/race-human-boy/item-cape-of-the-overachiever.webp": "ae7c386a0125416462c628f5b0da554d380f69eab6388c28ec16c3bce9d08410",
+      "equipped/race-human-boy/t/item-cape-of-the-overachiever.webp": "700b9430a9a7a8a78a55318d9d58a92218d2e78e568f6591cbef19bbad3ef391",
       "equipped/race-human-boy/item-cape-of-the-overachiever-back.webp": "a259f834e00827f2b9f964a766febb9911f0ca6e0d4bedd626d2d731cabf49fb",
       "equipped/race-human-boy/t/item-cape-of-the-overachiever-back.webp": "2e2b412623e6adeaa96f1943ab15764de2d8df16dae29b29dc209d82e61f6fa5"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-boy__item-cape-of-unnecessary-flourish": {
@@ -151,12 +151,12 @@
     "look": "0000000000000000000000000000000000000000010000000000000110000000000000100100000000000100011000000000100111001000000010011111000000000001101110110001000010011110000010001100110000001000000111000000100011111010000010000110010000001001011010000000000110000000",
     "warnings": [],
     "files": {
-      "equipped/race-human-boy/item-cape-of-unnecessary-flourish.webp": "4a8cf20870ce450722322d3fc6b9bda8a0e0a40f7b21065b6c698a4bda9ae80c",
-      "equipped/race-human-boy/t/item-cape-of-unnecessary-flourish.webp": "93017b3778988ec7e47afe1b45bd2de6e8344ae5657f1cea994cb99d49db0073",
+      "equipped/race-human-boy/item-cape-of-unnecessary-flourish.webp": "ea3776f236ffd562d7bac9c700456fd14b1cc6d4e5cfd1634a4f152459ef5342",
+      "equipped/race-human-boy/t/item-cape-of-unnecessary-flourish.webp": "a7a809fa395d096692b60e4856a043dd5e80f7101fa115c32c378ddf18982963",
       "equipped/race-human-boy/item-cape-of-unnecessary-flourish-back.webp": "2e8ee7095e5dc17d61cfddc1905de7673019ed66f801ce446dac74d20f1ce0bc",
       "equipped/race-human-boy/t/item-cape-of-unnecessary-flourish-back.webp": "c95925f345932606cebb652a0a2ebdb1cef8f34824a56a79d2e12b90a96a1054"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-boy__item-crown-of-temporary-royalty": {
@@ -258,7 +258,7 @@
     "approvedBy": "Kyle"
   },
   "race-human-girl__item-cape-of-the-overachiever": {
-    "status": "validated",
+    "status": "approved",
     "source": "66ca1bf27625dac3e62b3929a2b9f8f60ab1b74a083e8a7cc81acb099ffb9270",
     "look": "0000000000000000000000000000000000000000010000000000000110000000000000100110000000000101111000000000010111010000000001001101000000000100111000000000010001000000000011000110100000001000011010000000100101101000000010010110000000000001011000000000000110000000",
     "warnings": [],
@@ -268,10 +268,11 @@
       "equipped/race-human-girl/item-cape-of-the-overachiever-back.webp": "6f550b4dabd34bebcfbab05571cedf3d46121291c6f2bb711e65d3bec0951b9c",
       "equipped/race-human-girl/t/item-cape-of-the-overachiever-back.webp": "4fc17dc77bac55fdcb6818abc694cffb32a1f02c5d31350f412e692838cd9d99"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-cape-of-unnecessary-flourish": {
-    "status": "validated",
+    "status": "approved",
     "source": "cba48481d2491e951f7ed6af7a481ed731716a76d8f46ae8e5b0158a064ca1f8",
     "look": "0000000000000000000000000000000000000000010000000000000110000000000000100110000000000101111000000000100111001000000010011111000000001000101110110000000010011110000010101100110000001000100111000000100010111010000010001110010000000001011010000000000110000000",
     "warnings": [],
@@ -281,10 +282,11 @@
       "equipped/race-human-girl/item-cape-of-unnecessary-flourish-back.webp": "c737fe9d8fabe9c2f1bd20e89f0f53ef64c5af3831676aab5a90ee19c3f749ce",
       "equipped/race-human-girl/t/item-cape-of-unnecessary-flourish-back.webp": "82312a986af2955ab574d5040c30ef8d2d84db6c95e8f6b30dd62c4ef915a823"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-crown-of-temporary-royalty": {
-    "status": "validated",
+    "status": "approved",
     "source": "ccd5e635d19ad5bd4cb97b44af0bf3424515a9ab1bd1a0d53b7ec035fe6d0e65",
     "look": "0000000000000000000000000000000000000000000000000000000110000000000000110000000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
     "warnings": [],
@@ -294,10 +296,11 @@
       "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
       "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-pirate-hat-of-legal-sailing": {
-    "status": "validated",
+    "status": "approved",
     "source": "999927b8d7055ba082821c848d000234ed96fb616a34c018d36d447017c1ca00",
     "look": "0000000000000000000000000000000000000001000000000000001000100000000001001110000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
     "warnings": [],
@@ -307,10 +310,11 @@
       "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
       "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-propeller-crown-of-ascension": {
-    "status": "validated",
+    "status": "approved",
     "source": "71cecb0619d7443e9f9bce2199995f132e6bfbe7e446eed7006311d79c1c09dd",
     "look": "0000000000000000000000000000000000000000010000000000001100100000000000110000000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
     "warnings": [],
@@ -320,10 +324,11 @@
       "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
       "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-the-thinking-cap": {
-    "status": "validated",
+    "status": "approved",
     "source": "7462f27c8257077636a88c3a9b901f10b7170ff4383f44c98b4d366863040a11",
     "look": "0000000000000000000000001000000000000000010000000000001011010000000001001110000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
     "warnings": [],
@@ -333,10 +338,11 @@
       "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
       "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-top-hat-of-corporate-formality": {
-    "status": "validated",
+    "status": "approved",
     "source": "ca585fd994524dd79aae7539be6b5a4610c66d9bfd2fbd073f3fbf5eb09b2460",
     "look": "0000000000000000000000001000000000000011000000000000010011000000000001001101000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
     "warnings": [],
@@ -346,7 +352,8 @@
       "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
       "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
@@ -363,7 +370,7 @@
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-human-girl__item-wizard-hat-of-questionable-origin": {
-    "status": "validated",
+    "status": "approved",
     "source": "8ca1bf149677f30cb983a5b4ae0a16d1ae24db3e47b44133efb1a2f842131eec",
     "look": "0000000000000000000000000000000000000001000000000000001011010000000000001100000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
     "warnings": [],
@@ -373,7 +380,8 @@
       "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
       "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
     },
-    "at": "2026-12-27T20:44Z"
+    "at": "2026-12-27T21:51Z",
+    "approvedBy": "Kyle, design only (not integration)"
   },
   "race-raccoonfolk-boy__item-cape-of-the-overachiever": {
     "status": "approved",
@@ -381,12 +389,12 @@
     "look": "0000000000000000000000000000000000000000000000000000001100000000000001001101000000000101011000000000010010100000000011011010000000001010111011000001000010111100001000100111000000100001101101000010101010110100001000010111000000001001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever.webp": "e42049d018a20064881ebb18ba76cfadd2220f2985e08b7ea9a8e6503bf65cf7",
-      "equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever.webp": "011ccb946681b1af3e7db4d5954d3ad3092f4a16948c389d4f67dba62507e86b",
+      "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever.webp": "255bdb1fbcd2b9081d605c096ca14e96b8ca1b33607f5ca4c891a16c7df7307c",
+      "equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever.webp": "c21a8e6943323b4e75a25fe087339b7c075a75ed0a7949398dbe8a0d76aedd41",
       "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever-back.webp": "ed9cb4cd60319e8aac1b83870acca2d255f7b377482f911d9a4cebdbf51b4015",
       "equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever-back.webp": "c3e23f0ae44017b06172b1d0b398d8fca6cabedb087c8b86efdd661b8bc384ad"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish": {
@@ -395,12 +403,12 @@
     "look": "0000000000000000000000000000000000000000000000000000001100000000000001001101000000000101011010000000010010110100000100011011000000010010110111100001000010001101001000100100111100100001100001100010101010011110000000100011100100011001001101000000001010001000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp": "953d141793d5ebd1622e42b22c2c807fc7725673024b33b51819e342ab9179fe",
-      "equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish.webp": "941066fc6153ad3ec592e30b27a0de805508df64017b40d96073987643e48941",
+      "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp": "bfef2dcec900700234160369ce8f2caef06bd1550e12afe88e7db38e46e8c387",
+      "equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish.webp": "dc905cf333e50b30943fe388ab8389f6125072a24c9063450cbde87628e51405",
       "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp": "f210f42e82e2e61b78887da4e5b4e1788b95293c59824f8516078cbcf8c378b2",
       "equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish-back.webp": "017879e377385d34e0b076d9494321c078fee644683910d767cd206d2550ec9e"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-raccoonfolk-boy__item-crown-of-temporary-royalty": {
@@ -521,12 +529,12 @@
     "look": "0000000000000000000000000000000000000000100000000000000100000000000000001100000000001010110100000000100011000000000010001101000000001001110000000000110011000000000010001110100000001000111010000000100011101000000010000110100000000000011000000000000110000000",
     "warnings": [],
     "files": {
-      "equipped/race-robot-boy/item-cape-of-the-overachiever.webp": "12b6e3493ca8d9f8b3b41aab9acac9dc66393310c605e7b3860b2112368cd76e",
-      "equipped/race-robot-boy/t/item-cape-of-the-overachiever.webp": "c47579ec777f946ade62b92407e00b7b15e609bd567c726f2abd817ea04edb21",
+      "equipped/race-robot-boy/item-cape-of-the-overachiever.webp": "1162ecb2f37a639d5ab2ee8bddc366d465636c47408a1ffdbf988a985c4386f2",
+      "equipped/race-robot-boy/t/item-cape-of-the-overachiever.webp": "ea4c3c7feee3f7dca6efaf7c17b7a7cc4860f13f4d9336789e07b87c84c628cf",
       "equipped/race-robot-boy/item-cape-of-the-overachiever-back.webp": "c29837506a4126486d56666ffae39a84d83fb572b9a66197866c7b3728941df5",
       "equipped/race-robot-boy/t/item-cape-of-the-overachiever-back.webp": "3e3265d000b4768e64c8c3025bdde93666c3403f52e915c45b79405a13d02676"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-robot-boy__item-cape-of-unnecessary-flourish": {
@@ -535,12 +543,12 @@
     "look": "0000000000000000000000000000000000000000100000000000000100000000000001001100000000001010110000000000100101101000000010010111010000001001001110010001000010011111000000001001011000001000000111000000100010111000000010001111010000000000011010000000000110100000",
     "warnings": [],
     "files": {
-      "equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp": "ec5cd83fc09d61569a292c482ccd3c7f8d304e2ad181b902de4ddcc92c1be34d",
-      "equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish.webp": "46a384c2a9b8b6607cd0f969ebb6aa9787afa607b0e4bec76291cb052ef490e6",
+      "equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp": "f2926fbd8ab05c84b7a0c262fdc12ac52b5b0e751455f9f4d2db8b7ec8ab7595",
+      "equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish.webp": "20e436a3ae4e4b13904e29f25764081cd0ced2fc170bac6cd41f58e802684186",
       "equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp": "08710b2260aa9ffbac2289d0da8f8fe1693fb1121d622640b9c79c4b09510927",
       "equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish-back.webp": "04013430cac1570940b63fc2fa188eae63cc2f91a02ead384fae87eff1cee2c3"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-robot-boy__item-crown-of-temporary-royalty": {
@@ -661,12 +669,12 @@
     "look": "0000000000000000000000000000000000000000000000000000000110000000000001100110000000000100001100000000101010100000000001100100100000010011000010000001000001100100001101011101000000100011110010100110001111001010011110010010000111001001010010010110000100111010",
     "warnings": [],
     "files": {
-      "equipped/race-slime-boy/item-cape-of-the-overachiever.webp": "be49c1b457c3ec6aa3ed7d1166bf5b6782b306e5f9f202ffe9f9b00c32320a61",
-      "equipped/race-slime-boy/t/item-cape-of-the-overachiever.webp": "8a259d9e76d84d0565153697e28832dfbc772280152f053de147eddedea39f05",
+      "equipped/race-slime-boy/item-cape-of-the-overachiever.webp": "9882b1b06193313baaa0fff03b83044401a31df2712fde4af9220ee374f2a246",
+      "equipped/race-slime-boy/t/item-cape-of-the-overachiever.webp": "e3b2daad73d5e70b3bf5e278c1789d1cee8eeeff0fa6b063b53feb0944c4582a",
       "equipped/race-slime-boy/item-cape-of-the-overachiever-back.webp": "c34ccf973441de0c4e126908b68f91d747811b1b62d490c9043a910936220691",
       "equipped/race-slime-boy/t/item-cape-of-the-overachiever-back.webp": "dd478b898f4cbfc3a00be546dc2750be48a0cc725eb224616ce369ee03fa4319"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-slime-boy__item-cape-of-unnecessary-flourish": {
@@ -675,12 +683,12 @@
     "look": "0000000000000000000000000000000000000000000000000000000110000000000001100110000000000100001100000000101010101000000101100101000000100111100110100101111001001100010111011100010110001011110001111001101111000111100110010010011001011001011011010010001110110000",
     "warnings": [],
     "files": {
-      "equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp": "40e939cf3b710575594b32954799633ca97b070716ca91f11725960efaf7b308",
-      "equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish.webp": "e7cf464a1a827949a9fca5b4cf07f4d404f74f800a17708820142dcac859f467",
+      "equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp": "f367da7ea8726a32b7dd20fc7c46249cde18bfefd58e4b1dd1f0be60130a8dbc",
+      "equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish.webp": "0f9ed534f3184463cee159b4edef9985c2ebbd9c590e12947e1e1e4d19a6c1a1",
       "equipped/race-slime-boy/item-cape-of-unnecessary-flourish-back.webp": "4c442e0349bd896376c33987498908be87a11211e4468751a4f1cfcb718f76ce",
       "equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish-back.webp": "9a0928be0ba0826dbd0bb0d5380bf3c9309a837544a7d5dd6fdf9e4b82a5dcee"
     },
-    "at": "2026-12-27T19:01Z",
+    "at": "2026-12-27T21:51Z",
     "approvedBy": "Kyle, design only (not integration)"
   },
   "race-slime-boy__item-crown-of-temporary-royalty": {

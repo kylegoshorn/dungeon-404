@@ -5,14 +5,14 @@
 
 | Group | Approved by Kyle | Waiting for Kyle | Rejected | Unfinished | Together |
 |---|---:|---:|---:|---:|---:|
-| Fitted paintings | 40 | 8 | 0 | 0 | 48 |
+| Fitted paintings | 48 | 0 | 0 | 0 | 48 |
 | Collectible repaints | 21 | 0 | 0 | 22 | 43 |
 | Wide backgrounds (optional) | 12 | 0 | 0 | 0 | 12 |
 | Seasonal artwork | 35 | 0 | 0 | 0 | 35 |
 | Same painting, moved closer | 17 | 0 | 0 | 0 | 17 |
 | Portraits without a haze | 2 | 0 | 0 | 0 | 2 |
 | Lighter auras | 5 | 0 | 0 | 0 | 5 |
-| **All** | **132** | **8** | **0** | **22** | **162** |
+| **All** | **140** | **0** | **0** | **22** | **162** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -54,22 +54,22 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Viking Helmet of Indoor Voice, robot girl<br>`race-robot-girl__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 12.1 KB<br>body.webp: 768 x 768, 62.8 KB | `80333a6986a2`<br>`84ad269117aa` |
 | Viking Helmet of Indoor Voice, raccoonfolk girl<br>`race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 10.4 KB<br>body.webp: 768 x 768, 119.0 KB | `ab4129651def`<br>`8b10f7865311` |
 | Viking Helmet of Indoor Voice, slime girl<br>`race-slime-girl__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 19.3 KB<br>body.webp: 768 x 768, 91.4 KB | `e2758263c69c`<br>`c570f86b9123` |
-| Cape of the Overachiever, human boy<br>`race-human-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 7.0 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 30.9 KB | `3e8d8409adf4`<br>`a259f834e008` |
-| Cape of the Overachiever, robot boy<br>`race-robot-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 5.5 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 31.7 KB | `12b6e3493ca8`<br>`c29837506a41` |
-| Cape of the Overachiever, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 9.2 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 31.5 KB | `e42049d018a2`<br>`ed9cb4cd6031` |
-| Cape of the Overachiever, slime boy<br>`race-slime-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 7.6 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 36.7 KB | `be49c1b457c3`<br>`c34ccf973441` |
-| Cape of Unnecessary Flourish, human boy<br>`race-human-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 5.7 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 37.0 KB | `4a8cf20870ce`<br>`2e8ee7095e5d` |
-| Cape of Unnecessary Flourish, robot boy<br>`race-robot-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 4.6 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 38.4 KB | `ec5cd83fc09d`<br>`08710b2260aa` |
-| Cape of Unnecessary Flourish, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.3 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 37.0 KB | `953d141793d5`<br>`f210f42e82e2` |
-| Cape of Unnecessary Flourish, slime boy<br>`race-slime-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.1 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 41.5 KB | `40e939cf3b71`<br>`4c442e0349bd` |
-| Crown of Temporary Royalty, human girl<br>`race-human-girl__item-crown-of-temporary-royalty` | Waiting for Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 9.4 KB<br>body.webp: 768 x 768, 61.2 KB | `c35b1192ee8e`<br>`b1d0e8432002` |
-| Wizard Hat of Questionable Origin, human girl<br>`race-human-girl__item-wizard-hat-of-questionable-origin` | Waiting for Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 10.1 KB<br>body.webp: 768 x 768, 61.2 KB | `0a3127d6a685`<br>`b1d0e8432002` |
-| Pirate Hat of Fully Legal Sailing, human girl<br>`race-human-girl__item-pirate-hat-of-legal-sailing` | Waiting for Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 9.4 KB<br>body.webp: 768 x 768, 61.2 KB | `697d5288e8e7`<br>`b1d0e8432002` |
-| Top Hat of Corporate Formality, human girl<br>`race-human-girl__item-top-hat-of-corporate-formality` | Waiting for Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 7.1 KB<br>body.webp: 768 x 768, 61.2 KB | `30743b59580e`<br>`b1d0e8432002` |
-| Propeller Crown of Ascension, human girl<br>`race-human-girl__item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 1024 x 1024, 11.1 KB<br>body.webp: 768 x 768, 61.2 KB | `6ecea0eb1ce4`<br>`b1d0e8432002` |
-| The Original Thinking Cap, human girl<br>`race-human-girl__item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 1024 x 1024, 12.8 KB<br>body.webp: 768 x 768, 61.2 KB | `7003b31b2bba`<br>`b1d0e8432002` |
-| Cape of the Overachiever, human girl<br>`race-human-girl__item-cape-of-the-overachiever` | Waiting for Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 6.0 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 30.6 KB | `0fcfab00d707`<br>`6f550b4dabd3` |
-| Cape of Unnecessary Flourish, human girl<br>`race-human-girl__item-cape-of-unnecessary-flourish` | Waiting for Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 5.7 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 36.5 KB | `d4c59bcf63f3`<br>`c737fe9d8fab` |
+| Crown of Temporary Royalty, human girl<br>`race-human-girl__item-crown-of-temporary-royalty` | Approved by Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 9.4 KB<br>body.webp: 768 x 768, 61.2 KB | `c35b1192ee8e`<br>`b1d0e8432002` |
+| Wizard Hat of Questionable Origin, human girl<br>`race-human-girl__item-wizard-hat-of-questionable-origin` | Approved by Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 10.1 KB<br>body.webp: 768 x 768, 61.2 KB | `0a3127d6a685`<br>`b1d0e8432002` |
+| Pirate Hat of Fully Legal Sailing, human girl<br>`race-human-girl__item-pirate-hat-of-legal-sailing` | Approved by Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 9.4 KB<br>body.webp: 768 x 768, 61.2 KB | `697d5288e8e7`<br>`b1d0e8432002` |
+| Top Hat of Corporate Formality, human girl<br>`race-human-girl__item-top-hat-of-corporate-formality` | Approved by Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 7.1 KB<br>body.webp: 768 x 768, 61.2 KB | `30743b59580e`<br>`b1d0e8432002` |
+| Propeller Crown of Ascension, human girl<br>`race-human-girl__item-propeller-crown-of-ascension` | Approved by Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 1024 x 1024, 11.1 KB<br>body.webp: 768 x 768, 61.2 KB | `6ecea0eb1ce4`<br>`b1d0e8432002` |
+| The Original Thinking Cap, human girl<br>`race-human-girl__item-the-thinking-cap` | Approved by Kyle | Genuine painting | item-the-thinking-cap.webp: 1024 x 1024, 12.8 KB<br>body.webp: 768 x 768, 61.2 KB | `7003b31b2bba`<br>`b1d0e8432002` |
+| Cape of the Overachiever, human boy<br>`race-human-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 6.0 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 30.9 KB | `ae7c386a0125`<br>`a259f834e008` |
+| Cape of the Overachiever, robot boy<br>`race-robot-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 5.0 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 31.7 KB | `1162ecb2f37a`<br>`c29837506a41` |
+| Cape of the Overachiever, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 6.7 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 31.5 KB | `255bdb1fbcd2`<br>`ed9cb4cd6031` |
+| Cape of the Overachiever, slime boy<br>`race-slime-boy__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 7.2 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 36.7 KB | `9882b1b06193`<br>`c34ccf973441` |
+| Cape of Unnecessary Flourish, human boy<br>`race-human-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 5.3 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 37.0 KB | `ea3776f236ff`<br>`2e8ee7095e5d` |
+| Cape of Unnecessary Flourish, robot boy<br>`race-robot-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 4.5 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 38.4 KB | `f2926fbd8ab0`<br>`08710b2260aa` |
+| Cape of Unnecessary Flourish, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 6.7 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 37.0 KB | `bfef2dcec900`<br>`f210f42e82e2` |
+| Cape of Unnecessary Flourish, slime boy<br>`race-slime-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 6.9 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 41.5 KB | `f367da7ea872`<br>`4c442e0349bd` |
+| Cape of the Overachiever, human girl<br>`race-human-girl__item-cape-of-the-overachiever` | Approved by Kyle | Genuine painting | item-cape-of-the-overachiever.webp: 1024 x 1024, 6.0 KB<br>item-cape-of-the-overachiever-back.webp: 1024 x 1024, 30.6 KB | `0fcfab00d707`<br>`6f550b4dabd3` |
+| Cape of Unnecessary Flourish, human girl<br>`race-human-girl__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 5.7 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 36.5 KB | `d4c59bcf63f3`<br>`c737fe9d8fab` |
 
 ## Collectible repaints
 

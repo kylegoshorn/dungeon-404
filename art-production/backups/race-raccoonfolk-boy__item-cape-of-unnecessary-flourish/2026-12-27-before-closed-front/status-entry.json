@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "source": "f1737602ecedb96bd14faaa7ceff8aec3b1608fff36dc641e2c7ea654f6d648b",
+  "look": "0000000000000000000000000000000000000000000000000000001100000000000001001101000000000101011010000000010010110100000100011011000000010010110111100001000010001101001000100100111100100001100001100010101010011110000000100011100100011001001101000000001010001000",
+  "warnings": [],
+  "files": {
+    "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp": "953d141793d5ebd1622e42b22c2c807fc7725673024b33b51819e342ab9179fe",
+    "equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish.webp": "941066fc6153ad3ec592e30b27a0de805508df64017b40d96073987643e48941",
+    "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp": "f210f42e82e2e61b78887da4e5b4e1788b95293c59824f8516078cbcf8c378b2",
+    "equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish-back.webp": "017879e377385d34e0b076d9494321c078fee644683910d767cd206d2550ec9e"
+  },
+  "at": "2026-12-27T19:01Z",
+  "approvedBy": "Kyle, design only (not integration)"
+}

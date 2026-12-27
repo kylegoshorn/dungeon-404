@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "source": "d0cb949bf4b513be277d39e5a7472dd75ea12e0508c7181ea3a85eb83716bc05",
+  "look": "0000000000000000000000000000000000000000000000000000001100000000000001001101000000000101011000000000010010100000000011011010000000001010111011000001000010111100001000100111000000100001101101000010101010110100001000010111000000001001001100000000001011000000",
+  "warnings": [],
+  "files": {
+    "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever.webp": "e42049d018a20064881ebb18ba76cfadd2220f2985e08b7ea9a8e6503bf65cf7",
+    "equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever.webp": "011ccb946681b1af3e7db4d5954d3ad3092f4a16948c389d4f67dba62507e86b",
+    "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever-back.webp": "ed9cb4cd60319e8aac1b83870acca2d255f7b377482f911d9a4cebdbf51b4015",
+    "equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever-back.webp": "c3e23f0ae44017b06172b1d0b398d8fca6cabedb087c8b86efdd661b8bc384ad"
+  },
+  "at": "2026-12-27T19:01Z",
+  "approvedBy": "Kyle, design only (not integration)"
+}

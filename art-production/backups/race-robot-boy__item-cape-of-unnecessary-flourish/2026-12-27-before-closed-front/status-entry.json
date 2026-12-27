@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "source": "9f20b5a7631fa9207fcd3151818db27a4df58499e840ba8130c9a05030f2e196",
+  "look": "0000000000000000000000000000000000000000100000000000000100000000000001001100000000001010110000000000100101101000000010010111010000001001001110010001000010011111000000001001011000001000000111000000100010111000000010001111010000000000011010000000000110100000",
+  "warnings": [],
+  "files": {
+    "equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp": "ec5cd83fc09d61569a292c482ccd3c7f8d304e2ad181b902de4ddcc92c1be34d",
+    "equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish.webp": "46a384c2a9b8b6607cd0f969ebb6aa9787afa607b0e4bec76291cb052ef490e6",
+    "equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp": "08710b2260aa9ffbac2289d0da8f8fe1693fb1121d622640b9c79c4b09510927",
+    "equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish-back.webp": "04013430cac1570940b63fc2fa188eae63cc2f91a02ead384fae87eff1cee2c3"
+  },
+  "at": "2026-12-27T19:01Z",
+  "approvedBy": "Kyle, design only (not integration)"
+}
