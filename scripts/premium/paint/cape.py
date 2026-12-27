@@ -64,20 +64,20 @@ def drape(s, v):   # satin laid in folds over both shoulders: they run along the
     x, y = BODY['PIN']; c = min(range(201), key=lambda i: abs(((K(i / 200) + M(i / 200)) / 2).x - x)) / 200; q = min(1, abs(s - c) / .45); w = v + .16 * math.sin(s * 9 + 1) + .10 * noise.noise(Vector((s * 5, v * 2, 7)))
     return wid * (.030 * (.35 + .65 * q ** .6) * math.sin(2 * math.pi * (w * 2.6 + .15)) + .012 * math.sin(2 * math.pi * (w * 5.3 + s * 1.5)) * q) * math.sin(math.pi * min(1, v * .9 + .08)) ** .5
 def mantle(s, v, lift=0):
-    p = K(s) * (1 - v) + M(s) * v; f = math.sin(math.pi * min(1, max(0, s * .94 + .03))); d = 30 + wid * .30 * f ** .7 + wid * .055 * math.sin(math.pi * min(1, v * .80 + .06)) + (wid * .010 * math.sin(2 * math.pi * s * 7.5 + 1) * v if kind == 'violet' else drape(s, v)); return pt((p.x, p.y), d + lift)
+    v *= .50 + .50 * min(1, min(s, 1 - s) / .16) ** .6   # rounded at both ends, not cut off straight
+    p = K(s) * (1 - v) + M(s) * v; f = math.sin(math.pi * min(1, max(0, s * .94 + .03))); d = 30 + wid * .30 * f ** .7 + wid * .055 * math.sin(math.pi * min(1, v * .80 + .06)) + drape(s, v); return pt((p.x, p.y), d + lift)
 def gem(p, a, b):
     o = mesh('gem', [(a, 0, 0), (0, b, 0), (-a, 0, 0), (0, -b, 0), (a * .5, b * .5, a * .6), (-a * .5, b * .5, a * .6), (-a * .5, -b * .5, a * .6), (a * .5, -b * .5, a * .6)], [(0, 1, 4), (1, 5, 4), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 7, 6), (3, 0, 7), (0, 4, 7), (4, 5, 6, 7)], GEM, smooth=False); onto(o, p, Vector((0, -1, .12)))
     q = [Vector((a * 1.35, 0, 0)), Vector((0, b * 1.32, 0)), Vector((-a * 1.35, 0, 0)), Vector((0, -b * 1.32, 0))]; f = tube('bezel', [q[i].lerp(q[(i + 1) % 4], k / 8) for i in range(4) for k in range(8)], a * .26, GOLD, closed=True, seg=10); onto(f, p, Vector((0, -1, .12)))
 def build_front():
     grid(lambda s, v: mantle(s, v), 260, 90, PLATE, solid=.03); t = .022 if who != 'slime' else .03
     tube('t1', [mantle(i / 200, 1, 1.5) for i in range(201)], t * 1.25, TRIM, seg=10); tube('t2', [mantle(i / 200, 0, 1.5) for i in range(201)], t, TRIM, seg=10)
-    if kind == 'violet': tube('t3', [mantle(i / 200, .74, 1) for i in range(201)], t * .42, GOLD, seg=8)
-    x, y = BODY['PIN']; s0 = min(range(201), key=lambda i: abs(((K(i / 200) + M(i / 200)) / 2).x - x)) / 200; g = max(.052, hgt / 100 * .30); c = mantle(s0, .5, 4) + Vector((0, -.05, 0)); gem(c, g, g * 1.45)
+    x, y = BODY['PIN']; s0 = min(range(201), key=lambda i: abs(((K(i / 200) + M(i / 200)) / 2).x - x)) / 200; g = max(.066, hgt / 100 * .37); c = mantle(s0, .5, 4) + Vector((0, -.05, 0)); gem(c, g, g * 1.45)
     for sg in (-1, 1):  # small wings of gold beside the clasp
         for k in range(3): u = [mantle(s0 + sg * (.026 + .050 * q / 8 * (1 - k * .22)) * (3.4 * hgt / wid + .35), .5 + (-.20 + .20 * k) * (1 + q / 14) , 3 + 2 * math.sin(q / 8 * math.pi)) for q in range(9)]; tube('leaf', u, lambda q: .024 * (1 - .75 * q), GOLD, seg=8)
         for q in ((.30,) if kind == 'gold' else (.20, .34)): s = s0 + sg * q; p = mantle(max(.03, min(.97, s)), .40, 2.5); ball(p, .024, GOLD)
 def lights():
-    at = Vector((3.9, 0, -3.6)); light((.2, -7.5, .8), 3.2 if who != 'slime' else 7, 560, (1, .68, .32), at); light((5.0, -10, -1.6), 8.0, 150, (1, .82, .66), at); light((9.2, 1.0, -1.5), 3.2, 640, (.50, .25, 1), at); light((8.6, -4.2, -6.0), 3.0, 130, (.52, .28, 1), at); light((-3.0, .6, -2.0), 3.0, 210, (1, .55, .16), at)
-    if back == '-': light((1.0, -9, -7.0), 5.0, 330, (1, .76, .44), at)
+    at = Vector((3.9, 0, -3.6)); near = back == '-'; light((.2, -7.5, .8), 3.2 if who != 'slime' else 7, 250 if near else 560, (1, .68, .32), at)   # the mantle lies closer to the lamps than the sheet; light((5.0, -10, -1.6), 8.0, 150, (1, .82, .66), at); light((9.2, 1.0, -1.5), 3.2, 640, (.50, .25, 1), at); light((8.6, -4.2, -6.0), 3.0, 130, (.52, .28, 1), at); light((-3.0, .6, -2.0), 3.0, 210, (1, .55, .16), at)
+    if near: light((1.0, -9, -7.0), 5.0, 90, (1, .76, .44), at)
 n = int(1024 * SC); view = (Vector((3.84, 0, -2.88)), 0, 10.24)
 (build_back if front == '-' else build_front)(); lights(); render(back if front == '-' else front, n, n, view[0], view[1], view[2], SPP)
