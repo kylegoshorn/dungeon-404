@@ -102,11 +102,13 @@ def finish(item, who, painted, mix=.35):
         d = blur(np.sqrt((((paint - bg) * np.array([1, 1.15, 1])) ** 2).sum(axis=2)), 1.0); soft = np.clip((d - 9) / 12, 0, 1); low = near & (v > -.13) & (h1 < .5); n, lab, st, _ = cv2.connectedComponentsWithStats((soft < .9).astype('uint8'), connectivity=4)
         for i in range(1, n):
             if st[i][4] < 160: soft[lab == i] = 1
+        if who in SKULL: full_ = cv2.erode(out.astype('float32'), np.ones((5, 5))); gap = np.clip(full_ - soft, 0, 1) * (h1 < .5); rgb = rgb * (1 - gap[..., None]) + col * gap[..., None]; soft = np.maximum(soft, full_)   # dark hair looks like the dark background: inside its outline it stays closed
         al = np.where(low, np.maximum(soft, h1), al); mine = near
     else: mine = near & (h1 > .02)   # fur, metal and slime keep their own surface, with the shadow of the rim
     k = np.where(mine, 1.0, 0.0); k = np.where(h1 > .02, np.maximum(k * h1, 0) if not human else k, k)[..., None]
     if item in OPEN and human: k = np.where((v < -.13) & (h1 < .5), 0, k[..., 0])[..., None]   # the hair inside the crown: from the bare head
     A = al[..., None]; clean = np.where(A > .04, (rgb - (1 - A) * bg) / np.maximum(A, .04), 0).clip(0, 255); rgb = clean * k + np.where(A > 0, col, 0) * (1 - k)
+    if who in SKULL: rgb = rgb * (1 - .34 * sh * (1 - h1))[..., None]   # the painter lightens the shadow under the rim: some of it comes back
     pre = np.dstack([rgb * (al > .9)[..., None], (al > .9).astype(float)]); pre = blur(pre, 2.5); t = np.clip((.85 - al) / .5, 0, 1)[..., None] * (pre[..., 3:] > .02) * near[..., None]; rgb = rgb * (1 - t) + pre[..., :3] / np.maximum(pre[..., 3:], 1e-3) * t   # no dark fringe
     n, lab, st, _ = cv2.connectedComponentsWithStats((al > .15).astype('uint8')); al = al * cv2.dilate(np.isin(lab, [i for i in range(1, n) if st[i][4] > 1500]).astype('uint8'), np.ones((3, 3)))
     small = cv2.resize(np.dstack([rgb * al[..., None], al * 255]).astype('float32'), (w, w), interpolation=cv2.INTER_AREA); full = np.asarray(portrait(p), float); prem = np.dstack([full[..., :3] * full[..., 3:] / 255, full[..., 3]]); new = prem.copy(); new[box[1]:box[3], box[0]:box[2]] = small; new = slime_girl_brow(new, prem, ha, box, w) if who == 'slimeg' else new; new = ear_roots(new, prem) if who == 'raccoon' and item in OPEN else new; z = zone(p)[..., None]; z = no_old_cap(z, prem, box, w) if who == 'slime' else z; m = new * z + prem * (1 - z)
