@@ -83,18 +83,6 @@
   "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
-  "init": "wide/bg-server-room.in.png",
-  "mask": "wide/mask.png",
-  "graded": true,
-  "strength": 0.78,
-  "steps": 30,
-  "seed": 21,
-  "guidance": 5.5,
-  "out": "wide/bg-server-room.out.png",
-  "prompt": "underground server room, rows of racks with tiny green and orange lights, cable trunks, cool mist, more racks on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, screen text"
- },
- {
   "init": "wide/bg-portal-chamber.in.png",
   "mask": "wide/mask.png",
   "graded": true,
@@ -213,5 +201,17 @@
   "out": "wide/bg-blueprint.out.png",
   "prompt": "blue architectural drawing of a hall with arches in thin white lines on fine blueprint grid paper, more arches in thin lines on both sides, wide empty scene, crisp thin lines, even blue paper",
   "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, photo, neon"
+ },
+ {
+  "init": "wide/bg-server-room.in.png",
+  "mask": "wide/mask.png",
+  "graded": true,
+  "strength": 0.78,
+  "steps": 30,
+  "seed": 34,
+  "guidance": 5.5,
+  "out": "wide/bg-server-room.out.png",
+  "prompt": "underground server room, rows of racks with tiny green and orange lights, cable trunks, cool mist, tall dark steel server cabinets along both walls, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, screen text"
  }
 ]
