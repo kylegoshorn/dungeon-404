@@ -35,7 +35,7 @@ def compose(item, who, render):
         inside = inside * (np.abs(u) < 1.02)
     al = al * (1 - inside * (1 - ear) * (Z > .02))
     # contact: a narrow dark line under the rim, a wider soft shadow further down
-    sh = np.clip(blur(np.roll(ha, round(4 * f / 3.2), 0), 2.2 * f / 3.2) * .55 + blur(np.roll(ha, round(12 * f / 3.2), 0), 8 * f / 3.2) * .50, 0, .74) * (1 - ear * .6) * np.clip(cv2.distanceTransform((Z > .5).astype('uint8'), cv2.DIST_L2, 5) / (7 * f), 0, 1)   # fades out before the area ends, so no line is left there
+    sh = np.clip(blur(np.roll(ha, round(4 * f / 3.2), 0), 2.2 * f / 3.2) * .55 + blur(np.roll(ha, round(12 * f / 3.2), 0), 8 * f / 3.2) * .50, 0, .74) * (1 - ear * (.6 if item in ('viking', 'crown') else 1)) * np.clip(cv2.distanceTransform((Z > .5).astype('uint8'), cv2.DIST_L2, 5) / (7 * f), 0, 1)   # fades out before the area ends, so no line is left there; an ear in front of a wide brim gets no shadow from it
     shade = (1 - sh)[..., None]; tint = np.array([1.0, .90, .96]); rgb = rgb * shade * (1 - sh[..., None] * (1 - tint)); hat_a = ha * (1 - ear); a = hat_a * Z
     out = a + al * (1 - a); col = np.where(out[..., None] > 1e-4, (hat[..., :3] * a[..., None] + rgb * (al * (1 - a))[..., None]) / np.maximum(out, 1e-4)[..., None], 0)
     lost = float((ha * (1 - Z)).sum() / max(1, ha.sum())); free = np.maximum(cv2.dilate((hat_a > .3).astype('uint8'), np.ones((13, 13))).astype(float) * .9, np.clip(sh * 1.4, 0, .8) * (al > .02)); free = free * (1 - ear)
