@@ -23,18 +23,6 @@
   "negative": "text, letters, numbers, writing, words, logo, watermark, blurry, noise"
  },
  {
-  "init": "wide/season-rise-of-the-forge.in.png",
-  "mask": "wide/mask.png",
-  "graded": true,
-  "strength": 0.78,
-  "steps": 30,
-  "seed": 33,
-  "guidance": 5.5,
-  "out": "wide/season-rise-of-the-forge.out.png",
-  "prompt": "underground forge hall, stone path, two iron anvils, brick furnaces pouring molten metal, hanging chains, dark brick walls with hammers and tongs on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors, candle, candles, torch"
- },
- {
   "init": "wide/season-forgotten-infrastructure.in.png",
   "mask": "wide/mask.png",
   "graded": true,
@@ -44,7 +32,7 @@
   "guidance": 5.5,
   "out": "wide/season-forgotten-infrastructure.out.png",
   "prompt": "overgrown underground machine hall, stone arches, old server racks with moss and ferns, copper pipes, light shafts from skylights, more arches on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/season-frozen-firewall.in.png",
@@ -56,7 +44,7 @@
   "guidance": 5.5,
   "out": "wide/season-frozen-firewall.out.png",
   "prompt": "ice cave with a glowing wall of hexagon ice panels, long icicles, frozen lake floor, crystals, more blue ice columns on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/season-beyond-the-dungeon.in.png",
@@ -68,7 +56,19 @@
   "guidance": 5.5,
   "out": "wide/season-beyond-the-dungeon.out.png",
   "prompt": "floating stone platform with two broken arches under a ringed armillary sphere, purple and teal nebula, drifting rocks and stars on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors, planet"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, planet"
+ },
+ {
+  "init": "wide/season-rise-of-the-forge.in.png",
+  "mask": "wide/mask.png",
+  "graded": true,
+  "strength": 0.78,
+  "steps": 30,
+  "seed": 8,
+  "guidance": 5.5,
+  "out": "wide/season-rise-of-the-forge.out.png",
+  "prompt": "underground forge hall, stone path, two iron anvils, brick furnaces pouring molten metal, hanging chains, dark brick walls with hammers and tongs on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, candle, candles, torch, snow, ice"
  },
  {
   "init": "wide/bg-holding-cell.in.png",
@@ -80,7 +80,7 @@
   "guidance": 5.5,
   "out": "wide/bg-holding-cell.out.png",
   "prompt": "old stone dungeon room, arched barred window with moonlight, two iron lanterns, hay bales, wooden crate, broom, more stone wall on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-server-room.in.png",
@@ -92,7 +92,7 @@
   "guidance": 5.5,
   "out": "wide/bg-server-room.out.png",
   "prompt": "underground server room, rows of racks with tiny green and orange lights, cable trunks, cool mist, more racks on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors, screen text"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, screen text"
  },
  {
   "init": "wide/bg-portal-chamber.in.png",
@@ -104,7 +104,7 @@
   "guidance": 5.5,
   "out": "wide/bg-portal-chamber.out.png",
   "prompt": "stone chamber with a swirling violet portal between carved pillars, flagstone floor, more dark arches on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-hazard-zone.in.png",
@@ -116,7 +116,7 @@
   "guidance": 5.5,
   "out": "wide/bg-hazard-zone.out.png",
   "prompt": "industrial tunnel, metal plate floor with a grate, striped barriers, orange lamps, crane hook, steam, more pipes and machines on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-cafeteria-of-doom.in.png",
@@ -128,7 +128,7 @@
   "guidance": 5.5,
   "out": "wide/bg-cafeteria-of-doom.out.png",
   "prompt": "rustic dungeon kitchen, bubbling cauldrons on stoves, wooden tables with trays, candle chandeliers, more tables and shelves on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-loading-screen.in.png",
@@ -140,7 +140,7 @@
   "guidance": 5.5,
   "out": "wide/bg-loading-screen.out.png",
   "prompt": "glowing ring of light floating over teal and violet clouds, drifting stone pillars and rocks, more clouds and pillars on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-deep-space.in.png",
@@ -152,7 +152,7 @@
   "guidance": 5.5,
   "out": "wide/bg-deep-space.out.png",
   "prompt": "space station deck with a huge window, ringed planet, blue planet, purple nebula, steel floor, railings, more consoles on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors, screen text"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, screen text"
  },
  {
   "init": "wide/bg-corporate-office.in.png",
@@ -164,7 +164,7 @@
   "guidance": 5.5,
   "out": "wide/bg-corporate-office.out.png",
   "prompt": "elegant wood-panelled office at night, large desk, leather chairs, city skyline window, warm lamps, bookshelves and plants on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-slime-pit.in.png",
@@ -176,7 +176,7 @@
   "guidance": 5.5,
   "out": "wide/bg-slime-pit.out.png",
   "prompt": "dark cave with glowing green slime falls and pools, stalactites, teal mushrooms, more rocks and mushrooms on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-forbidden-library.in.png",
@@ -188,7 +188,7 @@
   "guidance": 5.5,
   "out": "wide/bg-forbidden-library.out.png",
   "prompt": "gothic library at night, floating glowing books, tall bookshelves, candles, violet window, stone floor, more bookshelves on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-game-show-stage.in.png",
@@ -200,7 +200,7 @@
   "guidance": 5.5,
   "out": "wide/bg-game-show-stage.out.png",
   "prompt": "game show stage with velvet curtains, arches of round light bulbs, colored spotlights, shiny floor, more lit arches on both sides, wide empty scene, premium painterly 3D fantasy game background, rich materials, warm key light",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors"
  },
  {
   "init": "wide/bg-blueprint.in.png",
@@ -212,6 +212,6 @@
   "guidance": 5.5,
   "out": "wide/bg-blueprint.out.png",
   "prompt": "blue architectural drawing of a hall with arches in thin white lines on fine blueprint grid paper, more arches in thin lines on both sides, wide empty scene, crisp thin lines, even blue paper",
-  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry, noise, thick black outline, flat colors, photo, neon"
+  "negative": "people, character, text, letters, numbers, writing, logo, watermark, frame, border, blurry foreground, depth of field, bokeh, noise, thick black outline, flat colors, photo, neon"
  }
 ]
