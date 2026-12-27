@@ -157,68 +157,68 @@
   },
   "race-raccoonfolk-boy__item-crown-of-temporary-royalty": {
     "status": "validated",
-    "source": "c12c0dd005b35c9597dd7f41f757a2a53eb49b142b7a3239141fb259e2c53580",
+    "source": "72377d469cc48a1affb1e778679804506822cf12671040e6cf81e4296a3bae99",
     "look": "0000000000000000000000000000000000000000000000000000000010000000000001110000000000000101011000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-crown-of-temporary-royalty.webp": "d0a4496d4a7f617ba2f76ef24e2a2ef3a45949ed74af298c96fe625e69b2458a",
-      "equipped/race-raccoonfolk-boy/t/item-crown-of-temporary-royalty.webp": "f2cabc9c26f062524f3649c13daa59a9b99f03faeec5bb2e585507400ac0bcb7",
+      "equipped/race-raccoonfolk-boy/item-crown-of-temporary-royalty.webp": "98f09e3c187e3674dc1029005a8b25de85b10c2060a68dd92b8af38fd83ca18e",
+      "equipped/race-raccoonfolk-boy/t/item-crown-of-temporary-royalty.webp": "a083e555842f8a7f7a080e7360d6f0150dd0672743080a05619679b0134fb0a9",
       "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
       "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
     },
-    "at": "2026-12-26T23:49Z"
+    "at": "2026-12-27T02:38Z"
   },
   "race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing": {
     "status": "validated",
-    "source": "7f1b55c590b2effb49209acd2a35073390c7cc9a6cdf04661546bd808ced4560",
+    "source": "17015b5764a4ca89d3d6ae30a718e8c66275c5669b3b443659b312b2f7018f2a",
     "look": "0000000000000000000000000000000000000000100000000000001101100000000001001100000000000100111000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-pirate-hat-of-legal-sailing.webp": "3b15e279b48dd74381cb068dd54afec748bc48b38fdc383a785edd54015dfef4",
-      "equipped/race-raccoonfolk-boy/t/item-pirate-hat-of-legal-sailing.webp": "3688b8caec085272acd63564b2201a02b98f9a23c19addf79e6303c7c9d6d293",
+      "equipped/race-raccoonfolk-boy/item-pirate-hat-of-legal-sailing.webp": "609e93cca043ac087d8d61ae8b24beacebed7e869261e9f4e11b4222be39e958",
+      "equipped/race-raccoonfolk-boy/t/item-pirate-hat-of-legal-sailing.webp": "a66157d9f4cbbc3d2d10597022e2820d2d42e6f7ff0003c3e4e80a35c9adc9e7",
       "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
       "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
     },
-    "at": "2026-12-27T02:08Z"
+    "at": "2026-12-27T02:38Z"
   },
   "race-raccoonfolk-boy__item-propeller-crown-of-ascension": {
     "status": "validated",
-    "source": "6c6a90f5e949eb459e3d4dce57fa7d42d34fa53a88ed06ca2b706015bc0571b3",
+    "source": "4b46ded839308df6506656f51b6cd4f5d7b2a05d3382b95e65c7023c79448257",
     "look": "0000000000000000000000010000000000000000010000000000000100100000000001110000000000000101011000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-propeller-crown-of-ascension.webp": "960dd1f6fcddb371b54e54aae192c0695b6fbb05be69488b814107498c3470d3",
-      "equipped/race-raccoonfolk-boy/t/item-propeller-crown-of-ascension.webp": "535c7450d893c239eba30ab6d07872cc399b85942370be5fa67c7d24a19e2803",
+      "equipped/race-raccoonfolk-boy/item-propeller-crown-of-ascension.webp": "5de73e34ff2cfed818f334b43bda8cc494f06bc9a00b7c667d4fb424a05bd4f7",
+      "equipped/race-raccoonfolk-boy/t/item-propeller-crown-of-ascension.webp": "ddf4e37ac9931f9c740c1a6edcc6e6f4b8a1e019274bd2c9de87dcd6b6f06b02",
       "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
       "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
     },
-    "at": "2026-12-27T01:47Z"
+    "at": "2026-12-27T02:38Z"
   },
   "race-raccoonfolk-boy__item-the-thinking-cap": {
     "status": "validated",
-    "source": "f48d93b055fd02cd7ceff3667085807b2190e772d3d6b9cd3864255c828e8c03",
+    "source": "0536927b937b6adc525a1e421159c83263f7e2a62b9fdf6e2fba422000d537c0",
     "look": "0000000010000000000000010000000000000010110000000000010010000000000001001100000000000101011000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-the-thinking-cap.webp": "b5ebcb494227ded2e5e00e59bb6bd7b9a994243f61e7bcff5f687491767918ed",
-      "equipped/race-raccoonfolk-boy/t/item-the-thinking-cap.webp": "2d35f04e60c187c97eed3e86d6e2b085682cf5b0a11e6d9216e126a0645073aa",
+      "equipped/race-raccoonfolk-boy/item-the-thinking-cap.webp": "6c694e4470c0802672e0b8c7146f7451f886200debd55cec4eb1427811f15041",
+      "equipped/race-raccoonfolk-boy/t/item-the-thinking-cap.webp": "4e604ed3e3064561f7fe7f018a6fce2517cbfe7198f4bba167e65c39d0bda52e",
       "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
       "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
     },
-    "at": "2026-12-27T02:31Z"
+    "at": "2026-12-27T02:38Z"
   },
   "race-raccoonfolk-boy__item-top-hat-of-corporate-formality": {
     "status": "validated",
-    "source": "6896671b90e482778814830485eafc4851bc7d6c5bd0722edb0da80e39e40e7a",
+    "source": "f32d42b0511a31ce72c8bc39972851c141c4c90bd33d4b28090a4914bd13d67b",
     "look": "0000000000000000000000001000000000000011000000000000000010000000000001001101000000000101111000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-top-hat-of-corporate-formality.webp": "21ea3c6d7a679f7e8012e001911ddcb05d7472e227cc4db4d9128d09c6e4c6ec",
-      "equipped/race-raccoonfolk-boy/t/item-top-hat-of-corporate-formality.webp": "b08f22077670eda88a9fed086b18cfcd90a847a7ea30bef9913f2aae2b74b924",
+      "equipped/race-raccoonfolk-boy/item-top-hat-of-corporate-formality.webp": "35fe40304c1789fc4d4eec90c66613f36ec09d742c7b385d4be669d1823456f6",
+      "equipped/race-raccoonfolk-boy/t/item-top-hat-of-corporate-formality.webp": "23a3821acd494072722ddd75de8c50aea144ef7fe3d7c62242b7132fc3ddda01",
       "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
       "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
     },
-    "at": "2026-12-27T01:34Z"
+    "at": "2026-12-27T02:38Z"
   },
   "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
@@ -236,29 +236,29 @@
   },
   "race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin": {
     "status": "validated",
-    "source": "1efcead62330c3973449d6296fc15383934d5849f3b9cbf168b67019397693a5",
+    "source": "cfa27881d033824b789fb454913869f0c0629b8dd9e725353336bf1320c3517b",
     "look": "0000000000000000000000001000000000000001000000000000001011000000000001001101000000000100111000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-boy/item-wizard-hat-of-questionable-origin.webp": "2e1e40f89cd116c5c2f2fa13ded0ce94957c4a6e0107bcdf3e1d56a6446a49c6",
-      "equipped/race-raccoonfolk-boy/t/item-wizard-hat-of-questionable-origin.webp": "19d7ef9ad64127a08379b2d71f9057ec3bda03588e5393b5674f1dbaa953bdd5",
+      "equipped/race-raccoonfolk-boy/item-wizard-hat-of-questionable-origin.webp": "10a3bc7c45ac8faffc0bc9cab2d3ec7b7dde82bbec426633622a6e209910e39f",
+      "equipped/race-raccoonfolk-boy/t/item-wizard-hat-of-questionable-origin.webp": "2a64bd421b8efbc30f3454f6d89105eeecc51dcf0980b537540d54809d47cd89",
       "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
       "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
     },
-    "at": "2026-12-27T01:34Z"
+    "at": "2026-12-27T02:38Z"
   },
   "race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice": {
     "status": "validated",
-    "source": "3eeda483880e0985d57b014dc5b39666186357ca1ba6059f5e6a24a6c62bf988",
+    "source": "450dbf316ee85d3227d44bac8bafb728294fc8dedc26e8d0e8aa989b6fa6392b",
     "look": "0000000000000000000000000000000000000000010000000000010110000000000010101101000000001010111010000001001010110000000000001011000000001010011010000001100011111100001100000011000000100100101101000010001001101000000000010110000000001001001100000000001011000000",
     "warnings": [],
     "files": {
-      "equipped/race-raccoonfolk-girl/item-viking-helmet-of-indoor-voice.webp": "8ae7dca98c78cb1ff2776f45029b201d5357e232f8d9ddc4580455d90fe9849a",
-      "equipped/race-raccoonfolk-girl/t/item-viking-helmet-of-indoor-voice.webp": "032038a93d807538f145e92f34ab7dc9403cf16c60e23f3e5ed77ca4fd3c8331",
+      "equipped/race-raccoonfolk-girl/item-viking-helmet-of-indoor-voice.webp": "ab4129651defff26985b2e727fbd99269de1b1212ee169345d782294a7555097",
+      "equipped/race-raccoonfolk-girl/t/item-viking-helmet-of-indoor-voice.webp": "c57829aaf35c15ba26e7f9f7be4979ff48a8b4b31fbd5687a37fac931ead4d93",
       "equipped/race-raccoonfolk-girl/body.webp": "8b10f78653119303abd4c070583d51e59c19d1994b4327e5ab082dfe146ad1cd",
       "equipped/race-raccoonfolk-girl/t/body.webp": "bc67e9911926a5469e692f63dc0f6217163ccc760f6534de4200d23b4b18c7cf"
     },
-    "at": "2026-12-26T23:35Z"
+    "at": "2026-12-27T02:38Z"
   },
   "race-robot-boy__item-cape-of-the-overachiever": {
     "status": "validated",
@@ -597,15 +597,15 @@
   },
   "race-slime-girl__item-viking-helmet-of-indoor-voice": {
     "status": "validated",
-    "source": "e9f922b0881fcfe3c285b41ae0bd702866b7acbaeff924fb72d39384959493be",
+    "source": "a380c59ba46ced6924c0376bffa175007588c4c9f480a58e895ee714f3719ff6",
     "look": "0000000001000000000000000010000000000000110100000000101001010000000010000100000000001001110000000001001010001000000111100100100000001101100010000101100001100100000100011110010000000011110001000001001111000100101100010011001000011001010000000000100111001000",
     "warnings": [],
     "files": {
-      "equipped/race-slime-girl/item-viking-helmet-of-indoor-voice.webp": "74cd26d172cea12f083867fdf7a43fa913a72775eac647de9494ba365f5d7269",
-      "equipped/race-slime-girl/t/item-viking-helmet-of-indoor-voice.webp": "c4452a16b2d0cb9660c9fdac886fdb0b0d9e7f0701c418ec30a672662f97298a",
+      "equipped/race-slime-girl/item-viking-helmet-of-indoor-voice.webp": "e2758263c69c357e40ac36490a9e216c0d1c090d65ee5ca0a0f37c15def42c5d",
+      "equipped/race-slime-girl/t/item-viking-helmet-of-indoor-voice.webp": "79bffe0c996897fda78b019699d90ca592cc3b9362d7977b17203aaaafd79595",
       "equipped/race-slime-girl/body.webp": "c570f86b912374b6f3af75ca03d3ae31333aa50d016cfe15db0b1cba92f65add",
       "equipped/race-slime-girl/t/body.webp": "fa58129b98d3865867b3f8cc032d06f680b18aae218cafac5730181b06468a48"
     },
-    "at": "2026-12-26T23:45Z"
+    "at": "2026-12-27T02:39Z"
   }
 }
