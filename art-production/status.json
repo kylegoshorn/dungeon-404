@@ -280,6 +280,31 @@
     "at": "2026-12-26T21:38Z",
     "approvedBy": "Kyle"
   },
+  "race-slime-boy__item-wizard-hat-of-questionable-origin": {
+    "status": "validated",
+    "source": "f19283f37414ca8193d0e0683a25c200771514b0a519a41d317a62b7f269220b",
+    "look": "0000000010000000000000110000000000000100110000000000000011010000000010010111000000000001111000000001011011101000000011000100100000101100100010000101100001100100000100011110010000000011110000000001001111000100001100010011001000011001010000000000100111001000",
+    "warnings": [],
+    "files": {
+      "equipped/race-slime-boy/item-wizard-hat-of-questionable-origin.webp": "223fcbba848551a20db821d72a6bf2f77000fd193a777f853e63156d7dc41eb4",
+      "equipped/race-slime-boy/t/item-wizard-hat-of-questionable-origin.webp": "f8cf176304221c9b3a991c875e037b478118ebf0047cea6a255fc25ce9033eaf",
+      "equipped/race-slime-boy/body.webp": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee",
+      "equipped/race-slime-boy/t/body.webp": "e0f891441ad795ba016d264ff81087e99282952e13395b4508749df6a5f1daa3",
+      "equipped/race-slime-boy-adventurer/item-wizard-hat-of-questionable-origin.webp": "223fcbba848551a20db821d72a6bf2f77000fd193a777f853e63156d7dc41eb4",
+      "equipped/race-slime-boy-adventurer/t/item-wizard-hat-of-questionable-origin.webp": "f8cf176304221c9b3a991c875e037b478118ebf0047cea6a255fc25ce9033eaf",
+      "equipped/race-slime-boy-adventurer/body.webp": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01",
+      "equipped/race-slime-boy-adventurer/t/body.webp": "dee4f111e1747217737528e8215b3d5951a12e0e66bd6657549f0bdbd01dd7d5",
+      "equipped/race-slime-boy-vanguard/item-wizard-hat-of-questionable-origin.webp": "223fcbba848551a20db821d72a6bf2f77000fd193a777f853e63156d7dc41eb4",
+      "equipped/race-slime-boy-vanguard/t/item-wizard-hat-of-questionable-origin.webp": "f8cf176304221c9b3a991c875e037b478118ebf0047cea6a255fc25ce9033eaf",
+      "equipped/race-slime-boy-vanguard/body.webp": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e",
+      "equipped/race-slime-boy-vanguard/t/body.webp": "38dbbb8855362d17f3558453d088a47a42494c92ddf93d2162129050c530ccc6",
+      "equipped/race-slime-boy-champion/item-wizard-hat-of-questionable-origin.webp": "223fcbba848551a20db821d72a6bf2f77000fd193a777f853e63156d7dc41eb4",
+      "equipped/race-slime-boy-champion/t/item-wizard-hat-of-questionable-origin.webp": "f8cf176304221c9b3a991c875e037b478118ebf0047cea6a255fc25ce9033eaf",
+      "equipped/race-slime-boy-champion/body.webp": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a",
+      "equipped/race-slime-boy-champion/t/body.webp": "40f0ff4433f4815ec864c845af5f4483b829c26157307a6017cc8c6332bc7e4a"
+    },
+    "at": "2026-12-27T01:21Z"
+  },
   "race-slime-girl__item-viking-helmet-of-indoor-voice": {
     "status": "validated",
     "source": "e9f922b0881fcfe3c285b41ae0bd702866b7acbaeff924fb72d39384959493be",
