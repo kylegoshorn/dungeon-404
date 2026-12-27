@@ -51,6 +51,19 @@
     },
     "at": "2026-12-26T23:49Z"
   },
+  "race-raccoonfolk-boy__item-top-hat-of-corporate-formality": {
+    "status": "validated",
+    "source": "1af72afbf5573b93f959c9f0ebcc5f33ec7737b2232a783431bea2aa070fe1d1",
+    "look": "0000000000000000000000001000000000000011000000000000000010000000000001001100000000000101111010000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-raccoonfolk-boy/item-top-hat-of-corporate-formality.webp": "e5a5e287ca70c6d8288f3b53b3c421bc13dd099e87d26a3c14247e67a441ad74",
+      "equipped/race-raccoonfolk-boy/t/item-top-hat-of-corporate-formality.webp": "edb7d64b2bce000455a178e4b7275724c5691982435f3f13bf2bd848f16f193e",
+      "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
+      "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
+    },
+    "at": "2026-12-27T00:36Z"
+  },
   "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
     "source": "a7540dbfed813c667d07920fcec9042c5b928258e680ab467a1c0fbdab4e52f0",
