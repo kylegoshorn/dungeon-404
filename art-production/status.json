@@ -257,6 +257,97 @@
     "at": "2026-12-27T20:04Z",
     "approvedBy": "Kyle"
   },
+  "race-human-girl__item-cape-of-the-overachiever": {
+    "status": "validated",
+    "source": "66ca1bf27625dac3e62b3929a2b9f8f60ab1b74a083e8a7cc81acb099ffb9270",
+    "look": "0000000000000000000000000000000000000000010000000000000110000000000000100110000000000101111000000000010111010000000001001101000000000100111000000000010001000000000011000110100000001000011010000000100101101000000010010110000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-cape-of-the-overachiever.webp": "0fcfab00d7077e1aba28b40b3e0da744489eb55b4fcc1c4a57021764475a7bd8",
+      "equipped/race-human-girl/t/item-cape-of-the-overachiever.webp": "e87a4ae2ba83d05e0122ebee2fd498e813483db38937d377d83b53256a749ae2",
+      "equipped/race-human-girl/item-cape-of-the-overachiever-back.webp": "6f550b4dabd34bebcfbab05571cedf3d46121291c6f2bb711e65d3bec0951b9c",
+      "equipped/race-human-girl/t/item-cape-of-the-overachiever-back.webp": "4fc17dc77bac55fdcb6818abc694cffb32a1f02c5d31350f412e692838cd9d99"
+    },
+    "at": "2026-12-27T20:44Z"
+  },
+  "race-human-girl__item-cape-of-unnecessary-flourish": {
+    "status": "validated",
+    "source": "cba48481d2491e951f7ed6af7a481ed731716a76d8f46ae8e5b0158a064ca1f8",
+    "look": "0000000000000000000000000000000000000000010000000000000110000000000000100110000000000101111000000000100111001000000010011111000000001000101110110000000010011110000010101100110000001000100111000000100010111010000010001110010000000001011010000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-cape-of-unnecessary-flourish.webp": "d4c59bcf63f3d252c7a5c0f88ccd1abe6477890ba058a2b12f123cc4dd07a9b7",
+      "equipped/race-human-girl/t/item-cape-of-unnecessary-flourish.webp": "54de98e4085ce9d2192ba96329179064bb76724b663db9fd66322342181c101e",
+      "equipped/race-human-girl/item-cape-of-unnecessary-flourish-back.webp": "c737fe9d8fabe9c2f1bd20e89f0f53ef64c5af3831676aab5a90ee19c3f749ce",
+      "equipped/race-human-girl/t/item-cape-of-unnecessary-flourish-back.webp": "82312a986af2955ab574d5040c30ef8d2d84db6c95e8f6b30dd62c4ef915a823"
+    },
+    "at": "2026-12-27T20:44Z"
+  },
+  "race-human-girl__item-crown-of-temporary-royalty": {
+    "status": "validated",
+    "source": "ccd5e635d19ad5bd4cb97b44af0bf3424515a9ab1bd1a0d53b7ec035fe6d0e65",
+    "look": "0000000000000000000000000000000000000000000000000000000110000000000000110000000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-crown-of-temporary-royalty.webp": "c35b1192ee8e755eb14024db89f60ff9569a61ee1e4c3ca1962e0aa55edc259d",
+      "equipped/race-human-girl/t/item-crown-of-temporary-royalty.webp": "4f205818b7f2213fd12c4a2c77ecbc4a8b5780261426ab24fc8d227a0bd60952",
+      "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
+      "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
+    },
+    "at": "2026-12-27T20:44Z"
+  },
+  "race-human-girl__item-pirate-hat-of-legal-sailing": {
+    "status": "validated",
+    "source": "999927b8d7055ba082821c848d000234ed96fb616a34c018d36d447017c1ca00",
+    "look": "0000000000000000000000000000000000000001000000000000001000100000000001001110000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-pirate-hat-of-legal-sailing.webp": "697d5288e8e74aac34691501f7a13d640da21d1d3e47c082474136ffa17fa5df",
+      "equipped/race-human-girl/t/item-pirate-hat-of-legal-sailing.webp": "f6fbc7f37db8b5a81672c5f18a8c8ca8862881711622bd0e8c50b74ff3f30409",
+      "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
+      "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
+    },
+    "at": "2026-12-27T20:44Z"
+  },
+  "race-human-girl__item-propeller-crown-of-ascension": {
+    "status": "validated",
+    "source": "71cecb0619d7443e9f9bce2199995f132e6bfbe7e446eed7006311d79c1c09dd",
+    "look": "0000000000000000000000000000000000000000010000000000001100100000000000110000000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-propeller-crown-of-ascension.webp": "6ecea0eb1ce4141d21a1cd47724eb4e830e1dbe1c9b39e8322d2db5dddfb7bd6",
+      "equipped/race-human-girl/t/item-propeller-crown-of-ascension.webp": "5e2036c816cfba27e92a1dce082afa65b5c943c47a9a0369ba20382d59dfe607",
+      "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
+      "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
+    },
+    "at": "2026-12-27T20:44Z"
+  },
+  "race-human-girl__item-the-thinking-cap": {
+    "status": "validated",
+    "source": "7462f27c8257077636a88c3a9b901f10b7170ff4383f44c98b4d366863040a11",
+    "look": "0000000000000000000000001000000000000000010000000000001011010000000001001110000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-the-thinking-cap.webp": "7003b31b2bba6db3bc5d941b3ec913ae877174501ab7d839a7ac0b6d3a5c7fd5",
+      "equipped/race-human-girl/t/item-the-thinking-cap.webp": "85f748f9a25bf173de3d4159ec1e90003d764b2905aaeff84a7792056bcc8eed",
+      "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
+      "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
+    },
+    "at": "2026-12-27T20:44Z"
+  },
+  "race-human-girl__item-top-hat-of-corporate-formality": {
+    "status": "validated",
+    "source": "ca585fd994524dd79aae7539be6b5a4610c66d9bfd2fbd073f3fbf5eb09b2460",
+    "look": "0000000000000000000000001000000000000011000000000000010011000000000001001101000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-top-hat-of-corporate-formality.webp": "30743b59580e10d1ee556f93ff4f383113c4b29728d0be25a8ae304c4c0485c0",
+      "equipped/race-human-girl/t/item-top-hat-of-corporate-formality.webp": "f94c38d6b8352daf2462ce896a79fc998be0865fdb2db975737283e40e6c68a8",
+      "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
+      "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
+    },
+    "at": "2026-12-27T20:44Z"
+  },
   "race-human-girl__item-viking-helmet-of-indoor-voice": {
     "status": "approved",
     "source": "d01b80bcbc12d191742aff9707284c5aa7b1a6e319e5bd1f6c6dcad122b32c35",
@@ -270,6 +361,19 @@
     },
     "at": "2026-12-27T19:01Z",
     "approvedBy": "Kyle, design only (not integration)"
+  },
+  "race-human-girl__item-wizard-hat-of-questionable-origin": {
+    "status": "validated",
+    "source": "8ca1bf149677f30cb983a5b4ae0a16d1ae24db3e47b44133efb1a2f842131eec",
+    "look": "0000000000000000000000000000000000000001000000000000001011010000000000001100000000000101111000000000010011000000000010001100000000001000111000000000010011010000000001001100000000000100010000000000100101010000000010010100000000000001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-girl/item-wizard-hat-of-questionable-origin.webp": "0a3127d6a685712c8d0cc882721f596b21cf5fd4bd82cb12e18f19d3fbe98e00",
+      "equipped/race-human-girl/t/item-wizard-hat-of-questionable-origin.webp": "a1a1411c20e949f92275b5a34a73370f8603c061201ec5ed0674c22fbbaf5f26",
+      "equipped/race-human-girl/body.webp": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
+      "equipped/race-human-girl/t/body.webp": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97"
+    },
+    "at": "2026-12-27T20:44Z"
   },
   "race-raccoonfolk-boy__item-cape-of-the-overachiever": {
     "status": "approved",
