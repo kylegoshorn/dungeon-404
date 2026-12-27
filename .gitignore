@@ -28,6 +28,9 @@ art-production/staging/*
 # every painting that passed the importer travels with the branch, so nothing is lost and it can be approved on another computer
 !art-production/staging/race-*__item-*/
 !art-production/staging/season-*/
+!art-production/staging/bg-*/
+# earlier versions of artwork that Kyle asked to keep (pictures only; the rule above is about database backups)
+!art-production/backups/
 art-production/rejected/
 art-production/reports/
 art-production/kit/

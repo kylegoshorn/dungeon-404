@@ -1,0 +1,26 @@
+{
+ "status": "approved",
+ "source": "2822f26fa0aab6ad7caf82426d2e2542f39a53cb50622ba93929a7363b280860",
+ "look": "0000000010000000000000000110000000000010110100000001001011010000000110000101000000001001110100000001011011101000000011000100100000101100100010000101100001100100000100011110010000000011110000000001001111000100001100010011001000011001010000000000100111001000",
+ "warnings": [],
+ "files": {
+  "equipped/race-slime-boy/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+  "equipped/race-slime-boy/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+  "equipped/race-slime-boy/body.webp": "e24c5d7d32339c3d82b0789bebc71f6cc1684ea47d5406203535e68ca8a7795c",
+  "equipped/race-slime-boy/t/body.webp": "39b36336a3c91c9147d1d01cb67caf4649851246cc7393704d5c906885015a94",
+  "equipped/race-slime-boy-adventurer/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+  "equipped/race-slime-boy-adventurer/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+  "equipped/race-slime-boy-adventurer/body.webp": "64d32348caa58a961cf9fba9433b70c76a97827e7f3912d5e715a15c075fc59e",
+  "equipped/race-slime-boy-adventurer/t/body.webp": "880492d201aaa1eb3b67dbe23ea01762e5e2bed35e8d0f4775d75757a0192d0c",
+  "equipped/race-slime-boy-vanguard/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+  "equipped/race-slime-boy-vanguard/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+  "equipped/race-slime-boy-vanguard/body.webp": "032a6f172126cfca2612bac3a20f907ed6a36f5a9ccc675a361ac6bbe9fb7a47",
+  "equipped/race-slime-boy-vanguard/t/body.webp": "0c42678b3576d7908e7bceb2415517735f861d4bd476187794e1d3e741afaaa1",
+  "equipped/race-slime-boy-champion/item-viking-helmet-of-indoor-voice.webp": "9fbbf0d7f95c59e75dd4ed7b3c48330dce5a091fd54ca59a3382fb915dcbeca2",
+  "equipped/race-slime-boy-champion/t/item-viking-helmet-of-indoor-voice.webp": "ea2b2c76d7f7285951d8b8f9ad9a7bbdfcd6e016076ba2630cda04bc721d5cc2",
+  "equipped/race-slime-boy-champion/body.webp": "161d6bebe3ab6811fbf8e9bca8a4dfc53745ab626edd19acb081036ad3f347d9",
+  "equipped/race-slime-boy-champion/t/body.webp": "479a77a029d26d3efda265b957774755a2b215886b66030f55ecc003ae1943a4"
+ },
+ "at": "2026-12-26T21:38Z",
+ "approvedBy": "Kyle"
+}
