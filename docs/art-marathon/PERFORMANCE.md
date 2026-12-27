@@ -66,7 +66,18 @@ Every small copy is under 60 KB. A test checks that.
 | Is a picture stored for the next visit? | On the test server the browser asks "still the same?" for every picture and gets a short yes. The hosted server was not looked at |
 
 ## Older browsers
-WebKit 18.4, the older version that fits the classroom iPads best, passed the same checks as WebKit 26.6 and Chromium: 13 boards with 188 characters, 207 checks on the student pages for each group of students and direction, 693 to 903 checks of the loading in each run, and 828 taps in 23 window sizes. No crash, no missing picture. The two earlier corrections for WebKit 18.4 crashes are untouched.
+WebKit 18.4, the older version that fits the classroom iPads best, passed the same checks as WebKit 26.6 and Chromium: 13 boards with 188 characters, 207 checks on the student pages for each group of students and direction, 699 to 889 checks of the loading in each run, and 828 taps in 23 window sizes. No missing picture. The two earlier corrections for WebKit 18.4 crashes are untouched.
+
+**The Linux test browser for WebKit 18.4 itself stopped in two of the page runs on December 27.** The runs were repeated. To see whether the artwork causes it, the same pages were opened again and again, in two versions of the game:
+
+| Version | Page visits | Test browser stopped |
+|---|---:|---:|
+| With the new artwork | 284 | 0 |
+| The game as it is today, without it | 596 | 4 |
+
+- **"Internal error":** also happens without the new artwork. A Linux library crashes that Safari on an iPad does not use. The [launch report](../launch-readiness/REPORT.md) had recorded the same stop before
+- **"Target crashed":** happened once, with the new artwork, and did not come back in either version. The computer's log names the thread that paints. That thread also crashed twice while only today's version was running
+- **What this does not show:** how a real iPad behaves. Only the check on the physical iPad can
 
 ## Before step B is released
 **Try it on one real classroom iPad:** open My Crawler and Inventory with a fitted hat and cape, change the hat a few times, turn the iPad, scroll the collection to the end. That is the one thing this report cannot replace.

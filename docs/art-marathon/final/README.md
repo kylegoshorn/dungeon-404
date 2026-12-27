@@ -44,8 +44,8 @@ Chromium, the Safari 26 engine and the Safari 18 engine, on a Linux computer, up
 | Check | Result |
 |---|---|
 | Importer | All 48 fitted pieces passed, no warnings. The 18 of the two human characters and all ten capes were checked again with the final rules. No limit was loosened |
-| Real student pages: six students of different kinds, then six human girls with the new pieces. 207 checks each time, in each direction and browser | 0 problems in 12 runs |
-| Pictures in every order, missing pictures, quick changes, late page program: about 9,600 checks | 0 problems. The version before the correction: 122 |
+| Real student pages: six students of different kinds, then six human girls with the new pieces. 207 checks each time, in each direction and browser | 0 problems in 12 runs. The Linux test browser for Safari 18 stopped by itself in two earlier runs, as it also does without the new artwork ([comparison](../PERFORMANCE.md#older-browsers)) |
+| Pictures in every order, missing pictures, quick changes, late page program: about 9,500 checks | 0 problems. The version before the correction: 122 |
 | Buttons in 23 window sizes, 828 taps for each browser | 0 problems. Before: 10 window sizes with covered buttons |
 | 13 boards with several pieces at once, 188 characters | 0 problems |
 | 139 combinations of hats and capes, pixel by pixel | No hat over a cape, no missing body part |
