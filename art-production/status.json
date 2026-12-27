@@ -129,6 +129,19 @@
     },
     "at": "2026-12-26T23:49Z"
   },
+  "race-raccoonfolk-boy__item-propeller-crown-of-ascension": {
+    "status": "validated",
+    "source": "6c6a90f5e949eb459e3d4dce57fa7d42d34fa53a88ed06ca2b706015bc0571b3",
+    "look": "0000000000000000000000010000000000000000010000000000000100100000000001110000000000000101011000000000010010100000000000001010000000011010111011000001000010111100001001000111000000100001101101000010101011101000000000010110000000011001001100000000001011000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-raccoonfolk-boy/item-propeller-crown-of-ascension.webp": "960dd1f6fcddb371b54e54aae192c0695b6fbb05be69488b814107498c3470d3",
+      "equipped/race-raccoonfolk-boy/t/item-propeller-crown-of-ascension.webp": "535c7450d893c239eba30ab6d07872cc399b85942370be5fa67c7d24a19e2803",
+      "equipped/race-raccoonfolk-boy/body.webp": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
+      "equipped/race-raccoonfolk-boy/t/body.webp": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1"
+    },
+    "at": "2026-12-27T01:47Z"
+  },
   "race-raccoonfolk-boy__item-top-hat-of-corporate-formality": {
     "status": "validated",
     "source": "6896671b90e482778814830485eafc4851bc7d6c5bd0722edb0da80e39e40e7a",
