@@ -21,9 +21,9 @@
   },
   "Seasonal artwork": {
    "approved": 0,
-   "pending": 26,
+   "pending": 30,
    "rejected": 0,
-   "unfinished": 9
+   "unfinished": 5
   },
   "Same painting, moved closer": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 101,
+   "pending": 105,
    "rejected": 0,
-   "unfinished": 46
+   "unfinished": 42
   }
  },
  "rows": [
@@ -1717,19 +1717,33 @@
    "group": "Seasonal artwork",
    "id": "season-halo-of-orbits",
    "what": "season-halo-of-orbits",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-halo-of-orbits.webp",
+     "kb": 107.4,
+     "size": "768 x 768",
+     "sha256": "c9543fde75c7d0311ca7f4fc922892d0128afb3ea6e5133be46803785b70909a"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
    "id": "season-nebula-wings",
    "what": "season-nebula-wings",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-nebula-wings.webp",
+     "kb": 123.5,
+     "size": "768 x 768",
+     "sha256": "a7730c0fa4871ffd3d929f8eaafc76854c4691bc489c112b28d649699a9bdea7"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1751,10 +1765,17 @@
    "group": "Seasonal artwork",
    "id": "season-pocket-singularity",
    "what": "season-pocket-singularity",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-pocket-singularity.webp",
+     "kb": 97.1,
+     "size": "768 x 768",
+     "sha256": "c1d503975e617b49403a13419ff5901576c3252ee54f95bfcb53d5666de4b63a"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1776,10 +1797,17 @@
    "group": "Seasonal artwork",
    "id": "season-constellation-frame",
    "what": "season-constellation-frame",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-constellation-frame.webp",
+     "kb": 64.0,
+     "size": "768 x 768",
+     "sha256": "d796597af633ede0c9f1be5132141aefab44f2d500215fd61b0d3e071f8e5a61"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",

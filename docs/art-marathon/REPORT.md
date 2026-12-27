@@ -80,9 +80,9 @@ The main finding: **rarity does not show in the craft.** A mythic hat has less s
 
 Each board has palette, materials, light, signature piece, companion, background, aura, platform and the notes for wearing the pieces. The prompts are in the Center and in [../art-production/seasons](../art-production/seasons).
 
-**Large paintings, for your yes or no** (six per season, each beside its small design): [Forgotten Infrastructure](seasons/forgotten-infrastructure.jpg) · [Neon Awakening](seasons/neon-awakening.jpg) · [Frozen Firewall](seasons/frozen-firewall.jpg) · [Rise of the Forge](seasons/rise-of-the-forge.jpg). A yes covers the pictures only; it does not switch a season on.
+**Large paintings, for your yes or no** (six per season, each beside its small design): [Forgotten Infrastructure](seasons/forgotten-infrastructure.jpg) · [Neon Awakening](seasons/neon-awakening.jpg) · [Frozen Firewall](seasons/frozen-firewall.jpg) · [Rise of the Forge](seasons/rise-of-the-forge.jpg) · [Beyond the Dungeon](seasons/beyond-the-dungeon.jpg). A yes covers the pictures only; it does not switch a season on.
 
-The pieces on the boards are the approved small designs (384 to 448 pixels). The large final paintings are being made now; the inventory shows which ones exist. They stay hidden, and no season is switched on. **Shape and outline come from the approved design, the surface from the new painting.** Where the painter had broken a detail, such as eyes, dial marks or a flame, the design's own drawing was put back.
+The pieces on the boards are the approved small designs (384 to 448 pixels). All 30 large paintings are finished and passed the importer. They stay hidden, and no season is switched on. **Shape and outline come from the approved design, the surface from the new painting.** Where the painter had broken a detail, such as eyes, dial marks or a flame, the design's own drawing was put back.
 
 ## Loot moments (ideas)
 [All seven](boards/loot-moments.jpg): chest opening, common, rare, epic and legendary discovery, collection completed, newly equipped. The real opening is unchanged. Each idea lasts no longer than today's animation, keeps the Skip button, and stands still under Reduced Motion.

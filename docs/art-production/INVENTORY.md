@@ -8,11 +8,11 @@
 | Fitted paintings | 3 | 37 | 0 | 0 | 40 |
 | Collectible repaints | 4 | 14 | 0 | 25 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
-| Seasonal artwork | 0 | 26 | 0 | 9 | 35 |
+| Seasonal artwork | 0 | 30 | 0 | 5 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **101** | **0** | **46** | **154** |
+| **All** | **7** | **105** | **0** | **42** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -156,16 +156,16 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | season-first-gear<br>`season-first-gear` | Waiting for Kyle | Genuine painting | season-first-gear.webp: 768 x 768, 179.5 KB | `52984b26cf10` |
 | season-molten-mallet<br>`season-molten-mallet` | Waiting for Kyle | Genuine painting | season-molten-mallet.webp: 768 x 768, 87.2 KB | `68679cee7952` |
 | season-frame-anvil<br>`season-frame-anvil` | Waiting for Kyle | Genuine painting | season-frame-anvil.webp: 768 x 768, 53.9 KB | `6b108d39fd9c` |
+| season-halo-of-orbits<br>`season-halo-of-orbits` | Waiting for Kyle | Genuine painting | season-halo-of-orbits.webp: 768 x 768, 107.4 KB | `c9543fde75c7` |
+| season-nebula-wings<br>`season-nebula-wings` | Waiting for Kyle | Genuine painting | season-nebula-wings.webp: 768 x 768, 123.5 KB | `a7730c0fa487` |
 | season-comp-star-jelly<br>`season-comp-star-jelly` | Waiting for Kyle | Genuine painting | season-comp-star-jelly.webp: 768 x 768, 139.5 KB | `3814132adee8` |
+| season-pocket-singularity<br>`season-pocket-singularity` | Waiting for Kyle | Genuine painting | season-pocket-singularity.webp: 768 x 768, 97.1 KB | `c1d503975e61` |
 | season-astrolabe-key<br>`season-astrolabe-key` | Waiting for Kyle | Genuine painting | season-astrolabe-key.webp: 768 x 768, 78.7 KB | `004445d3a52b` |
+| season-constellation-frame<br>`season-constellation-frame` | Waiting for Kyle | Genuine painting | season-constellation-frame.webp: 768 x 768, 64.0 KB | `d796597af633` |
 | season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Unfinished | Guide and prompt | – | – |
 | season-neon-awakening-wide<br>`season-neon-awakening-wide` | Unfinished | Guide and prompt | – | – |
 | season-frozen-firewall-wide<br>`season-frozen-firewall-wide` | Unfinished | Guide and prompt | – | – |
 | season-rise-of-the-forge-wide<br>`season-rise-of-the-forge-wide` | Unfinished | Guide and prompt | – | – |
-| season-halo-of-orbits<br>`season-halo-of-orbits` | Unfinished | Guide and prompt | – | – |
-| season-nebula-wings<br>`season-nebula-wings` | Unfinished | Guide and prompt | – | – |
-| season-pocket-singularity<br>`season-pocket-singularity` | Unfinished | Guide and prompt | – | – |
-| season-constellation-frame<br>`season-constellation-frame` | Unfinished | Guide and prompt | – | – |
 | season-beyond-the-dungeon-wide<br>`season-beyond-the-dungeon-wide` | Unfinished | Guide and prompt | – | – |
 
 ## Same painting, moved closer
