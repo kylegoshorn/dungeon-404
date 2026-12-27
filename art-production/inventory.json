@@ -21,9 +21,9 @@
   },
   "Seasonal artwork": {
    "approved": 0,
-   "pending": 2,
+   "pending": 7,
    "rejected": 0,
-   "unfinished": 33
+   "unfinished": 28
   },
   "Same painting, moved closer": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 77,
+   "pending": 82,
    "rejected": 0,
-   "unfinished": 70
+   "unfinished": 65
   }
  },
  "rows": [
@@ -1374,10 +1374,17 @@
    "group": "Seasonal artwork",
    "id": "season-holo-visor",
    "what": "season-holo-visor",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-holo-visor.webp",
+     "kb": 69.0,
+     "size": "768 x 768",
+     "sha256": "b8a182e00ede465c6c9479e86225fcb13022589be8598028bb3e22b00f826a95"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1392,10 +1399,17 @@
    "group": "Seasonal artwork",
    "id": "season-comp-pixel-fox",
    "what": "season-comp-pixel-fox",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-comp-pixel-fox.webp",
+     "kb": 145.5,
+     "size": "768 x 768",
+     "sha256": "0a05a7b8ab3da9e9a76897d18058f4095416e41e08740b1ef0600f68e1eb0b09"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1437,10 +1451,17 @@
    "group": "Seasonal artwork",
    "id": "season-icicle-crown",
    "what": "season-icicle-crown",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-icicle-crown.webp",
+     "kb": 87.3,
+     "size": "768 x 768",
+     "sha256": "fa14c3e6a7141776d82a3cdc9474675ecda1bce32fb3869974c2150a702fa05d"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1455,10 +1476,17 @@
    "group": "Seasonal artwork",
    "id": "season-comp-crystal-owl",
    "what": "season-comp-crystal-owl",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-comp-crystal-owl.webp",
+     "kb": 61.2,
+     "size": "768 x 768",
+     "sha256": "a79b336bc7afcc29deebc1c8e50a7fa0ad58435862a5bfa61c6db5513dfb10ea"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1500,10 +1528,17 @@
    "group": "Seasonal artwork",
    "id": "season-dragonsmith-helm",
    "what": "season-dragonsmith-helm",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-dragonsmith-helm.webp",
+     "kb": 56.3,
+     "size": "768 x 768",
+     "sha256": "c967d663310098d7249be91d32598321a80b61bc4f3f3e566dffc40b06aab2fd"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",

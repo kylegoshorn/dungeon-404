@@ -8,11 +8,11 @@
 | Fitted paintings | 3 | 37 | 0 | 0 | 40 |
 | Collectible repaints | 4 | 14 | 0 | 25 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
-| Seasonal artwork | 0 | 2 | 0 | 33 | 35 |
+| Seasonal artwork | 0 | 7 | 0 | 28 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **77** | **0** | **70** | **154** |
+| **All** | **7** | **82** | **0** | **65** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -134,26 +134,26 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 |---|---|---|---|---|
 | season-rackmount-helm<br>`season-rackmount-helm` | Waiting for Kyle | Genuine painting | season-rackmount-helm.webp: 768 x 768, 50.5 KB | `1b61acab5f7b` |
 | season-comp-rust-hound<br>`season-comp-rust-hound` | Waiting for Kyle | Genuine painting | season-comp-rust-hound.webp: 768 x 768, 83.9 KB | `ce63b5463924` |
+| season-holo-visor<br>`season-holo-visor` | Waiting for Kyle | Genuine painting | season-holo-visor.webp: 768 x 768, 69.0 KB | `b8a182e00ede` |
+| season-comp-pixel-fox<br>`season-comp-pixel-fox` | Waiting for Kyle | Genuine painting | season-comp-pixel-fox.webp: 768 x 768, 145.5 KB | `0a05a7b8ab3d` |
+| season-icicle-crown<br>`season-icicle-crown` | Waiting for Kyle | Genuine painting | season-icicle-crown.webp: 768 x 768, 87.3 KB | `fa14c3e6a714` |
+| season-comp-crystal-owl<br>`season-comp-crystal-owl` | Waiting for Kyle | Genuine painting | season-comp-crystal-owl.webp: 768 x 768, 61.2 KB | `a79b336bc7af` |
+| season-dragonsmith-helm<br>`season-dragonsmith-helm` | Waiting for Kyle | Genuine painting | season-dragonsmith-helm.webp: 768 x 768, 56.3 KB | `c967d6633100` |
 | season-wings-cable-loom<br>`season-wings-cable-loom` | Unfinished | Guide and prompt | – | – |
 | season-last-backup<br>`season-last-backup` | Unfinished | Guide and prompt | – | – |
 | season-maintenance-lantern<br>`season-maintenance-lantern` | Unfinished | Guide and prompt | – | – |
 | season-breaker-panel-frame<br>`season-breaker-panel-frame` | Unfinished | Guide and prompt | – | – |
 | season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Unfinished | Guide and prompt | – | – |
-| season-holo-visor<br>`season-holo-visor` | Unfinished | Guide and prompt | – | – |
 | season-light-trail-wings<br>`season-light-trail-wings` | Unfinished | Guide and prompt | – | – |
-| season-comp-pixel-fox<br>`season-comp-pixel-fox` | Unfinished | Guide and prompt | – | – |
 | season-signal-prism<br>`season-signal-prism` | Unfinished | Guide and prompt | – | – |
 | season-hologram-projector<br>`season-hologram-projector` | Unfinished | Guide and prompt | – | – |
 | season-tube-light-frame<br>`season-tube-light-frame` | Unfinished | Guide and prompt | – | – |
 | season-neon-awakening-wide<br>`season-neon-awakening-wide` | Unfinished | Guide and prompt | – | – |
-| season-icicle-crown<br>`season-icicle-crown` | Unfinished | Guide and prompt | – | – |
 | season-snowflake-mantle<br>`season-snowflake-mantle` | Unfinished | Guide and prompt | – | – |
-| season-comp-crystal-owl<br>`season-comp-crystal-owl` | Unfinished | Guide and prompt | – | – |
 | season-heart-of-the-glacier<br>`season-heart-of-the-glacier` | Unfinished | Guide and prompt | – | – |
 | season-frost-scanner<br>`season-frost-scanner` | Unfinished | Guide and prompt | – | – |
 | season-frame-hexagon-shield<br>`season-frame-hexagon-shield` | Unfinished | Guide and prompt | – | – |
 | season-frozen-firewall-wide<br>`season-frozen-firewall-wide` | Unfinished | Guide and prompt | – | – |
-| season-dragonsmith-helm<br>`season-dragonsmith-helm` | Unfinished | Guide and prompt | – | – |
 | season-wings-ember<br>`season-wings-ember` | Unfinished | Guide and prompt | – | – |
 | season-comp-cinder-drake<br>`season-comp-cinder-drake` | Unfinished | Guide and prompt | – | – |
 | season-first-gear<br>`season-first-gear` | Unfinished | Guide and prompt | – | – |
