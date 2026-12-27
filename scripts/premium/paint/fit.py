@@ -76,7 +76,7 @@ def no_old_cap(z, prem, box, w):
     """The slime boy's portrait wears a cap. Inside the soft edge of the free area its rim would be mixed in again as a brown speck: there the gel counts fully. Where nothing may change (z = 0), nothing changes."""
     b = np.asarray(Image.open('b_slime.png').convert('RGBA'), float); b = cv2.resize(np.dstack([b[..., :3] * b[..., 3:] / 255, b[..., 3]]).astype('float32'), (w, w), interpolation=cv2.INTER_AREA); d = np.zeros(z.shape[:2])
     d[box[1]:box[3], box[0]:box[2]] = np.abs(b - prem[box[1]:box[3], box[0]:box[2]])[..., :3].max(axis=2); cap = np.clip((d - 10) / 20, 0, 1); return np.where(z > 0, np.maximum(z, blur(cv2.dilate(cap, np.ones((3, 3))), .6)[..., None]), 0)
-CLEAN = {('pirate', 'human'): ((690, 668, 120, 42), (802, 622, 34, 46))}   # marks that the painter invented and that read like letters: the model's plain surface (region pixels: center, radii)
+CLEAN = {('pirate', 'human'): ((690, 668, 120, 42), (802, 622, 34, 46)), ('viking', 'humanfit'): ((492, 546, 58, 44), (318, 716, 26, 34), (655, 632, 14, 30))}   # marks that the painter invented and that read like letters: the model's plain surface (region pixels: center, radii)
 CLOSE = {('cap', 'robot'): (565, 662, 95, 60)}   # a gap in the model that would show the page behind the character: closed with the material around it (region pixels: x, y, width, height)
 def finish(item, who, painted, mix=.35):
     p, box, f, col, out, ha, free, lost, inside, ear, sh = compose(item, who, f'h_{item}_{who}.png'); C = pose(item, who); x0, y0, w0 = W[who][1]; w = box[2] - box[0]; human = who.startswith('human')
