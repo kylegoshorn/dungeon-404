@@ -138,6 +138,19 @@
     "at": "2026-12-26T21:38Z",
     "approvedBy": "Kyle"
   },
+  "race-robot-boy__item-wizard-hat-of-questionable-origin": {
+    "status": "validated",
+    "source": "a1a53a8027d272e7d722a681aed4f6020896aa0f88f9a2a1b00330106e9a0aa6",
+    "look": "0000000000000000000000000000000000000001000000000000001011000000000000001100000000001000110100000000100011000000000001001101000000001001111000000000010011000000000001001110000000000000110100000000100111010000000010000101000000000000011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-robot-boy/item-wizard-hat-of-questionable-origin.webp": "28e26550011e8fc83234529ddf86319c064370d12e886e834b9e1b024f7d708e",
+      "equipped/race-robot-boy/t/item-wizard-hat-of-questionable-origin.webp": "9116994a894bda18269269bb99978999d523ec6640adfc9a586e595699f0ad12",
+      "equipped/race-robot-boy/body.webp": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675",
+      "equipped/race-robot-boy/t/body.webp": "047d2934606bcb6553a531a23534ff324425ea2667e1c6903f5a89992dddc0d8"
+    },
+    "at": "2026-12-27T00:49Z"
+  },
   "race-robot-girl__item-viking-helmet-of-indoor-voice": {
     "status": "validated",
     "source": "096bd5a02e573adaa31832e1fc031c6017b2298402810352440d8942074a9ddc",
