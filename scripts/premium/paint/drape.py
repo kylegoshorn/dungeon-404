@@ -17,7 +17,8 @@ def golden(p, top, pct, hem=0.):
     """same light and folds, in the gold of the approved cape; the amethyst stays violet; the hem is lighter, as on the approved picture"""
     q = p.copy(); r, g, b = q[..., 0], q[..., 1], q[..., 2]; l = r * .3 + g * .59 + b * .11; gain = top / np.percentile(l[(p[..., 3] > 235) & (b < g * 1.05)], pct)   # every character's cape ends up equally bright
     ys = np.where(p[..., 3].max(1) > 40)[0]; f = np.clip((np.arange(len(p)) - ys[0]) / max(1, ys[-1] - ys[0]), 0, 1)[:, None]
-    l = l * gain * (1 + hem * (f - .35)); l = np.clip((l - 105) * 1.22 + 100, 0, 255); c = np.dstack([np.interp(l, [k for k, _ in RAMP], [v[i] for _, v in RAMP]) for i in range(3)]); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (p[..., 3] > 60), 1)[..., None]
+    l = l * gain * (1 + hem * (f - .35)); l = (l - 105) * 1.22 + 100; l = np.clip(np.where(l > 178, 178 + (l - 178) * .38, l), 0, 255);   # no burnt-out corners
+    c = np.dstack([np.interp(l, [k for k, _ in RAMP], [v[i] for _, v in RAMP]) for i in range(3)]); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (p[..., 3] > 60), 1)[..., None]
     q[..., :3] = (c * .86 + np.clip(p[..., :3] * gain, 0, 255) * .14) * (1 - stone) + p[..., :3] * stone; return q
 def compose(kind, who):
     p = PID[who]; body = np.asarray(portrait(p), float); ba = body[..., 3] / 255; z = repaint(p, 'back'); inside = area(SPEC[p]['back'], 1); bk, fr = big(f'c_{kind}_{who}_back.png'), big(f'c_{kind}_{who}_front.png'); fr[..., 3] *= np.clip(inside * 1.6 - .3, 0, 1)

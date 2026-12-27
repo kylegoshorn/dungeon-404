@@ -26,7 +26,7 @@ def weave(scale, k):
     def f(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=scale, Detail=4); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=k, Distance=.02); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
     return f
 if kind == 'gold':
-    CLOTH = mat('satin', (.70, .43, .070), .30, .38, (.98, .74, .24), .28, 1.6, .30, extra=weave(26, .14)); LINING = mat('lining', (.30, .150, .030), .06, .50, (.52, .30, .070), .40, 1.6, .25, extra=weave(26, .16)); PLATE = CLOTH
+    CLOTH = mat('satin', (.70, .43, .070), .30, .38, (.98, .74, .24), .28, 1.6, .30, extra=weave(26, .14)); LINING = mat('lining', (.105, .042, .008), .04, .54, (.215, .098, .020), .40, 1.6, .25, extra=weave(26, .16)); PLATE = CLOTH
 else:
     CLOTH = mat('velvet', (.10, .012, .34), 0, .60, (.27, .045, .70), .55, 1.8, .45, extra=weave(16, .10)); LINING = mat('lining', (.024, .004, .085), 0, .62, (.070, .012, .21), .60, 1.6, .3, extra=weave(16, .10)); PLATE = CLOTH
 TRIM = mat('trim', (.62, .30, .05), .55, .46, (.90, .52, .13), .2, 40) if kind == 'gold' else GOLD
