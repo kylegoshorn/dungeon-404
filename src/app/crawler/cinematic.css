@@ -247,6 +247,11 @@ a.cx-inst:hover { border-color: rgba(255, 193, 119, 0.45); }
   .cx-window { width: min(84vw, 340px); }
   .cx-companion { right: 0; bottom: 4%; }
   .cx-companion .stack { display: none; }
+  /* Below 700 px the name, the next step and the buttons stand directly above the character. A hat that is fitted to the head reaches above the
+     portrait, by up to a fifth of its width, so with such a hat on the scene gets the room it needs. Nothing changes without one. */
+  .cx-hero:has(.cst-head[data-src*='/equipped/']) { padding-top: 20px; }
+  .cx-hero:has(.cst-head[data-src*='/race-slime-']) { padding-top: calc(min(78vw, 320px) * .14); }
+  .cx-hero:has(.cst-head[data-src*='/race-slime-']:is([data-src$='/item-the-thinking-cap.webp'], [data-src$='/item-pirate-hat-of-legal-sailing.webp'])) { padding-top: calc(min(78vw, 320px) * .2); }
   .cx-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cx-deck a:last-child { grid-column: 1 / -1; }
 }

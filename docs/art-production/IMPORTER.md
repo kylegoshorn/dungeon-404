@@ -39,12 +39,25 @@ Every step for the first painting, ready to copy: `docs/art-production/FIRST_PAI
 | Antenna, ears and similar parts | Difference up to 34 | Point to look at |
 | Same picture sent twice | Exact copies and look-alikes | Refused |
 | Finished file size | Front and back 250 KB, body 200 KB, small copy 80 KB | Refused |
+| Hat on a headwear-ready head: does the hair fit under it? | At most 60 pixels of hair may show outside the painted hat where the painting has none | Refused, with "smaller than the hair" |
+| The approved headwear-ready head and its skin mask | Same SHA-256 as in `art-production/heads.json` | Nothing is prepared |
 
 ## What it cannot judge
 It cannot tell whether a helmet looks **worn**, well lit or attractive, or whether an object is appropriate for school. That is why nothing is integrated without a person's approval.
 
 ## Why the original character is safe
 The game file is not the delivered painting. Outside the repaint area every pixel comes from the original portrait. The checks above exist so that the painting and the original still meet cleanly.
+
+## How a painting becomes game files
+All checks above come first. They are the same as before December 27, 2026. Only the cutting changed, in `scripts/premium/layers.py`:
+
+| Kind | What is prepared | Why |
+|---|---|---|
+| **Hat on an approved headwear-ready head** (human boy and girl) | `body.webp` is the whole head without a cap. The hat is a file of its own, without skin. Only the shaded hair directly under the rim stays with it. The shadow on the skin is transparent black | The head is complete while the hat loads. One hat fits all six skin tones. All hats of a character share the same body file |
+| **Hat on another character** | As before: body without the old headwear, and the front layer | Robot, Raccoonfolk and Slime are unchanged |
+| **Cape** | The part behind the body continues 4 pixels under the outline of the body | Without it, a light page shines through as a thin line |
+
+`art-production/heads.json` lists the two heads that Kyle approved. A painting counts as "made for the headwear-ready head" only if it matches that head outside the hat. A painting on the normal character is cut in the older way.
 
 ## How the limits were chosen
 Pictures of the **same** character in other clothes, and of **other** characters, were compared with the originals:

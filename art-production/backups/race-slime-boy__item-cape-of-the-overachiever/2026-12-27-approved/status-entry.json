@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "source": "6b13cd1ae9e33aac5c7caf796d6064bf280cd5f068051403bf1a7b2c4cc4ff9f",
+  "look": "0000000000000000000000000000000000000000000000000000000110000000000001100110000000000100001100000000101010100000000001100100100000010011000010000001000001100100001101011101000000100011110010100110001111001010011110010010000111001001010010010110000100111010",
+  "warnings": [],
+  "files": {
+    "equipped/race-slime-boy/item-cape-of-the-overachiever.webp": "be49c1b457c3ec6aa3ed7d1166bf5b6782b306e5f9f202ffe9f9b00c32320a61",
+    "equipped/race-slime-boy/t/item-cape-of-the-overachiever.webp": "8a259d9e76d84d0565153697e28832dfbc772280152f053de147eddedea39f05",
+    "equipped/race-slime-boy/item-cape-of-the-overachiever-back.webp": "e91e239c3eac17b2aadf68518ee5d2540eac8605211946a7c392f5f41d7ae52b",
+    "equipped/race-slime-boy/t/item-cape-of-the-overachiever-back.webp": "b2c876e057ccfed2d6b6b0cb00bf5a876a6dd67e53f40bae9021db5fa0ec7c2c"
+  },
+  "at": "2026-12-27T06:59Z",
+  "approvedBy": "Kyle, design only (not integration)"
+}

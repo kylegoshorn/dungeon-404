@@ -113,6 +113,8 @@ def finish(item, who, painted, mix=.35):
         for q in (lab_, own_): l_ = q[..., 0]; q[..., 0] = l_ * (1 - hot) + (38 + (l_ - 40).clip(-40) * np.where(l_ > 40, .28, 1)) * hot; q[..., 1] = q[..., 1] * (1 - hot) + 26 * hot; q[..., 2] = q[..., 2] * (1 - hot) - 36 * hot
         lab_[..., 1], lab_[..., 2] = (lab_[..., i + 1] * (1 - plume) + gray[i] * plume for i in (0, 1)); lab_[..., 0] = lab_[..., 0] + 6 * plume; paint = cv2.cvtColor(lab_, cv2.COLOR_LAB2RGB).clip(0, 1) * 255.0; own_[..., 1] = own_[..., 1] * (1 - plume * .6); own_[..., 2] = own_[..., 2] * (1 - plume * .6); flat = cv2.cvtColor(own_, cv2.COLOR_LAB2RGB).clip(0, 1) * 255.0
     for cx_, cy_, rx_, ry_ in CLEAN.get((item, who), ()): hm = np.maximum(hm, blur(ha, 1.2) * np.clip((1.25 - np.hypot((xx - cx_) / rx_, (yy - cy_) / ry_)) / .4, 0, 1))
+    if item == 'pirate' and who in READY:   # the leather on the far side gets the violet edge light of the version approved before; without it, it was as brown as the old cap that sat there
+        ox_ = (C['cx'] - x0) * f; far = np.clip((xx - ox_ - 40) / 160, 0, 1); far = far * far * (3 - 2 * far); lift = (blur(far * ha * np.clip((14 - (flat[..., 0] - flat[..., 2])) / 14, 0, 1), 2) * ha * (1 - plume))[..., None] * np.array([12., 9., 28.]); paint, flat = (q + lift * np.clip((110 - q.mean(2, keepdims=True)) / 60, 0, 1) for q in (paint, flat))
     hm = hm[..., None]; rgb = paint * (1 - hm) + flat * hm; al = out.copy(); near = (cv2.dilate((free > .3).astype('uint8'), np.ones((9, 9))) > 0) & (ear < .5); h1 = np.clip(ha * 1.02, 0, 1)
     if human:   # hair pressed out under the rim comes from the paint-over; the gaps between the curls stay open
         d = blur(np.sqrt((((paint - bg) * np.array([1, 1.15, 1])) ** 2).sum(axis=2)), 1.0); soft = np.clip((d - 9) / 12, 0, 1); low = near & (v > -.13) & (h1 < .5); n, lab, st, _ = cv2.connectedComponentsWithStats((soft < .9).astype('uint8'), connectivity=4)
@@ -134,6 +136,8 @@ def finish(item, who, painted, mix=.35):
     if who in ('slimeg', 'raccoong') or (who == 'raccoon' and item != 'viking'):   # fine half-transparent lines inside the body (where her bow sat; between ear and hat) become as opaque as what is around them; outlines stay soft. The raccoonfolk boy's helmet is approved and stays as it is
         al_ = res[..., 3]; shut = cv2.morphologyEx(al_, cv2.MORPH_CLOSE, np.ones((13, 13), 'uint8')); res[..., 3] = np.where((z[..., 0] > 0) & (full[..., 3] > 250) & (cv2.erode(al_, np.ones((7, 7), 'uint8')) > 90), np.maximum(al_, shut), al_)
     if item == 'cap' and who in READY: res = light_edge(res, z[..., 0])
+    if who in READY and item in ('wizard', 'tophat', 'pirate', 'propeller'):   # a pinhole where brim and curls meet lets a light page through: closed, outlines stay soft. The hats approved before this keep every pixel
+        al_ = res[..., 3]; shut = cv2.morphologyEx(al_, cv2.MORPH_CLOSE, np.ones((7, 7), 'uint8')); res[..., 3] = np.where((z[..., 0] > 0) & (cv2.erode(al_, np.ones((5, 5), 'uint8')) > 90), np.maximum(al_, shut), al_)
     to = 'delivered-ready' if who in READY else 'delivered-fit' if who in SKULL else 'delivered'; os.makedirs(to, exist_ok=True); im = Image.fromarray(res); im.save(f'{to}/{p}__{ID[item]}.png'); return im, p, box
 if __name__ == '__main__':
     mode, item, who = sys.argv[1:4]; k = f'{item}_{who}'

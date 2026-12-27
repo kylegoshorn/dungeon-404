@@ -1,0 +1,18 @@
+{
+  "race-human-boy": {
+    "head": "pilots/headwear-ready/reference/race-human-boy__headwear-ready.png",
+    "headSha256": "1dffe7f1427608d2cebb038fc10f462ee24c0770bd61fec5e3ecdc940669eb4e",
+    "skin": "heads/race-human-boy__skin-mask.png",
+    "skinSha256": "05b97de80e34d81f41865616e21f5be95bc3b9af08714c4cf767aa438eb19c15",
+    "approvedBy": "Kyle",
+    "at": "2026-12-27"
+  },
+  "race-human-girl": {
+    "head": "pilots/headwear-ready/reference/race-human-girl__headwear-ready.png",
+    "headSha256": "5bf99db8bbb5bc384c1bab6c5f48f375b7aa6111159103844297cd82169adf18",
+    "skin": "heads/race-human-girl__skin-mask.png",
+    "skinSha256": "d21ff6129aeb6703b2599581cb555c328d68cbabe60111287563d86c5329b2db",
+    "approvedBy": "Kyle",
+    "at": "2026-12-27"
+  }
+}

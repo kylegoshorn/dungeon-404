@@ -9,7 +9,7 @@ Every file that a step adds or replaces is listed with its SHA-256 before and af
 |---|---|---|---:|---|
 | **C. Portraits and auras** | 2 clean portraits, 5 lighter auras | 9 replaced | 0.7 MB, **0.5 MB less than today** | Ready, all approved |
 | **A. Collectibles** | 21 repaints, 17 cut closer | 55 replaced, 19 new small copies, 1 list | 3.1 MB | Ready, all approved |
-| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.1 MB | All approved. **Two points first,** see below |
+| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.0 MB | 36 approved. **Four new hats of the human boy wait for Kyle's look** |
 | **D. Wide backgrounds** | 12 pictures | 12 new | 1.4 MB | Approved, but the game cannot show them. Needs a separate order |
 | **E. Seasons** | 30 paintings, 5 wide scenes | 30 replaced, 35 new | 4.3 MB | Approved as pictures. All seasons stay hidden |
 
@@ -69,6 +69,8 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 | B | Split View, half and one third: every button on My Crawler can be tapped |
 | All | Reduce Motion on: nothing moves. Weak Wi-Fi: no empty character, and no head without its hat |
 
+The full list to print and fill in: [final/IPAD_CHECKLIST.md](final/IPAD_CHECKLIST.md).
+
 ## Things to know before each step
 **A. Collectibles**
 - **Do not run `scripts/premium/thumbs.py` afterwards as it is.** It makes small copies only from 700 pixels up (448 for companions). The 17 pictures cut closer are 411 to 679 pixels, so it would delete their small copies. `integrate-collectibles.py` makes each copy by itself and does not have this problem.
@@ -78,10 +80,10 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 **B. Fitted equipment**
 - It needs the CSS rule that keeps worn pieces at their size ([evidence](ACCEPTANCE.md#the-one-css-rule)).
 - It also needs the second CSS rule, for the Slime's three tall hats ([evidence](ACCEPTANCE.md#4-the-tall-slime-hats)). Both rules are on this branch, and both do nothing as long as no fitted piece is in the game.
-- **Two points have to be solved before the release of step B.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler. And while a hat is still loading, the head looks cut flat. Neither is corrected, both need Kyle's yes ([details](ACCEPTANCE.md#step-b)).
-- **Capes show a hairline on light pages,** not on the dark scenes of the game. A ready correction: `ACCEPTANCE.md`, section 5
-- **Human headwear is still being decided** (Thinking Cap, then Wizard Hat, Top Hat, Pirate Hat, Propeller Crown). Carry out step B only after that, and rehearse it again, because three of its hats changed on December 27
-- **Recommended for these hats: the headwear-ready head as the picture under the hat.** Today's plan still puts the old, cut head under them, which leaves a faint trace of the old hair beside the crown and the flat cut while a hat is loading. The files exist in `art-production/pilots/skin-tones/files`
+- **The four display defects found earlier are corrected on this branch** ([details](ACCEPTANCE.md#step-b)): covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. These corrections are part of step B and do nothing as long as no fitted piece is in the game
+- **The Wizard Hat, Top Hat, Pirate Hat and Propeller Crown of the human boy have a new fit** and wait for Kyle's look ([picture](final/four-hats-close-up.jpg)). The importer refuses to integrate them until they are approved. The versions approved before are in `art-production/backups`
+- **Under every human hat lies the approved headwear-ready head.** All seven hats of the boy share one file, and the hats contain no skin, so they also fit the skin tones that come later
+- **The human girl has one fitted piece,** the Viking Helmet. Every other hat and both capes appear as the round badge ([audit](final/GIRL_AUDIT.md)). Decide before step B whether that difference between boy and girl is acceptable
 - Hats exist for four characters (Human, Robot, Raccoonfolk, Slime). Everyone else sees the round badge, as today.
 - If a picture does not load, the whole original portrait and the badge come back.
 

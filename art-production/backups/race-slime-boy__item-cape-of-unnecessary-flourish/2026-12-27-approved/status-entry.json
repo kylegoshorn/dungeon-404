@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "source": "1068162801032f11cb0e0386d9be53231ca53583ebcc1281d69f9398673cddf0",
+  "look": "0000000000000000000000000000000000000000000000000000000110000000000001100110000000000100001100000000101010101000000101100101000000100111100110100101111001001100010111011100010110001011110001111001101111000111100110010010011001011001011011010010001110110000",
+  "warnings": [],
+  "files": {
+    "equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp": "40e939cf3b710575594b32954799633ca97b070716ca91f11725960efaf7b308",
+    "equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish.webp": "e7cf464a1a827949a9fca5b4cf07f4d404f74f800a17708820142dcac859f467",
+    "equipped/race-slime-boy/item-cape-of-unnecessary-flourish-back.webp": "9b6387d6b2df5542d5f1af69216ac7c84a7696d19eca6fe27b751419b120be05",
+    "equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish-back.webp": "a56fa330b56371262f5df40e96e629ae91a359293cef8df0180cac1b137806e9"
+  },
+  "at": "2026-12-27T06:59Z",
+  "approvedBy": "Kyle, design only (not integration)"
+}

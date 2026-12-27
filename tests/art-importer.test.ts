@@ -2,7 +2,7 @@
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { VIKING } from '../src/lib/art/production/queue.ts'
@@ -10,7 +10,7 @@ import { webpFacts } from '../tools/art-center/server.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), HELMET = 'race-human-boy__' + VIKING
 const python = (() => { try { execFileSync('python3', ['-c', 'import PIL, numpy'], { stdio: 'ignore' }); return true } catch { return false } })()
-const PY = 'scripts/premium/equip-import.py', skip = python ? false : 'Python with Pillow and NumPy is not installed here'
+const HAT_VIKING = '__' + VIKING, PY = 'scripts/premium/equip-import.py', skip = python ? false : 'Python with Pillow and NumPy is not installed here'
 const py = (args: string[], env: Record<string, string> = {}) => new Promise<{ code: number; out: string }>(done => { execFile('python3', args, { cwd: ROOT, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...env } }, (e, a, b) => done({ code: e ? Number(e.code) : 0, out: a + b })) })
 // Each check starts its own Python, so they run side by side.
 describe('artwork importer', { concurrency: 4 }, () => {
@@ -114,5 +114,39 @@ w=m.pretend('race-human-boy',(70,40,150)); r=m.SPEC['race-human-boy']['rim']; x,
   assert.equal((await save('pass')).code, 0); const resaved = readFileSync(body); assert.notDeepEqual(resaved, shared, 'the same picture with other bytes')
   await yes(['integrate', WIZARD]); assert.deepEqual([readFileSync(body), readFileSync(hat)], [resaved, first], 'the shared body and the first hat were not written again')
   assert.deepEqual(list(), { 'race-human-boy': { bare: true, items: { [VIKING]: { front: true }, 'item-wizard-hat-of-questionable-origin': { front: true } } } })
+})
+
+test('a hat for a headwear-ready head comes alone: the head stays whole under it, and a changed head is refused', { skip }, async t => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'art-heads-')); t.after(() => rmSync(dir, { recursive: true, force: true })); const work = path.join(dir, 'work'), box = path.join(dir, 'in'); mkdirSync(work); mkdirSync(box)
+  const env = { ART_WORK: work, ART_PUBLIC: path.join(dir, 'public'), ART_REGISTRY: path.join(ROOT, 'src/lib/art/stage/equipped-list.ts') }, heads = JSON.parse(readFileSync(path.join(ROOT, 'art-production/heads.json'), 'utf8')) as Record<string, Record<string, string>>
+  assert.deepEqual(Object.keys(heads).sort(), ['race-human-boy', 'race-human-girl'], 'only the two heads that Kyle approved')
+  for (const e of Object.values(heads)) for (const k of ['head', 'skin']) { mkdirSync(path.dirname(path.join(work, e[k])), { recursive: true }); cpSync(path.join(ROOT, 'art-production', e[k]), path.join(work, e[k])) }
+  writeFileSync(path.join(work, 'heads.json'), JSON.stringify(heads))
+  // An invented oval on the approved head, wide enough for its hair; a second one, so small that hair is missing beside it; the third is painted on the character with the old cap.
+  const made = await py(['-c', `import sys, importlib.util, os; sys.path.insert(0,'scripts/premium')
+s=importlib.util.spec_from_file_location('m','${PY}'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); np=m.np
+from PIL import Image, ImageDraw
+d=${JSON.stringify(box)}+'/'; head,skin=m.ready_head(m.WORK,'race-human-boy'); z=(m.repaint('race-human-boy','headwear')>.5)[...,None]; r=m.SPEC['race-human-boy']['rim']; cx,cy,rx=r[0]+m.AT[0],r[1]+m.AT[1],r[2]
+base=Image.fromarray(head.astype('uint8')); hat=base.copy(); ImageDraw.Draw(hat).ellipse((cx-rx*1.5,cy-rx*1.5,cx+rx*1.5,cy+rx*.2),fill=(180,60,40,255)); hat=np.where(z,np.asarray(hat),head)
+Image.fromarray(hat.astype('uint8')).save(d+'race-human-boy${HAT_VIKING}.png')
+bald=hat.copy(); ys,xs=np.nonzero(z[...,0]&(head[...,3]>200)&(np.abs(hat-head).sum(2)==0)); bald[ys[:400],xs[:400]]=0; Image.fromarray(bald.astype('uint8')).save(d+'race-human-boy__item-wizard-hat-of-questionable-origin.png')
+m.pretend('race-human-boy',(70,40,150)).save(d+'race-human-boy__item-top-hat-of-corporate-formality.png')`], env); assert.equal(made.code, 0, made.out)
+  await py([PY, 'import', box], env); const report = () => new Map((JSON.parse(readFileSync(path.join(work, 'reports/validation.json'), 'utf8')) as { results: { name: string; result: string; problems: string[]; facts: Record<string, unknown> }[] }).results.map(r => [r.name.split('__item-')[1].split('-')[0], r]))
+  const r = report(); assert.equal(r.get('viking')!.result, 'passed', JSON.stringify(r.get('viking'))); assert.equal(r.get('viking')!.facts['made for the headwear-ready head'], true)
+  assert.equal(r.get('wizard')!.result, 'rejected'); assert.match(r.get('wizard')!.problems[0], /smaller than the hair/); assert.equal(r.get('top')!.facts['made for the headwear-ready head'], undefined, 'painted on the normal character: the older way')
+  const look = await py(['-c', `import sys; sys.path.insert(0,'scripts/premium')
+import numpy as np; from PIL import Image, ImageFilter; import layers; from equip_common import repaint, portrait
+W=${JSON.stringify(work)}; f=W+'/staging/race-human-boy${HAT_VIKING}/art/equipped/race-human-boy/'; head,skin=layers.ready_head(W,'race-human-boy'); o=lambda n: np.asarray(Image.open(f+n).convert('RGBA'),float)
+body=np.zeros((1024,1024,4)); body[224:992,128:896]=o('body.webp'); front=o('${VIKING}.webp'); a=repaint('race-human-boy','headwear')>0
+assert np.abs(body[...,3]-head[...,3])[a].max()<=12, 'the head under the hat is whole'
+assert np.abs(body[...,3]-np.asarray(portrait('race-human-boy'),float)[...,3])[~a].max()<=12, 'the rest is the original'
+paint=np.asarray(Image.open(${JSON.stringify(box)}+'/race-human-boy${HAT_VIKING}.png').convert('RGBA'),float); bare=Image.fromarray(((np.abs(paint-head).max(2)>0)*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)); bare=np.asarray(bare)==0
+assert (front[bare][:,3]<=12).all(), 'the hat layer holds the hat alone, no hair and no skin beside it'
+c=Image.fromarray(body.astype('uint8')); c.alpha_composite(Image.fromarray(front.astype('uint8'))); assert np.abs(np.asarray(c,float)-paint)[a].mean()<3, 'head and hat together are the painting'
+back=np.zeros((60,60,4)); back[5:55,5:55]=(200,20,20,255); person=np.zeros((60,60,4)); person[20:60,20:40]=(0,0,0,255); person[20:60,20]=(0,0,0,120); person[20:60,39]=(0,0,0,120); cut=back.copy(); cut[person[...,3]>=6]=0; n=layers.behind(cut,person)
+assert (n[person[...,3]<6]==cut[person[...,3]<6]).all(), 'free cape is not touched'; assert (n[25:55,20:24,3]==255).all() and (n[25:55,36:40,3]==255).all() and (n[30:55,25:35,3]==0).all(), 'four pixels go on behind the body, no more'
+print('ok')`], env); assert.equal(look.out.trim(), 'ok')
+  // Somebody changes the approved head: nothing is made from it.
+  writeFileSync(path.join(work, heads['race-human-boy'].skin), 'changed'); const no = await py([PY, 'check', path.join(box, 'race-human-boy' + HAT_VIKING + '.png')], env); assert.notEqual(no.code, 0); assert.match(no.out, /was changed/)
 })
 })

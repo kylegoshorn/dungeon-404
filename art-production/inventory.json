@@ -2,8 +2,8 @@
  "about": "Written by scripts/premium/inventory.py",
  "counts": {
   "Fitted paintings": {
-   "approved": 40,
-   "pending": 0,
+   "approved": 36,
+   "pending": 4,
    "rejected": 0,
    "unfinished": 0
   },
@@ -44,8 +44,8 @@
    "unfinished": 0
   },
   "All": {
-   "approved": 132,
-   "pending": 0,
+   "approved": 128,
+   "pending": 4,
    "rejected": 0,
    "unfinished": 22
   }
@@ -61,15 +61,15 @@
    "files": [
     {
      "file": "equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp",
-     "kb": 10.0,
+     "kb": 8.2,
      "size": "1024 x 1024",
-     "sha256": "593afd001c63da2e7302968e4f1b78413175dcf60c13f37274d1d9f13758e2ad"
+     "sha256": "10e8ddc950e84c8f34849753d0a68f036df8c538bb22123ef662c4c0a1e5149e"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
-     "kb": 58.1,
+     "kb": 58.8,
      "size": "768 x 768",
-     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+     "sha256": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956"
     }
    ]
   },
@@ -185,15 +185,15 @@
    "files": [
     {
      "file": "equipped/race-human-boy/item-crown-of-temporary-royalty.webp",
-     "kb": 10.4,
+     "kb": 8.5,
      "size": "1024 x 1024",
-     "sha256": "0f24b4f889d2b4484051bead64562821019e24354c9896ba817460cbe5afebd1"
+     "sha256": "2c247f7d68e246f1b67d8b388a460e5a403f01e6399408c2fed12c802d53d19b"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
-     "kb": 58.1,
+     "kb": 58.8,
      "size": "768 x 768",
-     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+     "sha256": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956"
     }
    ]
   },
@@ -303,21 +303,21 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-wizard-hat-of-questionable-origin",
    "what": "Wizard Hat of Questionable Origin, human boy",
-   "state": "approved",
+   "state": "pending",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
     {
      "file": "equipped/race-human-boy/item-wizard-hat-of-questionable-origin.webp",
-     "kb": 12.4,
+     "kb": 9.6,
      "size": "1024 x 1024",
-     "sha256": "10635ff45dead6d256ac3d4152c9fa903aa84d243e4c6cf01792e4e6f73a87b7"
+     "sha256": "2011acde822fd6062e31118fb82c6ab5f6b7e6efae12e46e71b695d695453a0e"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
-     "kb": 58.1,
+     "kb": 58.8,
      "size": "768 x 768",
-     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+     "sha256": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956"
     }
    ]
   },
@@ -427,21 +427,21 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, human boy",
-   "state": "approved",
+   "state": "pending",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
     {
      "file": "equipped/race-human-boy/item-pirate-hat-of-legal-sailing.webp",
-     "kb": 11.3,
+     "kb": 8.7,
      "size": "1024 x 1024",
-     "sha256": "6144b6585250fab12f642345001f1124ad87023fff22b0cbe68a54d74a96d508"
+     "sha256": "00dff9b270a94e191a6ae277f373de98318aa06bc840d62122e62c99630980c1"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
-     "kb": 58.1,
+     "kb": 58.8,
      "size": "768 x 768",
-     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+     "sha256": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956"
     }
    ]
   },
@@ -551,21 +551,21 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality, human boy",
-   "state": "approved",
+   "state": "pending",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
     {
      "file": "equipped/race-human-boy/item-top-hat-of-corporate-formality.webp",
-     "kb": 8.5,
+     "kb": 6.4,
      "size": "1024 x 1024",
-     "sha256": "3ee998ac7d3e0685638670e3840910e92bb98774b49323bad7bc8ca5611f736d"
+     "sha256": "7354c6f1cf812befe235692c360c2629ad726561c87e4e0b4c78ee994c47cd62"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
-     "kb": 58.1,
+     "kb": 58.8,
      "size": "768 x 768",
-     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+     "sha256": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956"
     }
    ]
   },
@@ -675,21 +675,21 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension, human boy",
-   "state": "approved",
+   "state": "pending",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
     {
      "file": "equipped/race-human-boy/item-propeller-crown-of-ascension.webp",
-     "kb": 13.3,
+     "kb": 10.4,
      "size": "1024 x 1024",
-     "sha256": "28baada34bbeb5997bf1dbf134c211b962b3816a6eb0df495699d245526430a7"
+     "sha256": "033fbfa27d5f3f084319fe17fa1c077412f75baff5f5a31388a2274a96e52bae"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
-     "kb": 58.1,
+     "kb": 58.8,
      "size": "768 x 768",
-     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+     "sha256": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956"
     }
    ]
   },
@@ -805,15 +805,15 @@
    "files": [
     {
      "file": "equipped/race-human-boy/item-the-thinking-cap.webp",
-     "kb": 19.0,
+     "kb": 12.1,
      "size": "1024 x 1024",
-     "sha256": "5071fe0b6817a5665fa3f178917cc8e3e908fcdc1e26db00791b85bf26d177b9"
+     "sha256": "bffe0b692a8f9fc91c38dc3debeeaf3af337864df24b3d0bba4106ed645dac74"
     },
     {
      "file": "equipped/race-human-boy/body.webp",
-     "kb": 58.1,
+     "kb": 58.8,
      "size": "768 x 768",
-     "sha256": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85"
+     "sha256": "26bab48cf3faa9a2c05da2ffeb64ccae618c94225446b09f01ef127f4fab4956"
     }
    ]
   },
@@ -929,15 +929,15 @@
    "files": [
     {
      "file": "equipped/race-human-girl/item-viking-helmet-of-indoor-voice.webp",
-     "kb": 11.2,
+     "kb": 9.1,
      "size": "1024 x 1024",
-     "sha256": "f56d609e84c9eef39755322c68ed3e9fa079a4a0513ab3c7703f7b9b98d4f5d8"
+     "sha256": "9069fa2d08593fbbdd1cb9f140acf7e2dc6214e74a069c861896de453c1be079"
     },
     {
      "file": "equipped/race-human-girl/body.webp",
-     "kb": 59.8,
+     "kb": 61.2,
      "size": "768 x 768",
-     "sha256": "bbae37a56f25b3a8aea8102d66ecc7959fa9fc64804a78130a7623044a57ac67"
+     "sha256": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0"
     }
    ]
   },
@@ -1023,9 +1023,9 @@
     },
     {
      "file": "equipped/race-human-boy/item-cape-of-the-overachiever-back.webp",
-     "kb": 32.7,
+     "kb": 30.9,
      "size": "1024 x 1024",
-     "sha256": "f5c590d09e92aa0bec6b9e7764d3ec559cc916fdb7dfb5bfdf8fb7a04cab8544"
+     "sha256": "a259f834e00827f2b9f964a766febb9911f0ca6e0d4bedd626d2d731cabf49fb"
     }
    ]
   },
@@ -1045,9 +1045,9 @@
     },
     {
      "file": "equipped/race-robot-boy/item-cape-of-the-overachiever-back.webp",
-     "kb": 33.5,
+     "kb": 31.7,
      "size": "1024 x 1024",
-     "sha256": "e905306d477ab41a0e1c1e4f819f0e4e56cc6067df73c3e6ad1018fe4ac1ee1e"
+     "sha256": "c29837506a4126486d56666ffae39a84d83fb572b9a66197866c7b3728941df5"
     }
    ]
   },
@@ -1067,9 +1067,9 @@
     },
     {
      "file": "equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever-back.webp",
-     "kb": 35.8,
+     "kb": 31.5,
      "size": "1024 x 1024",
-     "sha256": "ab3e0a544da76b76eb4789c94f9cafd0002290a37caea000b115f32922a6e837"
+     "sha256": "ed9cb4cd60319e8aac1b83870acca2d255f7b377482f911d9a4cebdbf51b4015"
     }
    ]
   },
@@ -1089,9 +1089,9 @@
     },
     {
      "file": "equipped/race-slime-boy/item-cape-of-the-overachiever-back.webp",
-     "kb": 37.6,
+     "kb": 36.7,
      "size": "1024 x 1024",
-     "sha256": "e91e239c3eac17b2aadf68518ee5d2540eac8605211946a7c392f5f41d7ae52b"
+     "sha256": "c34ccf973441de0c4e126908b68f91d747811b1b62d490c9043a910936220691"
     }
    ]
   },
@@ -1111,9 +1111,9 @@
     },
     {
      "file": "equipped/race-human-boy/item-cape-of-unnecessary-flourish-back.webp",
-     "kb": 38.9,
+     "kb": 37.0,
      "size": "1024 x 1024",
-     "sha256": "d0d01635121ae5006baf84850a7b60a33f8c9c9c5125d514cdb908d02486eff3"
+     "sha256": "2e8ee7095e5dc17d61cfddc1905de7673019ed66f801ce446dac74d20f1ce0bc"
     }
    ]
   },
@@ -1133,9 +1133,9 @@
     },
     {
      "file": "equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp",
-     "kb": 39.9,
+     "kb": 38.4,
      "size": "1024 x 1024",
-     "sha256": "201113c3f4d1002ff183b76cdd94ee1492431bd93c3497d2edcb466bf405696d"
+     "sha256": "08710b2260aa9ffbac2289d0da8f8fe1693fb1121d622640b9c79c4b09510927"
     }
    ]
   },
@@ -1155,9 +1155,9 @@
     },
     {
      "file": "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp",
-     "kb": 42.2,
+     "kb": 37.0,
      "size": "1024 x 1024",
-     "sha256": "6a3daba57b7048453ba7e19dcc96690ca6b83b9e53a3b578bca79a20c3387795"
+     "sha256": "f210f42e82e2e61b78887da4e5b4e1788b95293c59824f8516078cbcf8c378b2"
     }
    ]
   },
@@ -1177,9 +1177,9 @@
     },
     {
      "file": "equipped/race-slime-boy/item-cape-of-unnecessary-flourish-back.webp",
-     "kb": 42.9,
+     "kb": 41.5,
      "size": "1024 x 1024",
-     "sha256": "9b6387d6b2df5542d5f1af69216ac7c84a7696d19eca6fe27b751419b120be05"
+     "sha256": "4c442e0349bd896376c33987498908be87a11211e4468751a4f1cfcb718f76ce"
     }
    ]
   },

@@ -2,7 +2,7 @@
 import glob, json, os
 import numpy as np, skin
 from skin import ROOT, over, picture, pre, rgba
-STAGING = os.path.join(ROOT, 'art-production/staging')
+BEFORE = os.path.join(ROOT, 'art-production/backups')   # the capes as they were when Kyle approved this prototype. The importer now prepares hats and capes without skin itself (scripts/premium/layers.py)
 def hats(who):
     """Hats painted on the headwear-ready head: {name: picture on the canvas}. The Thinking Cap has three sizes, waiting for a choice."""
     r = {os.path.basename(f).split('__')[1][:-4]: f for f in glob.glob(os.path.join(skin.PILOT, 'inbox', who + '__*.png'))}
@@ -10,7 +10,7 @@ def hats(who):
         f = os.path.join(ROOT, f'art-production/pilots/thinking-cap-sizes/{s}/inbox/{who}__item-the-thinking-cap.png')
         if os.path.exists(f): r[f'item-the-thinking-cap {s}'] = f
     return {k: rgba(v) for k, v in sorted(r.items())}
-def capes(who): return {os.path.basename(f).split('__')[1]: os.path.join(f, 'art/equipped', who) for f in sorted(glob.glob(os.path.join(STAGING, who + '__item-cape-*')))}
+def capes(who): return {f.split('__')[1].split('/')[0]: os.path.join(f, 'art/equipped', who) for f in sorted(glob.glob(os.path.join(BEFORE, who + '__item-cape-*', '2026-12-27-approved')))}
 def layers(who):
     b, m = skin.body(who, skin.OWN, True); o, om = skin.body(who, skin.OWN, False); res = {}
     for n, d in hats(who).items(): front, shade = skin.hat_layer(d, b, m); res[n] = dict(hat=front, shade=shade, painted=d)

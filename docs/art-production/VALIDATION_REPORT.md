@@ -1,7 +1,7 @@
 # Asset validation report
 <!-- Written by scripts/premium/validation-report.py. Run it again after each import. -->
 
-**87 genuine paintings passed the importer.** 87 are approved by Kyle, 0 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
+**87 genuine paintings passed the importer.** 83 are approved by Kyle, 4 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
 
 **Files:** 321 prepared files compared with the checksums that the importer stored: all match.
 
@@ -19,23 +19,23 @@
 | Crown of Temporary Royalty, robot boy | PASS | Approved by Kyle | `8fe6eaec334846cb4b7fb200b96dd7316cf7a5ddda80aa210cd80e6547421df8` |
 | Crown of Temporary Royalty, raccoonfolk boy | PASS | Approved by Kyle | `72377d469cc48a1affb1e778679804506822cf12671040e6cf81e4296a3bae99` |
 | Crown of Temporary Royalty, slime boy | PASS | Approved by Kyle | `bc4eafca5935a8966c515624942af544d73ab16be975d810bae094c41361af24` |
-| Wizard Hat of Questionable Origin, human boy | PASS | Approved by Kyle | `fb3a067c97cecb0a2a5c28f03304f3635d98bd20fdafe2a41b9267449ec9eaed` |
+| Wizard Hat of Questionable Origin, human boy | PASS | Waiting for Kyle | `1dbaf2b111bf4e02a5676a12c2717583dfab19391c5d55aca3d38381b2df1136` |
 | Wizard Hat of Questionable Origin, robot boy | PASS | Approved by Kyle | `a1a53a8027d272e7d722a681aed4f6020896aa0f88f9a2a1b00330106e9a0aa6` |
 | Wizard Hat of Questionable Origin, raccoonfolk boy | PASS | Approved by Kyle | `cfa27881d033824b789fb454913869f0c0629b8dd9e725353336bf1320c3517b` |
 | Wizard Hat of Questionable Origin, slime boy | PASS | Approved by Kyle | `7dbe31ef7a58849d8b1bfa382ead2efca172e182ce526b47befd901cd952236d` |
-| Pirate Hat of Fully Legal Sailing, human boy | PASS | Approved by Kyle | `f3198ef42c15972114e6579c6483724ad09b3c6e81ab0a2603ca5ed9a872437f` |
+| Pirate Hat of Fully Legal Sailing, human boy | PASS | Waiting for Kyle | `c087d846ff3869dc6aa5880dc1ff4ace0f6d22106006840753b869b00787eee9` |
 | Pirate Hat of Fully Legal Sailing, robot boy | PASS | Approved by Kyle | `83c3d0efbeeefcaff3a72c383fa7b7f39c732de8b8a976a8795d2ac9de74a024` |
 | Pirate Hat of Fully Legal Sailing, raccoonfolk boy | PASS | Approved by Kyle | `17015b5764a4ca89d3d6ae30a718e8c66275c5669b3b443659b312b2f7018f2a` |
 | Pirate Hat of Fully Legal Sailing, slime boy | PASS | Approved by Kyle | `a5e03ead023c09c798f9b7d844a8aab1c65d86d105de8e8c7d52cf3809a2547e` |
-| Top Hat of Corporate Formality, human boy | PASS | Approved by Kyle | `115f7fd3e304b26acd58122a6ef8bbdd99f2a271161123d88eea152d4369000a` |
+| Top Hat of Corporate Formality, human boy | PASS | Waiting for Kyle | `35cd9a0add30d42048af01a9db7baf30f1209eef121a99200c75d13cae768a7a` |
 | Top Hat of Corporate Formality, robot boy | PASS | Approved by Kyle | `ad1d9e336ea9b10a54501fc07e5e1b4a6f4e197dacb5388a4cb5c37af1d5bd63` |
 | Top Hat of Corporate Formality, raccoonfolk boy | PASS | Approved by Kyle | `f32d42b0511a31ce72c8bc39972851c141c4c90bd33d4b28090a4914bd13d67b` |
 | Top Hat of Corporate Formality, slime boy | PASS | Approved by Kyle | `7317372a50bdd88ae7c425829db438beaf69949f48f4241e19aa89e64ee65cd6` |
-| Propeller Crown of Ascension, human boy | PASS | Approved by Kyle | `4bb2543777e693a608b1dd2d824b9bcd578bfa2334c39c9c31473ec0c337df51` |
+| Propeller Crown of Ascension, human boy | PASS | Waiting for Kyle | `72c880a2a1e64e4812cd0819c7d94542827f2b0010e456438ac1510c8bef65da` |
 | Propeller Crown of Ascension, robot boy | PASS | Approved by Kyle | `e6a3a15c5a5170aeed177fd53ae87a1a2e76c8f1bc3a35eb8dec7d345d02da8f` |
 | Propeller Crown of Ascension, raccoonfolk boy | PASS | Approved by Kyle | `4b46ded839308df6506656f51b6cd4f5d7b2a05d3382b95e65c7023c79448257` |
 | Propeller Crown of Ascension, slime boy | PASS | Approved by Kyle | `8d23e17de1bc48cd7a862b96222f448381e77376c0af609587c11bea8c91c595` |
-| The Original Thinking Cap, human boy | PASS | Approved by Kyle | `3c6bfea353d30383c8aab5ae39c14ea8557217e199a54384e61d417b591e5605` |
+| The Original Thinking Cap, human boy | PASS | Approved by Kyle | `911b5f75b92d9e498620d681397bc83c942e486a707cd238c5cf9fe1116a15c9` |
 | The Original Thinking Cap, robot boy | PASS | Approved by Kyle | `0bb86c5c9c755e07a89612363ce9b1cb6883851f0d792d69ab03be30c0d5a9dc` |
 | The Original Thinking Cap, raccoonfolk boy | PASS | Approved by Kyle | `0536927b937b6adc525a1e421159c83263f7e2a62b9fdf6e2fba422000d537c0` |
 | The Original Thinking Cap, slime boy | PASS | Approved by Kyle | `5d6b6b4ef6e985f9d6b34069296e8b9ab421f319cc7d8269e9709912e9f2325c` |

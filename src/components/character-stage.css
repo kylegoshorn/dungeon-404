@@ -16,6 +16,9 @@
 /* The canvas of a worn piece is wider than the stage on purpose. A page rule such as `.workspace img { max-width: 100% }` would
    squeeze it, and a helmet would float above the head. */
 .cst .cst-item { max-width: none; }
+/* Those canvases, an aura and a platform reach beyond the character and are mostly transparent. They must not catch taps that are meant for a button beside it.
+   Nothing in the scene can be tapped by itself, so taps go through to whatever holds the character. */
+.cst > .cst-scene { pointer-events: none; }
 .cst-shadow { width: 56%; height: 9%; transform: translate(-50%, -55%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); }
 .cst-frame { position: absolute; inset: 0; pointer-events: none; }
 .cst-frame > *, .cst-frame svg { width: 100% !important; height: 100% !important; }

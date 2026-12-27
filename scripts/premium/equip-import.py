@@ -17,6 +17,7 @@ import argparse, datetime, hashlib, io, json, os, re, shutil, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from equip_common import ART, AT, KEY, ROOT, SIZE, SPEC, area, on_key, owner, portrait, repaint, zone
+from layers import behind, hat_layer, painted_on, ready_head
 WORK = os.environ.get('ART_WORK') or os.path.join(ROOT, 'art-production'); PUBLIC = os.environ.get('ART_PUBLIC') or os.path.join(ROOT, 'public/art')
 REGISTRY = os.environ.get('ART_REGISTRY') or os.path.join(ROOT, 'src/lib/art/stage/equipped-list.ts')
 Image.MAX_IMAGE_PIXELS = 40_000_000
@@ -24,6 +25,7 @@ NAME = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?$')
 MAX_MB, KB = 25, {'front': 250, 'back': 250, 'body': 200, 'thumb': 80}
 # Limits, 0-255 colour difference unless noted. Set with real pictures: docs/art-production/IMPORTER.md explains how.
 SAME, FACE, BODY_BLOCK, BODY_SHARE, SHAPE, SEAM = 22.0, 42.0, 45.0, .06, .955, .25
+HAIR = 60   # pixels. Only for hats painted on an approved headwear-ready head (art-production/heads.json)
 
 class Bad(Exception): pass
 sha = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
@@ -151,9 +153,14 @@ def equipped(im, job):
     if (edge > 128).sum() > 12: raise Bad('The equipment is cut off at the edge of the picture. It needs a little empty space on all sides.')
     # Game layers. Outside the repaint area everything comes from the original portrait.
     if slot == 'headwear':
-        front = new.copy(); front[..., 3] *= z; body = before.copy(); body[..., 3] *= 1 - zone(pid, grow=5); files = {'front': front, 'body': body}
+        front = new.copy(); front[..., 3] *= z; body = before.copy(); body[..., 3] *= 1 - zone(pid, grow=5); ready = ready_head(WORK, pid)
+        if ready and painted_on(new, ready[0], before, z > .5):   # painted on an approved headwear-ready head: that head stays whole, and the hat comes without skin
+            head, skin = ready; out = int(((head[..., 3] - new[..., 3] > 60) & (z > .5)).sum()); facts['hair that would stick out of the hat'] = out
+            if out > HAIR: raise Bad(f'The hat was painted smaller than the hair of the approved head ({out} pixels, limit {HAIR}), so the hair would stick out beside it.')
+            front, shade = hat_layer(new, head, skin); front[..., 3] *= z; body = np.where((z > 0)[..., None], head, before); facts['made for the headwear-ready head'] = True; facts['shadow on skin'] = int(shade.sum())
+        files = {'front': front, 'body': body}
     else:
-        front, back = new.copy(), new.copy(); front[..., 3] *= changed & (before[..., 3] > 128) & (area(spec['back']) > .3); back[..., 3] *= z * (before[..., 3] < 250); files = {'front': front, 'back': back}
+        front, back = new.copy(), new.copy(); front[..., 3] *= changed & (before[..., 3] > 128) & (area(spec['back']) > .3); back[..., 3] *= z * (before[..., 3] < 250); back = behind(back, before); files = {'front': front, 'back': back}
     files = {k: Image.fromarray(np.where(v[..., 3:] > 0, v, 0).round().astype('uint8')) for k, v in files.items() if (v[..., 3] > 30).sum() > 400}
     also = []
     for other in spec['also'] if slot == 'headwear' and owner(pid) == pid else []:

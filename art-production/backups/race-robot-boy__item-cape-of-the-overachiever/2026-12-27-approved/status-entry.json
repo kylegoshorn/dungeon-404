@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "source": "0b89473a067b0449d49401a9d4ff1d4810145cdd42d3f71110a3c120ff905689",
+  "look": "0000000000000000000000000000000000000000100000000000000100000000000000001100000000001010110100000000100011000000000010001101000000001001110000000000110011000000000010001110100000001000111010000000100011101000000010000110100000000000011000000000000110000000",
+  "warnings": [],
+  "files": {
+    "equipped/race-robot-boy/item-cape-of-the-overachiever.webp": "12b6e3493ca8d9f8b3b41aab9acac9dc66393310c605e7b3860b2112368cd76e",
+    "equipped/race-robot-boy/t/item-cape-of-the-overachiever.webp": "c47579ec777f946ade62b92407e00b7b15e609bd567c726f2abd817ea04edb21",
+    "equipped/race-robot-boy/item-cape-of-the-overachiever-back.webp": "e905306d477ab41a0e1c1e4f819f0e4e56cc6067df73c3e6ad1018fe4ac1ee1e",
+    "equipped/race-robot-boy/t/item-cape-of-the-overachiever-back.webp": "185cc6f1e27d4c692926f4dfc1e073ca4cc1fe39cc1cc8b9219e50bbddeeee46"
+  },
+  "at": "2026-12-27T06:59Z",
+  "approvedBy": "Kyle, design only (not integration)"
+}

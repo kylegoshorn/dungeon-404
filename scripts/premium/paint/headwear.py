@@ -2,7 +2,7 @@
 Usage: python headwear.py <crown|propeller|wizard|tophat|pirate|cap> <head> <out.png> [scale] [samples]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b3d import *
-from heads import pose, LIFT
+from heads import pose, LIFT, READY
 item, who, out = sys.argv[1:4]; SC = float(sys.argv[4]) if len(sys.argv) > 4 else 3; SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 64
 C = pose(item, who); C.update(yaw=3) if (item, who) == ('propeller', 'item') else None   # the treasure faces us, as on today's picture
 n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
@@ -67,7 +67,7 @@ elif item == 'wizard':   # today's hat: heavy violet velvet in deep folds, steel
     def surf(s, q, off=0):
         x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = Tn[i].cross(a).normalized(); d = a * math.cos(q) + b * math.sin(q); return p + d * (rad(s) * (1 + fold(s, q, .5 + .5 * max(-1, min(1, d.dot(right))))) + off), d
     grid(lambda a, v: surf(.035 + .965 * v, a * 2 * math.pi)[0], 240, 420, VELVET)
-    R1 = 1.62
+    R1 = 1.62 if who not in READY else 1.55   # on the approved head: a brim as wide as on the approved Thinking Cap, 12% smaller
     def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .34 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .26 * math.sin(5 * q) + .22) + .022 * math.sin(11 * q + 1) * max(0, (r - .9) / .7) + .19 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
     up_, dn = Vector((0, 0, .034)), Vector((0, 0, -.042))
     grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 220, 28, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.001 + (R1 - .021) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 220, 34, UNDER)
@@ -121,10 +121,11 @@ elif item == 'pirate':
     def hide(nt, b, tc): v = nt.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 26; nt.links.new(tc.outputs['Object'], v.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.012); nt.links.new(v.outputs['Distance'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
     HIDE = mat('hide', (.014, .012, .014), 0, .46, (.055, .038, .030), 0, 3, extra=hide); INNER = mat('inner', (.022, .013, .012), 0, .7); PLUME = mat('plume', (.105, .108, .135), 0, .50, (.30, .30, .37), .1, 14, .5)
     grid(lambda a, v: Vector((math.cos(a * 2 * math.pi) * .96 * math.cos(min(v, .9995) * math.pi / 2) ** .62, math.sin(a * 2 * math.pi) * ry * .96 * math.cos(min(v, .9995) * math.pi / 2) ** .62, 1.20 * math.sin(v * math.pi / 2))), 96, 48, HIDE)   # a round dome that only shows between the peaks
+    WIDE_ = 1.74 if who not in READY else 1.62
     def edge(q):
         a = math.atan2(math.sin(q), math.cos(q))
-        if a <= 0: s = (a - F) / (math.pi / 2); return Vector((1.74 * math.sin(s * math.pi / 2) * (1 - .10 * (1 - abs(s))), -1.34 * math.cos(s * math.pi / 2) ** .8, 1.46 - .90 * math.exp(-(s / .23) ** 2) - 1.30 * abs(s) ** 2.1))
-        s = (a - math.pi / 2) / (math.pi / 2); return Vector((-1.74 * math.sin(s * math.pi / 2), 1.62 * math.cos(s * math.pi / 2) ** .8, .12 + .55 * math.sin(abs(s) * math.pi) ** 2 * 1.0))
+        if a <= 0: s = (a - F) / (math.pi / 2); return Vector((WIDE_ * math.sin(s * math.pi / 2) * (1 - .10 * (1 - abs(s))), -1.34 * math.cos(s * math.pi / 2) ** .8, 1.46 - .90 * math.exp(-(s / .23) ** 2) - 1.30 * abs(s) ** 2.1))
+        s = (a - math.pi / 2) / (math.pi / 2); return Vector((-WIDE_ * math.sin(s * math.pi / 2), 1.62 * math.cos(s * math.pi / 2) ** .8, .12 + .55 * math.sin(abs(s) * math.pi) ** 2 * 1.0))
     def flap(a, v): q = a * 2 * math.pi - math.pi; b = Vector((math.cos(q) * .99, math.sin(q) * ry * .99, -.01)); e = edge(q); c = Vector((b.x * 1.42 + e.x * .22, b.y * 1.42 + e.y * .10, -.06 + .05 * e.z)); return b * (1 - v) ** 2 + c * 2 * v * (1 - v) + e * v * v
     grid(flap, 240, 26, HIDE, solid=.045, sub=1); B = [edge(-math.pi + 2 * math.pi * i / 260) for i in range(260)]; 
     def strand(k):   # a rope of three strands that really twist around each other

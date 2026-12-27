@@ -13,6 +13,7 @@ import { QUEUE, VIKING, statusOf } from '../src/lib/art/production/queue.ts'
 import { labelFor, withStaged, type PreviewItem } from '../src/lib/art/production/preview.ts'
 import { EQUIPPED, equippedFiles } from '../src/lib/art/stage/equipped.ts'
 import { compose } from '../src/lib/art/stage/compose.ts'
+import { filesOf, sameOutfit, visibleOutfit, type Outfit } from '../src/lib/art/stage/outfit.ts'
 import { sized } from '../src/lib/art/sizes.ts'
 import { stagedArt, start, webpFacts } from '../tools/art-center/server.ts'
 import { FACES, LOOKS, REVEALS, REVEAL_MS, SEASON_BOARDS } from '../src/lib/art/production/boards.ts'
@@ -136,8 +137,34 @@ test('a worn piece keeps its wide canvas on every page', () => {
   // `.workspace img { max-width: 100% }` surrounds all student pages. Without this rule every fitted hat would float above the head.
   assert.match(readFileSync(path.join(ROOT, 'src/components/character-stage.css'), 'utf8'), /\.cst \.cst-item \{ max-width: none; \}/)
 })
-test('only the three tall Slime hats get more room, and only in landscape', () => {
-  const css = readFileSync(path.join(ROOT, 'src/app/crawler/cinematic.css'), 'utf8'), rules = [...css.matchAll(/^.*\.cx-hero:has\(.*$/gm)].map(m => m[0].trim())
+test('nobody sees a character half dressed: fitted pictures appear together, whatever arrives first', () => {
+  const LIST = { 'race-human-boy': { bare: true as const, items: { cap: { front: true as const }, crown: { front: true as const }, cape: { front: true as const, back: true as const } } } }
+  const lost: string[] = [], wear = (hat: string | null, cape = false, portrait = 'race-human-boy'): Outfit => {
+    const c = compose({ portrait, headwear: hat ? { id: hat, name: hat } : null, accessory: cape ? { id: 'cape', name: 'cape' } : null, art: () => undefined, equipped: LIST, usable: s => !lost.includes(s), layout: 'hero' })
+    return { at: portrait, portrait: c.body ?? `/art/${portrait}.webp`, full: c.body, worn: c.placed.map(p => ({ ...p, file: p.src })) } }
+  const NORMAL = '/art/t/race-human-boy.webp', see = (o: Outfit) => [o.portrait, ...o.worn.map(w => w.file)]
+  // Without equipment nothing waits, even before the first picture is here.
+  const bare = wear(null); assert.deepEqual(visibleOutfit(bare, null, [], NORMAL), { now: bare, waits: false, complete: true })
+  // With a hat: every order of arrival shows the normal portrait until the last file, then everything at once.
+  const both = wear('cap', true), files = filesOf(both); assert.equal(files.length, 4); assert.ok(files[0].endsWith('/body.webp'))
+  for (let have = 0; have < 16; have++) { const v = visibleOutfit(both, null, files.filter((_, i) => have >> i & 1), NORMAL); assert.equal(v.complete, have === 15); assert.deepEqual(see(v.now), have === 15 ? files : [NORMAL]) }
+  // Another hat: the old one stays until the new one is here. Taking it off: the hat stays until the whole portrait is here.
+  const crown = wear('crown', true); assert.deepEqual(see(visibleOutfit(crown, both, files, NORMAL).now), files); assert.deepEqual(see(visibleOutfit(crown, both, [...files, ...filesOf(crown)], NORMAL).now), filesOf(crown))
+  assert.deepEqual(see(visibleOutfit(bare, both, files, NORMAL).now), files); assert.deepEqual(see(visibleOutfit(bare, both, [...files, bare.portrait!], NORMAL).now), [bare.portrait])
+  // The hat never arrives: the composition makes it a badge, and the normal portrait comes back. The cape stays fitted.
+  lost.push(files.find(f => f.endsWith('/cap.webp'))!); const without = wear('cap', true); assert.ok(!filesOf(without).some(f => f.includes('cap.webp') || f.includes('body'))); assert.equal(without.worn.length, 2)
+  assert.deepEqual(see(visibleOutfit(without, null, [], NORMAL).now), [NORMAL])
+  // Another character never wears the old character's pictures for a moment.
+  const other = wear('cap', false, 'race-robot-boy'); assert.deepEqual(see(visibleOutfit({ ...other, worn: both.worn }, both, files, '/art/t/race-robot-boy.webp').now), ['/art/t/race-robot-boy.webp'])
+  assert.ok(sameOutfit(both, { ...both })); assert.ok(!sameOutfit(both, crown)); assert.ok(!sameOutfit(null, both))
+})
+test('the character scene never catches a tap, and in a narrow window a fitted hat gets room below the buttons', () => {
+  assert.match(readFileSync(path.join(ROOT, 'src/components/character-stage.css'), 'utf8'), /\.cst > \.cst-scene \{ pointer-events: none; \}/)
+  const css = readFileSync(path.join(ROOT, 'src/app/crawler/cinematic.css'), 'utf8'), narrow = css.slice(css.indexOf('@media (max-width: 700px)')), rules = [...narrow.slice(0, narrow.indexOf('\n}')).matchAll(/^.*\.cx-hero:has\(.*$/gm)].map(m => m[0].trim())
+  assert.equal(rules.length, 3); for (const r of rules) { assert.match(r, /^\.cx-hero:has\(\.cst-head\[data-src\*='/); assert.match(r, /\{ padding-top: [^;]+; \}$/, 'room above the character, nothing else') }
+})
+test('only the three tall Slime hats get more room in landscape', () => {
+  const all = readFileSync(path.join(ROOT, 'src/app/crawler/cinematic.css'), 'utf8'), css = all.slice(0, all.indexOf('@media (max-width: 700px)')), rules = [...css.matchAll(/^.*\.cx-hero:has\(.*$/gm)].map(m => m[0].trim())
   assert.match(css, /@media \(orientation: landscape\) \{\n {2}\.cx-hero:has\([^\n]*\n {2}\.cx-hero:has\([^\n]*\n\}/); assert.equal(rules.length, 2, 'both rules stand inside the landscape block')
   for (const r of rules) { assert.match(r, /\[data-src\*='\/race-slime-'\]/); assert.match(r, /\{ padding-top: (16|40)px; \}$/, 'room above the character, nothing else') }
   const named = rules.flatMap(r => [...r.matchAll(/\[data-src\$='\/(item-[a-z-]+)\.webp'\]/g)].map(m => m[1])).sort()

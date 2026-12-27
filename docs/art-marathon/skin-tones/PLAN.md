@@ -1,11 +1,17 @@
-# Skin tones: how it would be built
+# Skin tones: how it will be built
 
-**A plan only. Nothing of it exists in the game.** It needs its own order from Kyle, after the visual approval, and is independent of January 5.
+| | State on December 27, 2026 |
+|---|---|
+| Six tones for boy and girl, both headwear-ready heads, the skin masks, shared equipment, the selector | **Approved by Kyle** |
+| How the choice is saved | **Tested on throwaway databases,** results below |
+| Building it into the game | **Not started.** Needs its own order. Independent of January 5 |
+
+The work list for whoever builds it: [../final/SKIN_TONE_HANDOFF.md](../final/SKIN_TONE_HANDOFF.md).
 
 ## In short
 - **No database migration.** The choice is one more word in the student's existing settings, next to boy or girl
 - **No extra download for students.** Each device loads one character picture, as today, only in the chosen tone
-- **1.8 MB of new pictures,** and none for hats or capes
+- **1.7 MB of new pictures,** and none for hats or capes
 - **Free, any time, and only a picture.** No effect on race, attributes, XP, items or prices
 
 ## What students see
@@ -26,11 +32,29 @@ Each circle has its name below it and a check mark when chosen, so color is neve
 - The rules of the game never read it. An existing test guards this for boy and girl and would be extended
 - It describes a drawn character, not the student. It should appear only as the picture itself: never as text on teacher pages, in reports or in exports
 
+### Tested: does this way of saving work?
+`scripts/premium/skin-tone-storage-proof.ts` plays it through on a throwaway database with fictional students. The function that saves a tone exists only inside this script. **All parts passed on PostgreSQL 17.12, on PostgreSQL 16.16 and on the in-memory test database** (the last one cannot test several connections at once).
+
+| Question | Result |
+|---|---|
+| **No migration?** | Right. `students.prefs` exists since the first version, is never empty, and holds free entries |
+| **Existing characters** | All 75 demo students have no tone. They keep today's picture. A damaged value counts as "no choice" |
+| **What changes when a student saves** | One word in one row. 96 other tables and 76 other students stay the same, also XP, race, items and salvage |
+| **Another device, another session** | Chosen on one connection, seen on a second one, still there after signing out and in |
+| **Who may change it** | Only the signed-in student, only the own tone. Teachers, signed-out, expired and deactivated accounts are refused, and so are 13 wrong values |
+| **Do other features delete it?** | No. All 11 places in the code that write `students.prefs` add an entry or remove one by name. None replaces the whole field |
+| **Several taps at the same moment** | 40 rounds with three different choices on three connections: none was lost |
+| **Changing race** | The tone stays stored. A Robot does not show it. Human again: the same tone |
+| **Taking the feature back** | Today's code ignores the word. Nothing breaks |
+
+**Limits of this test:** it used the functions of the game and real sessions, but no hosted database and no real student. The buttons do not exist yet, so nobody has saved a tone by tapping.
+
 ## The pictures
 ```
 public/art/crawl/race-human-boy.webp            Tan, today's file, unchanged
 public/art/crawl/race-human-boy-fair.webp       new: 5 tones x boy and girl
-public/art/equipped/race-human-boy/body-fair.webp   new: 6 tones x boy and girl, the head for hats
+public/art/equipped/race-human-boy/body.webp        Tan, the head for hats, comes with step B
+public/art/equipped/race-human-boy/body-fair.webp   new: 5 tones x boy and girl
 public/art/equipped/race-human-boy/<item>.webp  one file per hat or cape, for all tones
 ```
 Order of the layers, as today: back of the cape, character, front of the cape, hat.
@@ -39,10 +63,13 @@ Order of the layers, as today: back of the cape, character, front of the cape, h
 | | Files | Size |
 |---|---:|---:|
 | Character in 5 new tones, boy and girl, large and small | 20 | 852 KB |
-| Head for hats in 6 tones, boy and girl, large and small | 24 | 983 KB |
-| **Together** | **44** | **1,835 KB** |
+| Head for hats in 5 new tones, boy and girl, large and small | 20 | 818 KB |
+| **Together** | **40** | **1,670 KB** |
+| The same head in Tan. Comes with step B, or here if skin tones go first | 4 | 165 KB |
 
-The artwork folder of the game is 21 MB today, so this adds about 9%.
+The artwork folder of the game is 21 MB today, so this adds about 8%.
+
+**Hats and capes add nothing.** Since December 27 the importer itself prepares every human hat without skin, so the files of step B of the [integration plan](../INTEGRATION_PLAN.md) already fit all six tones.
 
 **Without this technique,** the 10 human pieces painted so far would need 50 more paintings and about 4.3 MB, and every future piece five more.
 
