@@ -104,6 +104,19 @@
     },
     "at": "2026-12-26T23:35Z"
   },
+  "race-robot-boy__item-cape-of-unnecessary-flourish": {
+    "status": "validated",
+    "source": "9f20b5a7631fa9207fcd3151818db27a4df58499e840ba8130c9a05030f2e196",
+    "look": "0000000000000000000000000000000000000000100000000000000100000000000001001100000000001010110000000000100101101000000010010111010000001001001110010001000010011111000000001001011000001000000111000000100010111000000010001111010000000000011010000000000110100000",
+    "warnings": [],
+    "files": {
+      "equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp": "ec5cd83fc09d61569a292c482ccd3c7f8d304e2ad181b902de4ddcc92c1be34d",
+      "equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish.webp": "46a384c2a9b8b6607cd0f969ebb6aa9787afa607b0e4bec76291cb052ef490e6",
+      "equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp": "201113c3f4d1002ff183b76cdd94ee1492431bd93c3497d2edcb466bf405696d",
+      "equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish-back.webp": "276c278b33ec5bb9230eecec271a489384ef6057620673470bb6208a9696a07b"
+    },
+    "at": "2026-12-27T01:07Z"
+  },
   "race-robot-boy__item-crown-of-temporary-royalty": {
     "status": "validated",
     "source": "8fe6eaec334846cb4b7fb200b96dd7316cf7a5ddda80aa210cd80e6547421df8",
