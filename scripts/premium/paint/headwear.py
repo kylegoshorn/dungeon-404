@@ -43,11 +43,16 @@ elif item == 'propeller':
         octa(wall(t + math.pi / 6, .14, .055), nrm(t + math.pi / 6), .05, .07, .04, AMBER)
     A = max(.62, TOP + .20)
     for k in range(4):
-        a = F + math.pi / 4 + k * math.pi / 2; x, y = ring(a); tube('arch', catmull([(x * 1.05, y * 1.05, .22), (x * 1.03, y * 1.03, A * .62), (x * .66, y * .66, A * .96), (0, 0, A + .05)], 12), .042, ROYAL, seg=14)
+        a = F + math.pi / 4 + k * math.pi / 2; x, y = ring(a); tube('arch', catmull([(x * .93, y * .93, .20), (x * .95, y * .95, A * .62), (x * .66, y * .66, A * .96), (0, 0, A + .05)], 12), .042, ROYAL, seg=14)
     ball(Vector((0, 0, A + .10)), .135, ROYAL); tube('shaft', [Vector((0, 0, A + .1 + .42 * i / 6)) for i in range(7)], .055, BRASS, seg=24); tube('hub', [Vector((0, 0, A + .44 + .16 * i / 4)) for i in range(5)], .105, ROYAL, seg=28); ball(Vector((0, 0, A + .66)), .085, ROYAL)
+    def wide(u): return (.050 + .165 * min(1, max(0, (u - .06) / .60)) ** .9 * (1.5 - .5 * min(1, max(0, (u - .06) / .60)))) * (math.sqrt(max(0, 1 - ((u - .72) / .28) ** 2)) if u > .72 else 1)   # slim at the hub, broad and round at the end
+    LEAF = mat('leaf', (.62, .35, .095), .80, .30, (1, .70, .28), .12, 5)
     for sg in (-1, 1):
-        def blade(u, v): x = .06 + 1.02 * u; w = (.05 + .19 * math.sin(min(1, u * 1.08) ** .8 * math.pi * .86) ** .8) * (v - .5) * 2; tw = .55; return Vector((sg * x, w * math.cos(tw) * sg, A + .52 + w * math.sin(tw)))
-        grid(blade, 30, 8, ROYAL, closed=False, solid=.035, sub=1)
+        def blade(u, v, up=0):
+            w = wide(u) * (v - .5) * 2; tw = .62 - .22 * u; k = .20 * (wide(u) ** 2 - w * w) + up; return Vector((sg * (.06 + 1.04 * u), (w * math.cos(tw) - k * math.sin(tw)) * sg, A + .52 + w * math.sin(tw) + k * math.cos(tw)))   # twisted like a real propeller, and slightly arched
+        grid(lambda u, v: blade(1 - (1 - u) ** 2 * .9999, v), 44, 10, LEAF, closed=False, solid=.030, sub=1)
+        E_ = [blade(1 - (1 - i / 60) ** 2 * .9999, 1) for i in range(61)] + [blade(1 - (i / 60) ** 2 * .9999, 0) for i in range(1, 61)]; tube('edge', E_, .020, GOLD, seg=10)
+        tube('rib', [blade(.10 + .62 * i / 40, .5, .022 * sg) for i in range(41)], lambda q: .020 * (1 - .75 * q), GOLD, seg=10)
 elif item == 'wizard':
     def nap(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=60, Detail=3); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.01); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
     VELVET = mat('velvet', (.050, .006, .165), 0, .74, (.125, .018, .36), 0, 1.8, .30, extra=nap); UNDER = mat('under', (.055, .008, .15), 0, .7, (.10, .02, .24), 0, 3); STEEL = mat('steel', (.10, .10, .15), .85, .36, (.30, .29, .38), .2, 6)
@@ -134,5 +139,6 @@ for o in list(scn.objects):
 root.matrix_world = Matrix.Rotation(math.radians(C['roll']), 4, 'Y') @ Matrix.Rotation(math.radians(PITCH), 4, 'X') @ Matrix.Rotation(math.radians(C['yaw']), 4, 'Z'); at = Vector((0, 0, .5))
 light((-3.4, -2.8, 2.9), 2.2, 250, (1, .68, .30), at); light((1.2, -5.0, 1.2), 4.5, 95, (1, .82, .66), at)
 if item in ('crown', 'propeller'): light((-.8, -5.5, -1.6), 6.5, 330, (1, .80, .50), at); light((-4.5, -4.5, .4), 3.5, 120, (1, .86, .60), at)   # gold needs something bright to mirror
+if item == 'propeller': light((.5, 1.6, 5.4), 5.0, 190, (1, .82, .50), at)   # and the blades look up
 light((1.2, -5.0, 1.2), 4.5, 1, (1, .82, .66), at); light((3.3, 2.0, 1.0), 1.6, 270, (.50, .25, 1), at); light((2.9, -.8, -1.0), 1.3, 42, (.52, .28, 1), at); light((-3.0, 2.8, 1.4), 1.5, 130, (1, .55, .16), at); light((-.6, -1.4, 4.6), 1.6, 60, (1, .86, .66), at)
 r = C['rx']; x, y, w = C['crop']; ox, oy = C['cx'], C['cy'] - (4 if item in ('wizard', 'cap') and who.startswith('robot') else 0); cen = Vector(((x + w / 2 - ox) / r, 0, -(y + w / 2 - oy) / r)); render(out, int(w * SC), int(w * SC), cen, 0, w / r, SPP)
