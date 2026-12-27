@@ -90,7 +90,7 @@ def light_edge(res, z):
     """Half-transparent edge pixels that are much darker than the bright trim beside them would show as a thin dark line on a light page: they take the color of the trim."""
     a = np.asarray(res, float); al = a[..., 3]; solid = al >= 250; lum = a[..., :3].mean(2); _, near = cv2.distanceTransformWithLabels((~solid).astype('uint8'), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(solid); at = np.zeros(near.max() + 1, int); at[near[ys, xs]] = np.arange(len(ys)); src = at[near]; c = a[ys[src], xs[src], :3]
     bad = (al > 0) & (al < 250) & (z > .5) & (c.mean(2) - lum > 45) & (cv2.dilate(solid.astype('uint8'), np.ones((5, 5))) > 0); out = a.copy(); out[bad, :3] = c[bad]; return out.round().astype('uint8')
-COVER = {('cap', 'humanready'): (230, 700, 96, 36)}   # gold trim of the model that pokes through the curled brim: covered with the cloth around it (region pixels: x, y, width, height)
+COVER = {('cap', 'humanready'): ((230, 700, 96, 36),), ('cap', 'humangready'): ((237, 697, 89, 23), (234, 713, 52, 19))}   # gold trim of the model that pokes through the curled brim: covered with the cloth around it (region pixels: x, y, width, height)
 def finish(item, who, painted, mix=.35):
     p, box, f, col, out, ha, free, lost, inside, ear, sh = compose(item, who, f'h_{item}_{who}.png'); C = pose(item, who); x0, y0, w0 = W[who][1]; w = box[2] - box[0]; human = who.startswith('human')
     paint = np.asarray(Image.open(painted).convert('RGB'), float); bg = np.median(paint[:100].reshape(-1, 3), axis=0); flat = np.asarray(over(Image.fromarray(np.dstack([col, out * 255]).clip(0, 255).round().astype('uint8'))), float)
@@ -98,7 +98,9 @@ def finish(item, who, painted, mix=.35):
         cx_, cy_, cw_, ch_ = CLOSE[item, who]; gap = np.zeros((1024, 1024), 'uint8'); gap[cy_:cy_ + ch_, cx_:cx_ + cw_] = ha[cy_:cy_ + ch_, cx_:cx_ + cw_] < .97; gap = cv2.dilate(gap, np.ones((5, 5)))
         paint, flat, col = (cv2.inpaint(q.clip(0, 255).round().astype('uint8'), gap, 5, cv2.INPAINT_TELEA).astype(float) for q in (paint, flat, col)); ha, out = np.where(gap > 0, 1.0, ha), np.where(gap > 0, 1.0, out)
     if (item, who) in COVER:
-        cx_, cy_, cw_, ch_ = COVER[item, who]; k_ = cap_size()[0]; ox_, oy_ = (C['cx'] - x0) * f, (C['cy'] - y0) * f; cx_, cy_, cw_, ch_ = (round(q) for q in (ox_ + (cx_ - ox_) * k_, oy_ + (cy_ - oy_) * k_, cw_ * k_, ch_ * k_)); own = np.s_[cy_:cy_ + ch_, cx_:cx_ + cw_]; m_ = np.zeros((1024, 1024), 'uint8'); m_[own] = (flat[own][..., 0] > flat[own][..., 2] + 4) | (paint[own][..., 0] > paint[own][..., 2] + 4); m_ = cv2.dilate(m_, np.ones((9, 9)))
+        k_ = cap_size()[0]; ox_, oy_ = (C['cx'] - x0) * f, (C['cy'] - y0) * f; m_ = np.zeros((1024, 1024), 'uint8')
+        for cx_, cy_, cw_, ch_ in COVER[item, who]: cx_, cy_, cw_, ch_ = (round(q) for q in (ox_ + (cx_ - ox_) * k_, oy_ + (cy_ - oy_) * k_, cw_ * k_, ch_ * k_)); own = np.s_[cy_:cy_ + ch_, cx_:cx_ + cw_]; m_[own] = (flat[own][..., 0] > flat[own][..., 2] + 4) | (paint[own][..., 0] > paint[own][..., 2] + 4)
+        m_ = cv2.dilate(m_, np.ones((9, 9)))
         paint, flat, col = (cv2.inpaint(q.clip(0, 255).round().astype('uint8'), m_, 7, cv2.INPAINT_TELEA).astype(float) for q in (paint, flat, col))
     yy, xx = np.mgrid[0:1024, 0:1024]; r = math.radians(C['roll']); v = (-(xx / f + x0 - C['cx']) * math.sin(r) + (yy / f + y0 - C['cy']) * math.cos(r)) / C['rx']
     # the hat: brushwork of the paint-over, with the crisp light and edges of the 3D render
