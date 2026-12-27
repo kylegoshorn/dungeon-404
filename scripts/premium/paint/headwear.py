@@ -42,7 +42,7 @@ elif item == 'propeller':
         t = F + k * math.pi / 3; n = nrm(t); ball(wall(t, T(t) + .05, .01), .088, ROYAL); octa(wall(t, .40, .045), n, .085 if k else .11, .13 if k else .17, .055, AMBER)
         for o in (-.36, .36): ball(wall(t + o, .14, .05), .034, GOLD)
         octa(wall(t + math.pi / 6, .14, .055), nrm(t + math.pi / 6), .05, .07, .04, AMBER)
-    A = max(.62, TOP + .20); UP, SPAN, BROAD = (.42, 1.04, 1) if who == 'item' else (.66, 1.34, 1.45)   # worn, the propeller is as commanding as on the inventory picture
+    A = max(.62, TOP + .20); UP, SPAN, BROAD = (.42, 1.04, 1) if who == 'item' else (1.35, 1.55, 1.80) if who == 'robot' else (.66, 1.34, 1.45)   # worn, the propeller is as commanding as on the inventory picture; the robot's sits on a tall mast like the antenna, so it cannot be mistaken for the other crown
     for k in range(4):
         a = F + math.pi / 4 + k * math.pi / 2; x, y = ring(a); tube('arch', catmull([(x * .93, y * .93, .20), (x * .95, y * .95, A * .62), (x * .66, y * .66, A * .96), (0, 0, A + .05)], 12), .042, ROYAL, seg=14)
     ball(Vector((0, 0, A + .10)), .135, ROYAL); tube('shaft', [Vector((0, 0, A + .1 + UP * i / 6)) for i in range(7)], .055, BRASS, seg=24); tube('hub', [Vector((0, 0, A + UP + .02 + .16 * i / 4)) for i in range(5)], .105, ROYAL, seg=28); ball(Vector((0, 0, A + UP + .24)), .085 * BROAD ** .5, ROYAL)
