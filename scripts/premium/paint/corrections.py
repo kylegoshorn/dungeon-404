@@ -36,6 +36,15 @@ if w=='lights': rgb=showlights(rgb)
 def golden(c,k,lift):  # dark brown reflections become bright gold, the highlights stay
     l=np.clip((c@np.array([.3,.59,.11]))/255,0,1)**lift; g=np.dstack([np.interp(l,[0,.25,.5,.75,1],v) for v in ([104,186,234,253,255],[50,116,178,220,250],[10,28,62,120,214])]); return c*(1-k)+g*k
 if w=='goldstar': rgb=golden(rgb,.64,.90)
+if w=='pencil':   # honey-gold lacquer with more depth, and the tip that glows as on today's picture
+    r,g,b=[cv2.GaussianBlur(rgb[...,i].astype('float32'),(0,0),1.5) for i in range(3)]; yy,xx=np.mgrid[0:1024,0:1024]; along=(xx-yy+1024)/2048.   # 0 at the tip, 1 at the eraser
+    k=np.clip((g-b*1.05)/22,0,1)*np.clip((r-g)/14,0,1)*np.clip((.80-along)/.05,0,1)*np.clip((along-.298-.010*np.cos((xx+yy-900)/38.))/.006,0,1); k=cv2.GaussianBlur(k.astype('float32'),(0,0),1.)[...,None]
+    l=np.clip((rgb@np.array([.3,.59,.11]))/255,0,1)[...,None]; l=np.clip((l-.52)*1.35+.47,0,1); honey=np.concatenate([np.interp(l,[0,.25,.5,.75,1],v) for v in ([70,158,226,252,255],[26,82,146,204,250],[6,14,26,84,206])],2); rgb=rgb*(1-k*.80)+honey*k*.80
+    wood=np.clip((.302-along)/.01,0,1)*np.clip((along-.196)/.01,0,1)*(b<150); wood=cv2.GaussianBlur(wood.astype('float32'),(0,0),1.)[...,None]; rgb=rgb*(1-wood)+np.clip(rgb*np.array([1.03,1.12,1.42])+np.array([4,8,14]),0,255)*wood
+    lab=cv2.connectedComponentsWithStats((q>200).astype('uint8')); big=lab[1]==1+int(np.argmax(lab[2][1:,4])); P_=np.argwhere(big); ty,tx=[float(v) for v in P_[np.argmin(P_[:,1]-P_[:,0])]]; rr=np.hypot(xx-tx,yy-ty); inside=np.exp(-(rr/120)**2)[...,None]*.55; rgb=255-(255-rgb)*(1-inside*np.array([.9,.62,.18])); G=.62*np.exp(-(rr/46)**2)+.22*np.exp(-(rr/82)**2); G=np.where(G<.014,0,G-.014)
+    for (x0,y0,c1x,c1y,x1,y1,wd) in ((-16,-52,-64,-120,-6,-205,5.5),(34,-128,58,-176,66,-228,4.),(52,16,120,58,214,-8,5.5),(120,40,170,60,262,20,3.6)):   # four sparks that fly off the tip
+        for i in range(90): t=i/89.; bx=(1-t)**2*x0+2*t*(1-t)*c1x+t*t*x1; by=(1-t)**2*y0+2*t*(1-t)*c1y+t*t*y1; e=wd*np.sin(np.pi*min(1,t*.92+.06))**.8; x_,y_=int(tx+bx),int(ty+by); x2,y2=max(0,x_-24),max(0,y_-24); sub=np.hypot(xx[y2:y_+24,x2:x_+24]-tx-bx,yy[y2:y_+24,x2:x_+24]-ty-by); G[y2:y_+24,x2:x_+24]=np.maximum(G[y2:y_+24,x2:x_+24],.95*np.clip(e*.62-sub+.8,0,1)); G[y2:y_+24,x2:x_+24]=np.maximum(G[y2:y_+24,x2:x_+24],.40*np.exp(-(sub/(e*1.9+.1))**2))
+    aq=q/255; A_=aq+G*(1-aq); warm=np.array([255,206,104.]); rgb=(rgb*aq[...,None]+warm*(G*(1-aq))[...,None])/np.maximum(A_,1e-4)[...,None]; q=A_*255
 if w in('lanyard','mahogany'):   # the violet rim light turned gold into pink in places; the violet inlay, the gems and the wood stay
     r,g,b=[cv2.GaussianBlur(rgb[...,i].astype('float32'),(0,0),1.2) for i in range(3)]; k=np.clip((g-b*(.98 if w=='lanyard' else 1.04))/26,0,1)*np.clip((r-g)/12,0,1)*np.clip((r-(118 if w=='lanyard' else 188))/40,0,1); k=cv2.GaussianBlur(k,(0,0),1.)[...,None]; rgb=golden(rgb,k*(.62 if w=='lanyard' else .5),.92)
 if w=='badge':
