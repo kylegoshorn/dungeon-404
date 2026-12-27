@@ -36,7 +36,7 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 
 | Tested on December 27, 2026 | Result |
 |---|---|
-| Steps C, A, B, one commit each | 9, 74 and 160 pictures changed, every one exactly as in the plan. Step B put in the 40 approved pieces. **The girl's eight new pieces were left out, because they are not approved yet.** With them, step B has 180 pictures. All browser checks used that complete version |
+| Steps C, A, B, one commit each | 9, 74 and 180 pictures changed, every one exactly as in the plan. Step B put in all 48 approved pieces |
 | Artwork tests after each step | 38 of 38, three times |
 | TypeScript with all steps | No errors |
 | Each step taken back **alone**, the others stay | Works for A, B and C |

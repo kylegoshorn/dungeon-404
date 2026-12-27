@@ -144,14 +144,14 @@ The [original queue](../art-production/QUEUE.md) shows the plan before the work 
 
 <a id="tests"></a>
 ## Tests, December 27, 2026
-**Final run with the human girl's equipment**, commit `e6a7871`. After it, only documents changed:
+**Final run, everything approved and the eight capes exchanged,** commit `255d313`. After it, only documents changed:
 
 | Database | Tests | Passed | Failed | Skipped | To-do |
 |---|---:|---:|---:|---:|---:|
 | PostgreSQL 17.12 | 738 | 708 | 0 | 22 | 8 |
 | PostgreSQL 16.16 | 738 | 708 | 0 | 22 | 8 |
 
-Skipped and to-do tests were skipped before this branch too. The checkpoint before the girl's equipment (commit `48b2fd8`) had the same result.
+Skipped and to-do tests were skipped before this branch too. The two runs before had the same result: before the girl's equipment (`48b2fd8`) and before the approval (`e6a7871`).
 
 | Also run on this commit | Result |
 |---|---|
@@ -161,8 +161,12 @@ Skipped and to-do tests were skipped before this branch too. The checkpoint befo
 
 **PostgreSQL 16 and 17 are not the same coverage.** The hosted database runs 17, the automatic check on GitHub runs 16. Both were run here, on throwaway databases. Neither run used the hosted database.
 
-**One sign-in timing test has failed twice before, both times while something else was using the computer:** once on PostgreSQL 17 on the base release (407 ms, limit 250 ms, a second suite ran beside it), once on PostgreSQL 16 on this branch (221 ms, limit 150 ms, the type check ran beside it). Repeated alone, it passed 39 of 39 on each side. On December 27 it passed in all four complete runs. The sign-in tests ran first, with nothing beside them. It measures speed, not correctness. The limits were not changed.
+**One sign-in timing test has failed twice before, both times while something else was using the computer:** once on PostgreSQL 17 on the base release (407 ms, limit 250 ms, a second suite ran beside it), once on PostgreSQL 16 on this branch (221 ms, limit 150 ms, the type check ran beside it). Repeated alone, it passed 39 of 39 on each side. On December 27 it passed in all six complete runs. The sign-in tests ran first, with nothing beside them. It measures speed, not correctness. The limits were not changed.
 
-**Two browser checks stopped in the final run. Neither was a fault in the artwork or the game:**
+**Browser checks stopped for six reasons on December 27. None was a fault in the artwork or the game:**
 - **The sign-in limit.** The game allows 60 demonstration sign-ins from one address in ten minutes. Three browsers side by side used them up, and the game stopped them, as it should. The limit is unchanged. The checks now sign in each fictional student once (`scripts/qa/sign-in-once.mjs`)
 - **The loading check looked too early,** while the browser was still reading the page. Proven on purpose and corrected ([details](ACCEPTANCE.md))
+- **The student page check looked too early,** before all pictures of a character were there. Until then the game shows the normal portrait on purpose. The picture taken right after it shows the finished character. The check now waits for that, at most 5 seconds, and still reports a character that is never finished (tried on purpose)
+- **Three browsers shared one fictional student** in the loading check. One browser had put on the Wizard Hat, another expected a different hat to stay. The game was right to keep the hat that the student really wore. Reproduced word for word on purpose. Now each browser has its own student, and all runs were repeated
+- **The Linux test browser for Safari 18 stopped by itself** in two runs, with two different messages. The first also comes without the new artwork. The second did not come back in either version ([comparison](PERFORMANCE.md#older-browsers)). The runs were repeated, 0 problems
+- **No loot box was left.** Each fictional student has eight, and every run opens one. After too many repeats there was none to open. The students were prepared again
