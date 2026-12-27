@@ -33,7 +33,7 @@ export function HomeSchedule({day,dateLabel,schedule,classes}:{day:string;dateLa
   start(async()=>{try{
    const r=await bellAction('school-day',{classroomIds:configured.map(c=>c.id),day,kind:chosen,todayOnly:true,expected:configured.map(c=>({id:c.id,config:c.config}))})
    if(!r.ok){setMsg({text:r.error,error:true});return}
-   setDraft(null);setMsg({text:'Schedule saved for today. '+(()=>{const moved=((r.result??[]) as {moved?:boolean;name:string}[]).filter(x=>x.moved).map(x=>x.name),kept=frozen.length-moved.length;return [moved.length?'Moved to the new times: '+moved.join(', ')+'.':'',kept>0?'Bell Work that already opened, or did not change, kept its times.':'',frozen.length?'':'New Bell Work sessions will use the selected times.'].filter(Boolean).join(' ')})()+tooEarlyNotice((r.result??[]) as {name:string;tooEarly?:number}[])});router.refresh()
+   setDraft(null);setMsg({text:'Schedule saved for today. '+(()=>{const moved=((r.result??[]) as {moved?:boolean;name:string}[]).filter(x=>x.moved).map(x=>x.name),kept=frozen.length-moved.length;return [moved.length?'Moved to the new times: '+moved.join(', ')+'.':'',kept>0?'Bell Work that already opened, or did not change, kept its times.':'',frozen.length?'':'New Bell Work sessions will use the selected times.'].filter(Boolean).join(' ')})()+tooEarlyNotice((r.result??[]) as {name:string;tooEarly?:number;closed?:number}[])});router.refresh()
   }catch{setMsg({text:'Could not confirm the save. Refresh and check the schedule.',error:true})}})
  }
  return <section className="home-schedule home-schedule-editor" aria-label="Today's schedule">

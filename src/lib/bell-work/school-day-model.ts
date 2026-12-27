@@ -42,8 +42,11 @@ export function bellPreview(raw: unknown, day: string, holidays: string[] = []) 
   } catch (e) { return { ok: false as const, reason: e instanceof Error ? e.message : 'No session' } }
 }
 
-/** Teacher message after a schedule change: approved individual times are kept, even when they now end before Bell Work opens. */
-export function tooEarlyNotice(results: { name: string; tooEarly?: number }[]) {
-  const list = results.filter(r => r.tooEarly).map(r => `${r.tooEarly} in ${r.name}`)
-  return list.length ? ` Approved student times that now end before Bell Work opens: ${list.join(', ')}. Approve a new time for them on the Bell Work page.` : ''
+/** Teacher message after a schedule change: approved individual times are kept, even when they no longer fit. `tooEarly` counts every
+ *  on-time deadline that passes before Bell Work opens; `closed` those whose submission window is over too, so nothing can be submitted. */
+export function tooEarlyNotice(results: { name: string; tooEarly?: number; closed?: number }[]) {
+  const list = (count: (r: { tooEarly?: number; closed?: number }) => number) => results.filter(r => count(r) > 0).map(r => `${count(r)} in ${r.name}`).join(', ')
+  const closed = list(r => r.closed ?? 0), late = list(r => (r.tooEarly ?? 0) - (r.closed ?? 0))
+  return (closed ? ` Approved student times that now end before Bell Work opens: ${closed}. Approve a new time for them on the Bell Work page; until then they cannot submit.` : '')
+    + (late ? ` Approved on-time deadlines that now pass before Bell Work opens: ${late}. These students can still submit until their approved closing time, but not on time. Approve a new time if that is not what you want.` : '')
 }

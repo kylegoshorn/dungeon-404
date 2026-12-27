@@ -7,7 +7,7 @@
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertClassroom } from '../access.ts'
-import { audit } from '../game/engine.ts'
+import { audit, GameError } from '../game/engine.ts'
 import { defaultSchedule, sameSchedule, SCHEDULE_CONFLICT, sessionWindow, type Schedule } from './schedule.ts'
 import { lockClassRoster } from './roster.ts'
 import { validDate } from '../season/calendar.ts'
@@ -28,15 +28,35 @@ export async function approvedTimes(q: Queryable, sessionId: string): Promise<st
     or r.student_id::text in (select a.metadata->>'studentId' from audit_log a where a.entity_type = 'bell-session' and a.entity_id = $1::text and a.action in ('bell.timing', 'bell.makeup')))`, [sessionId])).map(r => r.id)
 }
 
+/** Every lock a schedule change needs, taken before anything is decided and in one fixed order: classes, then their
+ *  prepared sessions, then the student rows. Otherwise a class already moved would stay locked, past its own opening,
+ *  while the change waits for another class. Returns each session's opening time as it was. */
+export async function holdPreparedDays(q: Queryable, classroomIds: string[], days: string[]) {
+  const ids = [...new Set(classroomIds)].sort()
+  for (const id of ids) await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [id])
+  for (const id of ids) await lockClassRoster(q, id)
+  const held = await q.query<{ id: string; opens: string }>('select id, opens_at::text as opens from bell_sessions where classroom_id=any($1::uuid[]) and instructional_date=any($2::date[]) order by classroom_id, instructional_date for update', [ids, days])
+  if (held.length) await q.query('select 1 from bell_roster where session_id=any($1::uuid[]) order by session_id, student_id for update', [held.map(s => s.id)])
+  return held
+}
+
+/** Last step before saving. Work on many classes takes a moment; if a moved session reached its old opening time meanwhile, nothing is saved. */
+export async function confirmUnopened(q: Queryable, held: { id: string; opens: string }[]) {
+  const late = await q.query('select 1 from unnest($1::uuid[], $2::text[]) h(id, opens) join bell_sessions s on s.id=h.id where s.opens_at <> h.opens::timestamptz and h.opens::timestamptz <= clock_timestamp()', [held.map(s => s.id), held.map(s => s.opens)])
+  if (late.length) throw new GameError('Bell Work opened while saving. Nothing changed. Save the schedule again; Bell Work that is open keeps its times.')
+}
+
 /** Same condition as correcting a question: not opened, nothing submitted. A student with their own approved times keeps them. */
 export async function moveUnopenedSession(q: Queryable, user: SessionUser, classroomId: string, config: unknown, day: string) {
   let w; try { w = sessionWindow(config, day) } catch { return false } // no school that day: a prepared session is left for the teacher to excuse
   await lockClassRoster(q, classroomId)
-  const [s] = await q.query(`select id, opens_at, deadline, closes_at from bell_sessions where classroom_id=$1 and instructional_date=$2 and opens_at > clock_timestamp()
-    and not exists(select 1 from bell_responses r where r.session_id=bell_sessions.id) for update`, [classroomId, day])
+  const [s] = await q.query(`select id, opens_at, deadline, closes_at from bell_sessions where classroom_id=$1 and instructional_date=$2 for update`, [classroomId, day])
   if (!s || new Date(s.deadline).getTime() === w.deadline.getTime() && new Date(s.closes_at).getTime() === w.closesAt.getTime()) return false
-  // Hold the rows first (same order as attendanceAction), then read the approvals in a new statement: one being saved at this moment is seen.
+  // Hold the rows first (same order as attendanceAction), then decide in new statements: whatever was being saved at this moment is seen.
   await q.query('select 1 from bell_roster where session_id=$1 order by student_id for update', [s.id])
+  // Either lock may have been waited for, so the clock and the answers are read only now that both are held.
+  const [unopened] = await q.query('select 1 from bell_sessions s where s.id=$1 and s.opens_at > clock_timestamp() and not exists(select 1 from bell_responses r where r.session_id=s.id)', [s.id])
+  if (!unopened) return false
   const own = await approvedTimes(q, s.id)
   // Comparing times only ever holds a row back: one that differs without a recorded approval is of unknown origin and is left alone.
   await q.query('update bell_roster r set deadline=$2, closes_at=$3 from bell_sessions s where s.id=$1 and r.session_id=s.id and r.student_id <> all($4::uuid[]) and r.deadline=s.deadline and r.closes_at=s.closes_at', [s.id, w.deadline, w.closesAt, own])
@@ -45,11 +65,12 @@ export async function moveUnopenedSession(q: Queryable, user: SessionUser, class
   return true
 }
 
-/** Approved times that end before Bell Work now opens, so the teacher can set a new one. A schedule change never alters an approval itself. */
-export async function approvedTooEarly(q: Queryable, sessionId: string) {
-  const own = await approvedTimes(q, sessionId); if (!own.length) return 0
-  const [r] = await q.query<{ n: number }>(`select count(*)::int as n from bell_roster r join bell_sessions s on s.id=r.session_id where s.id=$1 and r.student_id = any($2::uuid[]) and r.disposition='required' and r.deadline <= s.opens_at`, [sessionId, own])
-  return r.n
+/** Approved times whose on-time deadline passes before Bell Work now opens, so the teacher can set a new one. `closed` counts those whose
+ *  submission window is over as well; the others can still submit. A schedule change never alters an approval itself. */
+export async function approvedTooEarly(q: Queryable, sessionId: string): Promise<{ tooEarly: number; closed: number }> {
+  const own = await approvedTimes(q, sessionId); if (!own.length) return { tooEarly: 0, closed: 0 }
+  const [r] = await q.query<{ tooEarly: number; closed: number }>(`select count(*)::int as "tooEarly", (count(*) filter (where r.closes_at <= s.opens_at))::int as closed from bell_roster r join bell_sessions s on s.id=r.session_id where s.id=$1 and r.student_id = any($2::uuid[]) and r.disposition='required' and r.deadline <= s.opens_at`, [sessionId, own])
+  return r
 }
 
 /** One date, many classes, one transaction. Classes without bell times (6th grade) are reported, never invented. */
@@ -58,21 +79,23 @@ export async function setSchoolDay(q: Queryable, user: SessionUser, classroomIds
   if (!(DAY_KINDS as readonly string[]).includes(kind)) throw Error('Choose a school-day type')
   if (!validDate(day)) throw Error('Invalid date')
   if (!Array.isArray(classroomIds) || !classroomIds.length || classroomIds.length > 40) throw Error('Choose at least one class')
-  const results: { classroomId: string; name: string; applied: boolean; note: string; existingSession: boolean; moved: boolean; tooEarly: number }[] = []
+  const results: { classroomId: string; name: string; applied: boolean; note: string; existingSession: boolean; moved: boolean; tooEarly: number; closed: number }[] = []
   const ids=[...new Set(classroomIds)]
   if(expected&&(!Array.isArray(expected)||expected.length!==ids.length||ids.some(id=>expected.filter(x=>x.id===id).length!==1)))throw Error('Refresh the schedule before saving.')
-  for(const id of [...ids].sort()){await assertClassroom(q,user,id);await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[id])}
+  for(const id of [...ids].sort())await assertClassroom(q,user,id)
+  const held=await holdPreparedDays(q,ids,[day])
   for (const id of ids) {
     const cls = await assertClassroom(q, user, id) as unknown as Cls
     const config = await classSchedule(q, { ...cls, id })
     if(expected&&!sameSchedule(config,expected.find(x=>x.id===id)!.config))throw Error(SCHEDULE_CONFLICT)
-    if (!config) { results.push({ classroomId: id, name: cls.name, applied: false, note: 'No bell times (6th grade opens with Typing.com)', existingSession: false, moved: false, tooEarly: 0 }); continue }
+    if (!config) { results.push({ classroomId: id, name: cls.name, applied: false, note: 'No bell times (6th grade opens with Typing.com)', existingSession: false, moved: false, tooEarly: 0, closed: 0 }); continue }
     const next = withDayKind(config, day, kind)
     await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()', [id, JSON.stringify(next), user.id])
     const [s] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [id, day])
     const moved = Boolean(s) && await moveUnopenedSession(q, user, id, next, day)
-    results.push({ classroomId: id, name: cls.name, applied: true, note: '', existingSession: Boolean(s), moved, tooEarly: s && kind !== 'none' ? await approvedTooEarly(q, s.id) : 0 })
+    results.push({ classroomId: id, name: cls.name, applied: true, note: '', existingSession: Boolean(s), moved, ...(s && kind !== 'none' ? await approvedTooEarly(q, s.id) : { tooEarly: 0, closed: 0 }) })
     await audit(q, user.id, 'bell.school-day', 'classroom', id, { day, kind, existingSession: Boolean(s) })
   }
+  await confirmUnopened(q, held)
   return results
 }

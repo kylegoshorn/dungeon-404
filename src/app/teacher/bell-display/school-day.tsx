@@ -35,7 +35,7 @@ export function SchoolDay({ classes, today }: { classes: DayClass[]; today: stri
     if (!confirm(`Set ${day} to "${DAY_LABEL[chosen]}" for all ${withBells.length} classes with bell times?\n\n${lines.join('\n')}${keep}`)) return
     start(async () => {
       const r = await bellAction('school-day', { classroomIds: withBells.map(c => c.id), day, kind: chosen, expected: withBells.map(c=>({id:c.id,config:c.config})) })
-      setMsg(r.ok ? { t: `${day}: ${DAY_LABEL[chosen]} saved for ${withBells.map(c => c.label).join(', ')}.${tooEarlyNotice((r.result ?? []) as { name: string; tooEarly?: number }[])}` } : { t: r.error, err: true })
+      setMsg(r.ok ? { t: `${day}: ${DAY_LABEL[chosen]} saved for ${withBells.map(c => c.label).join(', ')}.${tooEarlyNotice((r.result ?? []) as { name: string; tooEarly?: number; closed?: number }[])}` } : { t: r.error, err: true })
       if (r.ok) { setKind(''); router.refresh() }
     })
   }

@@ -11,7 +11,7 @@ import type { SessionUser } from '../auth.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { editQuarterCalendar } from '../curriculum/quarter-calendar.ts'
-import { approvedTooEarly, classSchedule, moveUnopenedSession, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
+import { approvedTooEarly, classSchedule, confirmUnopened, holdPreparedDays, moveUnopenedSession, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
 import { scheduleInput } from '../bell-work/schedule.ts'
 import {
   KIND_LABEL, applyChanges, bellKindFor, instructionalDays, isClosure, nextDaysOff, sameException, validDay, validateChanges,
@@ -164,7 +164,7 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
   }
   const digest = createHash('sha256').update(JSON.stringify([user.id, today, before, after, semesterChanges, ownedSemesters, pacing.map(p => [p.quarterId, p.start, p.end, p.daysOff, p.token]), bell])).digest('hex')
 
-  const tooEarly: { name: string; tooEarly: number }[] = [] // approved student times that now end before Bell Work opens
+  const tooEarly: { name: string; tooEarly: number; closed: number }[] = [] // approved student times that no longer fit the new opening
   if (apply) {
     if (token !== digest) throw new GameError('The calendar or lesson plans changed since your preview. Preview again before saving.')
     for (const day of changedDays) {
@@ -176,6 +176,8 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
       if (p.plans > 0) await editQuarterCalendar(q, user, { id: p.quarterId, start: p.start, end: p.end, daysOff: p.daysOff, apply: true, token: p.token! })
       else await q.query(`update curriculum_quarters set starts_on = $2, ends_on = $3, days_off = $4::jsonb, updated_at = now() where id = $1 and owner_id = $5`, [p.quarterId, p.start, p.end, JSON.stringify(p.daysOff), user.id])
     }
+    // All days and classes are held before the first one moves (school-day.ts), and checked again as the last step.
+    const held = bell.length && hasBell ? await holdPreparedDays(q, bell.flatMap(b => b.classes.filter(c => c.apply).map(c => c.id)), changedDays) : []
     for (const b of bell) {
       const kinds = new Map<string, string[]>()
       for (const c of b.classes.filter(c => c.apply && c.bellKind)) kinds.set(c.bellKind!, [...(kinds.get(c.bellKind!) ?? []), c.id])
@@ -185,8 +187,8 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
         const next = scheduleInput.parse({ ...cfg, overrides: { ...cfg.overrides, [b.day]: c.custom } })
         await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()', [c.id, JSON.stringify(next), user.id])
         await moveUnopenedSession(q, user, c.id, next, b.day)
-        const [session] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [c.id, b.day]), n = session ? await approvedTooEarly(q, session.id) : 0
-        if (n) tooEarly.push({ name: c.name, tooEarly: n })
+        const [session] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [c.id, b.day]), n = session ? await approvedTooEarly(q, session.id) : null
+        if (n?.tooEarly) tooEarly.push({ name: c.name, ...n })
         await audit(q, user.id, 'bell.school-day', 'classroom', c.id, { day: b.day, kind: 'custom', type: c.custom })
       }
     }
@@ -196,6 +198,7 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
       else await q.query(`insert into academic_semesters(owner_id, name, starts_on, ends_on) values ($1,$2,$3,$4)`, [user.id, s.name, s.start, s.end])
     }
     await audit(q, user.id, 'calendar.exceptions', 'app_user', user.id, { ...summary, days: changedDays, quarters: pacing.map(p => p.quarterId), semesters: semesterChanges.length })
+    await confirmUnopened(q, held)
   }
   return { token: digest, today, summary, pacing, bell, semesters: semesterChanges.length, tooEarly }
 }

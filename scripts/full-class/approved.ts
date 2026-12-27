@@ -58,6 +58,9 @@ try {
   await setToday('automatic'); check('standard again: the approved time stays, the others return to 9:18 / 10:00', await times(0) === '10:43/11:10' && await times(1) === '09:18/10:00', [await times(0), await times(1)])
   await approve('Cleo', '09:18', '10:00'); const told = await setToday('delay'); await t.screenshot({ path: `${out}/approved-too-early-${engine}.png` })
   check('an approved time equal to the standard one is also kept, and the teacher is told it now ends too early', await times(2) === '09:18/10:00' && /now end before Bell Work opens: 1 in /.test(told), told)
+  await setToday('automatic'); await approve('Cleo', '09:18', '11:00'); const later = await setToday('delay'); await t.screenshot({ path: `${out}/approved-late-only-${engine}.png` })
+  check('only the on-time deadline is over: the teacher is told the student can still submit, but late', /on-time deadlines that now pass before Bell Work opens: 1 in .*can still submit/.test(later) && !/cannot submit/.test(later) && /cannot submit/.test(told), later)
+  await setToday('automatic'); await approve('Cleo', '09:18', '10:00')
   await setToday('automatic'); check('and nothing was lost afterwards', [await times(0), await times(1), await times(2)].join(' ') === '10:43/11:10 09:18/10:00 09:18/10:00')
 
   console.log('\nStudent iPads')
