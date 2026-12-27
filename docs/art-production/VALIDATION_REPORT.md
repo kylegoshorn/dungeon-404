@@ -107,7 +107,7 @@
 | Slime Pit (wide) | PASS | Waiting for Kyle | `62e464652a89a160edd4ce7ce6f3be06943adeb7cabc0f32253d664beea350db` |
 | Forbidden Library (wide) | PASS | Waiting for Kyle | `65c9ad83f7555a7f1d2bd84d8095029ca1026bdd4847ce893ec97bb798917b02` |
 | Game Show Stage (wide) | PASS | Waiting for Kyle | `dbab267e118221bcc53eb4629e22f1ee6edc052c63d169923acc74bef75f6b09` |
-| Dungeon Blueprint (wide) | PASS | Waiting for Kyle | `2c8ebd20c5c215b9bac44d10c6e1ff29daf5eb2d1d82037a85d1846bdc6bafaf` |
+| Dungeon Blueprint (wide) | PASS | Waiting for Kyle | `2ab3b111cadd7fc3a1d44b6aa1a9e3f16cbcebea2264cdbc68a5a7312c8e09b1` |
 <!-- end of the written part -->
 
 ---

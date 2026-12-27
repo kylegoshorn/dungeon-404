@@ -6,9 +6,9 @@ Branch `feature/premium-art-production-marathon`, continued from the release can
 
 **All 40 fitted paintings are painted and passed the importer.** Three are approved.
 
-**All 30 large season paintings are finished and passed the importer.** They stay hidden, and no season is switched on.
+**All 30 large season paintings, five wide season scenes and twelve wide backgrounds are finished and passed the importer.** The seasons stay hidden, and none is switched on. The game cannot show wide backgrounds yet; that needs a small change to the character page, which is not part of this branch.
 
-**Waiting for Kyle:** batches 1 to 5 of the fitted paintings, the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), nine rebuilt treasures, the last five priority repaints and the season paintings. The list with all links stands at the top of the report. Nothing new is ever approved by a script.
+**Waiting for Kyle:** batches 1 to 5 of the fitted paintings, the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), nine rebuilt treasures, the last five priority repaints, the season paintings and the wide backgrounds. The list with all links stands at the top of the report. Nothing new is ever approved by a script.
 
 | What | Where |
 |---|---|

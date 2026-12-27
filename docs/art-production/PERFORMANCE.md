@@ -50,6 +50,7 @@ All 454 pictures are WebP and take 20.2 MB together. Nobody downloads the whole 
 | Fitted capes: cape layer only, the portrait stays | 8 | 45 KB | 39 KB | 50 KB | Added to the portrait |
 | Small copies of one fitted painting | 40 | 31 KB | 17 KB | 43 KB | |
 | Large season paintings (hidden) | 30 | 89 KB | 38 KB | 180 KB | The small designs weigh 41 KB on average |
+| Wide scenes and backgrounds (not used by the game yet) | 17 | 125 KB | 82 KB | 161 KB | The square ones weigh 20 to 41 KB |
 | Collectible proposals | 45 | 63 KB | 25 KB | 102 KB | Today 58 KB, because the five auras get lighter |
 
 No fitted or season painting goes over the limit that the importer sets for its kind.

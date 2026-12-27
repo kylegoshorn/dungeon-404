@@ -126,7 +126,7 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | bg-slime-pit-wide<br>`bg-slime-pit-wide` | Waiting for Kyle | Genuine painting | bg-slime-pit-wide.webp: 1536 x 1024, 107.8 KB | `293b731f203d` |
 | bg-forbidden-library-wide<br>`bg-forbidden-library-wide` | Waiting for Kyle | Genuine painting | bg-forbidden-library-wide.webp: 1536 x 1024, 135.5 KB | `bd9235ca664b` |
 | bg-game-show-stage-wide<br>`bg-game-show-stage-wide` | Waiting for Kyle | Genuine painting | bg-game-show-stage-wide.webp: 1536 x 1024, 125.9 KB | `2db5bc493f78` |
-| bg-blueprint-wide<br>`bg-blueprint-wide` | Waiting for Kyle | Genuine painting | bg-blueprint-wide.webp: 1536 x 1024, 102.9 KB | `c846d27a33f4` |
+| bg-blueprint-wide<br>`bg-blueprint-wide` | Waiting for Kyle | Genuine painting | bg-blueprint-wide.webp: 1536 x 1024, 102.9 KB | `e176e4fd0def` |
 
 ## Seasonal artwork
 

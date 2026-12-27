@@ -12,8 +12,9 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 | **3. Slime boy's approved Viking helmet:** a narrow strip of the old cap shows under the rim. Leave it or remove it? | [Batch 0](batches/0-viking-boys.jpg) |
 | **4. Nine treasures, built again** | [Six of high rarity](boards/items-six-rebuilt.jpg) · [Three everyday ones](boards/items-three-everyday.jpg) |
 | **5. The last five priority repaints** | [items-priority-last-five.jpg](boards/items-priority-last-five.jpg) |
-| **6. The 30 large season paintings** | Section "Seasons" below |
-| 7. Items moved closer, clean portraits, lighter auras | [Moved closer](boards/items-move-closer.jpg) · [Portraits](boards/portraits-clean.jpg) · [Auras](boards/auras-lighter.jpg) |
+| **6. The 30 large season paintings and 5 wide season scenes** | Section "Seasons" below |
+| **7. Twelve wide backgrounds** | [backgrounds-wide.jpg](boards/backgrounds-wide.jpg) |
+| 8. Items moved closer, clean portraits, lighter auras | [Moved closer](boards/items-move-closer.jpg) · [Portraits](boards/portraits-clean.jpg) · [Auras](boards/auras-lighter.jpg) |
 
 **Approved by Kyle on December 26, by eye:** the Viking helmet for the Robot, Raccoonfolk and Slime boys, and the repaints of the Bow Tie, the Cape of the Overachiever, the Gavel and the Pocket Rocket. An approval allows no merge, no deployment and no step into the game.
 
@@ -22,11 +23,11 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 
 | Kind | What it is |
 |---|---|
-| **Genuine paintings** | Fitted equipment and rebuilt collectibles: made as a 3D object first, then painted. Seasonal pictures: large final versions, painted over the small approved designs |
+| **Genuine paintings** | Fitted equipment and rebuilt collectibles: made as a 3D object first, then painted. Seasonal pictures: large final versions, painted over the small approved designs. Wide scenes: the approved square picture in the middle, both sides newly painted |
 | **Corrections of existing pictures** | 17 items moved closer, 2 portraits without a haze, 5 lighter auras. The same painting as today |
 | **Concepts** | 7 loot moments and 5 season boards, made from existing artwork. Ideas, not finished art |
 | **Showcases** | 64 characters: 8 body families, boy and girl, 4 rarities. Existing items, plus the painted helmets |
-| **Prepared, not painted** | Guide, mask, reference and prompt are ready. Listed as "Unfinished" |
+| **Left as they are** | 22 collectibles whose picture today is good. Listed as "Unfinished" |
 
 ## Fitted paintings
 Each hat is built once as a 3D object, then fitted, tilted and lit for each head. Capes are draped the same way around each body. An image model paints over it together with the hair, fur or slime around the edge. Every pixel outside the repaint area comes from the original portrait. No inventory picture is pasted.
@@ -90,6 +91,11 @@ Each board has palette, materials, light, signature piece, companion, background
 
 The pieces on the boards are the approved small designs (384 to 448 pixels). All 30 large paintings are finished and passed the importer. They stay hidden, and no season is switched on. **Shape and outline come from the approved design, the surface from the new painting.** Where the painter had broken a detail, such as eyes, dial marks or a flame, the design's own drawing was put back.
 
+## Wide backgrounds (optional)
+[All twelve](boards/backgrounds-wide.jpg) beside today's square ones, 1536 x 1024, 82 to 161 KB each. The middle keeps the approved picture and stays calm, so a character can stand there. Both sides are newly painted. They were painted at 1248 x 832 and enlarged by about a quarter.
+
+**The game cannot show them yet.** It uses the square backgrounds. A wide one needs a small change to the character page, which is not part of this branch. The square ones stay as they are.
+
 ## Loot moments (ideas)
 [All seven](boards/loot-moments.jpg): chest opening, common, rare, epic and legendary discovery, collection completed, newly equipped. The real opening is unchanged. Each idea lasts no longer than today's animation, keeps the Skip button, and stands still under Reduced Motion.
 
@@ -101,7 +107,7 @@ The pieces on the boards are the approved small designs (384 to 448 pixels). All
 - **One real fault was found and fixed:** a page rule would have squeezed every worn piece by 6 % on the student pages, so painted helmets would have floated. It is one CSS rule in `src/components/character-stage.css` and **the only change to the website**.
 
 ## How the pictures were made, and what it costs
-| Way | State on December 26 |
+| Way | State |
 |---|---|
 | **Image model on Claude's own computer** (SDXL base 1.0 and Blender) | **Used for everything here. Free, no usage limit.** Slow: 2 to 9 minutes for each painting, plus the 3D render |
 | Higgsfield | Connected, free plan, 0.25 credits left. One picture costs 1 to 2 credits. **Not used.** Its free trial needs a card and renews by itself, so it was not started |
@@ -111,7 +117,9 @@ The pieces on the boards are the approved small designs (384 to 448 pixels). All
 The scripts and prompts are in `scripts/premium/paint`. SDXL is published under the CreativeML Open RAIL++-M license, which allows use of the pictures. The license text was not read again for this project.
 
 ## Remaining
-The numbers are in the [inventory](../art-production/INVENTORY.md), column "Unfinished": lower-priority collectibles that stay as they are, and wide backgrounds (optional). Nothing of it is needed for January 5.
+**Every planned picture has been painted or looked at.** The [inventory](../art-production/INVENTORY.md) calls 22 collectibles "Unfinished": 17 are already well painted and were left as they are, 5 were painted once, but today's picture is better. Nothing of it is needed for January 5.
+
+What is left is Kyle's decision on each picture, and after that the step into the game, only when Kyle asks for it.
 
 Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
 
