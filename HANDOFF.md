@@ -1,35 +1,37 @@
 # Artwork marathon — handoff (December 27, 2026)
 
-Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Artwork and presentation only. Not merged, not deployed, no migration, no season switched on, no credits spent.** The January 5 launch does not depend on it, and the Bell Work timing correction below is unchanged.
+Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Artwork and presentation only. Not merged, not deployed, no migration, no season switched on, no credits spent. The January 5 launch does not depend on it.**
 
-**Kyle approved seven designs by eye on December 26:** the Viking helmet for the Robot, Raccoonfolk and Slime boys, and the repaints of the Bow Tie, the Cape of the Overachiever, the Gavel and the Pocket Rocket. The approvals are recorded in `art-production/decisions.json`. **They allow no merge, no deployment and no step into the game.**
+**State: all artwork is painted, 130 pictures are approved by Kyle, 2 corrected ones wait.** An approval is about the picture only. **Nothing is in the game.**
 
-**All 40 fitted paintings are painted and passed the importer.** Three are approved.
+**Kyle decides now:**
+1. The corrected Pirate Hat of the Robot boy (antenna whole, in front of the brim).
+2. The corrected Viking helmet of the Slime boy (no strip of the old cap). The version approved on December 26 is kept in `art-production/backups`.
 
-**All 30 large season paintings, five wide season scenes and twelve wide backgrounds are finished and passed the importer.** The seasons stay hidden, and none is switched on. The game cannot show wide backgrounds yet; that needs a small change to the character page, which is not part of this branch.
-
-**Waiting for Kyle:** batches 1 to 5 of the fitted paintings, the four corrections (Human Viking helmet, Thinking Cap, Flag of Floor Nine, Scarf of Infinite Length), nine rebuilt treasures, the last five priority repaints, the season paintings and the wide backgrounds. The list with all links stands at the top of the report. Nothing new is ever approved by a script.
+**Then, only when Kyle asks for it:** the steps of the integration plan. Recommended order: C (portraits, auras), A (collectibles), B (fitted hats and capes). Each is one commit and can be taken back alone.
 
 | What | Where |
 |---|---|
-| **All artwork with its state: approved, pending, rejected, unfinished** | `docs/art-production/INVENTORY.md` |
-| **Results, open decisions, remaining work** | `docs/art-marathon/REPORT.md` |
-| The four corrections, before and after | `docs/art-marathon/corrections/` |
-| Fitted paintings, one board for each batch | `docs/art-marathon/batches/` |
-| Season paintings beside their designs | `docs/art-marathon/seasons/` |
-| Showcases, season boards, loot ideas | `docs/art-marathon/boards/` |
-| Review of all 177 collectibles, with proposals | `docs/art-production/AUDIT.md`, `art-production/proposals/` |
+| **Results and open decisions** | `docs/art-marathon/REPORT.md` |
+| **Combined equipment, real student pages, CSS rule** | `docs/art-marathon/ACCEPTANCE.md` |
+| **Performance** | `docs/art-marathon/PERFORMANCE.md` |
+| **Integration plan, not carried out** | `docs/art-marathon/INTEGRATION_PLAN.md`, every file in `art-production/integration-plan.json` |
+| The two corrections, before and after | `docs/art-marathon/corrections/final-two.jpg` |
+| All artwork with its state | `docs/art-production/INVENTORY.md` |
 | Numbers and SHA-256 of the paintings | `docs/art-production/VALIDATION_REPORT.md` |
-| iPad review | `docs/art-production/PERFORMANCE.md` |
+| Independent review | `docs/art-marathon/GEMINI_REVIEW_PACKAGE.md` |
 | Decide with buttons, on the Mac | `npm run art:center`, tab "Review boards" (`docs/art-production/ART_CENTER.md`) |
 | How the paintings are made | `scripts/premium/paint/README.md` |
-| Independent review | `docs/art-marathon/GEMINI_REVIEW_PACKAGE.md` |
 
-**One change to the website itself:** a CSS rule in `src/components/character-stage.css`. Without it, painted helmets would have floated above the head on the student pages. Checked again on 192 characters without equipment: not one pixel changes (`scripts/premium/stage-rule-check.cjs`).
+**One change to the website itself:** a CSS rule in `src/components/character-stage.css`. Without it, painted hats and capes would sit in the wrong place on the student pages. On 28 student pages and 29 teacher pages nothing else moves.
 
-**To put an approved painting into the game (only when Kyle asks for that step):** `python3 scripts/premium/equip-import.py approve <name> --by Kyle`, then `integrate`, then the tests in `docs/art-production/FIRST_PAINTING.md`.
+**Tests, December 27:** 734 with real PostgreSQL: 703 pass, 1 failed, 22 skipped, 8 to-do (six of them need a physical iPad). The failed one measures sign-in speed and ran while other checks used the same computer. Repeated alone three times, it passes. TypeScript, lint, production build and all 34 artwork tests are clean. Details: `docs/art-marathon/REPORT.md`, section "Tests".
 
-**To pack the artwork for someone:** `python3 scripts/premium/artwork-zip.py <folder with the delivered PNG files> <output folder> <date>`.
+**Known, and not changed, because it would touch a classroom page:**
+- With the iPad sideways, My Crawler cuts off the tip of three slime hats (up to 25 pixels). One line of page spacing solves it. Kyle decides.
+- Leaderboards have no portraits, so there is nothing to replace there.
+
+**Saved now:** the 12 wide backgrounds and the earlier versions of the two corrected pictures were hidden by `.gitignore` and existed only on the working computer. They are on the branch since December 27.
 
 **After every import:** `python3 scripts/premium/inventory.py` and `python3 scripts/premium/validation-report.py` write the lists again. The second one also compares every prepared file with its stored checksum.
 

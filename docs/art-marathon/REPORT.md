@@ -7,16 +7,31 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 ## Kyle decides
 | Decision | Where to look |
 |---|---|
-| **1. Fitted paintings, batch by batch** | [Batch 1: Viking helmets for the girls, crowns](batches/1-viking-girls-and-crowns.jpg) · [Batch 2: capes](batches/2-capes.jpg) · [Batch 3: wizard and top hats](batches/3-wizard-and-top-hats.jpg) · [Batch 4: pirate hats and propeller crowns](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5: Thinking Cap](batches/5-thinking-caps.jpg) |
-| **2. The four corrections** | [Human helmet](corrections/human-helmet.jpg) · [Thinking Cap, Flag, Scarf](corrections/collectibles.jpg) |
-| **3. Slime boy's approved Viking helmet:** a narrow strip of the old cap shows under the rim. Leave it or remove it? | [Batch 0](batches/0-viking-boys.jpg) |
-| **4. Nine treasures, built again** | [Six of high rarity](boards/items-six-rebuilt.jpg) · [Three everyday ones](boards/items-three-everyday.jpg) |
-| **5. The last five priority repaints** | [items-priority-last-five.jpg](boards/items-priority-last-five.jpg) |
-| **6. The 30 large season paintings and 5 wide season scenes** | Section "Seasons" below |
-| **7. Twelve wide backgrounds** | [backgrounds-wide.jpg](boards/backgrounds-wide.jpg) |
-| 8. Items moved closer, clean portraits, lighter auras | [Moved closer](boards/items-move-closer.jpg) · [Portraits](boards/portraits-clean.jpg) · [Auras](boards/auras-lighter.jpg) |
+| **1. Robot boy's Pirate Hat, corrected:** the antenna is whole and stands in front of the brim | [Both corrections](corrections/final-two.jpg) |
+| **2. Slime boy's Viking helmet, corrected:** the strip of the old cap is gone. The version approved on December 26 is kept in `art-production/backups` | [Both corrections](corrections/final-two.jpg) |
 
-**Approved by Kyle on December 26, by eye:** the Viking helmet for the Robot, Raccoonfolk and Slime boys, and the repaints of the Bow Tie, the Cape of the Overachiever, the Gavel and the Pocket Rocket. An approval allows no merge, no deployment and no step into the game.
+Later, only when Kyle wants to go on: which step of the [integration plan](INTEGRATION_PLAN.md) comes first, and whether the student page gets 30 pixels more room above the character ([why](ACCEPTANCE.md#2-the-real-student-pages)).
+
+## Approved
+**130 pictures: 6 from December 26 and 124 from December 27.** On December 26 Kyle approved seven; one of them, the Slime Viking helmet, now waits again because its strip was removed. The counts match Kyle's list, with no difference. All decisions with date and wording are in `art-production/decisions.json` and `status.json`.
+
+| Group | Approved | Approved |
+|---|---:|---:|
+| Fitted hats and capes | 38 | 2 |
+| Repainted collectibles | 21 | 0 |
+| Items cut closer, clean portraits, lighter auras | 24 | 0 |
+| Season paintings and wide season scenes (hidden) | 35 | 0 |
+| Wide backgrounds (the game cannot show them yet) | 12 | 0 |
+| **All** | **130** | **2** |
+
+**An approval is about the picture only.** It allows no step into the game, no merge and no deployment.
+
+## Checked together, ready for a decision
+| Document | In short |
+|---|---|
+| [Combined equipment, student pages, CSS rule](ACCEPTANCE.md) | 12 boards, 6 fictional students, 3 browsers, no fault in the artwork. One finding on a student page |
+| [Performance](PERFORMANCE.md) | Pages stay as light as today. Not tested on a physical iPad |
+| [Integration plan](INTEGRATION_PLAN.md) | Five separate steps, each can be taken back. Rehearsed in a throwaway clone, **not carried out** |
 
 ## What is what
 **Every picture with its state, size and checksum: [../art-production/INVENTORY.md](../art-production/INVENTORY.md).** It is written by a script, so its numbers are always the current ones: approved, waiting, rejected, unfinished.
@@ -32,7 +47,9 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 ## Fitted paintings
 Each hat is built once as a 3D object, then fitted, tilted and lit for each head. Capes are draped the same way around each body. An image model paints over it together with the hair, fur or slime around the edge. Every pixel outside the repaint area comes from the original portrait. No inventory picture is pasted.
 
-**All 40 are painted and passed the importer.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
+**All 40 are painted and passed the importer. 38 are approved, 2 corrected ones wait for Kyle.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
+
+[Batch 1](batches/1-viking-girls-and-crowns.jpg) · [Batch 2](batches/2-capes.jpg) · [Batch 3](batches/3-wizard-and-top-hats.jpg) · [Batch 4](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5](batches/5-thinking-caps.jpg). **Boards 0 and 4 show the Slime Viking helmet and the Robot pirate hat as they were before the last correction.** The corrected ones are on [this board](corrections/final-two.jpg).
 
 [Batch 0: the four Viking helmets](batches/0-viking-boys.jpg). The human helmet was made again after Kyle's review: lower on the head, with the hair pressed out under the rim.
 
@@ -66,17 +83,17 @@ The main finding: **rarity does not show in the craft.** A mythic hat has less s
 | Cape of the Overachiever (epic) | Heavy gold cloth, sculpted clasps, a gem | Approved |
 | Gavel of the Conditional Committee (epic) | Turned dark wood, gold band, a gem in the head | Approved |
 | Pocket Rocket of Rapid Progress (legendary) | Enamel, brass ribs, painted flame | Approved |
-| The Original Thinking Cap (mythic) | Midnight blue velvet, sculpted stars, a living bulb | Corrected, waiting |
-| Flag of Floor Nine (epic) | Corrected after the first review | Corrected, waiting |
-| Scarf of Infinite Length (legendary) | Corrected after the first review | Corrected, waiting |
-| Laptop of Zero Pending Updates (legendary) | Ivory and gold case, lit keys, a floating check mark | Waiting |
-| Coffee Mug of Absolutely No Coffee (uncommon) | Dripping glaze on raw clay, the joke as an enamel badge | Waiting |
-| Official Department of Redundancy Badge (uncommon) | Rayed red enamel, struck gold frame, two stars on purpose | Waiting |
-| Gold Star of Excellent Work (uncommon) | Pressed foil with fine rays | Waiting |
-| Top Hat of Corporate Formality (uncommon) | Cleaner silk and band. **The smallest change of all: keeping today's picture is fine too** | Waiting |
+| The Original Thinking Cap (mythic) | Midnight blue velvet, sculpted stars, a living bulb | Approved |
+| Flag of Floor Nine (epic) | Corrected after the first review | Approved |
+| Scarf of Infinite Length (legendary) | Corrected after the first review | Approved |
+| Laptop of Zero Pending Updates (legendary) | Ivory and gold case, lit keys, a floating check mark | Approved |
+| Coffee Mug of Absolutely No Coffee (uncommon) | Dripping glaze on raw clay, the joke as an enamel badge | Approved |
+| Official Department of Redundancy Badge (uncommon) | Rayed red enamel, struck gold frame, two stars on purpose | Approved |
+| Gold Star of Excellent Work (uncommon) | Pressed foil with fine rays | Approved |
+| Top Hat of Corporate Formality (uncommon) | Cleaner silk and band. The smallest change of all | Approved |
 
 **Improve later, 31 pictures.** A light repaint seldom improves a picture that is already well painted. A new 3D build does.
-- **Nine were built again and wait for Kyle:** [six of high rarity](boards/items-six-rebuilt.jpg) (The Golden Lanyard, Executive Mahogany, Game Show Lights, Toaster of Prophecy, Legendary Pencil of Finding, Propeller Crown of Ascension) and [three everyday ones](boards/items-three-everyday.jpg) (Monocle of Sudden Sophistication, Lanyard of Visitor Access, Rubber Band of Elastic Deadlines). The rubber band is the smallest step of the nine.
+- **Nine were built again, all approved:** [six of high rarity](boards/items-six-rebuilt.jpg) (The Golden Lanyard, Executive Mahogany, Game Show Lights, Toaster of Prophecy, Legendary Pencil of Finding, Propeller Crown of Ascension) and [three everyday ones](boards/items-three-everyday.jpg) (Monocle of Sudden Sophistication, Lanyard of Visitor Access, Rubber Band of Elastic Deadlines). The rubber band is the smallest step of the nine.
 - **Five were painted and not proposed,** because today's picture is better. The reasons are in the inventory.
 - **Seventeen were looked at again and left as they are.** They are already well painted.
 
@@ -85,7 +102,7 @@ The main finding: **rarity does not show in the craft.** A mythic hat has less s
 
 Each board has palette, materials, light, signature piece, companion, background, aura, platform and the notes for wearing the pieces. The prompts are in the Center and in [../art-production/seasons](../art-production/seasons).
 
-**Large paintings, for your yes or no** (six per season, each beside its small design): [Forgotten Infrastructure](seasons/forgotten-infrastructure.jpg) · [Neon Awakening](seasons/neon-awakening.jpg) · [Frozen Firewall](seasons/frozen-firewall.jpg) · [Rise of the Forge](seasons/rise-of-the-forge.jpg) · [Beyond the Dungeon](seasons/beyond-the-dungeon.jpg). A yes covers the pictures only; it does not switch a season on.
+**Large paintings, approved** (six per season, each beside its small design): [Forgotten Infrastructure](seasons/forgotten-infrastructure.jpg) · [Neon Awakening](seasons/neon-awakening.jpg) · [Frozen Firewall](seasons/frozen-firewall.jpg) · [Rise of the Forge](seasons/rise-of-the-forge.jpg) · [Beyond the Dungeon](seasons/beyond-the-dungeon.jpg). The approval covers the pictures only; it does not switch a season on.
 
 **One wide scene for each season:** [all five](seasons/wide-scenes.jpg), 1536 x 1024. The middle keeps the approved square design, both sides are newly painted. The game shows square backgrounds only, so a wide one needs a small change to the character page first. That change is not part of this branch.
 
@@ -100,7 +117,7 @@ The pieces on the boards are the approved small designs (384 to 448 pixels). All
 [All seven](boards/loot-moments.jpg): chest opening, common, rare, epic and legendary discovery, collection completed, newly equipped. The real opening is unchanged. Each idea lasts no longer than today's animation, keeps the Skip button, and stands still under Reduced Motion.
 
 ## iPad
-[Full review](../art-production/PERFORMANCE.md). Measured on a Linux computer, not on a physical iPad.
+[Final measurements](PERFORMANCE.md) · [Earlier review](../art-production/PERFORMANCE.md). Measured on a Linux computer, not on a physical iPad.
 - A painted helmet costs 70 to 126 KB in total, instead of the portrait. The inventory lists every file size.
 - The five auras weigh twice what they need. Lighter copies are ready.
 - Two portraits have a visible haze behind the head. Clean copies are ready.
@@ -119,17 +136,32 @@ The scripts and prompts are in `scripts/premium/paint`. SDXL is published under 
 ## Remaining
 **Every planned picture has been painted or looked at.** The [inventory](../art-production/INVENTORY.md) calls 22 collectibles "Unfinished": 17 are already well painted and were left as they are, 5 were painted once, but today's picture is better. Nothing of it is needed for January 5.
 
-What is left is Kyle's decision on each picture, and after that the step into the game, only when Kyle asks for it.
+What is left is Kyle's decision on the two corrected paintings, and after that the steps of the [integration plan](INTEGRATION_PLAN.md), only when Kyle asks for them.
 
 Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
 
 ## Tests
-Final full run: December 27, 2026, with all paintings in place. After it, only one background was imported again, and the first line was run once more.
+Final run: December 27, 2026, on the files of this version. Local throwaway PostgreSQL 16, fictional data only, no hosted database.
 
 | Check | Result |
 |---|---|
-| Importer, queue, compatibility, boards, collections | 34 of 34 pass |
+| Whole test suite with real PostgreSQL | 734 tests: 703 pass, **1 failed**, 22 skipped, 8 to-do |
+| The failed one, repeated on a quiet computer | **Passes.** See below |
+| Artwork tests: importer, queue, compatibility, boards, collections | 34 of 34 pass, none skipped |
+| The same 34 after each step of the integration rehearsal | 34 of 34, three times |
 | TypeScript | No errors |
-| Lint | No new findings |
-| Whole test suite with the built-in test database | 734 tests: 651 pass, 0 fail, 75 skipped (most need a real PostgreSQL server; nothing in the database changed), 8 to-do |
+| Lint | No new findings (216 older ones are known and listed) |
 | Production build | Passes |
+| Character boards in Chromium, WebKit 26.6 and 18.4 | 0 problems, 12 boards in each |
+| Student pages in the same three browsers, upright and sideways | 0 problems, 207 checks each time |
+| CSS rule, 57 pages, same browsers and directions | Only fitted pieces move |
+
+**The failed test** measures whether sign-ins hold up the server: at most 150 milliseconds, and it took 221. TypeScript and lint were running on the same computer at that moment. Repeated alone three times, it took 0, 4 and 0 milliseconds, and all 39 tests of that file passed each time. The earlier full run of the same day had no failure (704 pass). Nothing on this branch touches sign-in.
+
+**Skipped, so not proven here:** 22 speed measurements for sign-in, which run only when asked for (`AUTH_BENCH=1`).
+
+**8 to-do, still open and older than this branch:** six checks on a physical iPad (sign-in keyboard, readability and rotation, going offline, character and inventory, VoiceOver, the teacher's computer) and two on a hosted test copy (schedule changes, Canvas export). Nobody has done them here.
+
+**Not possible here:** a physical iPad, the school's Wi-Fi, the hosted website.
+
+Test records: folder `evidence` in the review package.

@@ -1,4 +1,4 @@
-/** Six fictional students, one per rarity, and two who own nearly everything, dressed through the game's own equip function; for scripts/qa/student-looks.sh. Local only; runs after
+/** Six fictional students, one per rarity, and two who own nearly everything, dressed through the game's own equip function; for scripts/qa/student-looks-browser.mjs. Local only; runs after
  *  seed-morning-fixtures.ts, seed-teach-live.ts, seed-rpg.ts and seed-premium.ts (QA_PREMIUM=extras).
  *  In this temporary database (and nowhere else) box n always holds rarity n, so every rarity's reveal can be photographed. */
 import {readFileSync,writeFileSync} from 'node:fs'

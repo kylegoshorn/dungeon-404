@@ -14,11 +14,11 @@ for q, e in status.items():
     g = ('1-fitted-paintings', st) if j['type'] == 'equipped' else ('3-seasons-hidden', j['season']) if j.get('season') else ('4-wide-backgrounds',); put(p, *g, q + '.png'); n[g[0]] = n.get(g[0], 0) + 1
 for r in inv['rows']:
     if r['group'] in ('Collectible repaints',) and r['files']: put(os.path.join(W, 'proposals', r['files'][0]['file']), '2-collectible-repaints', 'approved' if r['state'] == 'approved' else 'waiting', r['files'][0]['file']); n['2-collectible-repaints'] = n.get('2-collectible-repaints', 0) + 1
-for a, b in (('batches', 'fitted'), ('corrections', 'corrections'), ('seasons', 'seasons')):
+for a, b in (('batches', 'fitted'), ('corrections', 'corrections'), ('seasons', 'seasons'), ('combined', 'worn-together')):
     for f in sorted(os.listdir(os.path.join(M, a))):
         if f.endswith('.jpg'): put(os.path.join(M, a, f), 'boards', b, f)
 for f in ('items-six-rebuilt', 'items-three-everyday', 'items-priority-last-five', 'items-improve-first', 'backgrounds-wide'): put(os.path.join(M, 'boards', f + '.jpg'), 'boards', 'collectibles' if f.startswith('items') else 'backgrounds', f + '.jpg')
-for f in ('docs/art-marathon/REPORT.md', 'docs/art-production/INVENTORY.md', 'docs/art-production/VALIDATION_REPORT.md'): put(os.path.join(ROOT, f), 'documents', os.path.basename(f))
+for f in ('docs/art-marathon/REPORT.md', 'docs/art-marathon/ACCEPTANCE.md', 'docs/art-marathon/PERFORMANCE.md', 'docs/art-marathon/INTEGRATION_PLAN.md', 'docs/art-production/INVENTORY.md', 'docs/art-production/VALIDATION_REPORT.md'): put(os.path.join(ROOT, f), 'documents', os.path.basename(f))
 c = inv['counts']; F = c['Fitted paintings']; R = c['Collectible repaints']
 open(os.path.join(D, 'START_HERE.md'), 'w').write(f"""# Dungeon 404: genuine artwork, {date}
 
@@ -31,7 +31,11 @@ Every picture here is newly painted. Nothing here is in the game, and nothing wa
 | 3-seasons-hidden: six items and one wide scene for each season, not switched on | {n['3-seasons-hidden']} | {c['Seasonal artwork']['approved']} | {c['Seasonal artwork']['pending']} |
 | 4-wide-backgrounds: optional, the game cannot show them yet | {n['4-wide-backgrounds']} | {c['Wide backgrounds (optional)']['approved']} | {c['Wide backgrounds (optional)']['pending']} |
 
-**Start with the folder `boards`.** It shows each new picture beside today's or beside its design.
+**Waiting for Kyle:** the two paintings in `1-fitted-paintings/waiting`. Before and after: `boards/corrections/final-two.jpg`. The boards for batches 0 and 4 show these two as they were before the correction.
+
+**Then look at the folder `boards`.** It shows each new picture beside today's or beside its design, and in `boards/worn-together` several pieces on one character.
+
+An approval is about the picture only. It allows no step into the game, no merge and no deployment.
 
 Not in this package, because they are not new paintings: 17 items moved closer, 2 portraits without a haze, 5 lighter auras, the showcases and the concept boards. They are in the review package.
 
