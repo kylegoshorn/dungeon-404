@@ -16,7 +16,7 @@
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
-**Unfinished** means: today's picture stays, and nothing is missing in the game. 4 of these repaints were painted, but today's picture is better. The reason stands in the list.
+**Unfinished** means: today's picture stays, and nothing is missing in the game. The 42 are: 17 collectibles that are already well painted and were left as they are, 4 that were painted once, but today's picture is better, 4 collectible ideas still open, 17 optional wide backgrounds with a guide and a prompt.
 
 ## Fitted paintings
 
@@ -85,30 +85,30 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Flag of Floor Nine (epic)<br>`item-flag-of-floor-nine` | Waiting for Kyle | Genuine painting | item-flag-of-floor-nine.webp: 768 x 768, 68.6 KB | `00df121c84f3` |
 | Game Show Lights (epic)<br>`frame-game-show-lights` | Waiting for Kyle | Genuine painting | frame-game-show-lights.webp: 512 x 512, 27.9 KB | `a491b4a1ebb2` |
 | Executive Mahogany (legendary)<br>`frame-executive-mahogany` | Waiting for Kyle | Genuine painting | frame-executive-mahogany.webp: 512 x 512, 30.9 KB | `b995efd2dfe0` |
-| Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Unfinished | Idea | – | – |
-| Party Hat of Scheduled Fun (common)<br>`item-party-hat-of-scheduled-fun` | Unfinished | Idea | – | – |
+| Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Party Hat of Scheduled Fun (common)<br>`item-party-hat-of-scheduled-fun` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Lanyard of Visitor Access (common)<br>`item-lanyard-of-visitor-access` | Unfinished | Idea | – | – |
 | Monocle of Sudden Sophistication (rare)<br>`item-monocle-of-sudden-sophistication` | Unfinished | Idea | – | – |
 | Gauntlets of Gentle Typing (epic)<br>`item-gauntlets-of-gentle-typing` | Unfinished | Tried once, today's picture is better: Better leather and copper, but the clasps become uneven and the glowing keys lose their light. | – | – |
-| Spoon of Unnecessary Power (rare)<br>`item-spoon-of-unnecessary-power` | Unfinished | Idea | – | – |
-| USB Cable of Incorrect Orientation (rare)<br>`item-usb-cable-of-incorrect-orientation` | Unfinished | Idea | – | – |
-| Clipboard of Perceived Authority (common)<br>`item-clipboard-of-perceived-authority` | Unfinished | Idea | – | – |
-| Phone of Unanswered Calls (common)<br>`item-phone-of-unanswered-calls` | Unfinished | Idea | – | – |
-| Paperclip of Infinite Uses (uncommon)<br>`item-paperclip-of-infinite-uses` | Unfinished | Idea | – | – |
+| Spoon of Unnecessary Power (rare)<br>`item-spoon-of-unnecessary-power` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| USB Cable of Incorrect Orientation (rare)<br>`item-usb-cable-of-incorrect-orientation` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Clipboard of Perceived Authority (common)<br>`item-clipboard-of-perceived-authority` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Phone of Unanswered Calls (common)<br>`item-phone-of-unanswered-calls` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Paperclip of Infinite Uses (uncommon)<br>`item-paperclip-of-infinite-uses` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Rubber Band of Elastic Deadlines (common)<br>`item-rubber-band-of-elastic-deadlines` | Unfinished | Idea | – | – |
 | Envelope of Good News (uncommon)<br>`item-envelope-of-good-news` | Unfinished | Idea | – | – |
 | The Sacred Chicken Nugget (mythic)<br>`item-the-sacred-chicken-nugget` | Unfinished | Tried once, today's picture is better: The pillow gets richer, but the nugget loses its crisp breading and reads as a lump of gold. | – | – |
-| Trophy of Adequate Performance (common)<br>`item-trophy-of-adequate-performance` | Unfinished | Idea | – | – |
-| Banana for Scale (common)<br>`item-banana-for-scale` | Unfinished | Idea | – | – |
+| Trophy of Adequate Performance (common)<br>`item-trophy-of-adequate-performance` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Banana for Scale (common)<br>`item-banana-for-scale` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | His Royal Starchness (legendary)<br>`comp-his-royal-starchness` | Unfinished | Tried once, today's picture is better: Slightly softer fur and volume. Too small a difference to be worth a change. | – | – |
-| The Suspiciously Intelligent Toaster (rare)<br>`comp-suspicious-toaster` | Unfinished | Idea | – | – |
-| Margaret, Goose of Business (rare)<br>`comp-briefcase-goose` | Unfinished | Idea | – | – |
-| Keys (uncommon)<br>`comp-floating-keyboard` | Unfinished | Idea | – | – |
-| Nugget Jr. (rare)<br>`comp-nugget-buddy` | Unfinished | Idea | – | – |
-| Box With a Plan (common)<br>`comp-ambitious-box` | Unfinished | Idea | – | – |
-| The Buffering Caterpillar (rare)<br>`comp-buffering-caterpillar` | Unfinished | Idea | – | – |
-| Dwayne the Pet Rock (common)<br>`comp-pet-rock` | Unfinished | Idea | – | – |
-| Circuit Trace (uncommon)<br>`frame-circuit-trace` | Unfinished | Idea | – | – |
+| The Suspiciously Intelligent Toaster (rare)<br>`comp-suspicious-toaster` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Margaret, Goose of Business (rare)<br>`comp-briefcase-goose` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Keys (uncommon)<br>`comp-floating-keyboard` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Nugget Jr. (rare)<br>`comp-nugget-buddy` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Box With a Plan (common)<br>`comp-ambitious-box` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| The Buffering Caterpillar (rare)<br>`comp-buffering-caterpillar` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Dwayne the Pet Rock (common)<br>`comp-pet-rock` | Unfinished | Looked at again and left as it is: already well painted | – | – |
+| Circuit Trace (uncommon)<br>`frame-circuit-trace` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Dungeon Blueprint (legendary)<br>`bg-blueprint` | Unfinished | Tried once, today's picture is better: Stronger light, but the upper windows and the fine grid are lost. It reads as neon, not as a drafted blueprint. | – | – |
 
 ## Wide backgrounds (optional)

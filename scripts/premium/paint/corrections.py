@@ -2,7 +2,7 @@
 import sys, os, importlib.util; import numpy as np, cv2
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('objcut',os.path.join(HERE,'object.py')); O=importlib.util.module_from_spec(sp); sp.loader.exec_module(O)
-NAME={'cap':'item-the-thinking-cap','cap2':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length','goldstar':'item-star-of-gold-sticker','badge':'item-official-redundancy-badge','laptop':'item-laptop-of-zero-updates','mug':'item-coffee-mug-of-absolutely-no-coffee','lanyard':'item-the-golden-lanyard','pencil':'item-legendary-pencil-of-finding','toaster':'item-toaster-of-prophecy','propcrown':'item-propeller-crown-of-ascension','mahogany':'frame-executive-mahogany','lights':'frame-game-show-lights'}
+NAME={'cap':'item-the-thinking-cap','cap2':'item-the-thinking-cap','flag':'item-flag-of-floor-nine','scarf':'item-scarf-of-infinite-length','goldstar':'item-star-of-gold-sticker','badge':'item-official-redundancy-badge','laptop':'item-laptop-of-zero-updates','mug':'item-coffee-mug-of-absolutely-no-coffee','lanyard':'item-the-golden-lanyard','pencil':'item-legendary-pencil-of-finding','toaster':'item-toaster-of-prophecy','propcrown':'item-propeller-crown-of-ascension','mahogany':'frame-executive-mahogany','lights':'frame-game-show-lights','monocle':'item-monocle-of-sudden-sophistication','envelope':'item-envelope-of-good-news','visitor':'item-lanyard-of-visitor-access','rubberband':'item-rubber-band-of-elastic-deadlines'}
 w,v=sys.argv[1:3]; R=os.path.join(HERE,'..','..','..','')
 d=np.asarray(Image.open(f'cor/{w}.design.png').convert('RGBA'),float); p=np.asarray(Image.open(f'cor/{w}-{v}.out.png').convert('RGB'),float); a=d[...,3:]/255; bg=np.array([43,37,64.])
 if w=='flag':  # the two small corner ornaments could be read as a letter: cloth from right beside them instead
@@ -29,7 +29,7 @@ if w=='cap2':  # the painted velvet ends a little inside the model's edge in pla
 def showlights(c):  # a purer red than the render gives (the lacquer mirrors grey light), then warm light around every bulb, as on today's frame
     red=cv2.GaussianBlur((np.clip((c[...,2]*1.45-c[...,1])/14,0,1)*np.clip((c[...,0]-c[...,1]*1.35)/18,0,1)).astype('float32'),(0,0),1.)[...,None]; l=np.clip(c[...,0:1]/255,0,1); pure=np.concatenate([np.interp(l,[0,.3,.55,.8,1],v) for v in ([0,98,176,226,250],[0,8,20,46,120],[0,10,24,40,100])],2); c=c*(1-red*.88)+pure*red*.88
     h=c.shape[0]/1024; b_=np.clip((c[...,1]-165)/50,0,1).astype('float32')*np.clip((c[...,0]-225)/20,0,1).astype('float32'); b_=cv2.morphologyEx(b_,cv2.MORPH_OPEN,np.ones((int(15*h),int(15*h)),'uint8')); gl=np.clip(cv2.GaussianBlur(b_,(0,0),13*h)*1.7+cv2.GaussianBlur(b_,(0,0),34*h)*1.2,0,.9)[...,None]*(1-b_[...,None]); return 255-(255-c)*(1-gl*np.array([.85,.56,.12]))
-CRISP={'laptop':.5,'mug':.3,'lanyard':.4,'pencil':.3,'toaster':.35,'propcrown':.35,'mahogany':.4,'lights':.4}   # how much of the clean model stays in the painting
+CRISP={'laptop':.5,'mug':.3,'lanyard':.4,'pencil':.3,'toaster':.35,'propcrown':.35,'mahogany':.4,'lights':.4,'monocle':.35,'envelope':.3,'visitor':.5,'rubberband':.3}   # how much of the clean model stays in the painting
 if w in CRISP: rgb=rgb*(1-CRISP[w])+d[...,:3]*CRISP[w]
 if w=='laptop': gl=cv2.GaussianBlur(np.clip((rgb[...,1]-rgb[...,0]-70)/60,0,1).astype('float32')*(np.mgrid[0:1024,0:1024][0]<560),(0,0),13)[...,None]*.42; rgb=255-(255-rgb)*(1-gl*np.array([.18,1,.45]))   # a calm glow around the check mark
 if w=='lights': rgb=showlights(rgb)
