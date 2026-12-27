@@ -30,6 +30,7 @@ def compose(kind, who):
     p = PID[who]; body = np.asarray(portrait(p), float); ba = body[..., 3] / 255; z = repaint(p, 'back'); inside = area(SPEC[p]['back'], 1); bk, fr = big(f'c_{kind}_{who}_back.png'), big(f'c_{kind}_{who}_front.png'); fr[..., 3] *= np.clip(inside * 1.6 - .3, 0, 1)
     if (kind, who) == ('violet', 'raccoon'): bk[:444, :440, 3] = 0   # the left collar point only peeked out behind the cheek fur as a speck
     if kind == 'gold': bk, fr = golden(bk, .04, 1, 5.5), golden(fr, .10, .90, 4.5)
+    if (kind, who) == ('gold', 'raccoon'): bk = lay(bk, np.dstack([np.full((1024, 1024), v, float) for v in (84, 46, 18)] + [poly([(297, 230), (320, 233), (344, 238), (346, 254), (328, 252), (299, 242)], .7) * 255]))   # the lining seen between the tips of the cheek fur
     over = np.minimum(poly(OVER[who]), np.clip(inside * 1.6 - .3, 0, 1)) if who in OVER else np.zeros((1024, 1024)); ov = bk.copy(); ov[..., 3] *= over; fa, oa = fr[..., 3] / 255, ov[..., 3] / 255
     keep = np.clip(ba - oa, 0, 1); r = lambda a, x, y: np.roll(a, (y, x), (0, 1))
     under = shade(bk, np.clip(blur(r(keep, 5, 7), 7) * .55 + blur(r(keep, 2, 3), 2.5) * .25, 0, .72)); ov = shade(ov, np.clip(blur(r(np.clip(keep - over, 0, 1), -4, 4), 4) * .6 + blur(r(fa, 0, 5), 4) * .45, 0, .65)); lit = shade(body, np.clip(blur(r(fa, 0, 4), 2.5) * .45 + blur(r(fa, 1, 9), 6) * .35, 0, .6) * np.clip(z, 0, 1) * (ba > .3))
