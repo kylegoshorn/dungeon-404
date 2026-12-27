@@ -2,9 +2,8 @@
 Usage: python scripts/premium/preview-copy.py <new folder outside the project> [--with-waiting]
   A  repainted and "moved closer" collectibles    B  fitted hats and capes    C  clean portraits, lighter auras
 Left out: wide backgrounds (the pages cannot show them) and everything seasonal. --with-waiting also puts in fitted pictures that passed the importer and still wait for a yes; the log names them."""
-import hashlib, importlib.util, json, os, re, shutil, subprocess, sys
-from PIL import Image
-ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); sha = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest() if os.path.isfile(f) else None
+import importlib.util, json, os, re, shutil, subprocess, sys
+ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 def main():
     if len(sys.argv) < 2 or sys.argv[1].startswith('-'): sys.exit(__doc__)
     to = os.path.realpath(sys.argv[1]); waiting = '--with-waiting' in sys.argv
@@ -14,19 +13,8 @@ def main():
     os.makedirs(to); head = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
     a = subprocess.Popen(['git', '-C', ROOT, 'archive', 'HEAD'], stdout=subprocess.PIPE); subprocess.run(['tar', '-x', '-C', to], stdin=a.stdout, check=True); assert a.wait() == 0
     subprocess.run(['cp', '-al' if os.stat(ROOT).st_dev == os.stat(to).st_dev else '-a', os.path.join(ROOT, 'node_modules'), to], check=True)
-    W, crawl, log = os.path.join(to, 'art-production'), os.path.join(to, 'public/art/crawl'), []; read = lambda f: json.load(open(os.path.join(W, f))); audit, said, status = read('audit.json'), read('decisions.json'), read('status.json'); new = []
-    for r in audit['items'] + audit.get('portraits', []):
-        p = r.get('proposal')
-        if not p or said.get(r['id'], {}).get('choice') != 'yes': continue
-        i, group = r['id'], 'C' if r['id'].startswith(('race-', 'aura-')) else 'A'; full, small = os.path.join(crawl, i + '.webp'), os.path.join(crawl, 't', i + '.webp'); row = dict(group=group, id=i, kind=p['kind'], before=sha(full)); shutil.copyfile(os.path.join(W, 'proposals', p['file']), full); row['after'] = sha(full)
-        # Small copies for grids, with the settings of scripts/premium/thumbs.py. A repaint that grows from 384 to 768 px gets its first one and is added to the list the app reads.
-        big = Image.open(full).convert('RGBA')
-        if os.path.isfile(small) or (big.width == big.height and big.width >= 700):
-            if not os.path.isfile(small): new.append(i)
-            row['small_before'] = sha(small); big.resize((384, round(384 * big.height / big.width)), Image.LANCZOS).save(small, quality=80, method=6, alpha_quality=90); row['small_after'] = sha(small)
-        log.append(row)
-    lst = os.path.join(to, 'src/lib/art/thumbs.ts'); text = open(lst).read(); ids = re.findall(r"^  '([a-z0-9-]+)',$", text, re.M); assert ids and not set(ids) & set(new)
-    open(lst, 'w').write(text.split('export const')[0] + 'export const THUMBS: readonly string[] = [\n' + ''.join(f"  '{i}',\n" for i in sorted(ids + new)) + ']\n')
+    sp = importlib.util.spec_from_file_location('ic', os.path.join(ROOT, 'scripts/premium/integrate-collectibles.py')); IC = importlib.util.module_from_spec(sp); sp.loader.exec_module(IC)
+    status = json.load(open(os.path.join(to, 'art-production/status.json'))); log = IC.put(to, 'A') + IC.put(to, 'C')
     names = [n for n, e in status.items() if e['status'] == 'approved' and re.match(r'race-[a-z]+-(boy|girl)__item-', n)]
     subprocess.run([sys.executable, os.path.join(to, 'scripts/premium/equip-import.py'), 'integrate', *names], check=True, stdout=subprocess.DEVNULL, cwd=to); log += [dict(group='B', id=n, files=len(status[n]['files'])) for n in names]
     if waiting:

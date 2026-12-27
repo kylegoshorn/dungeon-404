@@ -1,0 +1,3068 @@
+{
+ "note": "A plan. Nothing in it has been carried out.",
+ "base": "cb642325d3775f337939db1a9ebf6d25c9f71ade",
+ "groups": {
+  "A": "38 repaints and closer cuts of collectibles",
+  "B": "40 fitted hats and capes",
+  "C": "2 clean portraits and 5 lighter auras",
+  "D": "12 wide backgrounds: files only, the game cannot show them yet",
+  "E": "30 season paintings and 5 wide season scenes: no item, no season switched on"
+ },
+ "files": [
+  {
+   "group": "C",
+   "path": "public/art/crawl/aura-arcane-current.webp",
+   "before": "927a40fef9c4407dea562ededda9629adb7c2ec428ac092c4c3ed930d5f60ad4",
+   "after": "b7c4c7f2a3bc9c990c381d2b8f1645fb80b6985d9d706a50c2b98337809993c9",
+   "bytes": 98906
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/aura-data-stream.webp",
+   "before": "876bd0a8c3969b419d7162133aa5f8c46743d4aa2bf856c5f56009b81bc2f76f",
+   "after": "43ea93c38fe3a72624b27acaf6090bf7188b840463e899a0f6717b88ba8d5488",
+   "bytes": 101480
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/aura-ember-glow.webp",
+   "before": "d0aac0268368b169e2a89703ac4410c5bbdba331cd30cbf9d1223580beac270d",
+   "after": "79f190b46ecd66d14f389935c48c2284a966b18f79daedbf19cf3769dd6146fe",
+   "bytes": 76994
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/aura-frost-field.webp",
+   "before": "6cc75cc72f6ce4093a47382a31c19554ca27e4b2d60308584a998c1241c9868d",
+   "after": "d3b9c89ac3b53cdd88dbdc0bfdcd1e292b85a838cec1792edac113153b4325a8",
+   "bytes": 95044
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/aura-legendary-radiance.webp",
+   "before": "bfcff1eba4fd7726ae0d1f173a49311549ffb8e3e08c73a3292e68c225f93f4a",
+   "after": "77aa250f608aafce2d4af773a19312d068340026cd065945d81260ae2b222a28",
+   "bytes": 86282
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/comp-cool-slime.webp",
+   "before": "6edac9fd37083acff4538746a02185a6815dd2f9f8fb1741340cf3a4f0a22155",
+   "after": "eb49b4ba57ecc7a1a97c44b76e99f4a661bc4693ce14e94a0e0a658ddc7f533a",
+   "bytes": 36408
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/comp-emotionally-stable-capybara.webp",
+   "before": "0fb75d360e56e33457bd8d501d19d9901a35132a33f82efb5c7e78b369c4346f",
+   "after": "0f2f606d755c60107111540781fc2404a5062a152e81b509f927c541f12cd2ec",
+   "bytes": 60586
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/comp-outdated-robot.webp",
+   "before": "9131bf24b0817db60191e8b705885c40a1397703f2e79e1266a50adda38b806a",
+   "after": "22a66eb77cc3d7678bc6065a1a027257ac9361db8e1c6f0516b7ca99d5a68c0a",
+   "bytes": 96814
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/comp-sir-sleeps-a-lot.webp",
+   "before": "566e0b3debbad2ce154f95ffbaa96a338ee1993d3802fa784264236c2f62a9ff",
+   "after": "8cbd540676154b3e47b65f36a41427e1de15009981355227526af668fb17fc12",
+   "bytes": 63888
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/comp-tiny-ufo.webp",
+   "before": "7a9b1df127ba5dedff1fabf0fcacd0c43140b2f0996fcdcaee092362a5d152fb",
+   "after": "93a1b3fc9f856c50b74ee0df911c08c55b77c50552b6672be87451a7d6b95f01",
+   "bytes": 49516
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/comp-wizard-duck.webp",
+   "before": "08fffd5fe90d72583bb8841894cf5e27e392d0a5017b2d62a9597511467b8a24",
+   "after": "50810d60ea4954d0fb7ab925a1dfee1e37dab7b557778ec999e91dc3992fb049",
+   "bytes": 67608
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/frame-executive-mahogany.webp",
+   "before": "aca0c1e4ca50429610e3aae370270775a5470e444be5baa6137ab11af1bf47f0",
+   "after": "b995efd2dfe0fe084f6bf54eec627039d1ca75252901bf2d97b8375d37dc93a9",
+   "bytes": 31592
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/frame-game-show-lights.webp",
+   "before": "e7a9d98d61d68bb1c96fb543e2bee58d0aa0a25e9c91160742c3b48a97de7c9a",
+   "after": "a491b4a1ebb220fc60130d2111ac0ab4da98f3bc455a90134bea3183d0ea6930",
+   "bytes": 28608
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-backpack-of-questionable-organization.webp",
+   "before": "ad4c24dd62d16d9a49a620ed261f9a29425093ddc5579c67b4b48b025711d9a4",
+   "after": "525163c2f4acbcd19fb259eb9230b34c62369dd97a9bdac5f1f3784341ca2048",
+   "bytes": 104582
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-bow-tie-of-presentation-day.webp",
+   "before": "1f79ab01cd43333c5a9bcffdbb5c2ccc19dae6e7cc831c0d3a9a528f01f4b9c8",
+   "after": "26260ae8e5cfb36a9d28e698887e328f60f4ee73d5e1de26730f4a53850260b6",
+   "bytes": 71476
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-bowtie-of-the-executive.webp",
+   "before": "e4d40dc1e69e4397cc24649c35545276a8e2019b444e56d70250c578c78b342a",
+   "after": "310d62632ce1687add8dbbc5cd53f8fef42ea7362754348d4724fca428731f6f",
+   "bytes": 37138
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-calculator-of-emotional-support.webp",
+   "before": "f2154823b03651f958afffacd110b20e3675717667605cbfd8ecc0c64e513ddd",
+   "after": "dd7c229531fb6fb9de15950b564f7e0d98e88f8a330a3c599cd22f91717663d8",
+   "bytes": 76430
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-cape-of-the-overachiever.webp",
+   "before": "8835fbe5607d835e134f5d67588000929f138e2c29c9b380f50668c242da7e1f",
+   "after": "67f15227b665ab5865cd4dba53252294baad7eaf286da741a8d4b6aa37d32819",
+   "bytes": 34948
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-coffee-mug-of-absolutely-no-coffee.webp",
+   "before": "ca5eb093134b3a1771cf796714cad11ba292f00f02b50e56d02c8e9938a33f7d",
+   "after": "68f7ac48d420ce5fc5be807c32ae71f623a0e0dd75627da211b86b2c104ea8eb",
+   "bytes": 41532
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-duct-tape-of-questionable-engineering.webp",
+   "before": "724f205d05cf459b91994ec5702e06441d9e6926a2bbed3722645ac376444aa4",
+   "after": "e758aa4f497c0e1234a3834bcc22eebcb41a53c889addbc193719fcdf6f8181f",
+   "bytes": 68702
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-flag-of-floor-nine.webp",
+   "before": "c92058c70463a9bb6bcda04c5f0f7aa28aa153750cf38a10288f5fe9b10c6f98",
+   "after": "00df121c84f387c2f1f79ca2684fd1fc2e5d2ef2dc632de880d75dfe12a883a9",
+   "bytes": 70248
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-floppy-disk-of-ancient-saves.webp",
+   "before": "d7ab8814af44e48629c87278cbba58fdba89cb574aca12c6285f5b6e73948ecc",
+   "after": "9d6a046cb5d1dd11a6ad18c00e2b57634803aca709aeec938b0c57dd73e96456",
+   "bytes": 89410
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-gavel-of-the-committee.webp",
+   "before": "c362299ee26b8653dc4a857906da79f9fc1fbf53ed27d6d0fcb224899b5e1fd4",
+   "after": "ec55d5c63b19c62c2c0283bbdc25818fd0d7c5a457e548d4ea5dd6fb9653fa40",
+   "bytes": 32498
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-helmet-of-selective-hearing.webp",
+   "before": "42aa61d6b36f875b3b1624ef667f8bd03537729d95123910582d49bd4d9efb6d",
+   "after": "ce93c9b3375a9bdd9cfb5006aab494f0a6fb26a800e13129917096f7d2ae090d",
+   "bytes": 86428
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-lanyard-of-visitor-access.webp",
+   "before": "ffcfe506013b347a4f50a08732e8b53652b4ab5f7b13d7130cae7f91ee1b158a",
+   "after": "212abcd5fed3e5cc7fd5bfa9a19dea83986b7856c2bb3a68a5c263250f0daee7",
+   "bytes": 41558
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-laptop-of-zero-updates.webp",
+   "before": "0f09fc6e71e1ac19530bfcf974388df3a7b704d3b7c74f706c8cdbb0a9fca757",
+   "after": "fcf0f0c14ece7342c21aa8dcd9f006b8a58d6f4e28ca0c66c8cdc08b18cc204d",
+   "bytes": 57168
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-legendary-pencil-of-finding.webp",
+   "before": "7fb069360ba8aea8674aa9b2ad3d7587c57d15e05f5c4dd7384053a8d261eedf",
+   "after": "d6667f5ada0c6c6cb617075285356353fa5acc30f4ca84827c5893c49061c604",
+   "bytes": 41096
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-monocle-of-sudden-sophistication.webp",
+   "before": "4625de975d35b454c28efdabbba9508f65069709f5b0f3cb65d0bd8001f24f09",
+   "after": "aaf59dff9387215c9c78d089abd33fbf45696f70db93be9a08b64ef44c92862b",
+   "bytes": 77974
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-necklace-of-the-semicolon.webp",
+   "before": "27b6d72f2a13ae4de7d9d3f14fb00ad382496156df5449f39f54efe59d33331d",
+   "after": "02f63bc00aebcf865ce34a2adccf5d1293030c8dcf09ab1a9bf889814c37b281",
+   "bytes": 51708
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-official-redundancy-badge.webp",
+   "before": "aab4980f66e18663c9fdb8db77327c06dc3f1d4faa67e88cbf81db34114ac3b0",
+   "after": "af6b6a1c5aded548a534aef2e699b23879b787006032ccdb8b30d3032dfe2676",
+   "bytes": 51018
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-propeller-cap-of-lift.webp",
+   "before": "7fc86219e0c81a0942badb45b9036a33bbfabd49972270d1cdb86e4b5521b32b",
+   "after": "dbfb20054b3972440991862b68c50d703f7ec3bd87ab564d9412d818c8381e2c",
+   "bytes": 68720
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-propeller-crown-of-ascension.webp",
+   "before": "3f8aed156a0fbccd56773e297944fc734fff0b2324793e5087139d3e2098a8e8",
+   "after": "d93e638ccaaf1db5a520dd56e977fff1370f0b90e6132cb9b55082313ae092ff",
+   "bytes": 70346
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-rocket-of-rapid-progress.webp",
+   "before": "d3711ad50714e09f0e3279a05a80c599f473e3f0a69823fb92f2278312091afc",
+   "after": "4b483e428fdfed4e3bc91fdd22ba61b87c1c5c1d02f2eaa27a82931c02d86243",
+   "bytes": 62048
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-rubber-band-of-elastic-deadlines.webp",
+   "before": "70920e219849b9542696b5e4dc1786149540596529b8efc75698eab5418f1914",
+   "after": "80723a3eb38480f701b66886a24771d9cf0ff42f06a4ae2b7039ff6c98d414d8",
+   "bytes": 27594
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-rubber-duck-of-infinite-wisdom.webp",
+   "before": "df5ca325a407304674909539dd811fdfb2b9a53880f5f07197511916444e685c",
+   "after": "37a2c92c3d8d7cb3f3476f51e22f0a196be327541e32f5e0231d809642eb8852",
+   "bytes": 50192
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-scarf-of-infinite-length.webp",
+   "before": "5276e0217f84b458cbff709d76d0b383988fff0749c99a288209a683734487fb",
+   "after": "41649270a6592bb9eef8628e0a7264003e9f64fd68b408a64faa07d2fb714c8e",
+   "bytes": 86170
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-star-of-gold-sticker.webp",
+   "before": "a64926d260bd4c907bd41a5535a8acf6a5df95908d229168ff431c48de602f5f",
+   "after": "8ccad45f01db0d4c57b4c3ef4b2b6d7d435d79b854f6bdd0b7127c07772c8d75",
+   "bytes": 58384
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-the-golden-lanyard.webp",
+   "before": "0c642889e4a9473f19632712682f7e47a07f3daef4e71ad47f7fef1a7cbfb109",
+   "after": "b4a75db830bfcfe8a4e692b0a21c7733d3869bf650ec74fdb75e436787954ce2",
+   "bytes": 59742
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-the-thinking-cap.webp",
+   "before": "7e923a8797fcf2a0b9764b74b2c5f45b32d436bf91c0be6a5303df13f7c7f9fc",
+   "after": "12453b59ec6faee287f377b393d516737a4769e7dce27715a8e91baf31e8d3a6",
+   "bytes": 96768
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-toaster-of-prophecy.webp",
+   "before": "bc53fb2d72371e97e35e7607cb60f13a41d85b193f0da59c0fd359d61ac537d9",
+   "after": "f5b8bdf99c1fb8789a31f054fd2c66de6658072dd4f9cd0554e7bb05f8016fff",
+   "bytes": 67418
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-top-hat-of-corporate-formality.webp",
+   "before": "c5525b43a2013bdd92df56a21a369b898995896405d456221ff2fe4a1ef5cf43",
+   "after": "67cbbd6bc99cc662baa2de6b6daaeb2e635bc74e8ca164e1884eeff50a24c7b7",
+   "bytes": 25438
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-traffic-cone-of-authority.webp",
+   "before": "2618a2b5c45ce59642d753dce25d14aaa6da6243f6f718f25945fc2fa1e2cb5f",
+   "after": "eb2a68c6b06899d18792eed8a69d44b093764a92debd5ee428b77b390894cb1d",
+   "bytes": 61666
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/item-wizard-hat-of-questionable-origin.webp",
+   "before": "06c043ae16dee53f42a2c38cd92b889d18a6cacdb7ce0a3cb12b9440fed302fc",
+   "after": "a6cb8e2c49d373589923dc5f6a6ae492522137a62283828434580d1b80f53a99",
+   "bytes": 58500
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/race-frogfolk-girl.webp",
+   "before": "4009251e2158233bfb25b68a518ae82a48392e30d064dcf49d6f5ab9d9682495",
+   "after": "64c30fcfd7545199e79ed5e228c95dc20b88fc032f9ec3b3ae138c9aaf3dd8fd",
+   "bytes": 96916
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/race-lizardfolk-girl.webp",
+   "before": "09d18e87e1145b4fa2aeefede5c9721f89bd4b28149c3bd4b6f9d5e794956348",
+   "after": "740a26a2e6321172b6219c83d362cb3d8e9aeb4f54bb584b03be03fed6eee9aa",
+   "bytes": 66860
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/comp-cool-slime.webp",
+   "before": "cc3a94e9b3eff06694bcd1e66bd1ed9bee2efe3a4736ffc92813ead3986e9fca",
+   "after": "050de38f33696429bd8145a471f3078eaace41f524b2832b2310c3b6491eecfa",
+   "bytes": 27730
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/comp-emotionally-stable-capybara.webp",
+   "before": "707add0f521e60706f4f1438ef17da122e6dc6f80ad76ae8a2ec248bd9451109",
+   "after": "f240dfeba1782bdfbdd640e19d3346ff982580df5b0fc37388d19553ff418a3e",
+   "bytes": 26388
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/comp-outdated-robot.webp",
+   "before": "1239c6145347c70458473774f4bec724373c8eb8d2f4e7c059cddc860ce4e3e0",
+   "after": "cb0eb5f969cc5e65e496274f2f59736d4ad8d4081a1a21791892f35fbfb14ea3",
+   "bytes": 33748
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/comp-sir-sleeps-a-lot.webp",
+   "before": "041773c6c27552460a42d753978cfd418c624752a170cd1e7a2998939296f9c7",
+   "after": "efcdc1502dadb068c7f21f787d71b8925beaf71c08eebfbcd52a09f6257344a1",
+   "bytes": 36064
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/comp-tiny-ufo.webp",
+   "before": "c77d7ca181177cb3ad03fb77d19589221abfe041c81fb33f35c5e1a888a314b9",
+   "after": "8e9b13b054bade6e1aab30b6201a435dd9d33fa4bdd97d16c35492beb90956db",
+   "bytes": 29686
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/comp-wizard-duck.webp",
+   "before": "b16a9f65e495b82a269e56975c21434e93bcee4d187e933dc6d7dfcedb33b7be",
+   "after": "3ce9b5bc19a7e3221115f63492ea8682f976756385e12ea43c31cc9cead40b9f",
+   "bytes": 28418
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-backpack-of-questionable-organization.webp",
+   "before": "db4c6abfe80857d072bcc6154ba3e72ff30835457a1680bc30f9068246d3f24c",
+   "after": "1c9a9c44f71cbda46d834e3392de3b72f1defa38b1cc3b616a9f9efd4ef2849f",
+   "bytes": 40358
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-bow-tie-of-presentation-day.webp",
+   "before": "42a9c8ff03219f6a7b8d65308d52fec83dec20e0176badecfbfc6670ef8b384f",
+   "after": "8d50407577cbb99328033d76e5895713074a22fbb8b257b5e178e33cffef524d",
+   "bytes": 27502
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-bowtie-of-the-executive.webp",
+   "before": null,
+   "after": "cda71bd4ea3f11f48fd2da2376db38f8702c43ae4cc2867af5d361e00f260feb",
+   "bytes": 15776
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-calculator-of-emotional-support.webp",
+   "before": "b32770b18e4c3a3f4818d769d266ad7785bad960d5930610ff638b8357f9b5f4",
+   "after": "53dd3ec8245445303e9fb8fbd7bd0dd48b9df961501cc3c19e611c74cdb2468a",
+   "bytes": 30342
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "5b5df9f459927ecc581235d8dc607bafcc40d8c562b3001a205b2d162529c310",
+   "bytes": 15012
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-coffee-mug-of-absolutely-no-coffee.webp",
+   "before": null,
+   "after": "24139e8d69a6ee11550cca3d0ee441a2f486610e46346afef2cc0145fdf816d0",
+   "bytes": 17672
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-duct-tape-of-questionable-engineering.webp",
+   "before": "4a3a7cecfb41239c4371e55939b2c26160fc987265b6fb7fecbb0bc631daa655",
+   "after": "46361e573c9dd9ef9043dd06884a9e3cc9019d8223048839c3649b149227e763",
+   "bytes": 37234
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-flag-of-floor-nine.webp",
+   "before": null,
+   "after": "2728e6b88bb477b3457c42e2d91c506a84df80e2ae29968318a14f23e8d8b015",
+   "bytes": 21838
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-floppy-disk-of-ancient-saves.webp",
+   "before": "97ef426ab5d01df46fb0337dbb73b1c60dc1cc85c3e4d2e40d3aa4d0ac95b3d2",
+   "after": "edf75d645637a3a11ad0c13479f62b5e323e513aa08b3f8461661fede8ebbf53",
+   "bytes": 36086
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-gavel-of-the-committee.webp",
+   "before": null,
+   "after": "818c5b2debf014a1d7aac8dfa96320c2e303929fce4fb52bdfe73d6c32748b55",
+   "bytes": 13640
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-helmet-of-selective-hearing.webp",
+   "before": "34969047f87026a5d25b4cbb9d61aaf201e71d6107bee3bbcc40ab82ff57f975",
+   "after": "31141ee48529c9c02e1b849df3eb0c1e7afaa02f90aba4313727cdf9967fbdf1",
+   "bytes": 35672
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-lanyard-of-visitor-access.webp",
+   "before": null,
+   "after": "b2ed0cd2f5c83f6fcfb89a6728ba489d8298c1b9dc7416dcd3cdc863597a28ca",
+   "bytes": 18396
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-laptop-of-zero-updates.webp",
+   "before": null,
+   "after": "d08af42fc7742c2b4fbda7f2848cad0a864d96977f62cad183e8363720f20fab",
+   "bytes": 21624
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-legendary-pencil-of-finding.webp",
+   "before": null,
+   "after": "5ec6af455f9972d5b14a5fda82963b4d1e7d1f285b6fdd67ea554a1acd53f2b1",
+   "bytes": 18354
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-monocle-of-sudden-sophistication.webp",
+   "before": null,
+   "after": "acfa5670f1f16353fbd37f65b153be3602c25a2f201ddbc2c1c8edad9fa2b765",
+   "bytes": 28984
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-necklace-of-the-semicolon.webp",
+   "before": "0c92c849d87c1eb7e3eb5b0bea6dad65700ac912bd238b1611d3afeb5498b7f2",
+   "after": "4fa8401834094f48a71ec28dfdd5e708c104e2d7781795e895b94a5943edcb0b",
+   "bytes": 18800
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-official-redundancy-badge.webp",
+   "before": null,
+   "after": "3cd6b40ca79e993bc30373c2bf7cb2907b95b98911a39f9e5a695403ba7f43fb",
+   "bytes": 16678
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-propeller-cap-of-lift.webp",
+   "before": "c54bd23aacae36447878c8a23ebff88848095ef1c90ea48740dde9e505b0b8fc",
+   "after": "a4486f5a4714238763e245779f7375c10505a65bb210e7efc9d1b2070381d2ee",
+   "bytes": 32940
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "69f1cf6d52213df100d0928e9a0dca5c6b2e485c4c1299fce528cbca3f606451",
+   "bytes": 29036
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-rocket-of-rapid-progress.webp",
+   "before": null,
+   "after": "10601900e3af0de7f84cd2b702de6a18b9667292cff32d6bb75c5c566316409d",
+   "bytes": 23356
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-rubber-band-of-elastic-deadlines.webp",
+   "before": null,
+   "after": "a044bcce408c29bbd954fdf157fd989ff2dbeaf806c8a97244b5cff54da4ae32",
+   "bytes": 14202
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-rubber-duck-of-infinite-wisdom.webp",
+   "before": "c7362f020ab089ee65db83b02c2b5f14b8128d47aeaa1526669cfbad468307d7",
+   "after": "d71da870cf2209ea207a8f2c6c5a2bca7a9b8ad62953dd9f9f8b8a293aab131c",
+   "bytes": 26678
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-scarf-of-infinite-length.webp",
+   "before": null,
+   "after": "c3ad6c80e421a90ded71df2b46cf629793fcdb26c0556e8ad203b053b5878cce",
+   "bytes": 26712
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-star-of-gold-sticker.webp",
+   "before": null,
+   "after": "5dffc408d3e6aecd8a96bad8e0d20fe90152f0af060d334aada84330113afad0",
+   "bytes": 21996
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-the-golden-lanyard.webp",
+   "before": null,
+   "after": "61ea677a3d3727c7f88bbd0ef1705650c29db83cb452d041c2650f0e1f46d231",
+   "bytes": 22142
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "bec6d1c5edf0ba46d127b8ab1a3eb7e493867dbf70b29a3ff91fb36534775b12",
+   "bytes": 32948
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-toaster-of-prophecy.webp",
+   "before": null,
+   "after": "bee47aef56858ee5fd58f83e535fe25e552d849022a32f32ec2c529bec005525",
+   "bytes": 24588
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "6668cdd6e8b33eb4b366da72b8da157b13a957ce073851f5a4559abcc4defe96",
+   "bytes": 10602
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-traffic-cone-of-authority.webp",
+   "before": "657a6ea7c6b49b5ac53e15f753a5a17d744a6db24fd5adc350cdadb1d81b48e9",
+   "after": "2f25523191e0c4135914c75dd181cf2faaecc32c1030a91d38d2e9847619d76e",
+   "bytes": 23778
+  },
+  {
+   "group": "A",
+   "path": "public/art/crawl/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": "c321f63fc1e64fbdc15b34e5adcd29593d07b3d5e230a3dee836fb24014a03a2",
+   "after": "8c430b14b87d9b03ad7216eb9dabea6ac73168b1ba501704d6daca4a832fd2c7",
+   "bytes": 26010
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/t/race-frogfolk-girl.webp",
+   "before": "32726ee6515560960cd9bbbe469bab17e5da138715cab5c83b55a29c286ea25c",
+   "after": "a72d9c67ca0c26c1a4642e7079ba289be83eae1cea3bcc2892d13c9c53ea9f2d",
+   "bytes": 30436
+  },
+  {
+   "group": "C",
+   "path": "public/art/crawl/t/race-lizardfolk-girl.webp",
+   "before": "f0c2c6d71123711194eeac9916cec6a5641850ca023ab727af2589c14c7ab766",
+   "after": "4683a32741b7e081d3172527db12cf51dd1c283aca934cfe237149863ac5751a",
+   "bytes": 21036
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/body.webp",
+   "before": null,
+   "after": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85",
+   "bytes": 59526,
+   "pieces": [
+    "race-human-boy__item-crown-of-temporary-royalty",
+    "race-human-boy__item-pirate-hat-of-legal-sailing",
+    "race-human-boy__item-propeller-crown-of-ascension",
+    "race-human-boy__item-the-thinking-cap",
+    "race-human-boy__item-top-hat-of-corporate-formality",
+    "race-human-boy__item-viking-helmet-of-indoor-voice",
+    "race-human-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "f5c590d09e92aa0bec6b9e7764d3ec559cc916fdb7dfb5bfdf8fb7a04cab8544",
+   "bytes": 33522,
+   "pieces": [
+    "race-human-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "3e8d8409adf46bbdf4b495c677b4f979979cadc75c5a7f87a1b42deaa9cc3c5a",
+   "bytes": 7198,
+   "pieces": [
+    "race-human-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "d0d01635121ae5006baf84850a7b60a33f8c9c9c5125d514cdb908d02486eff3",
+   "bytes": 39786,
+   "pieces": [
+    "race-human-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "4a8cf20870ce450722322d3fc6b9bda8a0e0a40f7b21065b6c698a4bda9ae80c",
+   "bytes": 5822,
+   "pieces": [
+    "race-human-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "8c1ad42b8ca6545d7a7f4c4542d2aee6f53afd964797628c1563665ad49abf87",
+   "bytes": 11616,
+   "pieces": [
+    "race-human-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "6144b6585250fab12f642345001f1124ad87023fff22b0cbe68a54d74a96d508",
+   "bytes": 11574,
+   "pieces": [
+    "race-human-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "28baada34bbeb5997bf1dbf134c211b962b3816a6eb0df495699d245526430a7",
+   "bytes": 13618,
+   "pieces": [
+    "race-human-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "5071fe0b6817a5665fa3f178917cc8e3e908fcdc1e26db00791b85bf26d177b9",
+   "bytes": 19478,
+   "pieces": [
+    "race-human-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "3ee998ac7d3e0685638670e3840910e92bb98774b49323bad7bc8ca5611f736d",
+   "bytes": 8706,
+   "pieces": [
+    "race-human-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "3af64fd37c898eaa19ee20a4037afdec78566a00a011b1456bbec431ecf0b75f",
+   "bytes": 11484,
+   "pieces": [
+    "race-human-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "10635ff45dead6d256ac3d4152c9fa903aa84d243e4c6cf01792e4e6f73a87b7",
+   "bytes": 12664,
+   "pieces": [
+    "race-human-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/body.webp",
+   "before": null,
+   "after": "bb60631c4f6b183385f2ae5eb863df88e15216a756d0f80c036d43622be6a56e",
+   "bytes": 21768,
+   "pieces": [
+    "race-human-boy__item-crown-of-temporary-royalty",
+    "race-human-boy__item-pirate-hat-of-legal-sailing",
+    "race-human-boy__item-propeller-crown-of-ascension",
+    "race-human-boy__item-the-thinking-cap",
+    "race-human-boy__item-top-hat-of-corporate-formality",
+    "race-human-boy__item-viking-helmet-of-indoor-voice",
+    "race-human-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "00cfd5f432dc739c2cce8ddb49c6b99c57d79ec5a75785bdcc68d2366878fabc",
+   "bytes": 14860,
+   "pieces": [
+    "race-human-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "907f0c1b0ed3cd4bf11b777110642a0fbbd7eab68805fd2934f83c1f7befbc8b",
+   "bytes": 3900,
+   "pieces": [
+    "race-human-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "815522b71c95ae2699a42f40afb2bf18b99087ce6b32f3038641dd92624b4c96",
+   "bytes": 16500,
+   "pieces": [
+    "race-human-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "93017b3778988ec7e47afe1b45bd2de6e8344ae5657f1cea994cb99d49db0073",
+   "bytes": 3422,
+   "pieces": [
+    "race-human-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "c9b58fb8c62c284e6fadb55f81890ab9ec1573e022785c6c34fc97f550191fbd",
+   "bytes": 3466,
+   "pieces": [
+    "race-human-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "80c6f3668c99bd9ceefec6011333a1d3b6a664edb96ea0aa1ac66a208f8f7b0a",
+   "bytes": 3714,
+   "pieces": [
+    "race-human-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "12bb8d6bc7e45fa40201142d255169cea6a53410c0b133449069f8b96e78fb6a",
+   "bytes": 4386,
+   "pieces": [
+    "race-human-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "4fc045a3b6e8b65eb09dffc4439cf805405bf0b2b66bbed63abc30978d95ae33",
+   "bytes": 5582,
+   "pieces": [
+    "race-human-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "3e498da9f92033774716eca6e4f6643a0c64f900472850b8ea96b5dc6eb728f2",
+   "bytes": 3010,
+   "pieces": [
+    "race-human-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "88b08c79644c3f6d343613e61792edd922e0233b6141cc5e421dd687704f57e2",
+   "bytes": 3846,
+   "pieces": [
+    "race-human-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-boy/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "948663b11e00224cb51ccb23cae3086862c70045d6d1a404aa02c6368f5ac667",
+   "bytes": 3836,
+   "pieces": [
+    "race-human-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/body.webp",
+   "before": null,
+   "after": "bbae37a56f25b3a8aea8102d66ecc7959fa9fc64804a78130a7623044a57ac67",
+   "bytes": 61228,
+   "pieces": [
+    "race-human-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "38b16fd963ceb89d0df5f577a2878000acf1e5e0de3309f14667edfc7e4ff9fc",
+   "bytes": 11954,
+   "pieces": [
+    "race-human-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/body.webp",
+   "before": null,
+   "after": "b174b1ed6635e53bdd773f86ef7b7a50561164aa707788c35bc1540712843dc3",
+   "bytes": 22456,
+   "pieces": [
+    "race-human-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "1afe9e29e4856dd8c182fe9d8c7efec6d3340c5cec1f1cb2617efe519210893b",
+   "bytes": 3924,
+   "pieces": [
+    "race-human-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/body.webp",
+   "before": null,
+   "after": "34cb12bb316a2d965bc03bca1492bca548496a95f57675f92f0a778b61bf1176",
+   "bytes": 115068,
+   "pieces": [
+    "race-raccoonfolk-boy__item-crown-of-temporary-royalty",
+    "race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing",
+    "race-raccoonfolk-boy__item-propeller-crown-of-ascension",
+    "race-raccoonfolk-boy__item-the-thinking-cap",
+    "race-raccoonfolk-boy__item-top-hat-of-corporate-formality",
+    "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice",
+    "race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "ab3e0a544da76b76eb4789c94f9cafd0002290a37caea000b115f32922a6e837",
+   "bytes": 36696,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "e42049d018a20064881ebb18ba76cfadd2220f2985e08b7ea9a8e6503bf65cf7",
+   "bytes": 9410,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "6a3daba57b7048453ba7e19dcc96690ca6b83b9e53a3b578bca79a20c3387795",
+   "bytes": 43234,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "953d141793d5ebd1622e42b22c2c807fc7725673024b33b51819e342ab9179fe",
+   "bytes": 7524,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "98f09e3c187e3674dc1029005a8b25de85b10c2060a68dd92b8af38fd83ca18e",
+   "bytes": 14220,
+   "pieces": [
+    "race-raccoonfolk-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "609e93cca043ac087d8d61ae8b24beacebed7e869261e9f4e11b4222be39e958",
+   "bytes": 12886,
+   "pieces": [
+    "race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "5de73e34ff2cfed818f334b43bda8cc494f06bc9a00b7c667d4fb424a05bd4f7",
+   "bytes": 15594,
+   "pieces": [
+    "race-raccoonfolk-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "6c694e4470c0802672e0b8c7146f7451f886200debd55cec4eb1427811f15041",
+   "bytes": 19118,
+   "pieces": [
+    "race-raccoonfolk-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "35fe40304c1789fc4d4eec90c66613f36ec09d742c7b385d4be669d1823456f6",
+   "bytes": 11510,
+   "pieces": [
+    "race-raccoonfolk-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "f3ab72aefc211b4cc3b21fc4abc346883cd491ddcaa9c9ed7556a50256820bf2",
+   "bytes": 13882,
+   "pieces": [
+    "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "10a3bc7c45ac8faffc0bc9cab2d3ec7b7dde82bbec426633622a6e209910e39f",
+   "bytes": 14024,
+   "pieces": [
+    "race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/body.webp",
+   "before": null,
+   "after": "c43094252eeab93c20382fefffc63d8db6d213feed601f03309aad12d9dafec1",
+   "bytes": 36990,
+   "pieces": [
+    "race-raccoonfolk-boy__item-crown-of-temporary-royalty",
+    "race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing",
+    "race-raccoonfolk-boy__item-propeller-crown-of-ascension",
+    "race-raccoonfolk-boy__item-the-thinking-cap",
+    "race-raccoonfolk-boy__item-top-hat-of-corporate-formality",
+    "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice",
+    "race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "f5e27543b185b088fa7b126449c7050f36347fcf92e7b73cd81db0e3397c5065",
+   "bytes": 14848,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "011ccb946681b1af3e7db4d5954d3ad3092f4a16948c389d4f67dba62507e86b",
+   "bytes": 5272,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "9419782e53396bfafcc06756b113fad640479b69e8965f8686c5bef6c9ac6c09",
+   "bytes": 16418,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "941066fc6153ad3ec592e30b27a0de805508df64017b40d96073987643e48941",
+   "bytes": 4490,
+   "pieces": [
+    "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "a083e555842f8a7f7a080e7360d6f0150dd0672743080a05619679b0134fb0a9",
+   "bytes": 4386,
+   "pieces": [
+    "race-raccoonfolk-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "a66157d9f4cbbc3d2d10597022e2820d2d42e6f7ff0003c3e4e80a35c9adc9e7",
+   "bytes": 4246,
+   "pieces": [
+    "race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "ddf4e37ac9931f9c740c1a6edcc6e6f4b8a1e019274bd2c9de87dcd6b6f06b02",
+   "bytes": 5116,
+   "pieces": [
+    "race-raccoonfolk-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "4e604ed3e3064561f7fe7f018a6fce2517cbfe7198f4bba167e65c39d0bda52e",
+   "bytes": 5556,
+   "pieces": [
+    "race-raccoonfolk-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "23a3821acd494072722ddd75de8c50aea144ef7fe3d7c62242b7132fc3ddda01",
+   "bytes": 4008,
+   "pieces": [
+    "race-raccoonfolk-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "95ed4e054c27f4b6a6b94f5bc5bd5110c82c8dc803155a2e65ffc84c0ca63d92",
+   "bytes": 4488,
+   "pieces": [
+    "race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-boy/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "2a64bd421b8efbc30f3454f6d89105eeecc51dcf0980b537540d54809d47cd89",
+   "bytes": 4476,
+   "pieces": [
+    "race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-girl/body.webp",
+   "before": null,
+   "after": "8b10f78653119303abd4c070583d51e59c19d1994b4327e5ab082dfe146ad1cd",
+   "bytes": 121832,
+   "pieces": [
+    "race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-girl/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "ab4129651defff26985b2e727fbd99269de1b1212ee169345d782294a7555097",
+   "bytes": 10688,
+   "pieces": [
+    "race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-girl/t/body.webp",
+   "before": null,
+   "after": "bc67e9911926a5469e692f63dc0f6217163ccc760f6534de4200d23b4b18c7cf",
+   "bytes": 39352,
+   "pieces": [
+    "race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-raccoonfolk-girl/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "c57829aaf35c15ba26e7f9f7be4979ff48a8b4b31fbd5687a37fac931ead4d93",
+   "bytes": 3470,
+   "pieces": [
+    "race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/body.webp",
+   "before": null,
+   "after": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675",
+   "bytes": 64980,
+   "pieces": [
+    "race-robot-boy__item-crown-of-temporary-royalty",
+    "race-robot-boy__item-pirate-hat-of-legal-sailing",
+    "race-robot-boy__item-propeller-crown-of-ascension",
+    "race-robot-boy__item-the-thinking-cap",
+    "race-robot-boy__item-top-hat-of-corporate-formality",
+    "race-robot-boy__item-viking-helmet-of-indoor-voice",
+    "race-robot-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "e905306d477ab41a0e1c1e4f819f0e4e56cc6067df73c3e6ad1018fe4ac1ee1e",
+   "bytes": 34322,
+   "pieces": [
+    "race-robot-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "12b6e3493ca8d9f8b3b41aab9acac9dc66393310c605e7b3860b2112368cd76e",
+   "bytes": 5616,
+   "pieces": [
+    "race-robot-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "201113c3f4d1002ff183b76cdd94ee1492431bd93c3497d2edcb466bf405696d",
+   "bytes": 40810,
+   "pieces": [
+    "race-robot-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "ec5cd83fc09d61569a292c482ccd3c7f8d304e2ad181b902de4ddcc92c1be34d",
+   "bytes": 4746,
+   "pieces": [
+    "race-robot-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "7f11a314ae3473f020f88acaacc1b4eaf4018dd38cf8025367f9eac4d6910cab",
+   "bytes": 11414,
+   "pieces": [
+    "race-robot-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "646914b8cb8e4738c9b14f01db2ff3aa95c07b1c822a6ff7d6ddce604ba7e54a",
+   "bytes": 11416,
+   "pieces": [
+    "race-robot-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "d322d384b0119c4b136c844e2bf79b163db3500760d54a878aa367a618ed5332",
+   "bytes": 13482,
+   "pieces": [
+    "race-robot-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "effb55e321f5f7e7845574f0813ebdf6d8c9a43c3004acaefe99fc931bd61755",
+   "bytes": 17884,
+   "pieces": [
+    "race-robot-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "f3d07c07c3e912fac1051ae20352a67b9a3072ee7eb30033de32dba9ccadc168",
+   "bytes": 8802,
+   "pieces": [
+    "race-robot-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "875fa95fc668f4aef5e16e1d5d31777c692a1892835538da2628bd8d8ad618c5",
+   "bytes": 11226,
+   "pieces": [
+    "race-robot-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "28e26550011e8fc83234529ddf86319c064370d12e886e834b9e1b024f7d708e",
+   "bytes": 11956,
+   "pieces": [
+    "race-robot-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/body.webp",
+   "before": null,
+   "after": "047d2934606bcb6553a531a23534ff324425ea2667e1c6903f5a89992dddc0d8",
+   "bytes": 23608,
+   "pieces": [
+    "race-robot-boy__item-crown-of-temporary-royalty",
+    "race-robot-boy__item-pirate-hat-of-legal-sailing",
+    "race-robot-boy__item-propeller-crown-of-ascension",
+    "race-robot-boy__item-the-thinking-cap",
+    "race-robot-boy__item-top-hat-of-corporate-formality",
+    "race-robot-boy__item-viking-helmet-of-indoor-voice",
+    "race-robot-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "185cc6f1e27d4c692926f4dfc1e073ca4cc1fe39cc1cc8b9219e50bbddeeee46",
+   "bytes": 15034,
+   "pieces": [
+    "race-robot-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "c47579ec777f946ade62b92407e00b7b15e609bd567c726f2abd817ea04edb21",
+   "bytes": 2824,
+   "pieces": [
+    "race-robot-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "276c278b33ec5bb9230eecec271a489384ef6057620673470bb6208a9696a07b",
+   "bytes": 16898,
+   "pieces": [
+    "race-robot-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "46a384c2a9b8b6607cd0f969ebb6aa9787afa607b0e4bec76291cb052ef490e6",
+   "bytes": 2444,
+   "pieces": [
+    "race-robot-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "00610db99cc590721a1f8217ff541c6984c58c6c7bafac25c19da7bea132df7f",
+   "bytes": 3470,
+   "pieces": [
+    "race-robot-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "b0a5aeda843c6c2a459254aa2d1a5ccd78c971c1cd8258bcea110c88b063290d",
+   "bytes": 3670,
+   "pieces": [
+    "race-robot-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "354c713a38b60459153660fdfce8e9ccbe1e3f025aac69c233f618074c52eab8",
+   "bytes": 4542,
+   "pieces": [
+    "race-robot-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "0f6443e78dbe8fbeaa418b25a2e974684b468139b8e5d6bcb6ef8e279885f74b",
+   "bytes": 5150,
+   "pieces": [
+    "race-robot-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "964def9523ce7ef5c0ec74d8555e4712758051bc6a23b0f3fbdb1b092495a847",
+   "bytes": 3054,
+   "pieces": [
+    "race-robot-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "5fed0a1d0d5a218c648ea158b13d849feb2c3f13bbba5c3385810654f305c1be",
+   "bytes": 3790,
+   "pieces": [
+    "race-robot-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-boy/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "9116994a894bda18269269bb99978999d523ec6640adfc9a586e595699f0ad12",
+   "bytes": 3730,
+   "pieces": [
+    "race-robot-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-girl/body.webp",
+   "before": null,
+   "after": "84ad269117aadc1511b848c7bcf7dfc7465ea56447bde701a3578041b3f5a051",
+   "bytes": 64260,
+   "pieces": [
+    "race-robot-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-girl/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "80333a6986a2d8e52f9335535664994c0f8c594c53676957054f9aaa9272adfa",
+   "bytes": 12392,
+   "pieces": [
+    "race-robot-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-girl/t/body.webp",
+   "before": null,
+   "after": "625fe440a1e23f9173ced1e153ad5be0d112633218c457143d7b3384288a8b15",
+   "bytes": 23960,
+   "pieces": [
+    "race-robot-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-robot-girl/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "809b952dff1c0e6bccde2de69df3781eccbfba05c34c48fb88cd3a2d61de881a",
+   "bytes": 4144,
+   "pieces": [
+    "race-robot-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/body.webp",
+   "before": null,
+   "after": "8ab47e2c3ebca7ebeed71b8fdfafe1176a3be408f94e4124496ea45dc1613a01",
+   "bytes": 81074,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea",
+   "bytes": 25944,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb",
+   "bytes": 24630,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a",
+   "bytes": 28688,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+   "bytes": 40326,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840",
+   "bytes": 18244,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "12de96f58278905a9f41dd0bed29d0afcb16e28e9ca8f4d7e4e282b1fe2497b1",
+   "bytes": 22700,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b",
+   "bytes": 26218,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/body.webp",
+   "before": null,
+   "after": "dee4f111e1747217737528e8215b3d5951a12e0e66bd6657549f0bdbd01dd7d5",
+   "bytes": 33082,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "030eeff06f583d8fb9553e4386241b1650fb8b4afd3eb68d7e5e434cc32c8b74",
+   "bytes": 8022,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "c80e01760bbdf8679714f6afa8aea1092448edc18931dd2092d90e8ee9cd0850",
+   "bytes": 8356,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "28efe92942f5851c1adebf02dc3ee5a0de13ee9870ff1e1d63903116ae00369f",
+   "bytes": 9632,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+   "bytes": 11888,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "6569279e83287bbab33d0c02fce53b82ac9f20ea7786475d4f9e1305d059a640",
+   "bytes": 6558,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "9f8416b278c8373cdb7ea1d4287a7e558e981f2ac080db4aaa455c0b6d55a7ee",
+   "bytes": 7798,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-adventurer/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "ca53fabcbbf295c982067c9f1d0fe662ef494ba3bb4ed9d6398b54f50b8e97e4",
+   "bytes": 8638,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/body.webp",
+   "before": null,
+   "after": "0c486414daeda3dc9c65ee39933a5f4992c62e8ed6cdcf2659f105d91983bb8a",
+   "bytes": 94740,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea",
+   "bytes": 25944,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb",
+   "bytes": 24630,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a",
+   "bytes": 28688,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+   "bytes": 40326,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840",
+   "bytes": 18244,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "12de96f58278905a9f41dd0bed29d0afcb16e28e9ca8f4d7e4e282b1fe2497b1",
+   "bytes": 22700,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b",
+   "bytes": 26218,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/body.webp",
+   "before": null,
+   "after": "40f0ff4433f4815ec864c845af5f4483b829c26157307a6017cc8c6332bc7e4a",
+   "bytes": 37158,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "030eeff06f583d8fb9553e4386241b1650fb8b4afd3eb68d7e5e434cc32c8b74",
+   "bytes": 8022,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "c80e01760bbdf8679714f6afa8aea1092448edc18931dd2092d90e8ee9cd0850",
+   "bytes": 8356,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "28efe92942f5851c1adebf02dc3ee5a0de13ee9870ff1e1d63903116ae00369f",
+   "bytes": 9632,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+   "bytes": 11888,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "6569279e83287bbab33d0c02fce53b82ac9f20ea7786475d4f9e1305d059a640",
+   "bytes": 6558,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "9f8416b278c8373cdb7ea1d4287a7e558e981f2ac080db4aaa455c0b6d55a7ee",
+   "bytes": 7798,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-champion/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "ca53fabcbbf295c982067c9f1d0fe662ef494ba3bb4ed9d6398b54f50b8e97e4",
+   "bytes": 8638,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/body.webp",
+   "before": null,
+   "after": "848ccfd7184dc12cc409f7cc0dc3f599c48275b25f6d43147f82655acb36b05e",
+   "bytes": 83748,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea",
+   "bytes": 25944,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb",
+   "bytes": 24630,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a",
+   "bytes": 28688,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+   "bytes": 40326,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840",
+   "bytes": 18244,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "12de96f58278905a9f41dd0bed29d0afcb16e28e9ca8f4d7e4e282b1fe2497b1",
+   "bytes": 22700,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b",
+   "bytes": 26218,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/body.webp",
+   "before": null,
+   "after": "38dbbb8855362d17f3558453d088a47a42494c92ddf93d2162129050c530ccc6",
+   "bytes": 33854,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "030eeff06f583d8fb9553e4386241b1650fb8b4afd3eb68d7e5e434cc32c8b74",
+   "bytes": 8022,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "c80e01760bbdf8679714f6afa8aea1092448edc18931dd2092d90e8ee9cd0850",
+   "bytes": 8356,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "28efe92942f5851c1adebf02dc3ee5a0de13ee9870ff1e1d63903116ae00369f",
+   "bytes": 9632,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+   "bytes": 11888,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "6569279e83287bbab33d0c02fce53b82ac9f20ea7786475d4f9e1305d059a640",
+   "bytes": 6558,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "9f8416b278c8373cdb7ea1d4287a7e558e981f2ac080db4aaa455c0b6d55a7ee",
+   "bytes": 7798,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy-vanguard/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "ca53fabcbbf295c982067c9f1d0fe662ef494ba3bb4ed9d6398b54f50b8e97e4",
+   "bytes": 8638,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/body.webp",
+   "before": null,
+   "after": "e43a3d4eff47c55e62d5da5f847fb6e950e106c59a01722f666140b67e8c06ee",
+   "bytes": 92512,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "e91e239c3eac17b2aadf68518ee5d2540eac8605211946a7c392f5f41d7ae52b",
+   "bytes": 38522,
+   "pieces": [
+    "race-slime-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "be49c1b457c3ec6aa3ed7d1166bf5b6782b306e5f9f202ffe9f9b00c32320a61",
+   "bytes": 7738,
+   "pieces": [
+    "race-slime-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "9b6387d6b2df5542d5f1af69216ac7c84a7696d19eca6fe27b751419b120be05",
+   "bytes": 43958,
+   "pieces": [
+    "race-slime-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "40e939cf3b710575594b32954799633ca97b070716ca91f11725960efaf7b308",
+   "bytes": 7242,
+   "pieces": [
+    "race-slime-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "b0bd8f7b0a2e68939fa9c3f368af307da11c733102738060354080f6c99935ea",
+   "bytes": 25944,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "986dd86014dc2df6fb3d2110f14127fa3c99e681495d361d2e646497e44feacb",
+   "bytes": 24630,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "cc8a8a5314f857d52144007355abf75861b420cb169ebde15edae8e5c3a13d2a",
+   "bytes": 28688,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "545bfea510cc9365c7c9c0d6134650ce5c31b6fa56683916548fb9559871b57f",
+   "bytes": 40326,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "c0ae6660e6f5f470e374438329a0f6c1f8c05937d2e856add2f7def3776d8840",
+   "bytes": 18244,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "12de96f58278905a9f41dd0bed29d0afcb16e28e9ca8f4d7e4e282b1fe2497b1",
+   "bytes": 22700,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "08b0cbe2b25bbde02cdc6389472621b9313a39fd73c14ea0810c31259229e13b",
+   "bytes": 26218,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/body.webp",
+   "before": null,
+   "after": "e0f891441ad795ba016d264ff81087e99282952e13395b4508749df6a5f1daa3",
+   "bytes": 32354,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty",
+    "race-slime-boy__item-pirate-hat-of-legal-sailing",
+    "race-slime-boy__item-propeller-crown-of-ascension",
+    "race-slime-boy__item-the-thinking-cap",
+    "race-slime-boy__item-top-hat-of-corporate-formality",
+    "race-slime-boy__item-viking-helmet-of-indoor-voice",
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "b2c876e057ccfed2d6b6b0cb00bf5a876a6dd67e53f40bae9021db5fa0ec7c2c",
+   "bytes": 16684,
+   "pieces": [
+    "race-slime-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "8a259d9e76d84d0565153697e28832dfbc772280152f053de147eddedea39f05",
+   "bytes": 4126,
+   "pieces": [
+    "race-slime-boy__item-cape-of-the-overachiever"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "a56fa330b56371262f5df40e96e629ae91a359293cef8df0180cac1b137806e9",
+   "bytes": 17604,
+   "pieces": [
+    "race-slime-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "e7cf464a1a827949a9fca5b4cf07f4d404f74f800a17708820142dcac859f467",
+   "bytes": 3880,
+   "pieces": [
+    "race-slime-boy__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "030eeff06f583d8fb9553e4386241b1650fb8b4afd3eb68d7e5e434cc32c8b74",
+   "bytes": 8022,
+   "pieces": [
+    "race-slime-boy__item-crown-of-temporary-royalty"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "c80e01760bbdf8679714f6afa8aea1092448edc18931dd2092d90e8ee9cd0850",
+   "bytes": 8356,
+   "pieces": [
+    "race-slime-boy__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "28efe92942f5851c1adebf02dc3ee5a0de13ee9870ff1e1d63903116ae00369f",
+   "bytes": 9632,
+   "pieces": [
+    "race-slime-boy__item-propeller-crown-of-ascension"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "d5a604d4a26d3923279033dda69c84b8ded3ed548dbb28e30d80030779f8c402",
+   "bytes": 11888,
+   "pieces": [
+    "race-slime-boy__item-the-thinking-cap"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "6569279e83287bbab33d0c02fce53b82ac9f20ea7786475d4f9e1305d059a640",
+   "bytes": 6558,
+   "pieces": [
+    "race-slime-boy__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "9f8416b278c8373cdb7ea1d4287a7e558e981f2ac080db4aaa455c0b6d55a7ee",
+   "bytes": 7798,
+   "pieces": [
+    "race-slime-boy__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-boy/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "ca53fabcbbf295c982067c9f1d0fe662ef494ba3bb4ed9d6398b54f50b8e97e4",
+   "bytes": 8638,
+   "pieces": [
+    "race-slime-boy__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-girl/body.webp",
+   "before": null,
+   "after": "c570f86b912374b6f3af75ca03d3ae31333aa50d016cfe15db0b1cba92f65add",
+   "bytes": 93640,
+   "pieces": [
+    "race-slime-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-girl/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "e2758263c69c357e40ac36490a9e216c0d1c090d65ee5ca0a0f37c15def42c5d",
+   "bytes": 19736,
+   "pieces": [
+    "race-slime-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-girl/t/body.webp",
+   "before": null,
+   "after": "fa58129b98d3865867b3f8cc032d06f680b18aae218cafac5730181b06468a48",
+   "bytes": 34540,
+   "pieces": [
+    "race-slime-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-slime-girl/t/item-viking-helmet-of-indoor-voice.webp",
+   "before": null,
+   "after": "79bffe0c996897fda78b019699d90ca592cc3b9362d7977b17203aaaafd79595",
+   "bytes": 6742,
+   "pieces": [
+    "race-slime-girl__item-viking-helmet-of-indoor-voice"
+   ],
+   "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "src/lib/art/stage/equipped-list.ts",
+   "before": "568dbb7870fe9a1e6859154c4982f7bfbe0e1139dad828046f09fe2764de8403",
+   "after": "231461f767e19204f9fa387ab756cc1267531e23ef3c36518da29915e089f64e",
+   "bytes": 5836
+  },
+  {
+   "group": "A",
+   "path": "src/lib/art/thumbs.ts",
+   "before": "ba08605507482f0522b82728bea6384208d64796d8a22294c3eddfb950ca5021",
+   "after": "2063079d8353231181183c33d29a1bec08d67cb2d8c9d8db05b60c546d1fcfcd",
+   "bytes": 3717
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-blueprint-wide.webp",
+   "before": null,
+   "after": "e176e4fd0def1e01e7876ac3686c45d959566d95d85f1c39f9f0f041085ab879",
+   "bytes": 105346,
+   "source": "art-production/staging/bg-blueprint-wide/art/crawl/bg-blueprint-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-cafeteria-of-doom-wide.webp",
+   "before": null,
+   "after": "f9049247cb473f4a3b65ec41a725faaa27284327885fe2da21d539fed8bccd44",
+   "bytes": 128496,
+   "source": "art-production/staging/bg-cafeteria-of-doom-wide/art/crawl/bg-cafeteria-of-doom-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-corporate-office-wide.webp",
+   "before": null,
+   "after": "63cce1b66792b6229e7c802a7e168d653ba0f105f4d62f0ff60dd7768d70ecf6",
+   "bytes": 83502,
+   "source": "art-production/staging/bg-corporate-office-wide/art/crawl/bg-corporate-office-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-deep-space-wide.webp",
+   "before": null,
+   "after": "476514b9ac5ffd9ff9be71412d6708c227c72dbe46858c49016046c04cba38f9",
+   "bytes": 140634,
+   "source": "art-production/staging/bg-deep-space-wide/art/crawl/bg-deep-space-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-forbidden-library-wide.webp",
+   "before": null,
+   "after": "bd9235ca664bda80b698addce4369adb098c0b963893139ecdb4979d104b84a9",
+   "bytes": 138764,
+   "source": "art-production/staging/bg-forbidden-library-wide/art/crawl/bg-forbidden-library-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-game-show-stage-wide.webp",
+   "before": null,
+   "after": "2db5bc493f7880b09fdf4f322beb5d4762a7f168b45f053b03ffa702a619e491",
+   "bytes": 128908,
+   "source": "art-production/staging/bg-game-show-stage-wide/art/crawl/bg-game-show-stage-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-hazard-zone-wide.webp",
+   "before": null,
+   "after": "1d012996c4552d113b2cdea0dd7f60af79eb8ebef5b83651cd1d32106326044f",
+   "bytes": 165350,
+   "source": "art-production/staging/bg-hazard-zone-wide/art/crawl/bg-hazard-zone-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-holding-cell-wide.webp",
+   "before": null,
+   "after": "47e2d37f42b0fb770a1e7aa91224a5f4f8556a528e93c7b067bab1785fbeea8c",
+   "bytes": 135148,
+   "source": "art-production/staging/bg-holding-cell-wide/art/crawl/bg-holding-cell-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-loading-screen-wide.webp",
+   "before": null,
+   "after": "b5df59698d398489b66d2c3f6b64a89ee323122890505c2c8abe58869be2f81b",
+   "bytes": 88214,
+   "source": "art-production/staging/bg-loading-screen-wide/art/crawl/bg-loading-screen-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-portal-chamber-wide.webp",
+   "before": null,
+   "after": "62588a5f940600ebb73e9b084f09885a24c75a4edbb65976800c5ea18affd1e5",
+   "bytes": 110286,
+   "source": "art-production/staging/bg-portal-chamber-wide/art/crawl/bg-portal-chamber-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-server-room-wide.webp",
+   "before": null,
+   "after": "2c2b7905f2fcffcaf8d4ce16f319ca870d78619e1f6152602edb072411408983",
+   "bytes": 136294,
+   "source": "art-production/staging/bg-server-room-wide/art/crawl/bg-server-room-wide.webp"
+  },
+  {
+   "group": "D",
+   "path": "public/art/crawl/bg-slime-pit-wide.webp",
+   "before": null,
+   "after": "293b731f203d1e98e6353a98c27c01d05195f27dd8ec3adc7fa99c3ea278971c",
+   "bytes": 110404,
+   "source": "art-production/staging/bg-slime-pit-wide/art/crawl/bg-slime-pit-wide.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-astrolabe-key.webp",
+   "before": "887a8d3cec304c699504a8d990ea28b5c30a07aa51626b4e0da8c9e3ebffd780",
+   "after": "004445d3a52b5b2db5712892681256770fd5681a320cd417d66e0af7aaa0cf32",
+   "bytes": 80586,
+   "source": "art-production/staging/season-astrolabe-key/art/crawl/season-astrolabe-key.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-astrolabe-key.webp",
+   "before": null,
+   "after": "91be860eded8b697afc6c64d80001e308d1f9a9c4f26f806448b2124526bc9e2",
+   "bytes": 32848,
+   "source": "art-production/staging/season-astrolabe-key/art/crawl/t/season-astrolabe-key.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-beyond-the-dungeon-wide.webp",
+   "before": null,
+   "after": "737fc6f347a136265cce6a56cf7c1bb32ce9b9d565925f8139b10d8b4e016d32",
+   "bytes": 117534,
+   "source": "art-production/staging/season-beyond-the-dungeon-wide/art/crawl/season-beyond-the-dungeon-wide.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-breaker-panel-frame.webp",
+   "before": "14e240b3f10a3692aa10ff2aae7f9012a9121a64eda80bf633a9a7941b6687d6",
+   "after": "7c9b1ddf4d118292f6de6d64480a240d021d386c5d2651677bfd28e34fb30e74",
+   "bytes": 54748,
+   "source": "art-production/staging/season-breaker-panel-frame/art/crawl/season-breaker-panel-frame.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-breaker-panel-frame.webp",
+   "before": null,
+   "after": "6c009294ae565afba59f9cf15c2dd65483b3ae7dad6b7fe0ad32befd2b73ab1e",
+   "bytes": 23740,
+   "source": "art-production/staging/season-breaker-panel-frame/art/crawl/t/season-breaker-panel-frame.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-comp-cinder-drake.webp",
+   "before": "b2efdc76e1bac045b0fdd1cc54376a90c4f3b531ce3df6702d81cfc7cdbe4302",
+   "after": "d6d274df6fab8288e0299020a2f0fb464bc34b54a7ae9dda5610f19c493af697",
+   "bytes": 73848,
+   "source": "art-production/staging/season-comp-cinder-drake/art/crawl/season-comp-cinder-drake.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-comp-cinder-drake.webp",
+   "before": null,
+   "after": "50d332ac5cc0b8d70e8bc2ee4720db8523672bd1c492593cc31d0d728f83ade2",
+   "bytes": 30662,
+   "source": "art-production/staging/season-comp-cinder-drake/art/crawl/t/season-comp-cinder-drake.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-comp-crystal-owl.webp",
+   "before": "d11f47bc27b7f6b3c36fecaaa41004db4ecdb68e45f08a0ca195dde44f9b4e3b",
+   "after": "3c31b7334d95959b8c5f7c0f2e0bb0193f8ffaffef8ab4fd00fa84a578a52100",
+   "bytes": 69054,
+   "source": "art-production/staging/season-comp-crystal-owl/art/crawl/season-comp-crystal-owl.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-comp-crystal-owl.webp",
+   "before": null,
+   "after": "baaa7dd3424fb5470475f7265999c416e914fe1af29a8dfd65927b19b085c18b",
+   "bytes": 31642,
+   "source": "art-production/staging/season-comp-crystal-owl/art/crawl/t/season-comp-crystal-owl.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-comp-pixel-fox.webp",
+   "before": "0574eb7b1dada10460cf3ef15b47bb79dd2f794edb6838b5274e95c6824fc804",
+   "after": "db674a43383983811fa97403b93189278de6534c896e8d194e7a7efa46228943",
+   "bytes": 144212,
+   "source": "art-production/staging/season-comp-pixel-fox/art/crawl/season-comp-pixel-fox.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-comp-pixel-fox.webp",
+   "before": null,
+   "after": "139403a29c2a412aa7132154ec2b50c926ab81e7e88e020c032ded45bb2e06ec",
+   "bytes": 52834,
+   "source": "art-production/staging/season-comp-pixel-fox/art/crawl/t/season-comp-pixel-fox.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-comp-rust-hound.webp",
+   "before": "763a44b60ab48cdb5ae436ab95b0af1f7f3302e44694b2c90e96cbaafa1a65d6",
+   "after": "7ccb6c3d20f0f3243bcee497a8dbc9ab522502e231a6c65539898fbab64b20a0",
+   "bytes": 93498,
+   "source": "art-production/staging/season-comp-rust-hound/art/crawl/season-comp-rust-hound.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-comp-rust-hound.webp",
+   "before": null,
+   "after": "c46f09fdff1e24785691a4c21a7e077b9da8b59a43a24dcfe5683ed2ae7bb369",
+   "bytes": 40914,
+   "source": "art-production/staging/season-comp-rust-hound/art/crawl/t/season-comp-rust-hound.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-comp-star-jelly.webp",
+   "before": "a1d490feca42989eae2b6e24e139e452315b66b060bb99838c4f5fb17f3a86b5",
+   "after": "34ca00191a71e17308607eebc336078fbffd2c3c07916564bef36b6c0c4c1fc4",
+   "bytes": 142900,
+   "source": "art-production/staging/season-comp-star-jelly/art/crawl/season-comp-star-jelly.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-comp-star-jelly.webp",
+   "before": null,
+   "after": "f5c03a2b733cb5e44a7c2715a66b63f9e64f098d633dedd2ee1bc9d8dd2512d0",
+   "bytes": 52270,
+   "source": "art-production/staging/season-comp-star-jelly/art/crawl/t/season-comp-star-jelly.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-constellation-frame.webp",
+   "before": "f080eccada000eb6bbe4239924a9d32a182353354453e99cb954d3c53c2f88d7",
+   "after": "d796597af633ede0c9f1be5132141aefab44f2d500215fd61b0d3e071f8e5a61",
+   "bytes": 65522,
+   "source": "art-production/staging/season-constellation-frame/art/crawl/season-constellation-frame.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-constellation-frame.webp",
+   "before": null,
+   "after": "8ec04ccdce16a24c321b3623b9a94e4992e6d4b29c8a4775155276914a6c991b",
+   "bytes": 29894,
+   "source": "art-production/staging/season-constellation-frame/art/crawl/t/season-constellation-frame.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-dragonsmith-helm.webp",
+   "before": "837d7f2d697c800f59b4bce72a66e7f4fb41a9fe06952f77c3341b1b8eb4fce9",
+   "after": "764325a1ae2706a9dc99b04eb1e36e620ae8c89d53bbde384ac44f9a2061c39e",
+   "bytes": 66780,
+   "source": "art-production/staging/season-dragonsmith-helm/art/crawl/season-dragonsmith-helm.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-dragonsmith-helm.webp",
+   "before": null,
+   "after": "d3225a042486355e4b4e330be340f8a709d3ce1e9469fc15a1f67a0f23291eaf",
+   "bytes": 28754,
+   "source": "art-production/staging/season-dragonsmith-helm/art/crawl/t/season-dragonsmith-helm.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-first-gear.webp",
+   "before": "d5cb9e3eb9adba54debb16a1b8fef5b363f58b26811882660873ed58256dee1f",
+   "after": "52984b26cf1033b101d6c34e7c602afebc3e4019c568f364731641854e26d1fa",
+   "bytes": 183822,
+   "source": "art-production/staging/season-first-gear/art/crawl/season-first-gear.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-first-gear.webp",
+   "before": null,
+   "after": "d98f6829caf4dea6dd534d8a3a52ba8679d57ee9722c4a26b01da3fb437ff8d2",
+   "bytes": 69728,
+   "source": "art-production/staging/season-first-gear/art/crawl/t/season-first-gear.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-forgotten-infrastructure-wide.webp",
+   "before": null,
+   "after": "dae238b44fddb2822398c93c9e1b325f73d4ec6ecab77e6bee96e97f7befe37b",
+   "bytes": 156986,
+   "source": "art-production/staging/season-forgotten-infrastructure-wide/art/crawl/season-forgotten-infrastructure-wide.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-frame-anvil.webp",
+   "before": "52b7513e18395c4ee5e6079f0d52cb5a914b22ae81017b2915280ee20f217018",
+   "after": "6b108d39fd9c2882d3cfd279b6312930def85394ce7ba194919b1a67bcfa774d",
+   "bytes": 55146,
+   "source": "art-production/staging/season-frame-anvil/art/crawl/season-frame-anvil.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-frame-anvil.webp",
+   "before": null,
+   "after": "f07af97a7cea364ef422d48f480c8a33a7a0fbee161b266ecffd9b56549ef217",
+   "bytes": 24694,
+   "source": "art-production/staging/season-frame-anvil/art/crawl/t/season-frame-anvil.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-frame-hexagon-shield.webp",
+   "before": "560a51e1decf4df1a8610f78a064a7d5419bd47dc9ac0a75702a4c33d059ba44",
+   "after": "951b92c4dcab9dd0b2478451215099cc88c88d9421768a18a4f8a6e32fa8d1f6",
+   "bytes": 65916,
+   "source": "art-production/staging/season-frame-hexagon-shield/art/crawl/season-frame-hexagon-shield.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-frame-hexagon-shield.webp",
+   "before": null,
+   "after": "004b1b4d329007eb852841ccfe45fa9c9363ffec13fc7809ca0e9e7be614790f",
+   "bytes": 31094,
+   "source": "art-production/staging/season-frame-hexagon-shield/art/crawl/t/season-frame-hexagon-shield.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-frost-scanner.webp",
+   "before": "7c32503d55dc21a6819d97ea87e161293f2d82c7de2e441ae4a9e278803feffa",
+   "after": "d20aee3ac7e4e54fee80cef0cf0fee4c4ef482ed6c7097b6a93f786ba917acf5",
+   "bytes": 59298,
+   "source": "art-production/staging/season-frost-scanner/art/crawl/season-frost-scanner.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-frost-scanner.webp",
+   "before": null,
+   "after": "203278abf8f48fa393c5c689b2f455dc03547fd6c49581f3068ffbb430fcdf80",
+   "bytes": 27074,
+   "source": "art-production/staging/season-frost-scanner/art/crawl/t/season-frost-scanner.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-frozen-firewall-wide.webp",
+   "before": null,
+   "after": "8826bb258d2a378fb13c3ecf8ae049869ee162ca87a0e563a56843870ef62a02",
+   "bytes": 164138,
+   "source": "art-production/staging/season-frozen-firewall-wide/art/crawl/season-frozen-firewall-wide.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-halo-of-orbits.webp",
+   "before": "19c46132b6714380423dba5552137b68fd3bfeff7ead31d6e5921edd9503174b",
+   "after": "c9543fde75c7d0311ca7f4fc922892d0128afb3ea6e5133be46803785b70909a",
+   "bytes": 110006,
+   "source": "art-production/staging/season-halo-of-orbits/art/crawl/season-halo-of-orbits.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-halo-of-orbits.webp",
+   "before": null,
+   "after": "6d4d0df519d711af48d1ab15605d9080ed29a403b7dc16aac4cd94134060e70b",
+   "bytes": 42020,
+   "source": "art-production/staging/season-halo-of-orbits/art/crawl/t/season-halo-of-orbits.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-heart-of-the-glacier.webp",
+   "before": "7be753d97457632b1c2b62e2e67943a2605b5d15dbc64bf1efeb58051f6a7f32",
+   "after": "80b27677b7c8236b73ac05fbe924b3e6f06169bb845c25e075ee7786679a35f1",
+   "bytes": 134314,
+   "source": "art-production/staging/season-heart-of-the-glacier/art/crawl/season-heart-of-the-glacier.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-heart-of-the-glacier.webp",
+   "before": null,
+   "after": "a214e02c9651f457eb9715a348017642422c68a938be36fb6a2e5d81dc59fe74",
+   "bytes": 47282,
+   "source": "art-production/staging/season-heart-of-the-glacier/art/crawl/t/season-heart-of-the-glacier.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-holo-visor.webp",
+   "before": "d41638c44ea8e983577d820ead4a4e25aa2324087d0e9be56e5c27a3dff828a0",
+   "after": "715f06eeef74823a494f955cc92329b6d4e349ef006cd796291f833839eedd6d",
+   "bytes": 74110,
+   "source": "art-production/staging/season-holo-visor/art/crawl/season-holo-visor.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-holo-visor.webp",
+   "before": null,
+   "after": "644fcd51ad7ec4c8f9ffb916368d812acd2663742ff3bec99fec7aa55a22ec01",
+   "bytes": 28498,
+   "source": "art-production/staging/season-holo-visor/art/crawl/t/season-holo-visor.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-hologram-projector.webp",
+   "before": "a701d46792d0767d5f2b71f73df1ce64a857d0a32626214f82ebe3d95d3485a3",
+   "after": "dbb08dc141da3e87340ccea9a2f060e955105c12becd6fe95831991986d364ea",
+   "bytes": 98248,
+   "source": "art-production/staging/season-hologram-projector/art/crawl/season-hologram-projector.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-hologram-projector.webp",
+   "before": null,
+   "after": "7d5559de26b178084c7ab7a6d259d60d6d578c1f81af8d55e79c505b53e8a711",
+   "bytes": 38472,
+   "source": "art-production/staging/season-hologram-projector/art/crawl/t/season-hologram-projector.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-icicle-crown.webp",
+   "before": "feba1bfd83bcefe1660b4c1490bc70414ad2a367836d1bd687d220e7ed262116",
+   "after": "c3048e8c4aebe6723dc5e688c8b5db139cdda6c9fefc990012c8bf7b23d85b52",
+   "bytes": 108504,
+   "source": "art-production/staging/season-icicle-crown/art/crawl/season-icicle-crown.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-icicle-crown.webp",
+   "before": null,
+   "after": "690915952c7a0a90e18d9894ddac0e3eb0217df0ee0731ccc783c1c4968dc406",
+   "bytes": 44208,
+   "source": "art-production/staging/season-icicle-crown/art/crawl/t/season-icicle-crown.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-last-backup.webp",
+   "before": "ab3fa7c82eaa1432ab1dee5178a446f5c22e02763b5971f42ff200cc0d011993",
+   "after": "8121e4b56ab274df4d4f86d9bfc5a1fa94070149024e640a1a6cea4aa6942f17",
+   "bytes": 66404,
+   "source": "art-production/staging/season-last-backup/art/crawl/season-last-backup.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-last-backup.webp",
+   "before": null,
+   "after": "935049cc37025c755888caf4e12d154ad7aa2777594ad5b6d3b45377dac9f51e",
+   "bytes": 31462,
+   "source": "art-production/staging/season-last-backup/art/crawl/t/season-last-backup.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-light-trail-wings.webp",
+   "before": "cafd16c8327c04fa20fb47e8a7347537b11a2578004b3bf0267924829919f67a",
+   "after": "1540db3fe2dc097755733adb84c05e92f9415b40fc09798936e3f0779d33bed1",
+   "bytes": 125184,
+   "source": "art-production/staging/season-light-trail-wings/art/crawl/season-light-trail-wings.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-light-trail-wings.webp",
+   "before": null,
+   "after": "8b3128d3fbea364920a561db40b04ea1a99ea910ff10fb96e2f2bf56bf2580e6",
+   "bytes": 46138,
+   "source": "art-production/staging/season-light-trail-wings/art/crawl/t/season-light-trail-wings.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-maintenance-lantern.webp",
+   "before": "b9ae054fafcdf495a7c3d1bc43f7cd6cd9143c2748b4b6caca2d58f2c2027935",
+   "after": "2e9df29fb6c9dc33ba49e162016cf88b0d0a4c220333c7a17453f1045441e660",
+   "bytes": 39124,
+   "source": "art-production/staging/season-maintenance-lantern/art/crawl/season-maintenance-lantern.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-maintenance-lantern.webp",
+   "before": null,
+   "after": "d94f34744d46afdf01c80c3bf14fde5456d6f66d46928bc3cce5924c994ad578",
+   "bytes": 17234,
+   "source": "art-production/staging/season-maintenance-lantern/art/crawl/t/season-maintenance-lantern.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-molten-mallet.webp",
+   "before": "28fd630485770703f137b900672d0ecf158556c4d672d6ee8ed849902c117dec",
+   "after": "68679cee79521365ea0799d1eca44738b70ae231fe856844a13bca05efd50762",
+   "bytes": 89310,
+   "source": "art-production/staging/season-molten-mallet/art/crawl/season-molten-mallet.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-molten-mallet.webp",
+   "before": null,
+   "after": "e552b5338f1e82a9a7febc98dd6da632f6f9980a06591b47b4eae0cf740c683f",
+   "bytes": 34046,
+   "source": "art-production/staging/season-molten-mallet/art/crawl/t/season-molten-mallet.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-nebula-wings.webp",
+   "before": "603f62f6f786c0cf26842c1107beab435171ef6882ce5045d39d3a9c449a6318",
+   "after": "a7730c0fa4871ffd3d929f8eaafc76854c4691bc489c112b28d649699a9bdea7",
+   "bytes": 126418,
+   "source": "art-production/staging/season-nebula-wings/art/crawl/season-nebula-wings.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-nebula-wings.webp",
+   "before": null,
+   "after": "d265157735867775333c1f0ea59216cb1475e8378ec67fd8deeedb2485bb9360",
+   "bytes": 46276,
+   "source": "art-production/staging/season-nebula-wings/art/crawl/t/season-nebula-wings.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-neon-awakening-wide.webp",
+   "before": null,
+   "after": "cc412c2350ee65be9dccd7a376e292411dad703ea7ddab71638a9d9c2cf4dd46",
+   "bytes": 130996,
+   "source": "art-production/staging/season-neon-awakening-wide/art/crawl/season-neon-awakening-wide.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-pocket-singularity.webp",
+   "before": "91d93fd61fcaec66dea12da26a1c53610a108772094e380f546caff80a894967",
+   "after": "c1d503975e617b49403a13419ff5901576c3252ee54f95bfcb53d5666de4b63a",
+   "bytes": 99432,
+   "source": "art-production/staging/season-pocket-singularity/art/crawl/season-pocket-singularity.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-pocket-singularity.webp",
+   "before": null,
+   "after": "34f457c7730567558bbdf96d61ee92797fd450e7dc38c550e8243e09a70bcdbd",
+   "bytes": 34884,
+   "source": "art-production/staging/season-pocket-singularity/art/crawl/t/season-pocket-singularity.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-rackmount-helm.webp",
+   "before": "7ebca16a5f05bf444b21a5cbfba6dbfb4ea233ef70def8e4783a98a955263776",
+   "after": "05cdba3342d24e968f372ec46042d71c6c65d2e97c9045a524fabba2c7e29d71",
+   "bytes": 59534,
+   "source": "art-production/staging/season-rackmount-helm/art/crawl/season-rackmount-helm.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-rackmount-helm.webp",
+   "before": null,
+   "after": "af593883f4bc08bac30016227308ec217c6e8ed4750dd05aaa985eba4f4482a3",
+   "bytes": 25672,
+   "source": "art-production/staging/season-rackmount-helm/art/crawl/t/season-rackmount-helm.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-rise-of-the-forge-wide.webp",
+   "before": null,
+   "after": "1101f1a38f9a5449a2237ba56a183cd6c56fec29d1bbe1dcc05265ac2375a407",
+   "bytes": 126672,
+   "source": "art-production/staging/season-rise-of-the-forge-wide/art/crawl/season-rise-of-the-forge-wide.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-signal-prism.webp",
+   "before": "8fb86a08c3b6d8e731a35e9d2bd4b7766d08d8d5289a060bd301fbaf03cd99f8",
+   "after": "c25492adb72a9af0eede11f5954b805ccac3fd6587fc594edefb72d0e4e5e063",
+   "bytes": 111252,
+   "source": "art-production/staging/season-signal-prism/art/crawl/season-signal-prism.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-signal-prism.webp",
+   "before": null,
+   "after": "f10e4907f49a4bb7f7ebadd46164e87eb53bea9e7efba5db1db0e4c12aefb1fd",
+   "bytes": 40616,
+   "source": "art-production/staging/season-signal-prism/art/crawl/t/season-signal-prism.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-snowflake-mantle.webp",
+   "before": "f7e0e21590db21c35325abe9d4855c9261e8df7cb8b649ecc58c3fa9998a1569",
+   "after": "bfecd24c565b5de84b75bf2ae422bb0b7980dcd21ef9d2b90217e86cc5b44b2b",
+   "bytes": 80764,
+   "source": "art-production/staging/season-snowflake-mantle/art/crawl/season-snowflake-mantle.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-snowflake-mantle.webp",
+   "before": null,
+   "after": "5696c415c094ae5f24ee89525d39c4a3d36c0f35152d3ca94b8b3132168750b1",
+   "bytes": 36152,
+   "source": "art-production/staging/season-snowflake-mantle/art/crawl/t/season-snowflake-mantle.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-tube-light-frame.webp",
+   "before": "2ea407350d50e167c0e00679db7568a2c52d1f0edbf48788c264081c0cd85229",
+   "after": "3b26a2e17b435f200b479fb72babd68c8ad97550e9b1bf1ca96360f27f730550",
+   "bytes": 106632,
+   "source": "art-production/staging/season-tube-light-frame/art/crawl/season-tube-light-frame.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-tube-light-frame.webp",
+   "before": null,
+   "after": "8c4f393fee5537e288228c94c824c4ad596364ba16f6935561ebd7984300fa15",
+   "bytes": 40630,
+   "source": "art-production/staging/season-tube-light-frame/art/crawl/t/season-tube-light-frame.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-wings-cable-loom.webp",
+   "before": "d49a523f9180d5ba99d0a5338e18c8d2430981b515daf886bc8507081ca2f08c",
+   "after": "a79ecab21fab0d065f4762716a415eab2f302e9033d7af7d94f8e5ee5ea5bf61",
+   "bytes": 95316,
+   "source": "art-production/staging/season-wings-cable-loom/art/crawl/season-wings-cable-loom.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-wings-cable-loom.webp",
+   "before": null,
+   "after": "916e169e78795a96315c6ff7a4b3389d87b3e2e0181ef3796a38110555b8538e",
+   "bytes": 37930,
+   "source": "art-production/staging/season-wings-cable-loom/art/crawl/t/season-wings-cable-loom.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/season-wings-ember.webp",
+   "before": "3ce37b4ca82ce8a1cd59aba67b981d664802cde6d3caa61266e6ab71060d54a9",
+   "after": "1c1df5f9b991a68ec5771aa3221c7e2adfa7591d66d1712ccce45deea1f35a14",
+   "bytes": 57934,
+   "source": "art-production/staging/season-wings-ember/art/crawl/season-wings-ember.webp"
+  },
+  {
+   "group": "E",
+   "path": "public/art/crawl/t/season-wings-ember.webp",
+   "before": null,
+   "after": "a85a17c550d684d70f001fdda307b187ac69e99c414586c8e8d7b6acb23a104f",
+   "bytes": 23640,
+   "source": "art-production/staging/season-wings-ember/art/crawl/t/season-wings-ember.webp"
+  }
+ ]
+}
