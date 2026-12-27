@@ -33,6 +33,7 @@ test('queue: every fitted painting names a live item, a full portrait and a body
     const r = live.get(j.item)!; assert.ok(r, j.item); assert.equal(r.slot, j.slot === 'back' ? 'accessory' : 'headwear'); assert.equal(j.rarity, r.rarity)
     const c = compatOf(j.portrait)!; assert.notEqual(c.fit[j.slot], 'badge', j.name); assert.notEqual(c.look, 'shared'); assert.equal(c.shares, null, 'no painting is ordered twice for a shared head')
   }
+  const worn = (p: string) => QUEUE.filter(j => j.type === 'equipped' && j.portrait === p).map(j => j.item).sort(); assert.equal(worn('race-human-boy').length, 9); assert.deepEqual(worn('race-human-girl'), worn('race-human-boy'), 'both human characters get the same equipment')
   const helmet = live.get(VIKING)!; assert.deepEqual([helmet.name, helmet.rarity, helmet.slot], ['Viking Helmet of Indoor Voice', 'rare', 'headwear'])
 })
 test('queue: planned seasonal pictures are not items, and the 177 collectibles are unchanged', () => {

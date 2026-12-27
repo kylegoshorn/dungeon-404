@@ -1,6 +1,7 @@
 """How an accepted painting becomes game layers. Used by equip-import.py after all of its checks. Needs only NumPy and Pillow.
 
 behind()     a cape goes on for a few pixels behind the body. Without that, both soft outlines meet and the page shines through as a thin line.
+over_body()  the part of a cape that lies over the body, without holes where the cloth is as bright as what it covers.
 hat_layer()  a hat painted on an approved headwear-ready head, cut out as the hat with the shaded hair under its rim, without skin. The head stays whole underneath: nothing looks cut flat while the
              hat is loading, and one hat fits every skin tone. The shadow of the hat on the skin is kept as transparent black.
 ready_head() the approved head and its skin mask, listed with checksums in art-production/heads.json. No entry: the older way, with the head cut to fit."""
@@ -19,6 +20,13 @@ def behind(back, body, reach=4):
         for i, (dy, dx) in enumerate(SIDES): k = move(known, dy, dx) * (1 if i < 4 else .7); total += move(res, dy, dx) * k[..., None]; n += k
         new = covered & ~known & (n > 0); res[new] = total[new] / n[new][..., None]; known |= new
     return res
+def over_body(new, before, found, allowed, gap=8):
+    """found: where the painting is clearly brighter or darker than the portrait. Gold cloth over a backpack of the same brightness is not found that way, and the backpack would show through.
+    So gaps up to 2 * `gap` pixels wide between found places belong to the cape too, wherever the painting differs at all, and also on the soft outline of what the cape covers."""
+    pre = lambda x: x[..., :3] * x[..., 3:] / 255; grow = lambda m, r, f: np.asarray(Image.fromarray(m.astype('uint8') * 255).filter(f(2 * r + 1))) > 0
+    m = without_specks(found); inside = grow(grow(m, gap, ImageFilter.MaxFilter), gap, ImageFilter.MinFilter); other = np.abs(pre(new) - pre(before)).max(2) + np.abs(new[..., 3] - before[..., 3]) > 7
+    soft = grow(inside | m, 3, ImageFilter.MaxFilter) & grow(before[..., 3] < 128, 2, ImageFilter.MaxFilter)   # without this, the outline of the backpack is a dashed line on the cape
+    return m | ((inside | soft) & other & allowed & (before[..., 3] >= 6) & (new[..., 3] > 60))
 def without_specks(m, least=40):
     """Groups of fewer than `least` connected pixels are noise of the painting, not part of the hat."""
     w = m.shape[1]; left = set(np.flatnonzero(m).tolist()); keep = np.zeros(m.size, bool); steps = [dy * w + dx for dy, dx in SIDES]

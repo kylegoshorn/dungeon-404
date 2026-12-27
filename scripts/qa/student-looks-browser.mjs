@@ -1,11 +1,12 @@
 /** The real student pages with the six fictional looks of seed-student-looks.ts, photographed and checked. Emulated browser, not a physical iPad.
  *  QA_VIEWPORT=portrait|landscape, QA_ENGINE=chromium|webkit, QA_WEBKIT=/path/to/another/webkit, QA_BASE=http://127.0.0.1:3097 (WebKit: https, local-https-proxy.mjs), QA_NAME=folder name, QA_SCALE=2.
+ *  QA_SET=girl: the six human girls of the same seed file.
  *  Checked on every page: nothing under /art/ is missing, every picture in view arrived, the page is not wider than the screen, no script error, no filter on the character, and the
  *  character wears exactly what the game's list says: a fitted painting where one exists, otherwise a badge. */
 import {chromium,webkit} from 'playwright'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 const engine=process.env.QA_ENGINE??'chromium',viewport=process.env.QA_VIEWPORT??'portrait',base=process.env.QA_BASE??'http://127.0.0.1:3097';if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
-const size={portrait:{width:810,height:1080},landscape:{width:1080,height:810}}[viewport],looks=JSON.parse(readFileSync('qa-artifacts/looks.json','utf8')),list=JSON.parse(readFileSync('src/lib/art/stage/equipped-list.ts','utf8').split('EquippedArt = ')[1])
+const size={portrait:{width:810,height:1080},landscape:{width:1080,height:810}}[viewport],looks=JSON.parse(readFileSync(`qa-artifacts/looks${process.env.QA_SET==='girl'?'-girl':''}.json`,'utf8')),list=JSON.parse(readFileSync('src/lib/art/stage/equipped-list.ts','utf8').split('EquippedArt = ')[1])
 const FLOAT=[...readFileSync('src/lib/art/stage/equipped.ts','utf8').split('FLOATING')[1].split(']')[1].matchAll(/'(item-[a-z-]+)'/g)].map(m=>m[1]),floats=FLOAT.length?FLOAT:[...readFileSync('src/lib/art/stage/equipped.ts','utf8').matchAll(/'(item-[a-z-]+)'/g)].map(m=>m[1])
 const name=process.env.QA_NAME??engine,out=`qa-artifacts/looks/${name}`;mkdirSync(out,{recursive:true})
 const browser=await(engine==='webkit'?webkit:chromium).launch(process.env.QA_WEBKIT?{executablePath:process.env.QA_WEBKIT}:{}),bad=[],made=[];let checks=0,where=''
@@ -25,7 +26,7 @@ const dressed=async(p,l,wear,layout)=>{const s=await p.locator('.cst.cst-'+layou
 const student=async([rarity,l])=>{const p=await enter(l.id);await go(p,'/crawler/identity');await dressed(p,l,l.wear,'hero');await shot(p,`1-my-crawler-${rarity}`)
  await go(p,'/crawler/inventory');await dressed(p,l,l.wear,'card');await shot(p,`2-inventory-${rarity}`);await shot(p,`3-card-${rarity}`,p.locator('.cst.cst-card').first())
  await go(p,'/crawler/loot');if(rarity==='common')await shot(p,'4-loot-boxes');await p.locator('.box-btn').filter({hasText:l.boxName}).first().tap();const d=p.getByRole('dialog',{name:/You received/});await d.waitFor();await settle(p);where='/crawler/loot reveal';await general(p);const got=await d.innerText();must(new RegExp(rarity,'i').test(got),'expected a '+rarity+' item: '+got.slice(0,80).replace(/\n/g,' '));await shot(p,`5-loot-reveal-${rarity}`);await p.context().close()}
-const rest=async()=>{const l=JSON.parse(readFileSync('qa-artifacts/owners.json','utf8'))[viewport],p=await enter(l.id);where='equipment selection';await go(p,'/crawler/inventory');await p.getByRole('tab',{name:/^Headwear/}).tap();await settle(p);await shot(p,'6-equipment-headwear')
+const rest=async()=>{const l=JSON.parse(readFileSync(`qa-artifacts/owners${process.env.QA_SET==='girl'?'-girl':''}.json`,'utf8'))[viewport],p=await enter(l.id);where='equipment selection';await go(p,'/crawler/inventory');await p.getByRole('tab',{name:/^Headwear/}).tap();await settle(p);await shot(p,'6-equipment-headwear')
  const put=async(n,tab,wear)=>{await p.getByRole('tab',{name:new RegExp('^'+tab)}).tap();await p.getByRole('button',{name:n+', equip',exact:true}).tap();await p.getByRole('button',{name:n+', equipped'}).waitFor();await settle(p);await dressed(p,l,wear,'card')}
  const w={...l.wear};w.headwear='item-pirate-hat-of-legal-sailing';await put('Pirate Hat of Fully Legal Sailing','Headwear',w);w.accessory='item-cape-of-unnecessary-flourish';await put('Cape of Unnecessary Flourish','Accessories',w);await shot(p,'6-equipment-changed');await p.reload();await settle(p);where='equipment after a reload';await dressed(p,l,w,'card')
  w.headwear=l.wear.headwear;await put('Propeller Crown of Ascension','Headwear',w);w.accessory=l.wear.accessory;await put('Scarf of Infinite Length','Accessories',w)

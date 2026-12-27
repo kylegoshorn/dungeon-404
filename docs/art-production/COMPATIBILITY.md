@@ -87,7 +87,7 @@ A complete portrait for every outfit would mean every combination of pieces. Ins
 | `race-enchanted-teddy-bear` | Small animal | badge | badge | badge | badge | badge |  | Shoulders-up picture, used only until a student picks an appearance. Not worth its own paintings. |  |
 | `race-sentient-trash-can` | Living object | badge | badge | badge | badge | badge |  | Shoulders-up picture, used only until a student picks an appearance. Not worth its own paintings. |  |
 | `race-human-boy` | Human and humanoid | paint | paint | paint | paint | paint | cap with goggles; backpack | Arms hang down, so a held tool needs a repainted hand. | 9 |
-| `race-human-girl` | Human and humanoid | paint | paint | paint | paint | paint | cap with goggles; backpack | Arms hang down, so a held tool needs a repainted hand. | 1 |
+| `race-human-girl` | Human and humanoid | paint | paint | paint | paint | paint | cap with goggles; backpack | Arms hang down, so a held tool needs a repainted hand. | 9 |
 | `race-robot-boy` | Robotic | paint, adapted | paint | paint | paint, adapted | paint | hair cables, antenna; shoulder armor | Square opening. The screen stays visible. | 9 |
 | `race-robot-girl` | Robotic | paint, adapted | paint | paint | paint, adapted | paint | goggles, antennae; shoulder armor | Square opening. The screen stays visible. | 1 |
 | `race-slime-boy` | Slime and amorphous | paint, adapted | paint, adapted | badge | paint | badge | cap with goggles; crossbody bag | The hat sinks in a little. Coats are already painted for the evolution stages. | 9 |

@@ -6,7 +6,8 @@ if(process.env.QA_FIXTURE_LOCAL!=='1'||process.env.DATABASE_URL||process.env.VER
 const CAP='item-the-thinking-cap',PIRATE='item-pirate-hat-of-legal-sailing',VIKING='item-viking-helmet-of-indoor-voice'
 const WHO:[string,string,string,string|null][]=[['cap','slime','boy',CAP],['pirate','slime','boy',PIRATE],['viking','slime','boy',VIKING],['girl-viking','slime','girl',VIKING],
  ['wizard','slime','boy','item-wizard-hat-of-questionable-origin'],['girl-cap-badge','slime','girl',CAP],['bare','slime','boy',null],['girl-bare','slime','girl',null],
- ['human-cap','human','boy',CAP],['robot-pirate','robot','boy',PIRATE],['raccoon-viking','raccoonfolk','girl',VIKING],['human-bare','human','boy',null]]
+ ['human-cap','human','boy',CAP],['robot-pirate','robot','boy',PIRATE],['raccoon-viking','raccoonfolk','girl',VIKING],['human-bare','human','boy',null],
+ ...(['boy','girl'] as const).flatMap(l=>[['wizard','item-wizard-hat-of-questionable-origin'],['tophat','item-top-hat-of-corporate-formality'],['propeller','item-propeller-crown-of-ascension']].map(([k,h]):[string,string,string,string]=>[`human-${l}-${k}`,'human',l,h])),['human-girl-cap','human','girl',CAP],['human-girl-pirate','human','girl',PIRATE]]
 const db=await openDb(),out:Record<string,unknown>={}
 try{
  const [teacher]=await db.query<{id:string}>("select id from app_users where username='demo.teacher'"),{collector}=JSON.parse(readFileSync('qa-artifacts/premium.json','utf8')),[{classroom_id:room}]=await db.query<{classroom_id:string}>('select classroom_id from students where user_id=$1',[collector])

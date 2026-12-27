@@ -30,7 +30,7 @@
       "fit": "Remove the cap and goggles. There is no skull: the soft green body fills the helmet, and a small roll of slime bulges out under the rim all the way round. The helmet is wide and has sunk in a little on the left. Green light glows on the inside of the rim. Both eyes and both eyebrows stay completely free." },
     { "portrait": "race-human-girl", "kind": "Humanoid", "name": "Human girl", "rim": [404, 92, 64, 12, 4], "height": 62, "crop": [230, 0, 330],
       "zone": [[300, 150], [340, 148], [352, 138], [362, 124], [376, 110], [395, 104], [425, 102], [446, 105], [453, 114], [458, 122], [468, 126], [484, 130], [520, 150]],
-      "back": [[275, 188], [345, 188], [368, 196], [388, 212], [404, 226], [424, 222], [436, 206], [450, 216], [468, 262], [464, 290], [440, 262], [404, 252], [362, 262], [336, 330], [275, 335]],
+      "back": [[268, 188], [345, 188], [368, 196], [388, 212], [404, 226], [424, 222], [436, 206], [450, 216], [468, 262], [464, 290], [440, 262], [404, 252], [362, 262], [336, 330], [268, 335]],
       "face": [[392, 116], [450, 118], [452, 150], [432, 178], [396, 170], [384, 140]],
       "gone": [[[458, 86], [478, 96], [478, 112], [460, 112]], [[388, 50], [416, 50], [416, 74], [388, 74]]], "keep": [], "also": [],
       "fit": "Remove the cap and goggles. Paint flattened dark hair where the cap was, joining the fringe, the loose strand beside the ear and the ponytail, which all stay. The band sits just above the eyebrows, so both eyebrows stay visible." },

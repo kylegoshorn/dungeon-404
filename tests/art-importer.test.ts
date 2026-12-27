@@ -146,6 +146,8 @@ assert (front[bare][:,3]<=12).all(), 'the hat layer holds the hat alone, no hair
 c=Image.fromarray(body.astype('uint8')); c.alpha_composite(Image.fromarray(front.astype('uint8'))); assert np.abs(np.asarray(c,float)-paint)[a].mean()<3, 'head and hat together are the painting'
 back=np.zeros((60,60,4)); back[5:55,5:55]=(200,20,20,255); person=np.zeros((60,60,4)); person[20:60,20:40]=(0,0,0,255); person[20:60,20]=(0,0,0,120); person[20:60,39]=(0,0,0,120); cut=back.copy(); cut[person[...,3]>=6]=0; n=layers.behind(cut,person)
 assert (n[person[...,3]<6]==cut[person[...,3]<6]).all(), 'free cape is not touched'; assert (n[25:55,20:24,3]==255).all() and (n[25:55,36:40,3]==255).all() and (n[30:55,25:35,3]==0).all(), 'four pixels go on behind the body, no more'
+body=np.zeros((60,60,4)); body[5:55,5:55]=(120,80,40,255); cape=body.copy(); cape[10:40,10:40]=(210,160,60,255); cape[20:30,20:30]=(90,100,30,255); cape[40:46,10:40]=(105,70,35,255); all=np.ones((60,60),bool); found=np.zeros((60,60),bool); found[10:40,10:40]=True; found[20:30,20:30]=False; m=layers.over_body(cape,body,found,all)
+assert m[10:40,10:40].all(), 'cloth as bright as what it covers belongs to the cape too: no holes'; assert not m[40:].any() and m.sum()==900, 'a soft shadow beside the cape stays out'; assert not layers.over_body(body,body,found,~all)[20:30,20:30].any()
 print('ok')`], env); assert.equal(look.out.trim(), 'ok')
   // Somebody changes the approved head: nothing is made from it.
   writeFileSync(path.join(work, heads['race-human-boy'].skin), 'changed'); const no = await py([PY, 'check', path.join(box, 'race-human-boy' + HAT_VIKING + '.png')], env); assert.notEqual(no.code, 0); assert.match(no.out, /was changed/)

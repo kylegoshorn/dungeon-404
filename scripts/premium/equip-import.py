@@ -17,7 +17,7 @@ import argparse, datetime, hashlib, io, json, os, re, shutil, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from equip_common import ART, AT, KEY, ROOT, SIZE, SPEC, area, on_key, owner, portrait, repaint, zone
-from layers import behind, hat_layer, painted_on, ready_head
+from layers import behind, hat_layer, over_body, painted_on, ready_head
 WORK = os.environ.get('ART_WORK') or os.path.join(ROOT, 'art-production'); PUBLIC = os.environ.get('ART_PUBLIC') or os.path.join(ROOT, 'public/art')
 REGISTRY = os.environ.get('ART_REGISTRY') or os.path.join(ROOT, 'src/lib/art/stage/equipped-list.ts')
 Image.MAX_IMAGE_PIXELS = 40_000_000
@@ -160,7 +160,7 @@ def equipped(im, job):
             front, shade = hat_layer(new, head, skin); front[..., 3] *= z; body = np.where((z > 0)[..., None], head, before); facts['made for the headwear-ready head'] = True; facts['shadow on skin'] = int(shade.sum())
         files = {'front': front, 'body': body}
     else:
-        front, back = new.copy(), new.copy(); front[..., 3] *= changed & (before[..., 3] > 128) & (area(spec['back']) > .3); back[..., 3] *= z * (before[..., 3] < 250); back = behind(back, before); files = {'front': front, 'back': back}
+        front, back = new.copy(), new.copy(); may = area(spec['back']) > .3; front[..., 3] *= over_body(new, before, changed & (before[..., 3] > 128) & may, may & (z > .5)); back[..., 3] *= z * (before[..., 3] < 250); back = behind(back, before); files = {'front': front, 'back': back}
     files = {k: Image.fromarray(np.where(v[..., 3:] > 0, v, 0).round().astype('uint8')) for k, v in files.items() if (v[..., 3] > 30).sum() > 400}
     also = []
     for other in spec['also'] if slot == 'headwear' and owner(pid) == pid else []:

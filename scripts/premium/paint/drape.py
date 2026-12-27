@@ -4,9 +4,9 @@ python drape.py done  <gold|violet> <head> <painted>   -> delivered/<portrait>__
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paint_common import *
 import cv2
-ID = dict(gold='item-cape-of-the-overachiever', violet='item-cape-of-unnecessary-flourish'); PID = dict(human='race-human-boy', robot='race-robot-boy', raccoon='race-raccoonfolk-boy', slime='race-slime-boy')
+ID = dict(gold='item-cape-of-the-overachiever', violet='item-cape-of-unnecessary-flourish'); PID = dict(human='race-human-boy', humang='race-human-girl', robot='race-robot-boy', raccoon='race-raccoonfolk-boy', slime='race-slime-boy')
 # where the sheet lies over the backpack (portrait pixels); the arm in front of it stays in front
-OVER = {'human': [(240, 178), (352, 182), (350, 204), (334, 215), (321, 229), (312, 251), (304, 271), (296, 288), (286, 306), (280, 319), (278, 346), (240, 346)], 'raccoon': [(228, 230), (286, 231), (303, 237), (306, 243), (312, 240), (324, 236), (331, 245), (338, 243), (334, 279), (306, 297), (291, 314), (279, 335), (263, 319), (262, 303), (236, 300)]}
+OVER = {'human': [(240, 178), (352, 182), (350, 204), (334, 215), (321, 229), (312, 251), (304, 271), (296, 288), (286, 306), (280, 319), (278, 346), (240, 346)], 'humang': [(250, 191), (356, 193), (354, 200), (346, 206), (337, 212.5), (331, 222), (326, 236), (321, 249), (315, 259), (315, 268), (309, 276), (302, 284), (300, 292), (304, 298), (295, 303), (293, 310), (291, 321), (289, 350), (250, 350)], 'raccoon': [(228, 230), (286, 231), (303, 237), (306, 243), (312, 240), (324, 236), (331, 245), (338, 243), (334, 279), (306, 297), (291, 314), (279, 335), (263, 319), (262, 303), (236, 300)]}
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
 def poly(pts, s=1.0): m = Image.new('L', (1024 * 3,) * 2); ImageDraw.Draw(m).polygon([((x + AT[0]) * 3, (y + AT[1]) * 3) for x, y in pts], fill=255); return blur(np.asarray(m.resize((1024, 1024), Image.LANCZOS), float) / 255, s)
 def big(f): return np.asarray(Image.open(f).convert('RGBA').resize((1024, 1024), Image.LANCZOS), float)

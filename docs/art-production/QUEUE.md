@@ -1,18 +1,18 @@
 # Artwork production queue
 <!-- Written by scripts/premium/art-production.ts. Change src/lib/art/production/ and run it again. -->
 
-87 pictures are planned. **Only the first 4 should be made now.** The exact prompt, reference pictures and rules for each one are in its folder of `dungeon-404-chatgpt-art-production-kit.zip` and in the Artwork Production Center.
+95 pictures are planned. **Only the first 4 should be made now.** The exact prompt, reference pictures and rules for each one are in its folder of `dungeon-404-chatgpt-art-production-kit.zip` and in the Artwork Production Center.
 
 | Priority | What | Pictures | Really needed? | Why |
 |---|---|---|---|---|
 | 1 | Viking helmet pilot | 4 | Yes, first | Proves the method on four very different bodies. Nothing else should be ordered before these four are approved. |
-| 2 | High-impact hats, helmets and crowns | 28 | Yes, after the pilot | The rarest and most recognizable headwear on the four pilot characters, then the pilot helmet on their girl portraits. |
-| 3 | Capes and back accessories | 8 | Yes, after the pilot | The two live capes. The live catalog has no wings. |
+| 2 | High-impact hats, helmets and crowns | 34 | Yes, after the pilot | The rarest and most recognizable headwear on the four pilot characters, then the pilot helmet on their girl portraits, then all hats for the human girl. |
+| 3 | Capes and back accessories | 10 | Yes, after the pilot | The two live capes. The live catalog has no wings. |
 | 4 | Companions and unique backgrounds | 12 | Optional | All 20 companions are already painted. The 12 collected backgrounds are square; wide versions would look sharper on large screens. |
 | 5 | Legendary artifacts, auras and platforms | 0 | No | All 24 artifacts, 5 auras and 5 platforms are already painted and work on every character. Nothing is needed. |
 | 6 | Planned seasonal collections | 35 | Only when a season is approved | Larger final paintings of the 30 previews and one wide scene each. Only when a season is approved. Everything stays hidden. |
 
-**Fitted paintings** belong to one character: 40. **Independent pictures** work for everyone: 47.
+**Fitted paintings** belong to one character: 48. **Independent pictures** work for everyone: 47.
 
 Stay with badges on purpose: Astronaut Helmet and Flaming Helmet (they cover the face), all held tools (every hand would need repainting), and every character marked "badge" in the [compatibility matrix](COMPATIBILITY.md).
 
@@ -94,6 +94,19 @@ Wait for the pilot decision. Boy and girl portraits cannot share a painting.
 | `race-raccoonfolk-girl__item-viking-helmet-of-indoor-voice.png` | Viking Helmet of Indoor Voice | `item-viking-helmet-of-indoor-voice` | `race-raccoonfolk-girl` | 1024 x 1024 | `public/art/equipped/race-raccoonfolk-girl/item-viking-helmet-of-indoor-voice.webp` |
 | `race-slime-girl__item-viking-helmet-of-indoor-voice.png` | Viking Helmet of Indoor Voice | `item-viking-helmet-of-indoor-voice` | `race-slime-girl` | 1024 x 1024 | `public/art/equipped/race-slime-girl/item-viking-helmet-of-indoor-voice.webp` |
 
+### P2 Human girl, the other six hats (6 pictures, fitted painting)
+
+The human girl gets the same equipment as the human boy.
+
+| File to deliver | Item | Item ID | Character | Size | Goes to |
+|---|---|---|---|---|---|
+| `race-human-girl__item-crown-of-temporary-royalty.png` | Crown of Temporary Royalty | `item-crown-of-temporary-royalty` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-crown-of-temporary-royalty.webp` |
+| `race-human-girl__item-wizard-hat-of-questionable-origin.png` | Wizard Hat of Questionable Origin | `item-wizard-hat-of-questionable-origin` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-wizard-hat-of-questionable-origin.webp` |
+| `race-human-girl__item-pirate-hat-of-legal-sailing.png` | Pirate Hat of Fully Legal Sailing | `item-pirate-hat-of-legal-sailing` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-pirate-hat-of-legal-sailing.webp` |
+| `race-human-girl__item-top-hat-of-corporate-formality.png` | Top Hat of Corporate Formality | `item-top-hat-of-corporate-formality` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-top-hat-of-corporate-formality.webp` |
+| `race-human-girl__item-propeller-crown-of-ascension.png` | Propeller Crown of Ascension | `item-propeller-crown-of-ascension` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-propeller-crown-of-ascension.webp` |
+| `race-human-girl__item-the-thinking-cap.png` | The Original Thinking Cap | `item-the-thinking-cap` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-the-thinking-cap.webp` |
+
 ## Priority 3: Capes and back accessories
 
 ### P3 Cape of the Overachiever (4 pictures, fitted painting)
@@ -113,6 +126,15 @@ Wait for the pilot decision. Boy and girl portraits cannot share a painting.
 | `race-robot-boy__item-cape-of-unnecessary-flourish.png` | Cape of Unnecessary Flourish | `item-cape-of-unnecessary-flourish` | `race-robot-boy` | 1024 x 1024 | `public/art/equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp` |
 | `race-raccoonfolk-boy__item-cape-of-unnecessary-flourish.png` | Cape of Unnecessary Flourish | `item-cape-of-unnecessary-flourish` | `race-raccoonfolk-boy` | 1024 x 1024 | `public/art/equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp` |
 | `race-slime-boy__item-cape-of-unnecessary-flourish.png` | Cape of Unnecessary Flourish | `item-cape-of-unnecessary-flourish` | `race-slime-boy` | 1024 x 1024 | `public/art/equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp` |
+
+### P3 Human girl, both capes (2 pictures, fitted painting)
+
+The human girl gets the same equipment as the human boy.
+
+| File to deliver | Item | Item ID | Character | Size | Goes to |
+|---|---|---|---|---|---|
+| `race-human-girl__item-cape-of-the-overachiever.png` | Cape of the Overachiever | `item-cape-of-the-overachiever` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-cape-of-the-overachiever.webp` |
+| `race-human-girl__item-cape-of-unnecessary-flourish.png` | Cape of Unnecessary Flourish | `item-cape-of-unnecessary-flourish` | `race-human-girl` | 1024 x 1024 | `public/art/equipped/race-human-girl/item-cape-of-unnecessary-flourish.webp` |
 
 ## Priority 4: Companions and unique backgrounds
 

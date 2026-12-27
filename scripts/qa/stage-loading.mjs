@@ -1,11 +1,12 @@
 /** Fitted equipment on the real student pages while its pictures are slow, arrive in any order, or never arrive. Emulated browser, not a physical iPad.
  *  QA_ENGINE, QA_WEBKIT, QA_BASE, QA_NAME, QA_VIEWPORT=portrait|landscape as in student-looks-browser.mjs. Needs the students of seed-student-looks.ts and a copy of the game with fitted pictures in it.
+ *  QA_SET=girl: the human girl in four outfits instead of four bodies.
  *  A recorder looks at every character on every frame. What it may see: one whole character, either the normal portrait or a complete outfit. Never: a head without its cap and without a hat, a hat
  *  without its head, one side of a cape, two hats, a picture that has not arrived. */
 import {chromium,webkit} from 'playwright'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
-const engine=process.env.QA_ENGINE??'chromium',viewport=process.env.QA_VIEWPORT??'portrait',name=process.env.QA_NAME??engine,base=process.env.QA_BASE??'http://127.0.0.1:3097';if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
-const size={portrait:{width:810,height:1080},landscape:{width:1080,height:810}}[viewport],looks=JSON.parse(readFileSync('qa-artifacts/looks.json','utf8')),owner=JSON.parse(readFileSync('qa-artifacts/owners.json','utf8'))[viewport],out='qa-artifacts/loading';mkdirSync(out,{recursive:true})
+const END=process.env.QA_SET==='girl'?'-girl':'',engine=process.env.QA_ENGINE??'chromium',viewport=process.env.QA_VIEWPORT??'portrait',name=process.env.QA_NAME??engine,base=process.env.QA_BASE??'http://127.0.0.1:3097';if(!/^https?:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error('QA_BASE must be a loopback address')
+const size={portrait:{width:810,height:1080},landscape:{width:1080,height:810}}[viewport],looks=JSON.parse(readFileSync(`qa-artifacts/looks${END}.json`,'utf8')),owner=JSON.parse(readFileSync(`qa-artifacts/owners${END}.json`,'utf8'))[viewport],out='qa-artifacts/loading';mkdirSync(out,{recursive:true})
 const list=JSON.parse(readFileSync('src/lib/art/stage/equipped-list.ts','utf8').split('EquippedArt = ')[1]),browser=await(engine==='webkit'?webkit:chromium).launch(process.env.QA_WEBKIT?{executablePath:process.env.QA_WEBKIT}:{}),bad=[],rows=[];let checks=0
 const must=(c,m)=>{checks++;if(!c)bad.push(m)},plain=u=>u.replace(/\/t\//,'/').replace(/-384\.webp$/,'.webp'),HOLD=/\/art\/equipped\//
 /** Runs in the page from its first moment. Writes down every different sight, not every frame. */
@@ -20,7 +21,7 @@ const judge=(what,sights,{portrait,allowed})=>{const own=`/art/crawl/${portrait}
   must(bodyUsed||s.vector||face[0]===own,`${what}: another portrait: ${t}`);if(worn.length)must(!s.missing.length,`${what}: shown before it arrived: ${s.missing}`);if(allowed)must(allowed.some(a=>a.length===worn.length&&a.every(x=>worn.includes(x))),`${what}: an outfit that was never chosen: ${worn}`)}}
 const files=(pid,ids)=>ids.flatMap(id=>{const f=list[pid]?.items[id];return f?[...(f.front?[`/art/equipped/${pid}/${id}.webp`]:[]),...(f.back?[`/art/equipped/${pid}/${id}-back.webp`]:[])]:[]})
 const last=async p=>p.evaluate(()=>JSON.parse(window.__seen.filter(s=>JSON.parse(s).hero||!document.querySelector('.cst-hero')).at(-1))),sights=p=>p.evaluate(()=>window.__seen),until=async(p,test,ms=9000)=>{for(const end=Date.now()+ms;Date.now()<end;){const s=await last(p).catch(()=>null);if(s&&test(s))return s;await p.waitForTimeout(40)}return last(p)}
-const WHO=[['human, crown and cape',looks.epic],['raccoonfolk, pirate hat and cape',looks.rare],['robot, propeller crown',looks.legendary],['slime, thinking cap',looks.mythic]]
+const WHO=END?[['girl, crown and cape',looks.epic],['girl, pirate hat and cape',looks.rare],['girl, propeller crown',looks.legendary],['girl, wizard hat and cape',looks.mythic]]:[['human, crown and cape',looks.epic],['raccoonfolk, pirate hat and cape',looks.rare],['robot, propeller crown',looks.legendary],['slime, thinking cap',looks.mythic]]
 const part=process.env.QA_PART?.split(','),run=async(key,f)=>{if(part&&!part.includes(key))return;const n=bad.length,c=checks,t=Date.now();await f().catch(e=>bad.push(`${key}: ${String(e).split('\n')[0].slice(0,220)}`));rows.push({part:key,checks:checks-c,problems:bad.length-n,seconds:Math.round((Date.now()-t)/100)/10})}
 try{
  // 1. Every order of arrival, for four bodies: forward, backward, and each picture as the very last one.

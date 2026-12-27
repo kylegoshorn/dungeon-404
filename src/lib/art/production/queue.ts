@@ -6,7 +6,7 @@ import { libraryRows } from '../../content/library.ts'
 
 export const PRIORITIES = [
   { n: 1, name: 'Viking helmet pilot', why: 'Proves the method on four very different bodies. Nothing else should be ordered before these four are approved.' },
-  { n: 2, name: 'High-impact hats, helmets and crowns', why: 'The rarest and most recognizable headwear on the four pilot characters, then the pilot helmet on their girl portraits.' },
+  { n: 2, name: 'High-impact hats, helmets and crowns', why: 'The rarest and most recognizable headwear on the four pilot characters, then the pilot helmet on their girl portraits, then all hats for the human girl.' },
   { n: 3, name: 'Capes and back accessories', why: 'The two live capes. The live catalog has no wings.' },
   { n: 4, name: 'Companions and unique backgrounds', why: 'All 20 companions are already painted. The 12 collected backgrounds are square; wide versions would look sharper on large screens.' },
   { n: 5, name: 'Legendary artifacts, auras and platforms', why: 'All 24 artifacts, 5 auras and 5 platforms are already painted and work on every character. Nothing is needed.' },
@@ -28,7 +28,7 @@ const BODY: Record<string, { name: string; hat: string; cape: string }> = {
 }
 /** The same four races as girls. They have their own hair, ribbons and measurements, so they never share a painting with the boys. */
 const GIRL: Record<string, { name: string; hat: string; cape: string }> = {
-  'race-human-girl': { name: 'Human girl', hat: 'Remove the cap and goggles. Paint flattened dark hair where the cap was. The fringe, the loose strand beside the ear and the ponytail stay. The hat sits just above the eyebrows; both eyebrows stay visible.', cape: '' },
+  'race-human-girl': { name: 'Human girl', hat: 'Remove the cap and goggles. Paint flattened dark hair where the cap was. The fringe, the loose strand beside the ear and the ponytail stay. The hat sits just above the eyebrows; both eyebrows stay visible.', cape: 'The cape is fastened at the collar and lies over the shoulders and over the backpack, which makes a soft bulge under the cloth on the left. The ponytail and its tips stay whole, in front of the cape.' },
   'race-robot-girl': { name: 'Robot girl', hat: 'Remove both braided cable loops and their metal sockets. The head is a box: the hat sits flat on the metal top edge and follows its square corners. The antenna stays whole. The whole screen and its metal border stay visible.', cape: '' },
   'race-raccoonfolk-girl': { name: 'Raccoonfolk girl', hat: 'Remove only the tuft on top of the head. Both ears stay whole; the hat is narrow, sits between them and follows the brow, tilted up to the right. The long fringe comes out from under the front edge and still sweeps to the left. The ponytail, the gear, the lantern charm and the teal ribbon stay exactly as they are.', cape: '' },
   'race-slime-girl': { name: 'Slime girl', hat: 'Remove the cap and goggles. The purple bow and its gear stay. There is no skull: the soft green body fills the hat, which has sunk in a little on the left, and a small roll of slime bulges out under its edge. Both eyes and both eyebrows stay completely free.', cape: '' },
@@ -80,7 +80,7 @@ function object(o: { name: string; priority: number; batch: string; item?: strin
     prompt: `${STYLE}\n${shape}\n${bg ? 'Place' : 'Subject'}: ${o.subject}.\n${o.reference ? 'The attached picture is the approved design. Keep its idea, colors and materials; paint it larger and with finer detail.\n' : ''}${bg ? 'Wide picture, 1536 x 1024.' : 'Square picture, 1024 x 1024.'} ${SAFE}`,
     file: o.name + '.png', width, height, finish: bg ? 1536 : 768, maxKB: bg ? 320 : 200, references: o.reference ? ['1-design.jpg'] : [], ...(o.reference ? { design: o.reference } : {}), destination: o.destination ?? `public/art/crawl/${o.name}.webp`, restrictions: 'A new, independent picture. No character is repainted.', criteria: OBJECT_CRITERIA }
 }
-const PILOTS = Object.keys(BODY), HATS = ['item-crown-of-temporary-royalty', 'item-wizard-hat-of-questionable-origin', 'item-pirate-hat-of-legal-sailing', 'item-top-hat-of-corporate-formality', 'item-propeller-crown-of-ascension', 'item-the-thinking-cap']
+const PILOTS = Object.keys(BODY), HATS = ['item-crown-of-temporary-royalty', 'item-wizard-hat-of-questionable-origin', 'item-pirate-hat-of-legal-sailing', 'item-top-hat-of-corporate-formality', 'item-propeller-crown-of-ascension', 'item-the-thinking-cap'], CAPES = ['item-cape-of-the-overachiever', 'item-cape-of-unnecessary-flourish']
 const PLACES: Record<string, string> = {
   'bg-holding-cell': 'a cozy dungeon waiting cell with stone walls, bars and a bench', 'bg-server-room': 'an underground server room with rows of blinking racks and cable trunks', 'bg-portal-chamber': 'a stone chamber with a large glowing portal ring',
   'bg-hazard-zone': 'an industrial test hall with striped warning edges, pipes and steam', 'bg-cafeteria-of-doom': 'a grand, slightly spooky dungeon cafeteria with long tables and a bubbling pot', 'bg-loading-screen': 'an endless digital hall where the floor is still being built from glowing tiles',
@@ -93,7 +93,9 @@ export const QUEUE: readonly Job[] = [
   ...PILOTS.map(p => equipped(1, 'P1 Viking helmet', p, VIKING, 'headwear')),
   ...HATS.flatMap(h => PILOTS.map(p => equipped(2, `P2 ${rows.get(h)!.name}`, p, h, 'headwear'))),
   ...Object.keys(GIRL).map(p => equipped(2, 'P2 Viking helmet, girl portraits', p, VIKING, 'headwear', true, 'Wait for the pilot decision. Boy and girl portraits cannot share a painting.')),
-  ...['item-cape-of-the-overachiever', 'item-cape-of-unnecessary-flourish'].flatMap(c => PILOTS.map(p => equipped(3, `P3 ${rows.get(c)!.name}`, p, c, 'back'))),
+  ...HATS.map(h => equipped(2, 'P2 Human girl, the other six hats', 'race-human-girl', h, 'headwear', true, 'The human girl gets the same equipment as the human boy.')),
+  ...CAPES.flatMap(c => PILOTS.map(p => equipped(3, `P3 ${rows.get(c)!.name}`, p, c, 'back'))),
+  ...CAPES.map(c => equipped(3, 'P3 Human girl, both capes', 'race-human-girl', c, 'back', true, 'The human girl gets the same equipment as the human boy.')),
   ...Object.entries(PLACES).map(([id, subject]) => object({ name: id + '-wide', item: id, itemName: rows.get(id)!.name, rarity: rows.get(id)!.rarity ?? 'common', priority: 4, batch: 'P4 Wide backgrounds', kind: 'background', subject, reference: id, note: 'Optional. The approved square painting stays in use until the large character page is taught to use a wide one.' })),
   ...EXPANSIONS.flatMap(e => [
     ...e.concepts.map(c => object({ name: c.art, itemName: c.name, rarity: c.rarity, priority: 6, batch: `P6 ${e.name}`, kind: PIECE[c.kind], subject: c.look, season: e.key, reference: c.art, note: 'Preview only. Not a live item.' })),
