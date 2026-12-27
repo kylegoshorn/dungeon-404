@@ -1,9 +1,9 @@
 # Asset validation report
 <!-- Written by scripts/premium/validation-report.py. Run it again after each import. -->
 
-**70 genuine paintings passed the importer.** 3 are approved by Kyle, 67 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
+**75 genuine paintings passed the importer.** 3 are approved by Kyle, 72 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
 
-**Files:** 304 prepared files compared with the checksums that the importer stored: all match.
+**Files:** 309 prepared files compared with the checksums that the importer stored: all match.
 
 **Notes of the importer:** 1 (a person should look): Pirate Hat of Fully Legal Sailing, robot boy: The antenna changed or is covered. Make sure it still looks whole and natural.
 
@@ -52,7 +52,7 @@
 | Cape of Unnecessary Flourish, raccoonfolk boy | PASS | Waiting for Kyle | `f1737602ecedb96bd14faaa7ceff8aec3b1608fff36dc641e2c7ea654f6d648b` |
 | Cape of Unnecessary Flourish, slime boy | PASS | Waiting for Kyle | `1068162801032f11cb0e0386d9be53231ca53583ebcc1281d69f9398673cddf0` |
 
-## Seasonal paintings (hidden): 30
+## Seasonal paintings (hidden): 35
 
 | Painting | Result | State | SHA-256 of the delivered picture |
 |---|---|---|---|
@@ -62,30 +62,35 @@
 | The Last Backup | PASS | Waiting for Kyle | `16325395b1ae1ca96b901da01b858dea2b0b1b57c72c52f9555e4e1208c1847b` |
 | Maintenance Lantern | PASS | Waiting for Kyle | `f24b55bca4d5d3fe6eedb1fb64f54a2c2392b0bc1e31a169386dd52997342dd8` |
 | Breaker Panel Frame | PASS | Waiting for Kyle | `5b16c84ac2d30a47f3e9404f9d8dd7473a5af238815600375abef0dd0fdfeb8e` |
+| Forgotten Infrastructure (scene) | PASS | Waiting for Kyle | `b74ea69f78f04150796b3e471f9f9b7766291027a08de1baab38e3d62a4210a8` |
 | Holo Visor | PASS | Waiting for Kyle | `ff4c14773e4541da1f04c2e5bd2b2e42a153468efb0cace6683e01e3999bf8cf` |
 | Light-Trail Wings | PASS | Waiting for Kyle | `089a5416defcf10433be09ca82d1f5311a74ce706543667fe36edde720112c16` |
 | Pixel Fox | PASS | Waiting for Kyle | `e9575adf3e879fbaf69a63c48ac7f77c8c983ad4da29142c84d0c014e78c6046` |
 | Signal Prism | PASS | Waiting for Kyle | `93219e32e0416b42bad0109fa26bfe6cdb7c38f1334f6e17ee3d353c97913978` |
 | Hologram Projector | PASS | Waiting for Kyle | `fbb17f6354591e3f34eaea328c621ee6ba8c4b85bfcf3020728de1b5db4427ea` |
 | Tube Light Frame | PASS | Waiting for Kyle | `41b10755d71dccb1cf81223a6b3cb53807a7cb00536c46a61f9e3cb5da32bf72` |
+| Neon Awakening (scene) | PASS | Waiting for Kyle | `5449baa8e6aa2703bab40ac0a13c800a2d3eabc0c0d454f6399af00f7f236dec` |
 | Icicle Crown | PASS | Waiting for Kyle | `4825f89fb272aa5b53d2d30d8e267d355ad2a400408b9702e8658137ae7a2efd` |
 | Snowflake Mantle | PASS | Waiting for Kyle | `268fa67b74423c9eb170b02deb5f63e1c077c0827d5a8d61844bb092528c7061` |
 | Crystal Owl | PASS | Waiting for Kyle | `a695d68884b2a7ade6f94afaa77ecad483b03fdbe5423ae5d9c4c96e27a914f4` |
 | Heart of the Glacier | PASS | Waiting for Kyle | `49ba1d3a2a148f4ed5363bb592b8f0ebab3609d3ed461beb3e39dd890d3ceeb1` |
 | Frost Scanner | PASS | Waiting for Kyle | `bc94972968cda91c853480400f67be395beccc64b31c33c87759ed568ef51877` |
 | Hexagon Shield Frame | PASS | Waiting for Kyle | `280595ee4537cb9e76864779624092cd92d773d3758b41a49a891e1e496c0746` |
+| Frozen Firewall (scene) | PASS | Waiting for Kyle | `7bd11347c163b163e86ff02e0a6efb888af04e392353dbd2d9e9df4960553883` |
 | Dragonsmith Helm | PASS | Waiting for Kyle | `ca53e3b929e944e87162074fee8bbaffd8ce25c6d88216468aecf0b21f7c9506` |
 | Ember Wings | PASS | Waiting for Kyle | `e16d7a1dc690041158a63c0735369c0b4687213bad75d575651d765c9c71d66c` |
 | Cinder Drake | PASS | Waiting for Kyle | `3203e80e51d55342f9ad8f8dcf21660ce5c24064de7213ef532ac64859d3acba` |
 | The First Gear | PASS | Waiting for Kyle | `6fd9ec41e224a32870170d5b879b276fde1c132eaa833c2492a6b63664153d36` |
 | Molten Mallet | PASS | Waiting for Kyle | `f3e50639c341a354b19c6dd8e34b6c4dd0c14f1ca5af1520c60d3e49badc9a0a` |
 | Anvil Frame | PASS | Waiting for Kyle | `35063490945248ba5a8a12bafaa92cab02fb40ede44ba2aa618bf361073bb272` |
+| Rise of the Forge (scene) | PASS | Waiting for Kyle | `5052d05cdcc79fc37c6c5f0216182dbd5651e574463fb036d8fd900a97508fd6` |
 | Halo of Orbits | PASS | Waiting for Kyle | `c0b2bd45af96dfd68006cccc9d8cd8252c6cd15ffd69cdf972c13b13c8b974af` |
 | Nebula Wings | PASS | Waiting for Kyle | `b8c40efb6490057adb6e8f935261529c2f144d69a1aa8f02a23438cea3ff31b6` |
 | Star Jelly | PASS | Waiting for Kyle | `920d4c54924afaf617ac6146e51d44d33ff97536b95a388370916f77f4224a3b` |
 | Pocket Singularity | PASS | Waiting for Kyle | `15b3fb68cd24d556902512a2e80f0f3eae826613af68d35e0e5d1999aa6230f7` |
 | Astrolabe Key | PASS | Waiting for Kyle | `f2d9afcceb939fe84f4c5d87cb155e4c224e7f90d250cd127157477de4faca29` |
 | Constellation Frame | PASS | Waiting for Kyle | `61e186a3ca5776cd34a4714a5ed3f5db1a5d9ad11dfb81d03cbcbd3ad4fc822e` |
+| Beyond the Dungeon (scene) | PASS | Waiting for Kyle | `2efd1df69b108e76d9373a691956bbd23b674c696ab2d873f5646a60e595eeff` |
 <!-- end of the written part -->
 
 ---

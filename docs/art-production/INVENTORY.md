@@ -8,15 +8,15 @@
 | Fitted paintings | 3 | 37 | 0 | 0 | 40 |
 | Collectible repaints | 4 | 17 | 0 | 22 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
-| Seasonal artwork | 0 | 30 | 0 | 5 | 35 |
+| Seasonal artwork | 0 | 35 | 0 | 0 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **108** | **0** | **39** | **154** |
+| **All** | **7** | **113** | **0** | **34** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
-**Unfinished** means: today's picture stays, and nothing is missing in the game. The 39 are: 17 collectibles that are already well painted and were left as they are, 5 that were painted once, but today's picture is better, 17 optional wide backgrounds with a guide and a prompt.
+**Unfinished** means: today's picture stays, and nothing is missing in the game. The 34 are: 17 collectibles that are already well painted and were left as they are, 5 that were painted once, but today's picture is better, 12 optional wide backgrounds with a guide and a prompt.
 
 ## Fitted paintings
 
@@ -138,35 +138,35 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | season-last-backup<br>`season-last-backup` | Waiting for Kyle | Genuine painting | season-last-backup.webp: 768 x 768, 64.8 KB | `8121e4b56ab2` |
 | season-maintenance-lantern<br>`season-maintenance-lantern` | Waiting for Kyle | Genuine painting | season-maintenance-lantern.webp: 768 x 768, 38.2 KB | `2e9df29fb6c9` |
 | season-breaker-panel-frame<br>`season-breaker-panel-frame` | Waiting for Kyle | Genuine painting | season-breaker-panel-frame.webp: 768 x 768, 53.5 KB | `7c9b1ddf4d11` |
+| season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Waiting for Kyle | Genuine painting | season-forgotten-infrastructure-wide.webp: 1536 x 1024, 153.3 KB | `dae238b44fdd` |
 | season-holo-visor<br>`season-holo-visor` | Waiting for Kyle | Genuine painting | season-holo-visor.webp: 768 x 768, 72.4 KB | `715f06eeef74` |
 | season-light-trail-wings<br>`season-light-trail-wings` | Waiting for Kyle | Genuine painting | season-light-trail-wings.webp: 768 x 768, 122.2 KB | `1540db3fe2dc` |
 | season-comp-pixel-fox<br>`season-comp-pixel-fox` | Waiting for Kyle | Genuine painting | season-comp-pixel-fox.webp: 768 x 768, 140.8 KB | `db674a433839` |
 | season-signal-prism<br>`season-signal-prism` | Waiting for Kyle | Genuine painting | season-signal-prism.webp: 768 x 768, 108.6 KB | `c25492adb72a` |
 | season-hologram-projector<br>`season-hologram-projector` | Waiting for Kyle | Genuine painting | season-hologram-projector.webp: 768 x 768, 95.9 KB | `dbb08dc141da` |
 | season-tube-light-frame<br>`season-tube-light-frame` | Waiting for Kyle | Genuine painting | season-tube-light-frame.webp: 768 x 768, 104.1 KB | `3b26a2e17b43` |
+| season-neon-awakening-wide<br>`season-neon-awakening-wide` | Waiting for Kyle | Genuine painting | season-neon-awakening-wide.webp: 1536 x 1024, 127.9 KB | `cc412c2350ee` |
 | season-icicle-crown<br>`season-icicle-crown` | Waiting for Kyle | Genuine painting | season-icicle-crown.webp: 768 x 768, 106.0 KB | `c3048e8c4aeb` |
 | season-snowflake-mantle<br>`season-snowflake-mantle` | Waiting for Kyle | Genuine painting | season-snowflake-mantle.webp: 768 x 768, 78.9 KB | `bfecd24c565b` |
 | season-comp-crystal-owl<br>`season-comp-crystal-owl` | Waiting for Kyle | Genuine painting | season-comp-crystal-owl.webp: 768 x 768, 67.4 KB | `3c31b7334d95` |
 | season-heart-of-the-glacier<br>`season-heart-of-the-glacier` | Waiting for Kyle | Genuine painting | season-heart-of-the-glacier.webp: 768 x 768, 131.2 KB | `80b27677b7c8` |
 | season-frost-scanner<br>`season-frost-scanner` | Waiting for Kyle | Genuine painting | season-frost-scanner.webp: 768 x 768, 57.9 KB | `d20aee3ac7e4` |
 | season-frame-hexagon-shield<br>`season-frame-hexagon-shield` | Waiting for Kyle | Genuine painting | season-frame-hexagon-shield.webp: 768 x 768, 64.4 KB | `951b92c4dcab` |
+| season-frozen-firewall-wide<br>`season-frozen-firewall-wide` | Waiting for Kyle | Genuine painting | season-frozen-firewall-wide.webp: 1536 x 1024, 160.3 KB | `8826bb258d2a` |
 | season-dragonsmith-helm<br>`season-dragonsmith-helm` | Waiting for Kyle | Genuine painting | season-dragonsmith-helm.webp: 768 x 768, 65.2 KB | `764325a1ae27` |
 | season-wings-ember<br>`season-wings-ember` | Waiting for Kyle | Genuine painting | season-wings-ember.webp: 768 x 768, 56.6 KB | `1c1df5f9b991` |
 | season-comp-cinder-drake<br>`season-comp-cinder-drake` | Waiting for Kyle | Genuine painting | season-comp-cinder-drake.webp: 768 x 768, 72.1 KB | `d6d274df6fab` |
 | season-first-gear<br>`season-first-gear` | Waiting for Kyle | Genuine painting | season-first-gear.webp: 768 x 768, 179.5 KB | `52984b26cf10` |
 | season-molten-mallet<br>`season-molten-mallet` | Waiting for Kyle | Genuine painting | season-molten-mallet.webp: 768 x 768, 87.2 KB | `68679cee7952` |
 | season-frame-anvil<br>`season-frame-anvil` | Waiting for Kyle | Genuine painting | season-frame-anvil.webp: 768 x 768, 53.9 KB | `6b108d39fd9c` |
+| season-rise-of-the-forge-wide<br>`season-rise-of-the-forge-wide` | Waiting for Kyle | Genuine painting | season-rise-of-the-forge-wide.webp: 1536 x 1024, 123.7 KB | `1101f1a38f9a` |
 | season-halo-of-orbits<br>`season-halo-of-orbits` | Waiting for Kyle | Genuine painting | season-halo-of-orbits.webp: 768 x 768, 107.4 KB | `c9543fde75c7` |
 | season-nebula-wings<br>`season-nebula-wings` | Waiting for Kyle | Genuine painting | season-nebula-wings.webp: 768 x 768, 123.5 KB | `a7730c0fa487` |
 | season-comp-star-jelly<br>`season-comp-star-jelly` | Waiting for Kyle | Genuine painting | season-comp-star-jelly.webp: 768 x 768, 139.6 KB | `34ca00191a71` |
 | season-pocket-singularity<br>`season-pocket-singularity` | Waiting for Kyle | Genuine painting | season-pocket-singularity.webp: 768 x 768, 97.1 KB | `c1d503975e61` |
 | season-astrolabe-key<br>`season-astrolabe-key` | Waiting for Kyle | Genuine painting | season-astrolabe-key.webp: 768 x 768, 78.7 KB | `004445d3a52b` |
 | season-constellation-frame<br>`season-constellation-frame` | Waiting for Kyle | Genuine painting | season-constellation-frame.webp: 768 x 768, 64.0 KB | `d796597af633` |
-| season-forgotten-infrastructure-wide<br>`season-forgotten-infrastructure-wide` | Unfinished | Guide and prompt | – | – |
-| season-neon-awakening-wide<br>`season-neon-awakening-wide` | Unfinished | Guide and prompt | – | – |
-| season-frozen-firewall-wide<br>`season-frozen-firewall-wide` | Unfinished | Guide and prompt | – | – |
-| season-rise-of-the-forge-wide<br>`season-rise-of-the-forge-wide` | Unfinished | Guide and prompt | – | – |
-| season-beyond-the-dungeon-wide<br>`season-beyond-the-dungeon-wide` | Unfinished | Guide and prompt | – | – |
+| season-beyond-the-dungeon-wide<br>`season-beyond-the-dungeon-wide` | Waiting for Kyle | Genuine painting | season-beyond-the-dungeon-wide.webp: 1536 x 1024, 114.8 KB | `737fc6f347a1` |
 
 ## Same painting, moved closer
 

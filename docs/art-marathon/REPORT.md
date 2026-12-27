@@ -86,6 +86,8 @@ Each board has palette, materials, light, signature piece, companion, background
 
 **Large paintings, for your yes or no** (six per season, each beside its small design): [Forgotten Infrastructure](seasons/forgotten-infrastructure.jpg) · [Neon Awakening](seasons/neon-awakening.jpg) · [Frozen Firewall](seasons/frozen-firewall.jpg) · [Rise of the Forge](seasons/rise-of-the-forge.jpg) · [Beyond the Dungeon](seasons/beyond-the-dungeon.jpg). A yes covers the pictures only; it does not switch a season on.
 
+**One wide scene for each season:** [all five](seasons/wide-scenes.jpg), 1536 x 1024. The middle keeps the approved square design, both sides are newly painted. The game shows square backgrounds only, so a wide one needs a small change to the character page first. That change is not part of this branch.
+
 The pieces on the boards are the approved small designs (384 to 448 pixels). All 30 large paintings are finished and passed the importer. They stay hidden, and no season is switched on. **Shape and outline come from the approved design, the surface from the new painting.** Where the painter had broken a detail, such as eyes, dial marks or a flame, the design's own drawing was put back.
 
 ## Loot moments (ideas)
@@ -109,7 +111,7 @@ The pieces on the boards are the approved small designs (384 to 448 pixels). All
 The scripts and prompts are in `scripts/premium/paint`. SDXL is published under the CreativeML Open RAIL++-M license, which allows use of the pictures. The license text was not read again for this project.
 
 ## Remaining
-The numbers are in the [inventory](../art-production/INVENTORY.md), column "Unfinished": lower-priority collectibles, seasonal pictures (they stay hidden) and wide backgrounds (optional). Nothing of it is needed for January 5.
+The numbers are in the [inventory](../art-production/INVENTORY.md), column "Unfinished": lower-priority collectibles that stay as they are, and wide backgrounds (optional). Nothing of it is needed for January 5.
 
 Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
 

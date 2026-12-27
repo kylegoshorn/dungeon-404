@@ -21,9 +21,9 @@
   },
   "Seasonal artwork": {
    "approved": 0,
-   "pending": 30,
+   "pending": 35,
    "rejected": 0,
-   "unfinished": 5
+   "unfinished": 0
   },
   "Same painting, moved closer": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 108,
+   "pending": 113,
    "rejected": 0,
-   "unfinished": 39
+   "unfinished": 34
   }
  },
  "rows": [
@@ -1393,10 +1393,17 @@
    "group": "Seasonal artwork",
    "id": "season-forgotten-infrastructure-wide",
    "what": "season-forgotten-infrastructure-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-forgotten-infrastructure-wide.webp",
+     "kb": 153.3,
+     "size": "1536 x 1024",
+     "sha256": "dae238b44fddb2822398c93c9e1b325f73d4ec6ecab77e6bee96e97f7befe37b"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1498,10 +1505,17 @@
    "group": "Seasonal artwork",
    "id": "season-neon-awakening-wide",
    "what": "season-neon-awakening-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-neon-awakening-wide.webp",
+     "kb": 127.9,
+     "size": "1536 x 1024",
+     "sha256": "cc412c2350ee65be9dccd7a376e292411dad703ea7ddab71638a9d9c2cf4dd46"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1603,10 +1617,17 @@
    "group": "Seasonal artwork",
    "id": "season-frozen-firewall-wide",
    "what": "season-frozen-firewall-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-frozen-firewall-wide.webp",
+     "kb": 160.3,
+     "size": "1536 x 1024",
+     "sha256": "8826bb258d2a378fb13c3ecf8ae049869ee162ca87a0e563a56843870ef62a02"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1708,10 +1729,17 @@
    "group": "Seasonal artwork",
    "id": "season-rise-of-the-forge-wide",
    "what": "season-rise-of-the-forge-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-rise-of-the-forge-wide.webp",
+     "kb": 123.7,
+     "size": "1536 x 1024",
+     "sha256": "1101f1a38f9a5449a2237ba56a183cd6c56fec29d1bbe1dcc05265ac2375a407"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
@@ -1813,10 +1841,17 @@
    "group": "Seasonal artwork",
    "id": "season-beyond-the-dungeon-wide",
    "what": "season-beyond-the-dungeon-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/season-beyond-the-dungeon-wide.webp",
+     "kb": 114.8,
+     "size": "1536 x 1024",
+     "sha256": "737fc6f347a136265cce6a56cf7c1bb32ce9b9d565925f8139b10d8b4e016d32"
+    }
+   ]
   },
   {
    "group": "Same painting, moved closer",
