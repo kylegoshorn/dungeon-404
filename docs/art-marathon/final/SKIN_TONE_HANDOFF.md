@@ -9,7 +9,7 @@ Read first: [the plan with the storage test](../skin-tones/PLAN.md). Look first:
 |---|---|
 | 12 characters, large and small | `art-production/pilots/skin-tones/files/race-human-<boy or girl>-<tone>.webp`, small ones in `t/` |
 | 12 heads for under a hat | the same folder, `...__body.webp` |
-| Hats and capes without skin | `art-production/staging/race-human-*`. One file for all six tones |
+| Hats and capes without skin | `art-production/staging/race-human-*`: seven hats and two capes for the boy, the same nine for the girl. One file for all six tones. [Boy](equipment-six-tones-boy.jpg), [girl](equipment-six-tones-girl.jpg) |
 | Skin masks | `art-production/heads/` (used by the importer) and `art-production/pilots/skin-tones/mask/` |
 | Headwear-ready heads | `art-production/pilots/headwear-ready/reference/` |
 | Colors of the tones, and the program that applies them | `scripts/premium/paint/skin.py` |
@@ -58,7 +58,7 @@ Read first: [the plan with the storage test](../skin-tones/PLAN.md). Look first:
 - XP, race, attributes, items and salvage are the same before and after
 - No tone, an unknown tone and a missing file all show today's picture
 - Every other race ignores the tone and keeps it stored
-- A hat and a cape are found for every tone
+- All nine pieces of the boy and all nine of the girl are found for every tone
 - No rule of the game reads the tone. The existing test for boy and girl can be extended
 
 ## Before it goes live

@@ -71,7 +71,7 @@ The artwork folder of the game is 21 MB today, so this adds about 8%.
 
 **Hats and capes add nothing.** Since December 27 the importer itself prepares every human hat without skin, so the files of step B of the [integration plan](../INTEGRATION_PLAN.md) already fit all six tones.
 
-**Without this technique,** the 10 human pieces painted so far would need 50 more paintings and about 4.3 MB, and every future piece five more.
+**Without this technique,** the 18 human pieces would need 90 more paintings and about 7.7 MB, and every future piece five more.
 
 ## Performance
 | | Today | With skin tones |

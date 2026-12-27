@@ -8,7 +8,7 @@ Browsers: Chromium 159, WebKit 26.6 and **WebKit 18.4**, the older version that 
 | Board | Shows |
 |---|---|
 | [Eight body families, boy and girl](combined/eight-families.jpg) | Everything equipped at once: hat, cape, tool, artifact, companion, aura, platform, frame, background |
-| [Human](combined/hats-and-capes-human.jpg) · [Robot](combined/hats-and-capes-robot.jpg) · [Raccoonfolk](combined/hats-and-capes-raccoonfolk.jpg) · [Slime](combined/hats-and-capes-slime.jpg) | Every fitted hat with both fitted capes |
+| [Human boy](combined/hats-and-capes-human.jpg) · [Human girl](combined/hats-and-capes-human-girl.jpg) · [Robot](combined/hats-and-capes-robot.jpg) · [Raccoonfolk](combined/hats-and-capes-raccoonfolk.jpg) · [Slime](combined/hats-and-capes-slime.jpg) | Every fitted hat with both fitted capes |
 | [All 20 companions](combined/companions.jpg) | Beside characters with hat and cape |
 | [Six companions cut closer](combined/companions-closer.jpg) · [the same today](combined/companions-closer-today.jpg) | They look bigger, because the empty edge is gone |
 | [Auras and platforms](combined/auras-platforms.jpg) · [Frames and backgrounds](combined/frames-backgrounds.jpg) | All 5, all 5, all 15, all 12 |
@@ -18,12 +18,12 @@ Browsers: Chromium 159, WebKit 26.6 and **WebKit 18.4**, the older version that 
 | Kyle's question | Result |
 |---|---|
 | Original headwear underneath? | No. A hat always comes with its own body picture without the old cap |
-| Anything floating by accident, wrong size, wrong order, twice, missing? | No. 174 characters with 200 painted pieces and 118 badges on 12 boards, in each of the three browsers: **0 problems**. In Safari 18, one first photo was taken before a character was complete; the check now waits for the finished character, and three repeats passed |
-| Clipping through faces or bodies? | No. All 117 combinations of hats and capes were measured: no hat pixel lies over a cape, no body part is missing. The face is the original one; the only difference is what saving a picture again always causes |
+| Anything floating by accident, wrong size, wrong order, twice, missing? | No. 188 characters with 236 painted pieces and 110 badges on 13 boards, in each of the three browsers: **0 problems**. In Safari 18, one first photo was taken before a character was complete; the check now waits for the finished character, and three repeats passed |
+| Clipping through faces or bodies? | No. All 139 combinations of hats and capes were measured: no hat pixel lies over a cape, no body part is missing. The face is the original one; the only difference is what saving a picture again always causes |
 | Light or dark edges? | None that can be seen in the game's dark scenes. The softest edge is on the Robot's top hat and looks clean. The hairline of the capes on light pages is corrected, see [section 5](#step-b) |
 | Unsupported combinations? | The round badge appears, as today, and the character stays whole |
 
-**The check itself was tested:** seven faults were built in on purpose, and all seven were found. One hidden character on each board was found on all 12.
+**The check itself was tested:** seven faults were built in on purpose, and all seven were found. One hidden character on each board was found on all 13.
 
 **Not possible, and why**
 - **Headwear with wings:** the game has no wings. They exist only as hidden season paintings. The fallback board shows that they would appear as a badge.
@@ -46,7 +46,7 @@ Six fictional students, one for each rarity, went through the real app. Every pa
 | Loot reveal by rarity | [open](student-pages/loot-reveal.jpg) | |
 | Leaderboards, Hall of Legends, Showcase, Today, loot boxes | [open](student-pages/other-pages.jpg) | |
 
-**207 checks in each direction, in each of the three browsers: 0 problems.** Checked on every page: no missing picture, no page wider than the screen, no script error, every piece worn exactly as the game's list says. Hat and cape were also changed by tapping, and the change was still there after a reload.
+**207 checks for each group of students (six different characters, then six human girls), in each direction and each of the three browsers: 12 runs, 0 problems.** Checked on every page: no missing picture, no page wider than the screen, no script error, every piece worn exactly as the game's list says. Hat and cape were also changed by tapping, and the change was still there after a reload.
 
 | Finding | Meaning |
 |---|---|
@@ -101,7 +101,7 @@ In windows up to 700 pixels wide (iPad Split View, phones), hats and the empty e
 | | Before | Now |
 |---|---|---|
 | Window sizes with a problem | 10 of 10 up to 700 pixels | **0 of 23** sizes, from a small phone to the largest iPad |
-| Fitted pieces that reach into a button | up to 32 of 40 | **0 of 40** |
+| Fitted pieces that reach into a button | up to 32 of 40 | **0 of 48** |
 | Deepest overlap | 56 pixels | None. At least 5 pixels are free |
 | Taps that hit the character instead of the button | up to 19 of 36 test points in one window | **0 of 828** |
 
@@ -119,7 +119,7 @@ The new hat and the head under it are two pictures. If the head came first, it l
 | Changing equipment quickly, several times | The last choice is shown, nothing in between |
 | The program of the page starts late | The normal portrait is there from the start |
 
-**About 4,300 checks, 0 problems.** The same check on the version before found 122 problems, so it does see the fault. Repeat: `scripts/qa/stage-loading.mjs`.
+**About 9,600 checks, 0 problems.** One run first reported an empty portrait. The check had looked while the browser was still reading the page: the element was there, its inside not yet. That was proven with a page that stops exactly at this point. The check now waits for that, and it still reports a portrait that is really invisible. 15 repeats and the whole run passed. The same check on the version before found 122 problems, so it does see the fault. Repeat: `scripts/qa/stage-loading.mjs`.
 
 Human hats have a second protection: the head under them is now complete, with hair.
 
@@ -135,20 +135,28 @@ Human hats have a second protection: the head under them is now complete, with h
 
 **How:** the cape continues 4 pixels behind the body. The approved paintings and the front of every cape are unchanged. Only the hidden strip is new, and the files became 1 to 5 KB smaller. The earlier files are in `art-production/backups`.
 
+### Small holes in the front of capes (found on December 27)
+**[Before and after](final/cape-front-proposal.jpg).** The importer kept only those pixels of a cape that differ from the body in brightness. Where gold cloth and backpack are equally bright, tiny holes stayed, and the backpack shows through.
+
+| | |
+|---|---|
+| The girl's two new capes | Made with the corrected cut. No holes |
+| The eight approved capes | **Not changed.** 350 to 2,900 pixels are affected in each. The corrected cut of the same paintings is ready in `art-production/pilots/cape-front` and waits for Kyle's decision |
+
 ### Clipping
 | | Result |
 |---|---|
-| Tall Slime hats, iPad sideways | Whole. Corrected earlier ([section 4](#4-the-tall-slime-hats)), checked again: 972 views in three browsers, 0 problems |
+| Tall Slime hats, iPad sideways | Whole. Corrected earlier ([section 4](#4-the-tall-slime-hats)), checked again with the hats of both human characters: 1,620 views in three browsers, 0 problems |
 | Tall Slime hats, narrow windows | Whole, with the new room |
-| 117 combinations of hats and capes | No hat over a cape, no missing body part, nothing cut off by a card or a platform |
-| Hats of the human boy | New fit, no hair beside the hat: at most 12 pixels of soft edge |
+| 139 combinations of hats and capes | No hat over a cape, no missing body part, nothing cut off by a card or a platform |
+| Hats of the human boy and girl | No hair beside the hat: at most 12 pixels of soft edge |
 
 ## How to repeat it
 ```bash
 python scripts/premium/preview-copy.py <new folder>                    # throwaway copy, the project is not changed
 node scripts/premium/combined-boards.cjs <copy> <output>               # the boards; add "selftest" or "blind" to test the check
-python scripts/premium/combination-check.py <copy>                     # 117 combinations, pixel by pixel
+python scripts/premium/combination-check.py <copy>                     # 139 combinations, pixel by pixel
 node scripts/premium/stage-rule-check.cjs                              # the CSS rule, 288 views
 python scripts/premium/final-board.py <output>                         # the boards of the human artwork and the capes
 ```
-The student pages need the copy built (`npm run build`), the fictional students (`scripts/qa/seed-student-looks.ts`) and a local server. Then: `scripts/qa/student-looks-browser.mjs`, `scripts/qa/stage-rule-pages.mjs`, `scripts/qa/hat-check.mjs` (needs `seed-hats.ts`), `scripts/qa/art-load.mjs`, `scripts/qa/narrow-buttons.mjs`, `scripts/qa/stage-loading.mjs`.
+The student pages need the copy built (`npm run build`), the fictional students (`scripts/qa/seed-student-looks.ts`; with `QA_SET=girl` six human girls, for the same checks) and a local server. First `scripts/qa/sign-in-once.mjs`, so that several browsers stay below the game's limit of 60 demonstration sign-ins in ten minutes. Then: `scripts/qa/student-looks-browser.mjs`, `scripts/qa/stage-rule-pages.mjs`, `scripts/qa/hat-check.mjs` (needs `seed-hats.ts`), `scripts/qa/art-load.mjs`, `scripts/qa/narrow-buttons.mjs`, `scripts/qa/stage-loading.mjs`.

@@ -1,51 +1,41 @@
-# The human girl's equipment: audit
+# The human girl's equipment
 
-December 27, 2026. Kyle asked for a check that her equipment fits as well as the boy's. **Nothing was painted for this audit.**
+December 27, 2026. Kyle ordered the same fitted equipment for both human characters. **She now has all nine pieces, like the boy.** One was approved before, eight are new and wait for Kyle's look.
 
-## In short
-- **What she has fits as well as his.** Her Viking Helmet is approved and follows the same rules
-- **She has 1 fitted piece, the boy has 9.** Six hats and both capes were never painted for her. She can own and wear them, and the game shows them as the round badge
-- **The six missing hats would fit without new measurements.** Tried with the 3D models, not painted
-- **To decide before step B:** a boy sees his hat on his head, a girl mostly sees a badge
-
-## Her Viking Helmet beside his
-[Picture: all human headwear](human-set.jpg) · [Her helmet in all six skin tones](equipment-six-tones-girl.jpg)
-
-| | Boy | Girl |
-|---|---|---|
-| Head under the hat | Approved headwear-ready head | Approved headwear-ready head |
-| Helmet width, horn to horn | 176 pixels | 180 pixels |
-| Angle | Leans back 10 degrees | Leans back 10 degrees |
-| Hair sticking out beside the helmet (limit 60) | 7 to 10 pixels on the four new hats | 1 pixel |
-| Shadow on the forehead | 95 pixels | 93 pixels |
-| Face, clothes and body | The original painting | The original painting |
-| Gaps where the page shines through | None | None |
-| Fits all six skin tones with one file | Yes | Yes |
-| Importer | Passed | Passed |
-| Kyle | Approved | Approved |
-
-## What is missing for her
-| Piece | Boy | Girl | Tried on her head as a 3D model |
-|---|---|---|---|
-| Viking Helmet | Approved | **Approved** | Painted |
-| Crown | Approved | Badge | Fits |
-| Thinking Cap, size B | Approved | Badge | Fits |
-| Wizard Hat | Approved | Badge | Fits. The brim covers the start of the ponytail |
-| Top Hat | Approved | Badge | Fits |
-| Pirate Hat | Approved | Badge | Fits |
-| Propeller Crown | Approved | Badge | Fits |
-| Cape of the Overachiever | Approved | Badge | Not tried |
-| Cape of Unnecessary Flourish | Approved | Badge | Not tried |
-
-**[The trial](girl-trial-not-painted.jpg)** shows bare 3D models. They still need the painting step, the importer and Kyle's look. All six stay inside the area that may be repainted, away from the face.
-
-The girls of Robot, Raccoonfolk and Slime are in the same situation: one Viking Helmet each, everything else as a badge.
-
-## Is a badge a fault?
-No. The badge is what every student sees today for every hat. Nothing is broken, and nothing looks half finished. But after step B the difference between boy and girl would be visible.
-
-| Choice | What it means |
+## Look at these
+| Picture | Shows |
 |---|---|
-| **Paint her six hats and two capes first (recommended)** | No credits. A new order from Kyle, because artwork is frozen now |
-| Release step B as it is | The boy gets 9 fitted pieces, the girl 1 |
-| Release only the Viking Helmets | Boy and girl are treated the same, with one hat |
+| [Her six new hats](girl-hats-close-up.jpg) | Beside the approved hat of the boy, dark and light page |
+| [Her two new capes](girl-capes.jpg) | Beside the approved cape of the boy, dark and light page |
+| [All human headwear](human-set.jpg), [both capes](human-capes.jpg) | Both characters, dark and light page |
+| [Every hat with every cape](hats-and-capes-girl.jpg) | 14 combinations, dark and light page |
+| [All nine pieces on six skin tones](equipment-six-tones-girl.jpg) | One file for each piece |
+| My Crawler [upright](../student-pages/human-girl-portrait.jpg) and [sideways](../student-pages/human-girl-landscape.jpg) | The real student page, six fictional girls, emulated iPad |
+
+## Piece by piece
+| Piece | Boy | Girl |
+|---|---|---|
+| Viking Helmet | Approved | Approved |
+| Thinking Cap, size B | Approved | **New, waiting for Kyle** |
+| Crown of Temporary Royalty | Approved | **New, waiting for Kyle** |
+| Wizard Hat | Approved | **New, waiting for Kyle** |
+| Top Hat | Approved | **New, waiting for Kyle** |
+| Pirate Hat | Approved | **New, waiting for Kyle** |
+| Propeller Crown | Approved | **New, waiting for Kyle** |
+| Cape of the Overachiever | Approved | **New, waiting for Kyle** |
+| Cape of Unnecessary Flourish | Approved | **New, waiting for Kyle** |
+
+## How they were made
+- **The same 3D models, the same design.** Every piece comes from the model of the boy's approved piece, with the same materials, colors, painting instructions and lighting. The Thinking Cap has the approved size B, 12% smaller
+- **Fitted to her, not copied.** The hats sit on her approved headwear-ready head. The capes were measured on her own collar, shoulders, arm and backpack
+- **Her face, hair, clothes and proportions are the original painting.** The ponytail lies in front of both capes
+- **No skin in any file,** so each piece fits all six skin tones
+- **Importer:** all nine pieces of the girl and all nine of the boy were checked again with the current rules. 18 passed, no warnings, no limit loosened. Her face and clothes are unchanged, the outline is 100% the same, at most 4 pixels of hair beside a hat
+- **Combinations:** all 14 of a hat with a cape measured pixel by pixel. No hat over a cape, no missing body part
+- **Real student pages with six girls:** 207 checks in each direction in three browsers, 0 problems
+- **Window sizes:** 1,620 views of 20 characters in 27 sizes, nothing cut off. All 48 fitted pieces in 23 sizes, no button covered
+- **Memory:** a hat and a cape together need about 12 MB more than the plain portrait. The page downloads less than the heaviest one today ([details](../PERFORMANCE.md))
+- **Browsers were emulated on a computer.** A real iPad has not been used
+
+## What stays as it is
+Two items have no fitted version for anyone and stay badges: the Astronaut Helmet and the Flaming Helmet cover the face. The girls of Robot, Raccoonfolk and Slime have one fitted piece each, the Viking Helmet. That is a decision for later, not part of this order.

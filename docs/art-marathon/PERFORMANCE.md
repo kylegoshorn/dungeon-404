@@ -20,14 +20,16 @@ The student with the most artwork (mythic, everything equipped), iPad upright, f
 | Loot | 257 → 257 KB | 4.6 → 4.6 MB |
 | Today, Leaderboards | 96 → 96 KB | 0.6 → 0.6 MB |
 
-**The two heaviest pages load less than today,** because the lighter auras save more than the fitted pieces cost. They need about 4 MB more memory. The number for the whole collection is an upper limit: browsers let go of pictures that are off the screen.
+**The human girl with everything equipped,** measured the same way: My Crawler 895 KB and 32.2 MB unpacked, Inventory 1,147 KB and 32.0 MB.
+
+**The two heaviest pages load less than today,** because the lighter auras save more than the fitted pieces cost. They need about 4 MB more memory with a fitted hat, and about 12 MB more with a hat and a cape. The number for the whole collection is an upper limit: browsers let go of pictures that are off the screen.
 
 **Corrected:** an earlier version of this table said 184 KB for the first screen of the Collection. That was too low. The browser already had 21 of the pictures and only asked whether they had changed. The number for today is now calculated from the real file sizes, the proposed one was measured. On the Loot page, each recently won picture adds about 50 KB, today as well.
 
 ## Files and storage
 | | Today | Proposed |
 |---|---:|---:|
-| Whole picture folder | 454 files, 20.2 MB | 633 files, **23.9 MB** |
+| Whole picture folder | 454 files, 20.2 MB | 653 files, **24.1 MB** |
 | D. Wide backgrounds, if ever wanted | | + 1.4 MB |
 | E. Season paintings, if ever wanted | | + 4.3 MB before the small designs they replace are taken off |
 | Skin tones, if they are built | | + 1.7 MB, 40 files. Hats and capes add nothing |
@@ -35,7 +37,7 @@ The student with the most artwork (mythic, everything equipped), iPad upright, f
 | Step | Large pictures | Small copies | Largest file |
 |---|---:|---:|---:|
 | A. 38 collectibles | 1,525 → 2,209 KB | 17 → 36 copies, 306 → 890 KB | 102 KB |
-| B. 40 fitted pieces, 11 body pictures | 1,732 KB, all new | 639 KB, all new | 119 KB (a body), 42 KB (a piece) |
+| B. 48 fitted pieces, 11 body pictures | 1,871 KB, all new | 694 KB, all new | 119 KB (a body), 42 KB (a piece) |
 | C. 2 portraits, 5 auras | 1,097 → **608 KB** | 71 → 50 KB | 99 KB |
 
 Every small copy is under 60 KB. A test checks that.
@@ -45,13 +47,13 @@ Every small copy is under 60 KB. A test checks that.
 |---|---:|---:|
 | Portrait without a fitted hat | 66 to 129 KB | 2.3 MB |
 | With a fitted hat (body and hat replace the portrait) | 65 to 131 KB | 6.2 MB |
-| Of these the human boy: one head for all seven hats | 59 KB for the head, 6 to 12 KB for each hat | |
+| Of these the two humans: one head each for all seven hats | 59 KB (boy) and 61 KB (girl) for the head, 6 to 13 KB for each hat | |
 | A fitted cape on top (back and front) | 37 to 49 KB more | 8.0 MB more |
 
 - A page shows **one** large character, so this does not multiply. Grids and cards use the small copies.
 - Movement stayed at 60 frames per second with the computer slowed down to a quarter. No picture took longer than 7 milliseconds to unpack.
 
-- **Changing between the hats of the human boy** loads only the new hat, because the head under it stays the same.
+- **Changing between the hats of a human character** loads only the new hat, because the head under it stays the same.
 
 ## How pictures are loaded
 | Question | Answer |
@@ -64,7 +66,7 @@ Every small copy is under 60 KB. A test checks that.
 | Is a picture stored for the next visit? | On the test server the browser asks "still the same?" for every picture and gets a short yes. The hosted server was not looked at |
 
 ## Older browsers
-WebKit 18.4, the older version that fits the classroom iPads best, passed the same checks as WebKit 26.6 and Chromium: 12 boards with 174 characters, 207 checks on the student pages in each direction, about 700 checks of the loading in each direction, and 828 taps in 23 window sizes. No crash, no missing picture. The two earlier corrections for WebKit 18.4 crashes are untouched.
+WebKit 18.4, the older version that fits the classroom iPads best, passed the same checks as WebKit 26.6 and Chromium: 13 boards with 188 characters, 207 checks on the student pages for each group of students and direction, 693 to 903 checks of the loading in each run, and 828 taps in 23 window sizes. No crash, no missing picture. The two earlier corrections for WebKit 18.4 crashes are untouched.
 
 ## Before step B is released
 **Try it on one real classroom iPad:** open My Crawler and Inventory with a fitted hat and cape, change the hat a few times, turn the iPad, scroll the collection to the end. That is the one thing this report cannot replace.

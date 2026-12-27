@@ -67,6 +67,9 @@ Replaces the hair-aware fit. The hair is changed first, then the hat is made for
 
 Brims are a little narrower on the headwear-ready heads (`headwear.py`), and `fit.py` closes tiny holes where a brim meets the hair. Both apply only there. Every earlier hat still comes out the same, pixel by pixel.
 
+### The human girl's six hats and two capes
+The same steps with `humangready` instead of `humanready`, and `cape.py` / `drape.py` with `humang`. Same models, prompts and strengths as for the boy, `CAP_SIZE=.88` for the Thinking Cap. Her capes use her own neck, shoulder, arm and backpack measurements. Settings and source pictures: `art-production/pilots/human-girl-equipment`
+
 ## Skin tones (human boy and girl, approved by Kyle on December 27, 2026)
 | Command | Result |
 |---|---|
