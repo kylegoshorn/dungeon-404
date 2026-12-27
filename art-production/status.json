@@ -38,6 +38,19 @@
     },
     "at": "2026-12-26T23:53Z"
   },
+  "race-human-boy__item-pirate-hat-of-legal-sailing": {
+    "status": "validated",
+    "source": "8ad350eb88433837f6814ce7d16bffeb0fb33e8303d2dff5fd50066a866998c7",
+    "look": "0000000000000000000000000000000000000001010000000000001000110000000001001110100000000100111000000000010011010000000010001100000000001000111000000000010011010000000001001100000000000100110100000000100101010000000010010100000000001001011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-human-boy/item-pirate-hat-of-legal-sailing.webp": "a9d48c1d5dc5f2ac6922b2107c06898987802f8ff8c11dd188e5c5b8053bfe2c",
+      "equipped/race-human-boy/t/item-pirate-hat-of-legal-sailing.webp": "a81323493ac0e50669307dca63a196e838aeb826b293065f25fafe520d2379d4",
+      "equipped/race-human-boy/body.webp": "fc30decef902c0f340b74e045f37db1ae6886547102b571e91dc666ee13e4d85",
+      "equipped/race-human-boy/t/body.webp": "bb60631c4f6b183385f2ae5eb863df88e15216a756d0f80c036d43622be6a56e"
+    },
+    "at": "2026-12-27T01:59Z"
+  },
   "race-human-boy__item-propeller-crown-of-ascension": {
     "status": "validated",
     "source": "4bb2543777e693a608b1dd2d824b9bcd578bfa2334c39c9c31473ec0c337df51",
