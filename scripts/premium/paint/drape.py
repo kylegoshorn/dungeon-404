@@ -6,7 +6,7 @@ from paint_common import *
 import cv2
 ID = dict(gold='item-cape-of-the-overachiever', violet='item-cape-of-unnecessary-flourish'); PID = dict(human='race-human-boy', robot='race-robot-boy', raccoon='race-raccoonfolk-boy', slime='race-slime-boy')
 # where the sheet lies over the backpack (portrait pixels); the arm in front of it stays in front
-OVER = {'human': [(240, 178), (352, 182), (350, 204), (334, 215), (321, 229), (312, 251), (304, 271), (296, 288), (286, 306), (280, 319), (278, 346), (240, 346)], 'raccoon': [(228, 230), (336, 234), (334, 279), (306, 297), (291, 314), (279, 335), (263, 319), (262, 303), (236, 300)]}
+OVER = {'human': [(240, 178), (352, 182), (350, 204), (334, 215), (321, 229), (312, 251), (304, 271), (296, 288), (286, 306), (280, 319), (278, 346), (240, 346)], 'raccoon': [(228, 230), (286, 231), (303, 237), (306, 243), (312, 240), (324, 236), (331, 245), (338, 243), (334, 279), (306, 297), (291, 314), (279, 335), (263, 319), (262, 303), (236, 300)]}
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
 def poly(pts, s=1.0): m = Image.new('L', (1024 * 3,) * 2); ImageDraw.Draw(m).polygon([((x + AT[0]) * 3, (y + AT[1]) * 3) for x, y in pts], fill=255); return blur(np.asarray(m.resize((1024, 1024), Image.LANCZOS), float) / 255, s)
 def big(f): return np.asarray(Image.open(f).convert('RGBA').resize((1024, 1024), Image.LANCZOS), float)
@@ -20,8 +20,10 @@ def golden(p, top, pct, hem=0.):
     l = l * gain * (1 + hem * (f - .35)); l = (l - 105) * 1.22 + 100; l = np.clip(np.where(l > 178, 178 + (l - 178) * .38, l), 0, 255);   # no burnt-out corners
     c = np.dstack([np.interp(l, [k for k, _ in RAMP], [v[i] for _, v in RAMP]) for i in range(3)]); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (p[..., 3] > 60), 1)[..., None]
     q[..., :3] = (c * .86 + np.clip(p[..., :3] * gain, 0, 255) * .14) * (1 - stone) + p[..., :3] * stone; return q
+
 def compose(kind, who):
     p = PID[who]; body = np.asarray(portrait(p), float); ba = body[..., 3] / 255; z = repaint(p, 'back'); inside = area(SPEC[p]['back'], 1); bk, fr = big(f'c_{kind}_{who}_back.png'), big(f'c_{kind}_{who}_front.png'); fr[..., 3] *= np.clip(inside * 1.6 - .3, 0, 1)
+    if (kind, who) == ('violet', 'raccoon'): bk[:444, :440, 3] = 0   # the left collar point only peeked out behind the cheek fur as a speck
     if kind == 'gold': bk, fr = golden(bk, 158, 90, .40), golden(fr, 134, 55)
     over = np.minimum(poly(OVER[who]), np.clip(inside * 1.6 - .3, 0, 1)) if who in OVER else np.zeros((1024, 1024)); ov = bk.copy(); ov[..., 3] *= over; fa, oa = fr[..., 3] / 255, ov[..., 3] / 255
     keep = np.clip(ba - oa, 0, 1); r = lambda a, x, y: np.roll(a, (y, x), (0, 1))

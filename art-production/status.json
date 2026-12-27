@@ -64,6 +64,19 @@
     },
     "at": "2026-12-26T23:38Z"
   },
+  "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish": {
+    "status": "validated",
+    "source": "f1737602ecedb96bd14faaa7ceff8aec3b1608fff36dc641e2c7ea654f6d648b",
+    "look": "0000000000000000000000000000000000000000000000000000001100000000000001001101000000000101011010000000010010110100000100011011000000010010110111100001000010001101001000100100111100100001100001100010101010011110000000100011100100011001001101000000001010001000",
+    "warnings": [],
+    "files": {
+      "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp": "953d141793d5ebd1622e42b22c2c807fc7725673024b33b51819e342ab9179fe",
+      "equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish.webp": "941066fc6153ad3ec592e30b27a0de805508df64017b40d96073987643e48941",
+      "equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish-back.webp": "6a3daba57b7048453ba7e19dcc96690ca6b83b9e53a3b578bca79a20c3387795",
+      "equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish-back.webp": "9419782e53396bfafcc06756b113fad640479b69e8965f8686c5bef6c9ac6c09"
+    },
+    "at": "2026-12-27T01:16Z"
+  },
   "race-raccoonfolk-boy__item-crown-of-temporary-royalty": {
     "status": "validated",
     "source": "c12c0dd005b35c9597dd7f41f757a2a53eb49b142b7a3239141fb259e2c53580",
