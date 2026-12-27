@@ -26,7 +26,7 @@ def weave(scale, k):
     def f(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=scale, Detail=4); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=k, Distance=.02); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
     return f
 if kind == 'gold':
-    CLOTH = mat('satin', (.46, .165, .010), .10, .50, (.74, .33, .026), .30, 1.6, .45, extra=weave(26, .16)); LINING = mat('lining', (.055, .015, .003), 0, .66, (.120, .038, .007), .45, 1.6, .25, extra=weave(26, .16)); PLATE = CLOTH
+    CLOTH = mat('satin', (.47, .225, .016), .28, .40, (.80, .46, .060), .28, 1.6, .30, extra=weave(26, .14)); LINING = mat('lining', (.085, .027, .004), 0, .60, (.190, .070, .012), .45, 1.6, .25, extra=weave(26, .16)); PLATE = CLOTH
 else:
     CLOTH = mat('velvet', (.10, .012, .34), 0, .60, (.27, .045, .70), .55, 1.8, .45, extra=weave(16, .10)); LINING = mat('lining', (.024, .004, .085), 0, .62, (.070, .012, .21), .60, 1.6, .3, extra=weave(16, .10)); PLATE = CLOTH
 TRIM = mat('trim', (.62, .30, .05), .55, .46, (.90, .52, .13), .2, 40) if kind == 'gold' else GOLD
@@ -41,7 +41,7 @@ def sheet(a, b, lift=0):
     n_ = Vector((a * 3.1, b * 1.7, 4)); w = noise.noise(n_) * .5; ph = 2 * math.pi * (FOLDS * a + w + (.10 if kind == 'gold' else .30) * math.sin(b * 3 + a * 2)); g = b ** .75
     d = (W * (.070 if kind == 'gold' else .042) * math.sin(ph) + W * .016 * math.sin(ph * 2.3 + 1)) * g; s = W * .012 * math.cos(ph) * g; fl = torn(a) * b ** 10
     dirx, diry = (.35, 1) if kind == 'gold' else (.75, .66)
-    edge = max(0, 1 - a / .11) + max(0, (a - .89) / .11); d += edge ** 1.5 * W * .045 * g + lift - 60   # the edges turn towards the viewer
+    edge = max(0, 1 - a / .11) + max(0, (a - .89) / .11); d += edge ** 1.5 * W * .045 * g + (W * .020 * min(1, edge * 3) * math.sin(2 * math.pi * (a * 19 + .35 * math.sin(b * 4))) * (.35 + .65 * g) if kind == 'gold' else 0) + lift - 60   # the edges turn towards the viewer
     if BODY['pack'] and b < .7: x, y, r = BODY['pack']; d += 46 * math.exp(-(((p.x - x) / r) ** 2 + ((p.y - y) / (r * 1.5)) ** 2))
     return pt((p.x + s + fl * dirx, p.y + fl * diry), d)
 A = .150 if kind == 'gold' else .115
@@ -77,7 +77,7 @@ def build_front():
         for k in range(3): u = [mantle(s0 + sg * (.026 + .050 * q / 8 * (1 - k * .22)) * (3.4 * hgt / wid + .35), .5 + (-.20 + .20 * k) * (1 + q / 14) , 3 + 2 * math.sin(q / 8 * math.pi)) for q in range(9)]; tube('leaf', u, lambda q: .024 * (1 - .75 * q), GOLD, seg=8)
         for q in ((.30,) if kind == 'gold' else (.20, .34)): s = s0 + sg * q; p = mantle(max(.03, min(.97, s)), .40, 2.5); ball(p, .024, GOLD)
 def lights():
-    at = Vector((3.9, 0, -3.6)); near = back == '-'; light((.2, -7.5, .8), 3.2 if who != 'slime' else 7, 250 if near else 560, (1, .68, .32), at)   # the mantle lies closer to the lamps than the sheet; light((5.0, -10, -1.6), 8.0, 150, (1, .82, .66), at); light((9.2, 1.0, -1.5), 3.2, 640, (.50, .25, 1), at); light((8.6, -4.2, -6.0), 3.0, 130, (.52, .28, 1), at); light((-3.0, .6, -2.0), 3.0, 210, (1, .55, .16), at)
-    if near: light((1.0, -9, -7.0), 5.0, 90, (1, .76, .44), at)
+    at = Vector((3.9, 0, -3.6)); near = back == '-'; light((.2, -7.5, .8), 3.2 if who != 'slime' else 7, (250 if kind == 'violet' else 460) if near else 560, (1, .68, .32), at)   # the mantle lies closer to the lamps than the sheet; light((5.0, -10, -1.6), 8.0, 150, (1, .82, .66), at); light((9.2, 1.0, -1.5), 3.2, 640, (.50, .25, 1), at); light((8.6, -4.2, -6.0), 3.0, 130, (.52, .28, 1), at); light((-3.0, .6, -2.0), 3.0, 210, (1, .55, .16), at)
+    if near: light((1.0, -9, -7.0), 5.0, 90 if kind == 'violet' else 200, (1, .76, .44), at)
 n = int(1024 * SC); view = (Vector((3.84, 0, -2.88)), 0, 10.24)
 (build_back if front == '-' else build_front)(); lights(); render(back if front == '-' else front, n, n, view[0], view[1], view[2], SPP)
