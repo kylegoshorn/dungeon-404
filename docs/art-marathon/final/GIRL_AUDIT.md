@@ -30,10 +30,10 @@ December 27, 2026. Kyle asked for a check that her equipment fits as well as the
 | Viking Helmet | Approved | **Approved** | Painted |
 | Crown | Approved | Badge | Fits |
 | Thinking Cap, size B | Approved | Badge | Fits |
-| Wizard Hat | Waiting for Kyle | Badge | Fits. The brim covers the start of the ponytail |
-| Top Hat | Waiting for Kyle | Badge | Fits |
-| Pirate Hat | Waiting for Kyle | Badge | Fits |
-| Propeller Crown | Waiting for Kyle | Badge | Fits |
+| Wizard Hat | Approved | Badge | Fits. The brim covers the start of the ponytail |
+| Top Hat | Approved | Badge | Fits |
+| Pirate Hat | Approved | Badge | Fits |
+| Propeller Crown | Approved | Badge | Fits |
 | Cape of the Overachiever | Approved | Badge | Not tried |
 | Cape of Unnecessary Flourish | Approved | Badge | Not tried |
 

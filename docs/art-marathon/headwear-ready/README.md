@@ -7,9 +7,9 @@
 | Viking Helmet, girl | **Approved by Kyle** on December 27, 2026 |
 | Headwear-ready head, boy and girl | **Approved as internal references.** Never game art |
 | The Original Thinking Cap, boy | **Size B approved by Kyle** on December 27, 2026: 12% smaller |
-| Wizard Hat, Top Hat, Pirate Hat, Propeller Crown, boy | **Finished, waiting for Kyle's look:** [picture](../final/four-hats-close-up.jpg) |
+| Wizard Hat, Top Hat, Pirate Hat, Propeller Crown, boy | **Approved by Kyle** on December 27, 2026: [picture](../final/four-hats-close-up.jpg) |
 
-The new hats replaced the earlier versions in the artwork list, so the total is still 132 designs: 128 approved, 4 waiting. The earlier versions are in `art-production/backups/*/2026-12-27-approved`. Nothing is in the game, and the default student character was not replaced.
+The new hats replaced the earlier versions in the artwork list, so the total is still 132 designs, all approved. The earlier versions are in `art-production/backups/*/2026-12-27-approved`. Nothing is in the game, and the default student character was not replaced.
 
 ## Thinking Cap: the three sizes Kyle chose from
 **[Comparison](../skin-tones/thinking-cap-sizes.jpg)** and **[all six proposed skin tones](../skin-tones/thinking-cap-tones.jpg)**. Compared with the new version in column 5:

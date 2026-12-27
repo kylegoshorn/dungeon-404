@@ -1,11 +1,11 @@
 # Final artwork acceptance package
 
-December 27, 2026. Branch `feature/premium-art-production-marathon`. **The branch is frozen.** The exact commit stands in `PACKAGE_INFO.txt` of the review ZIP.
+December 27, 2026. Branch `feature/premium-art-production-marathon`. The exact commit stands in `PACKAGE_INFO.txt` of the review ZIP.
 
 **Not merged, not deployed, no migration, no hosted database, no credits. Nothing is in the game. The January 5 launch does not depend on it.**
 
-## One thing is waiting for Kyle
-**The four last hats of the human boy: [please look here](four-hats-close-up.jpg).** Wizard Hat, Top Hat, Pirate Hat, Propeller Crown, on the approved headwear-ready head. They passed every check of the importer, but only Kyle can approve them. Until then the importer refuses to put them into the game.
+## Approved
+**All 132 designs, also the four last hats of the human boy:** Wizard Hat, Top Hat, Pirate Hat, Propeller Crown. Kyle approved them on December 27, 2026. Kyle also ordered the eight missing pieces for the human girl.
 
 ## Look at these
 | Picture | Shows |
@@ -21,7 +21,7 @@ December 27, 2026. Branch `feature/premium-art-production-marathon`. **The branc
 ## The package
 | Asked for | Where | State |
 |---|---|---|
-| Approved artwork inventory | [INVENTORY.md](../../art-production/INVENTORY.md) | 128 approved, 4 waiting, 22 left as they are |
+| Approved artwork inventory | [INVENTORY.md](../../art-production/INVENTORY.md) | 132 approved, 22 left as they are |
 | Human comparison boards | above | Done |
 | Twelve appearances | above | Approved |
 | Skin masks and source artwork | `art-production/heads`, `art-production/pilots/skin-tones`, `headwear-ready`, `human-hats-final` | In the ZIP |
@@ -45,10 +45,9 @@ Chromium, the Safari 26 engine and the Safari 18 engine, on a Linux computer, up
 | 12 boards with several pieces at once, 174 characters | 0 problems |
 | Tall Slime hats in 27 window sizes, 972 views | 0 problems |
 | Characters without fitted pieces, old and new version, 96 views | No difference |
-| Full test suite on PostgreSQL 17 and 16 | %SUITE% |
+| Full test suite on PostgreSQL 17 and 16 | 738 tests each, 708 passed, 0 failed, 22 skipped, 8 to-do |
 
 ## Decisions for later, none is urgent
-1. **The four hats:** approve or correct
-2. **The girl's six hats and two capes:** paint them before step B, or accept badges
-3. **Steps C, A and B:** each needs its own yes, and a real iPad before its release
-4. **Skin tones:** need their own order
+1. **The girl's six hats and two capes:** ordered, Kyle's look follows
+2. **Steps C, A and B:** each needs its own yes, and a real iPad before its release
+3. **Skin tones:** need their own order

@@ -7,12 +7,11 @@
 ## What is what
 | | Number | State |
 |---|---:|---|
-| **Approved as designs by Kyle** | **128** | An approval is about the picture only |
-| **Waiting for Kyle's look** | **4** | Wizard Hat, Top Hat, Pirate Hat, Propeller Crown of the human boy, fitted to the approved head. `docs/art-marathon/final/four-hats-close-up.jpg` |
+| **Approved as designs by Kyle** | **132** | An approval is about the picture only |
 
 | Of these 132 | Number | |
 |---|---:|---|
-| For a controlled integration | 85 | Steps C (7 portraits and auras), A (38 collectibles), B (40 fitted pieces, 4 of them waiting). Each step needs its own yes |
+| For a controlled integration | 85 | Steps C (7 portraits and auras), A (38 collectibles), B (40 fitted pieces). Each step needs its own yes |
 | Optional wide backgrounds, step D | 12 | The game cannot show them. A page change comes first, as an order of its own |
 | Hidden season artwork, step E | 35 | No season is switched on. Real season items would change loot odds, so they need their own decision |
 
@@ -24,12 +23,11 @@
 Covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. Before and after: `docs/art-marathon/ACCEPTANCE.md`, section 5.
 
 ## Still open
-1. **Kyle's look at the four hats.** Approve: `python3 scripts/premium/equip-import.py approve <name> --by Kyle`. Correct: `reject <name> --why "..."`
-2. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/final/IPAD_CHECKLIST.md`
-3. **The human girl has 1 fitted piece, the boy has 9.** Decide before step B. `docs/art-marathon/final/GIRL_AUDIT.md`
+1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/final/IPAD_CHECKLIST.md`
+2. **The human girl has 1 fitted piece, the boy has 9.** Kyle ordered her eight missing pieces on December 27. `docs/art-marathon/final/GIRL_AUDIT.md`
 
 ## Tests
-%TESTS_SHORT%
+PostgreSQL 17.12 and 16.16, throwaway databases: 738 tests each, 708 passed, 0 failed, 22 skipped, 8 to-do. Details: `docs/art-marathon/REPORT.md`.
 
 ## Changes to the website
 Four files, all for the character scene: `src/components/character-stage.css` and `.tsx`, `src/lib/art/stage/outfit.ts`, `src/app/crawler/cinematic.css`. **As long as nothing fitted is in the game, students see no difference:** 96 views in two builds, no pixel differs. Two more files belong to the Production Center. The list with reasons: `docs/art-marathon/GEMINI_REVIEW_PACKAGE.md`.

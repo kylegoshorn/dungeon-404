@@ -9,7 +9,7 @@ Every file that a step adds or replaces is listed with its SHA-256 before and af
 |---|---|---|---:|---|
 | **C. Portraits and auras** | 2 clean portraits, 5 lighter auras | 9 replaced | 0.7 MB, **0.5 MB less than today** | Ready, all approved |
 | **A. Collectibles** | 21 repaints, 17 cut closer | 55 replaced, 19 new small copies, 1 list | 3.1 MB | Ready, all approved |
-| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.0 MB | 36 approved. **Four new hats of the human boy wait for Kyle's look** |
+| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.0 MB | Ready, all approved |
 | **D. Wide backgrounds** | 12 pictures | 12 new | 1.4 MB | Approved, but the game cannot show them. Needs a separate order |
 | **E. Seasons** | 30 paintings, 5 wide scenes | 30 replaced, 35 new | 4.3 MB | Approved as pictures. All seasons stay hidden |
 
@@ -36,13 +36,13 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 
 | Tested on December 27, 2026 | Result |
 |---|---|
-| Steps C, A, B, one commit each | 9, 74 and 150 pictures changed, every one exactly as in the plan |
-| Artwork tests after each step | 34 of 34, three times |
+| Steps C, A, B, one commit each | 9, 74 and 152 pictures changed, every one exactly as in the plan. The four last hats were not approved yet, so step B put in 36 pieces |
+| Artwork tests after each step | 38 of 38, three times |
 | TypeScript with all steps | No errors |
 | Each step taken back **alone**, the others stay | Works for A, B and C |
 | All steps taken back | The project is **exactly** as before, file by file |
 
-**Found by the rehearsal and corrected:** two tests assumed that no fitted painting is in the game, and that a cape is only one layer. They would have failed after step B. They now test the same rules with and without fitted paintings.
+**Found by the rehearsal and corrected:** two tests assumed that no fitted painting is in the game, and that a cape is only one layer. They would have failed after step B. They now test the same rules with and without fitted paintings. In the last rehearsal, one new importer test read the real picture list of the game and failed after step B. It uses its own list now. The artwork was not the cause.
 
 ## How to carry out a step, after Kyle's yes
 1. New branch from the version that is then in use. Not on `main`.
@@ -81,7 +81,7 @@ The full list to print and fill in: [final/IPAD_CHECKLIST.md](final/IPAD_CHECKLI
 - It needs the CSS rule that keeps worn pieces at their size ([evidence](ACCEPTANCE.md#the-one-css-rule)).
 - It also needs the second CSS rule, for the Slime's three tall hats ([evidence](ACCEPTANCE.md#4-the-tall-slime-hats)). Both rules are on this branch, and both do nothing as long as no fitted piece is in the game.
 - **The four display defects found earlier are corrected on this branch** ([details](ACCEPTANCE.md#step-b)): covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. These corrections are part of step B and do nothing as long as no fitted piece is in the game
-- **The Wizard Hat, Top Hat, Pirate Hat and Propeller Crown of the human boy have a new fit** and wait for Kyle's look ([picture](final/four-hats-close-up.jpg)). The importer refuses to integrate them until they are approved. The versions approved before are in `art-production/backups`
+- **The Wizard Hat, Top Hat, Pirate Hat and Propeller Crown of the human boy have a new fit,** approved by Kyle ([picture](final/four-hats-close-up.jpg)). The versions approved before are in `art-production/backups`
 - **Under every human hat lies the approved headwear-ready head.** All seven hats of the boy share one file, and the hats contain no skin, so they also fit the skin tones that come later
 - **The human girl has one fitted piece,** the Viking Helmet. Every other hat and both capes appear as the round badge ([audit](final/GIRL_AUDIT.md)). Decide before step B whether that difference between boy and girl is acceptable
 - Hats exist for four characters (Human, Robot, Raccoonfolk, Slime). Everyone else sees the round badge, as today.

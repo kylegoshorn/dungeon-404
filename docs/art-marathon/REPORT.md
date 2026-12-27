@@ -4,27 +4,25 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 
 **Not merged, not deployed, no season switched on, no database touched, no credits spent.** The January 5 launch does not depend on anything here.
 
-## State: frozen
-**Artwork development ended on December 27, 2026.** Nothing is in the game, and nothing goes there without a new order. Start here: **[final acceptance package](final/README.md)**.
+## State: checkpoint
+**The first 132 designs are complete and approved.** Kyle then ordered eight more fitted pieces, for the human girl. After Kyle's look at those, artwork production is frozen. Nothing is in the game, and nothing goes there without a new order. Start here: **[final acceptance package](final/README.md)**.
 
 | What | Pictures | State |
 |---|---:|---|
-| **Approved as designs** | **128** | Rejected: 0 |
-| **Waiting for Kyle's look** | **4** | [Wizard Hat, Top Hat, Pirate Hat, Propeller Crown of the human boy](final/four-hats-close-up.jpg). Kyle had approved their earlier versions and ordered the new fit |
-| Of all 132: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. The four waiting hats belong to step B |
+| **Approved as designs** | **132** | Rejected: 0, waiting: 0 |
+| Of all 132: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. |
 | Of all 132, wide backgrounds: step D | 12 | Optional. The game cannot show them. It needs a page change first, as an order of its own |
 | Of all 132, season artwork: step E | 35 | Hidden. No season is switched on, and no season has items |
 
 An approval is about the picture only. It allows no step into the game, no merge and no deployment.
 
-**Reconciled:** 7 approvals on December 26, 124 on December 27, then the last 2. The Slime Viking helmet counts once, although Kyle approved it twice: before and after its correction. 7 + 124 + 2 - 1 = 132 designs. Kyle then approved a better fit for four human hats, and four more were fitted anew and wait. The records agree: 45 approvals in `art-production/decisions.json`, 83 in `status.json`, 4 waiting there.
+**Reconciled:** 7 approvals on December 26, 124 on December 27, then the last 2. The Slime Viking helmet counts once, although Kyle approved it twice: before and after its correction. 7 + 124 + 2 - 1 = 132 designs. Kyle then approved a better fit for all eight human hats. The records agree: 45 approvals in `art-production/decisions.json`, 87 in `status.json`.
 
 ## Still open
 | Open | What it means |
 |---|---|
 | **Physical iPad** | Nobody has looked at this artwork on a real iPad. The checklist is in the [integration plan](INTEGRATION_PLAN.md#on-a-real-ipad) |
-| **Four hats** | Kyle's look at the new fit |
-| **Human girl** | One fitted piece, the boy has nine. Her other pieces appear as badges. [Audit](final/GIRL_AUDIT.md) |
+| **Human girl** | One fitted piece, the boy has nine. Ordered by Kyle on December 27: her six hats and two capes. [Audit](final/GIRL_AUDIT.md) |
 | **Skin tones** | Approved as a design, storage tested, not built. [Handoff](final/SKIN_TONE_HANDOFF.md) |
 
 **Corrected on December 27, on Kyle's order:** covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. [Details](ACCEPTANCE.md#step-b)
@@ -50,7 +48,7 @@ An approval is about the picture only. It allows no step into the game, no merge
 ## Fitted paintings
 Each hat is built once as a 3D object, then fitted, tilted and lit for each head. Capes are draped the same way around each body. An image model paints over it together with the hair, fur or slime around the edge. Every pixel outside the repaint area comes from the original portrait. No inventory picture is pasted.
 
-**All 40 are painted and passed the importer. 36 are approved, 4 wait for Kyle.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
+**All 40 are painted and passed the importer. All 40 are approved.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
 
 [Batch 1](batches/1-viking-girls-and-crowns.jpg) · [Batch 2](batches/2-capes.jpg) · [Batch 3](batches/3-wizard-and-top-hats.jpg) · [Batch 4](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5](batches/5-thinking-caps.jpg). **Boards 0 and 4 show the Slime Viking helmet and the Robot pirate hat as they were before the last correction.** The corrected ones are on [this board](corrections/final-two.jpg).
 
@@ -147,8 +145,17 @@ The [original queue](../art-production/QUEUE.md) shows the plan before the work 
 
 <a id="tests"></a>
 ## Tests, December 27, 2026
-%TESTS%
+**Checkpoint before the human girl's equipment**, commit `48b2fd8`, same program and tests in `aeca3e5`:
+
+| Database | Tests | Passed | Failed | Skipped | To-do |
+|---|---:|---:|---:|---:|---:|
+| PostgreSQL 17.12 | 738 | 708 | 0 | 22 | 8 |
+| PostgreSQL 16.16 | 738 | 708 | 0 | 22 | 8 |
+
+Skipped and to-do tests were skipped before this branch too.
+
+**The first PostgreSQL 16 run stopped, because the disk of the test computer was full** of left-over test databases. They were cleared, and the whole run was repeated in two parts: the sign-in tests alone, then the rest.
 
 **PostgreSQL 16 and 17 are not the same coverage.** The hosted database runs 17, the automatic check on GitHub runs 16. Both were run here. Neither run used the hosted database.
 
-**One sign-in timing test has failed twice before, both times while something else was using the computer:** once on PostgreSQL 17 on the base release (407 ms, limit 250 ms, a second suite ran beside it), once on PostgreSQL 16 on this branch (221 ms, limit 150 ms, the type check ran beside it). Repeated alone, it passed 39 of 39 on each side. %TIMING% It measures speed, not correctness. The limits were not changed.
+**One sign-in timing test has failed twice before, both times while something else was using the computer:** once on PostgreSQL 17 on the base release (407 ms, limit 250 ms, a second suite ran beside it), once on PostgreSQL 16 on this branch (221 ms, limit 150 ms, the type check ran beside it). Repeated alone, it passed 39 of 39 on each side. In both runs on December 27 it passed. It measures speed, not correctness. The limits were not changed.

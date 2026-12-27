@@ -2,8 +2,8 @@
  "about": "Written by scripts/premium/inventory.py",
  "counts": {
   "Fitted paintings": {
-   "approved": 36,
-   "pending": 4,
+   "approved": 40,
+   "pending": 0,
    "rejected": 0,
    "unfinished": 0
   },
@@ -44,8 +44,8 @@
    "unfinished": 0
   },
   "All": {
-   "approved": 128,
-   "pending": 4,
+   "approved": 132,
+   "pending": 0,
    "rejected": 0,
    "unfinished": 22
   }
@@ -303,7 +303,7 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-wizard-hat-of-questionable-origin",
    "what": "Wizard Hat of Questionable Origin, human boy",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -427,7 +427,7 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, human boy",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -551,7 +551,7 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-top-hat-of-corporate-formality",
    "what": "Top Hat of Corporate Formality, human boy",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -675,7 +675,7 @@
    "group": "Fitted paintings",
    "id": "race-human-boy__item-propeller-crown-of-ascension",
    "what": "Propeller Crown of Ascension, human boy",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
