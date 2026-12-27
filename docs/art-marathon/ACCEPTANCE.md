@@ -133,15 +133,15 @@ Human hats have a second protection: the head under them is now complete, with h
 | Raccoonfolk | 1,373 and 1,387 | 4 and 3 |
 | Slime | 1,405 and 1,513 | 1 and 0 |
 
-**How:** the cape continues 4 pixels behind the body. The approved paintings and the front of every cape are unchanged. Only the hidden strip is new, and the files became 1 to 5 KB smaller. The earlier files are in `art-production/backups`.
+**How:** the cape continues 4 pixels behind the body. This step did not change the approved paintings or the front of any cape. Only the hidden strip is new, and the files became 1 to 5 KB smaller. The earlier files are in `art-production/backups`.
 
 ### Small holes in the front of capes (found on December 27)
-**[Before and after](final/cape-front-proposal.jpg).** The importer kept only those pixels of a cape that differ from the body in brightness. Where gold cloth and backpack are equally bright, tiny holes stayed, and the backpack shows through.
+**Corrected, with Kyle's yes. [Before and after](final/cape-front.jpg).** The importer had kept only those pixels of a cape that differ from the body in brightness. Where gold cloth and backpack are equally bright, tiny holes stayed, and the backpack showed through.
 
 | | |
 |---|---|
 | The girl's two new capes | Made with the corrected cut. No holes |
-| The eight approved capes | **Not changed.** 350 to 2,900 pixels are affected in each. The corrected cut of the same paintings is ready in `art-production/pilots/cape-front` and waits for Kyle's decision |
+| The eight capes of the boys (Human, Robot, Raccoonfolk, Slime) | **Exchanged on December 27.** The same paintings, cut out again: 430 to 3,160 pixels closed in each. The back layer is the same file as before, and the outline of the dressed character is the same except for at most 3 pixels at the edge. Single specks at the edge of fur and scarf, 1 to 102 pixels, fell away. The versions before are in `art-production/backups/*/2026-12-27-before-closed-front` |
 
 ### Clipping
 | | Result |

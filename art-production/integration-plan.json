@@ -1,9 +1,9 @@
 {
  "note": "A plan. Nothing in it has been carried out.",
- "base": "2bafdc79380b48ae087bff6c863fa04a46a7bbb7",
+ "base": "3401202af675fe3e23beb3942a829628fa42b067",
  "groups": {
   "A": "38 repaints and closer cuts of collectibles",
-  "B": "48 fitted hats and capes, 8 of them wait for a yes and are not put in",
+  "B": "48 fitted hats and capes",
   "C": "2 clean portraits and 5 lighter auras",
   "D": "12 wide backgrounds: files only, the game cannot show them yet",
   "E": "30 season paintings and 5 wide season scenes: no item, no season switched on"
@@ -622,8 +622,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "3e8d8409adf46bbdf4b495c677b4f979979cadc75c5a7f87a1b42deaa9cc3c5a",
-   "bytes": 7198,
+   "after": "ae7c386a0125416462c628f5b0da554d380f69eab6388c28ec16c3bce9d08410",
+   "bytes": 6118,
    "pieces": [
     "race-human-boy__item-cape-of-the-overachiever"
    ],
@@ -644,8 +644,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "4a8cf20870ce450722322d3fc6b9bda8a0e0a40f7b21065b6c698a4bda9ae80c",
-   "bytes": 5822,
+   "after": "ea3776f236ffd562d7bac9c700456fd14b1cc6d4e5cfd1634a4f152459ef5342",
+   "bytes": 5468,
    "pieces": [
     "race-human-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -760,8 +760,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "907f0c1b0ed3cd4bf11b777110642a0fbbd7eab68805fd2934f83c1f7befbc8b",
-   "bytes": 3900,
+   "after": "700b9430a9a7a8a78a55318d9d58a92218d2e78e568f6591cbef19bbad3ef391",
+   "bytes": 3146,
    "pieces": [
     "race-human-boy__item-cape-of-the-overachiever"
    ],
@@ -782,8 +782,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "93017b3778988ec7e47afe1b45bd2de6e8344ae5657f1cea994cb99d49db0073",
-   "bytes": 3422,
+   "after": "a7a809fa395d096692b60e4856a043dd5e80f7101fa115c32c378ddf18982963",
+   "bytes": 2996,
    "pieces": [
     "race-human-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -892,7 +892,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-the-overachiever"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -903,7 +903,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-the-overachiever"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -914,7 +914,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-unnecessary-flourish"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -925,7 +925,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-unnecessary-flourish"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -936,7 +936,7 @@
    "pieces": [
     "race-human-girl__item-crown-of-temporary-royalty"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -947,7 +947,7 @@
    "pieces": [
     "race-human-girl__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -958,7 +958,7 @@
    "pieces": [
     "race-human-girl__item-propeller-crown-of-ascension"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -969,7 +969,7 @@
    "pieces": [
     "race-human-girl__item-the-thinking-cap"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -980,7 +980,7 @@
    "pieces": [
     "race-human-girl__item-top-hat-of-corporate-formality"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1002,7 +1002,7 @@
    "pieces": [
     "race-human-girl__item-wizard-hat-of-questionable-origin"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1030,7 +1030,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-the-overachiever"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1041,7 +1041,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-the-overachiever"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1052,7 +1052,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-unnecessary-flourish"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1063,7 +1063,7 @@
    "pieces": [
     "race-human-girl__item-cape-of-unnecessary-flourish"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1074,7 +1074,7 @@
    "pieces": [
     "race-human-girl__item-crown-of-temporary-royalty"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1085,7 +1085,7 @@
    "pieces": [
     "race-human-girl__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1096,7 +1096,7 @@
    "pieces": [
     "race-human-girl__item-propeller-crown-of-ascension"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1107,7 +1107,7 @@
    "pieces": [
     "race-human-girl__item-the-thinking-cap"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1118,7 +1118,7 @@
    "pieces": [
     "race-human-girl__item-top-hat-of-corporate-formality"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1140,7 +1140,7 @@
    "pieces": [
     "race-human-girl__item-wizard-hat-of-questionable-origin"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1174,8 +1174,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "e42049d018a20064881ebb18ba76cfadd2220f2985e08b7ea9a8e6503bf65cf7",
-   "bytes": 9410,
+   "after": "255bdb1fbcd2b9081d605c096ca14e96b8ca1b33607f5ca4c891a16c7df7307c",
+   "bytes": 6902,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-the-overachiever"
    ],
@@ -1196,8 +1196,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "953d141793d5ebd1622e42b22c2c807fc7725673024b33b51819e342ab9179fe",
-   "bytes": 7524,
+   "after": "bfef2dcec900700234160369ce8f2caef06bd1550e12afe88e7db38e46e8c387",
+   "bytes": 6874,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -1312,8 +1312,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "011ccb946681b1af3e7db4d5954d3ad3092f4a16948c389d4f67dba62507e86b",
-   "bytes": 5272,
+   "after": "c21a8e6943323b4e75a25fe087339b7c075a75ed0a7949398dbe8a0d76aedd41",
+   "bytes": 3750,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-the-overachiever"
    ],
@@ -1334,8 +1334,8 @@
    "group": "B",
    "path": "public/art/equipped/race-raccoonfolk-boy/t/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "941066fc6153ad3ec592e30b27a0de805508df64017b40d96073987643e48941",
-   "bytes": 4490,
+   "after": "dc905cf333e50b30943fe388ab8389f6125072a24c9063450cbde87628e51405",
+   "bytes": 3766,
    "pieces": [
     "race-raccoonfolk-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -1494,8 +1494,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "12b6e3493ca8d9f8b3b41aab9acac9dc66393310c605e7b3860b2112368cd76e",
-   "bytes": 5616,
+   "after": "1162ecb2f37a639d5ab2ee8bddc366d465636c47408a1ffdbf988a985c4386f2",
+   "bytes": 5074,
    "pieces": [
     "race-robot-boy__item-cape-of-the-overachiever"
    ],
@@ -1516,8 +1516,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "ec5cd83fc09d61569a292c482ccd3c7f8d304e2ad181b902de4ddcc92c1be34d",
-   "bytes": 4746,
+   "after": "f2926fbd8ab05c84b7a0c262fdc12ac52b5b0e751455f9f4d2db8b7ec8ab7595",
+   "bytes": 4576,
    "pieces": [
     "race-robot-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -1632,8 +1632,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/t/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "c47579ec777f946ade62b92407e00b7b15e609bd567c726f2abd817ea04edb21",
-   "bytes": 2824,
+   "after": "ea4c3c7feee3f7dca6efaf7c17b7a7cc4860f13f4d9336789e07b87c84c628cf",
+   "bytes": 2426,
    "pieces": [
     "race-robot-boy__item-cape-of-the-overachiever"
    ],
@@ -1654,8 +1654,8 @@
    "group": "B",
    "path": "public/art/equipped/race-robot-boy/t/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "46a384c2a9b8b6607cd0f969ebb6aa9787afa607b0e4bec76291cb052ef490e6",
-   "bytes": 2444,
+   "after": "20e436a3ae4e4b13904e29f25764081cd0ced2fc170bac6cd41f58e802684186",
+   "bytes": 2248,
    "pieces": [
     "race-robot-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -2378,8 +2378,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "be49c1b457c3ec6aa3ed7d1166bf5b6782b306e5f9f202ffe9f9b00c32320a61",
-   "bytes": 7738,
+   "after": "9882b1b06193313baaa0fff03b83044401a31df2712fde4af9220ee374f2a246",
+   "bytes": 7342,
    "pieces": [
     "race-slime-boy__item-cape-of-the-overachiever"
    ],
@@ -2400,8 +2400,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "40e939cf3b710575594b32954799633ca97b070716ca91f11725960efaf7b308",
-   "bytes": 7242,
+   "after": "f367da7ea8726a32b7dd20fc7c46249cde18bfefd58e4b1dd1f0be60130a8dbc",
+   "bytes": 7030,
    "pieces": [
     "race-slime-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -2516,8 +2516,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/t/item-cape-of-the-overachiever.webp",
    "before": null,
-   "after": "8a259d9e76d84d0565153697e28832dfbc772280152f053de147eddedea39f05",
-   "bytes": 4126,
+   "after": "e3b2daad73d5e70b3bf5e278c1789d1cee8eeeff0fa6b063b53feb0944c4582a",
+   "bytes": 3798,
    "pieces": [
     "race-slime-boy__item-cape-of-the-overachiever"
    ],
@@ -2538,8 +2538,8 @@
    "group": "B",
    "path": "public/art/equipped/race-slime-boy/t/item-cape-of-unnecessary-flourish.webp",
    "before": null,
-   "after": "e7cf464a1a827949a9fca5b4cf07f4d404f74f800a17708820142dcac859f467",
-   "bytes": 3880,
+   "after": "0f9ed534f3184463cee159b4edef9985c2ebbd9c590e12947e1e1e4d19a6c1a1",
+   "bytes": 3690,
    "pieces": [
     "race-slime-boy__item-cape-of-unnecessary-flourish"
    ],
@@ -2670,7 +2670,7 @@
    "group": "B",
    "path": "src/lib/art/stage/equipped-list.ts",
    "before": "568dbb7870fe9a1e6859154c4982f7bfbe0e1139dad828046f09fe2764de8403",
-   "after": "ac9060372fc523c409a5f66459d6adf143ca472ce40dabe34e46f728f96c15fb",
+   "after": "419f364f8eb0deafd24e7356d385f441e0aba434512fc00261b89ba1773f537c",
    "bytes": 6476
   },
   {

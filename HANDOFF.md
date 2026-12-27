@@ -1,18 +1,18 @@
 # Artwork marathon: final handoff (December 27, 2026)
 
-**All artwork is painted. Eight pieces for the human girl wait for Kyle's look. After that approval, artwork production is frozen.** Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Not merged, not deployed, no migration, no season switched on, no credits spent. Nothing is in the game. The January 5 launch does not depend on it.**
+**All artwork is painted and approved. Artwork production is frozen since December 27, 2026.** Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Not merged, not deployed, no migration, no season switched on, no credits spent. Nothing is in the game. The January 5 launch does not depend on it.**
 
 **Start here: `docs/art-marathon/final/README.md`,** the acceptance package.
 
 ## What is what
 | | Number | State |
 |---|---:|---|
-| **Approved as designs by Kyle** | **132** | An approval is about the picture only |
-| **Waiting for Kyle's look** | **8** | Human girl: six hats, two capes. Passed the importer. They belong to step B |
+| **Approved as designs by Kyle** | **140** | An approval is about the picture only |
+| **Waiting for Kyle's look** | **0** | |
 
-| Of these 132 | Number | |
+| Of these 140 | Number | |
 |---|---:|---|
-| For a controlled integration | 85 | Steps C (7 portraits and auras), A (38 collectibles), B (40 fitted pieces). Each step needs its own yes |
+| For a controlled integration | 93 | Steps C (7 portraits and auras), A (38 collectibles), B (48 fitted pieces). Each step needs its own yes |
 | Optional wide backgrounds, step D | 12 | The game cannot show them. A page change comes first, as an order of its own |
 | Hidden season artwork, step E | 35 | No season is switched on. Real season items would change loot odds, so they need their own decision |
 
@@ -21,13 +21,12 @@
 **Human skin tones: approved as a design, not built.** Six tones, boy and girl, the selector, shared equipment. Saving works without a migration, tested on PostgreSQL 16 and 17. Work list: `docs/art-marathon/final/SKIN_TONE_HANDOFF.md`.
 
 ## Corrected on December 27
-Covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. Before and after: `docs/art-marathon/ACCEPTANCE.md`, section 5.
+Covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping, and small holes in the front of eight capes. Before and after: `docs/art-marathon/ACCEPTANCE.md`, section 5.
 
 ## Still open
 1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/final/IPAD_CHECKLIST.md`
-2. **Kyle's look at the girl's eight new pieces.** She now has the same nine as the boy. `docs/art-marathon/final/GIRL_AUDIT.md`
-3. **Small holes in the front of the eight approved capes.** Corrected cuts are ready as a proposal, the approved files are unchanged. Kyle decides. `docs/art-marathon/final/cape-front-proposal.jpg`
-4. **Freeze** artwork production after Kyle's approval
+2. **Steps C, A and B.** Each needs its own yes from Kyle
+3. **Skin tones.** Approved as a design. Building them needs its own order
 
 ## Tests
 PostgreSQL 17.12 and 16.16, throwaway databases: 738 tests each, 708 passed, 0 failed, 22 skipped, 8 to-do. Details: `docs/art-marathon/REPORT.md`.

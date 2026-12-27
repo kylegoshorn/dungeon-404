@@ -1,6 +1,6 @@
 # The human girl's equipment
 
-December 27, 2026. Kyle ordered the same fitted equipment for both human characters. **She now has all nine pieces, like the boy.** One was approved before, eight are new and wait for Kyle's look.
+December 27, 2026. Kyle ordered the same fitted equipment for both human characters. **She now has all nine pieces, like the boy.** All nine are approved, the last eight on December 27, 2026.
 
 ## Look at these
 | Picture | Shows |
@@ -16,14 +16,14 @@ December 27, 2026. Kyle ordered the same fitted equipment for both human charact
 | Piece | Boy | Girl |
 |---|---|---|
 | Viking Helmet | Approved | Approved |
-| Thinking Cap, size B | Approved | **New, waiting for Kyle** |
-| Crown of Temporary Royalty | Approved | **New, waiting for Kyle** |
-| Wizard Hat | Approved | **New, waiting for Kyle** |
-| Top Hat | Approved | **New, waiting for Kyle** |
-| Pirate Hat | Approved | **New, waiting for Kyle** |
-| Propeller Crown | Approved | **New, waiting for Kyle** |
-| Cape of the Overachiever | Approved | **New, waiting for Kyle** |
-| Cape of Unnecessary Flourish | Approved | **New, waiting for Kyle** |
+| Thinking Cap, size B | Approved | Approved, new |
+| Crown of Temporary Royalty | Approved | Approved, new |
+| Wizard Hat | Approved | Approved, new |
+| Top Hat | Approved | Approved, new |
+| Pirate Hat | Approved | Approved, new |
+| Propeller Crown | Approved | Approved, new |
+| Cape of the Overachiever | Approved | Approved, new |
+| Cape of Unnecessary Flourish | Approved | Approved, new |
 
 ## How they were made
 - **The same 3D models, the same design.** Every piece comes from the model of the boy's approved piece, with the same materials, colors, painting instructions and lighting. The Thinking Cap has the approved size B, 12% smaller

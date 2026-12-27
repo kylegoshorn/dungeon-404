@@ -4,30 +4,27 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 
 **Not merged, not deployed, no season switched on, no database touched, no credits spent.** The January 5 launch does not depend on anything here.
 
-## State: eight pieces wait for Kyle's look
-**132 designs are approved.** The last eight, six hats and two capes for the human girl, are painted and passed the importer. **After Kyle's approval, artwork production is frozen.** Nothing is in the game, and nothing goes there without a new order. Start here: **[final acceptance package](final/README.md)**.
+## State: frozen
+**All 140 designs are approved,** also the last eight: six hats and two capes for the human girl. **Artwork production is frozen since December 27, 2026.** Nothing is in the game, and nothing goes there without a new order. Start here: **[final acceptance package](final/README.md)**.
 
 | What | Pictures | State |
 |---|---:|---|
-| **Approved as designs** | **132** | Rejected: 0 |
-| **Waiting for Kyle's look** | **8** | Human girl: six hats, two capes. They belong to step B |
-| Of all 132: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. |
-| Of all 132, wide backgrounds: step D | 12 | Optional. The game cannot show them. It needs a page change first, as an order of its own |
-| Of all 132, season artwork: step E | 35 | Hidden. No season is switched on, and no season has items |
+| **Approved as designs** | **140** | Rejected: 0, waiting: 0 |
+| Of all 140: steps C, A and B | 93 | 7 portraits and auras, 38 collectibles, 48 fitted pieces |
+| Of all 140, wide backgrounds: step D | 12 | Optional. The game cannot show them. It needs a page change first, as an order of its own |
+| Of all 140, season artwork: step E | 35 | Hidden. No season is switched on, and no season has items |
 
 An approval is about the picture only. It allows no step into the game, no merge and no deployment.
 
-**Reconciled:** 7 approvals on December 26, 124 on December 27, then the last 2. The Slime Viking helmet counts once, although Kyle approved it twice: before and after its correction. 7 + 124 + 2 - 1 = 132 designs. Kyle then approved a better fit for all eight human hats. The records agree: 45 approvals in `art-production/decisions.json`, 87 in `status.json`.
+**Reconciled:** 7 approvals on December 26, 124 on December 27, then the last 2. The Slime Viking helmet counts once, although Kyle approved it twice: before and after its correction. 7 + 124 + 2 - 1 = 132 designs. Kyle then approved a better fit for all eight human hats, and eight new pieces for the human girl: 132 + 8 = 140. The records agree: 45 approvals in `art-production/decisions.json`, 95 in `status.json`.
 
 ## Still open
 | Open | What it means |
 |---|---|
 | **Physical iPad** | Nobody has looked at this artwork on a real iPad. The checklist is in the [integration plan](INTEGRATION_PLAN.md#on-a-real-ipad) |
-| **Human girl** | Nine fitted pieces, like the boy. Eight wait for Kyle's look. [Overview](final/GIRL_AUDIT.md) |
-| **Eight approved capes** | Small holes in the front, where the backpack shows through. Corrected cuts are ready as a proposal, the approved files are unchanged. [Before and after](final/cape-front-proposal.jpg) |
 | **Skin tones** | Approved as a design, storage tested, not built. [Handoff](final/SKIN_TONE_HANDOFF.md) |
 
-**Corrected on December 27, on Kyle's order:** covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. [Details](ACCEPTANCE.md#step-b)
+**Corrected on December 27, on Kyle's order:** covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping, and small holes in the front of eight capes ([before and after](final/cape-front.jpg)). [Details](ACCEPTANCE.md#step-b)
 
 ## Checked together, ready for a decision
 | Document | In short |
@@ -50,7 +47,7 @@ An approval is about the picture only. It allows no step into the game, no merge
 ## Fitted paintings
 Each hat is built once as a 3D object, then fitted, tilted and lit for each head. Capes are draped the same way around each body. An image model paints over it together with the hair, fur or slime around the edge. Every pixel outside the repaint area comes from the original portrait. No inventory picture is pasted.
 
-**All 48 are painted and passed the importer. 40 are approved, the eight newest wait for Kyle.** The first 40: eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes. Then six hats and two capes for the human girl ([overview](final/GIRL_AUDIT.md)).
+**All 48 are painted, passed the importer and are approved.** The first 40: eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes. Then six hats and two capes for the human girl ([overview](final/GIRL_AUDIT.md)).
 
 [Batch 1](batches/1-viking-girls-and-crowns.jpg) · [Batch 2](batches/2-capes.jpg) · [Batch 3](batches/3-wizard-and-top-hats.jpg) · [Batch 4](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5](batches/5-thinking-caps.jpg). **Boards 0 and 4 show the Slime Viking helmet and the Robot pirate hat as they were before the last correction.** The corrected ones are on [this board](corrections/final-two.jpg).
 

@@ -37,7 +37,7 @@ The student with the most artwork (mythic, everything equipped), iPad upright, f
 | Step | Large pictures | Small copies | Largest file |
 |---|---:|---:|---:|
 | A. 38 collectibles | 1,525 → 2,209 KB | 17 → 36 copies, 306 → 890 KB | 102 KB |
-| B. 48 fitted pieces, 11 body pictures | 1,871 KB, all new | 694 KB, all new | 119 KB (a body), 42 KB (a piece) |
+| B. 48 fitted pieces, 11 body pictures | 1,865 KB, all new | 690 KB, all new | 119 KB (a body), 42 KB (a piece) |
 | C. 2 portraits, 5 auras | 1,097 → **608 KB** | 71 → 50 KB | 99 KB |
 
 Every small copy is under 60 KB. A test checks that.

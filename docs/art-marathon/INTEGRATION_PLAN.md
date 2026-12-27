@@ -9,7 +9,7 @@ Every file that a step adds or replaces is listed with its SHA-256 before and af
 |---|---|---|---:|---|
 | **C. Portraits and auras** | 2 clean portraits, 5 lighter auras | 9 replaced | 0.7 MB, **0.5 MB less than today** | Ready, all approved |
 | **A. Collectibles** | 21 repaints, 17 cut closer | 55 replaced, 19 new small copies, 1 list | 3.1 MB | Ready, all approved |
-| **B. Fitted hats and capes** | 48 pieces for 11 characters | 180 new pictures, 1 list | 3.2 MB | 40 approved, **8 wait for Kyle's look** (human girl) |
+| **B. Fitted hats and capes** | 48 pieces for 11 characters | 180 new pictures, 1 list | 3.2 MB | Ready, all approved |
 | **D. Wide backgrounds** | 12 pictures | 12 new | 1.4 MB | Approved, but the game cannot show them. Needs a separate order |
 | **E. Seasons** | 30 paintings, 5 wide scenes | 30 replaced, 35 new | 4.3 MB | Approved as pictures. All seasons stay hidden |
 
@@ -18,9 +18,8 @@ Every file that a step adds or replaces is listed with its SHA-256 before and af
 ## Three kinds of approval
 | | Pictures | What is allowed |
 |---|---:|---|
-| Approved as a design | 132 | Nothing by itself |
-| Ready for a controlled integration | 85: steps C, A and B | Only after a separate yes for each step |
-| Waiting for Kyle's look | 8: the human girl's hats and capes, step B | Nothing. The importer refuses to put them into the game |
+| Approved as a design | 140 | Nothing by itself |
+| Ready for a controlled integration | 93: steps C, A and B | Only after a separate yes for each step |
 | Not ready for the game | 47: steps D and E | Separate future work, each with its own order |
 
 ## What no step touches
@@ -84,8 +83,8 @@ The full list to print and fill in: [final/IPAD_CHECKLIST.md](final/IPAD_CHECKLI
 - **The four display defects found earlier are corrected on this branch** ([details](ACCEPTANCE.md#step-b)): covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping. These corrections are part of step B and do nothing as long as no fitted piece is in the game
 - **The Wizard Hat, Top Hat, Pirate Hat and Propeller Crown of the human boy have a new fit,** approved by Kyle ([picture](final/four-hats-close-up.jpg)). The versions approved before are in `art-production/backups`
 - **Under every human hat lies the approved headwear-ready head.** All seven hats of the boy share one file, all seven of the girl another, and the hats contain no skin, so they also fit the skin tones that come later
-- **The human girl has the same nine fitted pieces as the boy** ([overview](final/GIRL_AUDIT.md)). Eight of them need Kyle's approval first. Without it, step B puts in the other 40, and she shows the round badge for these eight
-- **Eight approved capes have small holes in front.** Corrected cuts are ready as a proposal ([picture](final/cape-front-proposal.jpg)). If Kyle wants them, exchange them before step B
+- **The human girl has the same nine fitted pieces as the boy** ([overview](final/GIRL_AUDIT.md)).
+- **Eight capes were cut out again without small holes in front,** with Kyle's yes ([before and after](final/cape-front.jpg)). Step B uses the new files. The versions before are in `art-production/backups`
 - Hats exist for four characters (Human, Robot, Raccoonfolk, Slime). Everyone else sees the round badge, as today.
 - If a picture does not load, the whole original portrait and the badge come back.
 

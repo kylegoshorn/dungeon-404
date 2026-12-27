@@ -4,10 +4,10 @@ December 27, 2026. Branch `feature/premium-art-production-marathon`. The exact c
 
 **Not merged, not deployed, no migration, no hosted database, no credits. Nothing is in the game. The January 5 launch does not depend on it.**
 
-## Waiting for Kyle's look: eight pieces for the human girl
-**Six hats and two capes.** Thinking Cap (size B), Crown, Wizard Hat, Top Hat, Pirate Hat, Propeller Crown, Cape of the Overachiever, Cape of Unnecessary Flourish. All eight passed the importer. **Both human characters now have the same nine fitted pieces.** After Kyle's approval, artwork production is frozen.
+## State: frozen
+**All 140 designs are approved. Artwork production is frozen since December 27, 2026.** Both human characters have the same nine fitted pieces: seven hats and two capes.
 
-The other 132 designs are approved.
+An approval is about the picture only. It puts nothing into the game.
 
 ## Look at these
 | Picture | Shows |
@@ -20,18 +20,18 @@ The other 132 designs are approved.
 | [Twelve appearances](twelve-appearances.jpg) and [close](twelve-appearances-close-up.jpg) | Six skin tones, boy and girl |
 | [Boy: every hat and cape on six tones](equipment-six-tones-boy.jpg), [girl](equipment-six-tones-girl.jpg) | One file for each piece, worn by every tone |
 | [Capes on a white page](cape-hairline.jpg) | The corrected thin line |
-| [Holes in eight approved capes](cape-front-proposal.jpg) | A proposal. The approved files are unchanged, see decision 2 |
+| [Eight capes without holes in front](cape-front.jpg) | Before and after the exchange |
 | [Everything combined](../combined) | 13 boards, drawn by the game's own character scene |
 
 ## The package
 | Asked for | Where | State |
 |---|---|---|
-| Approved artwork inventory | [INVENTORY.md](../../art-production/INVENTORY.md) | 132 approved, 8 waiting, 22 left as they are |
+| Approved artwork inventory | [INVENTORY.md](../../art-production/INVENTORY.md) | 140 approved, 22 left as they are |
 | Human comparison boards | above | Done |
 | Twelve appearances | above | Approved |
 | Skin masks and source artwork | `art-production/heads`, `art-production/pilots/skin-tones`, `headwear-ready`, `human-hats-final`, `human-girl-equipment` | In the ZIP |
-| Human girl | [GIRL_AUDIT.md](GIRL_AUDIT.md) | All nine pieces, like the boy. Eight wait for Kyle |
-| Display defects | [ACCEPTANCE.md, section 5](../ACCEPTANCE.md#step-b) | All four corrected |
+| Human girl | [GIRL_AUDIT.md](GIRL_AUDIT.md) | All nine pieces, like the boy, all approved |
+| Display defects | [ACCEPTANCE.md, section 5](../ACCEPTANCE.md#step-b) | All corrected |
 | Storage and speed | [PERFORMANCE.md](../PERFORMANCE.md) | Measured again. A hat and a cape together need about 12 MB more memory |
 | Importer and browser results | [VALIDATION_REPORT.md](../../art-production/VALIDATION_REPORT.md), [REPORT.md](../REPORT.md#tests) | Below |
 | Physical iPad | [IPAD_CHECKLIST.md](IPAD_CHECKLIST.md) | **Not done.** Needs a real iPad |
@@ -43,7 +43,7 @@ Chromium, the Safari 26 engine and the Safari 18 engine, on a Linux computer, up
 
 | Check | Result |
 |---|---|
-| Importer | All 48 fitted pieces passed, no warnings. The 18 of the two human characters were checked again with the final rules. No limit was loosened |
+| Importer | All 48 fitted pieces passed, no warnings. The 18 of the two human characters and all ten capes were checked again with the final rules. No limit was loosened |
 | Real student pages: six students of different kinds, then six human girls with the new pieces. 207 checks each time, in each direction and browser | 0 problems in 12 runs |
 | Pictures in every order, missing pictures, quick changes, late page program: about 9,600 checks | 0 problems. The version before the correction: 122 |
 | Buttons in 23 window sizes, 828 taps for each browser | 0 problems. Before: 10 window sizes with covered buttons |
@@ -53,8 +53,10 @@ Chromium, the Safari 26 engine and the Safari 18 engine, on a Linux computer, up
 | Characters without fitted pieces, old and new version, 96 views | No difference |
 | Full test suite on PostgreSQL 17 and 16 | 738 tests each, 708 passed, 0 failed, 22 skipped, 8 to-do |
 
-## Decisions
-1. **The girl's six hats and two capes:** Kyle's look
-2. **Eight approved capes have small holes in front** (boys of Human, Robot, Raccoonfolk and Slime). Where the cloth is as bright as the backpack, the backpack shows through as fine blotches. Found while making the girl's capes. The same paintings, cut out without holes, are ready in `art-production/pilots/cape-front`. **The approved files were not changed.** Kyle decides
-3. **Steps C, A and B:** each needs its own yes, and a real iPad before its release
-4. **Skin tones:** need their own order
+## Decided by Kyle on December 27
+- **The girl's six hats and two capes:** approved
+- **Eight capes with small holes in front:** exchanged for the same paintings, cut out without holes
+
+## Still open
+1. **Steps C, A and B:** each needs its own yes, and a real iPad before its release
+2. **Skin tones:** need their own order
