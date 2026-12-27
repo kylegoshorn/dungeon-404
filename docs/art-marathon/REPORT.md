@@ -10,9 +10,10 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 | **1. Fitted paintings, batch by batch** | [Batch 1: Viking helmets for the girls, crowns](batches/1-viking-girls-and-crowns.jpg) · [Batch 2: capes](batches/2-capes.jpg) · [Batch 3: wizard and top hats](batches/3-wizard-and-top-hats.jpg) · [Batch 4: pirate hats and propeller crowns](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5: Thinking Cap](batches/5-thinking-caps.jpg) |
 | **2. The four corrections** | [Human helmet](corrections/human-helmet.jpg) · [Thinking Cap, Flag, Scarf](corrections/collectibles.jpg) |
 | **3. Slime boy's approved Viking helmet:** a narrow strip of the old cap shows under the rim. Leave it or remove it? | [Batch 0](batches/0-viking-boys.jpg) |
-| **4. Six high-rarity treasures, built again** | [items-six-rebuilt.jpg](boards/items-six-rebuilt.jpg) |
+| **4. Nine treasures, built again** | [Six of high rarity](boards/items-six-rebuilt.jpg) · [Three everyday ones](boards/items-three-everyday.jpg) |
 | **5. The last five priority repaints** | [items-priority-last-five.jpg](boards/items-priority-last-five.jpg) |
-| 6. Items moved closer, clean portraits, lighter auras | [Moved closer](boards/items-move-closer.jpg) · [Portraits](boards/portraits-clean.jpg) · [Auras](boards/auras-lighter.jpg) |
+| **6. The 30 large season paintings** | Section "Seasons" below |
+| 7. Items moved closer, clean portraits, lighter auras | [Moved closer](boards/items-move-closer.jpg) · [Portraits](boards/portraits-clean.jpg) · [Auras](boards/auras-lighter.jpg) |
 
 **Approved by Kyle on December 26, by eye:** the Viking helmet for the Robot, Raccoonfolk and Slime boys, and the repaints of the Bow Tie, the Cape of the Overachiever, the Gavel and the Pocket Rocket. An approval allows no merge, no deployment and no step into the game.
 
@@ -73,7 +74,10 @@ The main finding: **rarity does not show in the craft.** A mythic hat has less s
 | Gold Star of Excellent Work (uncommon) | Pressed foil with fine rays | Waiting |
 | Top Hat of Corporate Formality (uncommon) | Cleaner silk and band. **The smallest change of all: keeping today's picture is fine too** | Waiting |
 
-**Improve later, 31 pictures.** [Six of high rarity were built again in 3D](boards/items-six-rebuilt.jpg) and wait for Kyle: The Golden Lanyard, Executive Mahogany, Game Show Lights, Toaster of Prophecy, Legendary Pencil of Finding, Propeller Crown of Ascension. Four others were painted over once and **not** proposed, because today's picture is better; the reasons are in the inventory. A light repaint seldom improves a picture that is already well painted. A new 3D build does.
+**Improve later, 31 pictures.** A light repaint seldom improves a picture that is already well painted. A new 3D build does.
+- **Nine were built again and wait for Kyle:** [six of high rarity](boards/items-six-rebuilt.jpg) (The Golden Lanyard, Executive Mahogany, Game Show Lights, Toaster of Prophecy, Legendary Pencil of Finding, Propeller Crown of Ascension) and [three everyday ones](boards/items-three-everyday.jpg) (Monocle of Sudden Sophistication, Lanyard of Visitor Access, Rubber Band of Elastic Deadlines). The rubber band is the smallest step of the nine.
+- **Five were painted and not proposed,** because today's picture is better. The reasons are in the inventory.
+- **Seventeen were looked at again and left as they are.** They are already well painted.
 
 ## Seasons (all hidden)
 [Forgotten Infrastructure](boards/season-forgotten-infrastructure.jpg) · [Neon Awakening](boards/season-neon-awakening.jpg) · [Frozen Firewall](boards/season-frozen-firewall.jpg) · [Rise of the Forge](boards/season-rise-of-the-forge.jpg) · [Beyond the Dungeon](boards/season-beyond-the-dungeon.jpg)

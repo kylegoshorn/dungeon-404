@@ -600,7 +600,12 @@
     "detail": 3.6,
     "outline": 0.57
    },
-   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-lanyard-of-visitor-access.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-glasses-of-reading-the-manual",
@@ -669,7 +674,12 @@
     "detail": 23.0,
     "outline": 0.35
    },
-   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline."
+   "craft": "Two worked materials and one small set stone or engraving. A clear, recognizable outline.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-monocle-of-sudden-sophistication.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-sunglasses-of-being-unbothered",
@@ -1270,7 +1280,12 @@
     "detail": 11.0,
     "outline": 0.69
    },
-   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow."
+   "craft": "Honest everyday material with real wear: scuffs, stitching, dents. No glow.",
+   "proposal": {
+    "kind": "repaint",
+    "file": "item-rubber-band-of-elastic-deadlines.webp",
+    "size": 768
+   }
   },
   {
    "id": "item-sword-of-refactoring",

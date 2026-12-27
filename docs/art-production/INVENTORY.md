@@ -6,17 +6,17 @@
 | Group | Approved by Kyle | Waiting for Kyle | Rejected | Unfinished | Together |
 |---|---:|---:|---:|---:|---:|
 | Fitted paintings | 3 | 37 | 0 | 0 | 40 |
-| Collectible repaints | 4 | 14 | 0 | 25 | 43 |
+| Collectible repaints | 4 | 17 | 0 | 22 | 43 |
 | Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
 | Seasonal artwork | 0 | 30 | 0 | 5 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **105** | **0** | **42** | **154** |
+| **All** | **7** | **108** | **0** | **39** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
-**Unfinished** means: today's picture stays, and nothing is missing in the game. The 42 are: 17 collectibles that are already well painted and were left as they are, 4 that were painted once, but today's picture is better, 4 collectible ideas still open, 17 optional wide backgrounds with a guide and a prompt.
+**Unfinished** means: today's picture stays, and nothing is missing in the game. The 39 are: 17 collectibles that are already well painted and were left as they are, 5 that were painted once, but today's picture is better, 17 optional wide backgrounds with a guide and a prompt.
 
 ## Fitted paintings
 
@@ -75,9 +75,12 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Propeller Crown of Ascension (legendary)<br>`item-propeller-crown-of-ascension` | Waiting for Kyle | Genuine painting | item-propeller-crown-of-ascension.webp: 768 x 768, 68.7 KB | `d93e638ccaaf` |
 | The Original Thinking Cap (mythic)<br>`item-the-thinking-cap` | Waiting for Kyle | Genuine painting | item-the-thinking-cap.webp: 768 x 768, 94.5 KB | `12453b59ec6f` |
 | Official Department of Redundancy Badge (uncommon)<br>`item-official-redundancy-badge` | Waiting for Kyle | Genuine painting | item-official-redundancy-badge.webp: 768 x 768, 49.8 KB | `af6b6a1c5ade` |
+| Lanyard of Visitor Access (common)<br>`item-lanyard-of-visitor-access` | Waiting for Kyle | Genuine painting | item-lanyard-of-visitor-access.webp: 768 x 768, 40.6 KB | `212abcd5fed3` |
+| Monocle of Sudden Sophistication (rare)<br>`item-monocle-of-sudden-sophistication` | Waiting for Kyle | Genuine painting | item-monocle-of-sudden-sophistication.webp: 768 x 768, 76.1 KB | `aaf59dff9387` |
 | Scarf of Infinite Length (legendary)<br>`item-scarf-of-infinite-length` | Waiting for Kyle | Genuine painting | item-scarf-of-infinite-length.webp: 768 x 768, 84.2 KB | `41649270a659` |
 | The Golden Lanyard (mythic)<br>`item-the-golden-lanyard` | Waiting for Kyle | Genuine painting | item-the-golden-lanyard.webp: 768 x 768, 58.3 KB | `b4a75db830bf` |
 | Legendary Pencil of Finding (legendary)<br>`item-legendary-pencil-of-finding` | Waiting for Kyle | Genuine painting | item-legendary-pencil-of-finding.webp: 768 x 768, 40.1 KB | `d6667f5ada0c` |
+| Rubber Band of Elastic Deadlines (common)<br>`item-rubber-band-of-elastic-deadlines` | Waiting for Kyle | Genuine painting | item-rubber-band-of-elastic-deadlines.webp: 768 x 768, 26.9 KB | `80723a3eb384` |
 | Laptop of Zero Pending Updates (legendary)<br>`item-laptop-of-zero-updates` | Waiting for Kyle | Genuine painting | item-laptop-of-zero-updates.webp: 768 x 768, 55.8 KB | `fcf0f0c14ece` |
 | Coffee Mug of Absolutely No Coffee (uncommon)<br>`item-coffee-mug-of-absolutely-no-coffee` | Waiting for Kyle | Genuine painting | item-coffee-mug-of-absolutely-no-coffee.webp: 768 x 768, 40.6 KB | `68f7ac48d420` |
 | Gold Star of Excellent Work (uncommon)<br>`item-star-of-gold-sticker` | Waiting for Kyle | Genuine painting | item-star-of-gold-sticker.webp: 768 x 768, 57.0 KB | `8ccad45f01db` |
@@ -87,16 +90,13 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Executive Mahogany (legendary)<br>`frame-executive-mahogany` | Waiting for Kyle | Genuine painting | frame-executive-mahogany.webp: 512 x 512, 30.9 KB | `b995efd2dfe0` |
 | Chef Hat of Flavor Text (uncommon)<br>`item-chef-hat-of-flavor-text` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Party Hat of Scheduled Fun (common)<br>`item-party-hat-of-scheduled-fun` | Unfinished | Looked at again and left as it is: already well painted | – | – |
-| Lanyard of Visitor Access (common)<br>`item-lanyard-of-visitor-access` | Unfinished | Idea | – | – |
-| Monocle of Sudden Sophistication (rare)<br>`item-monocle-of-sudden-sophistication` | Unfinished | Idea | – | – |
 | Gauntlets of Gentle Typing (epic)<br>`item-gauntlets-of-gentle-typing` | Unfinished | Tried once, today's picture is better: Better leather and copper, but the clasps become uneven and the glowing keys lose their light. | – | – |
 | Spoon of Unnecessary Power (rare)<br>`item-spoon-of-unnecessary-power` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | USB Cable of Incorrect Orientation (rare)<br>`item-usb-cable-of-incorrect-orientation` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Clipboard of Perceived Authority (common)<br>`item-clipboard-of-perceived-authority` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Phone of Unanswered Calls (common)<br>`item-phone-of-unanswered-calls` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Paperclip of Infinite Uses (uncommon)<br>`item-paperclip-of-infinite-uses` | Unfinished | Looked at again and left as it is: already well painted | – | – |
-| Rubber Band of Elastic Deadlines (common)<br>`item-rubber-band-of-elastic-deadlines` | Unfinished | Idea | – | – |
-| Envelope of Good News (uncommon)<br>`item-envelope-of-good-news` | Unfinished | Idea | – | – |
+| Envelope of Good News (uncommon)<br>`item-envelope-of-good-news` | Unfinished | Tried once, today's picture is better: Built in 3D with laid paper and light under the flap. The paper is richer, but today's golden rays say "good news" at a glance, and that is lost. | – | – |
 | The Sacred Chicken Nugget (mythic)<br>`item-the-sacred-chicken-nugget` | Unfinished | Tried once, today's picture is better: The pillow gets richer, but the nugget loses its crisp breading and reads as a lump of gold. | – | – |
 | Trophy of Adequate Performance (common)<br>`item-trophy-of-adequate-performance` | Unfinished | Looked at again and left as it is: already well painted | – | – |
 | Banana for Scale (common)<br>`item-banana-for-scale` | Unfinished | Looked at again and left as it is: already well painted | – | – |

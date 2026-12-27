@@ -9,9 +9,9 @@
   },
   "Collectible repaints": {
    "approved": 4,
-   "pending": 14,
+   "pending": 17,
    "rejected": 0,
-   "unfinished": 25
+   "unfinished": 22
   },
   "Wide backgrounds (optional)": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 105,
+   "pending": 108,
    "rejected": 0,
-   "unfinished": 42
+   "unfinished": 39
   }
  },
  "rows": [
@@ -2000,19 +2000,33 @@
    "group": "Collectible repaints",
    "id": "item-lanyard-of-visitor-access",
    "what": "Lanyard of Visitor Access (common)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-lanyard-of-visitor-access.webp",
+     "kb": 40.6,
+     "size": "768 x 768",
+     "sha256": "212abcd5fed3e5cc7fd5bfa9a19dea83986b7856c2bb3a68a5c263250f0daee7"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
    "id": "item-monocle-of-sudden-sophistication",
    "what": "Monocle of Sudden Sophistication (rare)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-monocle-of-sudden-sophistication.webp",
+     "kb": 76.1,
+     "size": "768 x 768",
+     "sha256": "aaf59dff9387215c9c78d089abd33fbf45696f70db93be9a08b64ef44c92862b"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
@@ -2216,10 +2230,17 @@
    "group": "Collectible repaints",
    "id": "item-rubber-band-of-elastic-deadlines",
    "what": "Rubber Band of Elastic Deadlines (common)",
-   "state": "unfinished",
-   "kind": "Idea",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "item-rubber-band-of-elastic-deadlines.webp",
+     "kb": 26.9,
+     "size": "768 x 768",
+     "sha256": "80723a3eb38480f701b66886a24771d9cf0ff42f06a4ae2b7039ff6c98d414d8"
+    }
+   ]
   },
   {
    "group": "Collectible repaints",
@@ -2242,7 +2263,7 @@
    "id": "item-envelope-of-good-news",
    "what": "Envelope of Good News (uncommon)",
    "state": "unfinished",
-   "kind": "Idea",
+   "kind": "Tried once, today's picture is better: Built in 3D with laid paper and light under the flap. The paper is richer, but today's golden rays say \"good news\" at a glance, and that is lost.",
    "warnings": [],
    "files": []
   },
