@@ -142,10 +142,10 @@ elif item == 'tophat':
 elif item == 'pirate':
     def hide(nt, b, tc): v = nt.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 26; nt.links.new(tc.outputs['Object'], v.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.012); nt.links.new(v.outputs['Distance'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
     HIDE = mat('hide', (.014, .012, .014), 0, .46, (.055, .038, .030), 0, 3, extra=hide); INNER = mat('inner', (.022, .013, .012), 0, .7); PLUME = mat('plume', (.105, .108, .135), 0, .50, (.30, .30, .37), .1, 14, .5)
-    grid(lambda a, v: Vector((math.cos(a * 2 * math.pi) * (1 - .30 * v ** 3) * math.cos(max(0, v - .72) / .28 * math.pi / 2) ** .7 if v < 1 else 0, math.sin(a * 2 * math.pi) * ry * (1 - .30 * v ** 3) * math.cos(max(0, v - .72) / .28 * math.pi / 2) ** .7 if v < 1 else 0, 1.16 * math.sin(min(1, v * 1.02) * math.pi / 2))), 96, 40, HIDE)
+    grid(lambda a, v: Vector((math.cos(a * 2 * math.pi) * .96 * math.cos(min(v, .9995) * math.pi / 2) ** .62, math.sin(a * 2 * math.pi) * ry * .96 * math.cos(min(v, .9995) * math.pi / 2) ** .62, 1.20 * math.sin(v * math.pi / 2))), 96, 48, HIDE)   # a round dome that only shows between the peaks
     def edge(q):
         a = math.atan2(math.sin(q), math.cos(q))
-        if a <= 0: s = (a - F) / (math.pi / 2); return Vector((1.74 * math.sin(s * math.pi / 2) * (1 - .10 * (1 - abs(s))), -1.34 * math.cos(s * math.pi / 2) ** .8, 1.30 - .80 * math.exp(-(s / .23) ** 2) - 1.14 * abs(s) ** 2.2))
+        if a <= 0: s = (a - F) / (math.pi / 2); return Vector((1.74 * math.sin(s * math.pi / 2) * (1 - .10 * (1 - abs(s))), -1.34 * math.cos(s * math.pi / 2) ** .8, 1.46 - .90 * math.exp(-(s / .23) ** 2) - 1.30 * abs(s) ** 2.1))
         s = (a - math.pi / 2) / (math.pi / 2); return Vector((-1.74 * math.sin(s * math.pi / 2), 1.62 * math.cos(s * math.pi / 2) ** .8, .12 + .55 * math.sin(abs(s) * math.pi) ** 2 * 1.0))
     def flap(a, v): q = a * 2 * math.pi - math.pi; b = Vector((math.cos(q) * .99, math.sin(q) * ry * .99, -.01)); e = edge(q); c = Vector((b.x * 1.42 + e.x * .22, b.y * 1.42 + e.y * .10, -.06 + .05 * e.z)); return b * (1 - v) ** 2 + c * 2 * v * (1 - v) + e * v * v
     grid(flap, 240, 26, HIDE, solid=.045, sub=1); B = [edge(-math.pi + 2 * math.pi * i / 260) for i in range(260)]; 
