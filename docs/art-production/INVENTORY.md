@@ -116,7 +116,7 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Picture | State | Kind | Files | SHA-256 (start) |
 |---|---|---|---|---|
 | bg-holding-cell-wide<br>`bg-holding-cell-wide` | Waiting for Kyle | Genuine painting | bg-holding-cell-wide.webp: 1536 x 1024, 132.0 KB | `47e2d37f42b0` |
-| bg-server-room-wide<br>`bg-server-room-wide` | Waiting for Kyle | Genuine painting | bg-server-room-wide.webp: 1536 x 1024, 133.0 KB | `45713ef56d43` |
+| bg-server-room-wide<br>`bg-server-room-wide` | Waiting for Kyle | Genuine painting | bg-server-room-wide.webp: 1536 x 1024, 133.1 KB | `2c2b7905f2fc` |
 | bg-portal-chamber-wide<br>`bg-portal-chamber-wide` | Waiting for Kyle | Genuine painting | bg-portal-chamber-wide.webp: 1536 x 1024, 107.7 KB | `62588a5f9406` |
 | bg-hazard-zone-wide<br>`bg-hazard-zone-wide` | Waiting for Kyle | Genuine painting | bg-hazard-zone-wide.webp: 1536 x 1024, 161.5 KB | `1d012996c455` |
 | bg-cafeteria-of-doom-wide<br>`bg-cafeteria-of-doom-wide` | Waiting for Kyle | Genuine painting | bg-cafeteria-of-doom-wide.webp: 1536 x 1024, 125.5 KB | `f9049247cb47` |

@@ -29,6 +29,8 @@ Branch `feature/premium-art-production-marathon`, continued from the release can
 
 **To put an approved painting into the game (only when Kyle asks for that step):** `python3 scripts/premium/equip-import.py approve <name> --by Kyle`, then `integrate`, then the tests in `docs/art-production/FIRST_PAINTING.md`.
 
+**To pack the artwork for someone:** `python3 scripts/premium/artwork-zip.py <folder with the delivered PNG files> <output folder> <date>`.
+
 **After every import:** `python3 scripts/premium/inventory.py` and `python3 scripts/premium/validation-report.py` write the lists again. The second one also compares every prepared file with its stored checksum.
 
 **Good to know:** the image model needs about 12 GB of memory. Do not run it together with Blender or the test suite.

@@ -97,7 +97,7 @@
 | Painting | Result | State | SHA-256 of the delivered picture |
 |---|---|---|---|
 | The Holding Cell (wide) | PASS | Waiting for Kyle | `00d6b491df823db2bb49763203b42ba8520be1ed304c5a57b223fe642b62b820` |
-| Server Room (wide) | PASS | Waiting for Kyle | `6de59a22d0921270a23a3a0479bf1d92219985834c2eff8f6238d520643f4434` |
+| Server Room (wide) | PASS | Waiting for Kyle | `cd6d6c76839363c74bb69d20971e97df70b9010322f53b79428c8aee99b97c06` |
 | Portal Chamber (wide) | PASS | Waiting for Kyle | `0c75b786027c789fdb0eca6ab86eaab35de60e0f8534b8ccd5eda2146ac4c7df` |
 | Hazard Zone (wide) | PASS | Waiting for Kyle | `b12e90a79ce30314828a12932a562838c34c1677b797288a27aedae87b6c0515` |
 | Cafeteria of Doom (wide) | PASS | Waiting for Kyle | `3160707ff40e4b6ce654f19de7a9d2cef7572f7fc132821d61b37149b7b59cd0` |

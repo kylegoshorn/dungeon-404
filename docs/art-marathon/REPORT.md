@@ -124,7 +124,7 @@ What is left is Kyle's decision on each picture, and after that the step into th
 Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
 
 ## Tests
-Last full run: December 26, before the newest paintings. The final run is repeated at the end of the work.
+Final full run: December 27, 2026, with all paintings in place. After it, only one background was imported again, and the first line was run once more.
 
 | Check | Result |
 |---|---|
