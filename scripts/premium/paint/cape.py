@@ -26,9 +26,10 @@ def weave(scale, k):
     def f(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=scale, Detail=4); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=k, Distance=.02); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
     return f
 if kind == 'gold':
-    CLOTH = mat('satin', (.55, .23, .030), .35, .36, (.88, .46, .085), .30, 2.2, .35, extra=weave(14, .10)); LINING = mat('lining', (.085, .026, .006), .10, .58, (.20, .070, .014), .45, 1.6, .2, extra=weave(16, .10)); PLATE = mat('plate', (.78, .38, .06), .62, .34, (1, .60, .16), .14, 5)
+    CLOTH = mat('satin', (.46, .165, .010), .10, .50, (.74, .33, .026), .30, 1.6, .45, extra=weave(26, .16)); LINING = mat('lining', (.055, .015, .003), 0, .66, (.120, .038, .007), .45, 1.6, .25, extra=weave(26, .16)); PLATE = CLOTH
 else:
     CLOTH = mat('velvet', (.10, .012, .34), 0, .60, (.27, .045, .70), .55, 1.8, .45, extra=weave(16, .10)); LINING = mat('lining', (.024, .004, .085), 0, .62, (.070, .012, .21), .60, 1.6, .3, extra=weave(16, .10)); PLATE = CLOTH
+TRIM = mat('trim', (.62, .30, .05), .55, .46, (.90, .52, .13), .2, 40) if kind == 'gold' else GOLD
 GEM = mat('gem', (.34, .04, .95), 0, .06, (.62, .16, 1), .10, 5, emit=.9)
 def grid(f, nu, nv, m, **kw): return mesh('g', [f(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)], [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], m, **kw)
 L, R, H = line(SHEET['L']), line(SHEET['R']), line(SHEET['H']); T0, T1, C0, C1 = L(0), R(0), H(0), H(1); W = abs(C1.x - C0.x); FOLDS = 5.5 if kind == 'gold' else 6.5
@@ -38,17 +39,17 @@ def torn(a):  # the loose ends of the violet cape
 def sheet(a, b, lift=0):
     p = L(b) * (1 - a) + R(b) * a + (T0 * (1 - a) + T1 * a) * (1 - b) + H(a) * b - (T0 * (1 - a) * (1 - b) + T1 * a * (1 - b) + C0 * (1 - a) * b + C1 * a * b)
     n_ = Vector((a * 3.1, b * 1.7, 4)); w = noise.noise(n_) * .5; ph = 2 * math.pi * (FOLDS * a + w + (.10 if kind == 'gold' else .30) * math.sin(b * 3 + a * 2)); g = b ** .75
-    d = (W * .042 * math.sin(ph) + W * .016 * math.sin(ph * 2.3 + 1)) * g; s = W * .012 * math.cos(ph) * g; fl = torn(a) * b ** 10
+    d = (W * (.070 if kind == 'gold' else .042) * math.sin(ph) + W * .016 * math.sin(ph * 2.3 + 1)) * g; s = W * .012 * math.cos(ph) * g; fl = torn(a) * b ** 10
     dirx, diry = (.35, 1) if kind == 'gold' else (.75, .66)
     edge = max(0, 1 - a / .11) + max(0, (a - .89) / .11); d += edge ** 1.5 * W * .045 * g + lift - 60   # the edges turn towards the viewer
     if BODY['pack'] and b < .7: x, y, r = BODY['pack']; d += 46 * math.exp(-(((p.x - x) / r) ** 2 + ((p.y - y) / (r * 1.5)) ** 2))
     return pt((p.x + s + fl * dirx, p.y + fl * diry), d)
-A = .115
+A = .150 if kind == 'gold' else .115
 def build_back():
     grid(lambda a, b: sheet(A + (1 - 2 * A) * a, b), 260, 120, LINING, sub=0); grid(lambda a, b: sheet(A * a * 1.02, b, .4), 40, 120, CLOTH, solid=.02); grid(lambda a, b: sheet(1 - A * (1 - a) * 1.02, b, .4), 40, 120, CLOTH, solid=.02)
     tw = .030 if kind == 'gold' else .024
-    for f in (lambda t: sheet(0, t, 1.5), lambda t: sheet(1, t, 1.5), lambda t: sheet(t, 1, 1.5)): tube('trim', [f(.02 + .98 * i / 220) if f is not None else 0 for i in range(221)], tw, GOLD, seg=8)
-    if kind == 'gold': tube('line', [sheet(A + (1 - 2 * A) * i / 220, .955, 2) for i in range(221)], .012, GOLD, seg=6)
+    for f in (lambda t: sheet(0, t, 1.5), lambda t: sheet(1, t, 1.5), lambda t: sheet(t, 1, 1.5)): tube('trim', [f(.02 + .98 * i / 220) if f is not None else 0 for i in range(221)], tw, TRIM, seg=8)
+    if kind == 'gold': tube('line', [sheet(A + (1 - 2 * A) * i / 220, .955, 2) for i in range(221)], .010, TRIM, seg=6)
     else:
         for b_ in (.93,): tube('line', [sheet(i / 260, b_, 2) for i in range(261)], .013, GOLD, seg=6)
         for a_ in (.20, .50, .80):
@@ -59,14 +60,18 @@ def build_back():
         grid(collar, 60, 16, LINING, solid=.03); tube('ct', [collar(i / 80, 1) for i in range(81)], .026, GOLD, seg=8)
         for s in (0, 1): tube('cs', [collar(s, i / 20) for i in range(21)], .026, GOLD, seg=8)
 K, M = line(BODY['NECK']), line(BODY['HEM']); hgt = abs(M(.5).y - K(.5).y); wid = abs(M(1).x - M(0).x)
+def drape(s, v):   # satin laid in folds over both shoulders: they run along the mantle and gather at the clasp
+    x, y = BODY['PIN']; c = min(range(201), key=lambda i: abs(((K(i / 200) + M(i / 200)) / 2).x - x)) / 200; q = min(1, abs(s - c) / .45); w = v + .16 * math.sin(s * 9 + 1) + .10 * noise.noise(Vector((s * 5, v * 2, 7)))
+    return wid * (.030 * (.35 + .65 * q ** .6) * math.sin(2 * math.pi * (w * 2.6 + .15)) + .012 * math.sin(2 * math.pi * (w * 5.3 + s * 1.5)) * q) * math.sin(math.pi * min(1, v * .9 + .08)) ** .5
 def mantle(s, v, lift=0):
-    p = K(s) * (1 - v) + M(s) * v; f = math.sin(math.pi * min(1, max(0, s * .94 + .03))); d = 30 + wid * .30 * f ** .7 + wid * .055 * math.sin(math.pi * min(1, v * .80 + .06)) + (wid * .010 * math.sin(2 * math.pi * s * 7.5 + 1) * v * (1 if kind == 'violet' else .55)); return pt((p.x, p.y), d + lift)
+    p = K(s) * (1 - v) + M(s) * v; f = math.sin(math.pi * min(1, max(0, s * .94 + .03))); d = 30 + wid * .30 * f ** .7 + wid * .055 * math.sin(math.pi * min(1, v * .80 + .06)) + (wid * .010 * math.sin(2 * math.pi * s * 7.5 + 1) * v if kind == 'violet' else drape(s, v)); return pt((p.x, p.y), d + lift)
 def gem(p, a, b):
     o = mesh('gem', [(a, 0, 0), (0, b, 0), (-a, 0, 0), (0, -b, 0), (a * .5, b * .5, a * .6), (-a * .5, b * .5, a * .6), (-a * .5, -b * .5, a * .6), (a * .5, -b * .5, a * .6)], [(0, 1, 4), (1, 5, 4), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 7, 6), (3, 0, 7), (0, 4, 7), (4, 5, 6, 7)], GEM, smooth=False); onto(o, p, Vector((0, -1, .12)))
     q = [Vector((a * 1.35, 0, 0)), Vector((0, b * 1.32, 0)), Vector((-a * 1.35, 0, 0)), Vector((0, -b * 1.32, 0))]; f = tube('bezel', [q[i].lerp(q[(i + 1) % 4], k / 8) for i in range(4) for k in range(8)], a * .26, GOLD, closed=True, seg=10); onto(f, p, Vector((0, -1, .12)))
 def build_front():
-    grid(lambda s, v: mantle(s, v), 260, 40, PLATE, solid=.03); t = .022 if who != 'slime' else .03
-    tube('t1', [mantle(i / 200, 1, 1.5) for i in range(201)], t * 1.25, GOLD, seg=10); tube('t2', [mantle(i / 200, 0, 1.5) for i in range(201)], t, GOLD, seg=10); tube('t3', [mantle(i / 200, .74, 1) for i in range(201)], t * .42, GOLD, seg=8)
+    grid(lambda s, v: mantle(s, v), 260, 90, PLATE, solid=.03); t = .022 if who != 'slime' else .03
+    tube('t1', [mantle(i / 200, 1, 1.5) for i in range(201)], t * 1.25, TRIM, seg=10); tube('t2', [mantle(i / 200, 0, 1.5) for i in range(201)], t, TRIM, seg=10)
+    if kind == 'violet': tube('t3', [mantle(i / 200, .74, 1) for i in range(201)], t * .42, GOLD, seg=8)
     x, y = BODY['PIN']; s0 = min(range(201), key=lambda i: abs(((K(i / 200) + M(i / 200)) / 2).x - x)) / 200; g = max(.052, hgt / 100 * .30); c = mantle(s0, .5, 4) + Vector((0, -.05, 0)); gem(c, g, g * 1.45)
     for sg in (-1, 1):  # small wings of gold beside the clasp
         for k in range(3): u = [mantle(s0 + sg * (.026 + .050 * q / 8 * (1 - k * .22)) * (3.4 * hgt / wid + .35), .5 + (-.20 + .20 * k) * (1 + q / 14) , 3 + 2 * math.sin(q / 8 * math.pi)) for q in range(9)]; tube('leaf', u, lambda q: .024 * (1 - .75 * q), GOLD, seg=8)
