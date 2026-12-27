@@ -68,9 +68,13 @@ def no_old_cap(z, prem, box, w):
     b = np.asarray(Image.open('b_slime.png').convert('RGBA'), float); b = cv2.resize(np.dstack([b[..., :3] * b[..., 3:] / 255, b[..., 3]]).astype('float32'), (w, w), interpolation=cv2.INTER_AREA); d = np.zeros(z.shape[:2])
     d[box[1]:box[3], box[0]:box[2]] = np.abs(b - prem[box[1]:box[3], box[0]:box[2]])[..., :3].max(axis=2); cap = np.clip((d - 10) / 20, 0, 1); return np.where(z > 0, np.maximum(z, blur(cv2.dilate(cap, np.ones((3, 3))), .6)[..., None]), 0)
 CLEAN = {('pirate', 'human'): ((690, 668, 120, 42), (802, 622, 34, 46))}   # marks that the painter invented and that read like letters: the model's plain surface (region pixels: center, radii)
+CLOSE = {('cap', 'robot'): (565, 662, 95, 60)}   # a gap in the model that would show the page behind the character: closed with the material around it (region pixels: x, y, width, height)
 def finish(item, who, painted, mix=.35):
     p, box, f, col, out, ha, free, lost, inside, ear, sh = compose(item, who, f'h_{item}_{who}.png'); C = POSE[who]; x0, y0, w0 = W[who][1]; w = box[2] - box[0]; human = who.startswith('human')
     paint = np.asarray(Image.open(painted).convert('RGB'), float); bg = np.median(paint[:100].reshape(-1, 3), axis=0); flat = np.asarray(over(Image.fromarray(np.dstack([col, out * 255]).clip(0, 255).round().astype('uint8'))), float)
+    if (item, who) in CLOSE:
+        cx_, cy_, cw_, ch_ = CLOSE[item, who]; gap = np.zeros((1024, 1024), 'uint8'); gap[cy_:cy_ + ch_, cx_:cx_ + cw_] = ha[cy_:cy_ + ch_, cx_:cx_ + cw_] < .97; gap = cv2.dilate(gap, np.ones((5, 5)))
+        paint, flat, col = (cv2.inpaint(q.clip(0, 255).round().astype('uint8'), gap, 5, cv2.INPAINT_TELEA).astype(float) for q in (paint, flat, col)); ha, out = np.where(gap > 0, 1.0, ha), np.where(gap > 0, 1.0, out)
     yy, xx = np.mgrid[0:1024, 0:1024]; r = math.radians(C['roll']); v = (-(xx / f + x0 - C['cx']) * math.sin(r) + (yy / f + y0 - C['cy']) * math.cos(r)) / C['rx']
     # the hat: brushwork of the paint-over, with the crisp light and edges of the 3D render
     hm = blur(ha, 1.2) * mix

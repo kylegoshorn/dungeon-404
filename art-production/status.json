@@ -327,6 +327,19 @@
     },
     "at": "2026-12-27T02:11Z"
   },
+  "race-robot-boy__item-the-thinking-cap": {
+    "status": "validated",
+    "source": "0bb86c5c9c755e07a89612363ce9b1cb6883851f0d792d69ab03be30c0d5a9dc",
+    "look": "0000000010000000000000010000000000000010110000000000010010000000000010011110000000001000110000000000100011000000000001001101000000001001111000000000010011000000000001001110000000000000110100000000100111010000000010000101000000000000011000000000000110000000",
+    "warnings": [],
+    "files": {
+      "equipped/race-robot-boy/item-the-thinking-cap.webp": "effb55e321f5f7e7845574f0813ebdf6d8c9a43c3004acaefe99fc931bd61755",
+      "equipped/race-robot-boy/t/item-the-thinking-cap.webp": "0f6443e78dbe8fbeaa418b25a2e974684b468139b8e5d6bcb6ef8e279885f74b",
+      "equipped/race-robot-boy/body.webp": "f28213c9a9ac508e2d380684823e2c4e69ec1f7c6990545646b9ef384c092675",
+      "equipped/race-robot-boy/t/body.webp": "047d2934606bcb6553a531a23534ff324425ea2667e1c6903f5a89992dddc0d8"
+    },
+    "at": "2026-12-27T02:36Z"
+  },
   "race-robot-boy__item-top-hat-of-corporate-formality": {
     "status": "validated",
     "source": "ad1d9e336ea9b10a54501fc07e5e1b4a6f4e197dacb5388a4cb5c37af1d5bd63",
