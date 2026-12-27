@@ -1561,9 +1561,9 @@
    "files": [
     {
      "file": "crawl/season-heart-of-the-glacier.webp",
-     "kb": 114.4,
+     "kb": 115.5,
      "size": "768 x 768",
-     "sha256": "8b1a3b63f085b7a6c7ac3dbcf12b966918c49c69951844634ab8b234c6a408d0"
+     "sha256": "2c7f8cd9194aa39f53d878027a989eb62aa79ef565a54baf5ef12c66151b7c2e"
     }
    ]
   },
@@ -1577,9 +1577,9 @@
    "files": [
     {
      "file": "crawl/season-frost-scanner.webp",
-     "kb": 58.3,
+     "kb": 58.4,
      "size": "768 x 768",
-     "sha256": "7e09ecc71ed2efa7b5f4c2133d84e0056a2e764eff929f0279a80e038ec23367"
+     "sha256": "f28a4c908082ffa0cb009d4a257e92fe769aea935c113525f0919e7611e8e2bb"
     }
    ]
   },
