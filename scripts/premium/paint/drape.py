@@ -12,19 +12,24 @@ def poly(pts, s=1.0): m = Image.new('L', (1024 * 3,) * 2); ImageDraw.Draw(m).pol
 def big(f): return np.asarray(Image.open(f).convert('RGBA').resize((1024, 1024), Image.LANCZOS), float)
 def lay(top, base): a, b = top[..., 3:] / 255, base[..., 3:] / 255; o = a + b * (1 - a); return np.dstack([np.where(o > 1e-4, (top[..., :3] * a + base[..., :3] * b * (1 - a)) / np.maximum(o, 1e-4), 0), o * 255])
 def shade(p, k): q = p.copy(); q[..., :3] = q[..., :3] * (1 - k[..., None]) * (1 - k[..., None] * np.array([0, .10, .04])); return q
-RAMP = [(0, (26, 10, 5)), (38, (70, 34, 13)), (66, (108, 60, 22)), (90, (138, 84, 33)), (112, (166, 110, 42)), (135, (198, 138, 46)), (165, (228, 174, 62)), (205, (249, 212, 106)), (255, (255, 242, 184))]   # tones of the approved Cape of the Overachiever
-def golden(p, top, pct, hem=0.):
-    """same light and folds, in the gold of the approved cape; the amethyst stays violet; the hem is lighter, as on the approved picture"""
-    q = p.copy(); r, g, b = q[..., 0], q[..., 1], q[..., 2]; l = r * .3 + g * .59 + b * .11; gain = top / np.percentile(l[(p[..., 3] > 235) & (b < g * 1.05)], pct)   # every character's cape ends up equally bright
-    ys = np.where(p[..., 3].max(1) > 40)[0]; f = np.clip((np.arange(len(p)) - ys[0]) / max(1, ys[-1] - ys[0]), 0, 1)[:, None]
-    l = l * gain * (1 + hem * (f - .35)); l = (l - 105) * 1.22 + 100; l = np.clip(np.where(l > 178, 178 + (l - 178) * .38, l), 0, 255);   # no burnt-out corners
-    c = np.dstack([np.interp(l, [k for k, _ in RAMP], [v[i] for _, v in RAMP]) for i in range(3)]); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (p[..., 3] > 60), 1)[..., None]
-    q[..., :3] = (c * .86 + np.clip(p[..., :3] * gain, 0, 255) * .14) * (1 - stone) + p[..., :3] * stone; return q
+def tones():
+    """the tones of the approved Cape of the Overachiever, from its darkest to its brightest place"""
+    a = np.asarray(Image.open(os.path.join(ROOT, 'art-production/proposals/item-cape-of-the-overachiever.webp')).convert('RGBA'), float).reshape(-1, 4); r, g, b, al = a.T; a = a[(al > 245) & (r > g) & (g > b)][:, :3]
+    l = a @ [.3, .59, .11]; a = a[np.argsort(l)]; q = np.array([c.mean(0) for c in np.array_split(a, 64)]); m = q.mean(1, keepdims=True); return ((m + (q - m) * 1.18) * [1.03, .965, .92]).clip(0, 255)
+def golden(p, lo, hi, trim):
+    """the model's light and folds, in the gold of the approved cape and with its dark gold border; the amethyst stays violet. lo..hi: which part of the approved tones is used"""
+    T = tones(); q = p.copy(); r, g, b, a = [q[..., i] for i in range(4)]; l = blur(r * .3 + g * .59 + b * .11, .6); stone = blur(np.clip((b - g * 1.05) / 30, 0, 1) * np.clip((b - r * .62) / 20, 0, 1) * (a > 60), 1)
+    k = np.sort(l[(a > 235) & (stone < .1)]); rank = np.interp(l, k[::max(1, len(k) // 400)], np.linspace(0, 1, len(k[::max(1, len(k) // 400)]))); lin = np.clip((l - k[len(k) // 50]) / (k[-len(k) // 50] - k[len(k) // 50]), 0, 1); t = lo + (hi - lo) * (rank * .65 + lin * .35)
+    c = np.dstack([np.interp(t * 63, range(64), T[:, i]) for i in range(3)])
+    n = len(a); d = cv2.distanceTransform((blur(cv2.resize(a, (n * 3, n * 3), interpolation=cv2.INTER_CUBIC), 2.5) > 128).astype('uint8'), cv2.DIST_L2, 5) / 3; f = blur(cv2.resize(d, (n, n), interpolation=cv2.INTER_AREA), .6) / trim; lit = (.72 + .5 * t)[..., None]
+    band = lambda x0, x1, s=.18: (np.clip((f - x0) / s, 0, 1) * np.clip((x1 - f) / s, 0, 1))[..., None]
+    for x0, x1, col, w in ((-9, .30, (88, 58, 16), .85), (.30, .95, (226, 172, 58), .80), (.95, 1.35, (92, 56, 18), .50)): m = band(x0, x1) * w; c = c * (1 - m) + np.array(col) * (lit if col[0] > 200 else 1) * m
+    q[..., :3] = np.clip(c, 0, 255) * (1 - stone[..., None]) + p[..., :3] * stone[..., None]; return q
 
 def compose(kind, who):
     p = PID[who]; body = np.asarray(portrait(p), float); ba = body[..., 3] / 255; z = repaint(p, 'back'); inside = area(SPEC[p]['back'], 1); bk, fr = big(f'c_{kind}_{who}_back.png'), big(f'c_{kind}_{who}_front.png'); fr[..., 3] *= np.clip(inside * 1.6 - .3, 0, 1)
     if (kind, who) == ('violet', 'raccoon'): bk[:444, :440, 3] = 0   # the left collar point only peeked out behind the cheek fur as a speck
-    if kind == 'gold': bk, fr = golden(bk, 158, 90, .40), golden(fr, 134, 55)
+    if kind == 'gold': bk, fr = golden(bk, .04, 1, 5.5), golden(fr, .10, .90, 4.5)
     over = np.minimum(poly(OVER[who]), np.clip(inside * 1.6 - .3, 0, 1)) if who in OVER else np.zeros((1024, 1024)); ov = bk.copy(); ov[..., 3] *= over; fa, oa = fr[..., 3] / 255, ov[..., 3] / 255
     keep = np.clip(ba - oa, 0, 1); r = lambda a, x, y: np.roll(a, (y, x), (0, 1))
     under = shade(bk, np.clip(blur(r(keep, 5, 7), 7) * .55 + blur(r(keep, 2, 3), 2.5) * .25, 0, .72)); ov = shade(ov, np.clip(blur(r(np.clip(keep - over, 0, 1), -4, 4), 4) * .6 + blur(r(fa, 0, 5), 4) * .45, 0, .65)); lit = shade(body, np.clip(blur(r(fa, 0, 4), 2.5) * .45 + blur(r(fa, 1, 9), 6) * .35, 0, .6) * np.clip(z, 0, 1) * (ba > .3))
