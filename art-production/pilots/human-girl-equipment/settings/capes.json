@@ -1,0 +1,26 @@
+[
+ {
+  "init": "k_gold_humang_flat.png",
+  "mask": "km_gold_humang.png",
+  "graded": true,
+  "strength": 0.44,
+  "steps": 32,
+  "seed": 80,
+  "guidance": 6,
+  "out": "o_gold_humang.png",
+  "prompt": "stylized 3D animated movie character, full body, cheerful girl adventurer with a ponytail and a yellow cap, dark jumpsuit, wearing a flowing amber gold satin cape with a dark gold border and dark bronze lining, soft deep folds, gold mantle with an amethyst clasp, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, plastic, transparent, raincoat, latex, glowing outline"
+ },
+ {
+  "init": "k_violet_humang_flat.png",
+  "mask": "km_violet_humang.png",
+  "graded": true,
+  "strength": 0.44,
+  "steps": 32,
+  "seed": 84,
+  "guidance": 6,
+  "out": "o_violet_humang.png",
+  "prompt": "stylized 3D animated movie character, full body, cheerful girl adventurer with a ponytail and a yellow cap, dark jumpsuit, wearing a dramatic flowing purple velvet cape with gold trim, deep folds, torn ends in the wind, amethyst clasp, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, plastic, transparent, raincoat, latex, glowing outline"
+ }
+]

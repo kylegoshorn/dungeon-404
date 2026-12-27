@@ -1,0 +1,74 @@
+[
+ {
+  "init": "u_crown_humangready_flat.png",
+  "mask": "m_crown_humangready.png",
+  "graded": true,
+  "strength": 0.36,
+  "steps": 32,
+  "seed": 173,
+  "guidance": 6,
+  "out": "o_crown_humangready.png",
+  "prompt": "animated movie character, cheerful girl with a ponytail wearing a royal gold crown around the head, polished engraved gold with tall points, glowing orange amber gems, dark brown hair under the rim, dark contact shadow of the rim on the hair, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, second hat, extra eyes, goggles, old cap, visor, big fluffy hair"
+ },
+ {
+  "init": "u_wizard_humangready_flat.png",
+  "mask": "m_wizard_humangready.png",
+  "graded": true,
+  "strength": 0.36,
+  "steps": 32,
+  "seed": 61,
+  "guidance": 6,
+  "out": "o_wizard_humangready.png",
+  "prompt": "animated movie character, cheerful girl with a ponytail wearing a violet velvet wizard hat with deep folds and a curled tip, gold embroidered vines and stars, steel band with a round amethyst medallion, wide gold border, dark brown hair under the rim, dark contact shadow of the rim on the hair, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, second hat, extra eyes, goggles, old cap, visor, big fluffy hair"
+ },
+ {
+  "init": "u_tophat_humangready_flat.png",
+  "mask": "m_tophat_humangready.png",
+  "graded": true,
+  "strength": 0.42,
+  "steps": 32,
+  "seed": 64,
+  "guidance": 6,
+  "out": "o_tophat_humangready.png",
+  "prompt": "animated movie character, cheerful girl with a ponytail wearing a tall black silk top hat with a purple satin band and an ornate gold buckle, dark brown hair under the rim, dark contact shadow of the rim on the hair, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, second hat, extra eyes, goggles, old cap, visor, big fluffy hair"
+ },
+ {
+  "init": "u_pirate_humangready_flat.png",
+  "mask": "m_pirate_humangready.png",
+  "graded": true,
+  "strength": 0.42,
+  "steps": 32,
+  "seed": 62,
+  "guidance": 6,
+  "out": "o_pirate_humangready.png",
+  "prompt": "animated movie character, cheerful girl with a ponytail wearing a black leather tricorn pirate hat with twisted gold braid trim and a dark gray feather, dark brown hair under the rim, dark contact shadow of the rim on the hair, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, second hat, extra eyes, goggles, old cap, visor, big fluffy hair"
+ },
+ {
+  "init": "u_propeller_humangready_flat.png",
+  "mask": "m_propeller_humangready.png",
+  "graded": true,
+  "strength": 0.38,
+  "steps": 32,
+  "seed": 62,
+  "guidance": 6,
+  "out": "o_propeller_humangready.png",
+  "prompt": "animated movie character, cheerful girl with a ponytail wearing a gold crown with arches and a brass propeller on top, orange amber gems, dark brown hair under the rim, dark contact shadow of the rim on the hair, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, second hat, extra eyes, goggles, old cap, visor, big fluffy hair"
+ },
+ {
+  "init": "u_cap_humangready_flat.png",
+  "mask": "m_cap_humangready.png",
+  "graded": true,
+  "strength": 0.3,
+  "steps": 32,
+  "seed": 174,
+  "guidance": 6,
+  "out": "o_cap_humangready.png",
+  "prompt": "animated movie character, cheerful girl with a ponytail wearing a midnight blue velvet wizard hat, gold constellations, gold crescent moon, brass gears and clock on the band, glowing star bulb at the tip, dark brown hair under the brim, dark contact shadow of the rim on the hair, painterly 3D game art, warm golden light from the left, purple rim light on the right",
+  "negative": "text, letters, watermark, photo, blurry, noisy, flat, outline, deformed, second hat, extra eyes, goggles, old cap, visor, big fluffy hair"
+ }
+]

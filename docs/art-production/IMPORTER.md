@@ -56,6 +56,7 @@ All checks above come first. They are the same as before December 27, 2026. Only
 | **Hat on an approved headwear-ready head** (human boy and girl) | `body.webp` is the whole head without a cap. The hat is a file of its own, without skin. Only the shaded hair directly under the rim stays with it. The shadow on the skin is transparent black | The head is complete while the hat loads. One hat fits all six skin tones. All hats of a character share the same body file |
 | **Hat on another character** | As before: body without the old headwear, and the front layer | Robot, Raccoonfolk and Slime are unchanged |
 | **Cape** | The part behind the body continues 4 pixels under the outline of the body | Without it, a light page shines through as a thin line |
+| **Front of a cape** | Cloth that is as bright as what it covers belongs to the cape too. Holes and dashed lines are closed, only inside the repaint area | Without it, the backpack shows through in fine blotches. The eight capes approved before December 27 still have them |
 
 `art-production/heads.json` lists the two heads that Kyle approved. A painting counts as "made for the headwear-ready head" only if it matches that head outside the hat. A painting on the normal character is cut in the older way.
 
