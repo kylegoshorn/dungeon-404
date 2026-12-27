@@ -76,7 +76,7 @@ elif what == 'pencil':
         if o is not root and o.parent is None: bpy.context.view_layer.update(); o.parent = root
     root.rotation_euler = (0, math.radians(-47), 0); at, scale, cam_el = Vector((-.05, 0, -.03)), 4.30, 0
 elif what == 'toaster':
-    STEEL = mat('steel', (.17, .30, .58), .94, .27, (.30, .46, .80), .10, 4); INK = mat('ink', (.004, .005, .045), 0, .6, (.022, .008, .11), 0, 2.2); HOT = mat('hot', (1, .36, .05), emit=3.4); TOAST = mat('toast', (.40, .16, .010), 0, .8, (.70, .36, .035), .5, 13); CRUST = mat('crust', (.15, .040, .004), 0, .75, (.26, .085, .010), .4, 14); STEELD = mat('steeld', (.02, .035, .08), .8, .35); W_, D_, H_ = 2.25, 1.20, 1.45
+    STEEL = mat('steel', (.20, .30, .49), .94, .27, (.34, .46, .68), .10, 4); INK = mat('ink', (.004, .005, .045), 0, .6, (.022, .008, .11), 0, 2.2); HOT = mat('hot', (1, .36, .05), emit=3.4); TOAST = mat('toast', (.40, .16, .010), 0, .8, (.70, .36, .035), .5, 13); CRUST = mat('crust', (.15, .040, .004), 0, .75, (.26, .085, .010), .4, 14); STEELD = mat('steeld', (.02, .035, .08), .8, .35); W_, D_, H_ = 2.25, 1.20, 1.45
     bpy.ops.mesh.primitive_cube_add(size=1); b = bpy.context.object; b.scale = (W_, D_, H_); bpy.ops.object.transform_apply(scale=True); b.data.materials.append(STEEL); q = b.modifiers.new('b', 'BEVEL'); q.width = .27; q.segments = 12; b.data.polygons.foreach_set('use_smooth', [True] * 6); objs = [b]
     def skirt(z, g, r, m): return ring([(x, y, z) for x, y in rr(W_ + g, D_ + g, .27 + g / 2, 12)], r, m, 14)
     objs += [skirt(-H_ / 2 + .20, .02, .045, RICH), skirt(-H_ / 2 + .11, -.02, .075, STEELD), skirt(-H_ / 2 + .02, -.02, .040, RICH)]
