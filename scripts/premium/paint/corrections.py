@@ -36,6 +36,8 @@ if w=='lights': rgb=showlights(rgb)
 def golden(c,k,lift):  # dark brown reflections become bright gold, the highlights stay
     l=np.clip((c@np.array([.3,.59,.11]))/255,0,1)**lift; g=np.dstack([np.interp(l,[0,.25,.5,.75,1],v) for v in ([104,186,234,253,255],[50,116,178,220,250],[10,28,62,120,214])]); return c*(1-k)+g*k
 if w=='goldstar': rgb=golden(rgb,.64,.90)
+if w in('lanyard','mahogany'):   # the violet rim light turned gold into pink in places; the violet inlay, the gems and the wood stay
+    r,g,b=[cv2.GaussianBlur(rgb[...,i].astype('float32'),(0,0),1.2) for i in range(3)]; k=np.clip((g-b*(.98 if w=='lanyard' else 1.04))/26,0,1)*np.clip((r-g)/12,0,1)*np.clip((r-(118 if w=='lanyard' else 188))/40,0,1); k=cv2.GaussianBlur(k,(0,0),1.)[...,None]; rgb=golden(rgb,k*(.62 if w=='lanyard' else .5),.92)
 if w=='badge':
     red=((rgb[...,1]<rgb[...,2]*1.35+14)&(rgb[...,0]>rgb[...,1]*1.5)).astype('uint8'); red=cv2.morphologyEx(cv2.morphologyEx(red,cv2.MORPH_OPEN,np.ones((5,5),'uint8')),cv2.MORPH_CLOSE,np.ones((5,5),'uint8')); red[:112]=red[912:]=0; red[:,:112]=red[:,912:]=0; n_,l_,s_,_=cv2.connectedComponentsWithStats(red); red=np.isin(l_,[k for k in range(1,n_) if s_[k][4]>900]).astype('uint8'); red=cv2.GaussianBlur(red.astype('float32'),(0,0),1.2)[...,None]; rgb=rgb*red+golden(rgb,.62,.98)*(1-red)
 if w in('goldstar','badge'):  # the steep outer edge of the metal rim renders with specks: three pixels less, and a soft edge

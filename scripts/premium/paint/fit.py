@@ -6,6 +6,7 @@ from paint_common import *
 from heads import POSE
 import cv2, math
 ID = dict(crown='item-crown-of-temporary-royalty', wizard='item-wizard-hat-of-questionable-origin', pirate='item-pirate-hat-of-legal-sailing', tophat='item-top-hat-of-corporate-formality', propeller='item-propeller-crown-of-ascension', viking='item-viking-helmet-of-indoor-voice', cap='item-the-thinking-cap')
+LIFT = {('wizard', 'slime'): 15}   # canvas pixels: his wide brim must not reach the protected face
 OPEN = ('crown', 'propeller')   # the top of the head shows through these
 # ears that stand in front of the hat (portrait pixels); everything else of the head goes under it
 EARS = {'raccoon': [[(262, 78), (300, 78), (322, 100), (330, 128), (322, 150), (262, 160)], [(455, 88), (462, 60), (486, 36), (512, 60), (512, 124), (486, 128), (470, 104)]],
@@ -16,7 +17,7 @@ def square(item, who):
     import re; return tuple(map(int, re.search(rf"'{who}':\s*dict\(.*?crop=\(([^)]*)\)", open(os.path.join(HERE, 'helmet.py')).read())[1].split(',')))
 def setup(item, who, render):
     p, box, f = region(who); C = POSE[who]; x0, y0, w0 = W[who][1]; cx, cy, cw = square(item, who)
-    n = 3; layer = Image.new('RGBA', (1024 * n, 1024 * n)); layer.paste(Image.open(render).convert('RGBA').resize((cw * n, cw * n), Image.LANCZOS), ((cx + AT[0]) * n, (cy + AT[1]) * n))
+    n = 3; layer = Image.new('RGBA', (1024 * n, 1024 * n)); layer.paste(Image.open(render).convert('RGBA').resize((cw * n, cw * n), Image.LANCZOS), ((cx + AT[0]) * n, (cy + AT[1] - LIFT.get((item, who), 0)) * n))
     hat = np.asarray(layer.crop(tuple(v * n for v in box)).resize((1024, 1024), Image.LANCZOS), float)
     yy, xx = np.mgrid[0:1024, 0:1024]; X, Y = xx / f + x0, yy / f + y0; r = math.radians(C['roll']); dx, dy = X - C['cx'], Y - C['cy']; u, v = (dx * math.cos(r) + dy * math.sin(r)) / C['rx'], (-dx * math.sin(r) + dy * math.cos(r)) / C['rx']   # along the rim, and below it
     Z = np.clip(np.asarray(Image.fromarray((zone(p) * 255).astype('uint8')).crop(box).resize((1024, 1024), Image.BICUBIC), float) / 255, 0, 1)
