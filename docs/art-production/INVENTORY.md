@@ -7,16 +7,16 @@
 |---|---:|---:|---:|---:|---:|
 | Fitted paintings | 3 | 37 | 0 | 0 | 40 |
 | Collectible repaints | 4 | 17 | 0 | 22 | 43 |
-| Wide backgrounds (optional) | 0 | 0 | 0 | 12 | 12 |
+| Wide backgrounds (optional) | 0 | 12 | 0 | 0 | 12 |
 | Seasonal artwork | 0 | 35 | 0 | 0 | 35 |
 | Same painting, moved closer | 0 | 17 | 0 | 0 | 17 |
 | Portraits without a haze | 0 | 2 | 0 | 0 | 2 |
 | Lighter auras | 0 | 5 | 0 | 0 | 5 |
-| **All** | **7** | **113** | **0** | **34** | **154** |
+| **All** | **7** | **125** | **0** | **22** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
-**Unfinished** means: today's picture stays, and nothing is missing in the game. The 34 are: 17 collectibles that are already well painted and were left as they are, 5 that were painted once, but today's picture is better, 12 optional wide backgrounds with a guide and a prompt.
+**Unfinished** means: today's picture stays, and nothing is missing in the game. The 22 are: 17 collectibles that are already well painted and were left as they are, 5 that were painted once, but today's picture is better.
 
 ## Fitted paintings
 
@@ -115,18 +115,18 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 
 | Picture | State | Kind | Files | SHA-256 (start) |
 |---|---|---|---|---|
-| bg-holding-cell-wide<br>`bg-holding-cell-wide` | Unfinished | Guide and prompt | – | – |
-| bg-server-room-wide<br>`bg-server-room-wide` | Unfinished | Guide and prompt | – | – |
-| bg-portal-chamber-wide<br>`bg-portal-chamber-wide` | Unfinished | Guide and prompt | – | – |
-| bg-hazard-zone-wide<br>`bg-hazard-zone-wide` | Unfinished | Guide and prompt | – | – |
-| bg-cafeteria-of-doom-wide<br>`bg-cafeteria-of-doom-wide` | Unfinished | Guide and prompt | – | – |
-| bg-loading-screen-wide<br>`bg-loading-screen-wide` | Unfinished | Guide and prompt | – | – |
-| bg-deep-space-wide<br>`bg-deep-space-wide` | Unfinished | Guide and prompt | – | – |
-| bg-corporate-office-wide<br>`bg-corporate-office-wide` | Unfinished | Guide and prompt | – | – |
-| bg-slime-pit-wide<br>`bg-slime-pit-wide` | Unfinished | Guide and prompt | – | – |
-| bg-forbidden-library-wide<br>`bg-forbidden-library-wide` | Unfinished | Guide and prompt | – | – |
-| bg-game-show-stage-wide<br>`bg-game-show-stage-wide` | Unfinished | Guide and prompt | – | – |
-| bg-blueprint-wide<br>`bg-blueprint-wide` | Unfinished | Guide and prompt | – | – |
+| bg-holding-cell-wide<br>`bg-holding-cell-wide` | Waiting for Kyle | Genuine painting | bg-holding-cell-wide.webp: 1536 x 1024, 132.0 KB | `47e2d37f42b0` |
+| bg-server-room-wide<br>`bg-server-room-wide` | Waiting for Kyle | Genuine painting | bg-server-room-wide.webp: 1536 x 1024, 133.0 KB | `45713ef56d43` |
+| bg-portal-chamber-wide<br>`bg-portal-chamber-wide` | Waiting for Kyle | Genuine painting | bg-portal-chamber-wide.webp: 1536 x 1024, 107.7 KB | `62588a5f9406` |
+| bg-hazard-zone-wide<br>`bg-hazard-zone-wide` | Waiting for Kyle | Genuine painting | bg-hazard-zone-wide.webp: 1536 x 1024, 161.5 KB | `1d012996c455` |
+| bg-cafeteria-of-doom-wide<br>`bg-cafeteria-of-doom-wide` | Waiting for Kyle | Genuine painting | bg-cafeteria-of-doom-wide.webp: 1536 x 1024, 125.5 KB | `f9049247cb47` |
+| bg-loading-screen-wide<br>`bg-loading-screen-wide` | Waiting for Kyle | Genuine painting | bg-loading-screen-wide.webp: 1536 x 1024, 86.1 KB | `b5df59698d39` |
+| bg-deep-space-wide<br>`bg-deep-space-wide` | Waiting for Kyle | Genuine painting | bg-deep-space-wide.webp: 1536 x 1024, 137.3 KB | `476514b9ac5f` |
+| bg-corporate-office-wide<br>`bg-corporate-office-wide` | Waiting for Kyle | Genuine painting | bg-corporate-office-wide.webp: 1536 x 1024, 81.5 KB | `63cce1b66792` |
+| bg-slime-pit-wide<br>`bg-slime-pit-wide` | Waiting for Kyle | Genuine painting | bg-slime-pit-wide.webp: 1536 x 1024, 107.8 KB | `293b731f203d` |
+| bg-forbidden-library-wide<br>`bg-forbidden-library-wide` | Waiting for Kyle | Genuine painting | bg-forbidden-library-wide.webp: 1536 x 1024, 135.5 KB | `bd9235ca664b` |
+| bg-game-show-stage-wide<br>`bg-game-show-stage-wide` | Waiting for Kyle | Genuine painting | bg-game-show-stage-wide.webp: 1536 x 1024, 125.9 KB | `2db5bc493f78` |
+| bg-blueprint-wide<br>`bg-blueprint-wide` | Waiting for Kyle | Genuine painting | bg-blueprint-wide.webp: 1536 x 1024, 102.9 KB | `c846d27a33f4` |
 
 ## Seasonal artwork
 

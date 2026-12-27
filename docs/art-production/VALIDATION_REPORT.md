@@ -1,9 +1,9 @@
 # Asset validation report
 <!-- Written by scripts/premium/validation-report.py. Run it again after each import. -->
 
-**75 genuine paintings passed the importer.** 3 are approved by Kyle, 72 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
+**87 genuine paintings passed the importer.** 3 are approved by Kyle, 84 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
 
-**Files:** 309 prepared files compared with the checksums that the importer stored: all match.
+**Files:** 321 prepared files compared with the checksums that the importer stored: all match.
 
 **Notes of the importer:** 1 (a person should look): Pirate Hat of Fully Legal Sailing, robot boy: The antenna changed or is covered. Make sure it still looks whole and natural.
 
@@ -91,6 +91,23 @@
 | Astrolabe Key | PASS | Waiting for Kyle | `f2d9afcceb939fe84f4c5d87cb155e4c224e7f90d250cd127157477de4faca29` |
 | Constellation Frame | PASS | Waiting for Kyle | `61e186a3ca5776cd34a4714a5ed3f5db1a5d9ad11dfb81d03cbcbd3ad4fc822e` |
 | Beyond the Dungeon (scene) | PASS | Waiting for Kyle | `2efd1df69b108e76d9373a691956bbd23b674c696ab2d873f5646a60e595eeff` |
+
+## Wide backgrounds (optional): 12
+
+| Painting | Result | State | SHA-256 of the delivered picture |
+|---|---|---|---|
+| The Holding Cell (wide) | PASS | Waiting for Kyle | `00d6b491df823db2bb49763203b42ba8520be1ed304c5a57b223fe642b62b820` |
+| Server Room (wide) | PASS | Waiting for Kyle | `6de59a22d0921270a23a3a0479bf1d92219985834c2eff8f6238d520643f4434` |
+| Portal Chamber (wide) | PASS | Waiting for Kyle | `0c75b786027c789fdb0eca6ab86eaab35de60e0f8534b8ccd5eda2146ac4c7df` |
+| Hazard Zone (wide) | PASS | Waiting for Kyle | `b12e90a79ce30314828a12932a562838c34c1677b797288a27aedae87b6c0515` |
+| Cafeteria of Doom (wide) | PASS | Waiting for Kyle | `3160707ff40e4b6ce654f19de7a9d2cef7572f7fc132821d61b37149b7b59cd0` |
+| Loading Screen (wide) | PASS | Waiting for Kyle | `3a7f922829eb894f7d4450dc06377768bbaf18fd401c4440914d956c7fd09412` |
+| Deep Space (wide) | PASS | Waiting for Kyle | `dd1b578767b876372c930843dcdcd1788cf58df4c40523391e63296c373ef76f` |
+| Corporate Office (wide) | PASS | Waiting for Kyle | `ce0a58bb47b53daeed05b3be515e003afbc34133e20778fbbf5294b4a88e2367` |
+| Slime Pit (wide) | PASS | Waiting for Kyle | `62e464652a89a160edd4ce7ce6f3be06943adeb7cabc0f32253d664beea350db` |
+| Forbidden Library (wide) | PASS | Waiting for Kyle | `65c9ad83f7555a7f1d2bd84d8095029ca1026bdd4847ce893ec97bb798917b02` |
+| Game Show Stage (wide) | PASS | Waiting for Kyle | `dbab267e118221bcc53eb4629e22f1ee6edc052c63d169923acc74bef75f6b09` |
+| Dungeon Blueprint (wide) | PASS | Waiting for Kyle | `2c8ebd20c5c215b9bac44d10c6e1ff29daf5eb2d1d82037a85d1846bdc6bafaf` |
 <!-- end of the written part -->
 
 ---

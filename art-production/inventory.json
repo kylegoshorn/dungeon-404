@@ -15,9 +15,9 @@
   },
   "Wide backgrounds (optional)": {
    "approved": 0,
-   "pending": 0,
+   "pending": 12,
    "rejected": 0,
-   "unfinished": 12
+   "unfinished": 0
   },
   "Seasonal artwork": {
    "approved": 0,
@@ -45,9 +45,9 @@
   },
   "All": {
    "approved": 7,
-   "pending": 113,
+   "pending": 125,
    "rejected": 0,
-   "unfinished": 34
+   "unfinished": 22
   }
  },
  "rows": [
@@ -1189,109 +1189,193 @@
    "group": "Wide backgrounds (optional)",
    "id": "bg-holding-cell-wide",
    "what": "bg-holding-cell-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-holding-cell-wide.webp",
+     "kb": 132.0,
+     "size": "1536 x 1024",
+     "sha256": "47e2d37f42b0fb770a1e7aa91224a5f4f8556a528e93c7b067bab1785fbeea8c"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-server-room-wide",
    "what": "bg-server-room-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-server-room-wide.webp",
+     "kb": 133.0,
+     "size": "1536 x 1024",
+     "sha256": "45713ef56d43021374622ffa741eb1af6361ac7ed8f1feb05e30633a4f932522"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-portal-chamber-wide",
    "what": "bg-portal-chamber-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-portal-chamber-wide.webp",
+     "kb": 107.7,
+     "size": "1536 x 1024",
+     "sha256": "62588a5f940600ebb73e9b084f09885a24c75a4edbb65976800c5ea18affd1e5"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-hazard-zone-wide",
    "what": "bg-hazard-zone-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-hazard-zone-wide.webp",
+     "kb": 161.5,
+     "size": "1536 x 1024",
+     "sha256": "1d012996c4552d113b2cdea0dd7f60af79eb8ebef5b83651cd1d32106326044f"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-cafeteria-of-doom-wide",
    "what": "bg-cafeteria-of-doom-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-cafeteria-of-doom-wide.webp",
+     "kb": 125.5,
+     "size": "1536 x 1024",
+     "sha256": "f9049247cb473f4a3b65ec41a725faaa27284327885fe2da21d539fed8bccd44"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-loading-screen-wide",
    "what": "bg-loading-screen-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-loading-screen-wide.webp",
+     "kb": 86.1,
+     "size": "1536 x 1024",
+     "sha256": "b5df59698d398489b66d2c3f6b64a89ee323122890505c2c8abe58869be2f81b"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-deep-space-wide",
    "what": "bg-deep-space-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-deep-space-wide.webp",
+     "kb": 137.3,
+     "size": "1536 x 1024",
+     "sha256": "476514b9ac5ffd9ff9be71412d6708c227c72dbe46858c49016046c04cba38f9"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-corporate-office-wide",
    "what": "bg-corporate-office-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-corporate-office-wide.webp",
+     "kb": 81.5,
+     "size": "1536 x 1024",
+     "sha256": "63cce1b66792b6229e7c802a7e168d653ba0f105f4d62f0ff60dd7768d70ecf6"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-slime-pit-wide",
    "what": "bg-slime-pit-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-slime-pit-wide.webp",
+     "kb": 107.8,
+     "size": "1536 x 1024",
+     "sha256": "293b731f203d1e98e6353a98c27c01d05195f27dd8ec3adc7fa99c3ea278971c"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-forbidden-library-wide",
    "what": "bg-forbidden-library-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-forbidden-library-wide.webp",
+     "kb": 135.5,
+     "size": "1536 x 1024",
+     "sha256": "bd9235ca664bda80b698addce4369adb098c0b963893139ecdb4979d104b84a9"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-game-show-stage-wide",
    "what": "bg-game-show-stage-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-game-show-stage-wide.webp",
+     "kb": 125.9,
+     "size": "1536 x 1024",
+     "sha256": "2db5bc493f7880b09fdf4f322beb5d4762a7f168b45f053b03ffa702a619e491"
+    }
+   ]
   },
   {
    "group": "Wide backgrounds (optional)",
    "id": "bg-blueprint-wide",
    "what": "bg-blueprint-wide",
-   "state": "unfinished",
-   "kind": "Guide and prompt",
+   "state": "pending",
+   "kind": "Genuine painting",
    "warnings": [],
-   "files": []
+   "files": [
+    {
+     "file": "crawl/bg-blueprint-wide.webp",
+     "kb": 102.9,
+     "size": "1536 x 1024",
+     "sha256": "c846d27a33f404f6746f2e1827922b2276de8087e8f6c0b4dfcb3e7a468c9e64"
+    }
+   ]
   },
   {
    "group": "Seasonal artwork",
