@@ -1,9 +1,9 @@
 {
  "note": "A plan. Nothing in it has been carried out.",
- "base": "c6751a5fa299219010c8db2ad1da3bdd7616a048",
+ "base": "2bafdc79380b48ae087bff6c863fa04a46a7bbb7",
  "groups": {
   "A": "38 repaints and closer cuts of collectibles",
-  "B": "40 fitted hats and capes",
+  "B": "48 fitted hats and capes, 8 of them wait for a yes and are not put in",
   "C": "2 clean portraits and 5 lighter auras",
   "D": "12 wide backgrounds: files only, the game cannot show them yet",
   "E": "30 season paintings and 5 wide season scenes: no item, no season switched on"
@@ -671,7 +671,7 @@
    "pieces": [
     "race-human-boy__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -682,7 +682,7 @@
    "pieces": [
     "race-human-boy__item-propeller-crown-of-ascension"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -704,7 +704,7 @@
    "pieces": [
     "race-human-boy__item-top-hat-of-corporate-formality"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -726,7 +726,7 @@
    "pieces": [
     "race-human-boy__item-wizard-hat-of-questionable-origin"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -809,7 +809,7 @@
    "pieces": [
     "race-human-boy__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -820,7 +820,7 @@
    "pieces": [
     "race-human-boy__item-propeller-crown-of-ascension"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -842,7 +842,7 @@
    "pieces": [
     "race-human-boy__item-top-hat-of-corporate-formality"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -864,7 +864,7 @@
    "pieces": [
     "race-human-boy__item-wizard-hat-of-questionable-origin"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -873,9 +873,114 @@
    "after": "b1d0e84320022099448038a8950efdc2181cf0fca110c3f0455bd34ec98a00d0",
    "bytes": 62646,
    "pieces": [
-    "race-human-girl__item-viking-helmet-of-indoor-voice"
+    "race-human-girl__item-crown-of-temporary-royalty",
+    "race-human-girl__item-pirate-hat-of-legal-sailing",
+    "race-human-girl__item-propeller-crown-of-ascension",
+    "race-human-girl__item-the-thinking-cap",
+    "race-human-girl__item-top-hat-of-corporate-formality",
+    "race-human-girl__item-viking-helmet-of-indoor-voice",
+    "race-human-girl__item-wizard-hat-of-questionable-origin"
    ],
    "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "6f550b4dabd34bebcfbab05571cedf3d46121291c6f2bb711e65d3bec0951b9c",
+   "bytes": 31296,
+   "pieces": [
+    "race-human-girl__item-cape-of-the-overachiever"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "0fcfab00d7077e1aba28b40b3e0da744489eb55b4fcc1c4a57021764475a7bd8",
+   "bytes": 6190,
+   "pieces": [
+    "race-human-girl__item-cape-of-the-overachiever"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "c737fe9d8fabe9c2f1bd20e89f0f53ef64c5af3831676aab5a90ee19c3f749ce",
+   "bytes": 37336,
+   "pieces": [
+    "race-human-girl__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "d4c59bcf63f3d252c7a5c0f88ccd1abe6477890ba058a2b12f123cc4dd07a9b7",
+   "bytes": 5798,
+   "pieces": [
+    "race-human-girl__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "c35b1192ee8e755eb14024db89f60ff9569a61ee1e4c3ca1962e0aa55edc259d",
+   "bytes": 9676,
+   "pieces": [
+    "race-human-girl__item-crown-of-temporary-royalty"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "697d5288e8e74aac34691501f7a13d640da21d1d3e47c082474136ffa17fa5df",
+   "bytes": 9662,
+   "pieces": [
+    "race-human-girl__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "6ecea0eb1ce4141d21a1cd47724eb4e830e1dbe1c9b39e8322d2db5dddfb7bd6",
+   "bytes": 11416,
+   "pieces": [
+    "race-human-girl__item-propeller-crown-of-ascension"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "7003b31b2bba6db3bc5d941b3ec913ae877174501ab7d839a7ac0b6d3a5c7fd5",
+   "bytes": 13134,
+   "pieces": [
+    "race-human-girl__item-the-thinking-cap"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "30743b59580e10d1ee556f93ff4f383113c4b29728d0be25a8ae304c4c0485c0",
+   "bytes": 7272,
+   "pieces": [
+    "race-human-girl__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": true
   },
   {
    "group": "B",
@@ -890,14 +995,130 @@
   },
   {
    "group": "B",
+   "path": "public/art/equipped/race-human-girl/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "0a3127d6a685712c8d0cc882721f596b21cf5fd4bd82cb12e18f19d3fbe98e00",
+   "bytes": 10374,
+   "pieces": [
+    "race-human-girl__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
    "path": "public/art/equipped/race-human-girl/t/body.webp",
    "before": null,
    "after": "21e680352fc497df3391e2dfcf3dd01d041dba139b327cdafea15dd4d072fb97",
    "bytes": 23232,
    "pieces": [
-    "race-human-girl__item-viking-helmet-of-indoor-voice"
+    "race-human-girl__item-crown-of-temporary-royalty",
+    "race-human-girl__item-pirate-hat-of-legal-sailing",
+    "race-human-girl__item-propeller-crown-of-ascension",
+    "race-human-girl__item-the-thinking-cap",
+    "race-human-girl__item-top-hat-of-corporate-formality",
+    "race-human-girl__item-viking-helmet-of-indoor-voice",
+    "race-human-girl__item-wizard-hat-of-questionable-origin"
    ],
    "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-cape-of-the-overachiever-back.webp",
+   "before": null,
+   "after": "4fc17dc77bac55fdcb6818abc694cffb32a1f02c5d31350f412e692838cd9d99",
+   "bytes": 14050,
+   "pieces": [
+    "race-human-girl__item-cape-of-the-overachiever"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-cape-of-the-overachiever.webp",
+   "before": null,
+   "after": "e87a4ae2ba83d05e0122ebee2fd498e813483db38937d377d83b53256a749ae2",
+   "bytes": 2992,
+   "pieces": [
+    "race-human-girl__item-cape-of-the-overachiever"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-cape-of-unnecessary-flourish-back.webp",
+   "before": null,
+   "after": "82312a986af2955ab574d5040c30ef8d2d84db6c95e8f6b30dd62c4ef915a823",
+   "bytes": 15696,
+   "pieces": [
+    "race-human-girl__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-cape-of-unnecessary-flourish.webp",
+   "before": null,
+   "after": "54de98e4085ce9d2192ba96329179064bb76724b663db9fd66322342181c101e",
+   "bytes": 2934,
+   "pieces": [
+    "race-human-girl__item-cape-of-unnecessary-flourish"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-crown-of-temporary-royalty.webp",
+   "before": null,
+   "after": "4f205818b7f2213fd12c4a2c77ecbc4a8b5780261426ab24fc8d227a0bd60952",
+   "bytes": 3320,
+   "pieces": [
+    "race-human-girl__item-crown-of-temporary-royalty"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-pirate-hat-of-legal-sailing.webp",
+   "before": null,
+   "after": "f6fbc7f37db8b5a81672c5f18a8c8ca8862881711622bd0e8c50b74ff3f30409",
+   "bytes": 3528,
+   "pieces": [
+    "race-human-girl__item-pirate-hat-of-legal-sailing"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-propeller-crown-of-ascension.webp",
+   "before": null,
+   "after": "5e2036c816cfba27e92a1dce082afa65b5c943c47a9a0369ba20382d59dfe607",
+   "bytes": 4062,
+   "pieces": [
+    "race-human-girl__item-propeller-crown-of-ascension"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-the-thinking-cap.webp",
+   "before": null,
+   "after": "85f748f9a25bf173de3d4159ec1e90003d764b2905aaeff84a7792056bcc8eed",
+   "bytes": 4070,
+   "pieces": [
+    "race-human-girl__item-the-thinking-cap"
+   ],
+   "waiting": true
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-top-hat-of-corporate-formality.webp",
+   "before": null,
+   "after": "f94c38d6b8352daf2462ce896a79fc998be0865fdb2db975737283e40e6c68a8",
+   "bytes": 2894,
+   "pieces": [
+    "race-human-girl__item-top-hat-of-corporate-formality"
+   ],
+   "waiting": true
   },
   {
    "group": "B",
@@ -909,6 +1130,17 @@
     "race-human-girl__item-viking-helmet-of-indoor-voice"
    ],
    "waiting": false
+  },
+  {
+   "group": "B",
+   "path": "public/art/equipped/race-human-girl/t/item-wizard-hat-of-questionable-origin.webp",
+   "before": null,
+   "after": "a1a1411c20e949f92275b5a34a73370f8603c061201ec5ed0674c22fbbaf5f26",
+   "bytes": 3524,
+   "pieces": [
+    "race-human-girl__item-wizard-hat-of-questionable-origin"
+   ],
+   "waiting": true
   },
   {
    "group": "B",
@@ -2438,8 +2670,8 @@
    "group": "B",
    "path": "src/lib/art/stage/equipped-list.ts",
    "before": "568dbb7870fe9a1e6859154c4982f7bfbe0e1139dad828046f09fe2764de8403",
-   "after": "2f1bcf54378fe64caee6df07e09bbd128403ae82f059ba06e99ee7eaa5e0e5ca",
-   "bytes": 5836
+   "after": "ac9060372fc523c409a5f66459d6adf143ca472ce40dabe34e46f728f96c15fb",
+   "bytes": 6476
   },
   {
    "group": "A",
