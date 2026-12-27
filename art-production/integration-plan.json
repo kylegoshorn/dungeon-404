@@ -1,6 +1,6 @@
 {
  "note": "A plan. Nothing in it has been carried out.",
- "base": "e8a4a63c6638a544eab863c28cd0991c8d4eb64a",
+ "base": "e034fecdc36416126f2aa1e1e80063a3f3ccc61b",
  "groups": {
   "A": "38 repaints and closer cuts of collectibles",
   "B": "40 fitted hats and capes",
@@ -655,8 +655,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-crown-of-temporary-royalty.webp",
    "before": null,
-   "after": "8c1ad42b8ca6545d7a7f4c4542d2aee6f53afd964797628c1563665ad49abf87",
-   "bytes": 11616,
+   "after": "0f24b4f889d2b4484051bead64562821019e24354c9896ba817460cbe5afebd1",
+   "bytes": 10632,
    "pieces": [
     "race-human-boy__item-crown-of-temporary-royalty"
    ],
@@ -710,8 +710,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "3af64fd37c898eaa19ee20a4037afdec78566a00a011b1456bbec431ecf0b75f",
-   "bytes": 11484,
+   "after": "593afd001c63da2e7302968e4f1b78413175dcf60c13f37274d1d9f13758e2ad",
+   "bytes": 10246,
    "pieces": [
     "race-human-boy__item-viking-helmet-of-indoor-voice"
    ],
@@ -793,8 +793,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-crown-of-temporary-royalty.webp",
    "before": null,
-   "after": "c9b58fb8c62c284e6fadb55f81890ab9ec1573e022785c6c34fc97f550191fbd",
-   "bytes": 3466,
+   "after": "a8e6fc8895c09e984273fb79ce174de86f721de9b5f0477f791f42e37eb64375",
+   "bytes": 3074,
    "pieces": [
     "race-human-boy__item-crown-of-temporary-royalty"
    ],
@@ -848,8 +848,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-boy/t/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "88b08c79644c3f6d343613e61792edd922e0233b6141cc5e421dd687704f57e2",
-   "bytes": 3846,
+   "after": "c9f90128c57c16502515193a59fdbbc9fe171ad422c4baa364b859935cb21b35",
+   "bytes": 3372,
    "pieces": [
     "race-human-boy__item-viking-helmet-of-indoor-voice"
    ],
@@ -881,8 +881,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-girl/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "38b16fd963ceb89d0df5f577a2878000acf1e5e0de3309f14667edfc7e4ff9fc",
-   "bytes": 11954,
+   "after": "f56d609e84c9eef39755322c68ed3e9fa079a4a0513ab3c7703f7b9b98d4f5d8",
+   "bytes": 11448,
    "pieces": [
     "race-human-girl__item-viking-helmet-of-indoor-voice"
    ],
@@ -903,8 +903,8 @@
    "group": "B",
    "path": "public/art/equipped/race-human-girl/t/item-viking-helmet-of-indoor-voice.webp",
    "before": null,
-   "after": "1afe9e29e4856dd8c182fe9d8c7efec6d3340c5cec1f1cb2617efe519210893b",
-   "bytes": 3924,
+   "after": "d99b6ec94000d390a24fae37376c397230c68604b4edb98451a8b3c4fac7ef21",
+   "bytes": 3778,
    "pieces": [
     "race-human-girl__item-viking-helmet-of-indoor-voice"
    ],
