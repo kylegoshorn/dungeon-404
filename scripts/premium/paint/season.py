@@ -4,7 +4,8 @@ import sys, importlib.util, os; import numpy as np, cv2
 from PIL import Image, ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__)); sp=importlib.util.spec_from_file_location('objcut',os.path.join(HERE,'object.py')); O=importlib.util.module_from_spec(sp); sp.loader.exec_module(O); A=os.path.join(HERE,'..','..','..','public','art','crawl','')
 # places where the painter broke a detail: there the small design's own drawing comes back (pixels of the 1024 painting: center, radii)
-BACK={'season-constellation-frame':[(920,690,16,18)],
+BACK={'season-comp-star-jelly':[(520,466,176,44),(502,402,48,28)],
+ 'season-constellation-frame':[(920,690,16,18)],
  'season-halo-of-orbits':[(761,285,46,46),(664,386,56,34),(812,455,34,46)],'season-nebula-wings':[(645,676,46,54),(700,742,40,42),(182,258,20,20),(182,392,20,20)],
  'season-wings-ember':[(446,508,56,76),(570,508,56,76)],'season-first-gear':[(376,256,72,58),(300,390,30,26)],
  'season-snowflake-mantle':[(350,350,92,62),(672,350,92,62)],'season-frost-scanner':[(448,445,38,30),(455,300,118,118),(712,318,84,72)],'season-heart-of-the-glacier':[(515,480,150,235),(655,400,80,110)],'season-frame-hexagon-shield':[(530,118,70,44)],
