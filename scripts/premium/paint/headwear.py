@@ -65,9 +65,9 @@ elif item == 'wizard':   # today's hat: heavy violet velvet in deep folds, steel
         return w * ((a - .62) * (.07 + .30 * g ** 1.4) * (1 - .55 * sm(.50, .80, s)) + (b - .60) * .17 * (1 - .6 * sm(.5, .8, s)) + .06 * noise.noise(Vector((math.cos(q) * 1.6, math.sin(q) * 1.6, s * 14 + 3))))
     def surf(s, q, off=0):
         x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = Tn[i].cross(a).normalized(); d = a * math.cos(q) + b * math.sin(q); return p + d * (rad(s) * (1 + fold(s, q, .5 + .5 * max(-1, min(1, d.dot(right))))) + off), d
-    grid(lambda a, v: surf(v, a * 2 * math.pi)[0], 240, 420, VELVET)
+    grid(lambda a, v: surf(.035 + .965 * v, a * 2 * math.pi)[0], 240, 420, VELVET)
     R1 = 1.62
-    def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .34 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .26 * math.sin(5 * q) + .22) + .022 * math.sin(11 * q + 1) * max(0, (r - .9) / .7) + .25 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
+    def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .34 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .26 * math.sin(5 * q) + .22) + .022 * math.sin(11 * q + 1) * max(0, (r - .9) / .7) + .19 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
     up_, dn = Vector((0, 0, .034)), Vector((0, 0, -.042))
     grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 220, 28, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.001 + (R1 - .021) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 220, 34, UNDER)
     loop(lambda q: brim(R1 + .01, q), .040, GOLD)
@@ -81,16 +81,16 @@ elif item == 'wizard':   # today's hat: heavy violet velvet in deep folds, steel
     def side(deg): v = Vector((math.sin(math.radians(deg)), -math.cos(math.radians(deg)), 0)); return max([i * math.pi / 360 for i in range(720)], key=lambda q: surf(.06, q)[1].dot(v))
     QV, QF = side(-C['yaw']), side(-C['yaw'] * .45)   # towards the viewer; towards the face, a little turned to the viewer
     turn = 1 if (surf(.06, QV + .4)[0] - surf(.06, QV)[0]).dot(right) > 0 else -1; at_ = lambda s, q, off=0: surf(s, QV + turn * q, off); of_ = lambda s, q, off=0: surf(s, QF + turn * q, off)   # q > 0: to the right in the picture
-    BAND = .112; grid(lambda a, v: surf(.022 + (BAND - .022) * v, a * 2 * math.pi, .045)[0], 160, 6, STEEL, solid=.045)
-    for z, r in ((.022, .026), (BAND, .026)): loop(lambda q: surf(z, q, .062)[0], r, BRASS)
-    for z in (.040, BAND - .018): loop(lambda q: surf(z, q, .070)[0], .012, STEEL)
+    BAND = .120; grid(lambda a, v: surf(.036 + (BAND - .036) * v, a * 2 * math.pi, .045)[0], 160, 6, STEEL, solid=.045)
+    for z, r in ((.036, .026), (BAND, .026)): loop(lambda q: surf(z, q, .062)[0], r, BRASS)
+    for z in (.052, BAND - .016): loop(lambda q: surf(z, q, .070)[0], .012, STEEL)
     for q in (.95, 1.75, -.95, -1.75, 2.7, -2.7):   # rivets and glowing slots
-        p, d = of_(.067, q, .075); ball(p, .046, GOLD)
-        L = [of_(.067, q + .17 + .36 * t / 8, .074)[0] for t in range(9)]; tube('slot', L, .024, VIOLET, seg=10); tube('slotrim', [of_(.067 + .0095 * math.sin(2 * math.pi * t / 48) , q + .35 - .235 * math.cos(2 * math.pi * t / 48), .076)[0] for t in range(48)], .011, STEEL, seg=8, closed=True)
-    p, d = of_(.070, 0, .115); d = (d + Vector((0, 0, .05))).normalized()   # medallion
+        p, d = of_(.080, q, .075); ball(p, .046, GOLD)
+        L = [of_(.080, q + .17 + .36 * t / 8, .074)[0] for t in range(9)]; tube('slot', L, .024, VIOLET, seg=10); tube('slotrim', [of_(.080 + .0095 * math.sin(2 * math.pi * t / 48) , q + .35 - .235 * math.cos(2 * math.pi * t / 48), .076)[0] for t in range(48)], .011, STEEL, seg=8, closed=True)
+    p, d = of_(.098, 0, .115); d = (d + Vector((0, 0, .05))).normalized()   # medallion
     def disc(r, h, m, o): c = [(r * math.cos(2 * math.pi * i / 64), r * math.sin(2 * math.pi * i / 64)) for i in range(64)]; onto(outline(c, h, m, .010), p + d * o, d)
     def rim(r, t, m, o): x = onto(tube('rim', [Vector((r * math.cos(2 * math.pi * i / 72), r * math.sin(2 * math.pi * i / 72), 0)) for i in range(72)], t, m, closed=True, seg=14), p + d * o, d)
-    disc(.300, .05, STEEL, 0); rim(.300, .046, STEEL, .04); rim(.235, .020, GOLD, .055); disc(.225, .02, mat('glow', (.34, .035, .95), 0, .4, emit=.75), .035); star(p + d * .075, d, .43, GOLD, 4, .21, .050); star(p + d * .060, d, .24, STEEL, 4, .5, .04, spin=math.pi / 4); disc(.128, .03, DARK, .105); rim(.128, .018, GOLD, .125); octa(p + d * .125, d, .070, .125, .075, VIOLET)
+    disc(.300, .05, STEEL, 0); rim(.300, .046, STEEL, .04); rim(.235, .020, GOLD, .055); disc(.225, .02, mat('glow', (.34, .035, .95), 0, .4, emit=.75), .035); star(p + d * .075, d, .385, GOLD, 4, .23, .050); star(p + d * .060, d, .24, STEEL, 4, .5, .04, spin=math.pi / 4); disc(.128, .03, DARK, .105); rim(.128, .018, GOLD, .125); octa(p + d * .125, d, .070, .125, .075, VIOLET)
     def vine(P, r=.021, gap=.0085):   # embroidered double line that follows the folds
         L = catmull([(a, b, 0) for a, b in P], 14); m = len(L)
         for g in (-gap, gap): tube('vine', [at_(L[i].x + g * math.sin(math.pi * min(1, i / (m - 1) * 1.02)), L[i].y, .016)[0] for i in range(m)], lambda u: r * (.55 + .45 * math.sin(math.pi * u)), STITCH, seg=8)
