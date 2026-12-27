@@ -14,7 +14,7 @@ try{
  const [klass]=await db.query<{id:string}>("select id from content where kind='class' and status='published' order by id limit 1")
  for(const [key,race,look,hat] of WHO){
   const [u]=await db.query<{id:string}>("insert into app_users(role,username,display_name,is_demo) values('student',$1,$1,true) returning id",[`Hat${key}`])
-  await db.query("insert into students(user_id,classroom_id,real_name,crawler_name,race_id,class_id,level,prefs) values($1,$2,$3,$4,$5,$6,20,$7::jsonb)",[u.id,room,`Fictional Hat ${key}`,`Hat-${key}`,`race-${race}`,klass.id,JSON.stringify({avatarAppearance:look})])
+  await db.query("insert into students(user_id,classroom_id,real_name,crawler_name,race_id,class_id,level,prefs) values($1,$2,$3,$4,$5,$6,20,$7::jsonb)",[u.id,room,`Fictional Hat ${key}`,`Hat-${key.replace("human-","h-")}`,`race-${race}`,klass.id,JSON.stringify({avatarAppearance:look})])
   await db.tx(q=>awardXp(q,{studentId:u.id,delta:200,reason:'Fictional start',actorId:teacher.id,requestId:crypto.randomUUID()}))
   for(const [slot,id] of [['companion','comp-wizard-duck'],...(hat?[['headwear',hat]]:[])]){await db.tx(q=>grantContent(q,u.id,id,'Fictional fixture'));await db.tx(q=>equip(q,u.id,slot as never,id))}
   out[key]={id:u.id,portrait:`race-${race}-${look}`,hat,tall:race==='slime'&&[CAP,PIRATE,VIKING].includes(hat??'')&&!(look==='girl'&&hat===CAP)}

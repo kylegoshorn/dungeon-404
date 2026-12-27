@@ -24,11 +24,11 @@ try{
  const rar=Object.keys(LOOKS);for(const [n,b] of boxes.entries())await db.query("update content set data=jsonb_set(data,'{odds}',$2::jsonb) where id=$1",[b.id,JSON.stringify(Object.fromEntries(rar.map((r,k)=>[r,k===n?100:0])))])
  for(const [n,r] of rar.entries()){const l=LOOKS[r]
   const [u]=await db.query<{id:string}>("insert into app_users(role,username,display_name,is_demo) values('student',$1,$1,true) returning id",[`Fictional${END}${r}`])
-  await db.query("insert into students(user_id,classroom_id,real_name,crawler_name,race_id,level,prefs) values($1,$2,$3,$4,$5,20,$6::jsonb)",[u.id,room,`Fictional Student ${END}${r}`,`Fictional${END}-${r}`,`race-${l.race}`,JSON.stringify({avatarAppearance:l.look,crawlerAura:l.aura,crawlerPlatform:l.platform})])
+  await db.query("insert into students(user_id,classroom_id,real_name,crawler_name,race_id,level,prefs) values($1,$2,$3,$4,$5,20,$6::jsonb)",[u.id,room,`Fictional Student ${END}${r}`,`${GIRL?"Girl":"Fictional"}-${r}`,`race-${l.race}`,JSON.stringify({avatarAppearance:l.look,crawlerAura:l.aura,crawlerPlatform:l.platform})])
   await db.tx(q=>awardXp(q,{studentId:u.id,delta:200+n*50,reason:'Fictional start',actorId:teacher.id,requestId:crypto.randomUUID()}))
   for(const [slot,id] of Object.entries(l.wear)){if(!kind.has(id))throw Error('Not a live item: '+id);await db.tx(q=>grantContent(q,u.id,id,'Fictional fixture'));await db.tx(q=>equip(q,u.id,slot as never,id))}
   for(let i=0;i<8;i++)await db.tx(q=>grantBox(q,u.id,boxes[n].id,'Fictional box',`qa-looks${END}:${r}:${i}`))
-  out[r]={id:u.id,name:`Fictional${END}-${r}`,portrait:`race-${l.race}-${l.look}`,box:boxes[n].id,boxName:boxes[n].name,wear:l.wear,rarities:Object.fromEntries(Object.entries(l.wear).map(([s,i])=>[s,kind.get(i)]))}
+  out[r]={id:u.id,name:`${GIRL?"Girl":"Fictional"}-${r}`,portrait:`race-${l.race}-${l.look}`,box:boxes[n].id,boxName:boxes[n].name,wear:l.wear,rarities:Object.fromEntries(Object.entries(l.wear).map(([s,i])=>[s,kind.get(i)]))}
  }
  // Two students who own nearly everything, one per layout, so that two test runs never change the same student's clothes.
  const owners:Record<string,unknown>={}
