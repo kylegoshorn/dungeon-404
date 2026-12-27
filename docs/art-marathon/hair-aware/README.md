@@ -1,5 +1,7 @@
 # Human headwear fitted to the skull: three pilots, waiting for Kyle
 
+> **Not approved, replaced by a new approach** (December 27): [headwear-ready](../headwear-ready/README.md). Kept for comparison.
+
 **Not approved yet. The approved paintings are still the ones that count, and they are backed up in `art-production/backups/race-human-boy__*/2026-12-27-approved`.** Nothing is in the game.
 
 - [Close-up of the head](close-up.jpg)

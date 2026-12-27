@@ -12,7 +12,8 @@ OPEN = ('crown', 'propeller')   # the top of the head shows through these
 EARS = {'raccoon': [[(262, 78), (300, 78), (322, 100), (330, 128), (322, 150), (262, 160)], [(455, 88), (462, 60), (486, 36), (512, 60), (512, 124), (486, 128), (470, 104)]],
         'raccoong': [[(290, 88), (322, 90), (348, 106), (352, 126), (330, 152), (290, 170)], [(441, 84), (456, 60), (478, 40), (512, 60), (512, 124), (490, 126), (468, 110), (452, 100)]]}
 EARS['pirate', 'robot'] = [[(293, 62), (321, 62), (322, 90), (327, 119), (306, 119), (296, 92)]]   # his antenna: mounted on the outside of the head, so it stands in front of the turned-up brim
-SKULL = ('humanfit',)   # hair-aware fit (pressed.py): the hat lies on the skull, the hair under it is pressed flat
+from heads import READY
+SKULL = ('humanfit',) + READY   # hair-aware fit: the hat lies on the skull (pressed.py: hair under the hat pressed flat; ready.py: a whole head with flat hair)
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
 def square(item, who):
     if item != 'viking' or who in SKULL: return pose(item, who)['crop']
@@ -32,13 +33,17 @@ def compose(item, who, render):
     if item == 'wizard': hat[..., :3] *= (1 - .62 * np.exp(-((v + .02) / .17) ** 2) * np.clip((1.25 - np.abs(u)) / .3, 0, 1))[..., None]   # the underside is dark where the head goes in
     # the part of the head that is inside the hat: gone, unless the hat is open
     line = -.06 - (LIFT.get((item, who), 0) / C['rx'] if item == 'cap' else 0); inside = np.clip((line - v) / .05, 0, 1)
-    if item in OPEN: inside = np.maximum(inside * np.clip((np.abs(u) - .90) / .06, 0, 1), np.clip((-v - C['top'] * np.sqrt(np.clip(1 - (u / .95) ** 2, 0, 1))) / .04, 0, 1) * (v < -.04))   # pressed down to the height that headwear.py expects
+    if who in READY: line = math.sin(math.radians(C['pitch'])) * np.sqrt(np.clip(1 - u ** 2, 0, 1)) - .14; inside = np.clip((line - v) / .05, 0, 1)   # the rim is an arc over the forehead
+    if item in OPEN and who in READY: inside = inside * np.clip((np.abs(u) - .94) / .05, 0, 1)   # the flat hair is as high as it is: nothing to press down
+    elif item in OPEN: inside = np.maximum(inside * np.clip((np.abs(u) - .90) / .06, 0, 1), np.clip((-v - C['top'] * np.sqrt(np.clip(1 - (u / .95) ** 2, 0, 1))) / .04, 0, 1) * (v < -.04))   # pressed down to the height that headwear.py expects
     if who in SKULL: inside = inside * np.clip((1.06 - np.abs(u)) / .05, 0, 1)   # curls beside the head do not lie under the hat: they stay
     if who.startswith('robot'):   # the antenna stays; the box is flat, so nothing of it is above the rim
         inside = inside * (np.abs(u) < 1.02)
     al = al * (1 - inside * (1 - ear) * (Z > .02))
     if (item, who) in EARS:   # what stands in front throws a soft shadow on the hat: tight beside it, wider to the lower right
         cast = np.clip(blur(np.roll(ear, (round(1.2 * f), round(1.6 * f)), (0, 1)), 1.1 * f) * .62 + blur(np.roll(ear, (round(3 * f), round(4 * f)), (0, 1)), 3 * f) * .4, 0, .72); hat[..., :3] *= (1 - cast * (1 - ear))[..., None]
+    if who in READY and item in ('cap', 'wizard', 'tophat', 'pirate'):   # seen a little from below: the underside of the brim lies in the shadow of the head
+        hole = ((ha < .5) & (u ** 2 + ((v - math.sin(math.radians(C['pitch'])) * .1) / .9) ** 2 < 1.1) & (v > -.35)).astype('uint8'); d_ = cv2.distanceTransform(1 - hole, cv2.DIST_L2, 5) / f; low_ = np.clip((v - (math.sin(math.radians(C['pitch'])) * 1.3)) / .10 + .8, 0, 1); hat[..., :3] *= (1 - .66 * np.exp(-(d_ / 9) ** 1.5) * low_)[..., None]
     # contact: a narrow dark line under the rim, a wider soft shadow further down
     sh = np.clip(blur(np.roll(ha, round(4 * f / 3.2), 0), 2.2 * f / 3.2) * .55 + blur(np.roll(ha, round(12 * f / 3.2), 0), 8 * f / 3.2) * .50, 0, .74) * (1 - ear * (.6 if item in ('viking', 'crown') else 1)) * np.clip(cv2.distanceTransform((Z > .5).astype('uint8'), cv2.DIST_L2, 5) / (7 * f), 0, 1)   # fades out before the area ends, so no line is left there; an ear in front of a wide brim gets no shadow from it
     if who in SKULL:   # the hat touches the head: a tight dark seam right under the rim, then a soft shadow that falls to the lower right, away from the light
@@ -46,8 +51,11 @@ def compose(item, who, render):
         sh = np.clip(drop(.3, 1.2, .55) * .62 + drop(1.6, 4.2, 1.8) * .42 + drop(2.6, 8, 4) * .26, 0, .86) * (1 - ear) * room
     shade = (1 - sh)[..., None]; tint = np.array([1.0, .90, .96]); rgb = rgb * shade * (1 - sh[..., None] * (1 - tint)); hat_a = ha * (1 - ear); a = hat_a * Z
     out = a + al * (1 - a); col = np.where(out[..., None] > 1e-4, (hat[..., :3] * a[..., None] + rgb * (al * (1 - a))[..., None]) / np.maximum(out, 1e-4)[..., None], 0)
+    if who in READY:   # no light between rim and hair: a crack there is filled with hair in shadow
+        crack = cv2.morphologyEx(cv2.copyMakeBorder(out.astype('float32'), 60, 60, 60, 60, cv2.BORDER_CONSTANT), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))[60:-60, 60:-60]; crack = np.clip(crack - out, 0, 1) * np.clip((.97 - np.abs(u)) / .04, 0, 1) * (v > -.22) * (v < .16) * Z; q = out + crack; col = np.where(q[..., None] > 1e-4, (col * out[..., None] + np.array([27, 17, 22.]) * crack[..., None]) / np.maximum(q, 1e-4)[..., None], 0); out = q
     lost = float((ha * (1 - Z)).sum() / max(1, ha.sum())); free = np.maximum(cv2.dilate((hat_a > .3).astype('uint8'), np.ones((13, 13))).astype(float) * .9, np.clip(sh * 1.4, 0, .8) * (al > .02)); free = free * (1 - ear)
     if who in SKULL: free = np.maximum(cv2.dilate((hat_a > .3).astype('uint8'), np.ones((9, 9))).astype(float) * .9, np.asarray(Image.open(f'c_{who}.png'), float) / 255 * (blur(ha, 14) > .02) * (inside < .5) * .95)   # the curls and the fringe of the portrait keep every brush stroke; only the hair where the old cap was is painted
+    if who in READY: d_ = cv2.distanceTransform((hat_a < .3).astype('uint8'), cv2.DIST_L2, 5) / f; free = np.maximum(cv2.dilate((hat_a > .3).astype('uint8'), np.ones((9, 9))).astype(float) * .9, np.exp(-(d_ / 6) ** 2) * .85 * (np.asarray(Image.open(f'c_{who}.png'), float) / 255 > .5) * (al > .02))   # the hair is painted already: only a strip of it along the rim is worked over once more
     return p, box, f, col, out, hat_a, free * Z, lost, inside, ear, sh
 def ear_roots(new, prem):
     """An open crown shows the roots of both ears: her or his own fur comes back underneath, where the head was taken away up to the crown."""
@@ -76,14 +84,18 @@ def no_old_cap(z, prem, box, w):
     """The slime boy's portrait wears a cap. Inside the soft edge of the free area its rim would be mixed in again as a brown speck: there the gel counts fully. Where nothing may change (z = 0), nothing changes."""
     b = np.asarray(Image.open('b_slime.png').convert('RGBA'), float); b = cv2.resize(np.dstack([b[..., :3] * b[..., 3:] / 255, b[..., 3]]).astype('float32'), (w, w), interpolation=cv2.INTER_AREA); d = np.zeros(z.shape[:2])
     d[box[1]:box[3], box[0]:box[2]] = np.abs(b - prem[box[1]:box[3], box[0]:box[2]])[..., :3].max(axis=2); cap = np.clip((d - 10) / 20, 0, 1); return np.where(z > 0, np.maximum(z, blur(cv2.dilate(cap, np.ones((3, 3))), .6)[..., None]), 0)
-CLEAN = {('pirate', 'human'): ((690, 668, 120, 42), (802, 622, 34, 46)), ('viking', 'humanfit'): ((492, 546, 58, 44), (318, 716, 26, 34), (655, 632, 14, 30))}   # marks that the painter invented and that read like letters: the model's plain surface (region pixels: center, radii)
+CLEAN = {('pirate', 'human'): ((690, 668, 120, 42), (802, 622, 34, 46)), ('viking', 'humanready'): ((665, 664, 34, 34), (570, 660, 40, 30)), ('viking', 'humanfit'): ((492, 546, 58, 44), (318, 716, 26, 34), (655, 632, 14, 30))}   # marks that the painter invented and that read like letters: the model's plain surface (region pixels: center, radii)
 CLOSE = {('cap', 'robot'): (565, 662, 95, 60)}   # a gap in the model that would show the page behind the character: closed with the material around it (region pixels: x, y, width, height)
+COVER = {('cap', 'humanready'): (230, 700, 96, 36)}   # gold trim of the model that pokes through the curled brim: covered with the cloth around it (region pixels: x, y, width, height)
 def finish(item, who, painted, mix=.35):
     p, box, f, col, out, ha, free, lost, inside, ear, sh = compose(item, who, f'h_{item}_{who}.png'); C = pose(item, who); x0, y0, w0 = W[who][1]; w = box[2] - box[0]; human = who.startswith('human')
     paint = np.asarray(Image.open(painted).convert('RGB'), float); bg = np.median(paint[:100].reshape(-1, 3), axis=0); flat = np.asarray(over(Image.fromarray(np.dstack([col, out * 255]).clip(0, 255).round().astype('uint8'))), float)
     if (item, who) in CLOSE:
         cx_, cy_, cw_, ch_ = CLOSE[item, who]; gap = np.zeros((1024, 1024), 'uint8'); gap[cy_:cy_ + ch_, cx_:cx_ + cw_] = ha[cy_:cy_ + ch_, cx_:cx_ + cw_] < .97; gap = cv2.dilate(gap, np.ones((5, 5)))
         paint, flat, col = (cv2.inpaint(q.clip(0, 255).round().astype('uint8'), gap, 5, cv2.INPAINT_TELEA).astype(float) for q in (paint, flat, col)); ha, out = np.where(gap > 0, 1.0, ha), np.where(gap > 0, 1.0, out)
+    if (item, who) in COVER:
+        cx_, cy_, cw_, ch_ = COVER[item, who]; own = np.s_[cy_:cy_ + ch_, cx_:cx_ + cw_]; m_ = np.zeros((1024, 1024), 'uint8'); m_[own] = (flat[own][..., 0] > flat[own][..., 2] + 4) | (paint[own][..., 0] > paint[own][..., 2] + 4); m_ = cv2.dilate(m_, np.ones((9, 9)))
+        paint, flat, col = (cv2.inpaint(q.clip(0, 255).round().astype('uint8'), m_, 7, cv2.INPAINT_TELEA).astype(float) for q in (paint, flat, col))
     yy, xx = np.mgrid[0:1024, 0:1024]; r = math.radians(C['roll']); v = (-(xx / f + x0 - C['cx']) * math.sin(r) + (yy / f + y0 - C['cy']) * math.cos(r)) / C['rx']
     # the hat: brushwork of the paint-over, with the crisp light and edges of the 3D render
     hm = blur(ha, 1.2) * mix
@@ -109,13 +121,15 @@ def finish(item, who, painted, mix=.35):
     if item in OPEN and human: k = np.where((v < -.13) & (h1 < .5), 0, k[..., 0])[..., None]   # the hair inside the crown: from the bare head
     A = al[..., None]; clean = np.where(A > .04, (rgb - (1 - A) * bg) / np.maximum(A, .04), 0).clip(0, 255); rgb = clean * k + np.where(A > 0, col, 0) * (1 - k)
     if who in SKULL: rgb = rgb * (1 - .34 * sh * (1 - h1))[..., None]   # the painter lightens the shadow under the rim: some of it comes back
+    if who in READY: c_ = calm(rgb, who); rgb = rgb + (c_ - rgb) * (1 - h1)[..., None]
     pre = np.dstack([rgb * (al > .9)[..., None], (al > .9).astype(float)]); pre = blur(pre, 2.5); t = np.clip((.85 - al) / .5, 0, 1)[..., None] * (pre[..., 3:] > .02) * near[..., None]; rgb = rgb * (1 - t) + pre[..., :3] / np.maximum(pre[..., 3:], 1e-3) * t   # no dark fringe
     n, lab, st, _ = cv2.connectedComponentsWithStats((al > .15).astype('uint8')); al = al * cv2.dilate(np.isin(lab, [i for i in range(1, n) if st[i][4] > 1500]).astype('uint8'), np.ones((3, 3)))
     small = cv2.resize(np.dstack([rgb * al[..., None], al * 255]).astype('float32'), (w, w), interpolation=cv2.INTER_AREA); full = np.asarray(portrait(p), float); prem = np.dstack([full[..., :3] * full[..., 3:] / 255, full[..., 3]]); new = prem.copy(); new[box[1]:box[3], box[0]:box[2]] = small; new = slime_girl_brow(new, prem, ha, box, w) if who == 'slimeg' else new; new = ear_roots(new, prem) if who == 'raccoon' and item in OPEN else new; z = zone(p)[..., None]; z = no_old_cap(z, prem, box, w) if who == 'slime' else z; m = new * z + prem * (1 - z)
     res = np.dstack([np.where(m[..., 3:] > 0, m[..., :3] * 255 / np.maximum(m[..., 3:], 1e-3), 0), m[..., 3]]); res = np.where(z > 0, res, full).clip(0, 255).round().astype('uint8'); assert (res[z[..., 0] == 0] == np.asarray(portrait(p))[z[..., 0] == 0]).all()
+    if who in READY: res = no_specks(res, z[..., 0])
     if who in ('slimeg', 'raccoong') or (who == 'raccoon' and item != 'viking'):   # fine half-transparent lines inside the body (where her bow sat; between ear and hat) become as opaque as what is around them; outlines stay soft. The raccoonfolk boy's helmet is approved and stays as it is
         al_ = res[..., 3]; shut = cv2.morphologyEx(al_, cv2.MORPH_CLOSE, np.ones((13, 13), 'uint8')); res[..., 3] = np.where((z[..., 0] > 0) & (full[..., 3] > 250) & (cv2.erode(al_, np.ones((7, 7), 'uint8')) > 90), np.maximum(al_, shut), al_)
-    to = 'delivered-fit' if who in SKULL else 'delivered'; os.makedirs(to, exist_ok=True); im = Image.fromarray(res); im.save(f'{to}/{p}__{ID[item]}.png'); return im, p, box
+    to = 'delivered-ready' if who in READY else 'delivered-fit' if who in SKULL else 'delivered'; os.makedirs(to, exist_ok=True); im = Image.fromarray(res); im.save(f'{to}/{p}__{ID[item]}.png'); return im, p, box
 if __name__ == '__main__':
     mode, item, who = sys.argv[1:4]; k = f'{item}_{who}'
     if mode == 'under':

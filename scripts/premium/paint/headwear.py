@@ -139,8 +139,10 @@ elif item == 'pirate':
     for i in range(10, m_ - 1):  # vane of the feather, from many thin barbs
         s = i / (m_ - 1); d = (Q[min(i + 1, m_ - 1)] - Q[i - 1]).normalized(); sd = Vector((d.z, 0, -d.x)); L = .33 * math.sin(min(1, .14 + s * .95) * math.pi * .93) ** .75 * (1 + .035 * math.sin(i * 1.9)) * (.62 if i in (44, 45, 71, 72) else 1); L = max(L, .03)
         for sg in (-1, 1): e = Q[i] + sd * sg * L + d * L * .95; c = Q[i] + sd * sg * L * .55 + d * L * .28; mesh('barb', [Q[i] - d * .03, Q[i] + d * .035, c + d * .05, e, c - d * .03], [(0, 1, 2, 4), (4, 2, 3)], PLUME, solid=.008)
-if item in ('crown', 'propeller') and TOP > 0 and who != 'item':  # the head itself: invisible, but it hides what is behind it
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=(0, 0, 0)); o = bpy.context.object; o.scale = (.95, .95 * ry, TOP); o.is_holdout = True; bpy.context.view_layer.update()
+READY = who in ('humanready', 'humangready'); HR = .90 if READY and item != 'crown' else .95
+if (READY or item in ('crown', 'propeller')) and TOP > 0 and who != 'item':  # the head itself: invisible, but it hides what is behind it
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=(0, 0, 0)); o = bpy.context.object; o.scale = (HR, HR * ry, TOP); o.is_holdout = True; bpy.context.view_layer.update()
+    if READY: bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=1, depth=2, location=(0, 0, -1.0 - .03)); o = bpy.context.object; o.scale = (1.02, 1.02 * ry, 1); o.is_holdout = True; bpy.context.view_layer.update()   # and the head below the rim: the rim goes round it and ends cleanly on both sides
 root = bpy.data.objects.new('root', None); scn.collection.objects.link(root)
 for o in list(scn.objects):
     if o is not root and o.parent is None: m = o.matrix_world.copy(); o.parent = root; o.matrix_basis = m if o.rotation_mode else m

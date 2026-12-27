@@ -39,6 +39,22 @@ The first hats were measured on the outline of the hair. Hair is puffy, so they 
 
 `humanfit` in `heads.py` holds the measurements of the skull. `FIT='{"roll": -12}'` in front of a command tries another angle without changing a file. The repaint area and the protected face are the same as before.
 
+## The headwear-ready head (pilot, human boy and girl, waiting for approval)
+
+Replaces the hair-aware fit if Kyle approves it. The hair is changed first, then the hat is made for that head.
+
+| Step | Command | Result |
+|---|---|---|
+| 1. Flat hair on the skull as an underpainting | `python $P/ready.py under humanready` (girl: `humangready`, needs `b_humang.png`) | `y_*.png`, `y_*_flat.png`, `y_*_mask.png` |
+| 2. Paint-over of the hair | `python $P/paint.py jobs.json` with `y_*_flat.png` and `y_*_mask.png`, strength .6 (girl .45) | `o_*.png` |
+| 3. Clean cut-out | `python $P/ready.py done humanready o_humanready.png <folder>` | `b_*.png`, `c_*.png`, `<portrait>__headwear-ready.png` |
+| 4. The hat around the head | `python $P/helmet.py humanready h_viking_humanready.png 4 64`, or `headwear.py crown humanready ...` | `h_*.png` |
+| 5. Contact, paint-over, finish | `fit.py under`, `paint.py` with strength .36 (Thinking Cap .30), `fit.py done` | `delivered-ready/*.png` |
+
+- `lean(back, yaw)` in `heads.py` turns "leans back 10 degrees" into the two angles that belong together. Do not set a sideways tilt alone
+- An invisible head inside each hat hides the back of the rim, so the hat goes around the head
+- The references are internal. Do not copy them into `public/`
+
 `heads.py` holds the measurements of the eight heads, `b3d.py` the shared 3D helpers. `objects3d.py` models the Thinking Cap, the scarf and the flag; `flag_crest.py` draws the crest with its nine stars. The models carry no letters, so none can appear by accident.
 
 ## Collectibles

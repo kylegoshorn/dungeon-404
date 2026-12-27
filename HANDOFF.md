@@ -12,10 +12,13 @@
 
 **Order, when Kyle asks for it: C, then A, then B.** Each is one commit and can be taken back alone. D and E are separate future work.
 
-## After the freeze: three pilots, waiting for Kyle
-Kyle asked for a better fit of the human hats: worn on the skull, not placed on the hair. Three refined paintings of the human boy are ready (Crown of Temporary Royalty, Viking Helmet, Original Thinking Cap). They passed the importer and are **not approved**. The approved versions still count and are backed up in `art-production/backups`.
-- Pictures and method: `docs/art-marathon/hair-aware/README.md`. Files: `art-production/pilots/hair-aware`
-- **Do not apply it to the other human hats before Kyle has approved the three.** Remaining after that: Wizard Hat, Top Hat, Pirate Hat, Propeller Crown, and the human girl's Viking helmet
+## After the freeze: four pilots, waiting for Kyle
+Kyle did not approve the three refined human hats: the hair under them was still too voluminous. New approach: first a head that is ready for headwear, then hats fitted to it. Four paintings are ready and **not approved**: Crown, Viking Helmet and Original Thinking Cap of the human boy, Viking Helmet of the human girl. All four passed the unchanged importer. The approved versions still count and are backed up in `art-production/backups`.
+- Pictures and method: `docs/art-marathon/headwear-ready/README.md`. Files: `art-production/pilots/headwear-ready`
+- The two heads without hats in its `reference` folder are internal references. They do not replace the student characters and never go into `public/`
+- The previous attempt is kept for comparison: `docs/art-marathon/hair-aware`, `art-production/pilots/hair-aware`
+- **Do not apply the approach to other hats before Kyle has approved these.** Remaining after that: the boy's Wizard Hat, Top Hat, Pirate Hat and Propeller Crown
+- Robot, Raccoonfolk and Slime artwork is unchanged
 - Decide this before step B: step B as planned would bring in the older versions of these hats
 
 ## Still open

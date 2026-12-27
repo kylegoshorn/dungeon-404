@@ -15,8 +15,10 @@ C = {
  'raccoong':dict(cx=399, cy=103.5, rx=50, ry=.98, h=55, yaw=30, pitch=13, roll=-12, n=2.1, v0=.50, az=30, sl=.42, sr=.34, ll=1.0, lr=1.05, crop=(276, -100, 240)),
  'slimeg':  dict(cx=386, cy=124, rx=113, ry=.98, h=108, yaw=30, pitch=13, roll=-17, n=2.05, v0=.34, az=0, sl=.86, sr=.84, ll=.90, lr=.80, crop=(160, -190, 440)),
  'slime':   dict(cx=377, cy=126, rx=119, ry=.98, h=112, yaw=30, pitch=13, roll=-19, n=2.05, v0=.34, az=0,  sl=.86, sr=.84, ll=.90, lr=.80, crop=(150, -190, 440)),
-}['human' if who == 'humanfit' else who]
+}[{'humanfit': 'human', 'humanready': 'human', 'humangready': 'humang'}.get(who, who)]
 if who == 'humanfit': import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from heads import pose; C.update(pose('viking', who)); C.setdefault('h', 58); C['h'] = C['h'] * C['rx'] / 61.5
+READY = who in ('humanready', 'humangready')
+if READY: import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from heads import pose; C.update({'h': .97 * pose('viking', who)['rx'], **pose('viking', who)})
 rx, ry, H, N = C['rx'], C['rx'] * C['ry'], C['h'], C['n']
 bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
 
@@ -168,6 +170,9 @@ for sg in (-1, 1):
     collar('collar', .0, .150, 1.16, 1.03, 'bronze', rx * .040); collar('collar2', .140, .170, 1.03, 1.00, 'trim', rx * .062)
     for e in range(8):
         q = 2 * math.pi * e / 8 + .35; s = .085; p = curve(P, s); d = (curve(P, s + .01) - curve(P, s - .01)).normalized(); a = (up - d * up.dot(d)).normalized(); bb = d.cross(a); nn = a * math.cos(q) + bb * math.sin(q); rivet(p + nn * (R * 1.085 + rx * .040), nn, rx * .036)
+if READY:   # the head inside the helmet: invisible, but it hides the back of the rim, so the helmet goes round it
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=1); o = bpy.context.object; o.scale = (rx * .93, ry * .93, H * .9); o.is_holdout = True; o.parent = root
+    bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=1, depth=2 * rx, location=(0, 0, -rx)); o = bpy.context.object; o.scale = (rx * 1.03, ry * 1.03, 1); o.is_holdout = True; o.parent = root
 # ---------- pose, camera, light
 root.matrix_world = Matrix.Translation((C['cx'] + AT[0], 0, -(C['cy'] + AT[1]))) @ Matrix.Rotation(math.radians(C['roll']), 4, 'Y') @ Matrix.Rotation(math.radians(C['pitch']), 4, 'X') @ Matrix.Rotation(math.radians(C['yaw']), 4, 'Z')
 cen = Vector((C['cx'] + AT[0], 0, -(C['cy'] + AT[1]) + H * .5))
