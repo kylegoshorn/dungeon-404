@@ -43,8 +43,13 @@ C1 = [(.42, -2.50), (.48, -2.15), (.44, -1.80), (.50, -1.52), (.46, -1.15), (.55
 for C in (C1, C2, C3):
     for a, b in zip(C, C[1:]): thread([(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12) for i in range(13)], .008)
     for s, q in C: p, d = surf(s, q + H, .010); star(p, d, .072, GOLD, 4, .30, .024)
-p, d = surf(.365, -1.00 + H, .015); star(p, d, .20, GOLD, 12, .56, .035); star(p + d * .02, d, .12, BRASS, 12, .7, .03); ball(p + d * .03, .060, GOLD, (1, 1, 1)); p, d = surf(.365, -2.02 + H, .014); mo = [(.17 * math.cos(q), .17 * math.sin(q)) for q in [math.radians(60 + 240 * i / 24) for i in range(25)]] + [(.06 + .120 * math.cos(q), .120 * math.sin(q)) for q in [math.radians(285 - 210 * i / 24) for i in range(25)]]
-k = len(mo); o = mesh('moon', [(x, y, .035) for x, y in mo] + [(x, y, 0) for x, y in mo], [tuple(range(k))] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)], GOLD, smooth=False); onto(o, p, d)
+p, d = surf(.365, -1.00 + H, .015); star(p, d, .20, GOLD, 12, .56, .035); star(p + d * .02, d, .12, BRASS, 12, .7, .03); ball(p + d * .03, .060, GOLD, (1, 1, 1))
+# the moon: a slim crescent with a carved ridge, laid onto the curve of the hat, a small star at each point
+arc = lambda cx, r, a0, a1: [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / 28)), r * math.sin(math.radians(a0 + (a1 - a0) * i / 28))) for i in range(29)]; mo_o, mo_i = arc(0, .17, 48, 312), arc(.068, .1352, 70.8, 289.2)
+sl = sum((b - a).length for a, b in zip(sp, sp[1:])); lay = lambda x, y, o: surf(.365 + y / sl, -2.02 + H + x / rad(.365), o)
+rows = [[lay(*a, -.02)[0] for a in mo_o], [lay(*a, .020)[0] for a in mo_o], [lay((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .020 + .045 * math.sin(math.pi * i / 28) ** .5)[0] for i, (a, b) in enumerate(zip(mo_o, mo_i))], [lay(*b, .020)[0] for b in mo_i], [lay(*b, -.02)[0] for b in mo_i]]
+mesh('moon', [v for r in rows for v in r], [(j * 29 + i, j * 29 + i + 1, (j + 1) * 29 + i + 1, (j + 1) * 29 + i) for j in range(4) for i in range(28)], GOLD, smooth=False)
+for e in (0, -1): p, d = lay(*mo_o[e], .012); star(p, d, .046, GOLD, 4, .34, .018)
 for i in range(60): s, q = rnd.uniform(.24, .86), rnd.uniform(-2.9, -.2); p, d = surf(s, q + H, .008); star(p, d, rnd.choice((.014, .018, .024, .034)), GOLD, 4, .36, .012)
 for i in range(28):
     q = 2 * math.pi * i / 28; r = R1 - .28; star(brim(r, q) + up(r, q) * .032, up(r, q), .062 if i % 2 else .034, GOLD, 4 if i % 2 else 6, .36, .016)
