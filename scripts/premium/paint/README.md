@@ -26,6 +26,19 @@ Run everything in an empty work folder (`P` is this folder):
 
 Capes: `cape.py gold human c_gold_human_back.png - 2 40`, `cape.py gold human - c_gold_human_front.png 2 40` (`gold` or `violet`), `drape.py under gold human`, paint, `drape.py done gold human <painted>`. The long sheet lies behind the body, the mantle on the shoulders.
 
+## The hair-aware fit (pilot, human boy, waiting for approval)
+
+The first hats were measured on the outline of the hair. Hair is puffy, so they sat high, level and too wide. The new fit measures the skull, and it takes the angle from the character's own cap: low at the back, high at the forehead.
+
+| Step | Command | Result |
+|---|---|---|
+| 1. Hair pressed onto the skull. The fringe and the curls that already fell out from under the old cap keep every original pixel | `python $P/pressed.py humanfit` (needs `b_human.png`) | `b_humanfit.png`, `c_humanfit.png` |
+| 2. The hat, as wide as the head and tilted like the cap | `python $P/headwear.py crown humanfit h_crown_humanfit.png 3 40`, or `helmet.py humanfit h_viking_humanfit.png 3 64` | `h_*_humanfit.png` |
+| 3. A dark seam under the rim and a soft shadow away from the light | `python $P/fit.py under crown humanfit` | `u_*`, `m_*` |
+| 4. and 5. | as above | `delivered-fit/*.png` |
+
+`humanfit` in `heads.py` holds the measurements of the skull. `FIT='{"roll": -12}'` in front of a command tries another angle without changing a file. The repaint area and the protected face are the same as before.
+
 `heads.py` holds the measurements of the eight heads, `b3d.py` the shared 3D helpers. `objects3d.py` models the Thinking Cap, the scarf and the flag; `flag_crest.py` draws the crest with its nine stars. The models carry no letters, so none can appear by accident.
 
 ## Collectibles

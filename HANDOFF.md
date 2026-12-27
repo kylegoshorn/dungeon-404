@@ -20,7 +20,7 @@
 Points 2 and 3 were found on December 27 and are not corrected, because they were not part of the order. Kyle decides. Details: `docs/art-marathon/ACCEPTANCE.md`, section 5.
 
 ## Tests
-@@HANDOFFTESTS@@
+Full suite on `f2c9845`, each database alone: **PostgreSQL 17.12: 705 passed, 0 failed. PostgreSQL 16.16: 705 passed, 0 failed.** Each time 735 tests, 22 skipped, 8 to do. The hosted database runs 17, GitHub's check runs 16. The sign-in timing test failed twice earlier while something else used the computer, and passed 39 of 39 alone each time. Details: `docs/art-marathon/REPORT.md`, section "Tests".
 
 ## Changes to the website: two CSS rules
 | Rule | Why | Today |

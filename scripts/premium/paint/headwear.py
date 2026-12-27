@@ -2,12 +2,12 @@
 Usage: python headwear.py <crown|propeller|wizard|tophat|pirate|cap> <head> <out.png> [scale] [samples]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from b3d import *
-from heads import POSE, LIFT
+from heads import pose, LIFT
 item, who, out = sys.argv[1:4]; SC = float(sys.argv[4]) if len(sys.argv) > 4 else 3; SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 64
-C = dict(POSE[who]); C.update(yaw=3) if (item, who) == ('propeller', 'item') else None   # the treasure faces us, as on today's picture
+C = pose(item, who); C.update(yaw=3) if (item, who) == ('propeller', 'item') else None   # the treasure faces us, as on today's picture
 n_, ry, TOP, TALL = C['n'], C['ry'], C['top'], C['tall']
 # hats with a brim lean back a little, so the brim frames the face instead of covering it
-PITCH = {'crown': 6, 'propeller': 6, 'wizard': -10, 'cap': 7, 'tophat': -4, 'pirate': 2}[item]
+PITCH = {'crown': 6, 'propeller': 6, 'wizard': -10, 'cap': 7, 'tophat': -4, 'pirate': 2}[item]; PITCH = C.get('pitch', PITCH)
 if who == 'item': PITCH = 13
 def ring(t): c, s = math.cos(t), math.sin(t); r = (abs(c) ** n_ + abs(s) ** n_) ** (-1 / n_); return r * c, r * s * ry
 def circle(t, k): x, y = ring(t); return x * (1 - k) + math.cos(t) * k, y * (1 - k) + math.sin(t) * ry * k   # from the shape of the head to a round hat

@@ -15,7 +15,8 @@ C = {
  'raccoong':dict(cx=399, cy=103.5, rx=50, ry=.98, h=55, yaw=30, pitch=13, roll=-12, n=2.1, v0=.50, az=30, sl=.42, sr=.34, ll=1.0, lr=1.05, crop=(276, -100, 240)),
  'slimeg':  dict(cx=386, cy=124, rx=113, ry=.98, h=108, yaw=30, pitch=13, roll=-17, n=2.05, v0=.34, az=0, sl=.86, sr=.84, ll=.90, lr=.80, crop=(160, -190, 440)),
  'slime':   dict(cx=377, cy=126, rx=119, ry=.98, h=112, yaw=30, pitch=13, roll=-19, n=2.05, v0=.34, az=0,  sl=.86, sr=.84, ll=.90, lr=.80, crop=(150, -190, 440)),
-}[who]
+}['human' if who == 'humanfit' else who]
+if who == 'humanfit': import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from heads import pose; C.update(pose('viking', who)); C.setdefault('h', 58); C['h'] = C['h'] * C['rx'] / 61.5
 rx, ry, H, N = C['rx'], C['rx'] * C['ry'], C['h'], C['n']
 bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
 

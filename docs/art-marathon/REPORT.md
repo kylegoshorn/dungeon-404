@@ -141,4 +141,14 @@ What is left are the steps of the [integration plan](INTEGRATION_PLAN.md), only 
 
 The [original queue](../art-production/QUEUE.md) shows the plan before the work began. Its states are out of date.
 
-@@TESTS@@
+## Tests, December 27, 2026
+Full suite on commit `f2c9845`. Later commits change artwork, artwork scripts and documents, not the website.
+
+| Database | Tests | Passed | Failed | Skipped | To do |
+|---|---:|---:|---:|---:|---:|
+| PostgreSQL 17.12 | 735 | 705 | **0** | 22 | 8 |
+| PostgreSQL 16.16 | 735 | 705 | **0** | 22 | 8 |
+
+**PostgreSQL 16 and 17 are not the same coverage.** The hosted database runs 17, the automatic check on GitHub runs 16. Both were run here. Neither run used the hosted database.
+
+**One sign-in timing test has failed twice before, both times while something else was using the computer:** once on PostgreSQL 17 on the base release (407 ms, limit 250 ms, a second suite ran beside it), once on PostgreSQL 16 on this branch (221 ms, limit 150 ms, the type check ran beside it). Repeated alone, it passed 39 of 39 on each side, and it passed in both full runs above. It measures speed, not correctness. The limits were not changed.
