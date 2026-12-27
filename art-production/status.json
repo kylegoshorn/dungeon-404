@@ -104,6 +104,13 @@
     },
     "at": "2026-12-26T23:46Z"
   },
+  "race-robot-boy__item-propeller-crown-of-ascension": {
+    "status": "needs-correction",
+    "problems": [
+      "This looks like the same painting as race-robot-boy__item-crown-of-temporary-royalty."
+    ],
+    "at": "2026-12-27T00:41Z"
+  },
   "race-robot-boy__item-top-hat-of-corporate-formality": {
     "status": "validated",
     "source": "ad1d9e336ea9b10a54501fc07e5e1b4a6f4e197dacb5388a4cb5c37af1d5bd63",
