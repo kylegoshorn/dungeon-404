@@ -42,15 +42,15 @@ elif item == 'propeller':
         t = F + k * math.pi / 3; n = nrm(t); ball(wall(t, T(t) + .05, .01), .088, ROYAL); octa(wall(t, .40, .045), n, .085 if k else .11, .13 if k else .17, .055, AMBER)
         for o in (-.36, .36): ball(wall(t + o, .14, .05), .034, GOLD)
         octa(wall(t + math.pi / 6, .14, .055), nrm(t + math.pi / 6), .05, .07, .04, AMBER)
-    A = max(.62, TOP + .20)
+    A = max(.62, TOP + .20); UP, SPAN, BROAD = (.42, 1.04, 1) if who == 'item' else (.66, 1.34, 1.45)   # worn, the propeller is as commanding as on the inventory picture
     for k in range(4):
         a = F + math.pi / 4 + k * math.pi / 2; x, y = ring(a); tube('arch', catmull([(x * .93, y * .93, .20), (x * .95, y * .95, A * .62), (x * .66, y * .66, A * .96), (0, 0, A + .05)], 12), .042, ROYAL, seg=14)
-    ball(Vector((0, 0, A + .10)), .135, ROYAL); tube('shaft', [Vector((0, 0, A + .1 + .42 * i / 6)) for i in range(7)], .055, BRASS, seg=24); tube('hub', [Vector((0, 0, A + .44 + .16 * i / 4)) for i in range(5)], .105, ROYAL, seg=28); ball(Vector((0, 0, A + .66)), .085, ROYAL)
-    def wide(u): return (.050 + .165 * min(1, max(0, (u - .06) / .60)) ** .9 * (1.5 - .5 * min(1, max(0, (u - .06) / .60)))) * (math.sqrt(max(0, 1 - ((u - .72) / .28) ** 2)) if u > .72 else 1)   # slim at the hub, broad and round at the end
+    ball(Vector((0, 0, A + .10)), .135, ROYAL); tube('shaft', [Vector((0, 0, A + .1 + UP * i / 6)) for i in range(7)], .055, BRASS, seg=24); tube('hub', [Vector((0, 0, A + UP + .02 + .16 * i / 4)) for i in range(5)], .105, ROYAL, seg=28); ball(Vector((0, 0, A + UP + .24)), .085 * BROAD ** .5, ROYAL)
+    def wide(u): return BROAD * (.050 + .165 * min(1, max(0, (u - .06) / .60)) ** .9 * (1.5 - .5 * min(1, max(0, (u - .06) / .60)))) * (math.sqrt(max(0, 1 - ((u - .72) / .28) ** 2)) if u > .72 else 1)   # slim at the hub, broad and round at the end
     LEAF = mat('leaf', (.62, .35, .095), .80, .30, (1, .70, .28), .12, 5)
     for sg in (-1, 1):
         def blade(u, v, up=0):
-            w = wide(u) * (v - .5) * 2; tw = .62 - .22 * u; k = .20 * (wide(u) ** 2 - w * w) + up; return Vector((sg * (.06 + 1.04 * u), (w * math.cos(tw) - k * math.sin(tw)) * sg, A + .52 + w * math.sin(tw) + k * math.cos(tw)))   # twisted like a real propeller, and slightly arched
+            w = wide(u) * (v - .5) * 2; tw = .62 - .22 * u; k = .20 * (wide(u) ** 2 - w * w) + up; return Vector((sg * (.06 + SPAN * u), (w * math.cos(tw) - k * math.sin(tw)) * sg, A + UP + .10 + w * math.sin(tw) + k * math.cos(tw)))   # twisted like a real propeller, and slightly arched
         grid(lambda u, v: blade(1 - (1 - u) ** 2 * .9999, v), 44, 10, LEAF, closed=False, solid=.030, sub=1)
         E_ = [blade(1 - (1 - i / 60) ** 2 * .9999, 1) for i in range(61)] + [blade(1 - (i / 60) ** 2 * .9999, 0) for i in range(1, 61)]; tube('edge', E_, .020, GOLD, seg=10)
         tube('rib', [blade(.10 + .62 * i / 40, .5, .022 * sg) for i in range(41)], lambda q: .020 * (1 - .75 * q), GOLD, seg=10)

@@ -79,7 +79,7 @@ def build_front():
 def lights():
     at = Vector((3.9, 0, -3.6)); near = back == '-'   # the mantle lies closer to the lamps than the sheet, so it gets less light
     far = 1.9 if who == 'slime' else 1   # the Slime's cape is so wide that it would reach past the lamps: they stand further away
-    def light(off, size, power, col, at, lamp=light): lamp(tuple(c * far for c in off), size * far, power * far ** 2, col, at)
+    def light(off, size, power, col, at): globals()['light'](tuple(c * far for c in off), size * far, power * far ** 2, col, at)
     light((.2, -7.5, .8), 3.2, (250 if kind == 'violet' else 460) if near else 560, (1, .68, .32), at); light((5.0, -10, -1.6), 8.0, 150, (1, .82, .66), at); light((9.2, 1.0, -1.5), 3.2, 640, (.50, .25, 1), at); light((8.6, -4.2, -6.0), 3.0, 130, (.52, .28, 1), at); light((-3.0, .6, -2.0), 3.0, 210, (1, .55, .16), at)
     if near: light((1.0, -9, -7.0), 5.0, 90 if kind == 'violet' else 200, (1, .76, .44), at)
 n = int(1024 * SC); view = (Vector((3.84, 0, -2.88)), 0, 10.24)
