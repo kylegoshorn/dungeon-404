@@ -53,25 +53,49 @@ elif item == 'propeller':
         grid(lambda u, v: blade(1 - (1 - u) ** 2 * .9999, v), 44, 10, LEAF, closed=False, solid=.030, sub=1)
         E_ = [blade(1 - (1 - i / 60) ** 2 * .9999, 1) for i in range(61)] + [blade(1 - (i / 60) ** 2 * .9999, 0) for i in range(1, 61)]; tube('edge', E_, .020, GOLD, seg=10)
         tube('rib', [blade(.10 + .62 * i / 40, .5, .022 * sg) for i in range(41)], lambda q: .020 * (1 - .75 * q), GOLD, seg=10)
-elif item == 'wizard':
-    def nap(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=60, Detail=3); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.01); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
-    VELVET = mat('velvet', (.050, .006, .165), 0, .74, (.125, .018, .36), 0, 1.8, .30, extra=nap); UNDER = mat('under', (.055, .008, .15), 0, .7, (.10, .02, .24), 0, 3); STEEL = mat('steel', (.10, .10, .15), .85, .36, (.30, .29, .38), .2, 6)
-    k = TALL; sp = catmull([(0, 0, 0), (-.03, 0, .5 * k), (-.02, .02, 1.02 * k), (.12, .02, 1.50 * k), (.42, .02, 1.84 * k), (.80, 0, 1.84 * k), (.98, -.02, 1.56 * k), (.84, -.04, 1.40 * k)], 14); n = len(sp); Tn, A = frame(sp)
-    def rad(s): return .90 * (1 - s) ** .95 * (1 + .055 * math.sin(s * 24 + 1) * min(1, max(0, (s - .14) * 7))) + .02
+elif item == 'wizard':   # today's hat: heavy violet velvet in deep folds, steel band with a crystal medallion, gold embroidery
+    def nap(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=60, Detail=3); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.14, Distance=.01); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
+    VELVET = mat('velvet', (.052, .005, .165), 0, .70, (.120, .014, .34), 0, 1.8, .38, extra=nap); UNDER = mat('under', (.095, .008, .25), 0, .62, (.21, .020, .46), 0, 2.2, .3, extra=nap); STEEL = mat('steel', (.13, .125, .16), .88, .34, (.36, .34, .42), .22, 7); STITCH = mat('stitch', (.86, .47, .13), .55, .40, (1, .72, .30), .35, 34, 0, .10)
+    k = TALL; sp = catmull([(0, 0, 0), (-.03, 0, .48 * k), (-.05, .02, .96 * k), (.03, .02, 1.42 * k), (.27, .01, 1.80 * k), (.60, -.01, 1.84 * k), (.86, -.04, 1.58 * k), (.90, -.07, 1.24 * k), (.76, -.10, 1.05 * k), (.62, -.12, 1.13 * k), (.64, -.13, 1.27 * k)], 14); n = len(sp); Tn, A = frame(sp)
+    sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    def fold(s, q):   # deep folds: heaps above the band, a crease at the bend, long pulls up the side
+        w = sm(.13, .21, s); a = 1 - abs(math.sin(s * 25 + .9 * math.sin(q + .6) + .35 * math.sin(3 * q))) ** .62; b = 1 - abs(math.sin(q * 2.5 + s * 9 + .8 * math.sin(s * 17))) ** .70
+        return w * (.125 * a * (1 - .75 * sm(.30, .50, s) + .75 * sm(.46, .56, s) * (1 - sm(.66, .78, s))) + .085 * b * (1 - sm(.62, .85, s)) + .05 * noise.noise(Vector((math.cos(q) * 1.6, math.sin(q) * 1.6, s * 10 + 3)))) - .05 * w
+    def rad(s): return .90 * (1 - s) ** 1.16 * (1 - .10 * sm(.12, .30, s)) + .012
     def surf(s, q, off=0):
-        x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = Tn[i].cross(a).normalized(); r = rad(s) * (1 + .10 * min(1, max(0, (s - .14) * 7)) * noise.noise(Vector((math.cos(q) * 1.5, math.sin(q) * 1.5, s * 9 + 3)))); d = a * math.cos(q) + b * math.sin(q); return p + d * (r + off), d
-    grid(lambda a, v: surf(v, a * 2 * math.pi)[0], 96, 150, VELVET)
+        x = s * (n - 1); i = min(n - 2, int(x)); f = x - i; p = sp[i].lerp(sp[i + 1], f); a = A[i].lerp(A[i + 1], f).normalized(); b = Tn[i].cross(a).normalized(); r = rad(s) * (1 + fold(s, q)); d = a * math.cos(q) + b * math.sin(q); return p + d * (r + off), d
+    grid(lambda a, v: surf(v, a * 2 * math.pi)[0], 220, 330, VELVET)
     R1 = 1.62
-    def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .34 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .22 * math.sin(5 * q) + .22) + .25 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
-    grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 180, 24, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.03 + (R1 - .05) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 180, 30, UNDER)   # closed: the opening must not show above the forehead
-    loop(lambda q: brim(R1 + .01, q), .034, GOLD); loop(lambda q: brim(R1 - .12, q) + Vector((0, 0, .03)), .012, THREAD, seg=8); loop(lambda q: brim(R1 - .12, q) - Vector((0, 0, .04)), .012, THREAD, seg=8)
-    grid(lambda a, v: surf(.02 + .115 * v, a * 2 * math.pi, .035)[0], 96, 4, STEEL, solid=.04); loop(lambda q: surf(.018, q, .055)[0], .022, GOLD); loop(lambda q: surf(.138, q, .050)[0], .022, GOLD)
-    for i in range(12): p, d = surf(.078, i * math.pi / 6 + .26, .07); octa(p, d, .05, .055, .03, VIOLET if i % 3 == 0 else STEEL)
-    p, d = surf(.085, .10, .09); star(p, d, .30, GOLD, 4, .42, .05); star(p + d * .02, d, .21, GOLD, 4, .5, .05, spin=math.pi / 4); octa(p + d * .06, d, .10, .125, .07, VIOLET)
-    def th(P, r=.012): tube('th', [surf(s, q, .012)[0] for s, q in P], r, THREAD, seg=8)
-    for q0 in (-1.1, -.35, .75, 1.6): th([(.17 + .30 * i / 24, q0 + .55 * math.sin(i / 24 * 2.6)) for i in range(25)])
-    for s, q, r in ((.27, .25, .13), (.40, -.55, .085), (.44, .45, .07), (.55, -.05, .085), (.30, -1.05, .07), (.66, .4, .05), (.25, 1.15, .08)): p, d = surf(s, q, .012); star(p, d, r, GOLD, 4, .30, .026)
-    for i in range(10): q = 2 * math.pi * i / 10 + .2; p = brim(R1 - .36, q) + Vector((0, 0, .034)); e = brim(R1 - .33, q) - brim(R1 - .39, q); f = brim(R1 - .36, q + .03) - brim(R1 - .36, q - .03); star(p, e.cross(f), .085, GOLD, 4, .30, .018)
+    def brim(r, q): return Vector((r * math.cos(q) * 1.06, r * math.sin(q) * .96, -.02 + .34 * max(0, (r - .8) / .8) ** 1.7 * (.62 * math.cos(2 * q + .15) + .26 * math.sin(5 * q) + .22) + .022 * math.sin(11 * q + 1) * max(0, (r - .9) / .7) + .25 * max(0, (r - .8) / .8) ** 1.4 * max(0, math.cos(q - F + math.radians(C['yaw'] * .7))) ** 1.6))
+    up_, dn = Vector((0, 0, .034)), Vector((0, 0, -.042))
+    grid(lambda a, v: brim(.72 + (R1 - .72) * v, a * 2 * math.pi), 220, 28, VELVET, solid=.05, sub=1); grid(lambda a, v: brim(.03 + (R1 - .05) * v, a * 2 * math.pi) - Vector((0, 0, .032)), 220, 34, UNDER)
+    loop(lambda q: brim(R1 + .01, q), .040, GOLD)
+    for o in (up_, dn): grid(lambda a, v: brim(R1 - .125 + .125 * v, a * 2 * math.pi) + o, 260, 4, STITCH); loop(lambda q: brim(R1 - .125, q) + o, .017, GOLD, seg=8, k=260)
+    def onbrim(r, q, o, f=1.25): return brim(r, q) + o * f
+    def bstar(r, q, o, size):
+        e = brim(r + .03, q) - brim(r - .03, q); f = brim(r, q + .03) - brim(r, q - .03); m = e.cross(f); m = m if m.z * o.z > 0 else -m; star(onbrim(r, q, o), m, size, STITCH, 4, .30, .020); star(onbrim(r, q, o, 1.8), m, size * .50, VELVET if o is up_ else UNDER, 4, .34, .016)
+    for i in range(9):   # arcs and stars all around, above and below
+        q0 = 2 * math.pi * i / 9 + .15; w = 2 * math.pi / 9
+        for o in (up_, dn):
+            for sg in (-1, 1): tube('arc', [onbrim(R1 - .13 - .34 * math.sin(t * math.pi * .5) ** 1.3, q0 + sg * w * .5 * (1 - t) ** 1.25, o) for t in [a / 30 for a in range(31)]], lambda u: .017 - .009 * u, STITCH, seg=8)
+            bstar(R1 - .62, q0, o, .115); bstar(R1 - .30, q0 + w / 2, o, .06)
+    see = Vector((math.sin(math.radians(C['yaw'])), -math.cos(math.radians(C['yaw'])), 0)); Q0 = max([i * math.pi / 180 for i in range(360)], key=lambda q: surf(.09, q)[1].dot(see))   # the side that is seen
+    turn = 1 if surf(.09, Q0 + .4)[0].x * math.cos(math.radians(C['yaw'])) + surf(.09, Q0 + .4)[0].y * math.sin(math.radians(C['yaw'])) > 0 else -1; at_ = lambda s, q, off=0: surf(s, Q0 + turn * q, off)   # q > 0: to the right in the picture
+    BAND = .20; grid(lambda a, v: surf(.022 + (BAND - .022) * v, a * 2 * math.pi, .045)[0], 160, 6, STEEL, solid=.045)
+    for z, r in ((.022, .026), (BAND, .026)): loop(lambda q: surf(z, q, .062)[0], r, BRASS)
+    for z in (.062, BAND - .040): loop(lambda q: surf(z, q, .070)[0], .012, STEEL)
+    for q in (.95, 1.75, -.95, -1.75, 2.7, -2.7):   # rivets and glowing slots
+        p, d = at_(.111, q, .075); ball(p, .050, GOLD, (1, 1, 1))
+        for z in (.090, .132): L = [at_(z, q + .20 + .34 * t / 8, .078)[0] for t in range(9)]; tube('slot', L, .016, VIOLET, seg=8)
+    p, d = at_(.118, -.02, .115); d = (d + Vector((0, 0, .05))).normalized()   # medallion
+    def disc(r, h, m, o): c = [(r * math.cos(2 * math.pi * i / 64), r * math.sin(2 * math.pi * i / 64)) for i in range(64)]; onto(outline(c, h, m, .010), p + d * o, d)
+    def rim(r, t, m, o): x = onto(tube('rim', [Vector((r * math.cos(2 * math.pi * i / 72), r * math.sin(2 * math.pi * i / 72), 0)) for i in range(72)], t, m, closed=True, seg=14), p + d * o, d)
+    disc(.300, .05, STEEL, 0); rim(.300, .046, STEEL, .04); rim(.235, .020, GOLD, .055); disc(.225, .02, mat('glow', (.34, .035, .95), 0, .4, emit=.75), .035); star(p + d * .075, d, .43, GOLD, 4, .21, .050); star(p + d * .060, d, .24, STEEL, 4, .5, .04, spin=math.pi / 4); disc(.128, .03, DARK, .105); rim(.128, .018, GOLD, .125); octa(p + d * .125, d, .070, .125, .075, VIOLET)
+    def vine(P, r=.021, gap=.0085):   # embroidered double line that follows the folds
+        L = catmull([(a, b, 0) for a, b in P], 14); m = len(L)
+        for g in (-gap, gap): tube('vine', [at_(L[i].x + g * math.sin(math.pi * min(1, i / (m - 1) * 1.02)), L[i].y, .016)[0] for i in range(m)], lambda u: r * (.55 + .45 * math.sin(math.pi * u)), STITCH, seg=8)
+    vine([(.215, -1.25), (.27, -.80), (.36, -.30), (.395, .25), (.36, .85), (.30, 1.35)]); vine([(.215, .95), (.27, .66), (.325, .40), (.39, .30)], .017); vine([(.38, .05), (.46, -.28), (.545, -.38), (.62, -.05), (.665, .45)], .018); vine([(.30, -.62), (.42, -.86), (.52, -.70), (.565, -.38)], .015)
+    for z, q, r in ((.300, -.02, .155), (.485, .18, .150), (.40, -1.20, .09), (.455, .92, .08), (.62, .42, .07), (.255, 1.15, .07), (.70, .0, .05)): p, d = at_(z, q, .026); star(p, d, r, STITCH, 4, .28, .026); star(p + d * .018, d, r * .50, VELVET, 4, .32, .018)
 elif item == 'cap':   # The Original Thinking Cap: the design of objects3d.py on a brim that fits a head
     def nap(nt, b, tc): s = N(nt, 'ShaderNodeTexNoise', Scale=60, Detail=3); nt.links.new(tc.outputs['Object'], s.inputs['Vector']); q = N(nt, 'ShaderNodeBump', Strength=.12, Distance=.01); nt.links.new(s.outputs['Fac'], q.inputs['Height']); nt.links.new(q.outputs['Normal'], b.inputs['Normal'])
     VELVET = mat('velvet', (.0030, .0110, .098), 0, .78, (.008, .028, .20), 0, 1.6, .28, extra=nap); UNDER = mat('under', (.020, .012, .085), 0, .7, (.04, .025, .15), 0, 3); SAPP = mat('sapphire', (.02, .10, .75), 0, .06, None, 0, 1, 0, .5); PEARL = mat('pearl', (.55, .75, 1), .1, .18, (.85, .92, 1), .1, 3)
