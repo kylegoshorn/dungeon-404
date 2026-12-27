@@ -82,7 +82,7 @@ The rule stands in `src/app/crawler/cinematic.css`. It works only in landscape a
 
 | Kyle's condition | Result |
 |---|---|
-| The entire hat is visible | Yes, at every landscape size, also at the highest point of the movement. Least room above the hat: 8 pixels (Thinking Cap, Pirate Hat), 6 (Viking helmet, boy), 11 (girl). Before, 31 pixels of the two tall hats were missing at the worst size |
+| The entire hat is visible | Yes, at every landscape size. The movement itself was measured at two iPad sizes, 1194 x 834 and 1133 x 744. At its highest point, 8 pixels are free above the Thinking Cap and the Pirate Hat, 6 above the Viking helmet of the boy, 11 above the girl's. The tightest window is a small laptop, 1536 x 730: 8 pixels while the character stands still, so 2 are left when it floats up. Before the correction, up to 25 pixels of the tall hats were missing on iPads and 31 on that laptop |
 | Size and alignment of the character stay the same | Same size, same distance from the left. The character moves down together with the scene. Pedestal, companion and class medallion follow by at most 1, 3 and 6 pixels |
 | No scrolling and no unwanted empty space | The page never scrolls sideways. It scrolled down before and still does, by at most 40 pixels more. The room is added only where it is missing: nothing changes at 1024 x 768, 1366 x 1024 and 1376 x 1032 |
 | Characters without equipment stay the same | 0 elements move. The same holds for the wizard hat, for badges, and for these three hats on other characters |
