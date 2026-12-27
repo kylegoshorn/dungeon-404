@@ -5,14 +5,14 @@
 
 | Group | Approved by Kyle | Waiting for Kyle | Rejected | Unfinished | Together |
 |---|---:|---:|---:|---:|---:|
-| Fitted paintings | 38 | 2 | 0 | 0 | 40 |
+| Fitted paintings | 40 | 0 | 0 | 0 | 40 |
 | Collectible repaints | 21 | 0 | 0 | 22 | 43 |
 | Wide backgrounds (optional) | 12 | 0 | 0 | 0 | 12 |
 | Seasonal artwork | 35 | 0 | 0 | 0 | 35 |
 | Same painting, moved closer | 17 | 0 | 0 | 0 | 17 |
 | Portraits without a haze | 2 | 0 | 0 | 0 | 2 |
 | Lighter auras | 5 | 0 | 0 | 0 | 5 |
-| **All** | **130** | **2** | **0** | **22** | **154** |
+| **All** | **132** | **0** | **0** | **22** | **154** |
 
 Not in this table: 87 collectibles that need no change, and 30 titles that have no picture on purpose.
 
@@ -25,6 +25,7 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Viking Helmet of Indoor Voice, human boy<br>`race-human-boy__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 11.2 KB<br>body.webp: 768 x 768, 58.1 KB | `3af64fd37c89`<br>`fc30decef902` |
 | Viking Helmet of Indoor Voice, robot boy<br>`race-robot-boy__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 11.0 KB<br>body.webp: 768 x 768, 63.5 KB | `875fa95fc668`<br>`f28213c9a9ac` |
 | Viking Helmet of Indoor Voice, raccoonfolk boy<br>`race-raccoonfolk-boy__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 13.6 KB<br>body.webp: 768 x 768, 112.4 KB | `f3ab72aefc21`<br>`34cb12bb316a` |
+| Viking Helmet of Indoor Voice, slime boy<br>`race-slime-boy__item-viking-helmet-of-indoor-voice` | Approved by Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 92.5 KB | `12de96f58278`<br>`e43a3d4eff47`<br>`12de96f58278`<br>`8ab47e2c3ebc`<br>`12de96f58278`<br>`848ccfd7184d`<br>`12de96f58278`<br>`0c486414daed` |
 | Crown of Temporary Royalty, human boy<br>`race-human-boy__item-crown-of-temporary-royalty` | Approved by Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 11.3 KB<br>body.webp: 768 x 768, 58.1 KB | `8c1ad42b8ca6`<br>`fc30decef902` |
 | Crown of Temporary Royalty, robot boy<br>`race-robot-boy__item-crown-of-temporary-royalty` | Approved by Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 11.1 KB<br>body.webp: 768 x 768, 63.5 KB | `7f11a314ae34`<br>`f28213c9a9ac` |
 | Crown of Temporary Royalty, raccoonfolk boy<br>`race-raccoonfolk-boy__item-crown-of-temporary-royalty` | Approved by Kyle | Genuine painting | item-crown-of-temporary-royalty.webp: 1024 x 1024, 13.9 KB<br>body.webp: 768 x 768, 112.4 KB | `98f09e3c187e`<br>`34cb12bb316a` |
@@ -34,6 +35,7 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Wizard Hat of Questionable Origin, raccoonfolk boy<br>`race-raccoonfolk-boy__item-wizard-hat-of-questionable-origin` | Approved by Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 13.7 KB<br>body.webp: 768 x 768, 112.4 KB | `10a3bc7c45ac`<br>`34cb12bb316a` |
 | Wizard Hat of Questionable Origin, slime boy<br>`race-slime-boy__item-wizard-hat-of-questionable-origin` | Approved by Kyle | Genuine painting | item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-wizard-hat-of-questionable-origin.webp: 1024 x 1024, 25.6 KB<br>body.webp: 768 x 768, 92.5 KB | `08b0cbe2b25b`<br>`e43a3d4eff47`<br>`08b0cbe2b25b`<br>`8ab47e2c3ebc`<br>`08b0cbe2b25b`<br>`848ccfd7184d`<br>`08b0cbe2b25b`<br>`0c486414daed` |
 | Pirate Hat of Fully Legal Sailing, human boy<br>`race-human-boy__item-pirate-hat-of-legal-sailing` | Approved by Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 11.3 KB<br>body.webp: 768 x 768, 58.1 KB | `6144b6585250`<br>`fc30decef902` |
+| Pirate Hat of Fully Legal Sailing, robot boy<br>`race-robot-boy__item-pirate-hat-of-legal-sailing` | Approved by Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 11.1 KB<br>body.webp: 768 x 768, 63.5 KB | `646914b8cb8e`<br>`f28213c9a9ac` |
 | Pirate Hat of Fully Legal Sailing, raccoonfolk boy<br>`race-raccoonfolk-boy__item-pirate-hat-of-legal-sailing` | Approved by Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 12.6 KB<br>body.webp: 768 x 768, 112.4 KB | `609e93cca043`<br>`34cb12bb316a` |
 | Pirate Hat of Fully Legal Sailing, slime boy<br>`race-slime-boy__item-pirate-hat-of-legal-sailing` | Approved by Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 24.1 KB<br>body.webp: 768 x 768, 92.5 KB | `986dd86014dc`<br>`e43a3d4eff47`<br>`986dd86014dc`<br>`8ab47e2c3ebc`<br>`986dd86014dc`<br>`848ccfd7184d`<br>`986dd86014dc`<br>`0c486414daed` |
 | Top Hat of Corporate Formality, human boy<br>`race-human-boy__item-top-hat-of-corporate-formality` | Approved by Kyle | Genuine painting | item-top-hat-of-corporate-formality.webp: 1024 x 1024, 8.5 KB<br>body.webp: 768 x 768, 58.1 KB | `3ee998ac7d3e`<br>`fc30decef902` |
@@ -60,8 +62,6 @@ Not in this table: 87 collectibles that need no change, and 30 titles that have 
 | Cape of Unnecessary Flourish, robot boy<br>`race-robot-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 4.6 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 39.9 KB | `ec5cd83fc09d`<br>`201113c3f4d1` |
 | Cape of Unnecessary Flourish, raccoonfolk boy<br>`race-raccoonfolk-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.3 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 42.2 KB | `953d141793d5`<br>`6a3daba57b70` |
 | Cape of Unnecessary Flourish, slime boy<br>`race-slime-boy__item-cape-of-unnecessary-flourish` | Approved by Kyle | Genuine painting | item-cape-of-unnecessary-flourish.webp: 1024 x 1024, 7.1 KB<br>item-cape-of-unnecessary-flourish-back.webp: 1024 x 1024, 42.9 KB | `40e939cf3b71`<br>`9b6387d6b2df` |
-| Viking Helmet of Indoor Voice, slime boy<br>`race-slime-boy__item-viking-helmet-of-indoor-voice` | Waiting for Kyle | Genuine painting | item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 90.3 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 79.2 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 81.8 KB<br>item-viking-helmet-of-indoor-voice.webp: 1024 x 1024, 22.2 KB<br>body.webp: 768 x 768, 92.5 KB | `12de96f58278`<br>`e43a3d4eff47`<br>`12de96f58278`<br>`8ab47e2c3ebc`<br>`12de96f58278`<br>`848ccfd7184d`<br>`12de96f58278`<br>`0c486414daed` |
-| Pirate Hat of Fully Legal Sailing, robot boy<br>`race-robot-boy__item-pirate-hat-of-legal-sailing` | Waiting for Kyle | Genuine painting | item-pirate-hat-of-legal-sailing.webp: 1024 x 1024, 11.1 KB<br>body.webp: 768 x 768, 63.5 KB | `646914b8cb8e`<br>`f28213c9a9ac` |
 
 ## Collectible repaints
 

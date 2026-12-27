@@ -4,32 +4,30 @@ December 26 and 27, 2026. Branch `feature/premium-art-production-marathon`, from
 
 **Not merged, not deployed, no season switched on, no database touched, no credits spent.** The January 5 launch does not depend on anything here.
 
-## Kyle decides
-| Decision | Where to look |
+## State: frozen
+**Artwork development ended on December 27, 2026.** All 132 designs are approved by Kyle. Nothing is in the game, and nothing goes there without a new order.
+
+| What | Pictures | State |
+|---|---:|---|
+| **Approved as designs** | **132** | All of them. Waiting: 0. Rejected: 0 |
+| Of these, ready for a controlled integration: steps C, A and B | 85 | 7 portraits and auras, 38 collectibles, 40 fitted pieces. **Step B has one open point,** see below |
+| Of these, wide backgrounds: step D | 12 | Optional. The game cannot show them. It needs a page change first, as an order of its own |
+| Of these, season artwork: step E | 35 | Hidden. No season is switched on, and no season has items |
+
+An approval is about the picture only. It allows no step into the game, no merge and no deployment.
+
+**Reconciled:** 7 approvals on December 26, 124 on December 27, then the last 2. The Slime Viking helmet counts once, although Kyle approved it twice: before and after its correction. 7 + 124 + 2 - 1 = 132. The records agree: 45 in `art-production/decisions.json`, 87 in `status.json`.
+
+## Still open
+| Open | What it means |
 |---|---|
-| **1. Robot boy's Pirate Hat, corrected:** the antenna is whole and stands in front of the brim | [Both corrections](corrections/final-two.jpg) |
-| **2. Slime boy's Viking helmet, corrected:** the strip of the old cap is gone. The version approved on December 26 is kept in `art-production/backups` | [Both corrections](corrections/final-two.jpg) |
-
-Later, only when Kyle wants to go on: which step of the [integration plan](INTEGRATION_PLAN.md) comes first, and whether the student page gets 30 pixels more room above the character ([why](ACCEPTANCE.md#2-the-real-student-pages)).
-
-## Approved
-**130 pictures: 6 from December 26 and 124 from December 27.** On December 26 Kyle approved seven; one of them, the Slime Viking helmet, now waits again because its strip was removed. The counts match Kyle's list, with no difference. All decisions with date and wording are in `art-production/decisions.json` and `status.json`.
-
-| Group | Approved | Approved |
-|---|---:|---:|
-| Fitted hats and capes | 38 | 2 |
-| Repainted collectibles | 21 | 0 |
-| Items cut closer, clean portraits, lighter auras | 24 | 0 |
-| Season paintings and wide season scenes (hidden) | 35 | 0 |
-| Wide backgrounds (the game cannot show them yet) | 12 | 0 |
-| **All** | **130** | **2** |
-
-**An approval is about the picture only.** It allows no step into the game, no merge and no deployment.
+| **Physical iPad** | Nobody has looked at this artwork on a real iPad. The checklist is in the [integration plan](INTEGRATION_PLAN.md#on-a-real-ipad) |
+| **Step B in narrow windows** | In windows up to 700 pixels wide (iPad Split View, phones) a fitted piece covers the buttons above the character, and "Customize" cannot be tapped. Full-size iPads are fine. Found on December 27, **not corrected, because it was not part of the order**. [Details](ACCEPTANCE.md#narrow-windows) |
 
 ## Checked together, ready for a decision
 | Document | In short |
 |---|---|
-| [Combined equipment, student pages, CSS rule](ACCEPTANCE.md) | 12 boards, 6 fictional students, 3 browsers, no fault in the artwork. One finding on a student page |
+| [Combined equipment, student pages, two CSS rules](ACCEPTANCE.md) | 12 boards, 3 browsers, no fault in the artwork. The three tall Slime hats are whole on a landscape iPad now |
 | [Performance](PERFORMANCE.md) | Pages stay as light as today. Not tested on a physical iPad |
 | [Integration plan](INTEGRATION_PLAN.md) | Five separate steps, each can be taken back. Rehearsed in a throwaway clone, **not carried out** |
 
@@ -47,7 +45,7 @@ Later, only when Kyle wants to go on: which step of the [integration plan](INTEG
 ## Fitted paintings
 Each hat is built once as a 3D object, then fitted, tilted and lit for each head. Capes are draped the same way around each body. An image model paints over it together with the hair, fur or slime around the edge. Every pixel outside the repaint area comes from the original portrait. No inventory picture is pasted.
 
-**All 40 are painted and passed the importer. 38 are approved, 2 corrected ones wait for Kyle.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
+**All 40 are painted and passed the importer. All 40 are approved.** Eight Viking helmets (four boys, four girls), four each of the Crown of Temporary Royalty, Propeller Crown, Wizard Hat, Top Hat, Pirate Hat and Thinking Cap, and eight capes.
 
 [Batch 1](batches/1-viking-girls-and-crowns.jpg) · [Batch 2](batches/2-capes.jpg) · [Batch 3](batches/3-wizard-and-top-hats.jpg) · [Batch 4](batches/4-pirate-hats-and-propeller-crowns.jpg) · [Batch 5](batches/5-thinking-caps.jpg). **Boards 0 and 4 show the Slime Viking helmet and the Robot pirate hat as they were before the last correction.** The corrected ones are on [this board](corrections/final-two.jpg).
 
@@ -121,7 +119,7 @@ The pieces on the boards are the approved small designs (384 to 448 pixels). All
 - A painted helmet costs 70 to 126 KB in total, instead of the portrait. The inventory lists every file size.
 - The five auras weigh twice what they need. Lighter copies are ready.
 - Two portraits have a visible haze behind the head. Clean copies are ready.
-- **One real fault was found and fixed:** a page rule would have squeezed every worn piece by 6 % on the student pages, so painted helmets would have floated. It is one CSS rule in `src/components/character-stage.css` and **the only change to the website**.
+- **One real fault was found and fixed:** a page rule would have squeezed every worn piece by 6 % on the student pages, so painted helmets would have floated. It is one CSS rule in `src/components/character-stage.css`. With the later rule for the Slime's tall hats in `src/app/crawler/cinematic.css`, there are **two changes to the website, both CSS**.
 
 ## How the pictures were made, and what it costs
 | Way | State |
@@ -136,32 +134,8 @@ The scripts and prompts are in `scripts/premium/paint`. SDXL is published under 
 ## Remaining
 **Every planned picture has been painted or looked at.** The [inventory](../art-production/INVENTORY.md) calls 22 collectibles "Unfinished": 17 are already well painted and were left as they are, 5 were painted once, but today's picture is better. Nothing of it is needed for January 5.
 
-What is left is Kyle's decision on the two corrected paintings, and after that the steps of the [integration plan](INTEGRATION_PLAN.md), only when Kyle asks for them.
+What is left are the steps of the [integration plan](INTEGRATION_PLAN.md), only when Kyle asks for them.
 
 Queue: [../art-production/QUEUE.md](../art-production/QUEUE.md).
 
-## Tests
-Final run: December 27, 2026, on the files of this version. Local throwaway PostgreSQL 16, fictional data only, no hosted database.
-
-| Check | Result |
-|---|---|
-| Whole test suite with real PostgreSQL | 734 tests: 703 pass, **1 failed**, 22 skipped, 8 to-do |
-| The failed one, repeated on a quiet computer | **Passes.** See below |
-| Artwork tests: importer, queue, compatibility, boards, collections | 34 of 34 pass, none skipped |
-| The same 34 after each step of the integration rehearsal | 34 of 34, three times |
-| TypeScript | No errors |
-| Lint | No new findings (216 older ones are known and listed) |
-| Production build | Passes |
-| Character boards in Chromium, WebKit 26.6 and 18.4 | 0 problems, 12 boards in each |
-| Student pages in the same three browsers, upright and sideways | 0 problems, 207 checks each time |
-| CSS rule, 57 pages, same browsers and directions | Only fitted pieces move |
-
-**The failed test** measures whether sign-ins hold up the server: at most 150 milliseconds, and it took 221. TypeScript and lint were running on the same computer at that moment. Repeated alone three times, it took 0, 4 and 0 milliseconds, and all 39 tests of that file passed each time. The earlier full run of the same day had no failure (704 pass). Nothing on this branch touches sign-in.
-
-**Skipped, so not proven here:** 22 speed measurements for sign-in, which run only when asked for (`AUTH_BENCH=1`).
-
-**8 to-do, still open and older than this branch:** six checks on a physical iPad (sign-in keyboard, readability and rotation, going offline, character and inventory, VoiceOver, the teacher's computer) and two on a hosted test copy (schedule changes, Canvas export). Nobody has done them here.
-
-**Not possible here:** a physical iPad, the school's Wi-Fi, the hosted website.
-
-Test records: folder `evidence` in the review package.
+@@TESTS@@

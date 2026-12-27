@@ -1,6 +1,6 @@
 {
  "note": "A plan. Nothing in it has been carried out.",
- "base": "cb642325d3775f337939db1a9ebf6d25c9f71ade",
+ "base": "5f60255dad0c09b25b9c0cfc80eedccf926b1386",
  "groups": {
   "A": "38 repaints and closer cuts of collectibles",
   "B": "40 fitted hats and capes",
@@ -1311,7 +1311,7 @@
    "pieces": [
     "race-robot-boy__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1449,7 +1449,7 @@
    "pieces": [
     "race-robot-boy__item-pirate-hat-of-legal-sailing"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1631,7 +1631,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1725,7 +1725,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1819,7 +1819,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -1913,7 +1913,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -2007,7 +2007,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -2101,7 +2101,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -2239,7 +2239,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -2377,7 +2377,7 @@
    "pieces": [
     "race-slime-boy__item-viking-helmet-of-indoor-voice"
    ],
-   "waiting": true
+   "waiting": false
   },
   {
    "group": "B",
@@ -2438,7 +2438,7 @@
    "group": "B",
    "path": "src/lib/art/stage/equipped-list.ts",
    "before": "568dbb7870fe9a1e6859154c4982f7bfbe0e1139dad828046f09fe2764de8403",
-   "after": "231461f767e19204f9fa387ab756cc1267531e23ef3c36518da29915e089f64e",
+   "after": "a2e6950ab9e4acf4e412fb6dbbab45a90ae2c3ccb54764294a515892728d89a7",
    "bytes": 5836
   },
   {

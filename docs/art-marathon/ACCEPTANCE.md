@@ -1,4 +1,4 @@
-# Combined equipment, student pages and the CSS rule
+# Combined equipment, student pages and the two CSS rules
 
 December 27, 2026. **Everything here was seen and measured in emulated browsers on a computer, not on a physical iPad.** All students are fictional. The pictures come from a throwaway copy of the project that contains the approved artwork (steps A, B and C of the [plan](INTEGRATION_PLAN.md)). The project itself has none of it in the game.
 
@@ -50,7 +50,8 @@ Six fictional students, one for each rarity, went through the real app. Every pa
 
 | Finding | Meaning |
 |---|---|
-| **The tip of three slime hats is cut off on My Crawler with the iPad sideways** | Thinking Cap and Pirate Hat by up to 25 pixels, Viking helmet by 3. A one-line remedy was tried and works, but it changes a classroom page. **Kyle decides**, see the [plan](INTEGRATION_PLAN.md) |
+| The tip of three Slime hats was cut off on My Crawler with the iPad sideways | **Corrected on December 27,** see [section 4](#4-the-tall-slime-hats) |
+| **In narrow windows a fitted piece covers buttons** | Not corrected, see [below](#narrow-windows) |
 | **Leaderboards have no portraits** | They show rank, gamer tag, level and XP. So there is nothing to replace. Portraits would be a new feature of a classroom page |
 | The small portrait at the top of every page never shows equipment | The same today. It uses the approved portrait |
 | Auras and platforms are switched off in the live game | They are on in this preview only. Teacher > Collections decides |
@@ -58,8 +59,8 @@ Six fictional students, one for each rarity, went through the real app. Every pa
 | Loot boxes on the screenshots | In the temporary database each box was set to one rarity, so that every rarity could be photographed. **The real odds were not touched** |
 
 <a id="the-one-css-rule"></a>
-## 3. The one CSS rule
-The only change to the website on this branch is `.cst .cst-item { max-width: none; }` in `src/components/character-stage.css`.
+## 3. The first CSS rule: worn pieces keep their size
+`.cst .cst-item { max-width: none; }` in `src/components/character-stage.css`.
 
 **[Before and after](css-rule/before-after.jpg), three browsers.** Without the rule the page makes hat and cape 6 % smaller in the Inventory, and 25 % smaller on My Crawler. The old headband shows again and the cape slips off the shoulders.
 
@@ -70,11 +71,32 @@ The only change to the website on this branch is `.cst .cst-item { max-width: no
 | Do companion, badge, aura and platform stay in place? | 96 views with today's equipment, pixel by pixel | **Not one pixel** |
 | Do other student or teacher pages change? | 28 student pages and 29 teacher pages. The place and size of every element, about 41,000 each time, with and without the rule. Upright and sideways, three browsers | **Nothing moves, except the fitted hat and cape** |
 
+## 4. The tall Slime hats
+**[Before and after](slime-hats/before-after.jpg).** With the iPad sideways, the upper edge of the scene on My Crawler cut off the tip of three hats of the Slime: Thinking Cap, Pirate Hat and Viking helmet. Kyle ordered the correction on December 27.
+
+The rule stands in `src/app/crawler/cinematic.css`. It works only in landscape and only while a Slime wears one of these hats: the scene gets 40 pixels of room above the character (Viking helmet: 16). Room that is there already is used first.
+
+**More than the 30 pixels of the first trial,** because that trial measured a character that stands still. On the page it floats up and down by 6 pixels, and 30 would still have cut 1 to 2 pixels at the top. The Viking helmet of the Slime girl is included for the same reason.
+
+@@HATS@@
+
+<a id="narrow-windows"></a>
+## 5. Found, not corrected: narrow windows
+In windows **up to 700 pixels wide**, My Crawler puts the character below the text and buttons. The picture of a fitted piece is larger than the piece itself, and its transparent part lies over the three buttons above the character.
+
+| Window | What happens with any fitted hat or cape |
+|---|---|
+| Every iPad at full size, upright and sideways | **Nothing is covered.** Checked at 10 sizes |
+| 375, 507 and 678 pixels wide (iPad Split View, phones) | "Customize" cannot be tapped. "Race, class and look" and "Allocate Stat Points" are covered partly or completely. The Slime's tall hats also cover them visibly |
+| A character without fitted pieces | Nothing is covered |
+
+**Nobody is affected today,** because no fitted piece is in the game. It has to be solved before step B is released. One line does it: `.cst .cst-item { pointer-events: none; }`. It was tried on the open page, and the button worked again. The visible overlap of about 45 pixels would need a little more room as well. Neither is built in: Kyle's order covered the landscape correction only.
+
 ## How to repeat it
 ```bash
-python scripts/premium/preview-copy.py <new folder> --with-waiting     # throwaway copy, the project is not changed
+python scripts/premium/preview-copy.py <new folder>                    # throwaway copy, the project is not changed
 node scripts/premium/combined-boards.cjs <copy> <output>               # the boards; add "selftest" or "blind" to test the check
 python scripts/premium/combination-check.py <copy>                     # 117 combinations, pixel by pixel
 node scripts/premium/stage-rule-check.cjs                              # the CSS rule, 288 views
 ```
-The student pages need the copy built (`npm run build`), the fictional students (`scripts/qa/seed-student-looks.ts`) and a local server. Then: `scripts/qa/student-looks-browser.mjs`, `scripts/qa/stage-rule-pages.mjs`, `scripts/qa/hero-room.mjs`, `scripts/qa/art-load.mjs`.
+The student pages need the copy built (`npm run build`), the fictional students (`scripts/qa/seed-student-looks.ts`) and a local server. Then: `scripts/qa/student-looks-browser.mjs`, `scripts/qa/stage-rule-pages.mjs`, `scripts/qa/hat-check.mjs` (needs `seed-hats.ts`), `scripts/qa/art-load.mjs`.

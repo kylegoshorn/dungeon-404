@@ -1,4 +1,4 @@
-"""Two corrected fitted paintings for the final yes or no: original character, the version before, the corrected version. Built from the files the game would load.
+"""Two corrected fitted paintings: original character, the version before, the corrected version. Built from the files the game would load.
 Usage: python scripts/premium/correction-board.py <out.jpg>"""
 import importlib.util, json, os, sys
 from PIL import Image, ImageDraw
@@ -11,9 +11,9 @@ def built(folder, p, item):
         if os.path.exists(os.path.join(a, f + '.webp')): im.alpha_composite(Image.open(os.path.join(a, f + '.webp')).convert('RGBA'), at)
     return im
 def main():
-    C = 620; S = Image.new('RGB', (3 * (C + 16) + 16, 90 + 2 * (2 * (C + 14) + 100)), (30, 24, 46)); d = ImageDraw.Draw(S); d.text((20, 18), 'Two corrected paintings, waiting for Kyle', font=bb.font(32, True), fill=bb.INK); st = json.load(open(os.path.join(W, 'status.json')))
+    C = 620; S = Image.new('RGB', (3 * (C + 16) + 16, 90 + 2 * (2 * (C + 14) + 100)), (30, 24, 46)); d = ImageDraw.Draw(S); d.text((20, 18), 'Two corrected paintings, approved by Kyle on December 27, 2026', font=bb.font(32, True), fill=bb.INK); st = json.load(open(os.path.join(W, 'status.json')))
     for r, (p, item, old, title, what, near, full, was) in enumerate(ROWS):
-        y = 90 + r * (2 * (C + 14) + 100); n = f'{p}__{item}'; o = Image.new('RGBA', (1024, 1024)); o.alpha_composite(Image.open(os.path.join(ROOT, f'public/art/crawl/{p}.webp')).convert('RGBA'), (128, 224)); assert st[n]['status'] == 'validated'
+        y = 90 + r * (2 * (C + 14) + 100); n = f'{p}__{item}'; o = Image.new('RGBA', (1024, 1024)); o.alpha_composite(Image.open(os.path.join(ROOT, f'public/art/crawl/{p}.webp')).convert('RGBA'), (128, 224)); assert st[n]['status'] == 'approved'
         d.text((20, y), title, font=bb.font(26, True), fill=bb.INK); d.text((20, y + 34), what, font=bb.font(19), fill=bb.SOFT)
         for i, (label, im) in enumerate((('The original character', o), (was, built(os.path.join(W, 'backups', n, old), p, item)), ('Corrected', built(os.path.join(W, 'staging', n), p, item)))):
             x = 16 + i * (C + 16); S.paste(bb.on(im, bb.DARK).crop(near).resize((C, C), Image.LANCZOS), (x, y + 68)); S.paste(bb.on(im, bb.DARK).crop(full).resize((C, C), Image.LANCZOS), (x, y + 68 + C + 10)); d.rectangle((x, y + 68, x + 24 + d.textlength(label, font=bb.font(18, True)), y + 98), fill=(30, 24, 46)); d.text((x + 10, y + 72), label, font=bb.font(18, True), fill=bb.INK)

@@ -9,11 +9,18 @@ Every file that a step adds or replaces is listed with its SHA-256 before and af
 |---|---|---|---:|---|
 | **C. Portraits and auras** | 2 clean portraits, 5 lighter auras | 9 replaced | 0.7 MB, **0.5 MB less than today** | Ready, all approved |
 | **A. Collectibles** | 21 repaints, 17 cut closer | 55 replaced, 19 new small copies, 1 list | 3.1 MB | Ready, all approved |
-| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.1 MB | 38 approved, **2 wait for Kyle** |
+| **B. Fitted hats and capes** | 40 pieces for 11 characters | 160 new pictures, 1 list | 3.1 MB | All approved. **Correct the narrow windows first,** see below |
 | **D. Wide backgrounds** | 12 pictures | 12 new | 1.4 MB | Approved, but the game cannot show them. Needs a separate order |
 | **E. Seasons** | 30 paintings, 5 wide scenes | 30 replaced, 35 new | 4.3 MB | Approved as pictures. All seasons stay hidden |
 
 **Recommended order: C, A, B.** C is the smallest and makes pages lighter. A changes only pictures that students already know. B is the visible step and comes last. D and E wait.
+
+## Three kinds of approval
+| | Pictures | What is allowed |
+|---|---:|---|
+| Approved as a design | 132 | Nothing by itself |
+| Ready for a controlled integration | 85: steps C, A and B | Only after a separate yes for each step |
+| Not ready for the game | 47: steps D and E | Separate future work, each with its own order |
 
 ## What no step touches
 | Protected | How it is checked |
@@ -49,6 +56,19 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 
 **To take a step back:** `git revert <that commit>`, then a new release. No student loses anything, because owned items are stored by id, not by picture. Until then, Teacher > Collections > Character scene **off** hides fitted equipment at once, with no new release.
 
+<a id="on-a-real-ipad"></a>
+## On a real iPad, before any release
+**Nobody has done this yet. No computer check replaces it.** With a test student, on one classroom iPad:
+
+| Step | Look at |
+|---|---|
+| C | A Frogfolk girl and a Lizardfolk girl: no haze behind the head. The five auras, if they are switched on |
+| A | Collection, scrolled to the end: sharp pictures, no stutter. Inventory: the companion beside the character |
+| B | My Crawler and Inventory with hat and cape. Change the hat ten times. Turn the iPad each time |
+| B | A Slime with the Thinking Cap, iPad sideways: the tip is whole while the character floats |
+| B | Split View, half and one third: every button on My Crawler can be tapped |
+| All | Reduce Motion on: nothing moves. Weak Wi-Fi: no empty character |
+
 ## Things to know before each step
 **A. Collectibles**
 - **Do not run `scripts/premium/thumbs.py` afterwards as it is.** It makes small copies only from 700 pixels up (448 for companions). The 17 pictures cut closer are 411 to 679 pixels, so it would delete their small copies. `integrate-collectibles.py` makes each copy by itself and does not have this problem.
@@ -56,8 +76,9 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 - Six companions look bigger beside the character, because the empty edge is gone: Slimothy (1.9 times), Zorp (1.6), Sir Sleeps-a-Lot (1.5), Gerald (1.35), Quackmire (1.2), Unit 0.9 (1.1). They stay inside the card and cover nothing important. [Now](combined/companions-closer-today.jpg) and [then](combined/companions-closer.jpg).
 
 **B. Fitted equipment**
-- It needs the one CSS rule that is already on this branch ([evidence](ACCEPTANCE.md#the-one-css-rule)).
-- **The tip of three slime hats is cut off on My Crawler, only with the iPad sideways:** the Thinking Cap and the Pirate Hat by up to 25 pixels, the Viking helmet by 3. Upright and in the Inventory, all hats are whole. One line in the student page would solve it: `@media (orientation: landscape) { .cx-hero { padding-top: 30px } }`. It was tried on the open page at 12 iPad sizes: no hat is cut off any more. **It is not built in,** because it changes a classroom page. Kyle decides.
+- It needs the CSS rule that keeps worn pieces at their size ([evidence](ACCEPTANCE.md#the-one-css-rule)).
+- It also needs the second CSS rule, for the Slime's three tall hats ([evidence](ACCEPTANCE.md#4-the-tall-slime-hats)). Both rules are on this branch, and both do nothing as long as no fitted piece is in the game.
+- **Before the release of step B: buttons in narrow windows.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler. One line solves it, but it is not built in and needs Kyle's yes ([details](ACCEPTANCE.md#narrow-windows)).
 - Hats exist for four characters (Human, Robot, Raccoonfolk, Slime). Everyone else sees the round badge, as today.
 - If a picture does not load, the whole original portrait and the badge come back.
 

@@ -1,41 +1,46 @@
-# Artwork marathon — handoff (December 27, 2026)
+# Artwork marathon — handoff and freeze (December 27, 2026)
 
-Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Artwork and presentation only. Not merged, not deployed, no migration, no season switched on, no credits spent. The January 5 launch does not depend on it.**
+**Artwork development is frozen.** Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Not merged, not deployed, no migration, no season switched on, no credits spent. Nothing is in the game. The January 5 launch does not depend on it.**
 
-**State: all artwork is painted, 130 pictures are approved by Kyle, 2 corrected ones wait.** An approval is about the picture only. **Nothing is in the game.**
+## What is what
+| | Number | State |
+|---|---:|---|
+| **Approved as designs by Kyle** | **132** | All of them. An approval is about the picture only |
+| Ready for a controlled integration | 85 | Steps C (7 portraits and auras), A (38 collectibles), B (40 fitted pieces). Each step needs its own yes |
+| Optional wide backgrounds, step D | 12 | The game cannot show them. A page change comes first, as an order of its own |
+| Hidden season artwork, step E | 35 | No season is switched on. Real season items would change loot odds, so they need their own decision |
 
-**Kyle decides now:**
-1. The corrected Pirate Hat of the Robot boy (antenna whole, in front of the brim).
-2. The corrected Viking helmet of the Slime boy (no strip of the old cap). The version approved on December 26 is kept in `art-production/backups`.
+**Order, when Kyle asks for it: C, then A, then B.** Each is one commit and can be taken back alone. D and E are separate future work.
 
-**Then, only when Kyle asks for it:** the steps of the integration plan. Recommended order: C (portraits, auras), A (collectibles), B (fitted hats and capes). Each is one commit and can be taken back alone.
+## Still open
+1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/INTEGRATION_PLAN.md`, section "On a real iPad, before any release".
+2. **Before step B: buttons in narrow windows.** In Split View and on phones, a fitted piece covers "Customize" and its neighbors on My Crawler. One line solves it, but it was not part of the order, so it is not built in. Kyle decides.
 
+## Tests
+@@HANDOFFTESTS@@
+
+## Changes to the website: two CSS rules
+| Rule | Why | Today |
+|---|---|---|
+| `src/components/character-stage.css`: worn pieces keep their size | Without it, hats and capes sit in the wrong place | No effect, nothing fitted is in the game |
+| `src/app/crawler/cinematic.css`: room above the Slime's three tall hats, only in landscape | The scene cut off the tip | No effect, for the same reason |
+
+On 57 student and teacher pages, neither rule moves anything else.
+
+## Where to look
 | What | Where |
 |---|---|
-| **Results and open decisions** | `docs/art-marathon/REPORT.md` |
-| **Combined equipment, real student pages, CSS rule** | `docs/art-marathon/ACCEPTANCE.md` |
-| **Performance** | `docs/art-marathon/PERFORMANCE.md` |
+| **Results** | `docs/art-marathon/REPORT.md` |
+| **Combined equipment, student pages, both CSS rules, narrow windows** | `docs/art-marathon/ACCEPTANCE.md` |
 | **Integration plan, not carried out** | `docs/art-marathon/INTEGRATION_PLAN.md`, every file in `art-production/integration-plan.json` |
-| The two corrections, before and after | `docs/art-marathon/corrections/final-two.jpg` |
+| Performance | `docs/art-marathon/PERFORMANCE.md` |
 | All artwork with its state | `docs/art-production/INVENTORY.md` |
 | Numbers and SHA-256 of the paintings | `docs/art-production/VALIDATION_REPORT.md` |
 | Independent review | `docs/art-marathon/GEMINI_REVIEW_PACKAGE.md` |
-| Decide with buttons, on the Mac | `npm run art:center`, tab "Review boards" (`docs/art-production/ART_CENTER.md`) |
-| How the paintings are made | `scripts/premium/paint/README.md` |
+| Earlier versions of the two corrected paintings | `art-production/backups` |
+| How the paintings are made, if it ever goes on | `scripts/premium/paint/README.md` |
 
-**One change to the website itself:** a CSS rule in `src/components/character-stage.css`. Without it, painted hats and capes would sit in the wrong place on the student pages. On 28 student pages and 29 teacher pages nothing else moves.
-
-**Tests, December 27:** 734 with real PostgreSQL: 703 pass, 1 failed, 22 skipped, 8 to-do (six of them need a physical iPad). The failed one measures sign-in speed and ran while other checks used the same computer. Repeated alone three times, it passes. TypeScript, lint, production build and all 34 artwork tests are clean. Details: `docs/art-marathon/REPORT.md`, section "Tests".
-
-**Known, and not changed, because it would touch a classroom page:**
-- With the iPad sideways, My Crawler cuts off the tip of three slime hats (up to 25 pixels). One line of page spacing solves it. Kyle decides.
-- Leaderboards have no portraits, so there is nothing to replace there.
-
-**Saved now:** the 12 wide backgrounds and the earlier versions of the two corrected pictures were hidden by `.gitignore` and existed only on the working computer. They are on the branch since December 27.
-
-**After every import:** `python3 scripts/premium/inventory.py` and `python3 scripts/premium/validation-report.py` write the lists again. The second one also compares every prepared file with its stored checksum.
-
-**Good to know:** the image model needs about 12 GB of memory. Do not run it together with Blender or the test suite.
+Leaderboards have no portraits, so there is nothing to replace there.
 
 ---
 

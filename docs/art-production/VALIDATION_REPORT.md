@@ -1,7 +1,7 @@
 # Asset validation report
 <!-- Written by scripts/premium/validation-report.py. Run it again after each import. -->
 
-**87 genuine paintings passed the importer.** 85 are approved by Kyle, 2 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
+**87 genuine paintings passed the importer.** 87 are approved by Kyle, 0 wait for Kyle, 0 are in the game. No limit of the importer was loosened.
 
 **Files:** 321 prepared files compared with the checksums that the importer stored: all match.
 
@@ -14,7 +14,7 @@
 | Viking Helmet of Indoor Voice, human boy | PASS | Approved by Kyle | `574665e67040ceaa4c5d17d3e60943904b7ba360a8eb23fb87b70d95d8ac5193` |
 | Viking Helmet of Indoor Voice, robot boy | PASS | Approved by Kyle | `94be6ef4633572a876026665c1fab1de1d31d8911d812f487183c0a59dd86b7d` |
 | Viking Helmet of Indoor Voice, raccoonfolk boy | PASS | Approved by Kyle | `a7540dbfed813c667d07920fcec9042c5b928258e680ab467a1c0fbdab4e52f0` |
-| Viking Helmet of Indoor Voice, slime boy | PASS | Waiting for Kyle | `22a6b546142448fd8eab1de5af4ddf0939b72e34b98f11e348366ce73166854b` |
+| Viking Helmet of Indoor Voice, slime boy | PASS | Approved by Kyle | `22a6b546142448fd8eab1de5af4ddf0939b72e34b98f11e348366ce73166854b` |
 | Crown of Temporary Royalty, human boy | PASS | Approved by Kyle | `9d2481aedd586fb5e3105d23123efcd8e0e0048e62ca88c7c542da71cc716fd4` |
 | Crown of Temporary Royalty, robot boy | PASS | Approved by Kyle | `8fe6eaec334846cb4b7fb200b96dd7316cf7a5ddda80aa210cd80e6547421df8` |
 | Crown of Temporary Royalty, raccoonfolk boy | PASS | Approved by Kyle | `72377d469cc48a1affb1e778679804506822cf12671040e6cf81e4296a3bae99` |
@@ -24,7 +24,7 @@
 | Wizard Hat of Questionable Origin, raccoonfolk boy | PASS | Approved by Kyle | `cfa27881d033824b789fb454913869f0c0629b8dd9e725353336bf1320c3517b` |
 | Wizard Hat of Questionable Origin, slime boy | PASS | Approved by Kyle | `7dbe31ef7a58849d8b1bfa382ead2efca172e182ce526b47befd901cd952236d` |
 | Pirate Hat of Fully Legal Sailing, human boy | PASS | Approved by Kyle | `f3198ef42c15972114e6579c6483724ad09b3c6e81ab0a2603ca5ed9a872437f` |
-| Pirate Hat of Fully Legal Sailing, robot boy | PASS | Waiting for Kyle | `83c3d0efbeeefcaff3a72c383fa7b7f39c732de8b8a976a8795d2ac9de74a024` |
+| Pirate Hat of Fully Legal Sailing, robot boy | PASS | Approved by Kyle | `83c3d0efbeeefcaff3a72c383fa7b7f39c732de8b8a976a8795d2ac9de74a024` |
 | Pirate Hat of Fully Legal Sailing, raccoonfolk boy | PASS | Approved by Kyle | `17015b5764a4ca89d3d6ae30a718e8c66275c5669b3b443659b312b2f7018f2a` |
 | Pirate Hat of Fully Legal Sailing, slime boy | PASS | Approved by Kyle | `a5e03ead023c09c798f9b7d844a8aab1c65d86d105de8e8c7d52cf3809a2547e` |
 | Top Hat of Corporate Formality, human boy | PASS | Approved by Kyle | `115f7fd3e304b26acd58122a6ef8bbdd99f2a271161123d88eea152d4369000a` |

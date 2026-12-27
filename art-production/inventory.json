@@ -2,8 +2,8 @@
  "about": "Written by scripts/premium/inventory.py",
  "counts": {
   "Fitted paintings": {
-   "approved": 38,
-   "pending": 2,
+   "approved": 40,
+   "pending": 0,
    "rejected": 0,
    "unfinished": 0
   },
@@ -44,8 +44,8 @@
    "unfinished": 0
   },
   "All": {
-   "approved": 130,
-   "pending": 2,
+   "approved": 132,
+   "pending": 0,
    "rejected": 0,
    "unfinished": 22
   }
@@ -121,7 +121,7 @@
    "group": "Fitted paintings",
    "id": "race-slime-boy__item-viking-helmet-of-indoor-voice",
    "what": "Viking Helmet of Indoor Voice, slime boy",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
@@ -449,7 +449,7 @@
    "group": "Fitted paintings",
    "id": "race-robot-boy__item-pirate-hat-of-legal-sailing",
    "what": "Pirate Hat of Fully Legal Sailing, robot boy",
-   "state": "pending",
+   "state": "approved",
    "kind": "Genuine painting",
    "warnings": [],
    "files": [
