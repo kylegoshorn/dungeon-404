@@ -4,7 +4,7 @@
 // CONFIRMED by Kyle: the XP rules, and that grade 6 has larger point values, grade 7 more projects, grade 8 more exit tickets.
 // ASSUMED: every number of points, how many exit tickets there are, and that a finished lesson without such a word is one assignment.
 import { adventureWeeks, type QuarterCalendar } from './weeks.ts'
-import type { Grade } from '../achievements/rules.ts'
+import type { Grade } from '../../../src/lib/achievements/rules.ts'
 import type { Kind, Opportunity } from './available.ts'
 
 export const Q3: QuarterCalendar = { start: '2027-01-05', end: '2027-03-10', closed: ['2027-01-18', '2027-02-03', '2027-02-15'] }

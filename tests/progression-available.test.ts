@@ -1,8 +1,8 @@
 // PROGRESSION PLANNING · available XP, goals and the class battle without a database.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bellWeek, bookings, progress, RULES, typingMinutes, weeklyGoal, xpFor, xpView, type Kind, type Opportunity, type Result, type Results } from './available.ts'
-import { battle, classStrength, PROPOSED, victoryKey, type Member } from './boss.ts'
+import { bellWeek, bookings, progress, RULES, typingMinutes, weeklyGoal, xpFor, xpView, type Kind, type Opportunity, type Result, type Results } from './prepared/progression/available.ts'
+import { battle, classStrength, PROPOSED, victoryKey, type Member } from './prepared/progression/boss.ts'
 
 const op = (id: string, kind: Kind, week: number, max: number, more: Partial<Opportunity> = {}): Opportunity => ({ id, kind, week, max, ...more })
 const got = (points: number): Result => ({ status: 'graded', points }), PENDING: Result = { status: 'pending' }, EXCUSED: Result = { status: 'excused' }

@@ -1,11 +1,11 @@
 // PROGRESSION PLANNING · executable specification of the automatic adventure weeks. NOT part of the application: nothing in
-// src/ imports this folder, and `npm test` does not run it. Pure functions: calendar and date in, week out. The week is always
-// calculated from the calendar, never counted up by a job, so a missed or repeated run cannot move the adventure.
-import { addDays, isWeekend, validDay, weekday } from '../../../src/lib/calendar/academic-model.ts'
+// src/ imports this folder. The calendar weeks and the three worlds are already used by the automatic achievements and live in
+// src/lib/achievements/weeks.ts; what is left here (states, events, overrides) waits for the sprint that opens weeks by itself.
+import { addDays, validDay } from '../../../src/lib/calendar/academic-model.ts'
+import { adventureWeeks, mondayOf, WORLD_NAMES, worldPlan, type AdventureWeek, type QuarterCalendar, type WorldPlan } from '../../../src/lib/achievements/weeks.ts'
+export { adventureWeeks, mondayOf, WORLD_NAMES, worldPlan }
+export type { AdventureWeek, QuarterCalendar, WorldPlan }
 
-/** `closed` = holidays, breaks and closures (any weekday without class). Weekends never count. */
-export type QuarterCalendar = { start: string; end: string; closed: string[] }
-export type AdventureWeek = { number: number; /** first day it is shown: a Monday, or the quarter's first day */ opens: string; days: string[] }
 /**
  * hold: stay in this week. set: show another week that exists in the calendar. Both end by themselves after `until`
  * (a school date), so a forgotten override never stops the adventure. The calendar itself is not changed.
@@ -17,20 +17,6 @@ export type AdventureState = {
   /** no class day in this calendar week: the adventure rests, nothing advances */ resting: boolean
   next: { number: number; opens: string } | null
   overridden: boolean
-}
-
-export const mondayOf = (day: string) => addDays(day, -((weekday(day) + 6) % 7))
-
-/** One adventure week per calendar week that has at least one class day. Weeks without class days are not numbered. */
-export function adventureWeeks(q: QuarterCalendar): AdventureWeek[] {
-  if (!validDay(q.start) || !validDay(q.end) || q.start > q.end) throw Error('Choose a valid quarter')
-  if (q.closed.some(d => !validDay(d))) throw Error('Choose valid closed days')
-  const closed = new Set(q.closed), weeks: AdventureWeek[] = []
-  for (let monday = mondayOf(q.start); monday <= q.end; monday = addDays(monday, 7)) {
-    const days = [0, 1, 2, 3, 4].map(n => addDays(monday, n)).filter(d => d >= q.start && d <= q.end && !closed.has(d) && !isWeekend(d))
-    if (days.length) weeks.push({ number: weeks.length + 1, opens: monday < q.start ? q.start : monday, days })
-  }
-  return weeks
 }
 
 /** `opened` = the highest week that was ever opened for this class. A later calendar correction never takes a week back. */
@@ -83,24 +69,4 @@ export function previewOverride(q: QuarterCalendar, today: string, opened: numbe
 }
 
 // ---------------------------------------------------------------- worlds
-export const WORLD_NAMES = ['Boot Sector', 'Code Caverns', 'Nexus Heights'] as const
-export type WorldPlan = { module: 1 | 2 | 3; name: string; weeks: number[]; bossWeek: number; /** existing scenes 1 to 9, reused */ scenes: number[] }
-/**
- * The three worlds over any number of weeks. With `bossDays` (the class's own Boss Battle days from its pacing guide) a world ends
- * in the week of its boss day. Without them the weeks are split evenly and the last world takes the extra weeks.
- */
-export function worldPlan(weeks: AdventureWeek[], bossDays: (string | null)[] = []): WorldPlan[] {
-  const n = weeks.length, third = Math.max(1, Math.round(n / 3))
-  const weekOf = (d: string | null | undefined) => (d ? weeks.find(w => w.days.includes(d))?.number ?? 0 : 0)
-  const wished = [weekOf(bossDays[0]) || Math.min(third, n), weekOf(bossDays[1]) || Math.min(2 * third, n), n]
-  const usable = wished[0] >= 1 && wished[1] > wished[0] && wished[1] < n
-  const ends = usable ? wished : n >= 3 ? [Math.min(third, n - 2), Math.min(2 * third, n - 1), n] : [n]
-  let from = 1
-  return ends.map((end, i) => {
-    const list = Array.from({ length: end - from + 1 }, (_, k) => from + k); from = end + 1
-    // Each world has three painted scenes. More weeks repeat the middle one, fewer skip it; the last week is always the boss scene.
-    const scenes = list.map((_, k) => 3 * i + (k === list.length - 1 ? 3 : Math.min(2, k + 1)))
-    return { module: (i + 1) as 1 | 2 | 3, name: WORLD_NAMES[i], weeks: list, bossWeek: end, scenes }
-  })
-}
 export const worldOf = (plan: WorldPlan[], week: number) => plan.find(w => w.weeks.includes(week)) ?? plan[plan.length - 1]

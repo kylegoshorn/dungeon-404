@@ -3,6 +3,7 @@
 
 import { DEFAULT_PREMIUM, normalizePremium, type PremiumFlags } from '../premium/flags.ts'
 import { normalizeCollections, type SeasonState } from '../collections/seasonal.ts'
+import { normalizeAchievements, OFF, type AchievementSettings } from '../achievements/settings.ts'
 
 export type GameConfig = {
   levelThresholds: number[]
@@ -32,6 +33,8 @@ export type GameConfig = {
   premium: PremiumFlags
   /** Release state of the themed expansions (lib/collections/seasonal.ts). Every one starts hidden. */
   collections: Record<string, SeasonState>
+  /** Automatic achievements (lib/achievements). Everything starts off. Changed only by lib/achievements/control.ts. */
+  achievements: AchievementSettings
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -73,6 +76,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   ],
   premium: DEFAULT_PREMIUM,
   collections: normalizeCollections(null),
+  achievements: OFF,
   broadcastSuggestions: false, // Broadcast Room: optional, moderated student song suggestions
   xpReasons: ['Bell work', 'Participation', 'Typing practice', 'Helping a classmate', 'Focused work', 'Great question', 'Mini-challenge', 'Project milestone'],
 }
@@ -125,6 +129,7 @@ export function normalizeConfig(raw: unknown): GameConfig {
     broadcastSuggestions: r.broadcastSuggestions === true,
     premium: normalizePremium(r.premium),
     collections: normalizeCollections(r.collections),
+    achievements: normalizeAchievements(r.achievements),
     xpReasons: Array.isArray(r.xpReasons) && r.xpReasons.every(s => typeof s === 'string') ? r.xpReasons.slice(0, 20) : d.xpReasons,
   }
 }

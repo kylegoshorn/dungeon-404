@@ -1,11 +1,16 @@
-// SPRINT 1 PREPARATION · a small fictional class and quarter for the achievement tests. No real person, class or answer.
-import { freshDb } from '../../helpers.ts'
-import { startSeason } from '../../../src/lib/season/rollover.ts'
-import { awardXp, setObjectiveStatus } from '../../../src/lib/game/engine.ts'
-import { generateWeeks } from '../../../src/lib/season/calendar.ts'
-import type { SessionUser } from '../../../src/lib/auth.ts'
-import { Q3, WEEKS as LIST } from '../progression/curriculum.ts'
-import type { Grade } from './rules.ts'
+// A small fictional class and quarter for the achievement tests. No real person, class or answer.
+import { freshDb } from './helpers.ts'
+import { startSeason } from '../src/lib/season/rollover.ts'
+import { awardXp } from '../src/lib/game/engine.ts'
+import { generateWeeks } from '../src/lib/season/calendar.ts'
+import type { SessionUser } from '../src/lib/auth.ts'
+import { Q3, WEEKS as LIST } from './prepared/progression/curriculum.ts'
+import type { Grade } from '../src/lib/achievements/rules.ts'
+import { mondayOf } from '../src/lib/achievements/weeks.ts'
+import { SWITCHES } from '../src/lib/achievements/texts.ts'
+import { readSeasons, TYPING_CONFIRM } from '../src/lib/achievements/evidence.ts'
+import { classContext, lockedSettings, settleClass, startApprovedQuarter, writeSettings } from '../src/lib/achievements/engine.ts'
+import { setSwitches } from '../src/lib/achievements/control.ts'
 
 /** The documented January quarter: 44 class days in ten calendar weeks, some of them shortened. */
 export const HOLIDAYS = Q3.closed, START = Q3.start, END = Q3.end
@@ -19,7 +24,6 @@ export async function world(grade: Grade = '8th', size = 3) {
   const [admin] = await db.query("select id, role, username, display_name from app_users where role = 'admin' limit 1")
   const [cls] = await db.query('select teacher_id from classrooms where campaign_grade = $1 limit 1', [grade])
   const teacher = { id: cls.teacher_id as string, role: 'teacher' } as SessionUser
-  await db.query("update content set status = 'published', published_at = now() where id like 'ach-bell-%'")
   const [room] = await db.query("insert into classrooms(name, grade, period, campaign_grade, teacher_id) values ('Fictional class',$1,'9',$1,$2) returning id", [grade, teacher.id])
   const students: string[] = []
   const enroll = async (date: string) => {
@@ -33,11 +37,6 @@ export async function world(grade: Grade = '8th', size = 3) {
     const { id } = await db.tx(q => startSeason(q, admin as never, { name, theme: 'Fictional', startsOn: start, endsOn: end, copyObjectives, carryXp: false }))
     await db.query('update seasons set created_at = $2 where id = $1', [id, at(start, '06:00')])
     if (start === START) await db.query('insert into season_calendars(season_id, grade, config, updated_by) values ($1,$2,$3::jsonb,$4)', [id, grade, JSON.stringify({ holidays: HOLIDAYS, weeks: generateWeeks(START, HOLIDAYS) }), teacher.id])
-    // One weekly typing goal for every week with class. In the build this happens by itself when a week opens.
-    if (grade === '6th' && start === START) {
-      await db.query("delete from objectives where season_id = $1 and grade = '6th' and category = 'Typing practice'", [id])
-      for (const i of WEEKS.keys()) await db.query("insert into objectives(season_id, grade, floor_number, title, category) values ($1,'6th',$2,'Weekly typing','Typing practice')", [id, i + 1])
-    }
     return id
   }
   await db.query("update seasons set created_at = '2026-08-01' where status in ('active','archived')") // the seeded demo quarters are older
@@ -55,7 +54,7 @@ export async function world(grade: Grade = '8th', size = 3) {
       return e.id as string
     },
     /** One Bell Work day. */
-    async bell(date: string, who: Record<string, { answer?: Answer; attendance?: string; disposition?: string; technical?: boolean; makeup?: boolean }>, season_ = season) {
+    async bell(date: string, who: Record<string, { answer?: Answer; text?: string; attendance?: string; disposition?: string; technical?: boolean; makeup?: boolean }>, season_ = season) {
       const [s] = await db.query(`insert into bell_sessions(classroom_id, season_id, instructional_date, snapshot, opens_at, deadline, closes_at, created_by) values ($1,$2,$3,'{}',$4,$5,$6,$7) returning id`,
         [room.id, season_, date, at(date, '13:00'), at(date, '13:10'), at(date, '14:00'), teacher.id])
       for (const [id, x] of Object.entries(who)) {
@@ -65,7 +64,7 @@ export async function world(grade: Grade = '8th', size = 3) {
           await db.query('update bell_roster set makeup_id = $3 where session_id = $1 and student_id = $2', [s.id, id, m.id])
         }
         if (x.answer) {
-          const [r] = await db.query(`insert into bell_responses(session_id, student_id, original_response, response, submitted_at, deadline, status) values ($1,$2,'Fictional answer','Fictional answer',$3,$4,$5) returning id`, [s.id, id, at(date, '13:05'), at(date, '13:10'), x.answer])
+          const [r] = await db.query(`insert into bell_responses(session_id, student_id, original_response, response, submitted_at, deadline, status) values ($1,$2,$6,$6,$3,$4,$5) returning id`, [s.id, id, at(date, '13:05'), at(date, '13:10'), x.answer, x.text ?? 'Fictional answer'])
           await db.query(`insert into bell_response_revisions(response_id, revision, response, submitted_at, deadline, status) values ($1,1,'Fictional answer',$2,$3,$4)`, [r.id, at(date, '13:05'), at(date, '13:10'), x.answer])
         }
         if (x.attendance) await db.query('insert into bell_attendance(session_id, student_id, status, updated_by) values ($1,$2,$3,$4)', [s.id, id, x.attendance, teacher.id])
@@ -86,12 +85,19 @@ export async function world(grade: Grade = '8th', size = 3) {
       }
       return set
     },
-    /** The weekly typing of grade 6, recorded by the teacher on the last day of the week or on `on`. */
-    async typing(week: number, who: string[], status: 'complete' | 'excused' | 'clear' = 'complete', on = WEEKS[week - 1].at(-1)!) {
-      const [o] = await db.query("select id from objectives where season_id = $1 and grade = '6th' and category = 'Typing practice' and floor_number = $2", [season, week])
-      await db.tx(q => setObjectiveStatus(q, o.id, who, status, teacher.id))
-      await db.query('update objective_progress set verified_at = $3 where objective_id = $1 and student_id = any($2::uuid[])', [o.id, who, at(on)])
+    /** The teacher's weekly typing confirmation, recorded on the last day of the week or on `on`. */
+    async typing(week: number, who: Record<string, 'complete' | 'missed' | 'excused'> | string[], on = WEEKS[week - 1].at(-1)!) {
+      const list = Array.isArray(who) ? Object.fromEntries(who.map(s => [s, 'complete'])) : who
+      await db.query("insert into audit_log(actor_id, action, entity_type, entity_id, metadata, created_at) values ($1,$2,'classroom',$3,$4::jsonb,$5)", [teacher.id, TYPING_CONFIRM, room.id, JSON.stringify({ season, week: mondayOf(WEEKS[week - 1][0]), students: list }), at(on)])
     },
+    /** Switches badges on the way the teacher's page does it. `quarterly` also starts the badges of this quarter, approved before it began. */
+    async on(badges: readonly string[] = SWITCHES, quarterly = false) {
+      await db.tx(q => setSwitches(q, admin as never, { on: true, badges: Object.fromEntries(badges.map(b => [b, true])) }))
+      if (quarterly) { await db.tx(async q => writeSettings(q, { ...await lockedSettings(q, 'update'), next: { at: '2026-12-20T12:00:00.000Z', by: null } })); await db.tx(startApprovedQuarter) }
+    },
+    async context(through: string, season_ = season, today = through) { return (await classContext(db, room.id, (await readSeasons(db)).find(s => s.id === season_)!, { through, today }))! },
+    /** The run of one day. */
+    async run(through: string, season_ = season, beforeAward?: () => Promise<void>) { return settleClass(db, await w.context(through, season_), { beforeAward }) },
     async attend(date: string, who: Record<string, string>) {
       for (const [id, status] of Object.entries(who)) await db.query(`insert into classroom_non_bell_attendance(classroom_id, instructional_date, student_id, status, updated_by) values ($1,$2,$3,$4,$5)
         on conflict (classroom_id, instructional_date, student_id) do update set status = excluded.status`, [room.id, date, id, status, teacher.id])

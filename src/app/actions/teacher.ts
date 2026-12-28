@@ -388,8 +388,10 @@ export async function classroomSettingAction(classroomId: string, field: 'rankin
 
 export async function saveConfigAction(patch: Record<string, unknown>) {
   return run(async (q, user) => {
+    await q.query('select 1 from settings where id = 1 for update')
     const current = await getConfig(q)
-    const merged = normalizeConfig({ ...current, ...patch, ai: { ...current.ai, ...((patch.ai as object) ?? {}) }, premium: { ...current.premium, ...((patch.premium as object) ?? {}) }, collections: { ...current.collections, ...((patch.collections as object) ?? {}) } })
+    // The automatic achievements have their own page, checks and history (lib/achievements/control.ts). Nothing here changes them.
+    const merged = normalizeConfig({ ...current, ...patch, achievements: current.achievements, ai: { ...current.ai, ...((patch.ai as object) ?? {}) }, premium: { ...current.premium, ...((patch.premium as object) ?? {}) }, collections: { ...current.collections, ...((patch.collections as object) ?? {}) } })
     const [{ n }] = await q.query<{ n: number }>(`select count(*)::int as n from content where kind = 'box' and id = any(array(select jsonb_array_elements_text($1::jsonb)))`, [j([merged.levelBox, ...Object.values(merged.milestoneBoxes), ...Object.values(merged.keycards).map(k => k.box)])])
     if (n < new Set([merged.levelBox, ...Object.values(merged.milestoneBoxes), ...Object.values(merged.keycards).map(k => k.box)]).size) throw new GameError('Unknown box in settings')
     // A collection opens only when it has finished, published items; an empty release would be a broken page for students.

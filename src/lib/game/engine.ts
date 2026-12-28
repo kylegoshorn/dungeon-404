@@ -12,6 +12,7 @@ import { randomInt } from 'node:crypto'
 import type { Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
 import { normalizeConfig, levelFromXp, type GameConfig } from './config.ts'
+import { managed } from '../achievements/settings.ts'
 import { worldForFloor } from '../worlds.ts'
 import { bellRecognition, type BellKey } from '../bell-work/recognition.ts'
 import { LINES, SIGNOFFS, OPENERS, COMBO_TEMPLATES, fill, pick, type Trigger as AnnounceTrigger } from '../content/announcer.ts'
@@ -283,23 +284,31 @@ export async function craft(q: Queryable, studentId: string, contentId: string) 
 }
 
 // ---------------------------------------------------------------- achievements
-export async function awardAchievement(q: Queryable, studentId: string, achievementId: string, actorId: string | null, note?: string) {
+/** `quiet`: no message and no classroom screen; the automatic run sends one message of its own (lib/achievements/engine.ts). */
+export async function awardAchievement(q: Queryable, studentId: string, achievementId: string, actorId: string | null, note?: string, opts: { quiet?: boolean } = {}) {
   await lockStudent(q,studentId)
   const ach = await contentById(q, achievementId)
   if (!ach || ach.kind !== 'achievement' || !['published', 'approved'].includes(ach.status)) throw new GameError('Achievement not available')
   const rows = await q.query('insert into achievements_earned(student_id, achievement_id, awarded_by, note) values ($1,$2,$3,$4) on conflict do nothing returning achievement_id', [studentId, achievementId, actorId, note?.slice(0, 200) ?? null])
   if (!rows.length) return { awarded: false }
-  await announce(q, 'achievement', { studentId, vars: { name: ach.name, detail: `${ach.description} ${ach.data?.announce ?? ''}`.trim() }, payload: { achievementId, rarity: ach.rarity, celebrate: true } })
-  if (ach.data?.reward) await grantContent(q, studentId, String(ach.data.reward), `achievement:${achievementId}`)
+  if (!opts.quiet) await announce(q, 'achievement', { studentId, vars: { name: ach.name, detail: `${ach.description} ${ach.data?.announce ?? ''}`.trim() }, payload: { achievementId, rarity: ach.rarity, celebrate: true } })
+  // The title of a quarterly badge is given once and never turns into salvage, also when a teacher awards the badge again.
+  if (ach.data?.reward && ach.data.quarterly) await q.query('insert into inventory(student_id, content_id, source) select $1, id, $3 from content where id = $2 on conflict do nothing', [studentId, String(ach.data.reward), `achievement:${achievementId}`.slice(0, 60)])
+  else if (ach.data?.reward) await grantContent(q, studentId, String(ach.data.reward), `achievement:${achievementId}`)
   if (actorId) await audit(q, actorId, 'achievement.award', 'student', studentId, { achievementId, note })
-  if (!['Assignment completion','Academic improvement'].includes(String(ach.data?.category))) await celebrate(q, studentId, `ACHIEVEMENT: ${ach.name}`, `{crawler} unlocked "${ach.name}". ${ach.data?.announce ?? ''}`)
+  if (!opts.quiet && !['Assignment completion','Academic improvement'].includes(String(ach.data?.category))) await celebrate(q, studentId, `ACHIEVEMENT: ${ach.name}`, `{crawler} unlocked "${ach.name}". ${ach.data?.announce ?? ''}`)
   return { awarded: true }
 }
 
-export async function revokeAchievement(q: Queryable, studentId: string, achievementId: string, actorId: string) {
+export async function revokeAchievement(q: Queryable, studentId: string, achievementId: string, actorId: string, note?: string) {
+  await lockStudent(q, studentId)
   const rows = await q.query('delete from achievements_earned where student_id = $1 and achievement_id = $2 returning achievement_id', [studentId, achievementId])
-  if (rows.length) await audit(q, actorId, 'achievement.revoke', 'student', studentId, { achievementId })
-  return { revoked: rows.length > 0 }
+  if (!rows.length) return { revoked: false }
+  // A quarterly badge and its title are one thing: the title goes back too, also when the student is wearing it.
+  const [title] = await q.query<{ id: string }>(`delete from inventory i using content a where a.id = $2 and a.data->>'quarterly' is not null and i.student_id = $1 and i.content_id = a.data->>'reward' returning i.content_id as id`, [studentId, achievementId])
+  if (title) await q.query(`update students set equipped = equipped - 'title', updated_at = now() where user_id = $1 and equipped->>'title' = $2`, [studentId, title.id])
+  await audit(q, actorId, 'achievement.revoke', 'student', studentId, { achievementId, ...(note ? { note: note.slice(0, 200) } : {}), ...(title ? { title: title.id } : {}) })
+  return { revoked: true }
 }
 
 /** Evaluate automatic achievements. Teacher-only achievements are never auto-awarded. */
@@ -332,7 +341,7 @@ export async function checkAchievements(q: Queryable, studentId: string, kinds: 
   if (!candidates.length) return
   const stat = async (sql: string) => Number((await q.query<{ n: number }>(sql, [studentId]))[0]?.n ?? 0)
   const cache: Record<string, number> = {}
-  let bell: Set<BellKey> | undefined
+  let bell: Set<BellKey> | undefined, auto: GameConfig | undefined
   const get = async (key: string, sql: string) => (cache[key] ??= await stat(sql))
   for (const c of candidates) {
     const t = c.data.trigger as { type: string; level?: number; count?: number; key?: string; rarity?: string; floor?: number }
@@ -354,7 +363,8 @@ export async function checkAchievements(q: Queryable, studentId: string, kinds: 
       case 'objectives': ok = (await get('obj', `select count(*)::int as n from objective_progress where student_id = $1 and status = 'complete'`)) >= (t.count ?? 1); break
       case 'event': ok = (await get('event', 'select count(*)::int as n from event_participants p join classroom_events e on e.id = p.event_id where p.student_id = $1 and e.status = \'completed\' and p.contributions > 0')) > 0; break
       case 'boss': ok = (await get('boss', `select count(*)::int as n from floor_states f join classrooms c on c.campaign_grade = f.grade join students s on s.classroom_id = c.id join seasons se on se.id = f.season_id and se.status = 'active' where s.user_id = $1 and f.boss_defeated_at is not null`)) > 0; break
-      case 'bell-work': bell ??= await bellRecognition(q, studentId); ok = bell.has(t.key as BellKey); break
+      // Once a teacher used its switch, a Bell Work badge belongs to the automatic achievements, also while it is off.
+      case 'bell-work': if (managed(auto ??= await getConfig(q), c.id)) break; bell ??= await bellRecognition(q, studentId); ok = bell.has(t.key as BellKey); break
       case 'floor': ok = (await get('floor', `select coalesce(max(f.floor_number),0)::int as n from floor_states f join classrooms c on c.campaign_grade = f.grade join students s on s.classroom_id = c.id join seasons se on se.id = f.season_id and se.status = 'active' where s.user_id = $1 and f.released`)) >= (t.floor ?? 99); break
     }
     const [blocked]=ok ? await q.query("select 1 from audit_log where action='achievement.revoke' and entity_id=$1 and metadata->>'achievementId'=$2 limit 1",[studentId,c.id]):[]

@@ -1,10 +1,10 @@
 // PROGRESSION PLANNING · automatic weeks without a database. Run: node --experimental-strip-types --test tests/prepared/progression/*.test.ts
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { adventureState, adventureWeeks, dueWeekEvents, mondayOf, previewOverride, worldOf, worldPlan, type Override, type QuarterCalendar } from './weeks.ts'
-import { Q3 } from './curriculum.ts'
-import { addDays, datesInRange } from '../../../src/lib/calendar/academic-model.ts'
-import { generateWeeks, schoolDate, validateCalendar } from '../../../src/lib/season/calendar.ts'
+import { adventureState, adventureWeeks, dueWeekEvents, mondayOf, previewOverride, worldOf, worldPlan, type Override, type QuarterCalendar } from './prepared/progression/weeks.ts'
+import { Q3 } from './prepared/progression/curriculum.ts'
+import { addDays, datesInRange } from '../src/lib/calendar/academic-model.ts'
+import { generateWeeks, schoolDate, validateCalendar } from '../src/lib/season/calendar.ts'
 
 
 

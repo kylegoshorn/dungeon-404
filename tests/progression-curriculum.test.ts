@@ -2,12 +2,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { ASSUMED, BELL_LESSONS, BOSS_LESSONS, bossDays, classDay, DAYS, Q3, quarterWork, WEEKS, WORK } from './curriculum.ts'
-import { worldPlan } from './weeks.ts'
-import { buildFixtureWorkbook, eighthRows, QUARTER, quarterDates, seventhRows, sixthRows } from '../../fixtures/pacing-workbook.ts'
-import { parsePacingWorkbook } from '../../../src/lib/curriculum/workbook.ts'
-import { BOSS_CHECKPOINTS } from '../../../src/lib/curriculum/boss.ts'
-import type { Grade } from '../achievements/rules.ts'
+import { ASSUMED, BELL_LESSONS, BOSS_LESSONS, bossDays, classDay, DAYS, Q3, quarterWork, WEEKS, WORK } from './prepared/progression/curriculum.ts'
+import { worldPlan } from './prepared/progression/weeks.ts'
+import { buildFixtureWorkbook, eighthRows, QUARTER, quarterDates, seventhRows, sixthRows } from './fixtures/pacing-workbook.ts'
+import { parsePacingWorkbook } from '../src/lib/curriculum/workbook.ts'
+import { BOSS_CHECKPOINTS } from '../src/lib/curriculum/boss.ts'
+import type { Grade } from '../src/lib/achievements/rules.ts'
 
 const GRADES: Grade[] = ['6th', '7th', '8th'], rows = { '6th': sixthRows(), '7th': seventhRows(), '8th': eighthRows() }
 test('dates, class days, lesson days and boss days are the documented ones', () => {

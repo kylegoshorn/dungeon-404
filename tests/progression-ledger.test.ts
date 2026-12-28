@@ -2,11 +2,11 @@
 // With TEST_DATABASE_URL every call has its own connection to PostgreSQL 17; in memory the same calls run one after the other.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { undoXp } from '../../../src/lib/game/engine.ts'
-import { DRAFT_TABLES, importColumns, read, recordVictory, runWeeks, type Column } from './ledger.ts'
-import { progress } from './available.ts'
-import { Q3 } from './curriculum.ts'
-import { world } from '../achievements/world.ts'
+import { undoXp } from '../src/lib/game/engine.ts'
+import { DRAFT_TABLES, importColumns, read, recordVictory, runWeeks, type Column } from './prepared/progression/ledger.ts'
+import { progress } from './prepared/progression/available.ts'
+import { Q3 } from './prepared/progression/curriculum.ts'
+import { world } from './helpers-achievements.ts'
 
 async function ready() {
   const w = await world('6th', 4); await w.db.exec(DRAFT_TABLES)
