@@ -1,6 +1,6 @@
 # How the automatic achievements work
 
-**Status: built, everything starts switched off, waiting for independent acceptance.** The code is in `src/lib/achievements/`. Requirements and texts of all 25 badges: [ACHIEVEMENTS.md](ACHIEVEMENTS.md).
+**Status: built and corrected after the first independent review, everything starts switched off, waiting for the second review.** The code is in `src/lib/achievements/`. The four corrections: [CORRECTIONS.md](CORRECTIONS.md). Requirements and texts of all 25 badges: [ACHIEVEMENTS.md](ACHIEVEMENTS.md).
 
 ## Your corrections, and where they are
 
@@ -22,11 +22,14 @@
 **Once a day for each class, after its period is over. You do not have to open any page for it.**
 
 - Any normal visit of a signed-in student or teacher can finish the day of one class, after its own page is already on the way.
-- It never runs while Bell Work is open or about to open for any class, and never during the class's own period.
-- One visit works on one class and stops after six seconds. The next visit goes on.
+- **Bell Work always comes first.** While any student can still hand in Bell Work, nobody is evaluated: on time, late, revised, in a makeup session, or with a longer time you approved for one student. Two minutes before and after are kept free too.
+- A longer time that ends on a later day protects only that student. The others are not held up for days.
+- It never runs during the class's own period.
+- One visit works on one class, and only one visit in the whole school does this at a time. It stops after six seconds. The next visit goes on.
+- A student who is busy at that moment is skipped and comes later. An evaluation waits at most 0.2 seconds for a student.
 - If nobody opens the application for a week, the next visits catch up, one class at a time.
 - After the quarter you have two weeks for corrections. Then the quarter is settled once.
-- "Check now" on the teacher page does the same at once, if you want it.
+- "Check now" on the teacher page does the same at once, if you want it. While Bell Work can be handed in, it says so and does nothing.
 
 There is no scheduled service and no external program.
 
@@ -56,12 +59,15 @@ There is no scheduled service and no external program.
 - Three minutes for each class day: a week with four class days asks for 12 minutes.
 - A reminder appears on your home page and on the weekly XP page until the week is confirmed.
 - A week you did not confirm counts for nobody and against nobody.
+- **Keyboard Gladiator counts every different week you confirmed, over all quarters.** The same week in the same quarter counts once, even with two records. A week you corrected to "not finished" or "excused" does not count.
 
 ## Quarterly badges
 
 - Ten badges with their own row for each quarter, so an earned one stays with its quarter for good.
-- You approve the next quarter in advance, before its first day. Only the first quarter that starts after that approval uses it. A running quarter never changes, and a deployment starts nothing.
-- If that quarter passes unused, the approval expires.
+- You approve the next quarter in advance, while the quarter before it is running. The approval belongs to exactly that one change of quarter.
+- **Only the quarter change itself starts them,** the step you confirm in the quarter setup. Editing dates, a deployment, a restart and normal visits start nothing.
+- If the approval does not fit the change (another quarter was running, or the main switch is off), it ends unused. The history says why. It never moves on to a later quarter.
+- Repeating the quarter change starts nothing twice.
 - They give the badge and three of your four titles. No XP, no box, no salvage. The titles cannot come from boxes or crafting. Boss Cleanup Crew waits for class bosses.
 
 ## Fairness
@@ -70,14 +76,23 @@ There is no scheduled service and no external program.
 - A student who was away for more than half of a week does not owe that week.
 - Late enrollment: work from before is never owed, and goals get smaller.
 - Holidays, closures, "No school" days and shortened quarters lower the goals.
-- A lesson check that fewer than a third of the class answered is treated as cancelled.
+- **Only you can cancel a lesson check.** Few answers never cancel it: whoever answered keeps the credit.
+- An absent or excused student does not owe the check. A small class has the same rules as a large one.
 
-## Choices I made, please look at them
+## Lesson checks with few answers
 
-1. **World Log Complete** uses the first, second and last third of the quarter's calendar weeks (weeks 1 to 3, 4 to 6, 7 to 10 in January). The map today counts blocks of five class days, so the borders can differ by a few days. That ends when automatic Monday weeks are built.
-2. **Bell Work badges have one owner.** As long as you never touch their switches, they follow approved grades exactly as in January. Once you use a switch, only the new rules decide, also while it is off.
+- If less than a third of the students who were in class answered, you see a hint on the Automatic Achievements page and in the CFU history. **You do not have to do anything.** The check counts.
+- Was it a mistake? Press "Cancel this check". Then it counts for nobody and against nobody. Answers and XP stay.
+- You can count it again at any time, under CFU, History. Each step is kept in the history with your name.
+- Only teachers of that class can do this.
+- A badge that was already awarded stays. You see it under "Needs a look".
+
+## Decisions you confirmed
+
+1. **World Log Complete** uses the first, second and last third of the quarter's calendar weeks (weeks 1 to 3, 4 to 6, 7 to 10 in January). The map today counts blocks of five class days, so the borders can differ by a few days. You accepted this until Quarter 4, when both are planned to use the same weeks. The badge page says so.
+2. **Bell Work badges have one owner.** As long as you never touch their switches, they follow approved grades exactly as in January. The first use of a switch, on or off, changes that badge for good: only the new rule decides, and off means nobody gets it. The first check then looks back. First Signal Received and Before the Bell count all quarters, the other four count the running quarter. Whoever has the badge keeps it and gets it only once. The badge page explains this before you switch.
 3. **The switches are the same for all classes.** An administrator can change them, or the only teacher with active classes.
-4. **Two thirds of the class did not answer:** then a lesson check is not held against anyone.
+4. **Lesson checks** are cancelled only by a teacher, as described above.
 
 ## What the application stores
 

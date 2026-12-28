@@ -163,6 +163,17 @@ lists={'rules':rules,'db':db,'plans':plans}; M=[m for m in lists[mode] if not on
 d=work(f'{mode}-{part}'); missed=0; env=dict(os.environ)
 if mode!='rules' and not env.get('TEST_DATABASE_URL'): sys.exit('Set TEST_DATABASE_URL to a throwaway PostgreSQL first (scripts/throwaway-postgres.sh).')
 if mode=='rules': env.pop('TEST_DATABASE_URL',None)
+def command(m):
+    f=m[0]
+    files=['progression-ledger','progression-available'] if f==PL else ['progression-weeks','progression-available','progression-curriculum'] if mode=='plans' else [f'achievement-{"rules" if mode=="rules" else m[4]}']+(['progression-weeks'] if f==W else [])
+    return ['node','--experimental-strip-types','--no-warnings','--test']+([f'--test-name-pattern={m[5]}'] if mode=='db' else [])+[f'tests/{x}.test.ts' for x in files]
+# First the unchanged code: a check that already fails there would "catch" every error and prove nothing.
+broken=0
+for cmd in {tuple(command(m)) for m in M}:
+    r=subprocess.run(list(cmd),cwd=d,env=env,capture_output=True,text=True,timeout=180); ran=re.search(r'# pass (\d+)',r.stdout)
+    if r.returncode or not ran or int(ran.group(1))<1: broken+=1; print('!! fails on the unchanged code:',' '.join(cmd[4:]),flush=True)
+print(f'unchanged code: {len({tuple(command(m)) for m in M})} selections, {broken} failing',flush=True)
+if broken: shutil.rmtree(S); sys.exit(2)
 for m in M:
     f,name,a,b=m[:4]; src=open(f'{REPO}/{f}').read()
     if src.count(a)!=1 and name not in ('an absent day breaks the week',): print(f'!! {name}: text found {src.count(a)} times',flush=True); missed+=1; continue
@@ -174,8 +185,7 @@ for m in M:
     if 'both safeguards' in name and f==G:
         e=open(f'{REPO}/{E}').read(); x="!owned.has(`${studentId} ${p.id}`) && "; assert e.count(x)==1; open(f'{d}/{E}','w').write(e.replace(x,''))
     if 'both locks' in name: assert s.count(' order by user_id for update')==1; open(f'{d}/{f}','w').write(s.replace(' order by user_id for update',' order by user_id'))
-    files=['progression-ledger','progression-available'] if f==PL else ['progression-weeks','progression-available','progression-curriculum'] if mode=='plans' else [f'achievement-{"rules" if mode=="rules" else m[4]}']+(['progression-weeks'] if f==W else [])
-    cmd=['node','--experimental-strip-types','--no-warnings','--test']+([f'--test-name-pattern={m[5]}'] if mode=='db' else [])+[f'tests/{x}.test.ts' for x in files]
+    cmd=command(m)
     try: r=subprocess.run(cmd,cwd=d,env=env,capture_output=True,text=True,timeout=60)
     except subprocess.TimeoutExpired: print(f'{name:62} caught: does not finish',flush=True); open(f'{d}/{f}','w').write(src); continue
     out=r.stdout; bad=[l.split(' - ',1)[1] for l in out.splitlines() if l.strip().startswith('not ok') and '.test.ts' not in l]; ran=re.search(r'# pass (\d+)',out)

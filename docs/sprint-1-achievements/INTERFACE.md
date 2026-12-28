@@ -35,6 +35,10 @@ While everything is off, the menu leads to the achievements in the Codex, exactl
 | 6 | History, take a badge back with a reason | [open](images/teacher-take-back-landscape.jpg) | [open](images/teacher-take-back-portrait.jpg) |
 | Weekly | Confirm grade 6 typing, one tap for the class | [open](images/teacher-typing-landscape.jpg) | [open](images/teacher-typing-portrait.jpg) |
 | Each quarter | Approve the next quarter's badges | [open](images/teacher-quarter-landscape.jpg) | [open](images/teacher-quarter-portrait.jpg) |
+| New | A lesson check that few students answered: a hint, no duty | [open](images/teacher-few-answers-landscape.jpg) | [open](images/teacher-few-answers-portrait.jpg) |
+| New | CFU: a check you cancelled | [open](images/teacher-cancelled-landscape.jpg) | [open](images/teacher-cancelled-portrait.jpg) |
+| New | CFU: counted again | [open](images/teacher-counts-again-landscape.jpg) | [open](images/teacher-counts-again-portrait.jpg) |
+| New | Explanations about calendar weeks and Bell Work switches | [open](images/teacher-explanations-landscape.jpg) | [open](images/teacher-explanations-portrait.jpg) |
 | Any time | All classes together | [open](images/teacher-all-classes-landscape.jpg) | [open](images/teacher-all-classes-portrait.jpg) |
 
 ## Checked on the emulated iPad

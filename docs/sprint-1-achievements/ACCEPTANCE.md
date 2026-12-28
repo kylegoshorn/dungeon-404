@@ -18,6 +18,9 @@ For ChatGPT Work, Gemini or anyone else who checks this package. Use fictional d
 | 5 | The complete suite | `npm test`, with and without `TEST_DATABASE_URL` | 0 failed, counts as in [TEST_RESULTS.md](TEST_RESULTS.md) |
 | 6 | Types, lint, build | `npx tsc --noEmit -p .`, `npm run lint`, `npm run build` | No errors, no new findings |
 | 7 | The tests notice mistakes | `python3 scripts/qa/deliberate-errors.py rules`, then `plans` and `db` with `TEST_DATABASE_URL` | Every part ends with "0 not caught" |
+| 7a | The four defects are gone | `TEST_DATABASE_URL=… node --experimental-strip-types --no-warnings scripts/qa/sprint-1-diagnostics/diagnose.ts` | Every line "as required", 0 expectations not met |
+| 7b | The same on the rejected version | Add `D404_ROOT=` with a checkout of `eebb827` | The defects appear |
+| 7c | How long a student is held | `scripts/qa/sprint-1-diagnostics/lock-time.ts` | Tens of milliseconds |
 | 8 | Pages in a browser | See below | "problems" is empty |
 | 9 | Tables match the rules | `node --experimental-strip-types --no-warnings docs/sprint-1-achievements/data/build-tables.ts`, then `git status` | No changed file |
 
@@ -28,12 +31,14 @@ For ChatGPT Work, Gemini or anyone else who checks this package. Use fictional d
 1. Can any order of award, undo, take back, award by hand and repeated run give a badge or a title twice?
 2. Can a student cause an award without real work, for example with blank answers?
 3. Does anything change for students, XP, loot or Bell Work while the main switch is off?
-4. Can a check run while Bell Work is open, or slow a page down?
-5. Can a deployment, a new quarter or a changed calendar start quarterly badges without an approval?
+4. Can a check run while any student can still hand in Bell Work, or make a student wait?
+5. Can a deployment, a visit or a changed calendar start quarterly badges, or can an approval reach another quarter?
 6. Does any rule treat an absent, excused, new or grade 6 student worse?
 7. Can the typing confirmation add XP, or a repeated import add it twice?
 8. Can one teacher see or change another teacher's students?
 9. Does any text promise something else than the rule does?
+10. Can a teacher cancel a check of another teacher's class?
+11. Can the same typing week count twice, or a week of an old quarter get lost?
 
 ## Known answers to likely findings
 
@@ -41,5 +46,8 @@ For ChatGPT Work, Gemini or anyone else who checks this package. Use fictional d
 - **A badge stays after its evidence is undone** until the teacher takes it back. The teacher sees it under "Needs a look".
 - **A teacher page reads one setting at most once a minute** while everything is off. It is the only work the feature does then.
 - **First Boss Down and Clean Sweep have no rule.** That was ordered.
+- **An approved time until tonight postpones all badges until then.** Protecting that student comes first.
+- **An approval with the main switch off ends unused at the quarter change.** The page warns about it before.
+- **"Few answers" still uses one third,** but only to show the hint.
 - **`tests/prepared/progression/` holds rules of later sprints.** The application does not import them. Their tests are part of `npm test`.
 - **`npm run build` rewrites three generated artwork files** (`docs/character-phase-2/review-bundle.json`, `public/art-studio.css`, `public/art-studio.js`). It did so before this branch too. They were restored and are not part of the change.

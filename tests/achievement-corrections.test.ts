@@ -269,7 +269,7 @@ withWorld('six finished weeks stay six after the change of quarter, and Keyboard
   await w.on(SWITCHES); const [a, b] = w.students; for (let i = 1; i <= 4; i++) await verify(w, await goal(w, i), [a], 'complete', D(i, 2)); await w.typing(5, [a]); await w.typing(6, { [a]: 'complete', [b]: 'complete' })
   assert.deepEqual([await lifetime(w, a, END), await lifetime(w, b, END)], [6, 1]); const next = await w.quarter('Quarter 4: Fictional', Q4.start, Q4.end, false), xp = await count(w, 'xp_events')
   assert.deepEqual([await lifetime(w, a, Q4.day, next), await lifetime(w, b, Q4.day, next)], [6, 1]); await w.run(Q4.day, next); assert.ok((await w.earned(a)).includes('ach-keyboard-gladiator')); assert.ok(!(await w.earned(b)).includes('ach-keyboard-gladiator'))
-  assert.equal((await w.run(Q4.day, next)).awarded, 0); assert.equal(await count(w, 'xp_events'), xp, 'typing gives no XP here'); assert.equal(await count(w, "achievements_earned where achievement_id = 'ach-keyboard-gladiator'"), 1)
+  assert.equal((await w.run(Q4.day, next)).awarded, 0); assert.equal(await count(w, 'xp_events'), xp, 'typing gives no XP here'); assert.equal(await count(w, "achievements_earned where achievement_id = 'ach-keyboard-gladiator' and student_id = any($1::uuid[])", [w.students]), 1)
 })
 withWorld('the same week in both places is one week, in this quarter and in earlier ones', { grade: '6th' }, async w => {
   const [a] = w.students; for (const i of [1, 2, 3]) await verify(w, await goal(w, i), [a], 'complete', D(i, 2)); for (const i of [2, 3, 4]) await w.typing(i, [a]); assert.equal(await lifetime(w, a, END), 4)
