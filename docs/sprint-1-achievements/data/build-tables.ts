@@ -1,5 +1,6 @@
 // Writes the tables of the proposal and the inventory straight from the prepared rules, so documents and tests cannot disagree.
-//   node --experimental-strip-types --no-warnings docs/sprint-1-achievements/data/build-tables.ts <achievements.csv of the audit>
+//   node --experimental-strip-types --no-warnings docs/sprint-1-achievements/data/build-tables.ts
+// audit-achievements.csv is the unchanged table of the audit checkpoint a98b85a.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { CHAPTER } from '../../../tests/prepared/achievements/chapter.ts'
 import { PERMANENT_TEXT } from '../../../tests/prepared/achievements/permanent.ts'
@@ -35,7 +36,7 @@ writeFileSync(`${DOCS}/data/quarterly-proposals.md`, CHAPTER.map((c, i) => `### 
 `).join('\n'))
 
 // ---- before and after
-const csv = readFileSync(process.argv[2], 'utf8').replace(/^\ufeff/, '').trim().split('\n').slice(1).map(l => [...l.matchAll(/"((?:[^"]|"")*)"/g)].map(m => m[1].replaceAll('""', '"')))
+const csv = readFileSync(`${DOCS}/data/audit-achievements.csv`, 'utf8').replace(/^\ufeff/, '').trim().split('\n').slice(1).map(l => [...l.matchAll(/"((?:[^"]|"")*)"/g)].map(m => m[1].replaceAll('""', '"')))
 const blank = (grade: Grade): Evidence => ({ grade, joined: '2026-09-01', onboarding: null, reasons: [], marks: {}, bell: [], checks: [], objectives: [], lifetime: { bellAnswers: 0, bellOnTime: 0, checks: 0, typing: 0 }, finds: 0, xp: 0, bosses: [] })
 const full: Quarter = { id: '0', days: WEEKS.flatMap((w, i) => w.map(date => ({ date, week: i + 1 }))), through: WEEKS[8].at(-1)! }
 const goal = (g: Grade, id: string) => ({ 'ach-home-row-hero': 3, 'ach-bell-quarter-complete': 6 } as Record<string, number>)[id] ?? permanentProgress(blank(g), full, { checksPerWeek: 3, levels: LEVELS }).find(p => p.id === id)!.target

@@ -1,3 +1,17 @@
+# Sprint 1 preparation: achievements that run themselves (December 28, 2026)
+
+Branch `feature/achievements-that-run-themselves`, from the independently approved commit `9f1722bddd315a9dd3ab03c528356fe7df68f74f`. Automatic deployment is off for this branch.
+
+**Specification and test preparation only. No application code, database, artwork or XP rule was changed**, because classroom acceptance of the newer January version (`099d292`) is still pending. Not merged, not deployed, no migration, no hosted database, no real student data, no image credits.
+
+- Start here: `docs/sprint-1-achievements/README.md`
+- For the reviewers: `docs/sprint-1-achievements/ACCEPTANCE.md`
+- Prepared rules and tests: `tests/prepared/achievements/`, not part of `npm test`
+
+**Next:** Kyle names the approved base commit and decides about the twelve quarterly achievements, the grade 6 equivalents and the XP gap. Then the build follows `docs/sprint-1-achievements/SPECIFICATION.md`.
+
+---
+
 # Artwork production and launch polish — handoff (December 24, 2026)
 
 Branch `feature/art-production-and-launch-polish`, continued from the approved checkpoint `7319cb1b24bf4861c923f3060589f520dbc359d0`, which is untouched and stays the launch-ready fallback.
