@@ -5,11 +5,13 @@ The retest did not approve `e9fe371df6287c3b75f75beb5ca44b6c7d361677`. Kyle auth
 - **P1:** Bell Work could move after it had opened, when a schedule change was waiting at that moment.
 - **P2:** the teacher message did not say whether a student with an approved time can still submit late.
 
-**Both corrected in `4ee471e26911c9bf8c8e9aa5c8f87cf605a4713e`** on `feature/art-production-and-launch-polish`. **Not reviewed independently yet. The release stays on hold until it is.** Not merged, not deployed, no new migration (100–102 are still the only ones waiting).
+**Corrected in `4ee471e26911c9bf8c8e9aa5c8f87cf605a4713e` and `099d292854f54d5f8a61516400497342ad8d9a39`** on `feature/art-production-and-launch-polish`. **Not reviewed independently yet. The release stays on hold until it is.** Not merged, not deployed, no new migration (100–102 are still the only ones waiting).
 
+- **`52f2adefe30b` is replaced.** Kyle asked for every timestamp change to be checked; its last check missed a change of only the closing time or deadline, and an opening-only change was ignored. Both corrected in the second commit
 - Cause, correction, results, limits: `docs/opening-boundary/REPORT.md`
 - For the reviewers: `docs/opening-boundary/GEMINI_REVIEW_PACKAGE.md`
-- Permanent tests: `tests/opening-boundary.test.ts` (8 of 12 need a disposable PostgreSQL 17)
+- Permanent tests: `tests/opening-boundary.test.ts` and `tests/opening-matrix.test.ts` (240 scenarios). Those with a waiting save need a disposable PostgreSQL 17
+- Open, P3, needs Kyle's yes: Bell Work prepared in the same moment as a schedule change can get the old times
 
 **Next:** ChatGPT Work's independent acceptance. After approval: the launch package needs the approved commit in place of `e9fe371`, then the iPad, projector and Wi-Fi checks on that version. The older P3 findings are unchanged, as instructed.
 

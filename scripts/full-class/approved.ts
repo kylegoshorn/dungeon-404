@@ -50,7 +50,7 @@ try {
     await box.getByLabel('Applicable deadline (ET)').fill(`${DAY}T${deadline}`); await box.getByLabel('Submission closing time (ET)').fill(`${DAY}T${closes}`)
     await box.getByRole('button', { name: 'Apply timing exception / reopen' }).click(); await sleep(1500)
   }
-  const setToday = async (kind: string) => { await t.goto(base + '/teacher', { waitUntil: 'networkidle' }); await t.getByLabel("Today's school schedule").selectOption(kind); await t.getByRole('button', { name: 'Apply today' }).click(); const m = t.locator('.home-schedule .notice'); await m.waitFor(); return await m.innerText() as string }
+  const setToday = async (kind: string) => { await t.goto(base + '/teacher', { waitUntil: 'networkidle' }); await t.getByLabel("Today's school schedule").selectOption(kind); await t.getByRole('button', { name: 'Apply today' }).click(); const m = t.locator('.home-schedule .notice'); await m.waitFor(); await t.getByRole('button', { name: 'Apply today' }).waitFor() /* no longer "Saving…": leaving earlier can cancel the next page in WebKit */; return await m.innerText() as string }
 
   console.log('\nBefore school: approve a time, two-hour delay, back to standard')
   await approve('Ada', '10:43', '11:10'); check('the teacher approves 10:43 / 11:10 for one student', await times(0) === '10:43/11:10', await times(0))
