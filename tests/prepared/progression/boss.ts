@@ -17,18 +17,20 @@ export function classStrength(all: Opportunity[], members: Member[], week: numbe
 }
 
 /**
- * Every week with class work takes an equal part of the boss's health. `recorded` = this class already beat the boss: a later
+ * Every week with class work takes an equal part of the boss's health. A week that is still to come counts as one, although its
+ * work is not published yet; a past week in which nothing was offered does not. `bossDay` = the class's Boss Battle lesson has
+ * been held (or the boss week is over), so no class wins on a Monday morning. `recorded` = this class already beat the boss: a later
  * grade correction, an excused day or a new student never brings it back.
  */
-export function battle(all: Opportunity[], members: Member[], weeks: number[], today: { week: number }, s: BattleSettings = PROPOSED, recorded = false): Battle {
-  const counts = weeks.filter(w => all.some(o => o.week === w && !o.cancelled && o.max > 0)), rows: WeekHit[] = []
+export function battle(all: Opportunity[], members: Member[], weeks: number[], today: { week: number; bossDay?: boolean }, s: BattleSettings = PROPOSED, recorded = false): Battle {
+  const counts = weeks.filter(w => w > today.week || all.some(o => o.week === w && !o.cancelled && o.max > 0)), rows: WeekHit[] = []
   for (const week of counts) {
     if (week > today.week) { rows.push({ week, counted: 0, strength: null, hit: 0, waiting: 1 }); continue }
     const c = classStrength(all, members, week)
     rows.push({ week, ...c, hit: c.strength === null ? 0 : Math.min(s.bestHit, c.strength / s.need) / counts.length })
   }
-  const left = Math.max(0, 1 - rows.reduce((n, r) => n + r.hit, 0)), over = today.week >= (counts.at(-1) ?? Infinity)
-  // The battle is decided in the boss week, not before, so no class loses its boss lesson by being fast.
+  const left = Math.max(0, 1 - rows.reduce((n, r) => n + r.hit, 0)), last = weeks.at(-1) ?? Infinity, over = today.week > last || (today.week === last && today.bossDay !== false)
+  // Decided on the boss day, not before. A class that has not made it can still finish the boss with late grades.
   const beaten = recorded || (counts.length > 0 && over && left < 1e-9)
   return { weeks: rows, health: beaten ? 0 : Math.max(1, Math.round(100 * left)), beaten }
 }

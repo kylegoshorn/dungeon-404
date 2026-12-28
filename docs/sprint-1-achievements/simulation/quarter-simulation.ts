@@ -23,6 +23,7 @@ const BEHAVIOR = {
   excused: { label: 'Typical, two weeks excused', n: 1, present: .95, submit: .93, quality: .84, onTime: .8, typing: .86, perfect: .42, answer: .97, correct: .62, teacher: 5, cards: [6], tour: .95, weight: 2, away: [4, 5] },
   late: { label: 'Typical, joined in week 4', n: 1, present: .95, submit: .93, quality: .84, onTime: .8, typing: .86, perfect: .42, answer: .97, correct: .62, teacher: 5, cards: [7], tour: .95, weight: 2, from: 4 },
 } as const
+type Behavior = Record<'n' | 'present' | 'submit' | 'quality' | 'onTime' | 'typing' | 'perfect' | 'answer' | 'correct' | 'teacher' | 'tour' | 'weight', number> & { label: string; cards: readonly number[]; away?: readonly number[]; from?: number }
 type Type = keyof typeof BEHAVIOR
 type Student = { id: string; type: Type; results: Results; e: Evidence; bonus: Record<'teacher' | 'checks' | 'keycards', number>; weekXp: number[]; classXp: number; bySource: Record<string, number>; earnedIn: Map<string, number>; goals: Record<string, number>; xpGoals: number; weeksOffered: number }
 
@@ -34,10 +35,10 @@ function simulate(grade: Grade, work: Planned[], checksPerWeek: number, recognit
   for (let c = 0; c < CLASSES; c++) {
     const mood = (rand() + rand() - 1) * .06, room: Student[] = [] // some classes are a little stronger than others
     const checkDays = WEEKS.flatMap(w => { const free = w.days.filter(d => d !== WEEKS[0].days[0]); return Array.from({ length: Math.min(free.length, checksPerWeek) }, (_, i) => ({ week: w.number, date: free[Math.floor(((i + .5) * free.length) / Math.min(free.length, checksPerWeek))] })) })
-    for (const [type, b] of Object.entries(BEHAVIOR) as [Type, (typeof BEHAVIOR)['late'] & (typeof BEHAVIOR)['excused']][]) for (let i = 0; i < (size?.[type] ?? b.n); i++) {
+    for (const [type, b] of Object.entries(BEHAVIOR) as [Type, Behavior][]) for (let i = 0; i < (size?.[type] ?? b.n); i++) {
       const joined = b.from ? WEEKS[b.from - 1].days[0] : '2026-09-01', q = around(b.quality + mood, .08), ok = (p: number) => chance(Math.min(1, Math.max(0, p + mood)))
       const e: Evidence = { grade, joined, onboarding: chance(b.tour) ? 'done' : null, reasons: [], marks: {}, bell: [], checks: [], objectives: [], lifetime: { bellAnswers: 0, bellOnTime: 0, checks: 0, typing: 0 }, finds: 0, xp: 0, bosses: [] }
-      for (const w of WEEKS) for (const d of w.days) if (d >= joined) e.marks[d] = b.away?.includes(w.number as 4) ? 'excused' : chance(b.present) ? 'present' : 'absent'
+      for (const w of WEEKS) for (const d of w.days) if (d >= joined) e.marks[d] = b.away?.includes(w.number) ? 'excused' : chance(b.present) ? 'present' : 'absent'
       const results: Results = {}, s: Student = { id: `${c}-${type}-${i}`, type, results, e, bonus: { teacher: 0, checks: 0, keycards: 0 }, weekXp: Array(N).fill(0), classXp: 0, bySource: {}, earnedIn: new Map(), goals: {}, xpGoals: 0, weeksOffered: 0 }
       for (const o of work) {
         const here = e.marks[o.date], out = !here || here === 'excused', put = (points: number) => { results[o.id] = { status: 'graded', points } }

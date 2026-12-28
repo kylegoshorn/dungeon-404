@@ -48,7 +48,7 @@ export type Goal = { /** what counts already, 0 to 100, even if all open work br
  * Weekly goal: a share of this student's own class work this week, measured like the class boss (`strength`), not in XP. An exit
  * ticket with 9 of 10 brings no XP but counts 90 percent here; otherwise the grade with the most exit tickets would reach its goal least.
  * Reached only when it holds even if all open work brought nothing, so a late grade can never take it back. Not reached is
- * shown as "still open", never as failed.
+ * shown as "still open", never as failed. Work that is published later in the week joins the goal, so a running week says "on track".
  */
 export function weeklyGoal(all: Opportunity[], results: Results, week: number, share: number): Goal {
   const p = progress(all, results, [week]), possible = p.available + p.pending, sure = possible ? ((p.strength ?? 0) * p.available) / possible : 0

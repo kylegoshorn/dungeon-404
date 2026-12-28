@@ -97,3 +97,14 @@ test('weeks without class work and withdrawn work do not make the boss stronger'
   const b = battle(all, m, [1, 2, 3], { week: 3 }); assert.deepEqual([b.weeks.map(w => w.week), b.beaten], [[1, 3], true])
   assert.equal(battle([], m, [1, 2, 3], { week: 3 }).beaten, false, 'no work, no victory by accident'); assert.notEqual(victoryKey('a', 1), victoryKey('b', 1))
 })
+
+test('a week to come counts before its work is published, a past week without work does not, and nobody wins before the boss day', () => {
+  const all = [1, 2, 3].map(w => op(`a${w}`, 'assignment', w, 10)), who = people(10, () => ({ a1: got(8), a2: got(8), a3: got(8) })), at = (work: Opportunity[], week: number, bossDay?: boolean) => battle(work, who, [1, 2, 3], { week, bossDay })
+  assert.equal(at(all.slice(0, 2), 2).health, at(all, 2).health, 'publishing next week\'s work does not move the health'); assert.equal(at(all, 2).beaten, false)
+  assert.deepEqual([at(all, 3, false).beaten, at(all, 3, false).health], [false, 1]); assert.equal(at(all, 3, true).beaten, true); assert.equal(at(all, 4, false).beaten, true, 'the boss week is over')
+  assert.equal(at([all[0], all[2]], 3).weeks.length, 2, 'week 2 offered nothing'); assert.equal(at([all[0], all[2]], 3).beaten, true); assert.equal(at([], 3).beaten, false, 'no work at all is no victory')
+})
+test('late grades can still finish a boss after its week', () => {
+  const all = [1, 2].map(w => op(`p${w}`, 'project', w, 50)), who = (r: Result) => people(8, () => ({ p1: got(35), p2: r }))
+  assert.equal(battle(all, who(PENDING), [1, 2], { week: 4 }).beaten, false); assert.equal(battle(all, who(got(40)), [1, 2], { week: 4 }).beaten, true)
+})
