@@ -1,5 +1,5 @@
 'use client'
-import { startTransition, useMemo, useState, useTransition } from 'react'
+import { startTransition, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { TabList } from '@/components/ui/tabs'
 import type { SwitchRow, TeacherClass, TeacherView } from '@/lib/achievements/view'
@@ -26,7 +26,7 @@ export function AchievementDesk({ view: v, scope: first }: { view: TeacherView; 
     start(() => { setMsg(r.ok ? { t: ok } : { t: r.error ?? 'Error', err: true }); if (r.ok) after?.(); router.refresh() })
   })
   const inScope = v.classes.filter(c => scope === 'all' || c.id === scope || c.grade === scope)
-  const classIds = new Set(inScope.map(c => c.id)), who = useMemo(() => new Map(v.students.map(x => [x.id, x])), [v.students]), here = (student: string) => classIds.has(who.get(student)?.classId ?? '')
+  const classIds = new Set(inScope.map(c => c.id)), who = new Map(v.students.map(x => [x.id, x])), here = (student: string) => classIds.has(who.get(student)?.classId ?? '')
   const a = v.settings, chosen = v.switches.filter(x => x.on && !x.locked), chosenKeys = new Set(chosen.map(x => x.key)), wouldAll = v.pending.filter(p => chosenKeys.has(p.key)), would = wouldAll.filter(p => here(p.student))
   const nameOf = (x: string) => v.classes.find(c => c.id === x)?.name ?? `${x} Grade, all periods`, scopeName = all ? 'all classes' : nameOf(first)
   const flip = (patch: Parameters<typeof setAchievementSwitchesAction>[0], ok: string, after?: () => void) => act(() => setAchievementSwitchesAction(patch), ok, after)
