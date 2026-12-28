@@ -56,7 +56,28 @@ The exact files of both steps are in `art-production/integration-plan.json`. Tha
 If Pillow on a computer writes other small copies than the approved ones, 17 of the 18 tests are skipped with that reason, because the importer rightly refuses to work there.
 
 ## Results
-**Not final yet.** The full test runs are still going. Their real numbers are added here before the package is handed over.
+PostgreSQL 17.12, Node 22.24, fictional data, throwaway databases and folders.
+
+| Check | Tests | Passed | Failed | Skipped | Cancelled | To-do |
+|---|---:|---:|---:|---:|---:|---:|
+| New importer tests | 18 | 18 | 0 | 0 | 0 | 0 |
+| Artwork branch, all tests, run from an unpacked package | 756 | 726 | **0** | 22 | 0 | 8 |
+| Copy of the classroom release with steps C and A, all its tests | 1,295 | 1,262 | **3** | 22 | 0 | 8 |
+
+- **The 3 failures are the older picture tests** in "Remaining findings". Without the steps, both test files pass (8 of 8). No test of Bell Work, Morning Setup, deadlines, submissions, punctuality, XP, sign-in or enrollment failed.
+- The 22 skipped tests are speed measurements that have to be switched on. The 8 to-do tests need a real iPad, a school laptop or a hosted system.
+
+| Check | Result |
+|---|---|
+| Negative cases | Old importer 0 of 10 safe, corrected 10 of 10 |
+| Ten deliberate faults in the importer | The new tests notice all ten |
+| Steps C, A, B in a clone | 9, 74 and 180 pictures, all exactly as planned. Artwork tests 38 of 38 after each step. Each step taken back alone, then all: exactly as before |
+| Steps C and A on a copy of `afcb4cb` | 9 and 75 files, exactly the checksums of the plan. The only program file is `thumbs.ts`. Taken back: exactly as before |
+| Approved artwork | 230 of 230 checksums right. Nothing in `art-production`, `public`, `src` or `db` changed since `f848b6f` |
+| 22 unfinished collectibles | None is in the plan, none was touched |
+| TypeScript, lint, production build | No errors, no new findings, passed (telemetry off) |
+
+**First failures, kept in the evidence:** two of the 18 new tests failed in their first run because of faults in the tests themselves. The first TypeScript run in the working folder failed on leftover build files of another branch; a clean clone has no errors. The full run of the artwork branch used commit `69c9e91`; only documents changed after it.
 
 ## Check it yourself
 Needs Node 22, git, Python 3 with Pillow 13.0.0 (libwebp 1.6.0) and NumPy, on macOS or Linux. Fictional data only. Everything runs in throwaway copies. In a clone of the repository:
