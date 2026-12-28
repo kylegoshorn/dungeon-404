@@ -71,3 +71,18 @@ test('one student failing does not lose the others, and the next run finishes th
     await w.db.query('drop trigger fail_once on achievements_earned'); assert.ok((await go()).awarded > 0); assert.ok(ours(await w.earned(last)).length > 0); assert.equal((await go()).awarded, 0)
   } finally { await w.close() }
 })
+
+test('a correction still being saved: the run waits for it instead of reading the old state', { skip: parallel ? false : 'needs a second connection (PostgreSQL)' }, async () => {
+  const { w, go } = await ready()
+  try {
+    const [a] = w.students, [e] = await w.db.query("select id::text from xp_events where student_id = $1 and reason = 'Great question'", [a])
+    const waiting = async () => (await w.db.query<{ n: number }>("select count(*)::int as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'"))[0].n
+    let run!: Promise<unknown>
+    await w.db.tx(async q => {
+      await undoXp(q, e.id, w.teacher.id); run = go()
+      for (let i = 0; i < 400 && !(await waiting()); i++) await new Promise(r => setTimeout(r, 10))
+    })
+    await run; const list = await w.earned(a)
+    assert.ok(!list.includes('ach-great-question')); assert.ok(list.includes('ach-bell-first-signal'))
+  } finally { await w.close() }
+})

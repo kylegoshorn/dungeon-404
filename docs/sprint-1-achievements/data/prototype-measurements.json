@@ -1,0 +1,154 @@
+[
+ {
+  "name": "student-8th",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1872,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "student-6th",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1790,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "teacher-off",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1280,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Off. Students see no change until you tu",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-on",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1280,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Last run: yesterday after your last peri",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "student-8th",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 2339,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "student-6th",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 2341,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "teacher-off",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1354,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Off. Students see no change until you tu",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-on",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1354,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Last run: yesterday after your last peri",
+    "c": 9.48
+   }
+  ]
+ }
+]

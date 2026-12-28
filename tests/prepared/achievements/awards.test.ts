@@ -105,7 +105,8 @@ test('objectives: only teacher-verified ones count, a cleared one does not', asy
   const w = await world('6th', 2)
   try {
     const [a, b] = w.students, [o] = await w.db.query("select id from objectives where season_id = $1 and grade = '6th' and category = 'Typing practice' limit 1", [w.season])
-    await w.db.query("insert into objective_progress(objective_id, student_id, status, verified_at) values ($1,$2,'complete',$3)", [o.id, b, at(W(1))])
+    // Student B: every typing objective of the quarter says complete, but no teacher verified one.
+    await w.db.query("insert into objective_progress(objective_id, student_id, status, verified_at) select id, $1, 'complete', $2 from objectives where season_id = $3 and grade = '6th' and category = 'Typing practice'", [b, at(W(1)), w.season])
     await w.db.tx(q => setObjectiveStatus(q, o.id, [a], 'complete', w.teacher.id)); await w.db.tx(q => setObjectiveStatus(q, o.id, [a], 'clear', w.teacher.id))
     await run(w, end(9)); assert.deepEqual([await mine(w), await mine(w, 1)], [[], []])
     await w.db.tx(q => setObjectiveStatus(q, o.id, [a], 'complete', w.teacher.id)); await w.db.query('update objective_progress set verified_at = $2 where student_id = $1', [a, at(W(4))])
@@ -165,6 +166,8 @@ test('a new quarter: old badges, titles and collections stay, progress starts at
     await w.xp(a, 'Great question', W(1)); await run(w, end(9), sw)
     const had = await w.earned(a), rows = await w.db.query('select achievement_id, earned_at::text from achievements_earned where student_id = $1 order by 1', [a]), inv = await w.db.query('select content_id, quantity, source from inventory where student_id = $1 order by 1', [a])
     assert.ok(had.includes('ch-well-informed') && had.includes('ach-great-question'))
+    await w.db.query("update inventory set first_acquired_at = $2 where student_id = $1 and source like 'achievement:%'", [a, at(W(4))])
+    assert.ok(inv.some(i => i.content_id.startsWith('title-ch-'))); assert.equal((await evidence(w, end(9))).e.finds, 0, 'a title from a badge is not a find')
     const next = await w.quarter('Quarter 4: Fictional', '2027-03-22', '2027-05-28')
     assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [next]), 0, 'a new quarter alone creates no badges')
     assert.equal((await run(w, '2027-04-30', sw, next)).awarded, 0, 'the approval was for the quarter before')

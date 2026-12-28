@@ -36,6 +36,8 @@ export type Progress = {
   id: string; have: number; target: number; earned: boolean
   /** false: this grade or quarter does not offer the activity. Shown as "not part of this quarter", never as a miss. */
   offered: boolean
+  /** true: work was missed, so this one cannot be reached before the next quarter. Shown as "Opens again next quarter", without a bar. */
+  closed?: boolean
 }
 
 export const REASONS = ['Great question', 'Helping a classmate', 'Focused work'] as const
@@ -121,12 +123,16 @@ export function permanentProgress(e: Evidence, quarter: Quarter, plan: Plan): Pr
   const least = six ? Math.min(2, plan.checksPerWeek) : 2
   const state = ws.map(w => {
     const mine = all.filter(d => d.opening && w.days.includes(d.date)), missed = mine.some(d => !d.done)
-    return { week: w.week, finished: w.finished, away: w.away, full: w.finished && !missed && mine.length >= least, missed: missed && !w.away, ratio: mine.filter(d => d.done).length, of: Math.max(least, mine.length) }
+    return { week: w.week, finished: w.finished, away: w.away, full: w.finished && !missed && mine.length >= least, missed: missed && !w.away, miss: w.away ? 0 : mine.filter(d => !d.done).length, ratio: mine.filter(d => d.done).length, of: Math.max(least, mine.length) }
   })
   const best = state.filter(s => s.finished).reduce((a, s) => (s.ratio / s.of > a.ratio / a.of ? s : a), { ratio: 0, of: least })
   const complete = (list: typeof state, need: number) => list.length > 0 && list.every(s => s.finished && !s.missed) && list.filter(s => s.full).length >= need
+  const broken = (list: typeof state) => list.some(s => s.missed)
+  // Late Bell Work still completes a day. A lesson check cannot be handed in late, so grade 6 may miss one in the whole quarter.
+  const lost = state.reduce((n, s) => n + s.miss, 0) > (six ? 1 : 0)
   const worlds = WORLDS.map(w => state.filter(s => w.includes(s.week))).filter(w => w.length)
   const world = worlds.map(w => ({ have: w.filter(s => s.full).length, need: twoThirds(w.length), ok: complete(w, twoThirds(w.length)) })).sort((a, b) => Number(b.ok) - Number(a.ok) || b.have / b.need - a.have / a.need)[0] ?? { have: 0, need: 1, ok: false }
+  const sealed = state.length > 0 && state.every(s => s.finished) && !lost
   const available = state.filter(s => !s.away).length, needWeeks = Math.min(state.length, Math.max(4, twoThirds(available)))
 
   const typing = e.objectives.filter(o => o.category === 'Typing practice'), typingLeft = typing.filter(o => o.status !== 'excused')
@@ -156,8 +162,8 @@ export function permanentProgress(e: Evidence, quarter: Quarter, plan: Plan): Pr
     row('ach-bell-first-signal', six ? e.lifetime.checks : e.lifetime.bellAnswers, 1),
     row('ach-bell-on-time-streak', six ? e.lifetime.checks : e.lifetime.bellOnTime, six ? Math.max(2, 2 * plan.checksPerWeek) : 10),
     flag('ach-bell-full-week', state.some(s => s.full && !s.away), best.ratio, best.of),
-    flag('ach-bell-world-complete', world.ok, world.have, world.need),
-    flag('ach-bell-quarter-complete', complete(state, needWeeks), state.filter(s => s.full).length, needWeeks),
+    { ...flag('ach-bell-world-complete', world.ok, world.have, world.need), closed: worlds.length > 0 && worlds.every(broken) },
+    { ...flag('ach-bell-quarter-complete', sealed && state.filter(s => s.full).length >= needWeeks, state.filter(s => s.full).length, needWeeks), closed: lost },
     row('ach-bell-makeup-recovery', caughtUp ? 1 : 0, 1),
   ]
 }

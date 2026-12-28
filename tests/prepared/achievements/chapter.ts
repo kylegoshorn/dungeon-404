@@ -25,7 +25,7 @@ export const CHAPTER: Proposal[] = [
   { key: 'full-diagnostics', name: 'Full Diagnostics', rarity: 'rare', glyph: 'magnifier', color: '#8b5cf6', category: 'Assignment completion', usual: 12,
     requirement: n => `Take part in ${s(n, 'lesson check')} this quarter. Right or wrong, every one you answer counts.`,
     description: 'You took part in lesson checks all through the quarter.',
-    announce: 'Diagnostics complete. Nothing is wrong with you. We have checked twelve times.', title: { name: 'Certified Diagnostician', description: 'Earned with Full Diagnostics.' } },
+    announce: 'Diagnostics complete. Nothing is wrong with you. We kept checking anyway.', title: { name: 'Certified Diagnostician', description: 'Earned with Full Diagnostics.' } },
   { key: 'good-answer', name: 'Good Answer, Crawler', rarity: 'uncommon', glyph: 'bulb', color: '#ffd23f', category: 'Assignment completion', usual: 20,
     requirement: n => `Give ${s(n, 'correct answer')} in lesson checks this quarter.`,
     description: 'You collected a solid stack of correct answers.',

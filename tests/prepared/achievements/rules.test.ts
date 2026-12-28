@@ -2,7 +2,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { CHAPTER, chapterRows } from './chapter.ts'
-import { chapterState, duties, expectedChecks, fairTarget, isSteady, permanentProgress, PERMANENT, QUARTERLY, quarterlyId, quarterlyProgress, steadyTargets, weeks, type Check, type Evidence, type Grade, type Mark, type Plan, type Quarter } from './rules.ts'
+import { PERMANENT_TEXT } from './permanent.ts'
+import { ACHIEVEMENTS } from '../../../src/lib/content/achievements.ts'
+import { BELL_ACHIEVEMENTS } from '../../../src/lib/bell-work/recognition.ts'
+import { chapterState, duties, expectedChecks, fairTarget, isSteady, permanentProgress, PERMANENT, QUARTERLY, quarterlyId, quarterlyProgress, steadyTargets, weeks, type Check, type Evidence, type Grade, type Mark, type Plan, type Progress, type Quarter } from './rules.ts'
 import { WEEKS } from './world.ts'
 
 const LEVELS = [0, 40, 85, 130, 175, 225, 275, 325, 375, 425, 475, 525, 575, 625, 675, 725, 775, 825, 875, 925]
@@ -27,7 +30,7 @@ const mark = (e: Evidence, week: number, m: Mark, of = WEEKS) => { // away for a
   return e
 }
 const got = (list: { id: string; earned: boolean }[]) => list.filter(p => p.earned).map(p => p.id.replace(/^ach-ch-.{8}-/, ''))
-const one = (list: { id: string; have: number; target: number; earned: boolean; offered: boolean }[], key: string) => list.find(p => p.id.endsWith(key))!
+const one = (list: Progress[], key: string) => list.find(p => p.id.endsWith(key))!
 
 test('inventory: exactly 13 permanent and 12 quarterly badges, same twelve in every grade', () => {
   for (const g of ['6th', '7th', '8th'] as Grade[]) {
@@ -48,6 +51,15 @@ test('texts and identifiers fit the existing content rules', () => {
   }
   assert.equal(rows.filter(r => r.title).length, 4)
   assert.equal(CHAPTER.find(c => c.key === 'signal-strength')!.requirement(1), 'Take part in 1 lesson check this quarter. Right or wrong, every one you answer counts.')
+})
+
+test('the thirteen keep their names; grade 6 never reads about Bell Work, nobody reads about approval or grades', () => {
+  assert.deepEqual(Object.keys(PERMANENT_TEXT), [...PERMANENT])
+  for (const [id, x] of Object.entries(PERMANENT_TEXT)) {
+    const now = [...ACHIEVEMENTS, ...BELL_ACHIEVEMENTS].find(a => a.id === id)!
+    assert.deepEqual([x.name, x.rarity, x.color], [now.name, now.rarity, now.color], id)
+    for (const g of ['6th', '7th', '8th'] as Grade[]) for (const text of [x.requirement(g, 3), x.done(g)]) { assert.ok(text.length <= 200); assert.doesNotMatch(text, /approved|credit|grade|undefined/i, id); if (g === '6th') assert.doesNotMatch(text, /Bell Work/, id) }
+  }
 })
 
 test('nobody starts with a badge, and progress is never above the target', () => {
@@ -107,12 +119,34 @@ test('one day away does not break a steady or full week; skipping work does', ()
   e.bell[1].answer = null; e.checks[1].answered = false
   assert.equal(isSteady(weeks(e, quarter(1))[0]), false, 'two missed pieces while present')
   assert.equal(one(permanentProgress(e, quarter(1), plan()), 'full-week').earned, false)
-  e.marks[day] = 'absent'
-  assert.equal(isSteady(weeks(e, quarter(1))[0]), true)
-  assert.equal(one(permanentProgress(e, quarter(1), plan()), 'full-week').earned, true)
+  for (const m of ['absent', 'excused'] as Mark[]) {
+    e.marks[day] = m
+    assert.equal(isSteady(weeks(e, quarter(1))[0]), true, m)
+    assert.equal(one(permanentProgress(e, quarter(1), plan()), 'full-week').earned, true, m)
+  }
   delete e.marks[day]; e.checks[1].answered = true
   assert.equal(isSteady(weeks(e, quarter(1))[0]), true, 'one missed piece is fine for a steady week')
   assert.equal(one(permanentProgress(e, quarter(1), plan()), 'full-week').earned, false, 'but not for a full week')
+})
+
+test('a goal that can no longer be reached this quarter says so instead of showing a hopeless bar', () => {
+  const e = student('8th', 3, 5), p = (w = 5) => permanentProgress(e, quarter(w), plan())
+  assert.deepEqual([one(p(), 'quarter-complete').closed, one(p(), 'world-complete').closed], [false, false])
+  e.bell[0].answer = null; assert.deepEqual([one(p(), 'quarter-complete').closed, one(p(), 'world-complete').closed], [true, false], 'the next world is a new chance')
+  e.marks[e.bell[0].date] = 'excused'; assert.equal(one(p(), 'quarter-complete').closed, false, 'an excused day closes nothing')
+})
+
+test('grade 6 may miss one lesson check in the quarter, because a check cannot be handed in late', () => {
+  const e = student('6th'), p = () => one(permanentProgress(e, quarter(), plan()), 'quarter-complete')
+  e.checks[4].answered = false; assert.deepEqual([p().earned, p().closed], [true, false])
+  e.checks[20].answered = false; assert.deepEqual([p().earned, p().closed], [false, true])
+  const eight = student('8th'); eight.bell[4].answer = 'late'; assert.equal(one(permanentProgress(eight, quarter(), plan()), 'quarter-complete').earned, true, 'late Bell Work completes the day')
+})
+
+test('a held answer does not fill a week, a technical problem does not break one', () => {
+  const full = (change: (b: Evidence['bell'][number]) => void) => { const e = student('7th', 3, 1); change(e.bell[2]); return one(permanentProgress(e, quarter(1), plan()), 'full-week').earned }
+  assert.equal(full(() => {}), true); assert.equal(full(b => { b.held = true }), false, 'open flag or approved zero')
+  assert.equal(full(b => { b.answer = null }), false); assert.equal(full(b => { b.answer = null; b.technical = true }), true, 'the iPad failed, not the student')
 })
 
 test('a week that is not over is never judged', () => {
@@ -145,6 +179,9 @@ test('joining late lowers the targets and older bosses are not required', () => 
   e.bell = e.bell.filter(b => b.date >= e.joined); e.checks = e.checks.filter(c => c.date >= e.joined); e.xp = 280; e.finds = 3
   const list = quarterlyProgress(e, quarter(), plan())
   assert.equal(got(list).length, 12); assert.equal(one(list, 'clean-sweep').target, 2); assert.equal(one(list, 'full-diagnostics').target, 7)
+  // Even if an old list still names the student for earlier days, that work is not owed.
+  e.checks.unshift({ date: WEEKS[0][0], answered: false, correct: 0, questions: 3 }); e.bell.unshift({ date: WEEKS[0][0], required: true, answer: null, held: false, technical: false, makeup: false })
+  assert.equal(weeks(e, quarter())[0].due, 0); assert.ok(duties(e, quarter()).every(d => d.date >= e.joined))
 })
 
 test('an activity the grade does not offer is never a miss', () => {
