@@ -1,0 +1,49 @@
+Importer of f5ad70c93f6650b762b5c02ebbbab993a3e6eb08, SHA-256 86d60f4592b8cffa2455c9a262370115e627e5355e5d6617064fd83c7b083f96
+Artwork of  f848b6fa7b5bbd34650e5821bf1208bd94931df8
+
+1  Reviewer: a later picture is wrong (lizardfolk girl changed)
+   exit 1, says: Refused: art-production/proposals/race-lizardfolk-girl.webp is not the picture that was approved. Nothing was changed.
+   game files changed: 0
+   SAFE
+2  Reviewer: plan missing, frogfolk girl put in place of the lizardfolk girl
+   exit 1, says: Refused: art-production/integration-plan.json is missing. Without it nobody can tell what was approved. Nothing was changed.
+   game files changed: 0
+   SAFE
+3  Plan missing, everything else right, step C
+   exit 1, says: Refused: art-production/integration-plan.json is missing. Without it nobody can tell what was approved. Nothing was changed.
+   game files changed: 0
+   SAFE
+4  Plan missing, everything else right, step A
+   exit 1, says: Refused: art-production/integration-plan.json is missing. Without it nobody can tell what was approved. Nothing was changed.
+   game files changed: 0
+   SAFE
+5  Plan present, frogfolk girl put in place of the lizardfolk girl
+   exit 1, says: Refused: art-production/proposals/race-lizardfolk-girl.webp is not the picture that was approved. It is the picture of race-frogfolk-girl. Nothing was changed.
+   game files changed: 0
+   SAFE
+6  Plan without the row of a picture that was changed
+   exit 1, says: Refused: art-production/integration-plan.json is incomplete: race-lizardfolk-girl is approved, but public/art/crawl/race-lizardfolk-girl.webp is not in it. Nothing was changed.
+   game files changed: 0
+   SAFE
+7  The last picture of step A is not a picture
+   exit 1, says: Refused: art-production/proposals/comp-tiny-ufo.webp is not the picture that was approved. Nothing was changed.
+   game files changed: 0
+   SAFE
+8  The list of small copies cannot be read, step A
+   exit 1, says: Refused: src/lib/art/thumbs.ts in the game is not the file that was reviewed. Nothing was changed.
+   game files changed: 0
+   SAFE
+9  Power cut at the third file, step C
+   exit -9, says: nothing
+   game files changed: 2, for example public/art/crawl/aura-arcane-current.webp
+   started again: exit 1, says: Refused: an earlier installation was interrupted (.art-import is still there). Run this with --recover first. Nothing was changed.
+   --recover: exit 0, game files still changed: 0
+   SAFE
+10 Power cut at the 21st file, step A
+   exit -9, says: nothing
+   game files changed: 20, for example public/art/crawl/comp-cool-slime.webp
+   started again: exit 1, says: Refused: an earlier installation was interrupted (.art-import is still there). Run this with --recover first. Nothing was changed.
+   --recover: exit 0, game files still changed: 0
+   SAFE
+
+10 cases: 10 safe, 0 not safe

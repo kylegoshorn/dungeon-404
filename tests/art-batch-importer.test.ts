@@ -273,9 +273,11 @@ def f(a, b):
             while not os.path.exists(${JSON.stringify(free)}): time.sleep(.02)
     real(a, b)
 os.replace = f; go('C', '--write')`, dir], { cwd: dir, stdio: 'pipe', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }), end = new Promise<number | null>(d => first.on('exit', c => d(c))); let out = ''; first.stderr.on('data', d => { out += d }); first.stdout.on('data', d => { out += d })
+  try {
   while (!existsSync(ready)) { assert.equal(first.exitCode, null, out); await new Promise(d => setTimeout(d, 20)) }
   const half = all(dir); for (const args of [['C', '--write'], ['A', '--write'], ['A'], ['--recover']]) { const x = await run([TOOL, ...args], dir); assert.notEqual(x.code, 0); assert.match(x.out, /another run of this program is working/); assert.deepEqual(all(dir), half, 'the running installation is not disturbed') }
   writeFileSync(free, ''); assert.equal(await end, 0, out); complete(dir, before, 'C')
+  } finally { first.kill('SIGKILL') }   // it must not wait for ever when something above fails
   // Four started at the same moment, without waiting for each other.
   const d2 = copy(), b2 = all(d2), four = await Promise.all([1, 2, 3, 4].map(() => run([TOOL, 'C', '--write'], d2))); assert.ok(four.some(x => x.code === 0 && !/already/.test(x.out))); assert.equal(four.filter(x => x.code === 0 && !/already/.test(x.out)).length, 1); for (const x of four) assert.ok(x.code === 0 || /another run of this program/.test(x.out), x.out); complete(d2, b2, 'C')
 })

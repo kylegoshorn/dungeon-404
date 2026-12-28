@@ -42,13 +42,16 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 | Each step taken back **alone**, the others stay | Works for A, B and C |
 | All steps taken back | The project is **exactly** as before, file by file |
 
+**Repeated on December 28, 2026, with the corrected importer for C and A,** and also on a copy of the frozen classroom release (`scripts/qa/importer-classroom-copy.sh`). Results: [importer-p2/README.md](importer-p2/README.md).
+
 **Found by the rehearsal and corrected:** two tests assumed that no fitted painting is in the game, and that a cape is only one layer. They would have failed after step B. They now test the same rules with and without fitted paintings. In the last rehearsal, one new importer test read the real picture list of the game and failed after step B. It uses its own list now. The artwork was not the cause.
 
 ## How to carry out a step, after Kyle's yes
 1. New branch from the version that is then in use. Not on `main`.
 2. Show first, change nothing: `python3 scripts/premium/integrate-collectibles.py C`
 3. Carry out:
-   - C or A: `python3 scripts/premium/integrate-collectibles.py C --write` (or `A`)
+   - C or A: `python3 scripts/premium/integrate-collectibles.py C --write` (or `A`). The step is in the game completely, or the game is as it was
+   - If the computer went off in the middle: `python3 scripts/premium/integrate-collectibles.py --recover`. Until then, every new start is refused. Do not use `git clean` or delete `.art-import` before that: the originals are in it
    - B: `python3 scripts/premium/equip-import.py integrate <names>`. It refuses anything that is not approved
 4. `npx tsc --noEmit`, all tests, production build.
 5. Look at My Crawler, Inventory and Collection, on a real iPad.
@@ -74,6 +77,8 @@ The full list to print and fill in: [final/IPAD_CHECKLIST.md](final/IPAD_CHECKLI
 ## Things to know before each step
 **A. Collectibles**
 - **Do not run `scripts/premium/thumbs.py` afterwards as it is.** It makes small copies only from 700 pixels up (448 for companions). The 17 pictures cut closer are 411 to 679 pixels, so it would delete their small copies. `integrate-collectibles.py` makes each copy by itself and does not have this problem.
+- The importer accepts exactly the 45 pictures that are in the plan today. The plan is written from a preview copy, and the preview copy uses this importer. So a picture approved later needs a small extension of the plan writer first, as an order of its own.
+- The small copies have to be the approved ones byte for byte. Another version of Pillow (made with 13.0.0, libwebp 1.6.0) writes other bytes. The importer then stops before the first file and says so.
 - 19 repaints grow from 384 to 768 pixels. They get a small copy for grids and cards, so the collection page stays as light as today.
 - Six companions look bigger beside the character, because the empty edge is gone: Slimothy (1.9 times), Zorp (1.6), Sir Sleeps-a-Lot (1.5), Gerald (1.35), Quackmire (1.2), Unit 0.9 (1.1). They stay inside the card and cover nothing important. [Now](combined/companions-closer-today.jpg) and [then](combined/companions-closer.jpg).
 

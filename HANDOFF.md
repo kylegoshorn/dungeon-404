@@ -23,10 +23,14 @@
 ## Corrected on December 27
 Covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping, and small holes in the front of eight capes. Before and after: `docs/art-marathon/ACCEPTANCE.md`, section 5.
 
+## Corrected on December 28: the importer for steps C and A
+The independent review approved all 140 designs and found one fault in the tool: it could leave half a step in the game, and it accepted exchanged artwork when the plan was missing. Both are corrected in `scripts/premium/integrate-collectibles.py`. No picture was changed, nothing was put into the game. **Start here: `docs/art-marathon/importer-p2/README.md`.**
+
 ## Still open
 1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/final/IPAD_CHECKLIST.md`
-2. **Steps C, A and B.** Each needs its own yes from Kyle
-3. **Skin tones.** Approved as a design. Building them needs its own order
+2. **The corrected importer** waits for the independent check. Only then can steps C and A be authorized
+3. **Steps C, A and B.** Each needs its own yes from Kyle
+4. **Skin tones.** Approved as a design. Building them needs its own order
 
 ## Tests
 PostgreSQL 17.12 and 16.16, throwaway databases: 738 tests each, 708 passed, 0 failed, 22 skipped, 8 to-do. Details: `docs/art-marathon/REPORT.md`.
@@ -40,6 +44,7 @@ Four files, all for the character scene: `src/components/character-stage.css` an
 | **Acceptance package** | `docs/art-marathon/final/README.md` |
 | Results | `docs/art-marathon/REPORT.md` |
 | Combined equipment, student pages, display corrections | `docs/art-marathon/ACCEPTANCE.md` |
+| **Corrected importer, for the next review** | `docs/art-marathon/importer-p2/README.md` |
 | **Integration plan, not carried out** | `docs/art-marathon/INTEGRATION_PLAN.md`, every file in `art-production/integration-plan.json` |
 | Performance | `docs/art-marathon/PERFORMANCE.md` |
 | All artwork with its state | `docs/art-production/INVENTORY.md` |

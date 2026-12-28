@@ -1,0 +1,53 @@
+Importer of f848b6fa7b5bbd34650e5821bf1208bd94931df8, SHA-256 13d03b83b9563fab2b79db6e6d5fd34ec151bc33188a3385054b62510800a2b4
+Artwork of  f848b6fa7b5bbd34650e5821bf1208bd94931df8
+
+1  Reviewer: a later picture is wrong (lizardfolk girl changed)
+   exit 1, says: race-lizardfolk-girl: the proposal is not the picture that was approved. Look first.
+   game files changed: 2, for example public/art/crawl/race-frogfolk-girl.webp
+   NOT SAFE
+2  Reviewer: plan missing, frogfolk girl put in place of the lizardfolk girl
+   exit 0, says: 7 pictures, 0 new small copies.
+   game files changed: 9, for example public/art/crawl/aura-arcane-current.webp
+   ACCEPTED
+   NOT SAFE
+3  Plan missing, everything else right, step C
+   exit 0, says: 7 pictures, 0 new small copies.
+   game files changed: 9, for example public/art/crawl/aura-arcane-current.webp
+   ACCEPTED
+   NOT SAFE
+4  Plan missing, everything else right, step A
+   exit 0, says: 38 pictures, 19 new small copies.
+   game files changed: 75, for example public/art/crawl/comp-cool-slime.webp
+   ACCEPTED
+   NOT SAFE
+5  Plan present, frogfolk girl put in place of the lizardfolk girl
+   exit 1, says: race-lizardfolk-girl: the proposal is not the picture that was approved. Look first.
+   game files changed: 2, for example public/art/crawl/race-frogfolk-girl.webp
+   NOT SAFE
+6  Plan without the row of a picture that was changed
+   exit 0, says: 7 pictures, 0 new small copies.
+   game files changed: 9, for example public/art/crawl/aura-arcane-current.webp
+   ACCEPTED
+   NOT SAFE
+7  The last picture of step A is not a picture
+   exit 1, says: comp-tiny-ufo: the proposal is not the picture that was approved. Look first.
+   game files changed: 70, for example public/art/crawl/comp-cool-slime.webp
+   NOT SAFE
+8  The list of small copies cannot be read, step A
+   exit 1, says: AssertionError
+   game files changed: 74, for example public/art/crawl/comp-cool-slime.webp
+   NOT SAFE
+9  Power cut at the third file, step C
+   exit -9, says: nothing
+   game files changed: 4, for example public/art/crawl/race-frogfolk-girl.webp
+   started again: exit 1, says: There are other unsaved changes in public/ or src/. Save or remove them first.
+   --recover: exit 1, game files still changed: 4
+   NOT SAFE
+10 Power cut at the 21st file, step A
+   exit -9, says: nothing
+   game files changed: 40, for example public/art/crawl/item-backpack-of-questionable-organization.webp
+   started again: exit 1, says: There are other unsaved changes in public/ or src/. Save or remove them first.
+   --recover: exit 1, game files still changed: 40
+   NOT SAFE
+
+10 cases: 0 safe, 10 not safe
