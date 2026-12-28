@@ -164,7 +164,7 @@ async function board(q: Queryable, user: SessionUser, grade: string, quarterId: 
 /** Preview (apply=false) or save (apply=true with the preview's token) one change for the whole grade. One transaction. */
 export async function changePacing(q: Queryable, user: SessionUser, raw: unknown, apply = false, token?: string, today = schoolDate(new Date())) {
   staff(user)
-  if (!(await pacingCalendarReady(q))) throw new GameError('The Pacing Calendar needs database migration 104 (pending review).')
+  if (!(await pacingCalendarReady(q))) throw new GameError('The Curriculum Pacing Calendar needs database migration 104 (pending review).')
   const parsed = changeInput.safeParse(raw)
   if (!parsed.success) throw new GameError('Choose a lesson and a day first.')
   const p = parsed.data
@@ -258,7 +258,7 @@ const snap = (e: Entry) => ({ date: e.plannedDate, status: e.status, sameDay: e.
 /** Puts one change back. Only if nothing it touched has moved, been prepared or been taught since; otherwise nothing changes. */
 export async function undoPacing(q: Queryable, user: SessionUser, changeId: string, today = schoolDate(new Date())) {
   staff(user)
-  if (!(await pacingCalendarReady(q))) throw new GameError('The Pacing Calendar needs database migration 104 (pending review).')
+  if (!(await pacingCalendarReady(q))) throw new GameError('The Curriculum Pacing Calendar needs database migration 104 (pending review).')
   if (!z.uuid().safeParse(changeId).success) throw new GameError('Change not found')
   const [found] = await q.query<{ grade: string; quarter_id: string }>('select grade, quarter_id::text from pacing_calendar_changes where id = $1 and owner_id = $2', [changeId, user.id])
   if (!found) throw new GameError('Change not found')

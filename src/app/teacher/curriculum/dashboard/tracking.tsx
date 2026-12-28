@@ -61,7 +61,7 @@ export function CurriculumTracking({classes,quarters,day,today}:{classes:TrackCl
   })}
   </div>
   {groups.some(g=>g.behind>0)&&<details><summary>Earlier unfinished lessons</summary>{groups.flatMap(g=>[...new Set(g.rows.filter(r=>r.status==='planned'&&r.date&&r.date<day).map(r=>r.date!))].map(d=><div className="track-check" key={g.grade+d}><span><strong>{g.grade} Grade · {fmt(d)}</strong><small>{g.rows.filter(r=>r.date===d).map(r=>r.label).join(' + ')}</small></span><button className="btn ghost" disabled={busy||d>today} onClick={()=>complete(g,d)}>Mark complete</button></div>))}</details>}
-  <div className="track-heading" id="missed-days" style={{scrollMarginTop:100}}><h2>Adjust the schedule</h2><Link className="btn ghost" href="/teacher/curriculum/calendar">Open the Pacing Calendar</Link></div>
+  <div className="track-heading" id="missed-days" style={{scrollMarginTop:100}}><h2>Adjust the schedule</h2><Link className="btn ghost" href="/teacher/curriculum/calendar">Open the Curriculum Pacing Calendar</Link></div>
   <div className="track-actions">{([
     {name:'School closure',icon:'snow',panel:'missed',value:'closure'},
     {name:'Teacher absence',icon:'people',panel:'missed',value:'teacher-absence'},

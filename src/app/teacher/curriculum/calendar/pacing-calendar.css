@@ -1,4 +1,4 @@
-/* Pacing Calendar: a planning workspace. The grade colour marks lesson numbers only; every state is also written out. */
+/* Curriculum Pacing Calendar: a planning workspace. The grade colour marks lesson numbers only; every state is also written out. */
 .pp { --grade: var(--sky); }
 .pp.g7 { --grade: var(--portal); }
 .pp.g8 { --grade: #7fd6c9; }

@@ -345,7 +345,8 @@ export function WorkspaceShell({
               </>
             )}
           </nav>
-          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && path !== '/teacher/broadcast' && path !== '/teacher/cfu' && path !== '/teacher/teach-live' && (
+          {/* The two calendars have their own grade choice. */}
+          {teacher && scope && !path.startsWith('/teacher/east-time') && path !== '/teacher/calendar' && path !== '/teacher/curriculum/calendar' && path !== '/teacher/curriculum/dashboard' && path !== '/teacher' && path !== '/teacher/display' && path !== '/teacher/timer' && path !== '/teacher/broadcast' && path !== '/teacher/cfu' && path !== '/teacher/teach-live' && (
             <div className="scope-choice" role="group" aria-label={path === "/teacher/bell-display" && params.get("tab") === "responses" ? "Grade" : "Grade and class period"}>
               <select aria-label="Grade" autoComplete="off" value={scope.grade} onChange={(e) => chooseGrade(e.target.value)}>
                 {scope.grades.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}

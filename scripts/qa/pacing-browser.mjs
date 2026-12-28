@@ -1,4 +1,4 @@
-/** Pacing Calendar (Stage B) in a real browser on a local fictional database. Seed and serve at the same pinned time:
+/** Curriculum Pacing Calendar (Stage B) in a real browser on a local fictional database. Seed and serve at the same pinned time:
  *  seed-pacing-fixtures.ts with FAKE_NOW=2027-01-21T11:20:00Z (Thursday, 6:20 in the morning).
  *  QA_ENGINE=chromium|webkit, QA_VIEWPORT=desktop|landscape|portrait, WebKit: QA_BASE=https://127.0.0.1:3443. QA_SCALE for people. */
 import { chromium, webkit } from 'playwright'
@@ -14,7 +14,7 @@ try {
   const t = await ctx.newPage(); t.setDefaultTimeout(12000); t.on('pageerror', e => { if (!/^Fetch API cannot load .* due to access control checks\.$/.test(String(e))) pageErrors.push(String(e)) })
   let shots = 0; const shot = async (name, full = true) => { const y = await t.evaluate(() => { const y = scrollY; if (y) scrollTo(0, 0); return y }); await t.screenshot({ path: `${out}/${String(++shots).padStart(2, '0')}-${name}.png`, fullPage: full }); if (y) await t.evaluate(v => scrollTo(0, v), y) }
   await t.goto(base, { waitUntil: 'domcontentloaded' }); await t.getByRole('button', { name: 'Enter as Teacher' }).click(); await t.waitForURL('**/teacher**')
-  const open = async (g = '8th', name = 'Pacing Calendar') => { await t.goto(`${base}/teacher/curriculum/calendar?g=${g}`, { waitUntil: 'networkidle' }); await t.getByRole('heading', { name, level: 1 }).waitFor() }
+  const open = async (g = '8th', name = 'Curriculum Pacing Calendar') => { await t.goto(`${base}/teacher/curriculum/calendar?g=${g}`, { waitUntil: 'networkidle' }); await t.getByRole('heading', { name, level: 1 }).waitFor() }
   const panel = t.locator('.pp-panel'), press = l => (touch ? l.tap() : l.click()), cell = d => t.locator(`td[data-day="2027-${d}"]`), sum = t.locator('.pp-sum')
   const lesson = n => t.getByRole('button', { name: new RegExp(`^Lesson ${n}:`) }), act = n => panel.getByRole('button', { name: n, exact: true }), status = () => t.locator('.pp-msg')
   const on = async (d, n) => { const has = await cell(d).locator('.pp-line b').allTextContents(); must(n === null ? !has.length : has.includes(String(n)), `${d}: expected lesson ${n}, found ${has}`) }

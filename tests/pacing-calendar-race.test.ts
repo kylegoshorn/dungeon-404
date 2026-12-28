@@ -1,4 +1,4 @@
-// Lessons moved on the Pacing Calendar at the same moment as another move, Morning Setup, an Academic Calendar change, a
+// Lessons moved on the Curriculum Pacing Calendar at the same moment as another move, Morning Setup, an Academic Calendar change, a
 // Cookbook reorder or an undo. Whichever is second waits, then uses or refuses what the first one saved. Each pair runs ten
 // times with a varied head start for either side. With one connection (PGlite) the pairs run one after the other.
 import test from 'node:test'

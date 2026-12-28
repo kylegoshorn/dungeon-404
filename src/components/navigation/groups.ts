@@ -76,7 +76,7 @@ export const teacherGroups: Group[] = [
     hub: '/teacher/workspace/curriculum',
     items: [
       ['The Anarchist’s Cookbook', '/teacher/cookbook', 'Your personal teaching playbook: sequence, dates, lesson content and private notes'],
-      ['Pacing Calendar', '/teacher/curriculum/calendar', 'Which lesson is taught on which day, for each grade: move, postpone, repeat, makeup'],
+      ['Curriculum Pacing Calendar', '/teacher/curriculum/calendar', 'Which lesson is taught on which day, for each grade: move, postpone, repeat, makeup'],
       ['Pacing Dashboard', '/teacher/curriculum/dashboard', 'The quarter at a glance for each grade'],
       ['Class Pacing', '/teacher/pacing', 'Each class period’s own plan: shift, make-up and flex days'],
       ['Import or Update Pacing Guide', '/teacher/curriculum', 'Upload the workbook, review, then apply'],

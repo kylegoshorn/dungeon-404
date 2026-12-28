@@ -1,4 +1,4 @@
-/** Fictional local-only data for the Pacing Calendar browser check: the calendar fixtures plus readable invented lesson names and
+/** Fictional local-only data for the Curriculum Pacing Calendar browser check: the calendar fixtures plus readable invented lesson names and
  *  three weeks of teaching. 6th grade is one lesson ahead, 7th is two behind, 8th is on pace after a closed day, and one 8th
  *  grade class missed one lesson. Same rules as seed-calendar-fixtures.ts; FAKE_NOW must be on Thursday, January 21, 2027. */
 import { mock } from 'node:test'

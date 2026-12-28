@@ -1,4 +1,4 @@
--- Dungeon 404 · ROLLBACK of migration 104 (only if the Pacing Calendar must be withdrawn completely).
+-- Dungeon 404 · ROLLBACK of migration 104 (only if the Curriculum Pacing Calendar must be withdrawn completely).
 -- Prefer FORWARD recovery: redeploy the previous app version; the additive tables are ignored by older code and can stay.
 -- Lesson dates live in the class plans and are not touched by this file.
 -- One transaction: all or nothing. It REFUSES if either table holds data, so it never deletes a planned makeup or history.
