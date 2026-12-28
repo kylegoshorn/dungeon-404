@@ -6,8 +6,9 @@ import { punctualitySql } from '../bell-work/punctuality.ts'
 import { classSchedule } from '../bell-work/school-day.ts'
 import { SCHOOL_ZONE, schoolDate, type Calendar } from '../season/calendar.ts'
 import { addDays, CLOSURE_KINDS } from '../calendar/academic-model.ts'
+import { CANCELLED_CHECKS } from '../cfu/cancel.ts'
 import { adventureWeeks, mondayOf } from './weeks.ts'
-import { REASONS, type Evidence, type Grade, type Mark, type Quarter } from './rules.ts'
+import { REASONS, type Evidence, type Grade, type Mark, type Quarter, type Typing } from './rules.ts'
 
 const has = async (q: Queryable, table: string) => !!(await q.query<{ ok: boolean }>('select to_regclass($1) is not null as ok', [`public.${table}`]))[0]?.ok
 /** School date of a timestamp column. The column names are fixed text in this file, never input. */
@@ -37,12 +38,14 @@ export const settledFrom = (endsOn: string) => addDays(endsOn, WRAP_UP_DAYS + 1)
  * Class days of the quarter for one class, without holidays, closures and days set to "No school". One week = one calendar week
  * with class. `through` is the last day that is completely over; `today` is the school date the question is asked on.
  */
-export async function readQuarter(q: Queryable, season: SeasonInfo, r: Room, through: string, today = through): Promise<Quarter> {
+export async function readQuarter(q: Queryable, season: SeasonInfo, r: Room, through: string, today = through, past = false): Promise<Quarter> {
   if (!season.startsOn || !season.endsOn || season.startsOn > season.endsOn) return { id: season.id, days: [], through, today }
   const closed = new Set<string>(), add = (list: unknown) => { if (Array.isArray(list)) for (const d of list) if (typeof d === 'string') closed.add(d) }
   if (await has(q, 'season_calendars')) add((await q.query<{ config: Calendar }>('select config from season_calendars where season_id = $1 and grade = $2', [season.id, r.grade]))[0]?.config.holidays)
   if (await has(q, 'academic_calendar_exceptions')) add((await q.query('select day::text as day from academic_calendar_exceptions where owner_id = $1 and removed_at is null and kind = any($2::text[])', [r.teacher, [...CLOSURE_KINDS]])).map(x => x.day))
   if (await has(q, 'pacing_plans')) add((await q.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id = p.quarter_id where p.classroom_id = $1', [r.id]))[0]?.days_off)
+  // The plan of the class has moved on to the running quarter. The days off of an earlier one are still in its curriculum quarter.
+  if (past && await has(q, 'curriculum_quarters')) for (const x of await q.query('select days_off from curriculum_quarters where owner_id = $1 and starts_on <= $3::date and ends_on >= $2::date', [r.teacher, season.startsOn, season.endsOn])) add(x.days_off)
   if (await has(q, 'classroom_schedules')) {
     const s = await classSchedule(q, { id: r.id, name: r.name, campaign_grade: r.grade, period: r.period })
     add(s?.holidays); add(Object.entries(s?.overrides ?? {}).filter(([, type]) => type === null).map(([d]) => d))
@@ -63,6 +66,26 @@ async function typingRecords(q: Queryable, ids: string[], until: string): Promis
       from audit_log a cross join lateral jsonb_each_text(a.metadata->'students') s where a.action = $2 and s.key = any($1::text[]) order by a.id`, [ids, TYPING_CONFIRM]))
     if (x.on <= until) latest.set(`${x.student} ${x.season} ${x.monday}`, x as never) // a later confirmation of the same week replaces the earlier one
   for (const x of latest.values()) out.set(x.student, [...(out.get(x.student) ?? []), x])
+  return out
+}
+
+type Goal = { student_id: string; season: string; grade?: string; floor: number; due: string | null; status: 'complete' | 'excused' | null; verified: string | null; held: boolean }
+/** Which class week an objective belongs to: the week of its due date, or of its floor when it has none. A due date in a week without class belongs to the week before. */
+function weekFinder(days: Quarter['days']) {
+  const mondays = new Map(days.map(d => [mondayOf(d.date), d.week])), first = [...mondays.keys()][0], names = new Map([...mondays].map(([monday, week]) => [week, monday]))
+  return {
+    weekOf: (due: string | null, floor: number) => { if (!due || !first) return floor; const m = mondayOf(due); return mondays.get(m) ?? (m < first ? 1 : [...mondays].filter(([k]) => k < m).at(-1)?.[1] ?? floor) },
+    /** The Monday names a week for good. A floor beyond the last class week keeps its own number. */ identity: (week: number) => names.get(week) ?? `floor ${week}`,
+    has: (week: number) => names.has(week), weekAt: (monday: string) => mondays.get(monday) ?? null,
+  }
+}
+/** Class weeks of the other quarters in which students of this class finished typing objectives. Read once for a run, not for every student. */
+export async function pastTyping(q: Queryable, r: Room, quarter: { id: string }): Promise<NonNullable<Quarter['past']>> {
+  const rows = await q.query<{ season: string; grade: Grade }>(`select distinct o.season_id as season, o.grade from objective_progress p join objectives o on o.id = p.objective_id join students s on s.user_id = p.student_id
+    where s.classroom_id = $1 and o.category = 'Typing practice' and not o.optional and p.status = 'complete' and p.verified_by is not null and o.season_id <> $2 order by 1, 2`, [r.id, quarter.id])
+  if (!rows.length) return []
+  const seasons = new Map((await readSeasons(q)).map(s => [s.id, s])), out: NonNullable<Quarter['past']> = []
+  for (const x of rows) { const s = seasons.get(x.season); if (s) out.push({ season: s.id, grade: x.grade, days: (await readQuarter(q, s, { ...r, grade: x.grade }, s.endsOn ?? '', undefined, true)).days }) }
   return out
 }
 
@@ -100,49 +123,57 @@ export async function readEvidence(q: Queryable, quarter: Quarter, r: Room, only
     each(await q.query(`select student_id, instructional_date::text as date, status from classroom_non_bell_attendance where student_id = any($1::uuid[]) and status <> 'unconfirmed'`, [ids]),
       (e, x) => mark(e, x.date, x.status === 'absent' ? 'absent' : 'present'))
 
-  // A lesson check is one question set, or one single question. It counts once it is closed. A check that fewer than a third of
-  // the class answered was a mistake or was cancelled, so it is not held against anyone.
+  // A lesson check is one question set, or one single question. It counts once it is closed, however many students answered. Only a
+  // teacher can take it out, by cancelling it (cfu/cancel.ts). Students who were absent or excused never owe it (rules.ts).
   each(await q.query(`with sets as (
-      select coalesce(l.objective_set_id, l.id) as set_id, l.season_id, min(l.created_at) as held_at, count(*)::int as questions, array_agg(l.id) as members
+      select coalesce(l.objective_set_id, l.id) as set_id, min(l.created_at) as held_at, count(*)::int as questions, array_agg(l.id) as members
       from live_questions l where l.mode = 'check' and l.correct_choice is not null and l.season_id = $2
         and exists (select 1 from live_roster x where x.question_id = l.id and x.student_id = any($1::uuid[]))
-      group by 1, 2 having bool_and(l.status in ('closed','archived'))),
-    real as (select s.*, (select count(distinct ro.student_id) from live_roster ro where ro.question_id = any(s.members)) as roster,
-        (select count(distinct a.student_id) from live_responses a where a.question_id = any(s.members)) as answered from sets s)
+      group by 1 having bool_and(l.status in ('closed','archived')) and coalesce(l.objective_set_id, l.id)::text not in (${CANCELLED_CHECKS}))
     select ro.student_id, ${day('s.held_at')} as date, max(s.questions)::int as questions, count(a.correct)::int as answers, (count(*) filter (where a.correct))::int as correct
-    from real s join live_roster ro on ro.question_id = any(s.members) and ro.student_id = any($1::uuid[]) join live_questions l on l.id = ro.question_id
+    from sets s join live_roster ro on ro.question_id = any(s.members) and ro.student_id = any($1::uuid[]) join live_questions l on l.id = ro.question_id
       left join lateral (select x.correct from live_responses x where x.question_id = l.id and x.student_id = ro.student_id and x.round = l.round order by x.attempt desc limit 1) a on true
-    where s.answered * 3 >= s.roster group by ro.student_id, s.set_id, s.held_at order by s.held_at`, [ids, quarter.id]), (e, x) => {
+    group by ro.student_id, s.set_id, s.held_at order by s.held_at`, [ids, quarter.id]), (e, x) => {
     if (x.date <= quarter.through) e.checks.push({ date: x.date, answered: x.answers > 0, correct: x.correct, questions: x.questions })
   })
 
-  // Objectives belong to the week of their due date, or to the week of their floor when they have none.
-  const mondays = new Map(quarter.days.map(d => [mondayOf(d.date), d.week])), last = Math.max(0, ...quarter.days.map(d => d.week))
-  const weekOf = (due: string | null, floor: number) => { if (!due) return floor; const m = mondayOf(due); return mondays.get(m) ?? (last && m < [...mondays.keys()][0] ? 1 : [...mondays].filter(([k]) => k < m).at(-1)?.[1] ?? floor) }
-  const typed = await typingRecords(q, ids, today)
-  for (const [id, list] of typed) for (const t of list) { const week = mondays.get(t.monday); if (t.season === quarter.id && week) out.get(id)!.typing.push({ week, status: t.status, confirmedOn: t.on }) }
-  const goals = new Map<string, Map<number, Row[]>>() // typing objectives a teacher verified on the Objectives page
+  const here = weekFinder(quarter.days), typed = await typingRecords(q, ids, today), goals: Goal[] = []
   each(await q.query(`select u.id as student_id, o.floor_number as floor, o.due_on::text as due, o.category, case when p.verified_by is null then null else p.status end as status, case when p.verified_by is null then null else ${day('p.verified_at')} end as verified,
       exists (select 1 from objective_progress x join students sx on sx.user_id = x.student_id where x.objective_id = o.id and sx.classroom_id = $4 and x.verified_by is not null and (x.verified_at at time zone '${SCHOOL_ZONE}')::date <= $5::date) as held
     from unnest($1::uuid[]) as u(id) cross join objectives o left join objective_progress p on p.objective_id = o.id and p.student_id = u.id
     where o.season_id = $2 and o.grade = $3 and not o.optional and o.category in ('Mini-challenge','Typing practice') order by o.floor_number, o.id`, [ids, quarter.id, r.grade, r.id, today]), (e, x) => {
-    const week = weekOf(x.due, x.floor), status = x.verified && x.verified > today ? null : x.status
-    if (x.category === 'Mini-challenge') e.challenges.push({ week, status, held: x.held })
-    else if (x.held && week <= last) { const mine = goals.get(x.student_id) ?? new Map<number, Row[]>(); goals.set(x.student_id, mine.set(week, [...(mine.get(week) ?? []), { ...x, status }])) }
+    if (x.category === 'Mini-challenge') e.challenges.push({ week: here.weekOf(x.due, x.floor), status: x.verified && x.verified > today ? null : x.status, held: x.held })
+    else goals.push({ ...x, season: quarter.id } as unknown as Goal)
   })
-  for (const [id, byWeek] of goals) for (const [week, list] of byWeek) {
-    const e = out.get(id)!, mine = list.filter(x => x.status !== 'excused')
-    if (e.typing.some(t => t.week === week)) continue // the weekly confirmation is the newer and clearer record
-    e.typing.push({ week, status: !mine.length ? 'excused' : mine.every(x => x.status === 'complete') ? 'complete' : 'missed', confirmedOn: list.map(x => x.verified ?? '').sort().at(-1) || today })
-  }
-  // All quarters: weeks of finished typing, each counted once, whichever way the teacher recorded it.
-  const earlier = await q.query(`select p.student_id, o.season_id, count(distinct o.floor_number)::int as n from objective_progress p join objectives o on o.id = p.objective_id
-    where p.student_id = any($1::uuid[]) and o.category = 'Typing practice' and p.status = 'complete' and p.verified_by is not null and o.season_id <> $2 and (p.verified_at at time zone '${SCHOOL_ZONE}')::date <= $3::date group by 1, 2`, [ids, quarter.id, today])
+  // Typing objectives of all other quarters. They were held for the classmates of that time, not for today's class.
+  const past = new Map((quarter.past ?? await pastTyping(q, r, quarter)).map(p => [`${p.season} ${p.grade}`, weekFinder(p.days)])), seasons = [...new Set([...past.keys()].map(k => k.split(' ')[0]))]
+  if (seasons.length) goals.push(...await q.query<Goal>(`with span as (select s.id, s.created_at as "from", coalesce((select min(n.created_at) from seasons n where n.created_at > s.created_at), 'infinity') as "to" from seasons s where s.id = any($2::uuid[])),
+      listed as (select distinct h.student_id, h.classroom_id, x.id as season_id from enrollment_history h join span x on h.started_at < x."to" and coalesce(h.ended_at, 'infinity') > x."from"),
+      member as (select * from listed union select s.user_id, s.classroom_id, x.id from students s cross join span x where not exists (select 1 from listed l where l.student_id = s.user_id and l.season_id = x.id)),
+      done as (select p.objective_id, p.student_id, p.status, ${day('p.verified_at')} as verified, o.season_id, o.grade from objective_progress p join objectives o on o.id = p.objective_id and o.season_id = any($2::uuid[]) and o.category = 'Typing practice' and not o.optional
+        where p.verified_by is not null and (p.verified_at at time zone '${SCHOOL_ZONE}')::date <= $3::date),
+      held as (select distinct x.objective_id, m.classroom_id from done x join member m on m.student_id = x.student_id and m.season_id = x.season_id)
+    select u.id as student_id, o.season_id as season, o.grade, o.floor_number as floor, o.due_on::text as due, d.status, d.verified,
+      d.status is not null or exists (select 1 from held h join member m on m.classroom_id = h.classroom_id where h.objective_id = o.id and m.student_id = u.id and m.season_id = o.season_id) as held
+    from unnest($1::uuid[]) as u(id) join objectives o on o.season_id = any($2::uuid[]) and o.category = 'Typing practice' and not o.optional left join done d on d.objective_id = o.id and d.student_id = u.id
+    where exists (select 1 from done x where x.student_id = u.id and x.status = 'complete' and x.season_id = o.season_id and x.grade = o.grade) order by o.floor_number, o.id`, [ids, seasons, today]))
   for (const [id, e] of out) {
-    const bySeason = new Map<string, number>()
-    for (const t of typed.get(id) ?? []) if (t.season !== quarter.id && t.status === 'complete') bySeason.set(t.season, (bySeason.get(t.season) ?? 0) + 1)
-    for (const x of earlier) if (x.student_id === id) bySeason.set(x.season_id, Math.max(bySeason.get(x.season_id) ?? 0, x.n))
-    e.lifetime.typing = e.typing.filter(t => t.status === 'complete').length + [...bySeason.values()].reduce((a, n) => a + n, 0)
+    // One entry for each quarter and class week. Every quarter is read the same way, so a week means the same before and after the
+    // next quarter begins, and the same week recorded in both places is one week.
+    const byWeek = new Map<string, { season: string; week: number | null; status: Typing['status']; confirmedOn: string }>(), list = new Map<string, Goal[]>()
+    for (const g of goals) if (g.student_id === id && g.held) {
+      const f = g.season === quarter.id ? here : past.get(`${g.season} ${g.grade}`), week = f?.weekOf(g.due, g.floor) ?? g.floor, key = `${g.season} ${f?.identity(week) ?? `floor ${week}`}`
+      list.set(key, [...(list.get(key) ?? []), g]); byWeek.set(key, { season: g.season, week: f?.has(week) ? week : null, status: 'missed', confirmedOn: today })
+    }
+    for (const [key, all] of list) {
+      const mine = all.filter(g => g.status !== 'excused')
+      Object.assign(byWeek.get(key)!, { status: !mine.length ? 'excused' : mine.every(g => g.status === 'complete') ? 'complete' : 'missed', confirmedOn: all.map(g => g.verified ?? '').sort().at(-1) || today })
+    }
+    // The weekly confirmation is the newer and clearer record, also when it corrects a week to missed or excused.
+    for (const t of typed.get(id) ?? []) byWeek.set(`${t.season} ${t.monday}`, { season: t.season, week: t.season === quarter.id ? here.weekAt(t.monday) : null, status: t.status, confirmedOn: t.on })
+    const all = [...byWeek.values()]
+    e.typing = all.flatMap(t => (t.season === quarter.id && t.week ? [{ week: t.week, status: t.status, confirmedOn: t.confirmedOn }] : [])).sort((a, b) => a.week - b.week)
+    e.lifetime.typing = all.filter(t => t.status === 'complete').length
   }
 
   // XP and new finds belong to a quarter from the moment it was started until the next one was started.

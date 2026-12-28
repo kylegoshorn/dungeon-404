@@ -7,6 +7,7 @@ import { getSessionUser } from '@/lib/auth'
 import { GameError } from '@/lib/game/engine'
 import { assertClassroom } from '@/lib/access'
 import { isUuid } from '@/lib/cfu/model'
+import { checkNotes } from '@/lib/cfu/cancel'
 import { studentView, teacherView, projectorView, projectorPreview } from '@/lib/cfu/server'
 
 export const dynamic = 'force-dynamic'
@@ -30,7 +31,9 @@ export async function GET(req: Request) {
         const [row] = await t.query<{ classroom_id: string }>('select classroom_id from live_questions where id = $1', [q])
         if (!row) throw new GameError('Question not found', 404)
         await assertClassroom(t, user, row.classroom_id)
-        return teacherView(t, q, roundRaw ? Number(roundRaw) : null)
+        const view = await teacherView(t, q, roundRaw ? Number(roundRaw) : null)
+        const [note] = await checkNotes(t, [row.classroom_id], '1970-01-01', view.question.objective_set_id ?? q)
+        return { ...view, note: note ?? null }
       }))
     }
     if (c && isUuid(c)) return json(await db.tx(async t => { await assertClassroom(t, user, c); if(preview){if(!isUuid(preview))throw new GameError('Invalid preview',400);return {preview:await projectorPreview(t,c,preview),boards:[],summary:null}} return projectorView(t, c) }))

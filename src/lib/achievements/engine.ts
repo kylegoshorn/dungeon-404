@@ -8,7 +8,7 @@
 import type { Db, Queryable, Row } from '../db.ts'
 import { j } from '../db.ts'
 import { announce, audit, awardAchievement, getConfig } from '../game/engine.ts'
-import { readEvidence, readQuarter, readRoom, readSeasons, type Room, type SeasonInfo } from './evidence.ts'
+import { pastTyping, readEvidence, readQuarter, readRoom, readSeasons, type Room, type SeasonInfo } from './evidence.ts'
 import { permanentProgress, quarterlyId, quarterlyKey, quarterlyProgress, type Evidence, type Grade, type Progress, type Quarter } from './rules.ts'
 import { badgeByKey, quarterRows } from './texts.ts'
 import type { BellState } from './bell-guard.ts'
@@ -30,7 +30,8 @@ export async function classContext(q: Queryable, classroomId: string, season: Se
   const room = await readRoom(q, classroomId)
   if (!room) return null
   const cfg = await getConfig(q), a = settings ?? cfg.achievements
-  return { room, season, quarter: await readQuarter(q, season, room, m.through, m.today), levels: cfg.levelThresholds, settings: a, opened: quarterOpened(a, season.id) }
+  const quarter = await readQuarter(q, season, room, m.through, m.today)
+  return { room, season, quarter: { ...quarter, past: await pastTyping(q, room, quarter) }, levels: cfg.levelThresholds, settings: a, opened: quarterOpened(a, season.id) }
 }
 
 export const progressOf = (c: Ctx, e: Evidence): Progress[] => [...permanentProgress(e, c.quarter), ...(c.opened ? quarterlyProgress(e, c.quarter, { levels: c.levels }) : [])]

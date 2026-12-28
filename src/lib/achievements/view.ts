@@ -3,6 +3,7 @@
 import type { Queryable, Row } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { getConfig } from '../game/engine.ts'
+import { checkNotes, type CheckNote } from '../cfu/cancel.ts'
 import { staffClassrooms } from '../access.ts'
 import { classRows, inClass, momentOf, schoolDay } from './catch-up.ts'
 import { mayControl } from './control.ts'
@@ -11,6 +12,7 @@ import { readEvidence, readSeasons, schoolDate, settledFrom } from './evidence.t
 import { quarterlyKey, type Grade, type Progress } from './rules.ts'
 import { ACTIVE_QUARTER_BADGES, badgeByKey, KIND_LABEL, PERMANENT_BADGES, QUARTER_BADGES, quarterRows, usualGoal, type Rarity } from './texts.ts'
 import { isOn, type AchievementSettings } from './settings.ts'
+import { addDays } from '../calendar/academic-model.ts'
 import { typingWeeks, type TypingWeek } from './typing.ts'
 
 // ---------------------------------------------------------------- student
@@ -98,6 +100,7 @@ export type TeacherView = {
   classes: TeacherClass[]; students: Who[]; pending: Pending[]; look: Look[]; switches: SwitchRow[]
   typing: { classId: string; settled: boolean; weeks: TypingWeek[] }[]; history: HistoryRow[]; changes: { at: string; by: string | null; text: string }[]
   byHand: { id: string; name: string }[]
+  /** lesson checks of the last two weeks that few students answered. A hint, nothing to work off. */ checks: CheckNote[]
 }
 /** Several classes at a time, not all at once, so one page never takes every database connection. */
 async function inTurn<A, B>(list: A[], size: number, fn: (x: A) => Promise<B>) { const out: B[] = []; for (let i = 0; i < list.length; i += size) out.push(...await Promise.all(list.slice(i, i + size).map(fn))); return out }
@@ -106,7 +109,7 @@ export async function teacherView(q: Queryable, user: SessionUser, now = new Dat
   const a = (await getConfig(q)).achievements, mineRows = await staffClassrooms(q, user), ids = mineRows.map(c => c.id as string), season = (await readSeasons(q)).find(s => s.active) ?? null
   const day = await schoolDay(q, await classRows(q), now), canChange = await mayControl(q, user).then(() => true, () => false)
   const students = (await q.query<Row>(`select s.user_id as id, s.crawler_name as tag, s.real_name as name, s.classroom_id as "classId" from students s join app_users u on u.id = s.user_id and u.active where s.classroom_id = any($1::uuid[]) order by s.real_name, s.user_id`, [ids])) as Who[], sids = students.map(s => s.id)
-  const [runs, autos, kept, counts, status, given, back, changes] = await Promise.all([
+  const [runs, autos, kept, counts, status, given, back, changes, checks] = await Promise.all([
     q.query<Row>(`select distinct on (entity_id) entity_id as id, created_at, metadata from audit_log where action = 'achievements.run' and entity_id = any($1::text[]) and metadata->>'season' = $2 order by entity_id, created_at desc`, [ids, season?.id ?? '']),
     q.query<Row>(`select l.entity_id as student, b->>'id' as id from audit_log l cross join lateral jsonb_array_elements(l.metadata->'badges') b where l.action = 'achievement.auto' and l.entity_id = any($1::text[]) and l.metadata->>'season' = $2`, [sids, season?.id ?? '']),
     q.query<Row>(`select entity_id as student, metadata->>'achievementId' as id from audit_log where action = 'achievement.keep' and entity_id = any($1::text[])`, [sids]),
@@ -115,6 +118,7 @@ export async function teacherView(q: Queryable, user: SessionUser, now = new Dat
     q.query<Row>(`select e.student_id as student, c.id, c.name, e.earned_at as at, u.display_name as by, e.note from achievements_earned e join content c on c.id = e.achievement_id left join app_users u on u.id = e.awarded_by where e.student_id = any($1::uuid[]) and (c.id = any($2::text[]) or c.id like 'ach-ch-%') order by e.earned_at desc, c.name limit 300`, [sids, PERMANENT_BADGES.map(b => b.key)]),
     q.query<Row>(`select l.entity_id as student, c.id, c.name, l.created_at as at, u.display_name as by, l.metadata->>'note' as note from audit_log l join content c on c.id = l.metadata->>'achievementId' left join app_users u on u.id = l.actor_id where l.action = 'achievement.revoke' and l.entity_id = any($1::text[]) and (c.id = any($2::text[]) or c.id like 'ach-ch-%') order by l.id desc limit 100`, [sids, PERMANENT_BADGES.map(b => b.key)]),
     q.query<Row>(`select l.action, l.metadata, l.created_at as at, u.display_name as by from audit_log l left join app_users u on u.id = l.actor_id where l.action in ('achievements.switch','achievements.quarter-approve','achievements.quarter-cancel','achievements.quarter-start','achievements.approval-expired') order by l.id desc limit 20`),
+    checkNotes(q, ids, addDays(day.today, -14)),
   ])
   const auto = new Set(autos.map(x => `${x.student} ${x.id}`)), keep = new Set(kept.map(x => `${x.student} ${x.id}`)), pending: Pending[] = [], look: Look[] = [], typing: TeacherView['typing'] = []
   let opened = false
@@ -141,7 +145,7 @@ export async function teacherView(q: Queryable, user: SessionUser, now = new Dat
         grades: b.key === 'ach-keyboard-gladiator' || b.key === 'ach-home-row-hero' ? ['6th'] : null })),
       ...QUARTER_BADGES.map((b): SwitchRow => ({ key: b.key, name: b.name, rarity: b.rarity, kind: KIND_LABEL[b.kind], source: b.source, text: b.requirement('8th', b.usual?.('8th') ?? 0), group: 'quarter', on: a.badges[b.key] === true, retired: false, locked: !b.active, counts: countOf(quarterIds.find(id => id.endsWith(`-${b.key}`))), title: b.title?.name ?? null, grades: null })),
     ],
-    typing,
+    typing, checks: checks.filter(c => c.low),
     history: [...given.map((x): HistoryRow => ({ student: x.student, id: x.id, name: x.name, at: iso(x.at), by: x.by, note: x.note, back: false })), ...back.map((x): HistoryRow => ({ student: x.student, id: x.id, name: x.name, at: iso(x.at), by: x.by, note: x.note, back: true }))].sort((x, y) => (x.at < y.at ? 1 : -1)),
     changes: changes.map(x => ({ at: iso(x.at), by: x.by, text: changeText(x.action, x.metadata ?? {}) })),
     byHand: [...PERMANENT_BADGES.filter(b => state.get(b.key) === 'published').map(b => ({ id: b.key, name: b.name })), ...(opened && season ? quarterRows(season).map(r => ({ id: r.id, name: `${r.badge.name} (this quarter)` })) : [])],
@@ -152,7 +156,7 @@ function changeText(action: string, m: Record<string, unknown>) {
   if (action === 'achievements.quarter-approve') return 'Approved the quarter badges for the next quarter'
   if (action === 'achievements.quarter-cancel') return 'Cancelled the quarter badges for the next quarter'
   if (action === 'achievements.quarter-start') return `Started ${ACTIVE_QUARTER_BADGES.length} quarter badges`
-  if (action === 'achievements.approval-expired') return 'The approved quarter ended before the badges could start'
+  if (action === 'achievements.approval-expired') return `The approval for the quarter badges ended without starting them${m.why ? `: ${m.why}` : ''}`
   const b = Object.entries((m.badges ?? {}) as Record<string, boolean>), names = (on: boolean) => b.filter(x => x[1] === on).map(x => badgeByKey.get(x[0])?.name ?? x[0]), list = (l: string[]) => (l.length > 4 ? `${l.length} badges` : l.join(', '))
   return [m.on === true ? 'Turned automatic achievements on' : m.on === false ? 'Turned automatic achievements off' : '', names(true).length ? `Switched on: ${list(names(true))}` : '', names(false).length ? `Switched off: ${list(names(false))}` : ''].filter(Boolean).join('. ')
 }

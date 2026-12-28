@@ -26,7 +26,7 @@ async function requireSeason(q: Queryable) {
 }
 
 /** Serialize every launch/set control for one class (OASIS per-period advisory lock). */
-async function lockClass(q: Queryable, classroomId: string) {
+export async function lockClass(q: Queryable, classroomId: string) {
   await q.query(`select pg_advisory_xact_lock(hashtextextended('live:' || $1::text, 0))`, [classroomId])
 }
 

@@ -48,7 +48,7 @@ export const PERMANENT_BADGES: Badge[] = [
   p('ach-bell-full-week', 'Full Week Uplink', 'uncommon', 'clipboard', '#7cc46b', 'taking part', `${OPENINGS}: one complete week`,
     g => (six(g) ? `Finish your weekly typing and take part in every lesson check of the same week. ${AWAY}` : `Send in every Bell Work answer of one week. At least ${GOALS.fullWeekLeast} have to be due. ${AWAY}`), g => (six(g) ? 'One whole week, typing and lesson checks complete.' : 'One whole week, no missing Bell Work.'),
     'Every channel this week reported in. H.A.L.L. filed the week under "complete" and did not need a footnote.'),
-  p('ach-bell-world-complete', 'World Log Complete', 'rare', 'map', '#6ea8ff', 'taking part', `${OPENINGS}: every week of one world, at least ${GOALS.worldLeast}`,
+  p('ach-bell-world-complete', 'World Log Complete', 'rare', 'map', '#6ea8ff', 'taking part', `${OPENINGS}: every week of one world, at least ${GOALS.worldLeast}, in calendar weeks for now`,
     g => `${six(g) ? 'Finish your weekly typing in every week of one world.' : 'Send in every Bell Work answer in one world.'} At least ${GOALS.worldLeast} weeks have to count. ${AWAY}`, 'One world, no gaps in the log.',
     'One world, zero gaps in the log. H.A.L.L. stamped the world file and slid it into the good drawer.'),
   p('ach-bell-quarter-complete', 'Quarter Archive Sealed', 'epic', 'book', '#b46bff', 'taking part', `${OPENINGS}: every week of a whole quarter, at least ${GOALS.sealedLeast}`,
@@ -65,21 +65,22 @@ export type QuarterBadge = Badge & {
   /** a title is text only: never in boxes, never craftable. null = the badge itself is the reward */ title: { name: string; description: string } | null
   active: boolean
 }
-const CHECKS = 'Checks on days you were absent or excused do not count.'
+const CHECKS = 'Checks on days you were absent or excused, and checks your teacher cancelled, do not count.'
+const CANCELLED = ' Checks your teacher cancelled do not count.'
 const steady = (g: Grade) => (six(g) ? 'A week is steady when your weekly typing is done and you miss no more than one lesson check.' : 'A week is steady when you miss no more than one Bell Work answer or lesson check.')
 const q = (key: QuarterlyKey, name: string, rarity: Rarity, glyph: string, color: string, kind: Kind, category: string, source: string, usual: number | ((g: Grade) => number) | null, requirement: Badge['requirement'], done: string, announce: string, title: QuarterBadge['title'] = null): QuarterBadge =>
   ({ ...p(key, name, rarity, glyph, color, kind, source, requirement, done, announce), key, category, usual: typeof usual === 'number' ? () => usual : usual, title, active: !(INACTIVE as readonly string[]).includes(key) })
-const WORK = 'Assignment completion', LESSONS = 'Lesson checks you hold (CFU)'
+const WORK = 'Assignment completion', LESSONS = 'Lesson checks you hold (CFU), without the ones you cancel'
 
 export const QUARTER_BADGES: QuarterBadge[] = [
   q('systems-check', 'Systems Check', 'common', 'chip', '#3fa7ff', 'taking part', WORK, LESSONS, 1,
     () => 'Take part in one lesson check this quarter.', 'You took part in your first lesson check of the quarter.', 'All systems respond. One crawler, fully operational. We are as surprised as you are.'),
   q('signal-strength', 'Signal Strength', 'common', 'wifi', '#22c7b8', 'taking part', WORK, LESSONS, GOALS.signal,
-    (_, n) => `Take part in ${s(n, 'lesson check')} this quarter, right or wrong.${n === GOALS.signal ? ` If your class has fewer, 3 out of 4 is enough. There have to be at least ${GOALS.signalLeast}.` : ''}`, 'You kept taking part in lesson checks.', 'Five bars. The Dungeon can hear you thinking from here.'),
+    (_, n) => `Take part in ${s(n, 'lesson check')} this quarter, right or wrong.${n === GOALS.signal ? ` If your class has fewer, 3 out of 4 is enough. There have to be at least ${GOALS.signalLeast}.` : ''}${CANCELLED}`, 'You kept taking part in lesson checks.', 'Five bars. The Dungeon can hear you thinking from here.'),
   q('full-diagnostics', 'Full Diagnostics', 'rare', 'magnifier', '#8b5cf6', 'taking part', WORK, `${LESSONS}, 9 out of 10 over the whole quarter`, null,
     () => `Take part in 9 out of 10 lesson checks of the whole quarter, right or wrong. One miss is always fine. There have to be at least ${GOALS.diagnosticsLeast}. ${CHECKS}`, 'You took part in lesson checks all through the quarter.', 'Diagnostics complete. Nothing is wrong with you. We kept checking anyway.', { name: 'Certified Diagnostician', description: 'Earned with Full Diagnostics.' }),
   q('good-answer', 'Good Answer, Crawler', 'uncommon', 'bulb', '#ffd23f', 'showing what you know', WORK, 'Correct answers in lesson checks', GOALS.answers,
-    (_, n) => `Give ${s(n, 'correct answer')} in lesson checks this quarter.${n === GOALS.answers ? ` If your class gets fewer questions, half of them is enough. There have to be at least ${GOALS.answersLeast}.` : ''}`, 'You collected a solid stack of correct answers.', 'Correct. Again. The Dungeon is starting to take this personally.'),
+    (_, n) => `Give ${s(n, 'correct answer')} in lesson checks this quarter.${n === GOALS.answers ? ` If your class gets fewer questions, half of them is enough. There have to be at least ${GOALS.answersLeast}.` : ''}${CANCELLED}`, 'You collected a solid stack of correct answers.', 'Correct. Again. The Dungeon is starting to take this personally.'),
   q('well-informed', 'Suspiciously Well Informed', 'epic', 'book', '#ffb020', 'showing what you know', WORK, 'Correct answers in lesson checks, 3 out of 4 over the whole quarter', null,
     () => `Get 3 out of 4 lesson check questions right over the whole quarter. There have to be at least ${GOALS.informedLeast}. ${CHECKS}`, 'You gave correct answers all quarter long.', 'An investigation found the cause of your correct answers. You learned things.', { name: 'Keeper of Good Answers', description: 'Earned with Suspiciously Well Informed.' }),
   q('steady-week', 'Steady Week', 'common', 'clock', '#5ee06b', 'taking part', WORK, 'Bell Work or weekly typing, and lesson checks', 1,

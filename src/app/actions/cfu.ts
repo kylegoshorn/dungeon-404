@@ -11,6 +11,7 @@ import {
   prepareQuestion, launchAdhoc, launchFromBank, control, controlSet, submit, updateQuestion, saveTeacherNotes, setArchived, addQuestion,
   CONTROL_ACTIONS, SET_ACTIONS, type ControlAction,
 } from '@/lib/cfu/server'
+import { setCancelled } from '@/lib/cfu/cancel'
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 
@@ -68,6 +69,8 @@ export async function launchAdhocAction(input: { classroomId: string; config: un
 export async function controlAction(input: { id: string; action: string; responseId?: string | null; text?: string | null; set?: boolean }) {
   return staff(async (q, user) => {
     await ownQuestion(q, user, input.id)
+    // Cancelling is the teacher's own decision about the whole check; ending, archiving or replacing one never cancels it.
+    if (input.action === 'cancel' || input.action === 'restore') return setCancelled(q, user.id, input.id, input.action === 'cancel')
     if (input.set) {
       if (!(SET_ACTIONS as readonly string[]).includes(input.action)) throw new GameError('Invalid set action')
       return controlSet(q, user.id, input.id, input.action as typeof SET_ACTIONS[number])

@@ -215,6 +215,7 @@ type View = {
   board: Board; preview: Board
   roster: { name: string; studentId: string; response: { id: string; choice: number | null; response_text: string | null; correct: boolean | null; attempt: number } | null }[]
   cards: { response_id: string; body: string }[]; bonusStudentIds: string[]
+  note?: { cancelled: boolean; low: boolean; here: number; answered: number } | null
   set: { ids: string[]; summary: { questions: { order: number; responded: number; expected: number; percent: number | null }[]; submitted: number; correct: number | null; percent: number | null; understanding: string | null } } | null
 }
 
@@ -237,6 +238,7 @@ export function LivePanel({ id,embedded=false }: { id: string;embedded?:boolean 
   if (!view) return <p className="muted">Loading…</p>
   const q = view.question, p = view.preview, b = view.board
   const ctl = (action: string, extra: { responseId?: string; text?: string } = {}, set = false) => act(() => controlAction({ id: current, action, set, ...extra }), `Done: ${action}.`, () => load())
+  const cancel = () => act(() => controlAction({ id: current, action: 'cancel' }), q.mode === 'check' ? 'Cancelled. Student screens are back on their own pages. This check does not count for achievements.' : 'Cancelled. Student screens are back on their own pages.', () => load())
   const viewingOld = round !== null && round !== q.round
   const canControl=!viewingOld&&q.status!=='archived'
   const notes = q.teacher_notes_snapshot ?? {}
@@ -257,6 +259,8 @@ export function LivePanel({ id,embedded=false }: { id: string;embedded?:boolean 
       </div>}
       {view.set && <p className="private">Set result (private): {view.set.summary.correct ?? '—'} correct of {view.set.summary.submitted} submitted{view.set.summary.percent !== null ? ` · ${view.set.summary.percent}%` : ''} {view.set.summary.understanding ?? ''}
         <span className="dim"> · {view.set.summary.questions.map(x => `Q${x.order}: ${x.responded}/${x.expected}${x.percent !== null ? ` ${x.percent}%` : ''}`).join(' · ')}</span></p>}
+      {view.note?.cancelled ? <div className="notice row wrap" role="note"><span>You cancelled this check. It does not count for achievements. Answers and XP stay.</span><button className="btn sm" disabled={pending} onClick={() => act(() => controlAction({ id: current, action: 'restore' }), 'This check counts again.', () => load())}>Count it again</button></div>
+        : view.note?.low ? <div className="notice warn row wrap" role="note"><span>Only {view.note.answered} of {view.note.here} students in class answered. The check still counts for achievements. Cancel it only if it was a mistake.</span><button className="btn sm" disabled={pending} onClick={cancel}>Cancel this check</button></div> : null}
       <div className="row">
         <span className="chip">{q.mode === 'poll' ? 'Live Poll' : 'Check for Understanding'}</span><span className="chip">{q.status}</span>
         <Countdown large expiresAt={b.expiresAt} serverNow={b.serverNow} status={b.status} onExpire={() => setTimeout(() => load(), 600)} />
@@ -275,7 +279,7 @@ export function LivePanel({ id,embedded=false }: { id: string;embedded?:boolean 
         <button className="btn sm primary" disabled={pending || q.status !== 'open'} onClick={() => ctl('close')}>End responses</button>
         <button className="btn sm" disabled={pending || (q.mode === 'check' && q.status === 'open')} onClick={() => ctl('reveal')}>Reveal results</button>
         {q.status === 'open' && <button className="btn sm" disabled={pending} onClick={() => ctl('reveal_now', {}, !!view.set)}>Reveal now (ends responses)</button>}
-        {q.status === 'open' && <button className="btn sm" disabled={pending} onClick={() => act(() => controlAction({ id: current, action: 'archive', set: !!view.set }), 'Cancelled. Student screens are back on their own pages.', () => load())}>Cancel question</button>}
+        {q.status === 'open' && <button className="btn sm" disabled={pending} onClick={cancel}>Cancel question</button>}
         <details className="cfu-options"><summary>More controls</summary><div className="row wrap"><button className="btn sm ghost" disabled={pending} onClick={() => ctl('hide')}>Hide results</button>
         <button className="btn sm ghost" disabled={pending || q.status !== 'closed'} onClick={() => ctl('reopen')}>Reopen (same round)</button>
         <button className="btn sm ghost" disabled={pending} onClick={() => ctl('reset')}>Reset (new round)</button>

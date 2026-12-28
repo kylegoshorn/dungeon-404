@@ -5,6 +5,7 @@ import { TabList } from '@/components/ui/tabs'
 import type { SwitchRow, TeacherClass, TeacherView } from '@/lib/achievements/view'
 import { shortDay, type Grade } from '@/lib/achievements/rules'
 import { approveQuarterBadgesAction, checkClassNowAction, giveBadgeAction, keepBadgeAction, setAchievementSwitchesAction, takeBadgeBackAction } from '@/app/actions/achievements'
+import { controlAction } from '@/app/actions/cfu'
 import { TypingWeeks } from './typing-weeks'
 
 export type Act = (fn: () => Promise<{ ok: boolean; error?: string }>, ok: string, after?: () => void) => void
@@ -60,9 +61,13 @@ export function AchievementDesk({ view: v, scope: first }: { view: TeacherView; 
             <ul className="aa-list">{v.look.filter(x => here(x.student)).map(x => <li key={x.student + x.id}><div><strong>{who.get(x.student)?.name}</strong> <span className="dim">{who.get(x.student)?.tag}</span><p>{x.name}. {x.now}</p></div>
               <div className="row"><button type="button" className="btn sm" disabled={pending} onClick={() => act(() => keepBadgeAction(x.student, x.id), 'The student keeps the badge.')}>Keep</button><button type="button" className="btn sm danger" disabled={pending} onClick={() => act(() => takeBadgeBackAction(x.student, x.id, 'Records corrected after the award'), 'Badge taken back.')}>Take back</button></div></li>)}</ul></section>}
           {!a.on && typing}
+          {v.checks.some(c => classIds.has(c.classId)) && <section className="panel" aria-labelledby="aa-checks"><h2 id="aa-checks">Lesson checks with few answers</h2><p className="muted">They count like any other check, and every student who answered keeps the credit. Leave them as they are, or cancel one that was a mistake. You can count it again later in Live Check.</p>
+            <ul className="aa-list">{v.checks.filter(c => classIds.has(c.classId)).map(c => <li key={c.check}><div><strong>{c.title}</strong><p className="dim">{nameOf(c.classId)} · {shortDay(c.date)} · {c.answered} of {s(c.here, 'student')} in class answered</p></div>
+              <button type="button" className="btn sm" disabled={pending} aria-label={`Cancel the check ${c.title}, ${shortDay(c.date)}`} onClick={() => act(() => controlAction({ id: c.question, action: 'cancel' }), 'Cancelled. This check does not count for achievements. Answers and XP stay.')}>Cancel this check</button></li>)}</ul></section>}
           <section className="panel" aria-labelledby="aa-next">
-            <div className="aa-row"><div><h2 id="aa-next">Quarter badges</h2><p>{v.quarter?.opened ? `The badges of ${v.quarter.name.split(':')[0]} are running. ` : ''}{a.next ? `Approved ${when(a.next.at)}. Ten new badges start with the next quarter. You can cancel until then.` : 'Start ten new badges with the next quarter. The running quarter does not change.'} Earlier badges and titles stay with the students.</p></div>
+            <div className="aa-row"><div><h2 id="aa-next">Quarter badges</h2><p>{v.quarter?.opened ? `The badges of ${v.quarter.name.split(':')[0]} are running. ` : ''}{a.next ? `Approved ${when(a.next.at)}. Ten new badges start when you start the quarter after ${v.quarter ? v.quarter.name.split(':')[0] : 'this one'}. You can cancel until then.` : 'Start ten new badges with the next quarter. The running quarter does not change, also when you edit its dates.'} Earlier badges and titles stay with the students.</p></div>
               <Switch on={!!a.next} label="Start new badges with the next quarter" disabled={locked} onChange={on => act(() => approveQuarterBadgesAction(on), on ? 'Approved. The badges start with the next quarter, not before.' : 'Cancelled. The next quarter starts without new badges.')} /></div>
+            {a.next && !a.on && <p className="notice" role="note">Automatic badges are off. They have to be on when you start the next quarter, otherwise this approval ends unused.</p>}
             {a.next && !v.switches.some(x => x.group === 'quarter' && x.on) && <p className="notice" role="note">No quarter badge is switched on yet. Choose them under Badges.</p>}
           </section>
         </>}
@@ -78,13 +83,18 @@ function Preview({ v, on, list, classes, scopeName, who, busy, setMsg, refresh }
   const names = new Map(v.switches.map(x => [x.key, x.name])), byStudent = [...list.reduce((m, p) => m.set(p.student, [...(m.get(p.student) ?? []), p]), new Map<string, TeacherView['pending']>())], shown = all ? byStudent : byStudent.slice(0, 8)
   const last = classes.flatMap(c => c.lastRun ?? []).sort((x, y) => (x.at < y.at ? 1 : -1))[0]
   const check = async () => {
-    let awarded = 0
+    let awarded = 0, left = 0
     for (const c of classes) {
-      setRunning(c.name); const r = await checkClassNowAction(c.id).catch(() => ({ ok: false as const, error: 'No connection. Finished classes stay finished. Try again.' }))
-      if (!r.ok) { setRunning(null); setMsg({ t: r.error, err: true }); return refresh() }
-      awarded += r.data.awarded
+      setRunning(c.name)
+      // One look takes a few seconds at most. A large class goes on where it stopped.
+      for (let look = 0, more = true; more; look++) {
+        const r = await checkClassNowAction(c.id).catch(() => ({ ok: false as const, error: 'No connection. Finished classes stay finished. Try again.' }))
+        if (!r.ok || r.data.paused) { setRunning(null); setMsg({ t: r.ok ? 'Stopped, because Bell Work can be handed in now. What is done stays done. The rest follows by itself later.' : r.error, err: !r.ok }); return refresh() }
+        awarded += r.data.awarded; more = r.data.left > 0 && r.data.awarded > 0 && look < 9
+        if (!more) left += r.data.left
+      }
     }
-    setRunning(null); startTransition(() => { setMsg({ t: awarded ? `${s(awarded, 'badge')} awarded.` : 'Checked. Nothing new.' }); refresh() })
+    setRunning(null); startTransition(() => { setMsg({ t: `${awarded ? `${s(awarded, 'badge')} awarded.` : left ? 'Checked.' : 'Checked. Nothing new.'}${left ? ' Some students were busy. They follow by themselves later.' : ''}` }); refresh() })
   }
   return (
     <section className="panel" aria-labelledby="aa-preview">
@@ -106,6 +116,10 @@ function BadgeSwitches({ v, classes, scopeName, disabled, flip }: { v: TeacherVi
       <section key={group} className="panel" aria-labelledby={`aa-${group}`}>
         <div className="panel-title"><h2 id={`aa-${group}`}>{group === 'permanent' ? 'Permanent badges' : 'Quarter badges'}</h2><button type="button" className="btn sm" disabled={disabled} onClick={() => flip({ badges: Object.fromEntries(free.map(x => [x.key, !allOn])) }, allOn ? 'Switched off. Badges students already have stay with them.' : 'Switched on.')}>{allOn ? 'Switch all off' : 'Switch all on'}</button></div>
         <p className="muted">{group === 'permanent' ? 'Earned once and kept for good.' : v.quarter?.opened ? 'Running this quarter. Goals follow the lesson checks you really hold; there is no number to plan or to reach.' : 'They start with the next quarter once you approve it in the overview. Goals follow the lesson checks you really hold.'}</p>
+        {group === 'permanent' && <details className="aa-done"><summary>World Log Complete counts calendar weeks for now</summary><p>A week goes from Monday to Friday here, and the weeks of the quarter are split into three worlds. The adventure map can show the next world a few days earlier or later. From Quarter 4 on, both are planned to use the same weeks.</p></details>}
+        {group === 'permanent' && <details className="aa-done"><summary>What changes when you use a Bell Work switch for the first time</summary><p>The six Bell Work badges are First Signal Received, Before the Bell, Full Week Uplink, World Log Complete, Quarter Archive Sealed and Signal Recovered. Until you use a badge’s switch here, it keeps following the grades you approve, as before.</p>
+          <p>The first use, on or off, changes that badge for good. From then on only the rule on this page decides, and off means nobody gets it. Approved grades no longer award it.</p>
+          <p>The first check after that also looks back. First Signal Received and Before the Bell count the work of all quarters. The others count the running quarter. A student who earned the badge before keeps it and does not get it twice.</p></details>}
         <ul className="aa-badges">{rows.map(x => { const n = classes.reduce((sum, c) => sum + (x.counts[c.id] ?? 0), 0), of = students(x); return (
           <li key={x.key} className="aa-row"><div><h3>{x.name} <span className="aa-tag">{x.rarity}</span> <span className="aa-tag">{x.kind}</span></h3>
             <p>{x.text}</p><p className="dim">Counted from: {x.source}.{x.title ? ` Comes with the title “${x.title}”.` : ''}{x.grades && ![...inGrades].some(g => x.grades!.includes(g)) ? ' Grade 6 only.' : !x.locked && of ? ` ${n} of ${of} students in ${scopeName} have it.` : ''}</p></div>

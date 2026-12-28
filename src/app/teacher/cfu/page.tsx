@@ -7,6 +7,8 @@ import { gradeLabel, periodLabel } from '@/lib/scope'
 import { WorkspaceHead, Help } from '../workspace-ui'
 import { WORLD_GROUPS, TEACHER_NAME, STUDENT_NAME, teachingPoint, questionLabel, isUuid, type TeacherNotes, type BankKind, type Variant } from '@/lib/cfu/model'
 import { ensureCurriculum } from '@/lib/cfu/curriculum'
+import { checkNotes } from '@/lib/cfu/cancel'
+import { schoolDate } from '@/lib/season/calendar'
 import { lessons as listLessons, lessonQuestions, currentActivity, history } from '@/lib/cfu/server'
 import { BankQuestion, LaunchSet, AdhocForm, LivePanel, CfuScopePicker, LessonPicker, OpenProjector, type BankRow } from './client'
 import { TimerPresets } from './countdown'
@@ -40,6 +42,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
   const questions = lesson ? (await lessonQuestions(db, lesson.id, showArchived)) as BankRow[] : []
   const active = cls ? await db.tx(t => currentActivity(t, cls.id)) : []
   const past = cls ? await history(db, cls.id) : []
+  const notes = new Map(cls && past.length ? (await checkNotes(db, [cls.id], schoolDate(new Date(past.at(-1)!.created_at)))).map(n => [n.check, n]) : []), noteOf = (h: { id: string; objective_set_id: string | null }) => notes.get(h.objective_set_id ?? h.id)
   const watching = isUuid(sp.q) && (past.some(h => h.id === sp.q)||active.includes(sp.q!)) ? sp.q! : active[0] ?? null
   const tabs=[['bank','Question Bank'],['live','Live Control'],['quick','Quick Check / Poll'],['history','History']] as const
   const tab=tabs.some(([key])=>key===sp.tab)?sp.tab!:sp.q?'live':'bank'
@@ -111,7 +114,7 @@ export default async function CfuPage({ searchParams }: { searchParams: Promise<
                 <td>{h.lesson_title ? <span className="dim">{h.lesson_title}{h.curriculum_order ? ` · Q${h.curriculum_order}` : ''} — </span> : null}{String(h.question).slice(0, 120)}</td>
                 <td>{h.mode === 'poll' ? 'Poll' : 'Check'} · {h.kind}</td>
                 <td className="mono">{h.responded}/{h.expected}{h.round > 1 ? ` (round ${h.round})` : ''}</td>
-                <td><span className="chip">{h.status}</span></td>
+                <td><span className="chip">{h.status}</span>{noteOf(h as never)?.cancelled ? <span className="chip">cancelled</span> : noteOf(h as never)?.low ? <span className="chip warn">few answers</span> : null}</td>
                 <td><Link className="btn xs ghost" href={href({ tab:'live',q: h.id })}>View</Link></td>
               </tr>))}
             </tbody>
