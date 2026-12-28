@@ -1,92 +1,90 @@
-# Specification for the build
+# How the automatic achievements work
 
-**Status: specified and tested as rules, not built into the application.** The build starts when you name the exact independently approved classroom commit and have marked the [approval table](APPROVAL_TABLE.md).
+**Status: built, everything starts switched off, waiting for independent acceptance.** The code is in `src/lib/achievements/`. Requirements and texts of all 25 badges: [ACHIEVEMENTS.md](ACHIEVEMENTS.md).
 
-This page covers Sprint 1, the automatic achievements. The next sprints have their own pages:
+## Your corrections, and where they are
 
-- [Automatic Monday weeks](progression/WEEKS.md)
-- [Available XP and weekly goals](progression/AVAILABLE_XP.md)
-- [Shared worlds and class bosses](progression/WORLDS_AND_BOSSES.md)
-
-The rules exist as runnable code in `tests/prepared/`. The application never loads that folder. During the build the rules move into `src/` and the tests move into the regular suite.
-
-## Your decisions, and where they are
-
-| Your decision | How it is fixed in the rules |
+| Your correction | What the application does now |
 |---|---|
-| Weekly typing is the grade 6 equivalent of Bell Work | The six Bell Work badges and the steady weeks use typing in grade 6. Lesson checks alone never earn them |
-| No assumed number of lesson checks | Goals follow the checks you really held. The setting "planned lesson checks" is gone |
-| Regular participation is attainable, exceptional work stays meaningful | See "How often" in the approval table |
-| No goal or title is final | Nothing starts without your marked table |
-| Bell Work badges use recorded answers, not grades | On-time, late and makeup answers count. An open review flag or an approved zero holds one answer back |
-| Three quick XP reasons may count | Only XP a teacher gave, never undone XP. Helping and focus need three different days |
-| Start only at an approved quarter boundary | You approve in advance. Only the next quarter **created after** that approval starts the twelve. A deployment never does |
+| Blank Bell Work earns nothing | An answer of only spaces, line breaks or invisible characters is no answer |
+| Recorded answers, no approved grades needed | On-time, late and makeup answers count as handed in. An open review flag waits. A zero you approved does not count |
+| No judging of written answers | The badges say "Taking part". The application never rates an answer |
+| Quarter Archive Sealed | Text and rule now say the same: every week of the quarter, at least four that count, decided when the quarter is over |
+| No award without real opportunities | Every badge has its own minimum. With fewer it is awarded to nobody |
+| Taking part is not mastery | Every badge shows its kind. Only the two badges for correct answers say "Showing what you know" |
+| Goal, bar and text agree | All three read the same number from `rules.ts`. A test compares them for every badge and grade |
+| Earned achievements and titles stay | Nothing is deleted or renamed. If records are corrected later, you see "Needs a look" and decide |
+| Boss badges inactive | First Boss Down and Clean Sweep are only written down: no rule, no switch, no award. A victory of the whole grade gives nothing |
+| Steady Quarter | Seven of ten weeks in grade 6, eight in grades 7 and 8. Fewer weeks ask for less |
 
-## Exactly once
+## When badges are awarded
 
-- The database allows each badge once per student. That rule exists today and stays.
-- The daily run locks one student at a time and reads everything again behind that lock. A second run, a manual award or a correction at the same moment cannot double a badge or a title.
-- If one student's award fails, the others keep theirs. The next run finishes the rest.
-- Students cannot trigger an award. Every rule reads records that only you or the application create.
+**Once a day for each class, after its period is over. You do not have to open any page for it.**
 
-## Corrections and undo
+- Any normal visit of a signed-in student or teacher can finish the day of one class, after its own page is already on the way.
+- It never runs while Bell Work is open or about to open for any class, and never during the class's own period.
+- One visit works on one class and stops after six seconds. The next visit goes on.
+- If nobody opens the application for a week, the next visits catch up, one class at a time.
+- After the quarter you have two weeks for corrections. Then the quarter is settled once.
+- "Check now" on the teacher page does the same at once, if you want it.
+
+There is no scheduled service and no external program.
+
+## Why nothing is awarded twice
+
+- The database accepts each badge once for each student. That rule existed before and stays.
+- Each student is awarded in one short transaction, behind the same lock as XP and boxes. Behind that lock the switches and records are read again.
+- A second run, a retry, an award by hand or a correction in the same moment changes nothing about that. Tested with eight runs at once on PostgreSQL 17.
+- If the award for one student fails, the others keep theirs. The next run finishes the rest.
+- Students cannot cause an award. Recognition counts only when a teacher gave it.
+
+## Corrections
 
 | Situation | Result |
 |---|---|
-| You undo quick XP before the next run | It does not count |
-| You undo quick XP after the badge was awarded | The badge stays until you take it back. Nothing is paid twice |
-| You take a badge back | It never returns by itself. You can still award it by hand |
-| You take a badge back that gave a title | The title stays, as with every item reward today |
-| An answer gets an open review flag or an approved zero | It does not count while that is so |
-| An absence is corrected to excused | The next run uses the corrected mark. Goals can only get smaller |
+| You undo quick XP before the daily check | It does not count |
+| You undo it after the badge was awarded | The badge stays until you take it back. Nothing is paid twice |
+| You take a badge back | It never returns by itself. Your reason is kept in the history, the student does not see it |
+| You take back a badge with a title | The title goes back too, also when the student is wearing it |
+| You award a badge by hand | Always possible, also after taking it back |
+| A record is corrected after the award | You see it under "Needs a look": keep it or take it back |
 
-## Absences, closures and changes
+## Weekly typing in grade 6
 
-- Absent and excused days are never a miss.
-- A week in which a student was away on more than half of the class days lowers the goals.
-- A student without any trace for a whole week is treated as away, even if nobody marked it.
-- Weeks without work, holidays and shortened quarters lower or skip goals.
-- A grade is never judged on an activity it does not have.
-- Weekly typing belongs to the whole week. Finishing it later still counts.
+- You confirm the week once for the whole class and tap the exceptions. Students who were away most of the week start as "excused".
+- **It gives no XP.** The 25 XP come only from your weekly gradebook import. The confirmation is a record in the history and nothing else.
+- Three minutes for each class day: a week with four class days asks for 12 minutes.
+- A reminder appears on your home page and on the weekly XP page until the week is confirmed.
+- A week you did not confirm counts for nobody and against nobody.
 
-## How weekly typing gets in
+## Quarterly badges
 
-Typing.com is not connected to Dungeon 404. The rules read the existing objective of the category "Typing practice", which you confirm.
+- Ten badges with their own row for each quarter, so an earned one stays with its quarter for good.
+- You approve the next quarter in advance, before its first day. Only the first quarter that starts after that approval uses it. A running quarter never changes, and a deployment starts nothing.
+- If that quarter passes unused, the approval expires.
+- They give the badge and three of your four titles. No XP, no box, no salvage. The titles cannot come from boxes or crafting. Boss Cleanup Crew waits for class bosses.
 
-- **In this sprint:** the build creates this objective by itself each week for grade 6. You confirm it once for the class, with exceptions.
-- **Later:** a typing column in your weekly gradebook export replaces that confirmation.
+## Fairness
 
-## When awards happen
+- Absent and excused days are left out, never counted as a miss.
+- A student who was away for more than half of a week does not owe that week.
+- Late enrollment: work from before is never owed, and goals get smaller.
+- Holidays, closures, "No school" days and shortened quarters lower the goals.
+- A lesson check that fewer than a third of the class answered is treated as cancelled.
 
-**Once per school day and class, after that class's last period.** The run starts with a teacher page view, for one class at a time. It never runs inside a Bell Work submission, so a badge problem cannot delay or lose an answer.
+## Choices I made, please look at them
 
-## What the build changes
+1. **World Log Complete** uses the first, second and last third of the quarter's calendar weeks (weeks 1 to 3, 4 to 6, 7 to 10 in January). The map today counts blocks of five class days, so the borders can differ by a few days. That ends when automatic Monday weeks are built.
+2. **Bell Work badges have one owner.** As long as you never touch their switches, they follow approved grades exactly as in January. Once you use a switch, only the new rules decide, also while it is off.
+3. **The switches are the same for all classes.** An administrator can change them, or the only teacher with active classes.
+4. **Two thirds of the class did not answer:** then a lesson check is not held against anyone.
 
-| Part | Change |
-|---|---|
-| Rules and queries | New files in `src/lib/game/`, taken from the prepared folder |
-| Bell Work badges | `src/lib/bell-work/recognition.ts` uses the new rules instead of approved grades |
-| Awarding | `awardAchievement` stays. It gets one new option, "quiet", so a daily run never floods the projector |
-| First run | Earlier work counts. A student sees one summary card instead of many messages |
-| Switches | Stored in the existing settings record. Everything starts **off** |
-| Texts | New requirement texts for the thirteen, corrected in the display. The content import never overwrites existing entries |
-| Pictures | Three Bell Work badges name pictures that do not exist (`radio`, `calendar`, `refresh`). They get existing ones: headset, clipboard, loop |
-| Student page | New achievements page from the prototype |
-| Teacher page | New "Automatic achievements" page from the prototype |
-| Database | **No migration.** Existing tables hold everything |
+## What the application stores
 
-## Not part of this sprint
+**No migration.** The switches are in the existing settings record. Runs, confirmations and corrections are in the existing audit history. Earned badges are in the existing table.
 
-XP values, levels, loot odds, prices, grades, Bell Work timing, exports, artwork, skin tones, Miller Bell Work. Monday weeks, available XP and class bosses follow later and separately.
+While the main switch is off, a teacher page looks at the setting at most once a minute and does nothing else. A student page does nothing at all.
 
-**Two boss badges and the change of bosses:** until class bosses exist, "First Boss Down" and "Clean Sweep" read the victories the application records today, for the whole grade.
+## Not changed
 
-## Order of the build
-
-1. Move to the approved commit, run the complete regression suite unchanged.
-2. Settings and switches, everything off.
-3. Rules, queries and the daily run. The prepared tests join the regular suite.
-4. Teacher page with preview.
-5. Student page.
-6. Quarter boundary and the twelve badges, with the texts and goals you approved.
-7. Full verification, simulation again, review package. Stop for review.
+XP rules, levels, loot odds, prices, grades, Bell Work times, exports, artwork, skin tones and Miller Bell Work. An exit ticket below 100 percent is treated as before.

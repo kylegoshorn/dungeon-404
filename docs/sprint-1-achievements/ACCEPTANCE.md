@@ -5,36 +5,41 @@ For ChatGPT Work, Gemini or anyone else who checks this package. Use fictional d
 ## Set up
 
 1. Check out the commit named in `PACKAGE_INFO.txt` and run `npm ci`.
-2. Optional, for the lock tests: start a throwaway PostgreSQL 17 with `bash scripts/throwaway-postgres.sh start` and set `TEST_DATABASE_URL` to the address it prints.
+2. For the tests with simultaneous requests, start a throwaway PostgreSQL 17: `bash scripts/throwaway-postgres.sh start`. Set `TEST_DATABASE_URL` to the address it prints.
 
 ## Check
 
 | # | Check | How | Expected |
 |---|---|---|---|
-| 1 | No application code changed | `git diff --stat 9f1722b HEAD -- src db public scripts` | Empty |
-| 2 | Earlier checkpoint preserved | `git merge-base --is-ancestor cc376b2 HEAD && echo yes` | yes |
-| 3 | Deployment is off for this branch | `vercel.json` | `"feature/achievements-that-run-themselves": false` |
-| 4 | The prepared rules hold | `node --experimental-strip-types --test tests/prepared/achievements/*.test.ts tests/prepared/progression/*.test.ts` | 84 tests, 0 failed. Without PostgreSQL one is skipped |
-| 5 | The existing application still passes | `npm test`, `npx tsc --noEmit -p .`, `npm run lint`, `npm run build` | No failures, no new findings. One name test can fail by chance, see [TEST_RESULTS.md](TEST_RESULTS.md) |
-| 6 | The simulation repeats | `node --experimental-strip-types --no-warnings docs/sprint-1-achievements/simulation/quarter-simulation.ts`, then `git status` | No changed file |
-| 7 | Tables match the rules | `node --experimental-strip-types --no-warnings docs/sprint-1-achievements/data/build-tables.ts`, then `git status` | No changed file |
+| 1 | Built on the approved commit | `git merge-base HEAD afcb4cb5ff0452150713435bc4cc258a86dcef60` | Prints the same commit |
+| 2 | No migration | `git diff --stat afcb4cb HEAD -- db` | Empty |
+| 3 | Deployment is off for this branch | `vercel.json` | `"feature/sprint-1-automatic-achievements": false` |
+| 4 | The new tests | `node --experimental-strip-types --test tests/achievement-*.test.ts tests/progression-*.test.ts` | 0 failed |
+| 5 | The complete suite | `npm test`, with and without `TEST_DATABASE_URL` | 0 failed, counts as in [TEST_RESULTS.md](TEST_RESULTS.md) |
+| 6 | Types, lint, build | `npx tsc --noEmit -p .`, `npm run lint`, `npm run build` | No errors, no new findings |
+| 7 | The tests notice mistakes | `python3 scripts/qa/deliberate-errors.py rules`, then `plans` and `db` with `TEST_DATABASE_URL` | Every part ends with "0 not caught" |
+| 8 | Pages in a browser | See below | "problems" is empty |
+| 9 | Tables match the rules | `node --experimental-strip-types --no-warnings docs/sprint-1-achievements/data/build-tables.ts`, then `git status` | No changed file |
+
+**Browser check:** the header of `scripts/qa/achievements-browser.mjs` explains the settings. `scripts/qa/seed-achievements.ts` fills an empty local database with fictional classes. It has two scenarios, `start` (everything off) and `quarter` (quarterly badges running).
 
 ## Questions worth attacking
 
-1. Can any order of award, undo, revoke and repeated run give a badge or a title twice?
-2. Can a student cause an award without real work, for example with empty answers?
-3. Does any rule treat an absent, excused, new or grade 6 student worse?
-4. Can a calendar correction, a snow week or an override skip, repeat or double-reward an adventure week?
-5. Can loading a gradebook file twice, or a corrected grade, book XP twice?
-6. Can a grade win a boss more easily because it has more points?
-7. Does any text call ungraded work failed, reveal a grade or suggest that a badge is one?
-8. Is every number in [GRADE_FAIRNESS.md](GRADE_FAIRNESS.md) correctly marked as confirmed or assumed?
+1. Can any order of award, undo, take back, award by hand and repeated run give a badge or a title twice?
+2. Can a student cause an award without real work, for example with blank answers?
+3. Does anything change for students, XP, loot or Bell Work while the main switch is off?
+4. Can a check run while Bell Work is open, or slow a page down?
+5. Can a deployment, a new quarter or a changed calendar start quarterly badges without an approval?
+6. Does any rule treat an absent, excused, new or grade 6 student worse?
+7. Can the typing confirmation add XP, or a repeated import add it twice?
+8. Can one teacher see or change another teacher's students?
+9. Does any text promise something else than the rule does?
 
 ## Known answers to likely findings
 
-- **An empty or one-letter answer counts as handed in.** The badges say "done", never "good". A review flag holds the answer back.
-- **A badge stays after its evidence is undone**, until the teacher takes it back. This is intended.
-- **Steady Quarter is harder in grade 6** in the simulation. The approval table says so and offers a smaller goal. It is Kyle's decision.
-- **The prepared tests are not part of `npm test` yet.** They describe code that is not in the application.
-- **The two draft tables exist only inside the tests.** There is no migration file.
+- **A one-letter answer counts as handed in.** The badges say "Taking part", never "good". The order asks not to judge written answers. A review flag holds an answer back.
+- **A badge stays after its evidence is undone** until the teacher takes it back. The teacher sees it under "Needs a look".
+- **A teacher page reads one setting at most once a minute** while everything is off. It is the only work the feature does then.
+- **First Boss Down and Clean Sweep have no rule.** That was ordered.
+- **`tests/prepared/progression/` holds rules of later sprints.** The application does not import them. Their tests are part of `npm test`.
 - **`npm run build` rewrites three generated artwork files** (`docs/character-phase-2/review-bundle.json`, `public/art-studio.css`, `public/art-studio.js`). It did so before this branch too. They were restored and are not part of the change.

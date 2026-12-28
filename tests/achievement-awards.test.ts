@@ -10,6 +10,8 @@ import { readEvidence, readSeasons } from '../src/lib/achievements/evidence.ts'
 import { PERMANENT, quarterlyId, QUARTERLY } from '../src/lib/achievements/rules.ts'
 import { SWITCHES } from '../src/lib/achievements/texts.ts'
 import { mondayOf } from '../src/lib/achievements/weeks.ts'
+import { parseXpCsv } from '../src/lib/xp-import/model.ts'
+import { applyImport, previewImport } from '../src/lib/xp-import/server.ts'
 import { at, ours, WEEKS, world, type World } from './helpers-achievements.ts'
 
 const W = (week: number, day = 0) => WEEKS[week - 1][day]
@@ -114,6 +116,25 @@ withWorld('Bell Work: an approved zero is not a valid answer; a makeup after an 
   await w.db.query('update bell_evaluations set points = 1'); await w.run(W(1)); assert.deepEqual(await mine(w), ['ach-bell-first-signal'], 'corrected grade: the next run awards it')
 })
 
+withWorld('all permanent badges of grades 7 and 8 from real records of one quarter, and none of them just below its goal', '8th', 3, async w => {
+  const [a, b] = w.students; await w.on(PERMANENT); await w.db.query(`update students set prefs = prefs || '{"onboarding":"done"}' where user_id = $1`, [a])
+  await w.xp(a, 'Great question', W(2)); for (const reason of ['Helping a classmate', 'Focused work']) { for (const n of [1, 3, 6]) await w.xp(a, reason, W(n)); for (const n of [1, 1, 3]) await w.xp(b, reason, W(n)) }
+  const minis = (await w.db.query("select id from objectives where season_id = $1 and grade = '8th' and category = 'Mini-challenge' and not optional order by floor_number, id", [w.season])).map(o => o.id as string)
+  assert.ok(minis.length >= 2); await w.db.query("delete from objectives where season_id = $1 and grade = '8th' and category = 'Mini-challenge' and not (id = any($2::uuid[]))", [w.season, minis.slice(0, 2)])
+  await w.db.tx(q => setObjectiveStatus(q, minis[0], [a, b], 'complete', w.teacher.id)); await w.db.tx(q => setObjectiveStatus(q, minis[1], [a], 'complete', w.teacher.id)); await w.db.query('update objective_progress set verified_at = $1 where verified_by is not null', [at(W(4))])
+  for (const [n, days] of WEEKS.entries()) for (const [i, day] of days.entries()) await w.bell(day, { [a]: n === 4 && !i ? { answer: 'makeup submitted', makeup: true, attendance: 'absent' } : { answer: 'on time' }, [b]: n < 9 && !i ? { answer: 'on time' } : { attendance: n === 4 && i === 1 ? 'absent' : 'present' } })
+  await w.run(end(9)); assert.ok(!(await mine(w)).some(x => ['ach-mini-challenge-master', 'ach-bell-quarter-complete'].includes(x)), 'what the whole quarter decides is not given early')
+  await w.run(LAST); assert.deepEqual(await mine(w), PERMANENT.filter(x => !['ach-keyboard-gladiator', 'ach-home-row-hero'].includes(x)).sort()); assert.deepEqual(await mine(w, 1), ['ach-bell-first-signal'], 'nine on time, two different days, one of two challenges, an absence without a makeup'); assert.deepEqual(await mine(w, 2), [])
+})
+
+withWorld('all typing badges of grade 6 from real records of one quarter, and none of them just below its goal', '6th', 3, async w => {
+  const [a, b, c] = w.students; await w.on(PERMANENT); await w.db.query("delete from objectives where season_id = $1 and grade = '6th'", [w.season]); await w.attend(W(3), { [a]: 'absent' })
+  for (let n = 1; n <= WEEKS.length; n++) { await w.check(W(n, 1), { [a]: 1, [b]: null, [c]: null }); await w.typing(n, { [a]: 'complete', [b]: [1, 2, 4, 5, 8].includes(n) ? 'complete' : 'missed', [c]: n === 2 ? 'complete' : 'missed' }) }
+  await w.run(end(5)); assert.ok(!(await mine(w)).includes('ach-keyboard-gladiator'), 'five weeks are not six'); await w.run(LAST)
+  assert.deepEqual(await mine(w), PERMANENT.filter(x => x.startsWith('ach-bell-') || ['ach-keyboard-gladiator', 'ach-home-row-hero'].includes(x)).sort())
+  assert.deepEqual(await mine(w, 1), ['ach-bell-first-signal', 'ach-bell-on-time-streak', 'ach-home-row-hero'], 'five weeks: three badges, not six'); assert.deepEqual(await mine(w, 2), ['ach-bell-first-signal'])
+})
+
 withWorld('Bell Work badges have one owner: untouched they follow approved grades as before, switched they follow the automatic rules, also while off', '8th', 2, async w => {
   const [a, b] = w.students, id = 'ach-bell-first-signal'; await w.db.query("update content set status = 'published' where id = $1", [id])
   const s = await w.bell(W(1), { [a]: { answer: 'on time' }, [b]: { answer: 'on time' } }), [p] = await w.db.query(`insert into grading_policies(policy_key, version, owner_id, name, config) values (gen_random_uuid(),1,$1,'Fictional','{}') returning id`, [w.teacher.id])
@@ -153,6 +174,19 @@ withWorld('weekly typing: one confirmation for the class, no XP, no message, no 
   await w.run(end(2)); assert.deepEqual([await mine(w), await mine(w, 2), await mine(w, 3)], [['ach-bell-first-signal', 'ach-bell-full-week'], [], []]); assert.deepEqual(await Promise.all(w.students.map(s => purse(w, s))), before)
   await w.db.query("update audit_log set created_at = created_at - interval '1 hour' where action = 'typing.confirm'"); assert.deepEqual(await send({ students: { ...students, [c]: 'complete' } }), { changed: true }, 'a correction is a new record, the old one stays'); assert.equal(await count(w, "audit_log where action = 'typing.confirm'"), 2)
   const eight = await world('8th', 1); try { await assert.rejects(eight.db.tx(q => confirmTyping(q, eight.admin, { classroomId: eight.room, monday, students: { [eight.students[0]]: 'complete' } }, { ...season, id: eight.season }, m)), /grade 6/) } finally { await eight.close() }
+})
+
+withWorld('the weekly gradebook file and the typing confirmation in any order, both sent twice: 25 XP once, one record, each badge once', '6th', 2, async w => {
+  const [a, b] = w.students, [season] = (await readSeasons(w.db)).filter(s => s.id === w.season), first = WEEKS[1][0], last = end(2), staff = { id: w.teacher.id, role: 'teacher' as const }; await w.on(PERMANENT)
+  for (const [i, s] of w.students.entries()) await w.db.query('update students set student_code = $2 where user_id = $1', [s, `NEMS-${98001 + i}`])
+  const file = parseXpCsv(`oasis_id,xp,week_start,week_end\nNEMS-98001,25,${first},${last}\nNEMS-98002,25,${first},${last}`), xp = async () => (await w.db.query('select lifetime_xp from students where user_id = any($1::uuid[]) order by lifetime_xp', [[a, b]])).map(r => r.lifetime_xp)
+  const confirm = () => w.db.tx(q => confirmTyping(q, w.admin, { classroomId: w.room, monday: mondayOf(first), students: { [a]: 'complete', [b]: 'complete' } }, season, { through: last, today: last }))
+  assert.deepEqual([(await confirm()).changed, await xp()], [true, [0, 0]]); await w.db.query("update audit_log set created_at = $1 where action = 'typing.confirm'", [at(last)]); await w.run(last)
+  const request = crypto.randomUUID(), preview = await w.db.tx(q => previewImport(q, staff, file)); assert.equal(preview.ready, 2)
+  assert.equal((await w.db.tx(q => applyImport(q, staff, file, preview, request))).replayed, undefined); assert.equal((await w.db.tx(q => applyImport(q, staff, file, preview, request))).replayed, true, 'the same file sent again'); assert.deepEqual(await xp(), [25, 25])
+  const again = await w.db.tx(q => previewImport(q, staff, file)); assert.deepEqual(again.rows.map(r => r.status), ['already_posted', 'already_posted']); await assert.rejects(w.db.tx(q => applyImport(q, staff, file, again, crypto.randomUUID())), /Nothing new to post/)
+  assert.equal((await confirm()).changed, false); await w.run(last); await w.run(last); assert.deepEqual(await xp(), [25, 25], 'neither the confirmation nor the badges added anything')
+  assert.deepEqual(await mine(w), ['ach-bell-first-signal', 'ach-bell-full-week']); assert.equal(await count(w, "announcements where payload->>'automatic' = 'true' and student_id = $1", [a]), 1); assert.equal(await count(w, "audit_log where action = 'typing.confirm'"), 1)
 })
 
 withWorld('typing objectives a teacher verified on the Objectives page count too, once, and only verified ones', '6th', 2, async w => {

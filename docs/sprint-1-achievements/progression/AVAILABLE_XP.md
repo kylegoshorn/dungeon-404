@@ -1,6 +1,6 @@
 # Available XP, weekly goals and progress
 
-**Specified and tested as rules. Not built.** Rules: `tests/prepared/progression/available.ts`.
+**For a later sprint: specified and tested as rules, not built.** Rules: `tests/prepared/progression/available.ts`. Your decisions: [DECISIONS.md](DECISIONS.md).
 
 ![Student page, grade 8](../images/adventure-grade-8-landscape.jpg)
 
@@ -26,10 +26,8 @@
 | Weekly typing, grade 6 | 25 for 15 minutes |
 | Exit ticket | 10 for 100 percent |
 
-Two gaps I filled, **please confirm:**
-
-- **An exit ticket below 100 percent brings 0 XP.**
-- **A shortened week needs fewer typing minutes for the same 25 XP:** 3 minutes per class day.
+- **An exit ticket below 100 percent brings 0 XP.** That is today's behavior. You will confirm it separately, so nothing was changed.
+- **A shortened week needs fewer typing minutes for the same 25 XP:** 3 minutes per class day. You confirmed this, and Sprint 1 already shows it.
 
 ## What counts, and what never counts against anyone
 
@@ -43,8 +41,9 @@ Two gaps I filled, **please confirm:**
 | Grade corrected | Only the difference is booked, up or down |
 | Work withdrawn or excused later | Leaves the share. XP already earned stay |
 
-## Weekly goal: 70 power (proposal)
+## Weekly goal: 70 percent to begin with
 
+- **You decided:** at first 70 percent of the eligible available classroom XP, changeable, checked against real data. The rules here use "power" as the measure. [What is still open](DECISIONS.md).
 - **Power** is the student's share of this week's class work. An exit ticket counts with its real result, although it pays XP only at 100 percent. [Why](../GRADE_FAIRNESS.md#why-goals-count-power-and-not-xp).
 - **Reached** is only shown when open work cannot take it back.
 - **Not reached** is never called failed. Next Monday starts fresh.

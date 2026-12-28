@@ -1,4 +1,6 @@
-// PROTOTYPE ONLY · writes the student and teacher screens as plain markup. Texts, targets and progress come from the prepared
+// PROTOTYPE ONLY · runs on the preparation branch (70b0efc), where the rules still were in tests/prepared/achievements. The student and
+// teacher achievement pages are built since then; this file stays for the pictures of later sprints.
+// writes the student and teacher screens as plain markup. Texts, targets and progress come from the prepared
 // rules and one fictional student; nothing is typed in by hand twice. Not part of the application.
 //   node --experimental-strip-types --no-warnings docs/sprint-1-achievements/prototype/build.ts <output folder>
 import { mkdirSync, writeFileSync } from 'node:fs'

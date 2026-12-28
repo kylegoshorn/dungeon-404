@@ -68,6 +68,7 @@ db=[
 (V,'cancelled lesson checks count','where s.answered * 3 >= s.roster group by','group by',A,'lesson checks'),
 (V,'open lesson checks count',"having bool_and(l.status in ('closed','archived'))",'',A,'lesson checks'),
 (V,'a typing goal nobody verified counts',"case when p.verified_by is null then null else p.status end as status","p.status as status",A,'typing objectives'),
+(V,'a mini-challenge of one student counts for the whole class','status, held: x.held })',"status: x.held ? 'complete' : status, held: x.held })",A,'grades 7 and 8 from real records'),
 (V,'an older typing confirmation wins','order by a.id`, [ids, TYPING_CONFIRM]','order by a.id desc`, [ids, TYPING_CONFIRM]',A,'the same six badges'),
 (V,'titles count as new finds',"and i.source not like 'achievement:%'",'',A,'a new quarter'),
 (V,'school closures count as class days','kind = any($2::text[])',"kind = any($2::text[]) and false",A,'calendar'),

@@ -1,6 +1,6 @@
 # Automatic weekly adventures
 
-**Specified and tested as rules. Not built into the application.** Rules: `tests/prepared/progression/weeks.ts`.
+**For a later sprint: specified and tested as rules, not built.** Rules: `tests/prepared/progression/weeks.ts`. The calculation of the weeks themselves is already used by the achievements (`src/lib/achievements/weeks.ts`). Your decisions: [DECISIONS.md](DECISIONS.md).
 
 ![Teacher page: weeks run by themselves](../images/teacher-weeks-landscape.jpg)
 

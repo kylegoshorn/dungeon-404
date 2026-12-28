@@ -1,4 +1,4 @@
-// PROGRESSION PLANNING · automatic weeks without a database. Run: node --experimental-strip-types --test tests/prepared/progression/*.test.ts
+// PROGRESSION PLANNING · automatic weeks without a database. Part of `npm test`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { adventureState, adventureWeeks, dueWeekEvents, mondayOf, previewOverride, worldOf, worldPlan, type Override, type QuarterCalendar } from './prepared/progression/weeks.ts'

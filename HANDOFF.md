@@ -1,3 +1,18 @@
+# Sprint 1, automatic achievements — handoff (December 28, 2026)
+
+Kyle authorized the implementation on December 27. Branch `feature/sprint-1-automatic-achievements`, started at exactly the approved classroom checkpoint `afcb4cb5ff0452150713435bc4cc258a86dcef60`. **Built and tested, everything switched off. Not reviewed independently yet. Not merged, not deployed, no migration.**
+
+- Thirteen permanent badges can award themselves, ten quarterly ones can start with a new quarter. First Boss Down and Clean Sweep are inactive definitions
+- Start here: `docs/sprint-1-achievements/README.md`. For the reviewers: `docs/sprint-1-achievements/GEMINI_REVIEW_PACKAGE.md` and `ACCEPTANCE.md` in the same folder
+- Code: `src/lib/achievements/`, pages `/crawler/achievements` and `/teacher/achievements`
+- Rules to keep: a check never runs while Bell Work is open or about to open for any class; the typing confirmation never gives XP; badges never give XP or loot; a deployment never starts quarterly badges
+- Permanent tests: `tests/achievement-*.test.ts`, with simultaneous requests only on a disposable PostgreSQL 17. Deliberate errors: `scripts/qa/deliberate-errors.py`. Browser: `scripts/qa/achievements-browser.mjs`
+- Rules of later sprints (Monday weeks, available XP, class bosses) are only specified and tested, in `tests/prepared/progression/`. Kyle's decisions: `docs/sprint-1-achievements/progression/DECISIONS.md`
+
+**Next:** independent acceptance. **Kyle decides afterwards:** merging, deployment and switching on, each separately. Check on a physical iPad first. Before any boss is built, the grade 6 Boss Battle lessons must be settled with the curriculum (code: 13, 24, 43; question bank: 13, 23, 37).
+
+---
+
 # Preparing Bell Work during a schedule change — handoff (December 28, 2026)
 
 Kyle authorized the correction of the preparation race found on December 27, with a check of every way to prepare Bell Work.

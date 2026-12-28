@@ -1,6 +1,6 @@
 # Shared worlds, separate battles
 
-**Specified and tested as rules. Not built.** Rules: `tests/prepared/progression/boss.ts` and `weeks.ts`.
+**For a later sprint: specified and tested as rules, not built.** Rules: `tests/prepared/progression/boss.ts` and `weeks.ts`. Your decisions: [DECISIONS.md](DECISIONS.md).
 
 ## Shared by all grades
 
@@ -26,7 +26,7 @@ This replaces the audit's earlier idea of three grade campaigns with different b
 | Grade 7 | Weeks 1 to 3 | 4 to 7 | 8 to 10 |
 | Grade 8 | Weeks 1 to 2 | 3 to 6 | 7 to 10 |
 
-If you prefer the same split for everyone, it is one setting. Then the map no longer fits the grade 8 lessons.
+You decided this on December 27. **Grade 6 is provisional:** the code and the question bank name different Boss Battle lessons, and the curriculum has to settle it first.
 
 ## A fair fight with different XP
 
@@ -55,7 +55,7 @@ If you prefer the same split for everyone, it is one setting. Then the map no lo
 | The same, grade 7 | 85% | 48 to 58% | 8 to 13% |
 | The same, grade 8 | 98 to 100% | 80 to 85% | 15 to 30% |
 
-I propose **65**. If every student reaches the weekly goal of 70, the boss falls for certain. Choose 60 if a class should almost never lose.
+You decided to **start with 65** and to check it against real classroom data. If every student reaches the weekly goal of 70, the boss falls for certain.
 
 ## Rankings
 

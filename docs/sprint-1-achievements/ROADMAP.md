@@ -1,6 +1,6 @@
 # Roadmap for the complete student experience
 
-**A proposal. Nothing here is built, and every step needs your yes.** Steps that save you work come first.
+**Sprint 1 is built and waits for independent acceptance. Everything else is a plan, and every step needs your yes.** Steps that save you work come first. Your decisions of December 27 are in [DECISIONS.md](progression/DECISIONS.md).
 
 ## The four phases at a glance
 
@@ -10,7 +10,7 @@
 | 2. Daily classroom adventure | Ready: Today, Bell Work, lesson checks | | New home page with week, goal and boss | |
 | 3. Automatic weeks | Runs today in blocks of five class days | | **Monday weeks** | All four quarters planned at once |
 | 4. Module quests and bosses | By hand, as today | | Class bosses with fair power | Quests for quarters 1, 2 and 4 |
-| 5. Achievements | By hand, as today | **13 become automatic** | **12 quarterly ones start** | New chapters |
+| 5. Achievements | By hand, as today | **13 become automatic** (built, switched off) | **10 quarterly ones start.** The 2 boss badges wait for class bosses | New chapters |
 | 6. Weekly report | | Student report | Adds goal and boss | |
 | 7. Quarter finale and legacy report | | | Finale and legacy report | Year book |
 | 8. Future quarters | | | Start for everyone at zero, badges stay | Goals after level 20 |
@@ -22,7 +22,7 @@
 
 **Nothing from this package is needed for January 5.** The release needs only what is already on your list:
 
-- [ ] Independent approval of one exact commit
+- [x] Independent approval of one exact commit: `afcb4cb5ff0452150713435bc4cc258a86dcef60`
 - [ ] Your written authorization for backup, migrations 100 to 102 and deployment
 - [ ] Mac, physical iPad, projector and Wi-Fi checks
 - [ ] Rehearsal on January 4, registration on January 5
@@ -43,8 +43,8 @@ Earliest start: when the first classroom weeks are stable. No step here needs a 
 
 | Order | Step | What it takes off your hands | Depends on |
 |---|---|---|---|
-| 1 | **Thirteen automatic achievements** (this sprint) | Seven badges you would award by hand. Six Bell Work badges that need approved grades today | Approved commit, your approval table |
-| 2 | **Weekly typing objective creates itself** for grade 6 | One form a week. You only confirm | Step 1 |
+| 1 | **Thirteen automatic achievements. Built in Sprint 1, switched off** | Seven badges you would award by hand. Six Bell Work badges that need approved grades today | Independent acceptance, your yes for merging, then for switching on |
+| 2 | **Weekly typing for grade 6 with one confirmation. Built in Sprint 1** | One form a week | Together with step 1 |
 | 3 | **Weekly report for students**, from data that exists today | Answers "what did I do this week?" | Step 1 |
 | 4 | Artwork steps C, A, B | Nothing. It is for the students | Your yes for each step, real iPad check |
 | 5 | Human skin tones | Nothing. It is for the students | Step 4 B, your yes, real iPad check |
@@ -58,9 +58,9 @@ They start at the quarter boundary, never in the middle of a running quarter. Bu
 | Order | Step | What it takes off your hands | Database change |
 |---|---|---|---|
 | 1 | **Automatic Monday weeks** | Planning and correcting weeks by hand | None expected |
-| 2 | **Twelve quarterly achievements** | Nothing to do. A fresh set of goals each quarter | None |
+| 2 | **Ten quarterly achievements. Built in Sprint 1.** Approve them before the first day of Quarter 4 | Nothing to do. A fresh set of goals each quarter | None |
 | 3 | **Available XP and weekly goals** from one gradebook export a week | Adding up XP for the weekly file | **Two new tables, separate approval** |
-| 4 | **Class bosses and module quests** | Up to 65 objective forms and 130 confirmations a quarter for all three grades | None expected beyond step 3 |
+| 4 | **Class bosses and module quests,** then First Boss Down, Clean Sweep and Boss Cleanup Crew | Up to 65 objective forms and 130 confirmations a quarter for all three grades | None expected beyond step 3 |
 | 5 | **Quarter finale and legacy report** | A closing ceremony that prepares itself | None expected |
 
 **If time gets short: steps 1 and 2 are complete on their own.** Steps 3 to 5 can wait until the next school year without breaking anything.
@@ -102,7 +102,7 @@ They start at the quarter boundary, never in the middle of a running quarter. Bu
 
 ## 5. Achievement automation
 
-[Specification](SPECIFICATION.md) and [approval table](APPROVAL_TABLE.md).
+Built in Sprint 1: [how it works](SPECIFICATION.md), [the 25 achievements](ACHIEVEMENTS.md).
 
 ## 6. Weekly accomplishment report
 
@@ -119,7 +119,7 @@ They start at the quarter boundary, never in the middle of a running quarter. Bu
 ## 8. Future quarter progression
 
 - XP, level and keycards start again, as today. Character, items, badges, titles and lifetime XP stay.
-- The twelve quarterly badges come back with new goals and the new quarter's name.
+- The quarterly badges come back with new goals and the new quarter's name.
 - Bosses return with full health.
 
 ## 9 and 10. Skin tones and artwork

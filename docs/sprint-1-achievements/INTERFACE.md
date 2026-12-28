@@ -1,58 +1,59 @@
-# Prototypes for students and the teacher
+# Student and teacher pages
 
-**Prototypes, not finished pages.** They use the application's real styles, pictures and texts. All students and classes are fictional, the buttons do nothing. The pictures come from an emulated iPad, not a physical one.
+**The first two parts show the finished pages, the last part shows prototypes for later sprints.** All students and classes are fictional. The pictures come from an emulated iPad with Safari's engine, not from a physical iPad.
 
-The weekly numbers are calculated by the prepared rules, with assumed point values.
+## Student page: Collection → Achievements
 
-## Adventure week, student
+![First run](images/student-first-run-landscape.jpg)
 
-![Adventure week, grade 8](images/adventure-grade-8-landscape.jpg)
+- **First run:** one sentence says how many badges were found in the records. No flood of messages.
+- **Almost there:** the three badges closest to the goal.
+- **Every open badge** shows its requirement, its kind ("Taking part", "Showing what you know") and its progress. Badges decided at the end of the quarter say so.
+- **Every earned badge** shows when and why.
+- **Grade 6 reads about typing,** never about Bell Work.
+- **Private:** no names, no ranking, no comparison. Only the student and you see the page.
 
-- **Top:** world, week and the date on which the next week opens by itself. A star marks the class's boss week.
-- **This week:** each piece of work with its XP. "Waiting for a grade" is never a zero.
-- **Weekly goal:** the student's own power. While work is open it says "on track" or "still open", never "failed".
-- **Boss:** one bar for the whole class, no names.
-- **Progress:** total XP, class work and bonus apart, then module and quarter.
-
-**Grade 6 has the same world and boss, with typing instead of Bell Work:** [landscape](images/adventure-grade-6-landscape.jpg) · [portrait](images/adventure-grade-6-portrait.jpg). Grade 8: [portrait](images/adventure-grade-8-portrait.jpg)
-
-## Weekly report, student
-
-![Weekly report](images/weekly-report-landscape.jpg)
-
-[Portrait](images/weekly-report-portrait.jpg)
-
-## Achievements, student
-
-![Achievements, grade 6](images/student-grade-6-portrait.jpg)
-
-- "This quarter" with its end date and "All time" are clearly apart.
-- Every open badge shows its own goal and progress. Badges that depend on the whole quarter say "decided on the last class day" instead of showing a bar.
-- The reward is shown before it is earned.
-- Grade 6 never reads about Bell Work.
-
-More: [grade 6 landscape](images/student-grade-6-landscape.jpg) · [grade 8 landscape](images/student-grade-8-landscape.jpg) · [grade 8 portrait](images/student-grade-8-portrait.jpg) · [the page today](images/today-student-landscape.jpg)
-
-## Teacher pages
-
-| Page | What you do there | Pictures |
+| | Landscape | Portrait |
 |---|---|---|
-| Weeks run by themselves | Normally nothing. Hold a week, show another one, correct the calendar | [landscape](images/teacher-weeks-landscape.jpg) · [portrait](images/teacher-weeks-portrait.jpg) |
-| Classroom XP | Load one gradebook file a week, look, book | [landscape](images/teacher-xp-landscape.jpg) · [portrait](images/teacher-xp-portrait.jpg) |
-| Automatic achievements | Look at the preview, switch on once | Off: [landscape](images/teacher-off-landscape.jpg) · [portrait](images/teacher-off-portrait.jpg). On: [landscape](images/teacher-on-landscape.jpg) · [portrait](images/teacher-on-portrait.jpg) |
+| First run, only permanent badges | [open](images/student-first-run-landscape.jpg) | [open](images/student-first-run-portrait.jpg) |
+| Grade 8 with quarterly badges | [open](images/student-grade-8-landscape.jpg) | [open](images/student-grade-8-portrait.jpg) |
+| Grade 6 with quarterly badges | [open](images/student-grade-6-landscape.jpg) | [open](images/student-grade-6-portrait.jpg) |
 
-![Teacher page: weeks](images/teacher-weeks-landscape.jpg)
+While everything is off, the menu leads to the achievements in the Codex, exactly as in January.
 
-## Measured on the emulated iPad
+## Teacher page: Dungeon Management → Automatic Achievements
 
-Nine pages at 1180 × 820 and 820 × 1180, all 18 combinations:
+![Preview and switch](images/teacher-confirm-landscape.jpg)
 
-| Check | Result |
+| Step | What you see | Landscape | Portrait |
+|---|---|---|---|
+| 1 | Everything off | [open](images/teacher-off-landscape.jpg) | [open](images/teacher-off-portrait.jpg) |
+| 2 | One switch for each badge, with requirement and record | [open](images/teacher-badges-landscape.jpg) | [open](images/teacher-badges-portrait.jpg) |
+| 3 | Preview for each student with reasons | [open](images/teacher-preview-landscape.jpg) | [open](images/teacher-preview-portrait.jpg) |
+| 4 | One question before it starts | [open](images/teacher-confirm-landscape.jpg) | [open](images/teacher-confirm-portrait.jpg) |
+| 5 | Running | [open](images/teacher-on-landscape.jpg) | [open](images/teacher-on-portrait.jpg) |
+| 6 | History, take a badge back with a reason | [open](images/teacher-take-back-landscape.jpg) | [open](images/teacher-take-back-portrait.jpg) |
+| Weekly | Confirm grade 6 typing, one tap for the class | [open](images/teacher-typing-landscape.jpg) | [open](images/teacher-typing-portrait.jpg) |
+| Each quarter | Approve the next quarter's badges | [open](images/teacher-quarter-landscape.jpg) | [open](images/teacher-quarter-portrait.jpg) |
+| Any time | All classes together | [open](images/teacher-all-classes-landscape.jpg) | [open](images/teacher-all-classes-portrait.jpg) |
+
+## Checked on the emulated iPad
+
+Chromium and WebKit, 1080 × 810 and 810 × 1080. The numbers are in [TEST_RESULTS.md](TEST_RESULTS.md).
+
+- No sideways scrolling, no cut-off text, no text below 12 pixels
+- Every button and switch at least 44 × 44 pixels
+- Text contrast at least 4.5 to 1
+- Every switch and button has a name for VoiceOver, and the student list works with a keyboard
+
+**Please check on a real iPad:** scrolling with a finger, the switches, VoiceOver, and the size of the text from a student's distance.
+
+## Later sprints: prototypes only, not built
+
+| Page | Pictures |
 |---|---|
-| Sideways scrolling | None |
-| Buttons and switches smaller than 44 pixels | None |
-| Cut-off text | None |
-| Smallest text | 11.5 pixels |
-| Lowest text contrast | 4.96 to 1 (the usual minimum is 4.5) |
-
-Details: `data/prototype-measurements.json`. **A physical iPad was not used.**
+| Adventure week, grade 8 | [landscape](images/adventure-grade-8-landscape.jpg) · [portrait](images/adventure-grade-8-portrait.jpg) |
+| Adventure week, grade 6 | [landscape](images/adventure-grade-6-landscape.jpg) · [portrait](images/adventure-grade-6-portrait.jpg) |
+| Weekly report | [landscape](images/weekly-report-landscape.jpg) · [portrait](images/weekly-report-portrait.jpg) |
+| Teacher: weeks run by themselves | [landscape](images/teacher-weeks-landscape.jpg) · [portrait](images/teacher-weeks-portrait.jpg) |
+| Teacher: classroom XP | [landscape](images/teacher-xp-landscape.jpg) · [portrait](images/teacher-xp-portrait.jpg) |

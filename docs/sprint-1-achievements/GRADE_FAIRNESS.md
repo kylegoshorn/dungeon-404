@@ -7,7 +7,7 @@
 - **The 154 XP gap is gone.** It came from counting nothing for weekly typing. Typing brings a typical grade 6 student about 216 XP in the January quarter, on-time Bell Work about 132 in grade 7 and 152 in grade 8.
 - **Grade 6 is not behind any more.** In two of the four assumed sets a typical grade 6 student is ahead of both other grades, by 38 and 78 XP, because of the larger assignments. In the other two, grade 6 is level with the next grade.
 - **Grade 8 has the most XP available when it has many exit tickets. It does not always earn the most,** because an exit ticket pays only at 100 percent.
-- **I propose no equalizing.** Classes and grades keep different totals. Goals and bosses use a share of each student's own class work, so different totals do no harm.
+- **No equalizing, as you decided.** Classes and grades keep different totals. Goals and bosses use a share of each student's own class work, so different totals do no harm.
 
 ![XP by source](images/chart-xp-by-source.png)
 
