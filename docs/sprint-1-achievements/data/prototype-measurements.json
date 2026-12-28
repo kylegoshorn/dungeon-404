@@ -1,0 +1,344 @@
+[
+ {
+  "name": "student-8th",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 2094,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "student-6th",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 2032,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "adventure-8th",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1242,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Power shows how your class work of this ",
+    "c": 7.06
+   },
+   {
+    "t": "Only graded work is counted. Work that w",
+    "c": 7.06
+   }
+  ]
+ },
+ {
+  "name": "adventure-6th",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1217,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Power shows how your class work of this ",
+    "c": 7.06
+   },
+   {
+    "t": "Only graded work is counted. Work that w",
+    "c": 7.06
+   }
+  ]
+ },
+ {
+  "name": "report-8th",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 968,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "power, 70 needed",
+    "c": 9.48
+   },
+   {
+    "t": "XP this week",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-off",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1192,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Off. Students see no change until you tu",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-on",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1192,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Last run: yesterday after your last peri",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-weeks",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1601,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Boot Sector   Code Caverns   Nexus Heigh",
+    "c": 7.06
+   },
+   {
+    "t": "★",
+    "c": 7.06
+   }
+  ]
+ },
+ {
+  "name": "teacher-xp",
+  "orient": "landscape",
+  "sideways": 0,
+  "height": 1218,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Grades offer different amounts of XP on ",
+    "c": 7.06
+   },
+   {
+    "t": "Classroom XP",
+    "c": 8.06
+   }
+  ]
+ },
+ {
+  "name": "student-8th",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 2505,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "student-6th",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 2394,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Epic",
+    "c": 4.96
+   },
+   {
+    "t": "Epic",
+    "c": 4.96
+   }
+  ]
+ },
+ {
+  "name": "adventure-8th",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1298,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Power shows how your class work of this ",
+    "c": 7.06
+   },
+   {
+    "t": "Only graded work is counted. Work that w",
+    "c": 7.06
+   }
+  ]
+ },
+ {
+  "name": "adventure-6th",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1289,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Power shows how your class work of this ",
+    "c": 7.06
+   },
+   {
+    "t": "Only graded work is counted. Work that w",
+    "c": 7.06
+   }
+  ]
+ },
+ {
+  "name": "report-8th",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 971,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "power, 70 needed",
+    "c": 9.48
+   },
+   {
+    "t": "XP this week",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-off",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1291,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Off. Students see no change until you tu",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-on",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1291,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Rewards",
+    "c": 8.06
+   },
+   {
+    "t": "Last run: yesterday after your last peri",
+    "c": 9.48
+   }
+  ]
+ },
+ {
+  "name": "teacher-weeks",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1717,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Boot Sector   Code Caverns   Nexus Heigh",
+    "c": 7.06
+   },
+   {
+    "t": "★",
+    "c": 7.06
+   }
+  ]
+ },
+ {
+  "name": "teacher-xp",
+  "orient": "portrait",
+  "sideways": 0,
+  "height": 1269,
+  "smallControls": [],
+  "clipped": [],
+  "smallestText": 11.52,
+  "lowestContrast": [
+   {
+    "t": "Grades offer different amounts of XP on ",
+    "c": 7.06
+   },
+   {
+    "t": "Classroom XP",
+    "c": 8.06
+   }
+  ]
+ }
+]

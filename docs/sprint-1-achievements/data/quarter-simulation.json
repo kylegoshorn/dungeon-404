@@ -1,0 +1,8816 @@
+{
+ "seed": 404,
+ "studentsPerGrade": 1000,
+ "weeks": [
+  4,
+  5,
+  4,
+  5,
+  4,
+  5,
+  4,
+  5,
+  5,
+  3
+ ],
+ "behavior": {
+  "engaged": {
+   "label": "Highly engaged",
+   "n": 7,
+   "present": 0.98,
+   "submit": 0.99,
+   "quality": 0.95,
+   "onTime": 0.97,
+   "typing": 0.98,
+   "perfect": 0.72,
+   "answer": 1,
+   "correct": 0.85,
+   "teacher": 10,
+   "cards": [
+    3,
+    6,
+    9
+   ],
+   "tour": 0.99,
+   "weight": 3
+  },
+  "typical": {
+   "label": "Typical",
+   "n": 12,
+   "present": 0.95,
+   "submit": 0.93,
+   "quality": 0.84,
+   "onTime": 0.8,
+   "typing": 0.86,
+   "perfect": 0.42,
+   "answer": 0.97,
+   "correct": 0.62,
+   "teacher": 5,
+   "cards": [
+    4,
+    8
+   ],
+   "tour": 0.95,
+   "weight": 2
+  },
+  "less": {
+   "label": "Less active",
+   "n": 4,
+   "present": 0.87,
+   "submit": 0.7,
+   "quality": 0.68,
+   "onTime": 0.45,
+   "typing": 0.5,
+   "perfect": 0.14,
+   "answer": 0.85,
+   "correct": 0.42,
+   "teacher": 2,
+   "cards": [
+    7
+   ],
+   "tour": 0.85,
+   "weight": 1
+  },
+  "excused": {
+   "label": "Typical, two weeks excused",
+   "n": 1,
+   "present": 0.95,
+   "submit": 0.93,
+   "quality": 0.84,
+   "onTime": 0.8,
+   "typing": 0.86,
+   "perfect": 0.42,
+   "answer": 0.97,
+   "correct": 0.62,
+   "teacher": 5,
+   "cards": [
+    6
+   ],
+   "tour": 0.95,
+   "weight": 2,
+   "away": [
+    4,
+    5
+   ]
+  },
+  "late": {
+   "label": "Typical, joined in week 4",
+   "n": 1,
+   "present": 0.95,
+   "submit": 0.93,
+   "quality": 0.84,
+   "onTime": 0.8,
+   "typing": 0.86,
+   "perfect": 0.42,
+   "answer": 0.97,
+   "correct": 0.62,
+   "teacher": 5,
+   "cards": [
+    7
+   ],
+   "tour": 0.95,
+   "weight": 2,
+   "from": 4
+  }
+ },
+ "assumptions": {
+  "low": {
+   "name": "Small point values, few exit tickets",
+   "points": {
+    "6th": {
+     "assignment": 15,
+     "project": 30,
+     "mini-challenge": 15,
+     "quiz": 15
+    },
+    "7th": {
+     "assignment": 10,
+     "project": 30,
+     "mini-challenge": 10,
+     "quiz": 20
+    },
+    "8th": {
+     "assignment": 10,
+     "project": 30,
+     "mini-challenge": 10,
+     "quiz": 20
+    }
+   },
+   "exits": {
+    "6th": 0,
+    "7th": 1,
+    "8th": 2
+   }
+  },
+  "middle": {
+   "name": "Middle",
+   "points": {
+    "6th": {
+     "assignment": 20,
+     "project": 50,
+     "mini-challenge": 25,
+     "quiz": 25
+    },
+    "7th": {
+     "assignment": 10,
+     "project": 50,
+     "mini-challenge": 20,
+     "quiz": 30
+    },
+    "8th": {
+     "assignment": 10,
+     "project": 50,
+     "mini-challenge": 20,
+     "quiz": 30
+    }
+   },
+   "exits": {
+    "6th": 1,
+    "7th": 1,
+    "8th": 3
+   }
+  },
+  "high": {
+   "name": "Large point values, daily exit tickets in grade 8",
+   "points": {
+    "6th": {
+     "assignment": 30,
+     "project": 100,
+     "mini-challenge": 30,
+     "quiz": 50
+    },
+    "7th": {
+     "assignment": 15,
+     "project": 100,
+     "mini-challenge": 30,
+     "quiz": 50
+    },
+    "8th": {
+     "assignment": 15,
+     "project": 100,
+     "mini-challenge": 30,
+     "quiz": 50
+    }
+   },
+   "exits": {
+    "6th": 2,
+    "7th": 2,
+    "8th": 5
+   }
+  },
+  "daily": {
+   "name": "Middle point values, daily exit tickets in grade 8, few elsewhere",
+   "points": {
+    "6th": {
+     "assignment": 20,
+     "project": 50,
+     "mini-challenge": 25,
+     "quiz": 25
+    },
+    "7th": {
+     "assignment": 10,
+     "project": 50,
+     "mini-challenge": 20,
+     "quiz": 30
+    },
+    "8th": {
+     "assignment": 10,
+     "project": 50,
+     "mini-challenge": 20,
+     "quiz": 30
+    }
+   },
+   "exits": {
+    "6th": 0,
+    "7th": 1,
+    "8th": 5
+   }
+  }
+ },
+ "perAssumption": {
+  "low": {
+   "6th": {
+    "available": 565,
+    "availableBySource": {
+     "assignment": 195,
+     "typing": 250,
+     "project": 120
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 536,
+      "bonusXp": 584,
+      "totalXp": 1120,
+      "available": 565,
+      "percent": 94.8,
+      "strength": 94.8,
+      "level": 19.9,
+      "top": 88,
+      "topWeek": 10,
+      "goals": {
+       "0.6": 98,
+       "0.65": 97,
+       "0.7": 97,
+       "0.75": 96,
+       "0.8": 96
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 99
+      },
+      "goal70ByXp": 97,
+      "levelByWeek": [
+       2,
+       3.9,
+       8,
+       9.8,
+       11,
+       14,
+       15.7,
+       16.9,
+       18.9,
+       19.9
+      ],
+      "bySource": {
+       "assignment": 180,
+       "typing": 244,
+       "project": 111
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 466,
+      "bonusXp": 392,
+      "totalXp": 857,
+      "available": 565,
+      "percent": 82.4,
+      "strength": 82.4,
+      "level": 16.6,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 86,
+       "0.65": 83,
+       "0.7": 80,
+       "0.75": 78,
+       "0.8": 77
+      },
+      "steadyWeeks": {
+       "6": 99,
+       "7": 97,
+       "8": 86
+      },
+      "goal70ByXp": 80,
+      "levelByWeek": [
+       1.8,
+       3.1,
+       5.1,
+       8.4,
+       9.4,
+       11,
+       12.3,
+       14.8,
+       15.6,
+       16.6
+      ],
+      "bySource": {
+       "assignment": 154,
+       "typing": 216,
+       "project": 96
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 142,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 274,
+      "bonusXp": 213,
+      "totalXp": 487,
+      "available": 561,
+      "percent": 48.9,
+      "strength": 48.9,
+      "level": 10.7,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 41,
+       "0.65": 32,
+       "0.7": 27,
+       "0.75": 25,
+       "0.8": 22
+      },
+      "steadyWeeks": {
+       "6": 37,
+       "7": 15,
+       "8": 5
+      },
+      "goal70ByXp": 27,
+      "levelByWeek": [
+       1.2,
+       2,
+       3.2,
+       4.1,
+       4.8,
+       5.7,
+       8.6,
+       9.5,
+       10.1,
+       10.7
+      ],
+      "bySource": {
+       "assignment": 96,
+       "typing": 123,
+       "project": 56
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 93,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 387,
+      "bonusXp": 255,
+      "totalXp": 642,
+      "available": 470,
+      "percent": 82.4,
+      "strength": 82.4,
+      "level": 13.3,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 85,
+       "0.65": 80,
+       "0.7": 78,
+       "0.75": 78,
+       "0.8": 77
+      },
+      "steadyWeeks": {
+       "6": 90,
+       "7": 70,
+       "8": 30
+      },
+      "goal70ByXp": 78,
+      "levelByWeek": [
+       1.8,
+       3,
+       5.1,
+       5.1,
+       5.1,
+       8.6,
+       10.2,
+       11.4,
+       12.3,
+       13.3
+      ],
+      "bySource": {
+       "assignment": 119,
+       "typing": 173,
+       "project": 96
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 115,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 327,
+      "bonusXp": 236,
+      "totalXp": 563,
+      "available": 385,
+      "percent": 84.8,
+      "strength": 84.9,
+      "level": 12.1,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 90,
+       "0.65": 87,
+       "0.7": 85,
+       "0.75": 83,
+       "0.8": 83
+      },
+      "steadyWeeks": {
+       "6": 90,
+       "7": 45,
+       "8": 0
+      },
+      "goal70ByXp": 85,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       1.9,
+       3.2,
+       4.9,
+       8.6,
+       9.8,
+       11,
+       12.1
+      ],
+      "bySource": {
+       "assignment": 96,
+       "typing": 158,
+       "project": 73
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 101,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 446,
+     "bonusXp": 405,
+     "totalXp": 851,
+     "available": 553,
+     "percent": 80.6,
+     "strength": 80.6,
+     "level": 16.3,
+     "top": 25,
+     "topWeek": 10,
+     "goals": {
+      "0.6": 82,
+      "0.65": 79,
+      "0.7": 76,
+      "0.75": 75,
+      "0.8": 74
+     },
+     "steadyWeeks": {
+      "6": 89,
+      "7": 81,
+      "8": 71
+     },
+     "goal70ByXp": 76,
+     "levelByWeek": [
+      1.7,
+      3,
+      5.4,
+      7.7,
+      8.7,
+      10.7,
+      12.4,
+      14.2,
+      15.3,
+      16.3
+     ],
+     "bySource": {
+      "assignment": 148,
+      "typing": 205,
+      "project": 93
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 143,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 98,
+      "typical": 94,
+      "less": 82,
+      "excused": 100,
+      "late": 98,
+      "all": 93,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 43,
+      "typical": 34,
+      "less": 14,
+      "excused": 33,
+      "late": 25,
+      "all": 33,
+      "week": 5
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 97,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-home-row-hero": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 93,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ach-bell-world-complete": {
+      "engaged": 99,
+      "typical": 94,
+      "less": 31,
+      "excused": 83,
+      "late": 90,
+      "all": 85,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 93,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 98,
+      "all": 100,
+      "week": 5
+     },
+     "ach-keyboard-gladiator": {
+      "engaged": 100,
+      "typical": 99,
+      "less": 37,
+      "excused": 90,
+      "late": 90,
+      "all": 89,
+      "week": 6
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 3,
+      "excused": 100,
+      "late": 100,
+      "all": 84,
+      "week": 7
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 88,
+      "less": 12,
+      "excused": 88,
+      "late": 88,
+      "all": 79,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 99,
+      "typical": 86,
+      "less": 6,
+      "excused": 90,
+      "late": 98,
+      "all": 77,
+      "week": 8
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 83,
+      "typical": 22,
+      "less": 0,
+      "excused": 30,
+      "late": 45,
+      "all": 37,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 67,
+      "excused": 100,
+      "late": 98,
+      "all": 93,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 94,
+      "typical": 6,
+      "less": 0,
+      "excused": 13,
+      "late": 10,
+      "all": 30,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 51,
+      "typical": 76,
+      "less": 86,
+      "excused": 68,
+      "late": 65,
+      "all": 70,
+      "week": 4
+     },
+     "ach-helpful-crawler": {
+      "engaged": 3,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 10
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 10
+     }
+    },
+    "badges": {
+     "quarterly": 10.6,
+     "permanent": 8.1
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      95,
+      93,
+      93
+     ],
+     "0.8": [
+      63,
+      50,
+      50
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "7th": {
+    "available": 605,
+    "availableBySource": {
+     "bell": 175,
+     "assignment": 110,
+     "exit": 90,
+     "quiz": 60,
+     "project": 150,
+     "mini-challenge": 20
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 538,
+      "bonusXp": 584,
+      "totalXp": 1122,
+      "available": 599,
+      "percent": 89.9,
+      "strength": 93.1,
+      "level": 19.8,
+      "top": 83,
+      "topWeek": 9.6,
+      "goals": {
+       "0.6": 99,
+       "0.65": 99,
+       "0.7": 98,
+       "0.75": 98,
+       "0.8": 96
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 96,
+      "levelByWeek": [
+       2,
+       4.6,
+       8.5,
+       10.3,
+       11.8,
+       14.6,
+       15.8,
+       16.9,
+       19.3,
+       19.8
+      ],
+      "bySource": {
+       "bell": 165,
+       "assignment": 101,
+       "exit": 63,
+       "quiz": 54,
+       "project": 137,
+       "mini-challenge": 18
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 430,
+      "bonusXp": 389,
+      "totalXp": 819,
+      "available": 592,
+      "percent": 72.7,
+      "strength": 78.7,
+      "level": 16,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 92,
+       "0.65": 89,
+       "0.7": 83,
+       "0.75": 72,
+       "0.8": 59
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 64,
+      "levelByWeek": [
+       1.7,
+       3.6,
+       5.1,
+       8.6,
+       9.7,
+       10.9,
+       12,
+       14.5,
+       15.5,
+       16
+      ],
+      "bySource": {
+       "bell": 132,
+       "assignment": 85,
+       "exit": 36,
+       "quiz": 46,
+       "project": 115,
+       "mini-challenge": 15
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 139,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 239,
+      "bonusXp": 211,
+      "totalXp": 449,
+      "available": 572,
+      "percent": 41.7,
+      "strength": 48.6,
+      "level": 10,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 32,
+       "0.65": 21,
+       "0.7": 12,
+       "0.75": 6,
+       "0.8": 2
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 96,
+       "8": 81
+      },
+      "goal70ByXp": 8,
+      "levelByWeek": [
+       1,
+       2.2,
+       3,
+       4,
+       4.7,
+       5.3,
+       8.1,
+       8.8,
+       9.6,
+       10
+      ],
+      "bySource": {
+       "bell": 69,
+       "assignment": 51,
+       "exit": 11,
+       "quiz": 29,
+       "project": 70,
+       "mini-challenge": 9
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 91,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 339,
+      "bonusXp": 251,
+      "totalXp": 590,
+      "available": 467,
+      "percent": 72.6,
+      "strength": 78.5,
+      "level": 12.5,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 93,
+       "0.65": 87,
+       "0.7": 81,
+       "0.75": 73,
+       "0.8": 58
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 85
+      },
+      "goal70ByXp": 63,
+      "levelByWeek": [
+       1.7,
+       3.6,
+       5.2,
+       5.2,
+       5.2,
+       8.3,
+       9.6,
+       10.8,
+       12,
+       12.5
+      ],
+      "bySource": {
+       "bell": 100,
+       "assignment": 69,
+       "exit": 29,
+       "quiz": 31,
+       "project": 95,
+       "mini-challenge": 15
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 111,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 280,
+      "bonusXp": 236,
+      "totalXp": 516,
+      "available": 388,
+      "percent": 72.2,
+      "strength": 78.7,
+      "level": 11.3,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 93,
+       "0.65": 90,
+       "0.7": 85,
+       "0.75": 71,
+       "0.8": 57
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 90,
+       "8": 0
+      },
+      "goal70ByXp": 62,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2,
+       3.5,
+       4.7,
+       8,
+       9.1,
+       10.6,
+       11.3
+      ],
+      "bySource": {
+       "bell": 89,
+       "assignment": 61,
+       "exit": 21,
+       "quiz": 31,
+       "project": 71,
+       "mini-challenge": 7
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 101,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 420,
+     "bonusXp": 403,
+     "totalXp": 823,
+     "available": 578,
+     "percent": 72.5,
+     "strength": 77.9,
+     "level": 15.8,
+     "top": 23,
+     "topWeek": 9.6,
+     "goals": {
+      "0.6": 85,
+      "0.65": 80,
+      "0.7": 76,
+      "0.75": 69,
+      "0.8": 60
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 92
+     },
+     "goal70ByXp": 64,
+     "levelByWeek": [
+      1.7,
+      3.5,
+      5.6,
+      7.9,
+      9.1,
+      10.7,
+      12.2,
+      13.9,
+      15.3,
+      15.8
+     ],
+     "bySource": {
+      "bell": 128,
+      "assignment": 82,
+      "exit": 39,
+      "quiz": 44,
+      "project": 111,
+      "mini-challenge": 15
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 141,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 99,
+      "typical": 93,
+      "less": 81,
+      "excused": 88,
+      "late": 95,
+      "all": 93,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 46,
+      "typical": 33,
+      "less": 18,
+      "excused": 20,
+      "late": 23,
+      "all": 33,
+      "week": 5
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 93,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 4
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 50,
+      "excused": 85,
+      "late": 90,
+      "all": 89,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 0,
+      "excused": 93,
+      "late": 100,
+      "all": 84,
+      "week": 8
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 86,
+      "less": 9,
+      "excused": 80,
+      "late": 78,
+      "all": 77,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 86,
+      "excused": 100,
+      "late": 100,
+      "all": 98,
+      "week": 8
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 94,
+      "typical": 86,
+      "less": 46,
+      "excused": 80,
+      "late": 0,
+      "all": 78,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 87,
+      "typical": 29,
+      "less": 0,
+      "excused": 33,
+      "late": 45,
+      "all": 42,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 62,
+      "excused": 100,
+      "late": 100,
+      "all": 92,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 91,
+      "typical": 6,
+      "less": 0,
+      "excused": 10,
+      "late": 13,
+      "all": 29,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 28,
+      "typical": 57,
+      "less": 80,
+      "excused": 35,
+      "late": 30,
+      "all": 51,
+      "week": 1
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 7
+     },
+     "ach-helpful-crawler": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 9
+     }
+    },
+    "badges": {
+     "quarterly": 10.8,
+     "permanent": 6.9
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      98
+     ],
+     "0.75": [
+      83,
+      85,
+      73
+     ],
+     "0.8": [
+      25,
+      25,
+      35
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "8th": {
+    "available": 630,
+    "availableBySource": {
+     "bell": 200,
+     "exit": 190,
+     "assignment": 110,
+     "mini-challenge": 40,
+     "project": 90
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 547,
+      "bonusXp": 584,
+      "totalXp": 1132,
+      "available": 622,
+      "percent": 88.1,
+      "strength": 94.1,
+      "level": 19.9,
+      "top": 89,
+      "topWeek": 9.8,
+      "goals": {
+       "0.6": 100,
+       "0.65": 100,
+       "0.7": 99,
+       "0.75": 99,
+       "0.8": 98
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 93,
+      "levelByWeek": [
+       2.2,
+       4.3,
+       7.9,
+       9.8,
+       11.1,
+       14.5,
+       15.6,
+       16.9,
+       19.1,
+       19.9
+      ],
+      "bySource": {
+       "bell": 190,
+       "exit": 138,
+       "assignment": 101,
+       "mini-challenge": 37,
+       "project": 83
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 421,
+      "bonusXp": 392,
+      "totalXp": 813,
+      "available": 613,
+      "percent": 68.7,
+      "strength": 80.9,
+      "level": 15.9,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 96,
+       "0.65": 93,
+       "0.7": 87,
+       "0.75": 76,
+       "0.8": 63
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 49,
+      "levelByWeek": [
+       1.9,
+       3.4,
+       4.5,
+       8,
+       9,
+       10.7,
+       11.6,
+       14.3,
+       15.1,
+       15.9
+      ],
+      "bySource": {
+       "bell": 153,
+       "exit": 80,
+       "assignment": 86,
+       "mini-challenge": 31,
+       "project": 71
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 142,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 218,
+      "bonusXp": 212,
+      "totalXp": 430,
+      "available": 579,
+      "percent": 37.7,
+      "strength": 51.8,
+      "level": 9.6,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 33,
+       "0.65": 21,
+       "0.7": 12,
+       "0.75": 5,
+       "0.8": 3
+      },
+      "steadyWeeks": {
+       "6": 99,
+       "7": 95,
+       "8": 81
+      },
+      "goal70ByXp": 3,
+      "levelByWeek": [
+       1.1,
+       2,
+       2.7,
+       3.5,
+       4,
+       5.1,
+       7.6,
+       8.5,
+       9,
+       9.6
+      ],
+      "bySource": {
+       "bell": 78,
+       "exit": 25,
+       "assignment": 52,
+       "mini-challenge": 19,
+       "project": 43
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 92,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 343,
+      "bonusXp": 249,
+      "totalXp": 592,
+      "available": 494,
+      "percent": 69.5,
+      "strength": 81.2,
+      "level": 12.5,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 96,
+       "0.65": 91,
+       "0.7": 87,
+       "0.75": 77,
+       "0.8": 64
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 95
+      },
+      "goal70ByXp": 48,
+      "levelByWeek": [
+       1.9,
+       3.4,
+       4.5,
+       4.5,
+       4.5,
+       8.3,
+       9.3,
+       10.9,
+       11.6,
+       12.5
+      ],
+      "bySource": {
+       "bell": 123,
+       "exit": 63,
+       "assignment": 62,
+       "mini-challenge": 24,
+       "project": 71
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 109,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 293,
+      "bonusXp": 231,
+      "totalXp": 524,
+      "available": 431,
+      "percent": 67.9,
+      "strength": 80.1,
+      "level": 11.5,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 94,
+       "0.65": 92,
+       "0.7": 88,
+       "0.75": 78,
+       "0.8": 61
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 95,
+       "8": 0
+      },
+      "goal70ByXp": 49,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       1.9,
+       3,
+       4.9,
+       8,
+       9.4,
+       10.4,
+       11.5
+      ],
+      "bySource": {
+       "bell": 104,
+       "exit": 52,
+       "assignment": 47,
+       "mini-challenge": 23,
+       "project": 68
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 96,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 416,
+     "bonusXp": 405,
+     "totalXp": 821,
+     "available": 598,
+     "percent": 69.2,
+     "strength": 80,
+     "level": 15.7,
+     "top": 25,
+     "topWeek": 9.8,
+     "goals": {
+      "0.6": 87,
+      "0.65": 83,
+      "0.7": 78,
+      "0.75": 71,
+      "0.8": 63
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 93
+     },
+     "goal70ByXp": 54,
+     "levelByWeek": [
+      1.8,
+      3.3,
+      5,
+      7.4,
+      8.4,
+      10.5,
+      11.9,
+      13.8,
+      14.9,
+      15.7
+     ],
+     "bySource": {
+      "bell": 148,
+      "exit": 85,
+      "assignment": 82,
+      "mini-challenge": 30,
+      "project": 70
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 143,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 100,
+      "typical": 95,
+      "less": 84,
+      "excused": 95,
+      "late": 93,
+      "all": 94,
+      "week": 1
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 94,
+      "less": 48,
+      "excused": 90,
+      "late": 90,
+      "all": 88,
+      "week": 2
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 98,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 0,
+      "excused": 95,
+      "late": 100,
+      "all": 84,
+      "week": 8
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 85,
+      "excused": 100,
+      "late": 100,
+      "all": 98,
+      "week": 8
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 88,
+      "less": 14,
+      "excused": 80,
+      "late": 80,
+      "all": 79,
+      "week": 10
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 94,
+      "typical": 74,
+      "less": 22,
+      "excused": 85,
+      "late": 78,
+      "all": 72,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 84,
+      "typical": 25,
+      "less": 0,
+      "excused": 48,
+      "late": 43,
+      "all": 39,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 98,
+      "less": 66,
+      "excused": 100,
+      "late": 98,
+      "all": 94,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 94,
+      "typical": 4,
+      "less": 0,
+      "excused": 10,
+      "late": 5,
+      "all": 29,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 36,
+      "typical": 58,
+      "less": 81,
+      "excused": 50,
+      "late": 58,
+      "all": 55,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 46,
+      "typical": 33,
+      "less": 19,
+      "excused": 18,
+      "late": 28,
+      "all": 34,
+      "week": 5
+     },
+     "ach-helpful-crawler": {
+      "engaged": 2,
+      "typical": 0,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 9
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 3,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 9
+     }
+    },
+    "badges": {
+     "quarterly": 10.8,
+     "permanent": 6.8
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      98,
+      95,
+      95
+     ],
+     "0.8": [
+      53,
+      48,
+      50
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   }
+  },
+  "middle": {
+   "6th": {
+    "available": 810,
+    "availableBySource": {
+     "assignment": 260,
+     "exit": 100,
+     "typing": 250,
+     "project": 200
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 739,
+      "bonusXp": 584,
+      "totalXp": 1323,
+      "available": 808,
+      "percent": 91.5,
+      "strength": 94.1,
+      "level": 20,
+      "top": 100,
+      "topWeek": 9,
+      "goals": {
+       "0.6": 99,
+       "0.65": 98,
+       "0.7": 97,
+       "0.75": 96,
+       "0.8": 96
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 97,
+      "levelByWeek": [
+       2,
+       4.5,
+       9.4,
+       11.3,
+       12.6,
+       16,
+       17.7,
+       18.8,
+       20,
+       20
+      ],
+      "bySource": {
+       "assignment": 239,
+       "exit": 71,
+       "typing": 245,
+       "project": 184
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 620,
+      "bonusXp": 392,
+      "totalXp": 1012,
+      "available": 805,
+      "percent": 77.1,
+      "strength": 82,
+      "level": 18.6,
+      "top": 8,
+      "topWeek": 10,
+      "goals": {
+       "0.6": 88,
+       "0.65": 84,
+       "0.7": 80,
+       "0.75": 78,
+       "0.8": 76
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 97,
+       "8": 86
+      },
+      "goal70ByXp": 79,
+      "levelByWeek": [
+       1.9,
+       3.5,
+       6,
+       9.6,
+       10.8,
+       12.5,
+       14,
+       16.7,
+       17.5,
+       18.6
+      ],
+      "bySource": {
+       "assignment": 204,
+       "exit": 40,
+       "typing": 217,
+       "project": 158
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 142,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 357,
+      "bonusXp": 210,
+      "totalXp": 567,
+      "available": 794,
+      "percent": 45,
+      "strength": 50.5,
+      "level": 12.1,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 36,
+       "0.65": 29,
+       "0.7": 26,
+       "0.75": 21,
+       "0.8": 14
+      },
+      "steadyWeeks": {
+       "6": 38,
+       "7": 15,
+       "8": 6
+      },
+      "goal70ByXp": 18,
+      "levelByWeek": [
+       1.3,
+       2.3,
+       3.8,
+       4.8,
+       5.5,
+       6.6,
+       9.8,
+       10.7,
+       11.3,
+       12.1
+      ],
+      "bySource": {
+       "assignment": 126,
+       "exit": 13,
+       "typing": 125,
+       "project": 94
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 90,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 520,
+      "bonusXp": 250,
+      "totalXp": 770,
+      "available": 676,
+      "percent": 77,
+      "strength": 81.6,
+      "level": 15.2,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 88,
+       "0.65": 84,
+       "0.7": 80,
+       "0.75": 78,
+       "0.8": 76
+      },
+      "steadyWeeks": {
+       "6": 95,
+       "7": 65,
+       "8": 33
+      },
+      "goal70ByXp": 79,
+      "levelByWeek": [
+       1.9,
+       3.6,
+       6,
+       6,
+       6,
+       10,
+       11.7,
+       13.1,
+       14,
+       15.2
+      ],
+      "bySource": {
+       "assignment": 159,
+       "exit": 33,
+       "typing": 173,
+       "project": 156
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 110,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 415,
+      "bonusXp": 232,
+      "totalXp": 646,
+      "available": 553,
+      "percent": 75,
+      "strength": 79.8,
+      "level": 13.4,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 88,
+       "0.65": 82,
+       "0.7": 78,
+       "0.75": 76,
+       "0.8": 72
+      },
+      "steadyWeeks": {
+       "6": 68,
+       "7": 35,
+       "8": 0
+      },
+      "goal70ByXp": 77,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2.1,
+       3.5,
+       5.5,
+       9.6,
+       11.1,
+       12,
+       13.4
+      ],
+      "bySource": {
+       "assignment": 121,
+       "exit": 31,
+       "typing": 149,
+       "project": 113
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 97,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 599,
+     "bonusXp": 404,
+     "totalXp": 1003,
+     "available": 788,
+     "percent": 75.9,
+     "strength": 80.3,
+     "level": 17.6,
+     "top": 32,
+     "topWeek": 9.1,
+     "goals": {
+      "0.6": 82,
+      "0.65": 79,
+      "0.7": 76,
+      "0.75": 74,
+      "0.8": 71
+     },
+     "steadyWeeks": {
+      "6": 89,
+      "7": 81,
+      "8": 72
+     },
+     "goal70ByXp": 74,
+     "levelByWeek": [
+      1.8,
+      3.5,
+      6.4,
+      8.9,
+      10,
+      12.1,
+      14.1,
+      16,
+      16.8,
+      17.6
+     ],
+     "bySource": {
+      "assignment": 196,
+      "exit": 44,
+      "typing": 205,
+      "project": 154
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 142,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 98,
+      "typical": 96,
+      "less": 88,
+      "excused": 95,
+      "late": 98,
+      "all": 95,
+      "week": 1
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-home-row-hero": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 94,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 33,
+      "excused": 90,
+      "late": 80,
+      "all": 86,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 94,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 98,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ach-keyboard-gladiator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 38,
+      "excused": 95,
+      "late": 68,
+      "all": 89,
+      "week": 6
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 37,
+      "excused": 100,
+      "late": 100,
+      "all": 90,
+      "week": 6
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 87,
+      "less": 7,
+      "excused": 95,
+      "late": 95,
+      "all": 78,
+      "week": 8
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 81,
+      "typical": 23,
+      "less": 0,
+      "excused": 33,
+      "late": 35,
+      "all": 36,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 97,
+      "less": 58,
+      "excused": 100,
+      "late": 98,
+      "all": 92,
+      "week": 10
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 88,
+      "less": 10,
+      "excused": 78,
+      "late": 78,
+      "all": 78,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-great-question": {
+      "engaged": 44,
+      "typical": 31,
+      "less": 13,
+      "excused": 25,
+      "late": 30,
+      "all": 32,
+      "week": 5
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 4,
+      "typical": 0,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 9
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 54,
+      "typical": 76,
+      "less": 88,
+      "excused": 78,
+      "late": 63,
+      "all": 71,
+      "week": 4
+     },
+     "ch-well-informed": {
+      "engaged": 91,
+      "typical": 6,
+      "less": 0,
+      "excused": 18,
+      "late": 13,
+      "all": 30,
+      "week": 10
+     },
+     "ach-helpful-crawler": {
+      "engaged": 3,
+      "typical": 0,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 7
+     }
+    },
+    "badges": {
+     "quarterly": 10.7,
+     "permanent": 8.1
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      98,
+      98,
+      88
+     ],
+     "0.8": [
+      53,
+      60,
+      58
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "7th": {
+    "available": 755,
+    "availableBySource": {
+     "bell": 175,
+     "assignment": 110,
+     "exit": 90,
+     "quiz": 90,
+     "project": 250,
+     "mini-challenge": 40
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 675,
+      "bonusXp": 584,
+      "totalXp": 1258,
+      "available": 749,
+      "percent": 90.1,
+      "strength": 92.7,
+      "level": 20,
+      "top": 100,
+      "topWeek": 9,
+      "goals": {
+       "0.6": 99,
+       "0.65": 99,
+       "0.7": 98,
+       "0.75": 97,
+       "0.8": 96
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 97,
+      "levelByWeek": [
+       2,
+       5.1,
+       9.6,
+       11.8,
+       13,
+       15.8,
+       17.2,
+       18.2,
+       20,
+       20
+      ],
+      "bySource": {
+       "bell": 165,
+       "assignment": 101,
+       "exit": 63,
+       "quiz": 82,
+       "project": 228,
+       "mini-challenge": 36
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 545,
+      "bonusXp": 389,
+      "totalXp": 934,
+      "available": 742,
+      "percent": 73.5,
+      "strength": 78.3,
+      "level": 17.5,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 92,
+       "0.65": 89,
+       "0.7": 84,
+       "0.75": 74,
+       "0.8": 59
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 69,
+      "levelByWeek": [
+       1.7,
+       4.1,
+       6.1,
+       9.8,
+       11.1,
+       12.1,
+       13.3,
+       15.7,
+       17,
+       17.5
+      ],
+      "bySource": {
+       "bell": 132,
+       "assignment": 85,
+       "exit": 36,
+       "quiz": 69,
+       "project": 192,
+       "mini-challenge": 31
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 139,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 309,
+      "bonusXp": 211,
+      "totalXp": 520,
+      "available": 722,
+      "percent": 42.8,
+      "strength": 48.2,
+      "level": 11.3,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 35,
+       "0.65": 22,
+       "0.7": 12,
+       "0.75": 5,
+       "0.8": 2
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 96,
+       "8": 81
+      },
+      "goal70ByXp": 8,
+      "levelByWeek": [
+       1,
+       2.5,
+       3.7,
+       4.7,
+       5.6,
+       6.2,
+       9.2,
+       9.8,
+       10.8,
+       11.3
+      ],
+      "bySource": {
+       "bell": 69,
+       "assignment": 51,
+       "exit": 11,
+       "quiz": 43,
+       "project": 117,
+       "mini-challenge": 19
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 91,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 432,
+      "bonusXp": 251,
+      "totalXp": 683,
+      "available": 587,
+      "percent": 73.6,
+      "strength": 78.3,
+      "level": 13.9,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 92,
+       "0.65": 88,
+       "0.7": 81,
+       "0.75": 73,
+       "0.8": 57
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 85
+      },
+      "goal70ByXp": 67,
+      "levelByWeek": [
+       1.7,
+       4.1,
+       6.1,
+       6.1,
+       6.1,
+       9.2,
+       10.8,
+       11.9,
+       13.4,
+       13.9
+      ],
+      "bySource": {
+       "bell": 100,
+       "assignment": 69,
+       "exit": 29,
+       "quiz": 46,
+       "project": 159,
+       "mini-challenge": 29
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 111,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 350,
+      "bonusXp": 236,
+      "totalXp": 586,
+      "available": 478,
+      "percent": 73.3,
+      "strength": 78.5,
+      "level": 12.4,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 93,
+       "0.65": 91,
+       "0.7": 85,
+       "0.75": 72,
+       "0.8": 55
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 90,
+       "8": 0
+      },
+      "goal70ByXp": 66,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2.6,
+       4,
+       5.2,
+       8.8,
+       10,
+       11.7,
+       12.4
+      ],
+      "bySource": {
+       "bell": 89,
+       "assignment": 61,
+       "exit": 21,
+       "quiz": 46,
+       "project": 118,
+       "mini-challenge": 15
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 101,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 531,
+     "bonusXp": 403,
+     "totalXp": 935,
+     "available": 724,
+     "percent": 73.2,
+     "strength": 77.5,
+     "level": 16.9,
+     "top": 28,
+     "topWeek": 9,
+     "goals": {
+      "0.6": 85,
+      "0.65": 81,
+      "0.7": 76,
+      "0.75": 69,
+      "0.8": 60
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 92
+     },
+     "goal70ByXp": 67,
+     "levelByWeek": [
+      1.7,
+      4,
+      6.5,
+      9.1,
+      10.3,
+      11.8,
+      13.4,
+      15.1,
+      16.5,
+      16.9
+     ],
+     "bySource": {
+      "bell": 128,
+      "assignment": 82,
+      "exit": 39,
+      "quiz": 67,
+      "project": 186,
+      "mini-challenge": 30
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 141,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 99,
+      "typical": 93,
+      "less": 81,
+      "excused": 88,
+      "late": 95,
+      "all": 93,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 46,
+      "typical": 33,
+      "less": 18,
+      "excused": 20,
+      "late": 23,
+      "all": 33,
+      "week": 5
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 93,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 4
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 50,
+      "excused": 85,
+      "late": 90,
+      "all": 89,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 10,
+      "excused": 100,
+      "late": 100,
+      "all": 86,
+      "week": 7
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 86,
+      "less": 9,
+      "excused": 80,
+      "late": 78,
+      "all": 77,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 86,
+      "excused": 100,
+      "late": 100,
+      "all": 98,
+      "week": 8
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 94,
+      "typical": 86,
+      "less": 46,
+      "excused": 80,
+      "late": 0,
+      "all": 78,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 87,
+      "typical": 29,
+      "less": 0,
+      "excused": 33,
+      "late": 45,
+      "all": 42,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 62,
+      "excused": 100,
+      "late": 100,
+      "all": 92,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 91,
+      "typical": 6,
+      "less": 0,
+      "excused": 10,
+      "late": 13,
+      "all": 29,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 28,
+      "typical": 57,
+      "less": 80,
+      "excused": 35,
+      "late": 30,
+      "all": 51,
+      "week": 1
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 7
+     },
+     "ach-helpful-crawler": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 9
+     }
+    },
+    "badges": {
+     "quarterly": 10.8,
+     "permanent": 6.9
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      98
+     ],
+     "0.75": [
+      78,
+      80,
+      70
+     ],
+     "0.8": [
+      25,
+      25,
+      30
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "8th": {
+    "available": 780,
+    "availableBySource": {
+     "bell": 200,
+     "exit": 240,
+     "assignment": 110,
+     "mini-challenge": 80,
+     "project": 150
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 676,
+      "bonusXp": 584,
+      "totalXp": 1259,
+      "available": 771,
+      "percent": 87.6,
+      "strength": 93.9,
+      "level": 20,
+      "top": 100,
+      "topWeek": 9,
+      "goals": {
+       "0.6": 100,
+       "0.65": 100,
+       "0.7": 99,
+       "0.75": 99,
+       "0.8": 98
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 94,
+      "levelByWeek": [
+       2.2,
+       4.6,
+       8.2,
+       10.5,
+       11.7,
+       15.4,
+       16.5,
+       18.1,
+       20,
+       20
+      ],
+      "bySource": {
+       "bell": 190,
+       "exit": 174,
+       "assignment": 101,
+       "mini-challenge": 74,
+       "project": 137
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 516,
+      "bonusXp": 392,
+      "totalXp": 908,
+      "available": 758,
+      "percent": 68.1,
+      "strength": 80.7,
+      "level": 17.2,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 96,
+       "0.65": 93,
+       "0.7": 88,
+       "0.75": 77,
+       "0.8": 64
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 49,
+      "levelByWeek": [
+       1.9,
+       3.4,
+       4.7,
+       8.4,
+       9.4,
+       11.4,
+       12.3,
+       15.4,
+       16.3,
+       17.2
+      ],
+      "bySource": {
+       "bell": 152,
+       "exit": 97,
+       "assignment": 86,
+       "mini-challenge": 63,
+       "project": 117
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 142,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 280,
+      "bonusXp": 210,
+      "totalXp": 490,
+      "available": 726,
+      "percent": 38.6,
+      "strength": 53.2,
+      "level": 10.8,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 39,
+       "0.65": 23,
+       "0.7": 14,
+       "0.75": 6,
+       "0.8": 2
+      },
+      "steadyWeeks": {
+       "6": 99,
+       "7": 96,
+       "8": 83
+      },
+      "goal70ByXp": 3,
+      "levelByWeek": [
+       1.1,
+       2.1,
+       2.8,
+       3.8,
+       4.3,
+       5.5,
+       8.2,
+       9.3,
+       10,
+       10.8
+      ],
+      "bySource": {
+       "bell": 82,
+       "exit": 31,
+       "assignment": 53,
+       "mini-challenge": 40,
+       "project": 74
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 90,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 427,
+      "bonusXp": 253,
+      "totalXp": 681,
+      "available": 622,
+      "percent": 68.8,
+      "strength": 81,
+      "level": 13.9,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 97,
+       "0.65": 95,
+       "0.7": 88,
+       "0.75": 79,
+       "0.8": 67
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 98,
+       "8": 95
+      },
+      "goal70ByXp": 48,
+      "levelByWeek": [
+       1.9,
+       3.5,
+       4.8,
+       4.8,
+       4.8,
+       8.9,
+       9.8,
+       11.8,
+       12.8,
+       13.9
+      ],
+      "bySource": {
+       "bell": 124,
+       "exit": 75,
+       "assignment": 61,
+       "mini-challenge": 49,
+       "project": 119
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 113,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 388,
+      "bonusXp": 236,
+      "totalXp": 625,
+      "available": 561,
+      "percent": 69.2,
+      "strength": 81.2,
+      "level": 13,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 96,
+       "0.65": 95,
+       "0.7": 90,
+       "0.75": 81,
+       "0.8": 64
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 93,
+       "8": 0
+      },
+      "goal70ByXp": 55,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2.4,
+       3.4,
+       5.8,
+       8.8,
+       10.8,
+       12,
+       13
+      ],
+      "bySource": {
+       "bell": 105,
+       "exit": 71,
+       "assignment": 48,
+       "mini-challenge": 48,
+       "project": 117
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 101,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 514,
+     "bonusXp": 405,
+     "totalXp": 919,
+     "available": 743,
+     "percent": 68.9,
+     "strength": 80,
+     "level": 16.7,
+     "top": 28,
+     "topWeek": 9,
+     "goals": {
+      "0.6": 88,
+      "0.65": 84,
+      "0.7": 79,
+      "0.75": 72,
+      "0.8": 64
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 93
+     },
+     "goal70ByXp": 54,
+     "levelByWeek": [
+      1.8,
+      3.4,
+      5.3,
+      7.9,
+      8.8,
+      11.3,
+      12.6,
+      14.8,
+      16,
+      16.7
+     ],
+     "bySource": {
+      "bell": 149,
+      "exit": 106,
+      "assignment": 83,
+      "mini-challenge": 61,
+      "project": 116
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 143,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 99,
+      "typical": 95,
+      "less": 85,
+      "excused": 98,
+      "late": 100,
+      "all": 95,
+      "week": 1
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 94,
+      "less": 56,
+      "excused": 93,
+      "late": 98,
+      "all": 90,
+      "week": 2
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 97,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 4,
+      "excused": 100,
+      "late": 100,
+      "all": 85,
+      "week": 7
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 90,
+      "less": 10,
+      "excused": 90,
+      "late": 88,
+      "all": 80,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 92,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 8
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 96,
+      "typical": 75,
+      "less": 26,
+      "excused": 88,
+      "late": 88,
+      "all": 74,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 86,
+      "typical": 27,
+      "less": 1,
+      "excused": 35,
+      "late": 50,
+      "all": 41,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 97,
+      "less": 56,
+      "excused": 95,
+      "late": 100,
+      "all": 91,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 91,
+      "typical": 5,
+      "less": 0,
+      "excused": 10,
+      "late": 8,
+      "all": 29,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 32,
+      "typical": 59,
+      "less": 83,
+      "excused": 65,
+      "late": 43,
+      "all": 55,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 45,
+      "typical": 33,
+      "less": 17,
+      "excused": 28,
+      "late": 15,
+      "all": 33,
+      "week": 5
+     },
+     "ach-helpful-crawler": {
+      "engaged": 3,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 2,
+      "week": 7
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 8
+     }
+    },
+    "badges": {
+     "quarterly": 10.8,
+     "permanent": 6.9
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      93,
+      95,
+      93
+     ],
+     "0.8": [
+      53,
+      53,
+      63
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   }
+  },
+  "high": {
+   "6th": {
+    "available": 1230,
+    "availableBySource": {
+     "exit": 190,
+     "assignment": 390,
+     "typing": 250,
+     "project": 400
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 1105,
+      "bonusXp": 584,
+      "totalXp": 1689,
+      "available": 1226,
+      "percent": 90.1,
+      "strength": 93.4,
+      "level": 20,
+      "top": 100,
+      "topWeek": 7,
+      "goals": {
+       "0.6": 99,
+       "0.65": 98,
+       "0.7": 97,
+       "0.75": 96,
+       "0.8": 96
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 96,
+      "levelByWeek": [
+       2.8,
+       5.3,
+       11.7,
+       13.5,
+       14.9,
+       18.8,
+       20,
+       20,
+       20,
+       20
+      ],
+      "bySource": {
+       "exit": 135,
+       "assignment": 358,
+       "typing": 244,
+       "project": 368
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 911,
+      "bonusXp": 391,
+      "totalXp": 1303,
+      "available": 1220,
+      "percent": 74.7,
+      "strength": 80.8,
+      "level": 20,
+      "top": 99,
+      "topWeek": 8.5,
+      "goals": {
+       "0.6": 90,
+       "0.65": 85,
+       "0.7": 81,
+       "0.75": 77,
+       "0.8": 72
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 96,
+       "8": 83
+      },
+      "goal70ByXp": 71,
+      "levelByWeek": [
+       2.1,
+       4.2,
+       7.9,
+       11.7,
+       12.8,
+       15.1,
+       17.3,
+       19.5,
+       19.8,
+       20
+      ],
+      "bySource": {
+       "exit": 79,
+       "assignment": 306,
+       "typing": 214,
+       "project": 312
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 141,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 527,
+      "bonusXp": 208,
+      "totalXp": 735,
+      "available": 1202,
+      "percent": 43.9,
+      "strength": 50.7,
+      "level": 14.7,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 34,
+       "0.65": 28,
+       "0.7": 22,
+       "0.75": 14,
+       "0.8": 7
+      },
+      "steadyWeeks": {
+       "6": 33,
+       "7": 16,
+       "8": 6
+      },
+      "goal70ByXp": 10,
+      "levelByWeek": [
+       1.4,
+       2.6,
+       4.8,
+       5.9,
+       6.7,
+       8.6,
+       12.1,
+       12.9,
+       13.6,
+       14.7
+      ],
+      "bySource": {
+       "exit": 23,
+       "assignment": 186,
+       "typing": 122,
+       "project": 196
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 88,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 778,
+      "bonusXp": 254,
+      "totalXp": 1032,
+      "available": 1043,
+      "percent": 74.7,
+      "strength": 81,
+      "level": 18.8,
+      "top": 25,
+      "topWeek": 10,
+      "goals": {
+       "0.6": 89,
+       "0.65": 88,
+       "0.7": 85,
+       "0.75": 81,
+       "0.8": 74
+      },
+      "steadyWeeks": {
+       "6": 95,
+       "7": 73,
+       "8": 43
+      },
+      "goal70ByXp": 73,
+      "levelByWeek": [
+       2,
+       4.3,
+       7.8,
+       7.8,
+       7.8,
+       12.6,
+       14.9,
+       16.2,
+       17.2,
+       18.8
+      ],
+      "bySource": {
+       "exit": 53,
+       "assignment": 238,
+       "typing": 178,
+       "project": 311
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 114,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 628,
+      "bonusXp": 235,
+      "totalXp": 863,
+      "available": 840,
+      "percent": 74.8,
+      "strength": 80.9,
+      "level": 16.6,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 91,
+       "0.65": 85,
+       "0.7": 80,
+       "0.75": 77,
+       "0.8": 70
+      },
+      "steadyWeeks": {
+       "6": 78,
+       "7": 35,
+       "8": 0
+      },
+      "goal70ByXp": 71,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2.6,
+       4.4,
+       7.5,
+       12.3,
+       13.8,
+       14.8,
+       16.6
+      ],
+      "bySource": {
+       "exit": 54,
+       "assignment": 185,
+       "typing": 153,
+       "project": 235
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 100,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 887,
+     "bonusXp": 404,
+     "totalXp": 1291,
+     "available": 1197,
+     "percent": 74.1,
+     "strength": 79.5,
+     "level": 19,
+     "top": 76,
+     "topWeek": 7.9,
+     "goals": {
+      "0.6": 83,
+      "0.65": 80,
+      "0.7": 76,
+      "0.75": 73,
+      "0.8": 68
+     },
+     "steadyWeeks": {
+      "6": 88,
+      "7": 81,
+      "8": 70
+     },
+     "goal70ByXp": 68,
+     "levelByWeek": [
+      2.1,
+      4.2,
+      8.2,
+      10.8,
+      11.9,
+      14.7,
+      16.9,
+      18.2,
+      18.6,
+      19
+     ],
+     "bySource": {
+      "exit": 84,
+      "assignment": 294,
+      "typing": 204,
+      "project": 306
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 142,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 100,
+      "typical": 95,
+      "less": 84,
+      "excused": 95,
+      "late": 100,
+      "all": 95,
+      "week": 1
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 98,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-home-row-hero": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 94,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 95,
+      "less": 30,
+      "excused": 90,
+      "late": 93,
+      "all": 86,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 94,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 92,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 5
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 98,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ach-keyboard-gladiator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 33,
+      "excused": 95,
+      "late": 78,
+      "all": 88,
+      "week": 7
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 83,
+      "less": 6,
+      "excused": 95,
+      "late": 100,
+      "all": 77,
+      "week": 8
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 87,
+      "less": 8,
+      "excused": 95,
+      "late": 93,
+      "all": 79,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 81,
+      "typical": 21,
+      "less": 0,
+      "excused": 43,
+      "late": 35,
+      "all": 36,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 97,
+      "less": 63,
+      "excused": 95,
+      "late": 100,
+      "all": 92,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 90,
+      "typical": 7,
+      "less": 0,
+      "excused": 8,
+      "late": 5,
+      "all": 29,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 49,
+      "typical": 75,
+      "less": 88,
+      "excused": 80,
+      "late": 70,
+      "all": 70,
+      "week": 4
+     },
+     "ach-great-question": {
+      "engaged": 49,
+      "typical": 30,
+      "less": 19,
+      "excused": 23,
+      "late": 8,
+      "all": 32,
+      "week": 5
+     },
+     "ach-helpful-crawler": {
+      "engaged": 3,
+      "typical": 1,
+      "less": 0,
+      "excused": 3,
+      "late": 3,
+      "all": 2,
+      "week": 8
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 7
+     }
+    },
+    "badges": {
+     "quarterly": 10.7,
+     "permanent": 8.1
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      93,
+      90,
+      90
+     ],
+     "0.8": [
+      45,
+      60,
+      48
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "7th": {
+    "available": 1230,
+    "availableBySource": {
+     "bell": 175,
+     "exit": 180,
+     "assignment": 165,
+     "quiz": 150,
+     "project": 500,
+     "mini-challenge": 60
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 1105,
+      "bonusXp": 584,
+      "totalXp": 1690,
+      "available": 1223,
+      "percent": 90.4,
+      "strength": 93.4,
+      "level": 20,
+      "top": 100,
+      "topWeek": 6.6,
+      "goals": {
+       "0.6": 99,
+       "0.65": 99,
+       "0.7": 99,
+       "0.75": 98,
+       "0.8": 97
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 97,
+      "levelByWeek": [
+       2.4,
+       7.1,
+       12.5,
+       15.1,
+       16.8,
+       19.3,
+       20,
+       20,
+       20,
+       20
+      ],
+      "bySource": {
+       "bell": 167,
+       "exit": 130,
+       "assignment": 152,
+       "quiz": 138,
+       "project": 463,
+       "mini-challenge": 55
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 901,
+      "bonusXp": 393,
+      "totalXp": 1294,
+      "available": 1213,
+      "percent": 74.3,
+      "strength": 80.2,
+      "level": 20,
+      "top": 97,
+      "topWeek": 8.5,
+      "goals": {
+       "0.6": 94,
+       "0.65": 92,
+       "0.7": 89,
+       "0.75": 80,
+       "0.8": 66
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 71,
+      "levelByWeek": [
+       1.9,
+       5.8,
+       8.7,
+       13.1,
+       14.4,
+       15.5,
+       17.2,
+       19.3,
+       19.9,
+       20
+      ],
+      "bySource": {
+       "bell": 134,
+       "exit": 74,
+       "assignment": 130,
+       "quiz": 119,
+       "project": 396,
+       "mini-challenge": 48
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 143,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 512,
+      "bonusXp": 212,
+      "totalXp": 724,
+      "available": 1184,
+      "percent": 43.3,
+      "strength": 49.9,
+      "level": 14.6,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 42,
+       "0.65": 28,
+       "0.7": 15,
+       "0.75": 6,
+       "0.8": 3
+      },
+      "steadyWeeks": {
+       "6": 98,
+       "7": 94,
+       "8": 86
+      },
+      "goal70ByXp": 7,
+      "levelByWeek": [
+       1.2,
+       3.5,
+       5.4,
+       7,
+       7.9,
+       8.8,
+       12.1,
+       12.7,
+       14,
+       14.6
+      ],
+      "bySource": {
+       "bell": 70,
+       "exit": 22,
+       "assignment": 82,
+       "quiz": 74,
+       "project": 236,
+       "mini-challenge": 28
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 92,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 707,
+      "bonusXp": 254,
+      "totalXp": 961,
+      "available": 957,
+      "percent": 73.9,
+      "strength": 79.8,
+      "level": 17.9,
+      "top": 5,
+      "topWeek": 10,
+      "goals": {
+       "0.6": 92,
+       "0.65": 89,
+       "0.7": 87,
+       "0.75": 78,
+       "0.8": 64
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 85
+      },
+      "goal70ByXp": 72,
+      "levelByWeek": [
+       1.9,
+       5.7,
+       8.7,
+       8.7,
+       8.7,
+       11.9,
+       13.9,
+       15.1,
+       17.1,
+       17.9
+      ],
+      "bySource": {
+       "bell": 101,
+       "exit": 58,
+       "assignment": 107,
+       "quiz": 75,
+       "project": 317,
+       "mini-challenge": 48
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 114,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 571,
+      "bonusXp": 235,
+      "totalXp": 805,
+      "available": 774,
+      "percent": 73.8,
+      "strength": 79.6,
+      "level": 15.8,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 92,
+       "0.65": 91,
+       "0.7": 88,
+       "0.75": 81,
+       "0.8": 67
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 88,
+       "8": 0
+      },
+      "goal70ByXp": 73,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       3.6,
+       5.5,
+       6.9,
+       11.3,
+       12.7,
+       14.9,
+       15.8
+      ],
+      "bySource": {
+       "bell": 87,
+       "exit": 54,
+       "assignment": 93,
+       "quiz": 80,
+       "project": 232,
+       "mini-challenge": 25
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 100,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 875,
+     "bonusXp": 406,
+     "totalXp": 1281,
+     "available": 1183,
+     "percent": 73.8,
+     "strength": 79,
+     "level": 18.9,
+     "top": 75,
+     "topWeek": 7.8,
+     "goals": {
+      "0.6": 87,
+      "0.65": 84,
+      "0.7": 80,
+      "0.75": 73,
+      "0.8": 64
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 93
+     },
+     "goal70ByXp": 68,
+     "levelByWeek": [
+      1.9,
+      5.6,
+      8.9,
+      12.1,
+      13.4,
+      15,
+      16.8,
+      18,
+      18.7,
+      18.9
+     ],
+     "bySource": {
+      "bell": 130,
+      "exit": 80,
+      "assignment": 126,
+      "quiz": 114,
+      "project": 379,
+      "mini-challenge": 46
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 143,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 99,
+      "typical": 94,
+      "less": 84,
+      "excused": 98,
+      "late": 93,
+      "all": 94,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 46,
+      "typical": 27,
+      "less": 19,
+      "excused": 25,
+      "late": 20,
+      "all": 31,
+      "week": 5
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 94,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 98,
+      "less": 55,
+      "excused": 95,
+      "late": 88,
+      "all": 91,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 91,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 4
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 87,
+      "less": 9,
+      "excused": 85,
+      "late": 88,
+      "all": 78,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 90,
+      "excused": 100,
+      "late": 100,
+      "all": 98,
+      "week": 8
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 97,
+      "typical": 89,
+      "less": 48,
+      "excused": 93,
+      "late": 0,
+      "all": 81,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 88,
+      "typical": 33,
+      "less": 0,
+      "excused": 43,
+      "late": 43,
+      "all": 44,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 98,
+      "less": 64,
+      "excused": 98,
+      "late": 98,
+      "all": 93,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 89,
+      "typical": 7,
+      "less": 0,
+      "excused": 18,
+      "late": 8,
+      "all": 29,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 31,
+      "typical": 53,
+      "less": 82,
+      "excused": 40,
+      "late": 45,
+      "all": 51,
+      "week": 1
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 4,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 2,
+      "week": 7
+     },
+     "ach-helpful-crawler": {
+      "engaged": 1,
+      "typical": 1,
+      "less": 1,
+      "excused": 3,
+      "late": 0,
+      "all": 1,
+      "week": 9
+     }
+    },
+    "badges": {
+     "quarterly": 11,
+     "permanent": 6.9
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      98,
+      100,
+      95
+     ],
+     "0.75": [
+      88,
+      85,
+      78
+     ],
+     "0.8": [
+      55,
+      45,
+      48
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "8th": {
+    "available": 1145,
+    "availableBySource": {
+     "bell": 200,
+     "exit": 360,
+     "assignment": 165,
+     "mini-challenge": 120,
+     "project": 300
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 985,
+      "bonusXp": 585,
+      "totalXp": 1570,
+      "available": 1133,
+      "percent": 86.9,
+      "strength": 93.4,
+      "level": 20,
+      "top": 100,
+      "topWeek": 7.9,
+      "goals": {
+       "0.6": 99,
+       "0.65": 99,
+       "0.7": 99,
+       "0.75": 99,
+       "0.8": 98
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 93,
+      "levelByWeek": [
+       2.7,
+       5.3,
+       9.4,
+       12.1,
+       13.3,
+       17.7,
+       18.8,
+       20,
+       20,
+       20
+      ],
+      "bySource": {
+       "bell": 190,
+       "exit": 259,
+       "assignment": 152,
+       "mini-challenge": 111,
+       "project": 274
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 185,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 755,
+      "bonusXp": 392,
+      "totalXp": 1147,
+      "available": 1117,
+      "percent": 67.6,
+      "strength": 80.6,
+      "level": 19.8,
+      "top": 80,
+      "topWeek": 9.7,
+      "goals": {
+       "0.6": 96,
+       "0.65": 94,
+       "0.7": 90,
+       "0.75": 80,
+       "0.8": 65
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 46,
+      "levelByWeek": [
+       2,
+       4,
+       5.6,
+       9.8,
+       10.8,
+       13.4,
+       14.4,
+       17.9,
+       18.8,
+       19.8
+      ],
+      "bySource": {
+       "bell": 152,
+       "exit": 145,
+       "assignment": 128,
+       "mini-challenge": 95,
+       "project": 236
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 142,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 400,
+      "bonusXp": 211,
+      "totalXp": 612,
+      "available": 1077,
+      "percent": 37.2,
+      "strength": 51.9,
+      "level": 12.8,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 36,
+       "0.65": 22,
+       "0.7": 11,
+       "0.75": 5,
+       "0.8": 1
+      },
+      "steadyWeeks": {
+       "6": 98,
+       "7": 94,
+       "8": 81
+      },
+      "goal70ByXp": 3,
+      "levelByWeek": [
+       1.2,
+       2.3,
+       3.1,
+       4.4,
+       5.1,
+       6.9,
+       9.5,
+       11.1,
+       11.8,
+       12.8
+      ],
+      "bySource": {
+       "bell": 78,
+       "exit": 43,
+       "assignment": 78,
+       "mini-challenge": 57,
+       "project": 144
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 91,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 642,
+      "bonusXp": 253,
+      "totalXp": 895,
+      "available": 926,
+      "percent": 69.3,
+      "strength": 81.2,
+      "level": 17.1,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 98,
+       "0.65": 96,
+       "0.7": 91,
+       "0.75": 82,
+       "0.8": 70
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 98
+      },
+      "goal70ByXp": 49,
+      "levelByWeek": [
+       2,
+       4,
+       5.6,
+       5.6,
+       5.6,
+       10.8,
+       12,
+       14.3,
+       15.4,
+       17.1
+      ],
+      "bySource": {
+       "bell": 120,
+       "exit": 113,
+       "assignment": 95,
+       "mini-challenge": 71,
+       "project": 243
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 113,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 572,
+      "bonusXp": 238,
+      "totalXp": 810,
+      "available": 842,
+      "percent": 68,
+      "strength": 79.5,
+      "level": 15.9,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 94,
+       "0.65": 91,
+       "0.7": 87,
+       "0.75": 80,
+       "0.8": 66
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 88,
+       "8": 0
+      },
+      "goal70ByXp": 48,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2.8,
+       4,
+       7.3,
+       10.4,
+       13.1,
+       14.2,
+       15.9
+      ],
+      "bySource": {
+       "bell": 100,
+       "exit": 102,
+       "assignment": 69,
+       "mini-challenge": 68,
+       "project": 233
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 103,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 751,
+     "bonusXp": 405,
+     "totalXp": 1156,
+     "available": 1097,
+     "percent": 68.2,
+     "strength": 79.6,
+     "level": 18.5,
+     "top": 66,
+     "topWeek": 9,
+     "goals": {
+      "0.6": 87,
+      "0.65": 84,
+      "0.7": 80,
+      "0.75": 73,
+      "0.8": 64
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 93
+     },
+     "goal70ByXp": 52,
+     "levelByWeek": [
+      2,
+      4,
+      6.1,
+      9.1,
+      10.1,
+      13.2,
+      14.6,
+      17.1,
+      17.7,
+      18.5
+     ],
+     "bySource": {
+      "bell": 147,
+      "exit": 157,
+      "assignment": 123,
+      "mini-challenge": 91,
+      "project": 232
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 143,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 99,
+      "typical": 95,
+      "less": 87,
+      "excused": 95,
+      "late": 88,
+      "all": 95,
+      "week": 1
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 95,
+      "less": 39,
+      "excused": 93,
+      "late": 90,
+      "all": 87,
+      "week": 2
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 98,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 64,
+      "excused": 100,
+      "late": 100,
+      "all": 94,
+      "week": 6
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 89,
+      "less": 11,
+      "excused": 90,
+      "late": 88,
+      "all": 80,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 84,
+      "excused": 100,
+      "late": 100,
+      "all": 97,
+      "week": 8
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 96,
+      "typical": 77,
+      "less": 21,
+      "excused": 88,
+      "late": 70,
+      "all": 73,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 87,
+      "typical": 24,
+      "less": 0,
+      "excused": 45,
+      "late": 40,
+      "all": 39,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 97,
+      "less": 54,
+      "excused": 95,
+      "late": 100,
+      "all": 91,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 93,
+      "typical": 8,
+      "less": 0,
+      "excused": 13,
+      "late": 15,
+      "all": 31,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 37,
+      "typical": 62,
+      "less": 83,
+      "excused": 68,
+      "late": 50,
+      "all": 58,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 44,
+      "typical": 33,
+      "less": 13,
+      "excused": 33,
+      "late": 25,
+      "all": 33,
+      "week": 5
+     },
+     "ach-helpful-crawler": {
+      "engaged": 2,
+      "typical": 0,
+      "less": 0,
+      "excused": 3,
+      "late": 3,
+      "all": 1,
+      "week": 9
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 0,
+      "typical": 0,
+      "less": 1,
+      "excused": 0,
+      "late": 0,
+      "all": 0,
+      "week": 8
+     }
+    },
+    "badges": {
+     "quarterly": 10.9,
+     "permanent": 6.9
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      100,
+      93,
+      93
+     ],
+     "0.8": [
+      45,
+      58,
+      50
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   }
+  },
+  "daily": {
+   "6th": {
+    "available": 710,
+    "availableBySource": {
+     "assignment": 260,
+     "typing": 250,
+     "project": 200
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 670,
+      "bonusXp": 584,
+      "totalXp": 1254,
+      "available": 710,
+      "percent": 94.3,
+      "strength": 94.3,
+      "level": 20,
+      "top": 100,
+      "topWeek": 9,
+      "goals": {
+       "0.6": 98,
+       "0.65": 97,
+       "0.7": 96,
+       "0.75": 96,
+       "0.8": 96
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 99
+      },
+      "goal70ByXp": 96,
+      "levelByWeek": [
+       2,
+       4,
+       8.9,
+       10.8,
+       11.9,
+       15.4,
+       16.9,
+       18.1,
+       20,
+       20
+      ],
+      "bySource": {
+       "assignment": 240,
+       "typing": 244,
+       "project": 185
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 581,
+      "bonusXp": 392,
+      "totalXp": 972,
+      "available": 710,
+      "percent": 81.8,
+      "strength": 81.8,
+      "level": 18,
+      "top": 1,
+      "topWeek": 10,
+      "goals": {
+       "0.6": 86,
+       "0.65": 82,
+       "0.7": 79,
+       "0.75": 78,
+       "0.8": 76
+      },
+      "steadyWeeks": {
+       "6": 99,
+       "7": 97,
+       "8": 86
+      },
+      "goal70ByXp": 80,
+      "levelByWeek": [
+       1.9,
+       3.5,
+       5.8,
+       9.3,
+       10.4,
+       12.1,
+       13.6,
+       16.3,
+       17,
+       18
+      ],
+      "bySource": {
+       "assignment": 205,
+       "typing": 216,
+       "project": 160
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 142,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 343,
+      "bonusXp": 213,
+      "totalXp": 556,
+      "available": 706,
+      "percent": 48.6,
+      "strength": 48.6,
+      "level": 11.9,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 34,
+       "0.65": 29,
+       "0.7": 26,
+       "0.75": 23,
+       "0.8": 18
+      },
+      "steadyWeeks": {
+       "6": 37,
+       "7": 15,
+       "8": 5
+      },
+      "goal70ByXp": 26,
+      "levelByWeek": [
+       1.2,
+       2.2,
+       3.7,
+       4.7,
+       5.4,
+       6.5,
+       9.8,
+       10.6,
+       11.2,
+       11.9
+      ],
+      "bySource": {
+       "assignment": 127,
+       "typing": 123,
+       "project": 93
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 93,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 491,
+      "bonusXp": 255,
+      "totalXp": 746,
+      "available": 600,
+      "percent": 81.8,
+      "strength": 81.8,
+      "level": 14.8,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 85,
+       "0.65": 81,
+       "0.7": 79,
+       "0.75": 78,
+       "0.8": 76
+      },
+      "steadyWeeks": {
+       "6": 90,
+       "7": 70,
+       "8": 30
+      },
+      "goal70ByXp": 79,
+      "levelByWeek": [
+       1.9,
+       3.4,
+       5.8,
+       5.8,
+       5.8,
+       9.7,
+       11.6,
+       12.8,
+       13.6,
+       14.8
+      ],
+      "bySource": {
+       "assignment": 159,
+       "typing": 173,
+       "project": 159
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 115,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 407,
+      "bonusXp": 236,
+      "totalXp": 643,
+      "available": 485,
+      "percent": 84,
+      "strength": 84,
+      "level": 13.3,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 89,
+       "0.65": 87,
+       "0.7": 84,
+       "0.75": 83,
+       "0.8": 82
+      },
+      "steadyWeeks": {
+       "6": 90,
+       "7": 45,
+       "8": 0
+      },
+      "goal70ByXp": 84,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2,
+       3.5,
+       5.7,
+       9.6,
+       11.1,
+       12.1,
+       13.3
+      ],
+      "bySource": {
+       "assignment": 128,
+       "typing": 158,
+       "project": 122
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 101,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 557,
+     "bonusXp": 405,
+     "totalXp": 962,
+     "available": 696,
+     "percent": 80.1,
+     "strength": 80.1,
+     "level": 17.3,
+     "top": 28,
+     "topWeek": 9.1,
+     "goals": {
+      "0.6": 81,
+      "0.65": 78,
+      "0.7": 76,
+      "0.75": 74,
+      "0.8": 73
+     },
+     "steadyWeeks": {
+      "6": 89,
+      "7": 81,
+      "8": 71
+     },
+     "goal70ByXp": 76,
+     "levelByWeek": [
+      1.8,
+      3.3,
+      6.2,
+      8.5,
+      9.6,
+      11.8,
+      13.7,
+      15.5,
+      16.6,
+      17.3
+     ],
+     "bySource": {
+      "assignment": 198,
+      "typing": 205,
+      "project": 155
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 143,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 98,
+      "typical": 94,
+      "less": 82,
+      "excused": 100,
+      "late": 98,
+      "all": 93,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 43,
+      "typical": 34,
+      "less": 14,
+      "excused": 33,
+      "late": 25,
+      "all": 33,
+      "week": 5
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 97,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-home-row-hero": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 93,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ach-bell-world-complete": {
+      "engaged": 99,
+      "typical": 94,
+      "less": 31,
+      "excused": 83,
+      "late": 90,
+      "all": 85,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 93,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 98,
+      "all": 100,
+      "week": 5
+     },
+     "ach-keyboard-gladiator": {
+      "engaged": 100,
+      "typical": 99,
+      "less": 37,
+      "excused": 90,
+      "late": 90,
+      "all": 89,
+      "week": 6
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 30,
+      "excused": 100,
+      "late": 100,
+      "all": 89,
+      "week": 7
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 88,
+      "less": 12,
+      "excused": 88,
+      "late": 88,
+      "all": 79,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 99,
+      "typical": 86,
+      "less": 6,
+      "excused": 90,
+      "late": 98,
+      "all": 77,
+      "week": 8
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 83,
+      "typical": 22,
+      "less": 0,
+      "excused": 30,
+      "late": 45,
+      "all": 37,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 67,
+      "excused": 100,
+      "late": 98,
+      "all": 93,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 94,
+      "typical": 6,
+      "less": 0,
+      "excused": 13,
+      "late": 10,
+      "all": 30,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 51,
+      "typical": 76,
+      "less": 86,
+      "excused": 68,
+      "late": 65,
+      "all": 70,
+      "week": 4
+     },
+     "ach-helpful-crawler": {
+      "engaged": 3,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 10
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 10
+     }
+    },
+    "badges": {
+     "quarterly": 10.7,
+     "permanent": 8.1
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      93,
+      93,
+      93
+     ],
+     "0.8": [
+      58,
+      50,
+      48
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "7th": {
+    "available": 755,
+    "availableBySource": {
+     "bell": 175,
+     "assignment": 110,
+     "exit": 90,
+     "quiz": 90,
+     "project": 250,
+     "mini-challenge": 40
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 675,
+      "bonusXp": 584,
+      "totalXp": 1258,
+      "available": 749,
+      "percent": 90.1,
+      "strength": 92.7,
+      "level": 20,
+      "top": 100,
+      "topWeek": 9,
+      "goals": {
+       "0.6": 99,
+       "0.65": 99,
+       "0.7": 98,
+       "0.75": 97,
+       "0.8": 96
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 97,
+      "levelByWeek": [
+       2,
+       5.1,
+       9.6,
+       11.8,
+       13,
+       15.8,
+       17.2,
+       18.2,
+       20,
+       20
+      ],
+      "bySource": {
+       "bell": 165,
+       "assignment": 101,
+       "exit": 63,
+       "quiz": 82,
+       "project": 228,
+       "mini-challenge": 36
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 184,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 545,
+      "bonusXp": 389,
+      "totalXp": 934,
+      "available": 742,
+      "percent": 73.5,
+      "strength": 78.3,
+      "level": 17.5,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 92,
+       "0.65": 89,
+       "0.7": 84,
+       "0.75": 74,
+       "0.8": 59
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 69,
+      "levelByWeek": [
+       1.7,
+       4.1,
+       6.1,
+       9.8,
+       11.1,
+       12.1,
+       13.3,
+       15.7,
+       17,
+       17.5
+      ],
+      "bySource": {
+       "bell": 132,
+       "assignment": 85,
+       "exit": 36,
+       "quiz": 69,
+       "project": 192,
+       "mini-challenge": 31
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 139,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 309,
+      "bonusXp": 211,
+      "totalXp": 520,
+      "available": 722,
+      "percent": 42.8,
+      "strength": 48.2,
+      "level": 11.3,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 35,
+       "0.65": 22,
+       "0.7": 12,
+       "0.75": 5,
+       "0.8": 2
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 96,
+       "8": 81
+      },
+      "goal70ByXp": 8,
+      "levelByWeek": [
+       1,
+       2.5,
+       3.7,
+       4.7,
+       5.6,
+       6.2,
+       9.2,
+       9.8,
+       10.8,
+       11.3
+      ],
+      "bySource": {
+       "bell": 69,
+       "assignment": 51,
+       "exit": 11,
+       "quiz": 43,
+       "project": 117,
+       "mini-challenge": 19
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 91,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 432,
+      "bonusXp": 251,
+      "totalXp": 683,
+      "available": 587,
+      "percent": 73.6,
+      "strength": 78.3,
+      "level": 13.9,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 92,
+       "0.65": 88,
+       "0.7": 81,
+       "0.75": 73,
+       "0.8": 57
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 85
+      },
+      "goal70ByXp": 67,
+      "levelByWeek": [
+       1.7,
+       4.1,
+       6.1,
+       6.1,
+       6.1,
+       9.2,
+       10.8,
+       11.9,
+       13.4,
+       13.9
+      ],
+      "bySource": {
+       "bell": 100,
+       "assignment": 69,
+       "exit": 29,
+       "quiz": 46,
+       "project": 159,
+       "mini-challenge": 29
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 111,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 350,
+      "bonusXp": 236,
+      "totalXp": 586,
+      "available": 478,
+      "percent": 73.3,
+      "strength": 78.5,
+      "level": 12.4,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 93,
+       "0.65": 91,
+       "0.7": 85,
+       "0.75": 72,
+       "0.8": 55
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 90,
+       "8": 0
+      },
+      "goal70ByXp": 66,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2.6,
+       4,
+       5.2,
+       8.8,
+       10,
+       11.7,
+       12.4
+      ],
+      "bySource": {
+       "bell": 89,
+       "assignment": 61,
+       "exit": 21,
+       "quiz": 46,
+       "project": 118,
+       "mini-challenge": 15
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 101,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 531,
+     "bonusXp": 403,
+     "totalXp": 935,
+     "available": 724,
+     "percent": 73.2,
+     "strength": 77.5,
+     "level": 16.9,
+     "top": 28,
+     "topWeek": 9,
+     "goals": {
+      "0.6": 85,
+      "0.65": 81,
+      "0.7": 76,
+      "0.75": 69,
+      "0.8": 60
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 92
+     },
+     "goal70ByXp": 67,
+     "levelByWeek": [
+      1.7,
+      4,
+      6.5,
+      9.1,
+      10.3,
+      11.8,
+      13.4,
+      15.1,
+      16.5,
+      16.9
+     ],
+     "bySource": {
+      "bell": 128,
+      "assignment": 82,
+      "exit": 39,
+      "quiz": 67,
+      "project": 186,
+      "mini-challenge": 30
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 141,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 99,
+      "typical": 93,
+      "less": 81,
+      "excused": 88,
+      "late": 95,
+      "all": 93,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 46,
+      "typical": 33,
+      "less": 18,
+      "excused": 20,
+      "late": 23,
+      "all": 33,
+      "week": 5
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 93,
+      "excused": 100,
+      "late": 100,
+      "all": 99,
+      "week": 4
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 50,
+      "excused": 85,
+      "late": 90,
+      "all": 89,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 10,
+      "excused": 100,
+      "late": 100,
+      "all": 86,
+      "week": 7
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 86,
+      "less": 9,
+      "excused": 80,
+      "late": 78,
+      "all": 77,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 86,
+      "excused": 100,
+      "late": 100,
+      "all": 98,
+      "week": 8
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 94,
+      "typical": 86,
+      "less": 46,
+      "excused": 80,
+      "late": 0,
+      "all": 78,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 87,
+      "typical": 29,
+      "less": 0,
+      "excused": 33,
+      "late": 45,
+      "all": 42,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 96,
+      "less": 62,
+      "excused": 100,
+      "late": 100,
+      "all": 92,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 91,
+      "typical": 6,
+      "less": 0,
+      "excused": 10,
+      "late": 13,
+      "all": 29,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 28,
+      "typical": 57,
+      "less": 80,
+      "excused": 35,
+      "late": 30,
+      "all": 51,
+      "week": 1
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 7
+     },
+     "ach-helpful-crawler": {
+      "engaged": 2,
+      "typical": 1,
+      "less": 0,
+      "excused": 0,
+      "late": 0,
+      "all": 1,
+      "week": 9
+     }
+    },
+    "badges": {
+     "quarterly": 10.8,
+     "permanent": 6.9
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      98
+     ],
+     "0.75": [
+      78,
+      80,
+      70
+     ],
+     "0.8": [
+      25,
+      25,
+      30
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ]
+   },
+   "8th": {
+    "available": 900,
+    "availableBySource": {
+     "bell": 200,
+     "exit": 360,
+     "assignment": 110,
+     "mini-challenge": 80,
+     "project": 150
+    },
+    "types": {
+     "engaged": {
+      "students": 280,
+      "classXp": 761,
+      "bonusXp": 585,
+      "totalXp": 1345,
+      "available": 888,
+      "percent": 85.7,
+      "strength": 93.9,
+      "level": 20,
+      "top": 100,
+      "topWeek": 8.8,
+      "goals": {
+       "0.6": 100,
+       "0.65": 100,
+       "0.7": 99,
+       "0.75": 99,
+       "0.8": 98
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 91,
+      "levelByWeek": [
+       2.4,
+       4.8,
+       8.8,
+       11.3,
+       12.5,
+       16.3,
+       17.4,
+       19.1,
+       20,
+       20
+      ],
+      "bySource": {
+       "bell": 190,
+       "exit": 259,
+       "assignment": 101,
+       "mini-challenge": 74,
+       "project": 137
+      },
+      "bonus": {
+       "teacher": 100,
+       "checks": 185,
+       "keycards": 300
+      }
+     },
+     "typical": {
+      "students": 480,
+      "classXp": 563,
+      "bonusXp": 392,
+      "totalXp": 955,
+      "available": 872,
+      "percent": 64.6,
+      "strength": 81.2,
+      "level": 17.8,
+      "top": 0,
+      "topWeek": 10,
+      "goals": {
+       "0.6": 97,
+       "0.65": 94,
+       "0.7": 90,
+       "0.75": 80,
+       "0.8": 65
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 100
+      },
+      "goal70ByXp": 39,
+      "levelByWeek": [
+       1.9,
+       3.6,
+       5.1,
+       8.9,
+       9.9,
+       11.9,
+       12.8,
+       16,
+       16.9,
+       17.8
+      ],
+      "bySource": {
+       "bell": 152,
+       "exit": 145,
+       "assignment": 85,
+       "mini-challenge": 63,
+       "project": 118
+      },
+      "bonus": {
+       "teacher": 50,
+       "checks": 142,
+       "keycards": 200
+      }
+     },
+     "less": {
+      "students": 160,
+      "classXp": 283,
+      "bonusXp": 211,
+      "totalXp": 495,
+      "available": 832,
+      "percent": 34.1,
+      "strength": 53.2,
+      "level": 10.9,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 36,
+       "0.65": 20,
+       "0.7": 10,
+       "0.75": 5,
+       "0.8": 2
+      },
+      "steadyWeeks": {
+       "6": 98,
+       "7": 94,
+       "8": 81
+      },
+      "goal70ByXp": 2,
+      "levelByWeek": [
+       1.1,
+       2,
+       2.8,
+       3.9,
+       4.4,
+       5.8,
+       8.3,
+       9.4,
+       10.1,
+       10.9
+      ],
+      "bySource": {
+       "bell": 78,
+       "exit": 43,
+       "assignment": 52,
+       "mini-challenge": 38,
+       "project": 72
+      },
+      "bonus": {
+       "teacher": 20,
+       "checks": 91,
+       "keycards": 100
+      }
+     },
+     "excused": {
+      "students": 40,
+      "classXp": 465,
+      "bonusXp": 253,
+      "totalXp": 718,
+      "available": 706,
+      "percent": 65.8,
+      "strength": 81.5,
+      "level": 14.6,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 98,
+       "0.65": 96,
+       "0.7": 90,
+       "0.75": 83,
+       "0.8": 70
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 100,
+       "8": 98
+      },
+      "goal70ByXp": 42,
+      "levelByWeek": [
+       1.9,
+       3.6,
+       5,
+       5,
+       5,
+       9.3,
+       10.4,
+       12.4,
+       13.3,
+       14.6
+      ],
+      "bySource": {
+       "bell": 120,
+       "exit": 113,
+       "assignment": 63,
+       "mini-challenge": 47,
+       "project": 121
+      },
+      "bonus": {
+       "teacher": 40,
+       "checks": 113,
+       "keycards": 100
+      }
+     },
+     "late": {
+      "students": 40,
+      "classXp": 410,
+      "bonusXp": 238,
+      "totalXp": 648,
+      "available": 632,
+      "percent": 64.9,
+      "strength": 80.3,
+      "level": 13.3,
+      "top": 0,
+      "topWeek": null,
+      "goals": {
+       "0.6": 94,
+       "0.65": 92,
+       "0.7": 89,
+       "0.75": 79,
+       "0.8": 65
+      },
+      "steadyWeeks": {
+       "6": 100,
+       "7": 88,
+       "8": 0
+      },
+      "goal70ByXp": 42,
+      "levelByWeek": [
+       1,
+       1,
+       1,
+       2.5,
+       3.7,
+       6,
+       9.2,
+       11.3,
+       12.3,
+       13.3
+      ],
+      "bySource": {
+       "bell": 100,
+       "exit": 102,
+       "assignment": 46,
+       "mini-challenge": 46,
+       "project": 116
+      },
+      "bonus": {
+       "teacher": 35,
+       "checks": 103,
+       "keycards": 100
+      }
+     }
+    },
+    "all": {
+     "students": 1000,
+     "classXp": 564,
+     "bonusXp": 405,
+     "totalXp": 969,
+     "available": 854,
+     "percent": 65.7,
+     "strength": 80.3,
+     "level": 17,
+     "top": 28,
+     "topWeek": 8.8,
+     "goals": {
+      "0.6": 88,
+      "0.65": 84,
+      "0.7": 80,
+      "0.75": 73,
+      "0.8": 64
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 99,
+      "8": 93
+     },
+     "goal70ByXp": 48,
+     "levelByWeek": [
+      1.9,
+      3.6,
+      5.6,
+      8.4,
+      9.3,
+      11.8,
+      13.1,
+      15.5,
+      16.4,
+      17
+     ],
+     "bySource": {
+      "bell": 147,
+      "exit": 157,
+      "assignment": 82,
+      "mini-challenge": 61,
+      "project": 116
+     },
+     "bonus": {
+      "teacher": 58,
+      "checks": 143,
+      "keycards": 204
+     }
+    },
+    "freq": {
+     "ach-tutorial-wasnt-optional": {
+      "engaged": 99,
+      "typical": 95,
+      "less": 87,
+      "excused": 95,
+      "late": 88,
+      "all": 95,
+      "week": 1
+     },
+     "ach-bell-first-signal": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-full-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-systems-check": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ch-steady-week": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 1
+     },
+     "ach-bell-world-complete": {
+      "engaged": 100,
+      "typical": 95,
+      "less": 39,
+      "excused": 93,
+      "late": 90,
+      "all": 87,
+      "week": 2
+     },
+     "ch-first-boss-down": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 2
+     },
+     "ach-bell-on-time-streak": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 98,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-steady-stride": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 3
+     },
+     "ch-fresh-finds": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 4
+     },
+     "ch-signal-strength": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 99,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 5
+     },
+     "ch-express-elevator": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 4,
+      "excused": 98,
+      "late": 100,
+      "all": 85,
+      "week": 7
+     },
+     "ch-good-answer": {
+      "engaged": 100,
+      "typical": 89,
+      "less": 11,
+      "excused": 90,
+      "late": 88,
+      "all": 80,
+      "week": 10
+     },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 84,
+      "excused": 100,
+      "late": 100,
+      "all": 97,
+      "week": 8
+     },
+     "ach-mini-challenge-master": {
+      "engaged": 96,
+      "typical": 77,
+      "less": 21,
+      "excused": 88,
+      "late": 70,
+      "all": 73,
+      "week": 10
+     },
+     "ach-bell-quarter-complete": {
+      "engaged": 87,
+      "typical": 24,
+      "less": 0,
+      "excused": 45,
+      "late": 40,
+      "all": 39,
+      "week": 10
+     },
+     "ch-full-diagnostics": {
+      "engaged": 100,
+      "typical": 97,
+      "less": 54,
+      "excused": 95,
+      "late": 100,
+      "all": 91,
+      "week": 10
+     },
+     "ch-well-informed": {
+      "engaged": 93,
+      "typical": 8,
+      "less": 0,
+      "excused": 13,
+      "late": 15,
+      "all": 31,
+      "week": 10
+     },
+     "ch-clean-sweep": {
+      "engaged": 100,
+      "typical": 100,
+      "less": 100,
+      "excused": 100,
+      "late": 100,
+      "all": 100,
+      "week": 10
+     },
+     "ach-bell-makeup-recovery": {
+      "engaged": 37,
+      "typical": 62,
+      "less": 83,
+      "excused": 68,
+      "late": 50,
+      "all": 58,
+      "week": 1
+     },
+     "ach-great-question": {
+      "engaged": 44,
+      "typical": 33,
+      "less": 13,
+      "excused": 33,
+      "late": 25,
+      "all": 33,
+      "week": 5
+     },
+     "ach-helpful-crawler": {
+      "engaged": 2,
+      "typical": 0,
+      "less": 0,
+      "excused": 3,
+      "late": 3,
+      "all": 1,
+      "week": 9
+     },
+     "ach-focused-like-a-laser": {
+      "engaged": 0,
+      "typical": 0,
+      "less": 1,
+      "excused": 0,
+      "late": 0,
+      "all": 0,
+      "week": 8
+     }
+    },
+    "badges": {
+     "quarterly": 10.8,
+     "permanent": 6.9
+    },
+    "bossWins": {
+     "0.6": [
+      100,
+      100,
+      100
+     ],
+     "0.65": [
+      100,
+      100,
+      100
+     ],
+     "0.7": [
+      100,
+      100,
+      100
+     ],
+     "0.75": [
+      100,
+      98,
+      95
+     ],
+     "0.8": [
+      45,
+      63,
+      50
+     ]
+    },
+    "worlds": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ]
+   }
+  }
+ },
+ "moreChecksAndRecognition": {
+  "6th": {
+   "available": 810,
+   "availableBySource": {
+    "assignment": 260,
+    "exit": 100,
+    "typing": 250,
+    "project": 200
+   },
+   "types": {
+    "engaged": {
+     "students": 280,
+     "classXp": 740,
+     "bonusXp": 954,
+     "totalXp": 1694,
+     "available": 808,
+     "percent": 91.5,
+     "strength": 94.2,
+     "level": 20,
+     "top": 100,
+     "topWeek": 7,
+     "goals": {
+      "0.6": 99,
+      "0.65": 98,
+      "0.7": 97,
+      "0.75": 96,
+      "0.8": 96
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 100,
+      "8": 100
+     },
+     "goal70ByXp": 97,
+     "levelByWeek": [
+      3,
+      6,
+      11.7,
+      13.7,
+      15.4,
+      18.9,
+      20,
+      20,
+      20,
+      20
+     ],
+     "bySource": {
+      "assignment": 239,
+      "exit": 71,
+      "typing": 244,
+      "project": 185
+     },
+     "bonus": {
+      "teacher": 100,
+      "checks": 554,
+      "keycards": 300
+     }
+    },
+    "typical": {
+     "students": 480,
+     "classXp": 614,
+     "bonusXp": 673,
+     "totalXp": 1287,
+     "available": 805,
+     "percent": 76.3,
+     "strength": 81.2,
+     "level": 20,
+     "top": 100,
+     "topWeek": 8.6,
+     "goals": {
+      "0.6": 86,
+      "0.65": 82,
+      "0.7": 79,
+      "0.75": 76,
+      "0.8": 74
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 95,
+      "8": 82
+     },
+     "goal70ByXp": 77,
+     "levelByWeek": [
+      2.5,
+      4.8,
+      7.8,
+      11.7,
+      13.2,
+      15.1,
+      16.9,
+      19.4,
+      19.9,
+      20
+     ],
+     "bySource": {
+      "assignment": 203,
+      "exit": 41,
+      "typing": 214,
+      "project": 156
+     },
+     "bonus": {
+      "teacher": 50,
+      "checks": 423,
+      "keycards": 200
+     }
+    },
+    "less": {
+     "students": 160,
+     "classXp": 350,
+     "bonusXp": 389,
+     "totalXp": 740,
+     "available": 792,
+     "percent": 44.3,
+     "strength": 49.5,
+     "level": 14.8,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 35,
+      "0.65": 29,
+      "0.7": 26,
+      "0.75": 20,
+      "0.8": 13
+     },
+     "steadyWeeks": {
+      "6": 30,
+      "7": 9,
+      "8": 2
+     },
+     "goal70ByXp": 18,
+     "levelByWeek": [
+      1.5,
+      2.9,
+      4.9,
+      6.1,
+      7.2,
+      8.7,
+      12,
+      13,
+      13.8,
+      14.8
+     ],
+     "bySource": {
+      "assignment": 123,
+      "exit": 12,
+      "typing": 119,
+      "project": 96
+     },
+     "bonus": {
+      "teacher": 20,
+      "checks": 269,
+      "keycards": 100
+     }
+    },
+    "excused": {
+     "students": 40,
+     "classXp": 511,
+     "bonusXp": 477,
+     "totalXp": 988,
+     "available": 676,
+     "percent": 75.5,
+     "strength": 80.4,
+     "level": 18.2,
+     "top": 10,
+     "topWeek": 10,
+     "goals": {
+      "0.6": 87,
+      "0.65": 81,
+      "0.7": 76,
+      "0.75": 74,
+      "0.8": 70
+     },
+     "steadyWeeks": {
+      "6": 90,
+      "7": 68,
+      "8": 30
+     },
+     "goal70ByXp": 74,
+     "levelByWeek": [
+      2.5,
+      4.7,
+      7.7,
+      7.7,
+      7.7,
+      12,
+      14,
+      15.5,
+      16.8,
+      18.2
+     ],
+     "bySource": {
+      "assignment": 154,
+      "exit": 31,
+      "typing": 172,
+      "project": 154
+     },
+     "bonus": {
+      "teacher": 40,
+      "checks": 337,
+      "keycards": 100
+     }
+    },
+    "late": {
+     "students": 40,
+     "classXp": 417,
+     "bonusXp": 436,
+     "totalXp": 854,
+     "available": 551,
+     "percent": 75.8,
+     "strength": 81,
+     "level": 16.5,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 86,
+      "0.65": 83,
+      "0.7": 79,
+      "0.75": 78,
+      "0.8": 74
+     },
+     "steadyWeeks": {
+      "6": 70,
+      "7": 30,
+      "8": 0
+     },
+     "goal70ByXp": 78,
+     "levelByWeek": [
+      1,
+      1,
+      1,
+      2.8,
+      4.8,
+      7.5,
+      11.9,
+      13.4,
+      15,
+      16.5
+     ],
+     "bySource": {
+      "assignment": 126,
+      "exit": 27,
+      "typing": 148,
+      "project": 117
+     },
+     "bonus": {
+      "teacher": 35,
+      "checks": 301,
+      "keycards": 100
+     }
+    }
+   },
+   "all": {
+    "students": 1000,
+    "classXp": 595,
+    "bonusXp": 689,
+    "totalXp": 1284,
+    "available": 788,
+    "percent": 75.4,
+    "strength": 79.7,
+    "level": 19,
+    "top": 76,
+    "topWeek": 8,
+    "goals": {
+     "0.6": 82,
+     "0.65": 78,
+     "0.7": 75,
+     "0.75": 73,
+     "0.8": 70
+    },
+    "steadyWeeks": {
+     "6": 87,
+     "7": 79,
+     "8": 69
+    },
+    "goal70ByXp": 73,
+    "levelByWeek": [
+     2.4,
+     4.7,
+     8.1,
+     10.9,
+     12.3,
+     14.7,
+     16.7,
+     18.2,
+     18.6,
+     19
+    ],
+    "bySource": {
+     "assignment": 195,
+     "exit": 44,
+     "typing": 203,
+     "project": 153
+    },
+    "bonus": {
+     "teacher": 58,
+     "checks": 427,
+     "keycards": 204
+    }
+   },
+   "freq": {
+    "ach-tutorial-wasnt-optional": {
+     "engaged": 99,
+     "typical": 96,
+     "less": 76,
+     "excused": 93,
+     "late": 98,
+     "all": 94,
+     "week": 1
+    },
+    "ach-bell-first-signal": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ach-bell-full-week": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 98,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ch-systems-check": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ch-steady-week": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ach-bell-on-time-streak": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 98,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 2
+    },
+    "ch-signal-strength": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 2
+    },
+    "ach-home-row-hero": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 93,
+     "excused": 100,
+     "late": 100,
+     "all": 99,
+     "week": 3
+    },
+    "ach-bell-world-complete": {
+     "engaged": 100,
+     "typical": 94,
+     "less": 27,
+     "excused": 80,
+     "late": 78,
+     "all": 84,
+     "week": 3
+    },
+    "ch-steady-stride": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 90,
+     "excused": 100,
+     "late": 100,
+     "all": 98,
+     "week": 3
+    },
+    "ch-fresh-finds": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 3
+    },
+    "ch-first-boss-down": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 3
+    },
+    "ch-good-answer": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 93,
+     "excused": 100,
+     "late": 100,
+     "all": 99,
+     "week": 4
+    },
+    "ch-express-elevator": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 99,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 5
+    },
+    "ach-keyboard-gladiator": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 36,
+     "excused": 90,
+     "late": 73,
+     "all": 88,
+     "week": 6
+    },
+    "ch-steady-quarter": {
+     "engaged": 100,
+     "typical": 82,
+     "less": 3,
+     "excused": 90,
+     "late": 90,
+     "all": 75,
+     "week": 8
+    },
+    "ach-bell-quarter-complete": {
+     "engaged": 80,
+     "typical": 23,
+     "less": 0,
+     "excused": 30,
+     "late": 33,
+     "all": 36,
+     "week": 10
+    },
+    "ch-full-diagnostics": {
+     "engaged": 100,
+     "typical": 95,
+     "less": 23,
+     "excused": 98,
+     "late": 98,
+     "all": 85,
+     "week": 10
+    },
+    "ch-well-informed": {
+     "engaged": 99,
+     "typical": 1,
+     "less": 0,
+     "excused": 0,
+     "late": 0,
+     "all": 28,
+     "week": 10
+    },
+    "ch-clean-sweep": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 10
+    },
+    "ach-bell-makeup-recovery": {
+     "engaged": 44,
+     "typical": 76,
+     "less": 88,
+     "excused": 85,
+     "late": 65,
+     "all": 69,
+     "week": 4
+    },
+    "ach-great-question": {
+     "engaged": 87,
+     "typical": 70,
+     "less": 46,
+     "excused": 75,
+     "late": 65,
+     "all": 71,
+     "week": 4
+    },
+    "ach-focused-like-a-laser": {
+     "engaged": 33,
+     "typical": 13,
+     "less": 2,
+     "excused": 10,
+     "late": 10,
+     "all": 17,
+     "week": 8
+    },
+    "ach-helpful-crawler": {
+     "engaged": 31,
+     "typical": 12,
+     "less": 2,
+     "excused": 13,
+     "late": 5,
+     "all": 15,
+     "week": 8
+    }
+   },
+   "badges": {
+    "quarterly": 10.9,
+    "permanent": 8.7
+   },
+   "bossWins": {
+    "0.6": [
+     100,
+     100,
+     100
+    ],
+    "0.65": [
+     100,
+     100,
+     100
+    ],
+    "0.7": [
+     100,
+     100,
+     100
+    ],
+    "0.75": [
+     93,
+     93,
+     90
+    ],
+    "0.8": [
+     48,
+     65,
+     48
+    ]
+   },
+   "worlds": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     4,
+     5,
+     6
+    ],
+    [
+     7,
+     8,
+     9,
+     10
+    ]
+   ]
+  },
+  "7th": {
+   "available": 755,
+   "availableBySource": {
+    "bell": 175,
+    "assignment": 110,
+    "exit": 90,
+    "quiz": 90,
+    "project": 250,
+    "mini-challenge": 40
+   },
+   "types": {
+    "engaged": {
+     "students": 280,
+     "classXp": 681,
+     "bonusXp": 950,
+     "totalXp": 1631,
+     "available": 750,
+     "percent": 90.8,
+     "strength": 93.4,
+     "level": 20,
+     "top": 100,
+     "topWeek": 7,
+     "goals": {
+      "0.6": 99,
+      "0.65": 99,
+      "0.7": 99,
+      "0.75": 98,
+      "0.8": 97
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 100,
+      "8": 100
+     },
+     "goal70ByXp": 98,
+     "levelByWeek": [
+      2.9,
+      6.8,
+      11.8,
+      14,
+      15.9,
+      18.7,
+      20,
+      20,
+      20,
+      20
+     ],
+     "bySource": {
+      "bell": 166,
+      "assignment": 101,
+      "exit": 64,
+      "quiz": 83,
+      "project": 230,
+      "mini-challenge": 37
+     },
+     "bonus": {
+      "teacher": 100,
+      "checks": 550,
+      "keycards": 300
+     }
+    },
+    "typical": {
+     "students": 480,
+     "classXp": 553,
+     "bonusXp": 675,
+     "totalXp": 1228,
+     "available": 742,
+     "percent": 74.6,
+     "strength": 79.5,
+     "level": 20,
+     "top": 99,
+     "topWeek": 9,
+     "goals": {
+      "0.6": 93,
+      "0.65": 90,
+      "0.7": 85,
+      "0.75": 76,
+      "0.8": 63
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 100,
+      "8": 100
+     },
+     "goal70ByXp": 71,
+     "levelByWeek": [
+      2.2,
+      5.4,
+      7.8,
+      12,
+      13.5,
+      14.8,
+      16.4,
+      18.8,
+      19.9,
+      20
+     ],
+     "bySource": {
+      "bell": 133,
+      "assignment": 86,
+      "exit": 36,
+      "quiz": 70,
+      "project": 196,
+      "mini-challenge": 31
+     },
+     "bonus": {
+      "teacher": 50,
+      "checks": 425,
+      "keycards": 200
+     }
+    },
+    "less": {
+     "students": 160,
+     "classXp": 320,
+     "bonusXp": 396,
+     "totalXp": 716,
+     "available": 721,
+     "percent": 44.4,
+     "strength": 49.7,
+     "level": 14.5,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 38,
+      "0.65": 22,
+      "0.7": 12,
+      "0.75": 4,
+      "0.8": 2
+     },
+     "steadyWeeks": {
+      "6": 93,
+      "7": 80,
+      "8": 57
+     },
+     "goal70ByXp": 8,
+     "levelByWeek": [
+      1.6,
+      3.4,
+      5,
+      6.5,
+      7.6,
+      8.6,
+      11.8,
+      12.7,
+      13.8,
+      14.5
+     ],
+     "bySource": {
+      "bell": 70,
+      "assignment": 54,
+      "exit": 12,
+      "quiz": 41,
+      "project": 123,
+      "mini-challenge": 19
+     },
+     "bonus": {
+      "teacher": 20,
+      "checks": 276,
+      "keycards": 100
+     }
+    },
+    "excused": {
+     "students": 40,
+     "classXp": 430,
+     "bonusXp": 477,
+     "totalXp": 907,
+     "available": 582,
+     "percent": 73.9,
+     "strength": 78.7,
+     "level": 17.2,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 94,
+      "0.65": 90,
+      "0.7": 85,
+      "0.75": 76,
+      "0.8": 62
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 100,
+      "8": 83
+     },
+     "goal70ByXp": 70,
+     "levelByWeek": [
+      2.2,
+      5.2,
+      7.7,
+      7.7,
+      7.7,
+      11.5,
+      13.2,
+      14.5,
+      16.3,
+      17.2
+     ],
+     "bySource": {
+      "bell": 101,
+      "assignment": 71,
+      "exit": 27,
+      "quiz": 48,
+      "project": 152,
+      "mini-challenge": 32
+     },
+     "bonus": {
+      "teacher": 40,
+      "checks": 337,
+      "keycards": 100
+     }
+    },
+    "late": {
+     "students": 40,
+     "classXp": 351,
+     "bonusXp": 434,
+     "totalXp": 785,
+     "available": 476,
+     "percent": 73.7,
+     "strength": 79.1,
+     "level": 15.5,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 94,
+      "0.65": 93,
+      "0.7": 87,
+      "0.75": 78,
+      "0.8": 64
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 80,
+      "8": 0
+     },
+     "goal70ByXp": 72,
+     "levelByWeek": [
+      1,
+      1,
+      1,
+      3,
+      5.2,
+      6.9,
+      11.1,
+      12.6,
+      14.4,
+      15.5
+     ],
+     "bySource": {
+      "bell": 88,
+      "assignment": 64,
+      "exit": 22,
+      "quiz": 48,
+      "project": 114,
+      "mini-challenge": 16
+     },
+     "bonus": {
+      "teacher": 35,
+      "checks": 299,
+      "keycards": 100
+     }
+    }
+   },
+   "all": {
+    "students": 1000,
+    "classXp": 539,
+    "bonusXp": 690,
+    "totalXp": 1229,
+    "available": 724,
+    "percent": 74.2,
+    "strength": 78.6,
+    "level": 18.8,
+    "top": 75,
+    "topWeek": 8.2,
+    "goals": {
+     "0.6": 86,
+     "0.65": 82,
+     "0.7": 77,
+     "0.75": 71,
+     "0.8": 63
+    },
+    "steadyWeeks": {
+     "6": 99,
+     "7": 96,
+     "8": 88
+    },
+    "goal70ByXp": 68,
+    "levelByWeek": [
+     2.3,
+     5.3,
+     8.2,
+     11.2,
+     12.7,
+     14.5,
+     16.3,
+     17.7,
+     18.6,
+     18.8
+    ],
+    "bySource": {
+     "bell": 129,
+     "assignment": 84,
+     "exit": 39,
+     "quiz": 68,
+     "project": 189,
+     "mini-challenge": 30
+    },
+    "bonus": {
+     "teacher": 58,
+     "checks": 428,
+     "keycards": 204
+    }
+   },
+   "freq": {
+    "ach-tutorial-wasnt-optional": {
+     "engaged": 99,
+     "typical": 96,
+     "less": 87,
+     "excused": 93,
+     "late": 88,
+     "all": 95,
+     "week": 1
+    },
+    "ach-bell-first-signal": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ach-bell-full-week": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 99,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ch-systems-check": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ch-steady-week": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ch-signal-strength": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 2
+    },
+    "ach-bell-on-time-streak": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 95,
+     "excused": 100,
+     "late": 100,
+     "all": 99,
+     "week": 4
+    },
+    "ach-bell-world-complete": {
+     "engaged": 100,
+     "typical": 97,
+     "less": 53,
+     "excused": 95,
+     "late": 88,
+     "all": 90,
+     "week": 3
+    },
+    "ch-good-answer": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 97,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 4
+    },
+    "ch-steady-stride": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 3
+    },
+    "ch-fresh-finds": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 3
+    },
+    "ch-first-boss-down": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 3
+    },
+    "ach-great-question": {
+     "engaged": 85,
+     "typical": 71,
+     "less": 46,
+     "excused": 58,
+     "late": 58,
+     "all": 70,
+     "week": 4
+    },
+    "ch-express-elevator": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 95,
+     "excused": 100,
+     "late": 100,
+     "all": 99,
+     "week": 5
+    },
+    "ch-steady-quarter": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 61,
+     "excused": 100,
+     "late": 100,
+     "all": 94,
+     "week": 8
+    },
+    "ach-mini-challenge-master": {
+     "engaged": 98,
+     "typical": 85,
+     "less": 49,
+     "excused": 93,
+     "late": 0,
+     "all": 80,
+     "week": 10
+    },
+    "ach-bell-quarter-complete": {
+     "engaged": 84,
+     "typical": 28,
+     "less": 0,
+     "excused": 30,
+     "late": 45,
+     "all": 40,
+     "week": 10
+    },
+    "ch-full-diagnostics": {
+     "engaged": 100,
+     "typical": 96,
+     "less": 24,
+     "excused": 95,
+     "late": 95,
+     "all": 85,
+     "week": 10
+    },
+    "ch-well-informed": {
+     "engaged": 99,
+     "typical": 0,
+     "less": 0,
+     "excused": 5,
+     "late": 3,
+     "all": 28,
+     "week": 10
+    },
+    "ch-clean-sweep": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 10
+    },
+    "ach-bell-makeup-recovery": {
+     "engaged": 23,
+     "typical": 56,
+     "less": 79,
+     "excused": 50,
+     "late": 53,
+     "all": 50,
+     "week": 1
+    },
+    "ach-helpful-crawler": {
+     "engaged": 27,
+     "typical": 14,
+     "less": 2,
+     "excused": 13,
+     "late": 3,
+     "all": 15,
+     "week": 8
+    },
+    "ach-focused-like-a-laser": {
+     "engaged": 31,
+     "typical": 15,
+     "less": 1,
+     "excused": 10,
+     "late": 5,
+     "all": 17,
+     "week": 8
+    }
+   },
+   "badges": {
+    "quarterly": 11.1,
+    "permanent": 7.6
+   },
+   "bossWins": {
+    "0.6": [
+     100,
+     100,
+     100
+    ],
+    "0.65": [
+     100,
+     100,
+     100
+    ],
+    "0.7": [
+     100,
+     100,
+     100
+    ],
+    "0.75": [
+     90,
+     83,
+     80
+    ],
+    "0.8": [
+     28,
+     38,
+     33
+    ]
+   },
+   "worlds": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     8,
+     9,
+     10
+    ]
+   ]
+  },
+  "8th": {
+   "available": 780,
+   "availableBySource": {
+    "bell": 200,
+    "exit": 240,
+    "assignment": 110,
+    "mini-challenge": 80,
+    "project": 150
+   },
+   "types": {
+    "engaged": {
+     "students": 280,
+     "classXp": 677,
+     "bonusXp": 951,
+     "totalXp": 1628,
+     "available": 771,
+     "percent": 87.8,
+     "strength": 94.1,
+     "level": 20,
+     "top": 100,
+     "topWeek": 7.3,
+     "goals": {
+      "0.6": 99,
+      "0.65": 99,
+      "0.7": 99,
+      "0.75": 99,
+      "0.8": 98
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 100,
+      "8": 100
+     },
+     "goal70ByXp": 93,
+     "levelByWeek": [
+      3,
+      6.1,
+      10.4,
+      12.9,
+      14.5,
+      18.3,
+      19.7,
+      20,
+      20,
+      20
+     ],
+     "bySource": {
+      "bell": 190,
+      "exit": 173,
+      "assignment": 102,
+      "mini-challenge": 74,
+      "project": 138
+     },
+     "bonus": {
+      "teacher": 100,
+      "checks": 551,
+      "keycards": 300
+     }
+    },
+    "typical": {
+     "students": 480,
+     "classXp": 517,
+     "bonusXp": 673,
+     "totalXp": 1190,
+     "available": 757,
+     "percent": 68.3,
+     "strength": 80.8,
+     "level": 19.9,
+     "top": 93,
+     "topWeek": 9.4,
+     "goals": {
+      "0.6": 96,
+      "0.65": 93,
+      "0.7": 88,
+      "0.75": 79,
+      "0.8": 64
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 100,
+      "8": 100
+     },
+     "goal70ByXp": 49,
+     "levelByWeek": [
+      2.5,
+      4.7,
+      6.5,
+      10.7,
+      12,
+      14.1,
+      15.3,
+      18.4,
+      19.4,
+      19.9
+     ],
+     "bySource": {
+      "bell": 152,
+      "exit": 98,
+      "assignment": 86,
+      "mini-challenge": 63,
+      "project": 118
+     },
+     "bonus": {
+      "teacher": 50,
+      "checks": 423,
+      "keycards": 200
+     }
+    },
+    "less": {
+     "students": 160,
+     "classXp": 268,
+     "bonusXp": 395,
+     "totalXp": 663,
+     "available": 722,
+     "percent": 37.1,
+     "strength": 51.6,
+     "level": 13.6,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 35,
+      "0.65": 19,
+      "0.7": 11,
+      "0.75": 4,
+      "0.8": 2
+     },
+     "steadyWeeks": {
+      "6": 95,
+      "7": 81,
+      "8": 51
+     },
+     "goal70ByXp": 3,
+     "levelByWeek": [
+      1.7,
+      2.9,
+      4.1,
+      5.4,
+      6.2,
+      7.8,
+      10.6,
+      12,
+      12.8,
+      13.6
+     ],
+     "bySource": {
+      "bell": 78,
+      "exit": 30,
+      "assignment": 53,
+      "mini-challenge": 39,
+      "project": 69
+     },
+     "bonus": {
+      "teacher": 20,
+      "checks": 275,
+      "keycards": 100
+     }
+    },
+    "excused": {
+     "students": 40,
+     "classXp": 429,
+     "bonusXp": 478,
+     "totalXp": 907,
+     "available": 624,
+     "percent": 68.8,
+     "strength": 81.3,
+     "level": 17.1,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 93,
+      "0.65": 92,
+      "0.7": 87,
+      "0.75": 79,
+      "0.8": 68
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 100,
+      "8": 85
+     },
+     "goal70ByXp": 50,
+     "levelByWeek": [
+      2.5,
+      4.7,
+      6.5,
+      6.5,
+      6.5,
+      11.2,
+      12.5,
+      14.6,
+      15.9,
+      17.1
+     ],
+     "bySource": {
+      "bell": 123,
+      "exit": 77,
+      "assignment": 64,
+      "mini-challenge": 46,
+      "project": 120
+     },
+     "bonus": {
+      "teacher": 40,
+      "checks": 338,
+      "keycards": 100
+     }
+    },
+    "late": {
+     "students": 40,
+     "classXp": 392,
+     "bonusXp": 428,
+     "totalXp": 820,
+     "available": 561,
+     "percent": 69.8,
+     "strength": 81.4,
+     "level": 16.1,
+     "top": 0,
+     "topWeek": null,
+     "goals": {
+      "0.6": 95,
+      "0.65": 91,
+      "0.7": 89,
+      "0.75": 80,
+      "0.8": 67
+     },
+     "steadyWeeks": {
+      "6": 100,
+      "7": 90,
+      "8": 0
+     },
+     "goal70ByXp": 52,
+     "levelByWeek": [
+      1,
+      1,
+      1,
+      3,
+      4.7,
+      7.5,
+      11,
+      13.1,
+      14.5,
+      16.1
+     ],
+     "bySource": {
+      "bell": 102,
+      "exit": 74,
+      "assignment": 49,
+      "mini-challenge": 45,
+      "project": 122
+     },
+     "bonus": {
+      "teacher": 35,
+      "checks": 293,
+      "keycards": 100
+     }
+    }
+   },
+   "all": {
+    "students": 1000,
+    "classXp": 513,
+    "bonusXp": 689,
+    "totalXp": 1202,
+    "available": 742,
+    "percent": 68.8,
+    "strength": 79.9,
+    "level": 18.7,
+    "top": 72,
+    "topWeek": 8.6,
+    "goals": {
+     "0.6": 87,
+     "0.65": 83,
+     "0.7": 79,
+     "0.75": 72,
+     "0.8": 64
+    },
+    "steadyWeeks": {
+     "6": 99,
+     "7": 97,
+     "8": 88
+    },
+    "goal70ByXp": 54,
+    "levelByWeek": [
+     2.4,
+     4.7,
+     7,
+     10,
+     11.3,
+     13.9,
+     15.5,
+     17.4,
+     18.2,
+     18.7
+    ],
+    "bySource": {
+     "bell": 148,
+     "exit": 106,
+     "assignment": 83,
+     "mini-challenge": 61,
+     "project": 116
+    },
+    "bonus": {
+     "teacher": 58,
+     "checks": 426,
+     "keycards": 204
+    }
+   },
+   "freq": {
+    "ach-tutorial-wasnt-optional": {
+     "engaged": 99,
+     "typical": 96,
+     "less": 79,
+     "excused": 95,
+     "late": 98,
+     "all": 94,
+     "week": 1
+    },
+    "ach-bell-first-signal": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ach-bell-full-week": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ch-systems-check": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ch-steady-week": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 1
+    },
+    "ach-bell-world-complete": {
+     "engaged": 100,
+     "typical": 97,
+     "less": 39,
+     "excused": 85,
+     "late": 83,
+     "all": 87,
+     "week": 2
+    },
+    "ch-signal-strength": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 2
+    },
+    "ch-first-boss-down": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 2
+    },
+    "ach-bell-on-time-streak": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 98,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 3
+    },
+    "ch-good-answer": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 96,
+     "excused": 100,
+     "late": 100,
+     "all": 99,
+     "week": 4
+    },
+    "ch-steady-stride": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 3
+    },
+    "ch-fresh-finds": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 4
+    },
+    "ch-express-elevator": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 89,
+     "excused": 100,
+     "late": 100,
+     "all": 98,
+     "week": 6
+    },
+    "ch-steady-quarter": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 56,
+     "excused": 100,
+     "late": 100,
+     "all": 93,
+     "week": 8
+    },
+    "ach-mini-challenge-master": {
+     "engaged": 95,
+     "typical": 75,
+     "less": 25,
+     "excused": 73,
+     "late": 70,
+     "all": 72,
+     "week": 10
+    },
+    "ach-bell-quarter-complete": {
+     "engaged": 84,
+     "typical": 28,
+     "less": 0,
+     "excused": 30,
+     "late": 45,
+     "all": 40,
+     "week": 10
+    },
+    "ch-full-diagnostics": {
+     "engaged": 100,
+     "typical": 96,
+     "less": 22,
+     "excused": 98,
+     "late": 95,
+     "all": 86,
+     "week": 10
+    },
+    "ch-well-informed": {
+     "engaged": 98,
+     "typical": 1,
+     "less": 0,
+     "excused": 0,
+     "late": 3,
+     "all": 28,
+     "week": 10
+    },
+    "ch-clean-sweep": {
+     "engaged": 100,
+     "typical": 100,
+     "less": 100,
+     "excused": 100,
+     "late": 100,
+     "all": 100,
+     "week": 10
+    },
+    "ach-bell-makeup-recovery": {
+     "engaged": 37,
+     "typical": 64,
+     "less": 84,
+     "excused": 60,
+     "late": 53,
+     "all": 59,
+     "week": 1
+    },
+    "ach-great-question": {
+     "engaged": 86,
+     "typical": 69,
+     "less": 44,
+     "excused": 50,
+     "late": 53,
+     "all": 68,
+     "week": 4
+    },
+    "ach-focused-like-a-laser": {
+     "engaged": 29,
+     "typical": 13,
+     "less": 1,
+     "excused": 3,
+     "late": 8,
+     "all": 15,
+     "week": 8
+    },
+    "ach-helpful-crawler": {
+     "engaged": 30,
+     "typical": 11,
+     "less": 2,
+     "excused": 18,
+     "late": 5,
+     "all": 15,
+     "week": 7
+    }
+   },
+   "badges": {
+    "quarterly": 11,
+    "permanent": 7.5
+   },
+   "bossWins": {
+    "0.6": [
+     100,
+     100,
+     100
+    ],
+    "0.65": [
+     100,
+     100,
+     100
+    ],
+    "0.7": [
+     100,
+     100,
+     100
+    ],
+    "0.75": [
+     95,
+     98,
+     90
+    ],
+    "0.8": [
+     53,
+     53,
+     48
+    ]
+   },
+   "worlds": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4,
+     5,
+     6
+    ],
+    [
+     7,
+     8,
+     9,
+     10
+    ]
+   ]
+  }
+ },
+ "weakClassBossWins": {
+  "6th": {
+   "0.6": [
+    90,
+    98,
+    98
+   ],
+   "0.65": [
+    60,
+    70,
+    55
+   ],
+   "0.7": [
+    18,
+    13,
+    23
+   ],
+   "0.75": [
+    0,
+    0,
+    0
+   ],
+   "0.8": [
+    0,
+    0,
+    0
+   ]
+  },
+  "7th": {
+   "0.6": [
+    85,
+    85,
+    85
+   ],
+   "0.65": [
+    53,
+    48,
+    58
+   ],
+   "0.7": [
+    8,
+    8,
+    13
+   ],
+   "0.75": [
+    0,
+    0,
+    3
+   ],
+   "0.8": [
+    0,
+    0,
+    0
+   ]
+  },
+  "8th": {
+   "0.6": [
+    100,
+    98,
+    98
+   ],
+   "0.65": [
+    80,
+    85,
+    85
+   ],
+   "0.7": [
+    18,
+    15,
+    30
+   ],
+   "0.75": [
+    0,
+    0,
+    0
+   ],
+   "0.8": [
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}
