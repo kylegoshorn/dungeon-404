@@ -1,0 +1,241 @@
+{
+ "students": 4000,
+ "targets": "fair",
+ "badges": 12,
+ "result": {
+  "8th grade, 3 lesson checks a week": {
+   "engaged": {
+    "median": 12,
+    "average": 12,
+    "weeksWithANewBadge": 6.3,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 100,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "average": {
+    "median": 12,
+    "average": 11.9,
+    "weeksWithANewBadge": 7.1,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 86,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "less": {
+    "median": 11,
+    "average": 10.6,
+    "weeksWithANewBadge": 7,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 82,
+     "40 correct answers": 0,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 78,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "excused": {
+    "median": 12,
+    "average": 11.8,
+    "weeksWithANewBadge": 7.3,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 85,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   }
+  },
+  "8th grade, 1 lesson check a week": {
+   "engaged": {
+    "median": 12,
+    "average": 12,
+    "weeksWithANewBadge": 6.7,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 100,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "average": {
+    "median": 12,
+    "average": 11.8,
+    "weeksWithANewBadge": 7,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 81,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "less": {
+    "median": 10,
+    "average": 10.3,
+    "weeksWithANewBadge": 6.8,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 98,
+     "20 correct answers": 70,
+     "40 correct answers": 5,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 77,
+     "5 new finds": 84,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "excused": {
+    "median": 12,
+    "average": 11.8,
+    "weeksWithANewBadge": 6.8,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 81,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   }
+  },
+  "6th grade, 3 lesson checks a week": {
+   "engaged": {
+    "median": 12,
+    "average": 12,
+    "weeksWithANewBadge": 6.3,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 100,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "average": {
+    "median": 12,
+    "average": 11.9,
+    "weeksWithANewBadge": 7.2,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 86,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "less": {
+    "median": 11,
+    "average": 10.6,
+    "weeksWithANewBadge": 6.6,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 82,
+     "40 correct answers": 0,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 99,
+     "5 new finds": 82,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   },
+   "excused": {
+    "median": 12,
+    "average": 11.8,
+    "weeksWithANewBadge": 7.4,
+    "shareEarning": {
+     "first lesson check": 100,
+     "5 lesson checks": 100,
+     "12 lesson checks": 100,
+     "20 correct answers": 100,
+     "40 correct answers": 85,
+     "1 steady week": 100,
+     "3 steady weeks": 100,
+     "6 steady weeks": 100,
+     "5 new finds": 100,
+     "five levels climbed this quarter": 100,
+     "first class boss": 100,
+     "all three class bosses": 100
+    }
+   }
+  }
+ }
+}
