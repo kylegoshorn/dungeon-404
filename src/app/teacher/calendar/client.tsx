@@ -1,5 +1,6 @@
 'use client'
 import { useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   CALENDAR_GRADES, CLOSURE_KINDS, KIND_LABEL, STATE_LABEL, STATE_TAG, addDays, classDay, datesInRange, exceptionFor, isClosure, isWeekend, monthGrid, scopeKey, validDay,
   type CalendarException, type ClassDay, type DayScope, type DayState, type ExceptionKind,
@@ -19,6 +20,18 @@ const CHOICES: { id: Choice; title: string; text: string; kind: ExceptionKind | 
   { id: 'automatic', title: 'Automatic', text: 'Remove the change. The weekly schedule applies again.', kind: null },
 ]
 const stateOf = (e: CalendarException): DayState => (isClosure(e.kind) ? 'off' : e.kind === 'two-hour-delay' ? 'delay' : (e.kind as DayState))
+/** A grade whose classes differ: which state, and for how many of its classes. */
+const classParts = (g: string, states: ClassDay[]) => [...new Set(states.filter(s => s.grade === g && s.state !== 'automatic' && s.state !== 'late-start').map(s => s.state))]
+  .map(state => { const n = states.filter(s => s.grade === g && s.state === state).length; return { key: g + state, state, text: `${g.slice(0, 1)} · ${n} class${n === 1 ? '' : 'es'} ${STATE_TAG[state].toLowerCase()}` } })
+/** Days in a row with the same setting are one line: a break is one thing to the teacher. */
+function inRows(list: CalendarException[]) {
+  const out: CalendarException[][] = [], next = (d: string) => { let n = addDays(d, 1); while (isWeekend(n)) n = addDays(n, 1); return n }
+  for (const e of [...list].sort((a, b) => scopeKey(a).localeCompare(scopeKey(b)) || a.day.localeCompare(b.day))) {
+    const row = out[out.length - 1], last = row?.[row.length - 1]
+    if (last && scopeKey(last) === scopeKey(e) && last.kind === e.kind && last.label === e.label && last.customType === e.customType && next(last.day) === e.day) row.push(e); else out.push([e])
+  }
+  return out.sort((a, b) => a[0].day.localeCompare(b[0].day))
+}
 const ofClass = (d: ClassDay) => d.name
 
 export function AcademicCalendar({ data }: { data: CalendarData }) {
@@ -56,8 +69,8 @@ export function AcademicCalendar({ data }: { data: CalendarData }) {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
     if (!step) return
     e.preventDefault()
-    const to = addDays(d, step); goto(to)
-    requestAnimationFrame(() => requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>(`[data-day="${to}"]`)?.focus()))
+    const to = addDays(d, step); flushSync(() => goto(to))
+    grid.current?.querySelector<HTMLButtonElement>(`[data-day="${to}"]`)?.focus()
   }
   const changes = (kind: ExceptionKind | null, over: { note?: string; scope?: DayScope; customType?: string | null } = {}) => ({ changes: sel.map(d => ({ day: d, kind, ...(kind ? { label: over.note ?? note, customType: over.customType ?? null } : {}), ...(over.scope ?? scope) })) })
   const choose = (c: Choice, over: { note?: string; scope?: DayScope; reason?: ExceptionKind } = {}) => {
@@ -75,7 +88,7 @@ export function AcademicCalendar({ data }: { data: CalendarData }) {
   const isNow = (c: Choice) => current.length === 1 && current[0] === c
   const upcoming = data.exceptions.filter(e => e.day >= data.today), earlier = data.exceptions.length - upcoming.length
   const nameOf = (s: DayScope) => s.classroomId ? data.classes.find(c => c.id === s.classroomId)?.name ?? 'One class' : s.grade ? `${s.grade} grade` : 'All grades'
-  const edit = (e: CalendarException) => { reset(); setSel([e.day]); setAnchor(e.day); setSeveral(false); setNote(e.label); if (isClosure(e.kind)) setReason(e.kind); setScope(e.classroomId ? { classroomId: e.classroomId } : e.grade ? { grade: e.grade } : {}); goto(e.day); panel.current?.scrollIntoView({ block: 'nearest' }) }
+  const edit = (row: CalendarException[]) => { const e = row[0]; reset(); setSel(row.map(x => x.day)); setAnchor(e.day); setSeveral(false); setNote(e.label); if (isClosure(e.kind)) setReason(e.kind); setScope(e.classroomId ? { classroomId: e.classroomId } : e.grade ? { grade: e.grade } : {}); goto(e.day); panel.current?.scrollIntoView({ block: 'nearest' }) }
 
   const weeks = monthGrid(ym.y, ym.m), firstDay = weeks.flat().find(Boolean)!, focusDay = sel.find(d => d.slice(0, 7) === firstDay.slice(0, 7)) ?? (data.today.slice(0, 7) === firstDay.slice(0, 7) ? data.today : firstDay)
   return (
@@ -94,7 +107,7 @@ export function AcademicCalendar({ data }: { data: CalendarData }) {
             const states = day(d), weekend = isWeekend(d), bounds = marks.get(d) ?? []
             const byGrade = grades.map(g => ({ g, on: [...new Set(states.filter(s => s.grade === g).map(s => s.state))] }))
             const one = new Set(states.map(s => s.state)).size === 1 ? states[0]?.state : null
-            const parts = one ? [] : byGrade.flatMap(x => x.on.length === 1 ? (x.on[0] === 'automatic' || x.on[0] === 'late-start' ? [] : [{ key: x.g, state: x.on[0], text: `${x.g.slice(0, 1)} · ${STATE_TAG[x.on[0]]}` }]) : [{ key: x.g, state: 'custom' as DayState, text: `${x.g.slice(0, 1)} · by class` }])
+            const parts = one ? [] : byGrade.flatMap(x => x.on.length === 1 ? (x.on[0] === 'automatic' || x.on[0] === 'late-start' ? [] : [{ key: x.g, state: x.on[0], text: `${x.g.slice(0, 1)} · ${STATE_TAG[x.on[0]]}` }]) : classParts(x.g, states))
             const words = weekend ? 'Weekend, off' : one ? STATE_LABEL[one] : states.map(s => `${s.name}: ${STATE_LABEL[s.state]}`).join('; ') || 'School day'
             const notes = [...new Set(states.map(s => s.note).filter(Boolean))]
             return <td key={j}><button type="button" data-day={d} tabIndex={d === focusDay ? 0 : -1} aria-disabled={weekend || undefined}
@@ -105,7 +118,7 @@ export function AcademicCalendar({ data }: { data: CalendarData }) {
               <span className="ac-num">{Number(d.slice(8))}{d === data.today && <span className="ac-today">Today</span>}</span>
               {!weekend && one && STATE_TAG[one] && <span className={`ac-tag t-${one}`}>{STATE_TAG[one]}</span>}
               {!weekend && parts.map(x => <span key={x.key} className={`ac-tag t-${x.state}`}>{x.text}</span>)}
-              {bounds.map(b => <span key={b} className="ac-bound">{b.replace('Quarter ', 'Q')}</span>)}
+              {bounds.map(b => <span key={b} className="ac-bound">{/^Quarter \d/.test(b) ? b.replace('Quarter ', 'Q') : b.replace(/^.* (starts|ends)$/, 'Quarter $1')}</span>)}
             </button></td>
           })}</tr>)}</tbody>
         </table>
@@ -140,6 +153,15 @@ export function AcademicCalendar({ data }: { data: CalendarData }) {
           {CHOICES.map(c => <button key={c.id} type="button" className={`ac-choice c-${c.id}`} aria-pressed={choice === c.id} disabled={!usable || (c.id === 'normal' && !data.scopes)} onClick={() => choose(c.id)}>
             <span className="ac-choice-t">{c.title}{isNow(c.id) && <span className="ac-is">Now</span>}</span><span className="ac-choice-x">{c.text}</span></button>)}
         </div>
+        <div className="ac-result" aria-live="polite">
+          {plan.msg && <p className={`notice ${plan.msg.err ? 'err' : 'ok'}`} role={plan.msg.err ? 'alert' : 'status'}>{plan.msg.t}</p>}
+          {plan.busy && !plan.plan && <p className="muted">Checking lessons and Bell Work…</p>}
+          {choice && plan.plan && <>
+            <h3>{chosen} · {scopeName} · {what}</h3>
+            <div className="row"><button type="button" className="btn primary" disabled={plan.busy} onClick={() => plan.save(`Saved: ${chosen} for ${scopeName}, ${what}.`, () => { setChoice(null); setNote(''); setOther('') })}>{plan.busy ? 'Saving…' : 'Save this change'}</button>
+              <button type="button" className="btn ghost" disabled={plan.busy} onClick={reset}>Cancel</button></div>
+            <Effects plan={plan.plan} /></>}
+        </div>
         <details className="ac-more"><summary>Note, reason and other schedules</summary><div className="stack">
           <label>Note (optional)<input value={note} maxLength={80} placeholder="Snow day, ILEARN, Spring Break" onChange={e => setNote(e.target.value)} onBlur={() => { if (choice && choice !== 'more' && plan.plan) choose(choice) }} /></label>
           <label>Reason for a day off<select value={reason} onChange={e => { const r = e.target.value as ExceptionKind; setReason(r); if (choice === 'off') choose('off', { reason: r }) }}>
@@ -155,25 +177,16 @@ export function AcademicCalendar({ data }: { data: CalendarData }) {
           <p className="small muted">With a keyboard: click the first day, hold Shift and click the last day.</p>
         </div></details>
 
-        <div className="ac-result" aria-live="polite">
-          {plan.msg && <p className={`notice ${plan.msg.err ? 'err' : 'ok'}`} role={plan.msg.err ? 'alert' : 'status'}>{plan.msg.t}</p>}
-          {plan.busy && !plan.plan && <p className="muted">Checking lessons and Bell Work…</p>}
-          {choice && plan.plan && <>
-            <h3>{chosen} · {scopeName} · {what}</h3>
-            <Effects plan={plan.plan} />
-            <div className="row"><button type="button" className="btn primary" disabled={plan.busy} onClick={() => plan.save(`Saved: ${chosen} for ${scopeName}, ${what}.`, () => { setChoice(null); setNote(''); setOther('') })}>{plan.busy ? 'Saving…' : 'Save this change'}</button>
-              <button type="button" className="btn ghost" disabled={plan.busy} onClick={reset}>Cancel</button></div></>}
-        </div>
       </section>
 
       <SchoolYears data={data} />
 
       <section className="panel ac-list" aria-labelledby="ac-l">
         <h2 id="ac-l">Changed days</h2>
-        {upcoming.length ? <ul>{upcoming.map(e => <li key={e.day + scopeKey(e)}>
+        {upcoming.length ? <ul>{inRows(upcoming).map(row => ({ row, e: row[0], when: row.length > 1 ? `${dayText(row[0].day)} to ${dayText(row[row.length - 1].day)}` : dayText(row[0].day) })).map(({ row, e, when }) => <li key={e.day + scopeKey(e)}>
           <span className={`ac-tag t-${stateOf(e)}`}>{STATE_TAG[stateOf(e)]}</span>
-          <span className="ac-list-t"><strong>{dayText(e.day)}</strong> · {nameOf(e)}{e.customType ? ` · ${e.customType}` : ''}{isClosure(e.kind) && e.kind !== 'non-instructional' ? ` · ${KIND_LABEL[e.kind]}` : ''}{e.label ? ` · ${e.label}` : ''}</span>
-          <button type="button" className="btn ghost" onClick={() => edit(e)} aria-label={`Change ${dayText(e.day)}, ${nameOf(e)}`}>Change</button></li>)}</ul>
+          <span className="ac-list-t"><strong>{when}</strong> · {nameOf(e)}{e.customType ? ` · ${e.customType}` : ''}{isClosure(e.kind) && e.kind !== 'non-instructional' ? ` · ${KIND_LABEL[e.kind]}` : ''}{e.label ? ` · ${e.label}` : ''}</span>
+          <button type="button" className="btn ghost" onClick={() => edit(row)} aria-label={`Change ${when}, ${nameOf(e)}`}>Change</button></li>)}</ul>
           : <p className="muted">Every school day follows the weekly schedule. Add your school’s holidays and breaks when you have the dates.</p>}
         {(data.history.length > 0 || earlier > 0) && <details className="ac-more"><summary>Earlier changes ({data.history.length + earlier})</summary><ul>
           {data.exceptions.filter(e => e.day < data.today).map(e => <li key={'p' + e.day + scopeKey(e)}><span className="ac-list-t">{dayText(e.day)} · {nameOf(e)} · {STATE_LABEL[stateOf(e)]}{e.label ? ` · ${e.label}` : ''}</span></li>)}

@@ -1,8 +1,8 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react'
 import { schoolYearName, schoolYearOf, type QuarterSlot } from '@/lib/calendar/academic-model'
 import type { CalendarData } from '@/lib/calendar/academic'
-import { plainDay } from './dates'
 import { Effects } from './effects'
 import { useCalendarPlan } from './use-plan'
 
@@ -14,7 +14,7 @@ export function SchoolYears({ data }: { data: CalendarData }) {
   const current = schoolYearOf(data.today), saved = data.schoolYears ?? []
   const years = [...new Set([...saved.map(y => y.startYear), current, current + 1])].sort()
   const [year, setYear] = useState(current)
-  if (!data.schoolYears) return <section className="panel ac-years" aria-labelledby="ac-y"><h2 id="ac-y">School year and quarters</h2><p className="muted">School years need database migration 103 (pending review). Until then, edit quarter dates in <a href="/teacher/curriculum/quarter-setup">Quarter Setup</a>.</p></section>
+  if (!data.schoolYears) return <section className="panel ac-years" aria-labelledby="ac-y"><h2 id="ac-y">School year and quarters</h2><p className="muted">School years need database migration 103 (pending review). Until then, edit quarter dates in <Link href="/teacher/curriculum/quarter-setup">Quarter Setup</Link>.</p></section>
   const slots = saved.find(y => y.startYear === year)?.slots ?? empty()
   return <section className="panel ac-years" aria-labelledby="ac-y">
     <div className="ac-nav"><h2 id="ac-y">{schoolYearName(year)}</h2>
@@ -37,7 +37,7 @@ function Quarters({ year, saved, data }: { year: number; saved: QuarterSlot[]; d
         <label>Starts<input type="date" value={s.start ?? ''} disabled={finished || Boolean(quarter && quarter.start < data.today)} onChange={e => set(i, { start: e.target.value || null })} /></label>
         <label>Ends<input type="date" value={s.end ?? ''} disabled={finished} onChange={e => set(i, { end: e.target.value || null })} /></label>
         <label>Curriculum<select value={s.curriculumQuarterId ?? ''} onChange={e => { const q = data.quarters.find(x => x.id === e.target.value); set(i, q ? { curriculumQuarterId: q.id, start: q.start, end: q.end } : { curriculumQuarterId: null }) }}>
-          <option value="">Not connected</option>{free.map(q => <option key={q.id} value={q.id} disabled={slots.some(x => x !== s && x.curriculumQuarterId === q.id)}>{q.name} ({plainDay(q.start)} to {plainDay(q.end)})</option>)}</select></label>
+          <option value="">Not connected</option>{free.map(q => <option key={q.id} value={q.id} disabled={slots.some(x => x !== s && x.curriculumQuarterId === q.id)}>{q.name}</option>)}</select></label>
       </li>
     })}</ol>
     {unlinked.length > 0 && <p className="notice">{unlinked.map(q => `“${q.name}”`).join(' and ')} {unlinked.length === 1 ? 'has' : 'have'} lessons but no place in this school year yet. Choose {unlinked.length === 1 ? 'it' : 'them'} under Curriculum in the right quarter.</p>}

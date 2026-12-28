@@ -17,7 +17,7 @@ import { editQuarterCalendar } from '../curriculum/quarter-calendar.ts'
 import { approvedTooEarly, classSchedule, confirmUnopened, holdPreparedDays, moveUnopenedSession, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
 import { scheduleInput } from '../bell-work/schedule.ts'
 import {
-  CALENDAR_GRADES, KIND_LABEL, applyChanges, bellKindFor, exceptionFor, instructionalDays, isClosure, lessonClosures, nextDaysOff, sameException, scopeKey, validDay, validateChanges,
+  KIND_LABEL, applyChanges, bellKindFor, exceptionFor, instructionalDays, isClosure, lessonClosures, nextDaysOff, sameException, scopeKey, validDay, validateChanges,
   type CalendarException, type ClassDays, type DayScope, type ExceptionChange,
 } from './academic-model.ts'
 import { dayKindOf } from '../bell-work/school-day-model.ts'
@@ -135,6 +135,14 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
   const everyone = new Set([...changes.filter(c => !scopeKey(c)).map(c => c.day), ...recorded.map(e => e.day)])
   const inScope = (day: string, c: { id: string; campaign_grade: string }) => everyone.has(day) || changes.some(x => x.day === day && (x.classroomId === c.id || x.grade === c.campaign_grade))
 
+  // A day with Bell Work is teaching history and cannot be closed.
+  const [bt] = await q.query<{ ok: boolean; season: boolean }>(`select to_regclass('public.bell_sessions') is not null as ok, to_regclass('public.season_calendars') is not null as season`)
+  const hasBell = Boolean(bt?.ok), effective = (c: { id: string; campaign_grade: string }, day: string) => exceptionFor(after, day, c.campaign_grade, c.id)
+  if (hasBell && touched.length) for (const s of await q.query<{ id: string; day: string }>(`select classroom_id::text as id, instructional_date::text as day from bell_sessions where classroom_id = any($1::uuid[]) and instructional_date = any($2::date[]) order by instructional_date`, [classes.map(c => c.id), touched])) {
+    const c = classes.find(c => c.id === s.id)!, e = effective(c, s.day)
+    if (inScope(s.day, c) && e && isClosure(e.kind)) throw new GameError(taughtMessage(c.name, s.day))
+  }
+
   // Pacing: every owned quarter that is not archived and whose days off or dates change.
   const was = lessonClosures(before), now = lessonClosures(after), asClosures = (days: Iterable<string>) => [...days].filter(d => d >= today).map(day => ({ day, kind: 'non-instructional' as const, label: '', customType: null }))
   const pacing: { quarterId: string; name: string; start: string; end: string; daysBefore: number; daysAfter: number; token: string | null; daysOff: string[]; classDaysOff: Record<string, string[]>; plans: number;
@@ -168,8 +176,7 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
   }
 
   // Bell schedules: each class in scope, each day whose setting or real state changes.
-  const [bt] = await q.query<{ ok: boolean; season: boolean }>(`select to_regclass('public.bell_sessions') is not null as ok, to_regclass('public.season_calendars') is not null as season`)
-  const hasBell = Boolean(bt?.ok), configs = new Map<string, unknown>()
+  const configs = new Map<string, unknown>()
   for (const c of classes) configs.set(c.id, await classSchedule(q, c))
   const setAlready = (cfg: unknown, day: string, wanted: ReturnType<typeof bellKindFor>) => {
     const o = scheduleInput.parse(cfg).overrides, have = Object.hasOwn(o, day) ? o[day] : undefined
@@ -177,7 +184,6 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     try { const n = withDayKind(cfg, day, wanted.kind).overrides; return have === (Object.hasOwn(n, day) ? n[day] : undefined) } catch { return true }
   }
   const settingsDiffer = (day: string) => { const key = (l: CalendarException[]) => JSON.stringify(l.filter(e => e.day === day)); return key(before) !== key(after) }
-  const effective = (c: { id: string; campaign_grade: string }, day: string) => exceptionFor(after, day, c.campaign_grade, c.id)
   const changedDays = touched.filter(d => settingsDiffer(d) || lessonDays.has(d) || classes.some(c => inScope(d, c) && configs.get(c.id) && !setAlready(configs.get(c.id), d, bellKindFor(effective(c, d)))))
   const season = bt?.season ? await q.query<{ grade: string; off: string[] }>(`select sc.grade, coalesce(sc.config->'holidays', '[]'::jsonb) as off from season_calendars sc join seasons s on s.id = sc.season_id and s.status = 'active'`) : []
   const warnings: string[] = [], needs: { name: string; day: string; label: string }[] = []
@@ -187,8 +193,6 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     for (const c of classes.filter(c => inScope(day, c))) {
       const cfg = configs.get(c.id), e = effective(c, day), wanted = bellKindFor(e), base = { id: c.id, name: c.name, grade: c.campaign_grade }
       if (e && isClosure(e.kind)) {
-        const [s] = hasBell ? await q.query(`select 1 from bell_sessions where classroom_id = $1 and instructional_date = $2 limit 1`, [c.id, day]) : []
-        if (s) throw new GameError(taughtMessage(c.name, day))
         if (e.classroomId) for (const l of await q.query<{ label: string }>(`select label from pacing_entries where classroom_id = $1 and planned_date = $2 and status = 'planned' order by position`, [c.id, day])) needs.push({ name: c.name, day, label: l.label })
       } else if (season.some(x => x.grade === c.campaign_grade && x.off.includes(day))) warnings.push(`${c.name}: ${day} is a holiday in Season Control. It stays closed until that holiday is removed there.`)
       if (!cfg) { rows.push({ ...base, effect: 'No bell times (6th grade)', warning: null, apply: false, custom: null, bellKind: null }); continue }

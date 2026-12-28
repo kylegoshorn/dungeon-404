@@ -74,5 +74,5 @@ export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown)
   }
   await audit(q,u.id,'curriculum.quarter-calendar','curriculum-quarter',p.id,{start:p.start,end:p.end,daysOff,periods:results.length})
  }
- return {token,days:instructionalDates(p.start,p.end,daysOff).length,differing,results:results.map(({signature,shape,extra,...r})=>r)}
+ return {token,days:instructionalDates(p.start,p.end,daysOff).length,differing,results:results.map(r=>({...r,signature:undefined,shape:undefined,extra:undefined}))}
 }

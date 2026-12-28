@@ -3,9 +3,11 @@
 .ac { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr); align-items: start; }
 .ac > * { min-width: 0; }
 .ac-years, .ac-list { grid-column: 1 / -1; }
-.ac-panel { display: grid; gap: .8rem; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; }
+.ac-panel { display: grid; gap: .8rem; align-content: start; }
 .ac-panel h2, .ac-nav h2 { margin: 0; }
-@media (max-width: 1000px) { .ac { grid-template-columns: minmax(0, 1fr); } .ac-panel { position: static; max-height: none; } }
+@media (max-width: 1000px) { .ac { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .ac .ac-quarters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ac .ac-quarters { grid-template-columns: minmax(0, 1fr); } }
 
 .ac-nav { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; }
 .ac-nav h2 { flex: 1 1 auto; font-size: 1.35rem; }
@@ -14,7 +16,7 @@
 .ac button.btn, .ac select, .ac input { min-height: 44px; }
 
 .ac-grid { width: 100%; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
-.ac-grid th { padding: .1rem 0 .3rem; border: 0; text-align: left; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.ac .ac-grid th { padding: .1rem 0 .3rem; border: 0; background: none; text-align: left; text-transform: none; letter-spacing: 0; font-family: inherit; font-size: .84rem; font-weight: 600; color: var(--muted); }
 .ac-grid th abbr { text-decoration: none; }
 .ac-grid td { padding: 0; border: 0; vertical-align: top; }
 .ac-day { width: 100%; min-height: 84px; padding: 7px 7px 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; overflow: hidden;
@@ -87,8 +89,8 @@
 
 .ac-years { display: grid; gap: .8rem; }
 .ac-years .ac-nav { margin: 0; }
-.ac-quarters { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: .7rem; margin: 0; padding: 0; list-style: none; }
-.ac-quarters li { display: grid; gap: .55rem; align-content: start; padding: .85rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg2, #141b22); }
+.ac-quarters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.ac-quarters li { min-width: 0; overflow: clip; display: grid; gap: .55rem; align-content: start; padding: .85rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg2, #141b22); }
 .ac-quarters li.q-now { border-color: var(--portal); }
 .ac-quarters li.q-dates-needed { border-style: dashed; }
 .ac-quarters label { display: grid; gap: .2rem; font-size: .88rem; color: var(--muted); }
