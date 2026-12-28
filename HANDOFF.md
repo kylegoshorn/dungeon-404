@@ -2,7 +2,9 @@
 
 **All artwork is painted and approved. Artwork production is frozen since December 27, 2026.** Branch `feature/premium-art-production-marathon`, continued from the release candidate `e9fe371df6287c3b75f75beb5ca44b6c7d361677`, which stays untouched. **Not merged, not deployed, no migration, no season switched on, no credits spent. Nothing is in the game. The January 5 launch does not depend on it.**
 
-**Start here: `docs/art-marathon/final/README.md`,** the acceptance package.
+**December 28, 2026: the independent engineering review APPROVED the artwork checkpoint `99ecdea` and the importer correction `1f1f04a`. P0, P1, P2: none. Artwork production and importer work are complete. Record: `docs/art-marathon/acceptance/README.md`.**
+
+**The artwork itself: `docs/art-marathon/final/README.md`,** the acceptance package.
 
 ## What is what
 | | Number | State |
@@ -26,11 +28,11 @@ Covered buttons in narrow windows, the flat head while a hat loads, the thin lin
 ## Corrected on December 28: the importer for steps C and A
 The independent review approved all 140 designs and found one fault in the tool: it could leave half a step in the game, and it accepted exchanged artwork when the plan was missing. Both are corrected in `scripts/premium/integrate-collectibles.py`. No picture was changed, nothing was put into the game. Report: `docs/art-marathon/importer-p2/README.md`.
 
-**The second review confirmed both and found one more fault:** `--recover` believed a journal that had been changed by hand. Corrected too. **Start here: `docs/art-marathon/importer-p2-journal/README.md`.**
+**The second review confirmed both and found one more fault:** `--recover` believed a journal that had been changed by hand. Corrected too: `docs/art-marathon/importer-p2-journal/README.md`. **The third review approved everything.**
 
 ## Still open
 1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/final/IPAD_CHECKLIST.md`
-2. **The corrected importer** waits for the independent check. Only then can steps C and A be authorized
+2. **Test updates for steps C and A.** Three older picture tests and one line in the importer's test file, each only in the commit of its step: `docs/art-marathon/acceptance/PICTURE_TESTS.md`
 3. **Steps C, A and B.** Each needs its own yes from Kyle
 4. **Skin tones.** Approved as a design. Building them needs its own order
 
@@ -46,7 +48,8 @@ Four files, all for the character scene: `src/components/character-stage.css` an
 | **Acceptance package** | `docs/art-marathon/final/README.md` |
 | Results | `docs/art-marathon/REPORT.md` |
 | Combined equipment, student pages, display corrections | `docs/art-marathon/ACCEPTANCE.md` |
-| **Corrected recovery journal, for the next review** | `docs/art-marathon/importer-p2-journal/README.md` |
+| **Independent acceptance and its evidence** | `docs/art-marathon/acceptance/README.md` |
+| Corrected recovery journal, approved | `docs/art-marathon/importer-p2-journal/README.md` |
 | Corrected importer, reviewed | `docs/art-marathon/importer-p2/README.md` |
 | **Integration plan, not carried out** | `docs/art-marathon/INTEGRATION_PLAN.md`, every file in `art-production/integration-plan.json` |
 | Performance | `docs/art-marathon/PERFORMANCE.md` |

@@ -1,5 +1,7 @@
 # Corrected recovery journal: review brief, December 28, 2026
 
+> **Approved by the independent review on December 28, 2026:** [record and evidence](../acceptance/README.md). Found afterwards: this correction's own test file needs one changed line when step A is carried out ([details](../acceptance/PICTURE_TESTS.md)). The importer is not affected.
+
 **Please check only this correction.** The two earlier corrections, the 140 designs and the classroom release are already accepted. No picture was changed, and nothing was put into the game.
 
 | | |

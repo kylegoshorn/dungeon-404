@@ -4,7 +4,9 @@ December 27, 2026. Branch `feature/premium-art-production-marathon`. The exact c
 
 **Not merged, not deployed, no migration, no hosted database, no credits. Nothing is in the game. The January 5 launch does not depend on it.**
 
-## State: frozen
+## State: frozen, and approved by the independent engineering review on December 28, 2026
+[Record and evidence](../acceptance/README.md).
+
 **All 140 designs are approved. Artwork production is frozen since December 27, 2026.** Both human characters have the same nine fitted pieces: seven hats and two capes.
 
 An approval is about the picture only. It puts nothing into the game.
