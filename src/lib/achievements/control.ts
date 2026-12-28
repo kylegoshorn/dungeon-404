@@ -1,7 +1,7 @@
 // What the teacher can change about the automatic achievements. Every change is checked, locked and written to the audit history.
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
-import { audit, awardAchievement, contentById, GameError, revokeAchievement } from '../game/engine.ts'
+import { activeSeasonId, audit, awardAchievement, contentById, GameError, revokeAchievement } from '../game/engine.ts'
 import { ensureBellAchievements } from '../bell-work/recognition.ts'
 import { quarterAuthority } from '../season/authority.ts'
 import { assertStudents } from '../access.ts'
@@ -47,9 +47,14 @@ export async function setSwitches(q: Queryable, user: SessionUser, patch: { on?:
   })
 }
 
-/** Approves the quarterly badges for the next quarter that starts. The running quarter never changes. */
-export const approveNextQuarter = (q: Queryable, user: SessionUser) => change(q, user, 'achievements.quarter-approve', async a => (a.next ? null : { next: { ...a, next: { at: new Date().toISOString(), by: user.id } }, detail: {} }))
-export const cancelNextQuarter = (q: Queryable, user: SessionUser) => change(q, user, 'achievements.quarter-cancel', async a => (a.next ? { next: { ...a, next: null }, detail: { approvedAt: a.next.at } } : null))
+/** Approves the quarterly badges for the quarter after the running one. The running quarter never changes, whatever happens to its dates. */
+export const approveNextQuarter = (q: Queryable, user: SessionUser) => change(q, user, 'achievements.quarter-approve', async a => {
+  if (a.next) return null
+  const from = await activeSeasonId(q)
+  if (!from) throw new GameError('No quarter is running. Start one first; the approval is for the quarter after it.')
+  return { next: { ...a, next: { at: new Date().toISOString(), by: user.id, from } }, detail: { from } }
+})
+export const cancelNextQuarter = (q: Queryable, user: SessionUser) => change(q, user, 'achievements.quarter-cancel', async a => (a.next ? { next: { ...a, next: null }, detail: { approvedAt: a.next.at, from: a.next.from } } : null))
 
 const reasonOf = (note: unknown) => { const t = typeof note === 'string' ? note.trim() : ''; if (t.length < 3) throw new GameError('Write a few words why. It is kept in the history.'); return t.slice(0, 200) }
 const ours = (id: string) => badgeByKey.has(id) || /^ach-ch-[0-9a-f]{8}-/.test(id)

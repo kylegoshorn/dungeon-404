@@ -18,13 +18,14 @@ export type Quarter = {
   /** school date of the question; what the teacher confirms today counts today */ today?: string
   /** weeks of each world; without it the weeks are split evenly */ worlds?: number[][]
   /** The wrap-up time after the quarter is over too: typing that nobody confirmed until now no longer counts for or against anyone. */ final?: boolean
+  /** class days of other quarters with finished typing objectives, for the weeks of all quarters together */ past?: { season: string; grade: Grade; days: ClassDay[] }[]
 }
 export type Bell = {
   date: string; required: boolean; /** null: no answer, or only spaces and invisible characters */ answer: 'on time' | 'late' | 'makeup submitted' | null
   /** open review flag: waits for the teacher */ flagged: boolean; /** the teacher approved zero points */ zero: boolean
   technical: boolean; makeup: boolean
 }
-/** One lesson check (a question set) this student was on the roster for. Cancelled checks are not in the list. */
+/** One lesson check (a question set) this student was on the roster for. Only checks a teacher cancelled are not in the list; how many students answered plays no part. */
 export type Check = { date: string; answered: boolean; correct: number; questions: number }
 /** A required mini-challenge. `held`: the teacher verified it for at least one student of this class, so it really took place. */
 export type Challenge = { week: number; status: 'complete' | 'excused' | null; held: boolean }
@@ -249,13 +250,4 @@ export function quarterlyProgress(e: Evidence, quarter: Quarter, plan: Plan): Pr
     row(id('fresh-finds'), e.finds, part(GOALS.finds), available >= GOALS.availableLeast, `${plural(e.finds, 'new collectible')} this quarter.`),
     row(id('express-elevator'), climbed, part(GOALS.levels), available >= GOALS.availableLeast, `Climbed ${plural(climbed, 'level')} this quarter.`),
   ]
-}
-
-/**
- * Quarterly badges never start by themselves. The teacher approves the NEXT quarter; the approval belongs to the first quarter
- * that starts after it and to no other one. A quarter that is already running is never opened by an approval.
- */
-export type Approval = { at: string } | null
-export function startsWith(approval: Approval, season: { createdAt: string; startsOn: string | null }, approvedOn: string): boolean {
-  return !!approval && (season.createdAt > approval.at || (!!season.startsOn && season.startsOn > approvedOn))
 }

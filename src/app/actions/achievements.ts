@@ -36,7 +36,7 @@ export async function takeBadgeBackAction(studentId: string, achievementId: stri
 export async function giveBadgeAction(studentId: string, achievementId: string, note: string) { return tx((q, u) => giveByHand(q, u, studentId, achievementId, note)) }
 export async function keepBadgeAction(studentId: string, achievementId: string) { return tx((q, u) => keepBadge(q, u, studentId, achievementId)) }
 export async function checkClassNowAction(classroomId: string) {
-  return run(async (db, u) => { await assertClassroom(db, u, classroomId); const r = await checkNow(db, classroomId, u.id); return { awarded: r?.awarded ?? 0, students: r?.students ?? 0, left: (r?.left ?? 0) + (r?.failed ?? 0) } })
+  return run(async (db, u) => { await assertClassroom(db, u, classroomId); const r = await checkNow(db, classroomId, u.id); return { awarded: r?.awarded ?? 0, students: r?.students ?? 0, left: (r?.left ?? 0) + (r?.failed ?? 0), paused: r?.paused ?? false } })
 }
 export async function confirmTypingAction(input: { classroomId: string; monday: string; students: Record<string, TypingStatus> }) {
   return tx(async (q, u) => {

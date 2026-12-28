@@ -7,7 +7,7 @@ export type AchievementSettings = {
   /** when it was last switched on. A quarter that ended before is never awarded afterwards. */ since: string | null
   /** One switch for each badge. A key that is present belongs to the automatic achievements, on or off; an absent key means nobody ever touched it. */ badges: Record<string, boolean>
   /** counts up with every change, so classes are looked at again */ version: number
-  /** the approval for the quarterly badges of the next quarter */ next: { at: string; by: string | null } | null
+  /** The approval for the quarterly badges of the next quarter. `from` is the quarter that was running then: only the change from that quarter to the next one can use it. */ next: { at: string; by: string | null; from: string } | null
   /** quarters whose badges were started, oldest first */ opened: { id: string; at: string }[]
 }
 export const OFF: AchievementSettings = { on: false, since: null, badges: {}, version: 0, next: null, opened: [] }
@@ -24,7 +24,7 @@ export function normalizeAchievements(raw: unknown): AchievementSettings {
     on: r.on === true, since: time(r.since),
     badges: Object.fromEntries(SWITCHES.filter(k => Object.hasOwn(badges, k)).map(k => [k, badges[k] === true])),
     version: Number.isSafeInteger(r.version) && (r.version as number) >= 0 ? r.version as number : 0,
-    next: at ? { at, by: typeof next.by === 'string' && UUID.test(next.by) ? next.by : null } : null,
+    next: at && typeof next.from === 'string' && UUID.test(next.from) ? { at, by: typeof next.by === 'string' && UUID.test(next.by) ? next.by : null, from: next.from.toLowerCase() } : null,
     opened: [...new Map(opened.map(o => [o.id, o])).values()].slice(-24),
   }
 }
