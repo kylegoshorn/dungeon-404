@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useState, useTransition } from 'react'
+import { startTransition, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { TabList } from '@/components/ui/tabs'
 import type { SwitchRow, TeacherClass, TeacherView } from '@/lib/achievements/view'
@@ -13,54 +13,55 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'sh
 const TABS = [['overview', 'Overview'], ['badges', 'Badges'], ['history', 'History']] as const
 
 function Switch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: (on: boolean) => void }) {
-  return <button type="button" className="ad-switch" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}>{on ? 'On' : 'Off'}</button>
+  return <button type="button" className="aa-switch" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}>{on ? 'On' : 'Off'}</button>
 }
 
 export function AchievementDesk({ view: v, scope: first }: { view: TeacherView; scope: string }) {
   const router = useRouter(), [pending, start] = useTransition()
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('overview'), [scope, setScope] = useState(first)
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('overview'), [all, setAll] = useState(false), scope = all ? 'all' : first
   const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null), [confirm, setConfirm] = useState(false)
   const act: Act = (fn, ok, after) => start(async () => {
     const r = await fn().catch(() => ({ ok: false, error: 'No connection. Nothing was changed. Try again.' }))
-    setMsg(r.ok ? { t: ok } : { t: r.error ?? 'Error', err: true }); if (r.ok) after?.(); router.refresh()
+    // In one step with the new data, so a message never stands above old numbers.
+    start(() => { setMsg(r.ok ? { t: ok } : { t: r.error ?? 'Error', err: true }); if (r.ok) after?.(); router.refresh() })
   })
   const inScope = useMemo(() => v.classes.filter(c => scope === 'all' || c.id === scope || c.grade === scope), [v.classes, scope])
   const classIds = new Set(inScope.map(c => c.id)), who = useMemo(() => new Map(v.students.map(x => [x.id, x])), [v.students]), here = (student: string) => classIds.has(who.get(student)?.classId ?? '')
   const a = v.settings, chosen = v.switches.filter(x => x.on && !x.locked), chosenKeys = new Set(chosen.map(x => x.key)), wouldAll = v.pending.filter(p => chosenKeys.has(p.key)), would = wouldAll.filter(p => here(p.student))
-  const grades = [...new Set(v.classes.map(c => c.grade))].sort(), scopeName = scope === 'all' ? 'all classes' : v.classes.find(c => c.id === scope)?.name ?? `${scope} Grade`
+  const nameOf = (x: string) => v.classes.find(c => c.id === x)?.name ?? `${x} Grade, all periods`, scopeName = all ? 'all classes' : nameOf(first)
   const flip = (patch: Parameters<typeof setAchievementSwitchesAction>[0], ok: string, after?: () => void) => act(() => setAchievementSwitchesAction(patch), ok, after)
   const locked = !v.canChange || pending
 
+  const typing = v.typing.filter(t => classIds.has(t.classId)).map((t, i) => <TypingWeeks key={t.classId} data={t} anchor={i === 0} name={v.classes.find(c => c.id === t.classId)!.name} who={who} act={act} busy={pending} />)
+
   return (
     <div className="stack">
-      <div className="ad-top">
-        <label>Show<select value={scope} onChange={e => setScope(e.target.value)}>
-          <option value="all">All classes</option>
-          {grades.map(g => <optgroup key={g} label={`${g} Grade`}><option value={g}>{g} Grade, all periods</option>{v.classes.filter(c => c.grade === g).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}
-        </select></label>
-        <TabList label="Automatic achievements">{TABS.map(([k, label]) => <button key={k} type="button" role="tab" id={`ad-tab-${k}`} aria-controls="ad-panel" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className="btn sm" onClick={() => setTab(k)}>{label}{k === 'badges' ? ` ${chosen.length}/${v.switches.filter(x => !x.locked).length}` : ''}</button>)}</TabList>
+      <div className="aa-top">
+        <div className="aa-scope" role="group" aria-label="Classes to show">{([[false, nameOf(first)], [true, `All classes (${v.classes.length})`]] as const).map(([k, label]) => <button key={label} type="button" className={`btn sm${all === k ? '' : ' ghost'}`} aria-pressed={all === k} onClick={() => setAll(k)}>{label}</button>)}</div>
+        <TabList label="Automatic achievements">{TABS.map(([k, label]) => <button key={k} type="button" role="tab" id={`aa-tab-${k}`} aria-controls="aa-panel" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className="btn sm" onClick={() => setTab(k)}>{label}{k === 'badges' ? ` ${chosen.length}/${v.switches.filter(x => !x.locked).length}` : ''}</button>)}</TabList>
       </div>
       <div aria-live="polite">{msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`}>{msg.t}</p>}</div>
       {!v.canChange && <p className="notice" role="note">These switches are the same for every class, and another teacher has active classes too. Only an administrator can change them. You can still see everything, confirm typing and correct badges of your own students.</p>}
 
-      <div id="ad-panel" role="tabpanel" aria-labelledby={`ad-tab-${tab}`} className="stack">
+      <div id="aa-panel" role="tabpanel" aria-labelledby={`aa-tab-${tab}`} className="stack">
         {tab === 'overview' && <>
-          <section className="panel" aria-labelledby="ad-master">
-            <div className="ad-row"><div><h2 id="ad-master">Award badges automatically</h2>
+          <section className="panel" aria-labelledby="aa-master">
+            <div className="aa-row"><div><h2 id="aa-master">Award badges automatically</h2>
               <p>{a.on ? `On${a.since ? ` since ${when(a.since)}` : ''}. Each class is checked by itself after its period. You do not have to open this page for it.` : 'Off. Students see no change until you turn this on.'}</p></div>
               <Switch on={a.on} label="Award badges automatically" disabled={locked || (!a.on && !chosen.length)} onChange={on => (on ? setConfirm(true) : flip({ on: false }, 'Turned off. Badges students already have stay with them.'))} /></div>
-            {!a.on && !chosen.length && <div className="ad-hint"><p>First choose which badges may be awarded. Nothing happens to students while the main switch is off.</p>
+            {!a.on && !chosen.length && <div className="aa-hint"><p>First choose which badges may be awarded. Nothing happens to students while the main switch is off.</p>
               <div className="row"><button type="button" className="btn primary" disabled={locked} onClick={() => flip({ badges: Object.fromEntries(v.switches.filter(x => x.group === 'permanent' && !x.retired).map(x => [x.key, true])) }, 'All 13 permanent badges are chosen. Look at the preview below, then turn it on.')}>Choose all 13 permanent badges</button><button type="button" className="btn" onClick={() => setTab('badges')}>Choose one by one</button></div></div>}
-            {!a.on && confirm && <div className="ad-hint" role="group" aria-labelledby="ad-confirm"><p id="ad-confirm"><strong>Turn it on for {s(v.classes.length, 'class', 'classes')}?</strong> {wouldAll.length ? `${s(new Set(wouldAll.map(p => p.student)).size, 'student')} already earned ${s(wouldAll.length, 'badge')} from the records you have. Each of them gets one private message with a summary. Nothing appears on the classroom screen.` : 'Nobody has earned one of the chosen badges yet, so nothing is awarded right away.'} No XP and no loot.</p>
+            {!a.on && confirm && <div className="aa-hint" role="group" aria-labelledby="aa-confirm"><p id="aa-confirm"><strong>Turn it on for {s(v.classes.length, 'class', 'classes')}?</strong> {wouldAll.length ? `${s(new Set(wouldAll.map(p => p.student)).size, 'student')} already earned ${s(wouldAll.length, 'badge')} from the records you have. Each of them gets one private message with a summary. Nothing appears on the classroom screen.` : 'Nobody has earned one of the chosen badges yet, so nothing is awarded right away.'} No XP and no loot.</p>
               <div className="row"><button type="button" className="btn primary" disabled={locked} onClick={() => flip({ on: true }, 'Turned on. The classes are checked one after another, always after their period.', () => setConfirm(false))}>Turn on</button><button type="button" className="btn ghost" onClick={() => setConfirm(false)}>Not yet</button></div></div>}
           </section>
+          {a.on && typing}
           <Preview v={v} on={a.on} list={would} classes={inScope} scopeName={scopeName} who={who} busy={pending} setMsg={setMsg} refresh={() => router.refresh()} />
-          {v.look.some(x => here(x.student)) && <section className="panel" aria-labelledby="ad-look"><h2 id="ad-look">Needs a look</h2><p className="muted">The records behind these badges were corrected after they were awarded. Nothing is taken away by itself.</p>
-            <ul className="ad-list">{v.look.filter(x => here(x.student)).map(x => <li key={x.student + x.id}><div><strong>{who.get(x.student)?.name}</strong> <span className="dim">{who.get(x.student)?.tag}</span><p>{x.name}. {x.now}</p></div>
+          {v.look.some(x => here(x.student)) && <section className="panel" aria-labelledby="aa-look"><h2 id="aa-look">Needs a look</h2><p className="muted">The records behind these badges were corrected after they were awarded. Nothing is taken away by itself.</p>
+            <ul className="aa-list">{v.look.filter(x => here(x.student)).map(x => <li key={x.student + x.id}><div><strong>{who.get(x.student)?.name}</strong> <span className="dim">{who.get(x.student)?.tag}</span><p>{x.name}. {x.now}</p></div>
               <div className="row"><button type="button" className="btn sm" disabled={pending} onClick={() => act(() => keepBadgeAction(x.student, x.id), 'The student keeps the badge.')}>Keep</button><button type="button" className="btn sm danger" disabled={pending} onClick={() => act(() => takeBadgeBackAction(x.student, x.id, 'Records corrected after the award'), 'Badge taken back.')}>Take back</button></div></li>)}</ul></section>}
-          {v.typing.filter(t => classIds.has(t.classId)).map(t => <TypingWeeks key={t.classId} data={t} name={v.classes.find(c => c.id === t.classId)!.name} who={who} act={act} busy={pending} />)}
-          <section className="panel" aria-labelledby="ad-next">
-            <div className="ad-row"><div><h2 id="ad-next">Quarter badges</h2><p>{v.quarter?.opened ? `The badges of ${v.quarter.name.split(':')[0]} are running. ` : ''}{a.next ? `Approved ${when(a.next.at)}. Ten new badges start with the next quarter. You can cancel until then.` : 'Start ten new badges with the next quarter. The running quarter does not change.'} Earlier badges and titles stay with the students.</p></div>
+          {!a.on && typing}
+          <section className="panel" aria-labelledby="aa-next">
+            <div className="aa-row"><div><h2 id="aa-next">Quarter badges</h2><p>{v.quarter?.opened ? `The badges of ${v.quarter.name.split(':')[0]} are running. ` : ''}{a.next ? `Approved ${when(a.next.at)}. Ten new badges start with the next quarter. You can cancel until then.` : 'Start ten new badges with the next quarter. The running quarter does not change.'} Earlier badges and titles stay with the students.</p></div>
               <Switch on={!!a.next} label="Start new badges with the next quarter" disabled={locked} onChange={on => act(() => approveQuarterBadgesAction(on), on ? 'Approved. The badges start with the next quarter, not before.' : 'Cancelled. The next quarter starts without new badges.')} /></div>
             {a.next && !v.switches.some(x => x.group === 'quarter' && x.on) && <p className="notice" role="note">No quarter badge is switched on yet. Choose them under Badges.</p>}
           </section>
@@ -83,14 +84,14 @@ function Preview({ v, on, list, classes, scopeName, who, busy, setMsg, refresh }
       if (!r.ok) { setRunning(null); setMsg({ t: r.error, err: true }); return refresh() }
       awarded += r.data.awarded
     }
-    setRunning(null); setMsg({ t: awarded ? `${s(awarded, 'badge')} awarded.` : 'Checked. Nothing new.' }); refresh()
+    setRunning(null); startTransition(() => { setMsg({ t: awarded ? `${s(awarded, 'badge')} awarded.` : 'Checked. Nothing new.' }); refresh() })
   }
   return (
-    <section className="panel" aria-labelledby="ad-preview">
-      <div className="panel-title"><h2 id="ad-preview">{on ? 'Next check' : 'If you turned it on now'}</h2><span className="chip">{scopeName} · {s(list.length, 'badge')}</span></div>
-      {on && <div className="ad-row plain"><p>{last ? `Last check ${when(last.at)}, records up to ${shortDay(last.through)}.` : 'Not checked yet. The first check happens after the next class.'}</p><button type="button" className="btn sm" disabled={busy || !!running || !classes.length} onClick={check}>{running ? `Checking ${running}…` : 'Check now'}</button></div>}
+    <section className="panel" aria-labelledby="aa-preview">
+      <div className="panel-title"><h2 id="aa-preview">{on ? 'Next check' : 'If you turned it on now'}</h2><span className="chip">{scopeName} · {s(list.length, 'badge')}</span></div>
+      {on && <div className="aa-row plain"><p>{last ? `Last check ${when(last.at)}, records up to ${shortDay(last.through)}.` : 'Not checked yet. The first check happens after the next class.'}</p><button type="button" className="btn sm" disabled={busy || !!running || !classes.length} onClick={check}>{running ? `Checking ${running}…` : 'Check now'}</button></div>}
       {!list.length ? <p className="empty-state">{on ? 'Everybody has what they earned.' : v.switches.some(x => x.on) ? 'Nobody here has earned one of the chosen badges yet.' : 'Choose badges first, then this list shows who would get them and why.'}</p> : <>
-        <ul className="ad-names">{shown.map(([student, got]) => { const w = who.get(student); return <li key={student}><strong>{w?.name}</strong> <span className="dim">{w?.tag}</span><ul>{got.map(p => <li key={p.id}><b>{names.get(p.key)}</b><span>{p.why}</span></li>)}</ul></li> })}</ul>
+        <ul className="aa-names">{shown.map(([student, got], i) => { const w = who.get(student); return <li key={student}><details open={i === 0}><summary><span><strong>{w?.name}</strong> <span className="dim">{w?.tag}</span><small>{got.map(p => names.get(p.key)).join(', ')}</small></span><em>{got.length}</em></summary><ul>{got.map(p => <li key={p.id}><b>{names.get(p.key)}</b><span>{p.why}</span></li>)}</ul></details></li> })}</ul>
         {byStudent.length > 8 && <button type="button" className="btn sm ghost" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${byStudent.length} students`}</button>}
       </>}
     </section>
@@ -102,13 +103,13 @@ function BadgeSwitches({ v, classes, scopeName, disabled, flip }: { v: TeacherVi
   return <>{(['permanent', 'quarter'] as const).map(group => {
     const rows = v.switches.filter(x => x.group === group), free = rows.filter(x => !x.locked && !x.retired), allOn = free.every(x => x.on)
     return (
-      <section key={group} className="panel" aria-labelledby={`ad-${group}`}>
-        <div className="panel-title"><h2 id={`ad-${group}`}>{group === 'permanent' ? 'Permanent badges' : 'Quarter badges'}</h2><button type="button" className="btn sm" disabled={disabled} onClick={() => flip({ badges: Object.fromEntries(free.map(x => [x.key, !allOn])) }, allOn ? 'Switched off. Badges students already have stay with them.' : 'Switched on.')}>{allOn ? 'Switch all off' : 'Switch all on'}</button></div>
+      <section key={group} className="panel" aria-labelledby={`aa-${group}`}>
+        <div className="panel-title"><h2 id={`aa-${group}`}>{group === 'permanent' ? 'Permanent badges' : 'Quarter badges'}</h2><button type="button" className="btn sm" disabled={disabled} onClick={() => flip({ badges: Object.fromEntries(free.map(x => [x.key, !allOn])) }, allOn ? 'Switched off. Badges students already have stay with them.' : 'Switched on.')}>{allOn ? 'Switch all off' : 'Switch all on'}</button></div>
         <p className="muted">{group === 'permanent' ? 'Earned once and kept for good.' : v.quarter?.opened ? 'Running this quarter. Goals follow the lesson checks you really hold; there is no number to plan or to reach.' : 'They start with the next quarter once you approve it in the overview. Goals follow the lesson checks you really hold.'}</p>
-        <ul className="ad-badges">{rows.map(x => { const n = classes.reduce((sum, c) => sum + (x.counts[c.id] ?? 0), 0), of = students(x); return (
-          <li key={x.key} className="ad-row"><div><h3>{x.name} <span className="ad-tag">{x.rarity}</span> <span className="ad-tag">{x.kind}</span></h3>
+        <ul className="aa-badges">{rows.map(x => { const n = classes.reduce((sum, c) => sum + (x.counts[c.id] ?? 0), 0), of = students(x); return (
+          <li key={x.key} className="aa-row"><div><h3>{x.name} <span className="aa-tag">{x.rarity}</span> <span className="aa-tag">{x.kind}</span></h3>
             <p>{x.text}</p><p className="dim">Counted from: {x.source}.{x.title ? ` Comes with the title “${x.title}”.` : ''}{x.grades && ![...inGrades].some(g => x.grades!.includes(g)) ? ' Grade 6 only.' : !x.locked && of ? ` ${n} of ${of} students in ${scopeName} have it.` : ''}</p></div>
-            {x.locked ? <span className="ad-tag wait">Not available yet</span> : x.retired ? <span className="ad-tag wait">Retired in the Content Studio</span> : <Switch on={x.on} label={x.name} disabled={disabled} onChange={on => flip({ badges: { [x.key]: on } }, `${x.name} switched ${on ? 'on' : 'off'}.`)} />}</li>) })}</ul>
+            {x.locked ? <span className="aa-tag wait">Not available yet</span> : x.retired ? <span className="aa-tag wait">Retired in the Content Studio</span> : <Switch on={x.on} label={x.name} disabled={disabled} onChange={on => flip({ badges: { [x.key]: on } }, `${x.name} switched ${on ? 'on' : 'off'}.`)} />}</li>) })}</ul>
       </section>)
   })}</>
 }
@@ -119,25 +120,25 @@ function History({ v, here, who, act, busy, scopeName }: { v: TeacherView; here:
   const rows = v.history.filter(x => here(x.student) && (!text || `${who.get(x.student)?.name} ${who.get(x.student)?.tag} ${x.name}`.toLowerCase().includes(text)))
   const owned = new Set(v.history.filter(x => !x.back).map(x => `${x.student} ${x.id}`))
   return <>
-    <section className="panel" aria-labelledby="ad-hist">
-      <div className="panel-title"><h2 id="ad-hist">Award history</h2><span className="chip">{scopeName} · {rows.length}</span></div>
-      <label className="ad-find">Find a student or badge<input type="search" value={find} onChange={e => { setFind(e.target.value); setMost(25) }} /></label>
-      {!rows.length ? <p className="empty-state">{text ? 'Nothing matches.' : 'No automatic achievements yet.'}</p> : <ul className="ad-list">{rows.slice(0, most).map(x => { const key = `${x.student} ${x.id} ${x.at}`, w = who.get(x.student); return (
+    <section className="panel" aria-labelledby="aa-hist">
+      <div className="panel-title"><h2 id="aa-hist">Award history</h2><span className="chip">{scopeName} · {rows.length}</span></div>
+      <label className="aa-find">Find a student or badge<input type="search" value={find} onChange={e => { setFind(e.target.value); setMost(25) }} /></label>
+      {!rows.length ? <p className="empty-state">{text ? 'Nothing matches.' : 'No automatic achievements yet.'}</p> : <ul className="aa-list">{rows.slice(0, most).map(x => { const key = `${x.student} ${x.id} ${x.at}`, w = who.get(x.student); return (
         <li key={key + x.back}><div><strong>{w?.name}</strong> <span className="dim">{w?.tag}</span><p>{x.back ? 'Taken back: ' : ''}<b>{x.name}</b></p><p className="dim">{when(x.at)} · {x.by ? `by ${x.by}` : 'automatic'}{x.note ? ` · ${x.note}` : ''}</p>
-          {open === key && <form className="ad-why" onSubmit={e => { e.preventDefault(); act(() => takeBadgeBackAction(x.student, x.id, why), 'Badge taken back. It is not awarded automatically again.', () => { setOpen(null); setWhy('') }) }}><label>Why? It is kept in the history, the student does not see it.<input autoFocus maxLength={200} value={why} onChange={e => setWhy(e.target.value)} /></label><div className="row"><button className="btn sm danger" disabled={busy || why.trim().length < 3}>Take back</button><button type="button" className="btn sm ghost" onClick={() => setOpen(null)}>Cancel</button></div></form>}</div>
+          {open === key && <form className="aa-why" onSubmit={e => { e.preventDefault(); act(() => takeBadgeBackAction(x.student, x.id, why), 'Badge taken back. It is not awarded automatically again.', () => { setOpen(null); setWhy('') }) }}><label>Why? It is kept in the history, the student does not see it.<input autoFocus maxLength={200} value={why} onChange={e => setWhy(e.target.value)} /></label><div className="row"><button className="btn sm danger" disabled={busy || why.trim().length < 3}>Take back</button><button type="button" className="btn sm ghost" onClick={() => setOpen(null)}>Cancel</button></div></form>}</div>
           {!x.back && open !== key && <button type="button" className="btn sm" disabled={busy} aria-label={`Take back ${x.name} from ${w?.name}`} onClick={() => { setOpen(key); setWhy('') }}>Take back…</button>}</li>) })}</ul>}
       {rows.length > most && <button type="button" className="btn sm ghost" onClick={() => setMost(most + 50)}>Show more</button>}
     </section>
-    <section className="panel" aria-labelledby="ad-give">
-      <h2 id="ad-give">Award by hand</h2>
+    <section className="panel" aria-labelledby="aa-give">
+      <h2 id="aa-give">Award by hand</h2>
       <p className="muted">For a correction, or for something the records cannot show.</p>
-      <form className="ad-give" onSubmit={e => { e.preventDefault(); act(() => giveBadgeAction(give.student, give.badge, give.note), 'Badge awarded.', () => setGive({ student: '', badge: '', note: '' })) }}>
+      <form className="aa-give" onSubmit={e => { e.preventDefault(); act(() => giveBadgeAction(give.student, give.badge, give.note), 'Badge awarded.', () => setGive({ student: '', badge: '', note: '' })) }}>
         <label>Student<select value={give.student} onChange={e => setGive({ ...give, student: e.target.value })}><option value="">Choose…</option>{students.map(x => <option key={x.id} value={x.id}>{x.name} ({x.tag})</option>)}</select></label>
         <label>Badge<select value={give.badge} onChange={e => setGive({ ...give, badge: e.target.value })}><option value="">Choose…</option>{v.byHand.filter(b => !owned.has(`${give.student} ${b.id}`)).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
         <label>Why? Kept in the history<input maxLength={200} value={give.note} onChange={e => setGive({ ...give, note: e.target.value })} /></label>
         <button className="btn primary" disabled={busy || !give.student || !give.badge || give.note.trim().length < 3}>Award</button>
       </form>
     </section>
-    {v.changes.length > 0 && <section className="panel" aria-labelledby="ad-changes"><h2 id="ad-changes">Changes to the switches</h2><ul className="ad-list">{v.changes.map((c, i) => <li key={i}><div><p>{c.text}</p><p className="dim">{when(c.at)}{c.by ? ` · by ${c.by}` : ''}</p></div></li>)}</ul></section>}
+    {v.changes.length > 0 && <section className="panel" aria-labelledby="aa-changes"><h2 id="aa-changes">Changes to the switches</h2><ul className="aa-list">{v.changes.map((c, i) => <li key={i}><div><p>{c.text}</p><p className="dim">{when(c.at)}{c.by ? ` · by ${c.by}` : ''}</p></div></li>)}</ul></section>}
   </>
 }

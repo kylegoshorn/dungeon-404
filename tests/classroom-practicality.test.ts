@@ -52,7 +52,7 @@ test('scope: one grade choice plus an optional period; never guesses for an ambi
 
 test('scope: grade-level workflows default to the whole grade; class-only tools ask for a period', () => {
   const q = (s = '') => new URLSearchParams(s)
-  for (const p of ['/teacher/bell-display', '/teacher/cfu', '/teacher/xp-import']) assert.equal(scopeKind(p, q()), 'grade', p)
+  for (const p of ['/teacher/bell-display', '/teacher/cfu', '/teacher/xp-import', '/teacher/achievements']) assert.equal(scopeKind(p, q()), 'grade', p)
   assert.equal(scopeKind('/teacher/xp', q('tab=classes')), 'grade')
   assert.equal(scopeKind('/teacher/xp', q('tab=seating')), 'choose')
   for (const p of ['/teacher', '/teacher/today', '/teacher/timer', '/teacher/seating', '/teacher/bell-work', '/teacher/pacing']) assert.equal(scopeKind(p, q()), 'choose', p)

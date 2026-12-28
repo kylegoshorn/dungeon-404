@@ -38,11 +38,13 @@ export async function world(grade: Grade = '8th', size = 3, join?: { db: Db; sea
   const quarter = async (name: string, start: string, end: string, copyObjectives = true) => {
     const { id } = await db.tx(q => startSeason(q, admin as never, { name, theme: 'Fictional', startsOn: start, endsOn: end, copyObjectives, carryXp: false }))
     await db.query('update seasons set created_at = $2 where id = $1', [id, at(start, '06:00')])
-    if (start === START) await db.query('insert into season_calendars(season_id, grade, config, updated_by) values ($1,$2,$3::jsonb,$4)', [id, grade, JSON.stringify({ holidays: HOLIDAYS, weeks: generateWeeks(START, HOLIDAYS) }), teacher.id])
+    if (start === START) await calendar(id)
     return id
   }
-  if (!join?.season) await db.query("update seasons set created_at = '2026-08-01' where status in ('active','archived')") // the seeded demo quarters are older
+  const calendar = (id: string) => db.query('insert into season_calendars(season_id, grade, config, updated_by) values ($1,$2,$3::jsonb,$4)', [id, grade, JSON.stringify({ holidays: HOLIDAYS, weeks: generateWeeks(START, HOLIDAYS), paused: false, override: null, floorOverrides: {}, bossOverrides: {} }), teacher.id])
+  if (!join?.season) await db.query("update seasons set created_at = '2026-08-01', starts_on = '2026-10-12', ends_on = '2026-12-18' where status in ('active','archived')") // the seeded demo quarters are older
   const season = join?.season ?? await quarter('Quarter 3: Fictional', START, END)
+  if (join?.season) await calendar(season)
   for (let i = 0; i < size; i++) await enroll('2026-09-01')
 
   const w = {

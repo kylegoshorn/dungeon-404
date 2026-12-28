@@ -50,7 +50,8 @@ export async function studentView(q: Queryable, studentId: string, now = new Dat
     q.query<Row>('select achievement_id, earned_at, awarded_by, note from achievements_earned where student_id = $1 order by earned_at desc, achievement_id', [studentId]),
     q.query<Row>(`select distinct metadata->>'achievementId' as id from audit_log where action = 'achievement.revoke' and entity_id = $1`, [studentId]),
     q.query<Row>(`select c.id, c.name from inventory i join content c on c.id = i.content_id where i.student_id = $1 and c.kind = 'title' order by i.first_acquired_at desc, c.name`, [studentId]),
-    q.query<Row>(`select created_at, jsonb_array_length(metadata->'badges') as n from audit_log where action = 'achievement.auto' and entity_id = $1 order by created_at limit 1`, [studentId]),
+    q.query<Row>(`select min(created_at) as created_at, sum(jsonb_array_length(metadata->'badges'))::int as n from audit_log l where action = 'achievement.auto' and entity_id = $1
+      and created_at < (select min(created_at) + interval '12 hours' from audit_log where action = 'achievement.auto' and entity_id = $1)`, [studentId]),
   ])
   const mine = new Map(have.map(x => [x.achievement_id as string, x])), taken = new Set(back.map(x => x.id as string)), nameOfTitle = new Map(titles.map(t => [t.id as string, t.name as string]))
   const card = (c: Row): Card => {

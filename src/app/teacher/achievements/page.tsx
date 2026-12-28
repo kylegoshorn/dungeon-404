@@ -14,9 +14,9 @@ export default async function AutomaticAchievementsPage({ searchParams }: { sear
   if (!scope) return <p className="notice">No authorized classroom.</p>
   const first = scope.cls ? scope.cls.id : scope.grade
   return (
-    <div className="stack ad">
+    <div className="stack aa">
       <PageHeader title="Automatic Achievements" context="Dungeon Management" />
-      <p className="muted ad-lead">Badges for things you already record. Nothing to grade. They give no XP and no loot, and official grades stay outside Dungeon 404.</p>
+      <p className="muted aa-lead">Badges for things you already record. Nothing to grade. They give no XP and no loot, and official grades stay outside Dungeon 404.</p>
       <AchievementDesk key={first} view={await teacherView(db, user)} scope={first} />
     </div>
   )

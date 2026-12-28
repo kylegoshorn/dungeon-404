@@ -102,9 +102,9 @@ export async function checkNow(db: Db, classroomId: string, actor: string, now =
   if (a.next && await db.tx(startApprovedQuarter)) a = (await getConfig(db)).achievements
   const season = (await readSeasons(db, 6)).find(s => s.active)
   const jobs = (await openJobs(db, a, d, classes)).filter(j => j.classroomId === classroomId && !j.season.active), done: Report[] = []
-  if (season) jobs.push({ classroomId, season, moment: momentOf(d, classroomId), final: !!season.endsOn && d.today >= settledFrom(season.endsOn) })
+  if (season) jobs.unshift({ classroomId, season, moment: momentOf(d, classroomId), final: !!season.endsOn && d.today >= settledFrom(season.endsOn) })
   for (const job of jobs) { const r = await runJob(db, a, job, Math.max(1, until - Date.now()), actor); if (r) done.push(r) }
-  const last = done.at(-1), sum = (k: 'awarded' | 'failed' | 'left') => done.reduce((n, r) => n + r[k], 0)
+  const last = done[0], sum = (k: 'awarded' | 'failed' | 'left') => done.reduce((n, r) => n + r[k], 0)
   return last ? { ...last, awarded: sum('awarded'), failed: sum('failed'), left: sum('left'), done: done.every(r => r.done) } : null
 }
 
