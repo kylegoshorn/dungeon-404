@@ -15,6 +15,7 @@ import {HallAvatar} from '@/components/hall-avatar'
 import {Icon,type IconName} from '@/components/navigation/icon'
 import {TodayProjector} from './today-projector'
 import {HomeSchedule,type HomeDayClass} from './home-schedule'
+import {closedClasses} from '@/lib/calendar/day-settings'
 import {autoClass} from '@/lib/classroom/current-period'
 import './home.css'
 
@@ -35,9 +36,10 @@ export default async function Page(){
  const greeting=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening'
  const [curriculum,bell,lessons,attendance,calendar]=await Promise.all([curriculumReady(db),bellReady(db),lessonsReady(db),attendanceReady(db),calendarReady(db)])
  const available=curriculum&&bell&&lessons
+ const closed=await closedClasses(db,classes as never,day)
  const groups=await Promise.all(['6th','7th','8th'].filter(grade=>classes.some(c=>c.campaign_grade===grade)).map(async grade=>{
-  if(!available)return {grade,ready:false,partial:false,title:'Display setup required'}
-  const periods=await gradeClasses(db,user,grade,day)
+  if(!available)return {grade,ready:false,partial:false,off:false,title:'Display setup required'}
+  const all=await gradeClasses(db,user,grade,day),meeting=all.filter(p=>!closed.has(p.id)),off=all.length>0&&!meeting.length,periods=off?all:meeting
   const flags=await Promise.all(periods.map(async p=>{
    const [d]=await db.query("select published_source->'body'->>'dailyLockDate' as day from classroom_lessons where classroom_id=$1",[p.id])
    return p.publishedToday&&(p.sessionToday||d?.day===day)
@@ -47,7 +49,7 @@ export default async function Page(){
   const titles=[...new Set(periods.filter(p=>p.publishedToday).map(p=>p.publishedTitle).filter(Boolean))]
   const planned=[...new Set(periods.map(p=>p.plannedLabel).filter(Boolean))]
   const title=titles.length?titles.join(' / '):planned.length?'Planned: '+planned.join(' / '):'Select today’s lesson'
-  return {grade,ready,partial,title,showable:periods.some(p=>p.publishedToday)}
+  return {grade,ready,partial,off,title:off&&!ready&&!partial?'No instruction today':title,showable:periods.some(p=>p.publishedToday)}
  }))
  const dayClasses:HomeDayClass[]=bell?await Promise.all(classes.map(async c=>{
   const config=await classSchedule(db,c as never)
@@ -71,7 +73,7 @@ export default async function Page(){
  const ids=classes.map(c=>String(c.id))
  const [review]=bell&&attendance&&ids.length?await db.query<{n:number}>(`select count(*)::int as n from bell_roster r join bell_sessions s on s.id=r.session_id left join bell_attendance a on a.session_id=r.session_id and a.student_id=r.student_id left join bell_checkins ci on ci.session_id=r.session_id and ci.student_id=r.student_id left join bell_responses b on b.session_id=r.session_id and b.student_id=r.student_id where s.classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and s.instructional_date=$2 and r.disposition='required' and r.deadline<now() and b.id is null and (r.technical_problem or ci.reason is not null or coalesce(a.status,'unconfirmed')='unconfirmed') and s.recap_finalized_at is null`,[JSON.stringify(ids),day]):[]
  const attention:{label:string;href:string;icon:IconName}[]=[]
- if(!schoolOff)for(const g of groups.filter(g=>!g.ready))attention.push({label:g.grade+' grade '+(g.partial?'has partially prepared lessons':'lesson needs preparation'),href:'/teacher/display#prepare-'+g.grade,icon:'book'})
+ if(!schoolOff)for(const g of groups.filter(g=>!g.ready&&!g.off))attention.push({label:g.grade+' grade '+(g.partial?'has partially prepared lessons':'lesson needs preparation'),href:'/teacher/display#prepare-'+g.grade,icon:'book'})
  if(review?.n)attention.push({label:review.n+' Bell Work '+(review.n===1?'response needs':'responses need')+' attendance or submission review',href:'/teacher/bell-display?tab=responses',icon:'check'})
  if(dow===5&&groups.some(g=>g.grade!=='6th'))attention.push({label:'Friday · Download this week’s Bell Work for grading',href:'/teacher/grading/export',icon:'clock'})
  // Real, not fabricated: the class in session or next today (same rule as Teach Live), and the quarter containing today.

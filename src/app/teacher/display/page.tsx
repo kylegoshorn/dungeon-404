@@ -14,6 +14,7 @@ import {SchoolDay,type DayClass} from '../bell-display/school-day'
 import {loadPlan} from '@/lib/curriculum/pacing'
 import {trackRow,type TrackClass} from '@/lib/curriculum/grade-tracking'
 import {CurriculumTracking} from '../curriculum/dashboard/tracking'
+import {closedClasses} from '@/lib/calendar/day-settings'
 import '@/components/mission-timer.css'
 import '../curriculum/curriculum.css'
 export const dynamic='force-dynamic'
@@ -21,6 +22,8 @@ export const metadata={title:'Display Control Center'}
 export default async function Page(){
  const user=await requireStaff(),db=await getDb(),today=schoolDate(new Date()),classes=await staffClassrooms(db,user)
  if(!await curriculumReady(db)||!await bellReady(db))return <p className="notice">Curriculum and Bell Work migrations are required.</p>
+ // Classes the Academic Calendar closes today: a whole grade has no instruction; one class alone is left out of the grade's setup.
+ const off=await closedClasses(db,classes as never,today)
  const groups=await Promise.all(['6th','7th','8th'].filter(g=>classes.some(c=>c.campaign_grade===g)).map(async grade=>{
    const [items,periods]=await Promise.all([gradeItems(db,user.id,grade),gradeClasses(db,user,grade,today)])
    const labels=dayLabels(items)
@@ -35,7 +38,7 @@ export default async function Page(){
        quarterVersion:qc?Number(qc.version):null,notes:nv.get(i.key)?.notes??null,notesVersion:Number(nv.get(i.key)?.version??0)}})
    const locks=await Promise.all(periods.map(async p=>{
      const [r]=await db.query("select version,published_source->'body'->>'dailyLockDate' as day from classroom_lessons where classroom_id=$1",[p.id])
-     return {locked:p.sessionToday||r?.day===today,version:Number(r?.version??0)}
+     return {locked:p.sessionToday||r?.day===today,version:Number(r?.version??0),off:off.has(p.id)}
    }))
    const locked=locks.some(x=>x.locked)
    // Prefer today's actual pacing assignment; remembered lesson is a fallback only when no plan is scheduled.
@@ -45,7 +48,7 @@ export default async function Page(){
    const selected=locked ? periods.find(p=>p.publishedToday)?.publishedKey??last?.key??null : plannedKeys.length?defaultDay(items,today,null,plannedKeys):last?.key??defaultDay(items,today,null,[])
    const [calendar]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[grade])
    let instructionalWeek:number|null=null;try{if(calendar?.config)instructionalWeek=calendarState(validateCalendar(calendar.config),new Date()).week||null}catch{}
-   return {grade,options,instructionalWeek,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(x=>x.locked),periods:periods.map((p,i)=>({id:p.id,label:p.label,version:locks[i].version,title:p.publishedToday?p.publishedTitle:null}))}
+   return {grade,options,instructionalWeek,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(x=>x.locked||x.off),periods:periods.map((p,i)=>({id:p.id,label:p.label,version:locks[i].version,off:locks[i].off&&!locks.every(x=>x.off),title:p.publishedToday?p.publishedTitle:null}))}
  }))
  const schedules:DayClass[]=await Promise.all(classes.map(async c=>{
   const [cal]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade])
@@ -55,7 +58,7 @@ export default async function Page(){
  }))
  const noInstruction=(c:DayClass)=>{if(!c.config)return false;const preview=bellPreview(c.config,today,c.holidays);return !preview.ok&&preview.reason==='No instruction scheduled on this date'}
  const configured=schedules.filter(c=>c.config),allClosed=configured.length>0&&configured.every(noInstruction)
- const preparedGroups=groups.map(g=>{const own=schedules.filter(c=>g.periods.some(p=>p.id===c.id)),withSchedules=own.filter(c=>c.config);return {...g,noInstruction:withSchedules.length?withSchedules.every(noInstruction):allClosed||own.some(c=>c.holidays.includes(today))}})
+ const preparedGroups=groups.map(g=>{const own=schedules.filter(c=>g.periods.some(p=>p.id===c.id)),withSchedules=own.filter(c=>c.config);return {...g,noInstruction:own.length>0&&own.every(c=>off.has(c.id))||(withSchedules.length?withSchedules.every(noInstruction):allClosed||own.some(c=>c.holidays.includes(today)))}})
  const [quarter]=await db.query("select name from curriculum_quarters where owner_id=$1 and starts_on<=$2 and ends_on>=$2 order by starts_on desc limit 1",[user.id,today])
  const plans=await Promise.all(classes.map(c=>loadPlan(db,user,c.id,today)))
  const tracking:TrackClass[]=plans.map(p=>{

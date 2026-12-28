@@ -22,6 +22,7 @@ import { applyEdit, dayLabels, defaultDay, fieldsOf, type DayItem, type LessonFi
 import { rankRows } from '../recognition/leaderboards.ts'
 import { recognitionReady } from '../recognition/awards.ts'
 import { classSchedule } from '../bell-work/school-day.ts'
+import { closedClasses } from '../calendar/day-settings.ts'
 import { quarterContent, withContent } from '../cookbook/quarter-content.ts'
 import { bellPreview as previewSchoolDay } from '../bell-work/school-day-model.ts'
 
@@ -263,8 +264,13 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
   if(input.grade==='6th'){
     for(const c of [...authorized].sort((a,b)=>String(a.id).localeCompare(String(b.id))))await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
   }
-  for(const c of classes){
-    await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
+  // Hold every class of the grade before reading the Academic Calendar, which can close one class or the whole grade.
+  for(const c of classes)await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
+  const off=await closedClasses(q,classes as never,day)
+  if(off.size===classes.length&&input.grade==='6th')throw Error('No instruction scheduled today for 6th grade. Reload the schedule before confirming.')
+  // One class that is off alone is left out and still needs the lesson; the other classes of the grade are prepared normally.
+  const meeting=off.size<classes.length?classes.filter(c=>!off.has(String(c.id))):classes
+  for(const c of meeting){
     await q.query("select pg_advisory_xact_lock(hashtextextended('lesson-display:'||$1,0))",[c.id])
     // Recheck the authoritative schedule after the teacher's page was loaded.
     // The UI's closure warning alone can be stale after a schedule change.
@@ -292,8 +298,8 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
     const [cur]=await q.query("select published_source->'body'->>'dailyLockDate' as locked from classroom_lessons where classroom_id=$1",[c.id])
     if(existing||cur?.locked===day)throw Error(label(c)+' already has today’s locked work. Nothing was changed.')
   }
-  const result=[]
-  for(const c of classes){
+  const result:{label:string;sessionId:string|null;deadline:string|null;off?:boolean}[]=[]
+  for(const c of meeting){
     const [cur]=await q.query('select version from classroom_lessons where classroom_id=$1',[c.id])
     let l=it?await lessonFor(q,it,String(c.id)):lessonInput.parse({grade:input.grade,course:'Computer Science',week:1,lessonNumber:1,instructionalDay:1,title:input.custom!.title,body:{}})
     if(input.custom){
@@ -308,7 +314,8 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
     if(it)await q.query("update pacing_entries set published_at=coalesce(published_at,now()),bell_session_id=coalesce(bell_session_id,$3),updated_at=now() where classroom_id=$1 and item_id=$2 and planned_date=$4 and status <> 'skipped'",[c.id,it.id,r.sessionId,day])
     result.push({label:label(c),sessionId:r.sessionId,deadline:r.deadline?new Date(String(r.deadline)).toISOString():null})
   }
-  await audit(q,user.id,'curriculum.lock-grade','grade',input.grade,{day,periods:result.length,custom:!!input.custom,itemId:input.custom?null:it?.id??null})
+  for(const c of classes)if(!meeting.includes(c))result.push({label:label(c),sessionId:null,deadline:null,off:true})
+  await audit(q,user.id,'curriculum.lock-grade','grade',input.grade,{day,periods:meeting.length,custom:!!input.custom,itemId:input.custom?null:it?.id??null})
   return result
 }
 

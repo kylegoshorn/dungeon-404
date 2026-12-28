@@ -1,205 +1,184 @@
 'use client'
-import { useMemo, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
-import { previewCalendarAction, saveCalendarAction } from '@/app/actions/calendar'
-import { tooEarlyNotice } from '@/lib/bell-work/school-day-model'
+import { useMemo, useRef, useState } from 'react'
 import {
-  CLOSURE_KINDS, MODIFIED_KINDS, KIND_LABEL, KIND_TAG, applyChanges, datesInRange, isClosure, isWeekend, monthGrid, validDay,
-  type CalendarException, type ExceptionChange, type ExceptionKind,
+  CALENDAR_GRADES, CLOSURE_KINDS, KIND_LABEL, STATE_LABEL, STATE_TAG, addDays, classDay, datesInRange, exceptionFor, isClosure, isWeekend, monthGrid, scopeKey, validDay,
+  type CalendarException, type ClassDay, type DayScope, type DayState, type ExceptionKind,
 } from '@/lib/calendar/academic-model'
+import type { CalendarData } from '@/lib/calendar/academic'
+import { dayText, longDay, MONTHS, WEEKDAYS } from './dates'
+import { Effects } from './effects'
+import { SchoolYears } from './school-year'
+import { Semesters } from './semesters'
+import { useCalendarPlan } from './use-plan'
 
-type Data = {
-  today: string
-  exceptions: CalendarException[]
-  history: { day: string; kind: string; label: string; removed_at: string }[]
-  semesters: { id: string; name: string; start: string; end: string }[]
-  quarters: { id: string; name: string; start: string; end: string; daysOff: string[]; plans: number }[]
-  classes: { id: string; name: string }[]
-  bellTypes: Record<string, string[]>
-}
-type Preview = Awaited<ReturnType<typeof previewCalendarAction>> extends { ok: true; data: infer D } | unknown ? D : never
-type Sem = { id: string | null; name: string; start: string; end: string; remove?: boolean }
+type Choice = 'off' | 'delay' | 'normal' | 'automatic'
+const CHOICES: { id: Choice; title: string; text: string; kind: ExceptionKind | null }[] = [
+  { id: 'off', title: 'Off', text: 'No class and no new Bell Work. Lessons move to the next school day.', kind: 'non-instructional' },
+  { id: 'delay', title: 'Two-hour delay', text: 'Your delay bell times. Lessons stay on this day.', kind: 'two-hour-delay' },
+  { id: 'normal', title: 'Normal', text: 'Your standard bell times, also on a Wednesday.', kind: 'normal' },
+  { id: 'automatic', title: 'Automatic', text: 'Remove the change. The weekly schedule applies again.', kind: null },
+]
+const stateOf = (e: CalendarException): DayState => (isClosure(e.kind) ? 'off' : e.kind === 'two-hour-delay' ? 'delay' : (e.kind as DayState))
+const ofClass = (d: ClassDay) => d.name
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const long = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-const short = (d: string | null) => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'not scheduled'
-
-export function AcademicCalendar({ data }: { data: Data }) {
-  const router = useRouter()
-  const [pending, start] = useTransition()
+export function AcademicCalendar({ data }: { data: CalendarData }) {
   const [ym, setYm] = useState({ y: Number(data.today.slice(0, 4)), m: Number(data.today.slice(5, 7)) })
-  const [sel, setSel] = useState<string[]>([])
-  const [anchor, setAnchor] = useState<string | null>(null)
-  const [changes, setChanges] = useState<Map<string, ExceptionChange>>(new Map())
-  const [kind, setKind] = useState<ExceptionKind>('holiday')
-  const [label, setLabel] = useState('')
-  const [customType, setCustomType] = useState('')
+  const [sel, setSel] = useState<string[]>([]), [anchor, setAnchor] = useState<string | null>(null), [several, setSeveral] = useState(false)
+  const [scope, setScope] = useState<DayScope>({}), [choice, setChoice] = useState<Choice | 'more' | null>(null)
+  const [note, setNote] = useState(''), [reason, setReason] = useState<ExceptionKind>('non-instructional'), [other, setOther] = useState('')
   const [range, setRange] = useState({ from: '', to: '' })
-  const [sems, setSems] = useState<Sem[]>(data.semesters.map(s => ({ ...s })))
-  const [quarters, setQuarters] = useState(data.quarters.map(q => ({ id: q.id, start: q.start, end: q.end })))
-  const [preview, setPreview] = useState<Preview | null>(null)
-  const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
+  const plan = useCalendarPlan(), grid = useRef<HTMLTableElement>(null), panel = useRef<HTMLElement>(null)
 
-  const live = useMemo(() => new Map(data.exceptions.map(e => [e.day, e])), [data.exceptions])
-  const shown = useMemo(() => new Map(applyChanges(data.exceptions, [...changes.values()]).map(e => [e.day, e])), [data.exceptions, changes])
-  const legacyOff = useMemo(() => new Set(data.quarters.flatMap(q => q.daysOff)), [data.quarters])
+  const grades = CALENDAR_GRADES.filter(g => data.classes.some(c => c.campaign_grade === g))
   const customTypes = useMemo(() => [...new Set(Object.values(data.bellTypes).flat())].filter(t => !['standard', 'wednesday', 'delay'].includes(t)).sort(), [data.bellTypes])
-  const editable = (d: string) => d >= data.today && !isWeekend(d)
-  const stale = () => { setPreview(null); setMsg(null) }
+  const day = (d: string) => data.classDays.map(c => classDay(c, d, data.exceptions))
+  const marks = useMemo(() => {
+    const out = new Map<string, string[]>(), add = (d: string | null, t: string) => { if (d) out.set(d, [...(out.get(d) ?? []), t]) }
+    const linked = new Set<string>()
+    for (const y of data.schoolYears ?? []) for (const s of y.slots) { if (s.curriculumQuarterId) linked.add(s.curriculumQuarterId); add(s.start, `Quarter ${s.number} starts`); add(s.end, `Quarter ${s.number} ends`) }
+    for (const q of data.quarters) if (!linked.has(q.id)) { add(q.start, `${q.name} starts`); add(q.end, `${q.name} ends`) }
+    return out
+  }, [data.schoolYears, data.quarters])
 
+  const past = sel.some(d => d < data.today), usable = sel.length > 0 && !past
+  const reset = () => { setChoice(null); setNote(''); setReason('non-instructional'); setOther(''); plan.clear() }
   const pick = (d: string, shift: boolean) => {
-    if (!editable(d)) return
-    if (shift && anchor) { const r = datesInRange(anchor, d, true).filter(editable); setSel([...new Set([...sel, ...r])]) }
-    else { setSel(sel.includes(d) ? sel.filter(x => x !== d) : [...sel, d]); setAnchor(d) }
+    if (isWeekend(d)) return
+    reset()
+    if (shift && anchor) { setSel(datesInRange(anchor, d, true).filter(x => x >= data.today)); return }
+    setAnchor(d)
+    if (several) setSel(sel.includes(d) ? sel.filter(x => x !== d) : [...sel.filter(x => x >= data.today), d].sort())
+    else setSel([d])
   }
-  const stage = (remove: boolean) => {
-    if (!sel.length) return
-    if (!remove && kind === 'custom' && !customType) { setMsg({ t: 'Choose the custom bell schedule first.', err: true }); return }
-    const next = new Map(changes)
-    for (const day of sel) {
-      if (remove) { if (live.has(day)) next.set(day, { day, kind: null }); else next.delete(day) }
-      else next.set(day, { day, kind, label: label.trim(), customType: kind === 'custom' ? customType : null })
-    }
-    setChanges(next); setSel([]); stale()
-  }
-  const undo = (day: string) => { const next = new Map(changes); next.delete(day); setChanges(next); stale() }
-  const edit = (e: CalendarException) => { setSel([e.day]); setKind(e.kind); setLabel(e.label); setCustomType(e.customType ?? ''); setYm({ y: Number(e.day.slice(0, 4)), m: Number(e.day.slice(5, 7)) }) }
-
-  const semChanged = JSON.stringify(sems) !== JSON.stringify(data.semesters.map(s => ({ ...s })))
-  const qChanged = quarters.filter(q => { const o = data.quarters.find(x => x.id === q.id)!; return o.start !== q.start || o.end !== q.end })
-  const input = () => ({
-    changes: [...changes.values()],
-    semesters: semChanged ? [...sems.filter(s => s.remove && s.id).map(s => ({ id: s.id, remove: true })), ...sems.filter(s => !s.remove).filter(s => { const o = data.semesters.find(x => x.id === s.id); return !o || o.name !== s.name || o.start !== s.start || o.end !== s.end }).map(s => ({ id: s.id, name: s.name, start: s.start, end: s.end }))] : [],
-    quarters: qChanged,
-  })
-  const dirty = changes.size > 0 || semChanged || qChanged.length > 0
-  const runPreview = () => start(async () => {
-    const r = await previewCalendarAction(input())
-    if (r.ok) { setPreview(r.data as Preview); setMsg(null) } else { setPreview(null); setMsg({ t: r.error, err: true }) }
-  })
-  const save = () => start(async () => {
-    if (!preview) return
-    const r = await saveCalendarAction(input(), (preview as { token: string }).token)
-    if (r.ok) { setChanges(new Map()); setPreview(null); setMsg({ t: 'Calendar saved. Lessons and bell schedules are updated.' + tooEarlyNotice(r.data.tooEarly) }); router.refresh() }
-    else { setPreview(null); setMsg({ t: r.error, err: true }) }
-  })
-
-  const grid = monthGrid(ym.y, ym.m)
+  const goto = (d: string) => setYm({ y: Number(d.slice(0, 4)), m: Number(d.slice(5, 7)) })
   const move = (n: number) => { const m = ym.m + n; setYm(m < 1 ? { y: ym.y - 1, m: 12 } : m > 12 ? { y: ym.y + 1, m: 1 } : { y: ym.y, m }) }
-  const term = (d: string) => [...data.quarters.filter(q => d >= q.start && d <= q.end).map(q => q.name), ...sems.filter(s => !s.remove && d >= s.start && d <= s.end).map(s => s.name)]
-  const p = preview as null | { summary: { added: number; changed: number; removed: number; warnings: string[] }; pacing: { quarterId: string; name: string; daysBefore: number; daysAfter: number; classes: { name: string; grade: string; overflow: number; changes: { label: string; before: string | null; after: string | null }[] }[] }[]; bell: { day: string; kind: string; classes: { name: string; effect: string; warning: string | null }[] }[]; semesters: number }
+  const onKey = (e: React.KeyboardEvent, d: string) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const to = addDays(d, step); goto(to)
+    requestAnimationFrame(() => requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>(`[data-day="${to}"]`)?.focus()))
+  }
+  const changes = (kind: ExceptionKind | null, over: { note?: string; scope?: DayScope; customType?: string | null } = {}) => ({ changes: sel.map(d => ({ day: d, kind, ...(kind ? { label: over.note ?? note, customType: over.customType ?? null } : {}), ...(over.scope ?? scope) })) })
+  const choose = (c: Choice, over: { note?: string; scope?: DayScope; reason?: ExceptionKind } = {}) => {
+    setChoice(c)
+    plan.preview(changes(c === 'off' ? over.reason ?? reason : CHOICES.find(x => x.id === c)!.kind, over))
+  }
+  const chooseScope = (s: DayScope) => { setScope(s); if (choice && choice !== 'more') choose(choice, { scope: s }); else { setChoice(null); plan.clear() } }
+  const chooseOther = (v: string) => { setOther(v); if (!v) { reset(); return } setChoice('more'); plan.preview(v === 'wednesday' ? changes('wednesday') : changes('custom', { customType: v })) }
 
+  const scopeName = scope.classroomId ? data.classes.find(c => c.id === scope.classroomId)?.name ?? 'One class' : scope.grade ? `${scope.grade} grade` : 'All grades'
+  const chosen = choice === 'more' ? (other === 'wednesday' ? 'Wednesday late start' : `“${other}” bell times`) : CHOICES.find(c => c.id === choice)?.title
+  const what = sel.length === 1 ? dayText(sel[0]) : `${sel.length} days`
+  const now = sel.length === 1 ? day(sel[0]) : []
+  const current = sel.length ? [...new Set(sel.map(d => { const e = exceptionFor(data.exceptions, d, scope.classroomId ? data.classes.find(c => c.id === scope.classroomId)!.campaign_grade : scope.grade ?? '', scope.classroomId); return e && scopeKey(e) === scopeKey(scope) ? stateOf(e) : 'automatic' }))] : []
+  const isNow = (c: Choice) => current.length === 1 && current[0] === c
+  const upcoming = data.exceptions.filter(e => e.day >= data.today), earlier = data.exceptions.length - upcoming.length
+  const nameOf = (s: DayScope) => s.classroomId ? data.classes.find(c => c.id === s.classroomId)?.name ?? 'One class' : s.grade ? `${s.grade} grade` : 'All grades'
+  const edit = (e: CalendarException) => { reset(); setSel([e.day]); setAnchor(e.day); setSeveral(false); setNote(e.label); if (isClosure(e.kind)) setReason(e.kind); setScope(e.classroomId ? { classroomId: e.classroomId } : e.grade ? { grade: e.grade } : {}); goto(e.day); panel.current?.scrollIntoView({ block: 'nearest' }) }
+
+  const weeks = monthGrid(ym.y, ym.m), firstDay = weeks.flat().find(Boolean)!, focusDay = sel.find(d => d.slice(0, 7) === firstDay.slice(0, 7)) ?? (data.today.slice(0, 7) === firstDay.slice(0, 7) ? data.today : firstDay)
   return (
-    <div className="cal-layout">
-      {msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`} role={msg.err ? 'alert' : 'status'}>{msg.t}</p>}
-      <section className="panel stack cal-month" aria-labelledby="cal-m">
-        <div className="row cal-nav">
-          <button type="button" className="btn sm ghost" onClick={() => move(-1)} aria-label="Previous month">‹ Previous</button>
-          <h2 id="cal-m">{MONTHS[ym.m - 1]} {ym.y}</h2>
-          <button type="button" className="btn sm ghost" onClick={() => move(1)} aria-label="Next month">Next ›</button>
-          <button type="button" className="btn sm ghost" onClick={() => setYm({ y: Number(data.today.slice(0, 4)), m: Number(data.today.slice(5, 7)) })}>Today</button>
+    <div className="ac">
+      <section className="panel ac-month" aria-labelledby="ac-m">
+        <div className="ac-nav">
+          <h2 id="ac-m" aria-live="polite">{MONTHS[ym.m - 1]} {ym.y}</h2>
+          <button type="button" className="btn ghost" onClick={() => goto(data.today)}>Today</button>
+          <button type="button" className="btn ghost ac-arrow" onClick={() => move(-1)} aria-label="Previous month">‹</button>
+          <button type="button" className="btn ghost ac-arrow" onClick={() => move(1)} aria-label="Next month">›</button>
         </div>
-        <p className="small muted">Tap days to select them. Shift-tap selects every weekday between two days. Past days and weekends cannot be selected.</p>
-        <table className="cal-grid" role="grid" aria-labelledby="cal-m">
-          <thead><tr>{WEEK.map(w => <th key={w} scope="col">{w}</th>)}</tr></thead>
-          <tbody>{grid.map((w, i) => <tr key={i}>{w.map((d, j) => {
+        <table className="ac-grid" ref={grid} aria-labelledby="ac-m">
+          <thead><tr>{WEEKDAYS.map(w => <th key={w} scope="col"><abbr title={w}>{w.slice(0, 3)}</abbr></th>)}</tr></thead>
+          <tbody>{weeks.map((w, i) => <tr key={i}>{w.map((d, j) => {
             if (!d) return <td key={j} />
-            const e = shown.get(d), ch = changes.has(d), off = !e && legacyOff.has(d)
-            const status = isWeekend(d) ? 'weekend' : e ? (isClosure(e.kind) ? 'closure' : 'modified') : off ? 'closure' : 'school'
-            const t = term(d)
-            const desc = `${long(d)}: ${isWeekend(d) ? 'Weekend' : e ? KIND_LABEL[e.kind] + (e.label ? ` — ${e.label}` : '') : off ? 'Day off (quarter setup)' : 'School day'}${ch ? ' (unsaved)' : ''}${t.length ? ` · ${t.join(', ')}` : ''}`
-            return <td key={j}><button type="button" className={`cal-day ${status}${sel.includes(d) ? ' sel' : ''}${ch ? ' changed' : ''}${d === data.today ? ' today' : ''}${d < data.today ? ' past' : ''}${t.length ? '' : ' outside'}`}
-              aria-pressed={sel.includes(d)} aria-label={desc} title={desc} disabled={!editable(d)} onClick={ev => pick(d, ev.shiftKey)}>
-              <span className="cal-num">{Number(d.slice(8))}</span>
-              {e && <span className="cal-tag">{KIND_TAG[e.kind]}</span>}
-              {off && <span className="cal-tag">Off</span>}
+            const states = day(d), weekend = isWeekend(d), bounds = marks.get(d) ?? []
+            const byGrade = grades.map(g => ({ g, on: [...new Set(states.filter(s => s.grade === g).map(s => s.state))] }))
+            const one = new Set(states.map(s => s.state)).size === 1 ? states[0]?.state : null
+            const parts = one ? [] : byGrade.flatMap(x => x.on.length === 1 ? (x.on[0] === 'automatic' || x.on[0] === 'late-start' ? [] : [{ key: x.g, state: x.on[0], text: `${x.g.slice(0, 1)} · ${STATE_TAG[x.on[0]]}` }]) : [{ key: x.g, state: 'custom' as DayState, text: `${x.g.slice(0, 1)} · by class` }])
+            const words = weekend ? 'Weekend, off' : one ? STATE_LABEL[one] : states.map(s => `${s.name}: ${STATE_LABEL[s.state]}`).join('; ') || 'School day'
+            const notes = [...new Set(states.map(s => s.note).filter(Boolean))]
+            return <td key={j}><button type="button" data-day={d} tabIndex={d === focusDay ? 0 : -1} aria-disabled={weekend || undefined}
+              className={`ac-day is-${weekend ? 'weekend' : one ?? 'mixed'}${sel.includes(d) ? ' sel' : ''}${d === data.today ? ' today' : ''}${d < data.today ? ' past' : ''}`}
+              aria-pressed={sel.includes(d)} aria-current={d === data.today ? 'date' : undefined}
+              aria-label={`${longDay(d)}: ${words}${notes.length ? `. ${notes.join(', ')}` : ''}${bounds.length ? `. ${bounds.join(', ')}` : ''}`}
+              onClick={e => pick(d, e.shiftKey)} onKeyDown={e => onKey(e, d)}>
+              <span className="ac-num">{Number(d.slice(8))}{d === data.today && <span className="ac-today">Today</span>}</span>
+              {!weekend && one && STATE_TAG[one] && <span className={`ac-tag t-${one}`}>{STATE_TAG[one]}</span>}
+              {!weekend && parts.map(x => <span key={x.key} className={`ac-tag t-${x.state}`}>{x.text}</span>)}
+              {bounds.map(b => <span key={b} className="ac-bound">{b.replace('Quarter ', 'Q')}</span>)}
             </button></td>
           })}</tr>)}</tbody>
         </table>
-        <ul className="cal-legend" aria-label="Legend">
-          <li><span className="cal-swatch school" /> School day</li><li><span className="cal-swatch closure" /> No school (lessons move)</li>
-          <li><span className="cal-swatch modified" /> Modified schedule (lessons stay)</li><li><span className="cal-swatch weekend" /> Weekend</li><li><span className="cal-swatch changed" /> Unsaved change</li>
+        <ul className="ac-legend" aria-label="What the labels mean">
+          <li><span className="ac-tag t-off">Off</span> no class</li><li><span className="ac-tag t-delay">2-hr delay</span> delay bell times</li>
+          <li><span className="ac-tag t-normal">Normal</span> standard times, set by you</li><li><span className="ac-tag t-late-start">Late start</span> automatic on Wednesdays</li>
+          <li><span className="ac-bound">Q3 starts</span> quarter dates</li>
         </ul>
       </section>
 
-      <section className="panel stack" aria-labelledby="cal-mark">
-        <h2 id="cal-mark">Mark selected days {sel.length ? `(${sel.length})` : ''}</h2>
-        <fieldset className="row cal-range"><legend className="small">Or select a range</legend>
-          <label>From<input type="date" value={range.from} min={data.today} onChange={e => setRange({ ...range, from: e.target.value })} /></label>
-          <label>To<input type="date" value={range.to} min={data.today} onChange={e => setRange({ ...range, to: e.target.value })} /></label>
-          <button type="button" className="btn sm" disabled={!validDay(range.from) || !validDay(range.to)} onClick={() => { try { setSel([...new Set([...sel, ...datesInRange(range.from, range.to, true).filter(editable)])]) } catch (e) { setMsg({ t: (e as Error).message, err: true }) } }}>Select weekdays</button>
-        </fieldset>
-        <label>Day type<select value={kind} onChange={e => setKind(e.target.value as ExceptionKind)}>
-          <optgroup label="No school (lessons move to the next school day)">{CLOSURE_KINDS.map(k => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</optgroup>
-          <optgroup label="School with a different schedule (lessons stay)">{MODIFIED_KINDS.map(k => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</optgroup>
-        </select></label>
-        {kind === 'custom' && <label>Bell schedule<select value={customType} onChange={e => setCustomType(e.target.value)}>
-          <option value="">Choose…</option>{customTypes.map(t => <option key={t}>{t}</option>)}
-        </select>{!customTypes.length && <span className="small muted">No custom bell schedules yet. Add one in Bell Work → Schedule, or use Wednesday / Two-hour delay.</span>}</label>}
-        <label>Note (optional)<input value={label} maxLength={80} placeholder="e.g. Winter Break, Snow day" onChange={e => setLabel(e.target.value)} /></label>
-        <div className="row wrap">
-          <button type="button" className="btn primary" disabled={!sel.length} onClick={() => stage(false)}>Mark {sel.length || ''} day{sel.length === 1 ? '' : 's'}</button>
-          <button type="button" className="btn ghost" disabled={!sel.length} onClick={() => stage(true)}>Remove exception</button>
-          <button type="button" className="btn ghost" disabled={!sel.length} onClick={() => setSel([])}>Clear selection</button>
+      <section className="panel ac-panel" ref={panel} aria-labelledby="ac-day">
+        <h2 id="ac-day">{!sel.length ? 'Choose a day' : sel.length === 1 ? longDay(sel[0]) : `${sel.length} days selected`}</h2>
+        {!sel.length && <p className="muted">Select a date to turn it off, set a two-hour delay, or return it to the weekly schedule.</p>}
+        {sel.length > 1 && <p className="muted">{dayText(sel[0])} to {dayText(sel[sel.length - 1])}. Weekends are left out.</p>}
+        {now.length > 0 && <ul className="ac-now" aria-label="This day now">{[...new Map(now.map(s => [s.state + s.source + s.note, now.filter(x => x.state === s.state && x.source === s.source && x.note === s.note)])).values()].map(g => <li key={g[0].id}>
+          <span className={`ac-tag t-${g[0].state}`}>{STATE_TAG[g[0].state] || 'Normal'}</span>
+          <span>{g.length === now.length ? 'All classes' : g.map(ofClass).join(', ')}: {STATE_LABEL[g[0].state]}{g[0].note ? ` · ${g[0].note}` : ''}
+            {g[0].source === 'bell-work' && <em> · set on the Bell Work page</em>}{g[0].source === 'quarter' && <em> · from the lesson plan dates</em>}{g[0].source === 'season' && <em> · holiday in Season Control</em>}</span></li>)}</ul>}
+        {past && sel.length > 0 && <p className="notice">This day is in the past. It is teaching history and cannot be changed.</p>}
+
+        <div className="ac-seg" role="group" aria-label="Who this is for">
+          <button type="button" aria-pressed={!scopeKey(scope)} onClick={() => chooseScope({})}>All grades</button>
+          {grades.map(g => <button key={g} type="button" aria-pressed={scope.grade === g} disabled={!data.scopes} onClick={() => chooseScope({ grade: g })}>{g}</button>)}
         </div>
-        {changes.size > 0 && <div className="stack"><h3>Unsaved changes</h3><ul className="list cal-changes">{[...changes.values()].sort((a, b) => a.day.localeCompare(b.day)).map(c =>
-          <li key={c.day}><span>{short(c.day)}: {c.kind ? KIND_LABEL[c.kind] + (c.label ? ` — ${c.label}` : '') : <em>remove {live.get(c.day) ? KIND_LABEL[live.get(c.day)!.kind] : 'exception'}</em>}</span>
-            <button type="button" className="btn xs ghost" onClick={() => undo(c.day)} aria-label={`Undo change on ${long(c.day)}`}>Undo</button></li>)}</ul></div>}
-      </section>
+        {data.scopes ? <label className="ac-one">One class only
+          <select value={scope.classroomId ?? ''} onChange={e => chooseScope(e.target.value ? { classroomId: e.target.value } : {})}><option value="">No, use the choice above</option>
+            {data.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          : <p className="small muted">Normal days and days for one grade or class need database migration 103 (pending review).</p>}
+        {scope.classroomId && <p className="small muted">Only {scopeName} changes. The other {data.classes.find(c => c.id === scope.classroomId)?.campaign_grade} grade classes keep their day and their lesson dates.</p>}
 
-      <section className="panel stack" aria-labelledby="cal-terms">
-        <h2 id="cal-terms">Semesters and quarters</h2>
-        <table className="cal-terms"><thead><tr><th>Name</th><th>Starts</th><th>Ends</th><th /></tr></thead><tbody>
-          {sems.map((s, i) => s.remove ? null : <tr key={s.id ?? `new${i}`}>
-            <td><input aria-label="Semester name" value={s.name} maxLength={60} onChange={e => { setSems(sems.map((x, n) => n === i ? { ...x, name: e.target.value } : x)); stale() }} /></td>
-            <td><input type="date" aria-label={`${s.name || 'Semester'} start`} value={s.start} onChange={e => { setSems(sems.map((x, n) => n === i ? { ...x, start: e.target.value } : x)); stale() }} /></td>
-            <td><input type="date" aria-label={`${s.name || 'Semester'} end`} value={s.end} onChange={e => { setSems(sems.map((x, n) => n === i ? { ...x, end: e.target.value } : x)); stale() }} /></td>
-            <td><button type="button" className="btn xs ghost" onClick={() => { setSems(s.id ? sems.map((x, n) => n === i ? { ...x, remove: true } : x) : sems.filter((_, n) => n !== i)); stale() }}>Remove</button></td>
-          </tr>)}
-          {quarters.map((q, i) => { const o = data.quarters[i], past = o.end < data.today; return <tr key={q.id}>
-            <td>{o.name} <span className="chip">quarter{o.plans ? ` · ${o.plans} class plan${o.plans === 1 ? '' : 's'}` : ''}</span></td>
-            <td><input type="date" aria-label={`${o.name} start`} value={q.start} disabled={past || o.start < data.today} onChange={e => { setQuarters(quarters.map((x, n) => n === i ? { ...x, start: e.target.value } : x)); stale() }} /></td>
-            <td><input type="date" aria-label={`${o.name} end`} value={q.end} disabled={past} onChange={e => { setQuarters(quarters.map((x, n) => n === i ? { ...x, end: e.target.value } : x)); stale() }} /></td>
-            <td>{past && <span className="chip">archived</span>}</td></tr> })}
-        </tbody></table>
-        {!data.quarters.length && <p className="small muted">No curriculum quarter yet. Import your curriculum to plan lessons by date; exceptions still update bell schedules.</p>}
-        <div><button type="button" className="btn sm ghost" disabled={sems.filter(s => !s.remove).length >= 6} onClick={() => { setSems([...sems, { id: null, name: sems.length ? 'Spring Semester' : 'Fall Semester', start: '', end: '' }]); stale() }}>Add a semester</button></div>
-      </section>
-
-      <section className="panel stack cal-preview" aria-labelledby="cal-pv">
-        <h2 id="cal-pv">Preview and save</h2>
-        <div className="row wrap">
-          <button type="button" className="btn" disabled={!dirty || pending} onClick={runPreview}>{pending && !p ? 'Working…' : 'Preview changes'}</button>
-          <button type="button" className="btn primary" disabled={!p || pending} onClick={save}>Save calendar</button>
-          {dirty && <button type="button" className="btn ghost" disabled={pending} onClick={() => { setChanges(new Map()); setSems(data.semesters.map(s => ({ ...s }))); setQuarters(data.quarters.map(q => ({ id: q.id, start: q.start, end: q.end }))); stale() }}>Discard changes</button>}
+        <div className="ac-choices" role="group" aria-label={`Schedule for ${what}`}>
+          {CHOICES.map(c => <button key={c.id} type="button" className={`ac-choice c-${c.id}`} aria-pressed={choice === c.id} disabled={!usable || (c.id === 'normal' && !data.scopes)} onClick={() => choose(c.id)}>
+            <span className="ac-choice-t">{c.title}{isNow(c.id) && <span className="ac-is">Now</span>}</span><span className="ac-choice-x">{c.text}</span></button>)}
         </div>
-        {!dirty && <p className="small muted">Mark days or change dates, then preview. Nothing is saved until you choose Save calendar.</p>}
-        {p && <div className="stack" aria-live="polite">
-          <p><strong>{p.summary.added}</strong> new, <strong>{p.summary.changed}</strong> changed, <strong>{p.summary.removed}</strong> removed exception{p.summary.removed === 1 ? '' : 's'}{p.semesters ? `; ${p.semesters} semester change${p.semesters === 1 ? '' : 's'}` : ''}.</p>
-          {p.summary.warnings.map(w => <p key={w} className="notice warn">{w}</p>)}
-          {p.pacing.map(q => <div key={q.quarterId} className="stack">
-            <h3>{q.name}: {q.daysBefore} → {q.daysAfter} instructional days</h3>
-            {q.classes.map(c => <details key={c.name} open={c.changes.length > 0 && c.changes.length <= 12}>
-              <summary>{c.name}: {c.changes.length ? `${c.changes.length} lesson${c.changes.length === 1 ? '' : 's'} move` : 'no lessons move'}{c.overflow ? ` · ${c.overflow} lesson${c.overflow === 1 ? '' : 's'} no longer fit before the quarter ends` : ''}</summary>
-              {c.changes.length > 0 && <table className="cal-moves"><thead><tr><th>Lesson</th><th>From</th><th>To</th></tr></thead><tbody>
-                {c.changes.map((m, i) => <tr key={i}><td>{m.label}</td><td>{short(m.before)}</td><td>{short(m.after)}</td></tr>)}</tbody></table>}
-            </details>)}
-          </div>)}
-          {p.bell.length > 0 && <details><summary>Bell schedules on {p.bell.length} day{p.bell.length === 1 ? '' : 's'}</summary>
-            <ul className="list">{p.bell.map(b => <li key={b.day}><strong>{short(b.day)}</strong> · {b.kind}: {b.classes.map(c => `${c.name}: ${c.effect}`).join('; ') || 'no classes'}</li>)}</ul></details>}
-        </div>}
+        <details className="ac-more"><summary>Note, reason and other schedules</summary><div className="stack">
+          <label>Note (optional)<input value={note} maxLength={80} placeholder="Snow day, ILEARN, Spring Break" onChange={e => setNote(e.target.value)} onBlur={() => { if (choice && choice !== 'more' && plan.plan) choose(choice) }} /></label>
+          <label>Reason for a day off<select value={reason} onChange={e => { const r = e.target.value as ExceptionKind; setReason(r); if (choice === 'off') choose('off', { reason: r }) }}>
+            {[...CLOSURE_KINDS].reverse().map(k => <option key={k} value={k}>{k === 'non-instructional' ? 'No reason given' : KIND_LABEL[k]}</option>)}</select></label>
+          <label>Another bell schedule<select value={other} disabled={!usable} onChange={e => chooseOther(e.target.value)}><option value="">None</option><option value="wednesday">Wednesday late start</option>
+            {customTypes.map(t => <option key={t} value={t}>{t}</option>)}</select>{!customTypes.length && <span className="small muted">Your own bell schedules, added on the Bell Work page, appear here.</span>}</label>
+        </div></details>
+        <details className="ac-more"><summary>Select several days</summary><div className="stack">
+          <label className="ac-check"><input type="checkbox" checked={several} onChange={e => { setSeveral(e.target.checked); reset() }} /> Tap days in the month to add or remove them</label>
+          <div className="ac-range"><label>From<input type="date" value={range.from} min={data.today} onChange={e => setRange({ ...range, from: e.target.value })} /></label>
+            <label>To<input type="date" value={range.to} min={data.today} onChange={e => setRange({ ...range, to: e.target.value })} /></label>
+            <button type="button" className="btn" disabled={!validDay(range.from) || !validDay(range.to)} onClick={() => { try { const r = datesInRange(range.from, range.to, true).filter(d => d >= data.today); reset(); setSel(r); setAnchor(r[0] ?? null); if (r[0]) goto(r[0]) } catch (e) { plan.setMsg({ t: (e as Error).message, err: true }) } }}>Select these days</button></div>
+          <p className="small muted">With a keyboard: click the first day, hold Shift and click the last day.</p>
+        </div></details>
+
+        <div className="ac-result" aria-live="polite">
+          {plan.msg && <p className={`notice ${plan.msg.err ? 'err' : 'ok'}`} role={plan.msg.err ? 'alert' : 'status'}>{plan.msg.t}</p>}
+          {plan.busy && !plan.plan && <p className="muted">Checking lessons and Bell Work…</p>}
+          {choice && plan.plan && <>
+            <h3>{chosen} · {scopeName} · {what}</h3>
+            <Effects plan={plan.plan} />
+            <div className="row"><button type="button" className="btn primary" disabled={plan.busy} onClick={() => plan.save(`Saved: ${chosen} for ${scopeName}, ${what}.`, () => { setChoice(null); setNote(''); setOther('') })}>{plan.busy ? 'Saving…' : 'Save this change'}</button>
+              <button type="button" className="btn ghost" disabled={plan.busy} onClick={reset}>Cancel</button></div></>}
+        </div>
       </section>
 
-      <section className="panel stack" aria-labelledby="cal-list">
-        <h2 id="cal-list">Exceptions ({data.exceptions.length})</h2>
-        {data.exceptions.length ? <ul className="list cal-exc">{data.exceptions.map(e => <li key={e.day} className={isClosure(e.kind) ? 'closure' : 'modified'}>
-          <span><strong>{short(e.day)}</strong> · {KIND_LABEL[e.kind]}{e.customType ? ` (${e.customType})` : ''}{e.label ? ` — ${e.label}` : ''}</span>
-          {e.day >= data.today && <span className="row"><button type="button" className="btn xs ghost" onClick={() => edit(e)}>Edit</button>
-            <button type="button" className="btn xs ghost" onClick={() => { setChanges(new Map(changes).set(e.day, { day: e.day, kind: null })); stale() }}>Remove</button></span>}
-        </li>)}</ul> : <p className="muted">No exceptions yet. No district calendar is preloaded: add your school&apos;s holidays and breaks here.</p>}
-        {data.history.length > 0 && <details><summary>History ({data.history.length} earlier version{data.history.length === 1 ? '' : 's'})</summary>
-          <ul className="list small">{data.history.map((h, i) => <li key={i}>{short(h.day)} · {KIND_LABEL[h.kind as ExceptionKind] ?? h.kind}{h.label ? ` — ${h.label}` : ''} <span className="muted">(changed {h.removed_at.slice(0, 10)})</span></li>)}</ul></details>}
+      <SchoolYears data={data} />
+
+      <section className="panel ac-list" aria-labelledby="ac-l">
+        <h2 id="ac-l">Changed days</h2>
+        {upcoming.length ? <ul>{upcoming.map(e => <li key={e.day + scopeKey(e)}>
+          <span className={`ac-tag t-${stateOf(e)}`}>{STATE_TAG[stateOf(e)]}</span>
+          <span className="ac-list-t"><strong>{dayText(e.day)}</strong> · {nameOf(e)}{e.customType ? ` · ${e.customType}` : ''}{isClosure(e.kind) && e.kind !== 'non-instructional' ? ` · ${KIND_LABEL[e.kind]}` : ''}{e.label ? ` · ${e.label}` : ''}</span>
+          <button type="button" className="btn ghost" onClick={() => edit(e)} aria-label={`Change ${dayText(e.day)}, ${nameOf(e)}`}>Change</button></li>)}</ul>
+          : <p className="muted">Every school day follows the weekly schedule. Add your school’s holidays and breaks when you have the dates.</p>}
+        {(data.history.length > 0 || earlier > 0) && <details className="ac-more"><summary>Earlier changes ({data.history.length + earlier})</summary><ul>
+          {data.exceptions.filter(e => e.day < data.today).map(e => <li key={'p' + e.day + scopeKey(e)}><span className="ac-list-t">{dayText(e.day)} · {nameOf(e)} · {STATE_LABEL[stateOf(e)]}{e.label ? ` · ${e.label}` : ''}</span></li>)}
+          {data.history.map((h, i) => <li key={i}><span className="ac-list-t muted">{dayText(h.day)} · {nameOf({ grade: h.grade ?? undefined, classroomId: h.classroom_id ?? undefined })} · {KIND_LABEL[h.kind as ExceptionKind] ?? h.kind}{h.label ? ` · ${h.label}` : ''} · replaced or removed {h.removed_at.slice(0, 10)}</span></li>)}</ul></details>}
+        <Semesters data={data} />
       </section>
     </div>
   )

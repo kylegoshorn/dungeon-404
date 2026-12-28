@@ -7,14 +7,14 @@ import { GameError } from '@/lib/game/engine'
 import { planAcademicCalendar, type CalendarInput } from '@/lib/calendar/academic'
 
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
-const KNOWN = /^(Past|Every|Choose|Keep|Enter|Name|Too many|The |Quarter|Semester|A published|Existing Bell Work|Archived|Set up|Class plans|\d{4}-\d{2}-\d{2} )/
+const KNOWN = /^(Past|Every|Choose|Keep|Enter|Name|Too many|The |Quarter|Semester|“|School years|A published|Existing Bell Work|Archived|Set up|Class plans|A quarter plan|\d(th|rd) grade plans|\d{4}-\d{2}-\d{2} )/
 
 async function plan(input: CalendarInput, apply: boolean, token?: string): Promise<Result<Awaited<ReturnType<typeof planAcademicCalendar>>>> {
   try {
     const user = await assertRole('teacher', 'admin')
     if (await rateLimited(`calendar:${user.id}`, 40, 1)) return { ok: false, error: 'Too many calendar changes in one minute.' }
     const data = await (await getDb()).tx(q => planAcademicCalendar(q, user, input, apply, token))
-    if (apply) for (const p of ['/teacher/calendar', '/teacher/pacing', '/teacher/display', '/teacher/bell-work', '/teacher/curriculum/quarter-setup', '/teacher']) revalidatePath(p)
+    if (apply) for (const p of ['/teacher/calendar', '/teacher/pacing', '/teacher/display', '/teacher/bell-work', '/teacher/curriculum/quarter-setup', '/teacher/curriculum/dashboard', '/teacher']) revalidatePath(p)
     return { ok: true, data }
   } catch (e) {
     if (e instanceof GameError) return { ok: false, error: e.message }

@@ -10,7 +10,10 @@ import { instructionalDates } from './workbook.ts'
 import { toEntry } from './pacing.ts'
 import { previewQuarterCalendar } from './quarter-calendar-model.ts'
 
-const input=z.object({id:z.uuid(),start:z.iso.date(),end:z.iso.date(),daysOff:z.array(z.iso.date()).max(120),apply:z.boolean(),token:z.string().optional()}).strict()
+const input=z.object({id:z.uuid(),start:z.iso.date(),end:z.iso.date(),daysOff:z.array(z.iso.date()).max(120),apply:z.boolean(),token:z.string().optional(),
+ // Academic Calendar only: the new days off of single class plans (a grade that is off while the others have school), and
+ // moving plans that already differed one by one instead of refusing (see below).
+ classDaysOff:z.record(z.uuid(),z.array(z.iso.date()).max(400)).optional(),separately:z.boolean().optional()}).strict()
 
 /** Existing imported quarter only. Preview before writing; one transaction, scoped to the owner. */
 export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown){
@@ -35,9 +38,11 @@ export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown)
  const results=[]
  for(const plan of plans){
   const [cal]=seasonCalendar?await q.query("select sc.config from season_calendars sc join seasons s on s.id=sc.season_id where s.status='active' and sc.grade=$1",[plan.grade]):[]
-  const other=[...(plan.extra_days_off??[]),...(cal?.config?.holidays??[])]
-  const oldDates=instructionalDates(quarter.start,quarter.end,[...oldOff,...other])
-  const newDates=instructionalDates(p.start,p.end,[...daysOff,...other])
+  const season=(cal?.config?.holidays??[]) as string[],oldExtra=(plan.extra_days_off??[]) as string[]
+  const extra=p.classDaysOff?.[plan.id]?[...new Set(p.classDaysOff[plan.id])].sort():null
+  if(extra&&JSON.stringify(oldExtra.filter(d=>d<today).sort())!==JSON.stringify(extra.filter(d=>d<today)))throw Error('Past excluded dates cannot be changed.')
+  const oldDates=instructionalDates(quarter.start,quarter.end,[...oldOff,...oldExtra,...season])
+  const newDates=instructionalDates(p.start,p.end,[...daysOff,...(extra??oldExtra),...season])
   const entries=(await q.query("select *,planned_date::text as planned_date,completed_on::text as completed_on from pacing_entries where classroom_id=$1 order by position",[plan.id])).map(toEntry)
   const preview=previewQuarterCalendar(entries,oldDates,newDates,today)
   if(bell?.ok&&preview.removed.length){
@@ -45,19 +50,29 @@ export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown)
    if(hit)throw Error('Existing Bell Work on '+hit.day+' prevents removing that date.')
   }
   const changes=preview.changes
+  const shape=JSON.stringify(entries.map(e=>[e.itemId,e.kind,e.origin,e.position,e.label,e.plannedDate,e.status==='skipped']))
   const signature=JSON.stringify(entries.map(e=>[e.itemId,e.kind,e.origin,e.position,e.label,changes.find(ch=>ch.id===e.id)?.after??(changes.some(ch=>ch.id===e.id)?null:e.plannedDate),e.status==='skipped']))
-  results.push({id:String(plan.id),name:String(plan.name),grade:String(plan.grade),version:Number(plan.version),changes,overflow:preview.overflow,capacity:newDates.length,signature})
+  results.push({id:String(plan.id),name:String(plan.name),grade:String(plan.grade),version:Number(plan.version),changes,overflow:preview.overflow,capacity:newDates.length,signature,shape,extra})
  }
- for(const grade of new Set(results.map(r=>r.grade)))if(new Set(results.filter(r=>r.grade===grade).map(r=>r.signature)).size>1)throw Error(grade+' grade plans would differ. Reconcile the grade before changing its quarter calendar.')
+ // Class plans that match must still match afterwards. Plans that already differ (one period has its own makeup day, for
+ // example) are refused by Quarter Setup as before; from the Academic Calendar each moves on its own, because a snow day
+ // must not wait until they are reconciled. The caller is told which grades these are.
+ const differing:string[]=[]
+ for(const grade of new Set(results.map(r=>r.grade))){
+  const own=results.filter(r=>r.grade===grade)
+  if(new Set(own.map(r=>r.signature)).size<2)continue
+  if(p.separately&&new Set(own.map(r=>r.shape)).size>1){differing.push(grade);continue}
+  throw Error(grade+' grade plans would differ. Reconcile the grade before changing its quarter calendar.')
+ }
  const token=createHash('sha256').update(JSON.stringify([p.id,quarter.start,quarter.end,oldOff,p.start,p.end,daysOff,results])).digest('hex')
  if(p.apply){
   if(p.token!==token)throw Error('The calendar or pacing plan changed. Preview again before saving.')
   await q.query('update curriculum_quarters set starts_on=$2,ends_on=$3,days_off=$4::jsonb,updated_at=now() where id=$1',[p.id,p.start,p.end,JSON.stringify(daysOff)])
   for(const r of results){
    for(const ch of r.changes)await q.query('update pacing_entries set planned_date=$2,updated_at=now() where id=$1 and classroom_id=$3',[ch.id,ch.after,r.id])
-   await q.query('update pacing_plans set version=version+1,updated_at=now() where classroom_id=$1',[r.id])
+   await q.query('update pacing_plans set version=version+1,extra_days_off=coalesce($2::jsonb,extra_days_off),updated_at=now() where classroom_id=$1',[r.id,r.extra?JSON.stringify(r.extra):null])
   }
   await audit(q,u.id,'curriculum.quarter-calendar','curriculum-quarter',p.id,{start:p.start,end:p.end,daysOff,periods:results.length})
  }
- return {token,days:instructionalDates(p.start,p.end,daysOff).length,results:results.map(({signature,...r})=>r)}
+ return {token,days:instructionalDates(p.start,p.end,daysOff).length,differing,results:results.map(({signature,shape,extra,...r})=>r)}
 }
