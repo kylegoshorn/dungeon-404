@@ -93,6 +93,24 @@ const opSchema = z.discriminatedUnion('op', [
 ])
 export type PacingOpInput = z.input<typeof opSchema>
 
+/** Save a changed plan of one class (its lock is held by the caller). Completed, skipped and prepared entries are history and refuse any change. */
+export async function writePlan(q: Queryable, user: SessionUser, classroomId: string, before: Entry[], after: Entry[], completing?: string) {
+  const old = new Map(before.map(e => [e.id, e]))
+  for (const e of after) {
+    const was = old.get(e.id)
+    if (!was) {
+      await q.query(`insert into pacing_entries(id, classroom_id, item_id, kind, origin, label, position, planned_date, same_day) values ($1,$2,$3,$4,$5,$6,$7,$8,false)`,
+        [e.id, classroomId, e.itemId, e.kind, e.origin, e.label, e.position, e.plannedDate])
+      continue
+    }
+    if (frozen(was) && (was.plannedDate !== e.plannedDate || (was.status !== e.status && !(was.id === completing && was.status === 'planned' && e.status === 'completed')))) throw Error('A completed, skipped or published entry cannot change.')
+    if (was.position !== e.position || was.plannedDate !== e.plannedDate || was.status !== e.status || was.kind !== e.kind || was.label !== e.label || was.sameDay !== e.sameDay)
+      await q.query(`update pacing_entries set position=$2, planned_date=$3, status=$4, kind=$5, label=$6, same_day=$7, completed_on=$8,
+          completed_by=case when $4='completed' and status<>'completed' then $9::uuid else completed_by end, updated_at=now() where id=$1`,
+        [e.id, e.position, e.plannedDate, e.status, e.kind, e.label, e.sameDay, e.completedOn, user.id])
+  }
+}
+
 /** Preview (apply=false) or apply a pacing change. Applying needs the plan version the preview was made from. */
 export async function pacingOp(q: Queryable, user: SessionUser, classroomId: string, raw: PacingOpInput, opts: { apply: boolean; version?: number; confirm?: boolean; today?: string }) {
   staffOnly(user)
@@ -116,20 +134,7 @@ export async function pacingOp(q: Queryable, user: SessionUser, classroomId: str
   if (!opts.apply) return { preview, version: plan.version as number }
   if (opts.version !== plan.version) throw Error('The plan changed since this preview. Preview again before applying.')
   if (input.op === 'skip' && !opts.confirm) throw Error('Confirm the skip. A skipped lesson stays in the history but is not taught.')
-  const old = new Map(before.map(e => [e.id, e]))
-  for (const e of preview.entries) {
-    const was = old.get(e.id)
-    if (!was) {
-      await q.query(`insert into pacing_entries(id, classroom_id, item_id, kind, origin, label, position, planned_date, same_day) values ($1,$2,$3,$4,$5,$6,$7,$8,false)`,
-        [e.id, classroomId, e.itemId, e.kind, e.origin, e.label, e.position, e.plannedDate])
-      continue
-    }
-    if (frozen(was) && (was.plannedDate !== e.plannedDate || (was.status !== e.status && !(input.op === 'complete' && was.id === input.id && was.status === 'planned' && e.status === 'completed')))) throw Error('A completed, skipped or published entry cannot change.')
-    if (was.position !== e.position || was.plannedDate !== e.plannedDate || was.status !== e.status || was.kind !== e.kind || was.label !== e.label || was.sameDay !== e.sameDay)
-      await q.query(`update pacing_entries set position=$2, planned_date=$3, status=$4, kind=$5, label=$6, same_day=$7, completed_on=$8,
-          completed_by=case when $4='completed' and status<>'completed' then $9::uuid else completed_by end, updated_at=now() where id=$1`,
-        [e.id, e.position, e.plannedDate, e.status, e.kind, e.label, e.sameDay, e.completedOn, user.id])
-  }
+  await writePlan(q, user, classroomId, before, preview.entries, input.op === 'complete' ? input.id : undefined)
   if (input.op === 'closure') await q.query(`update pacing_plans set extra_days_off=$2::jsonb where classroom_id=$1`, [classroomId, JSON.stringify([...new Set([...cal.extra, input.date])].sort())])
   await q.query('update pacing_plans set version=version+1, updated_at=now() where classroom_id=$1', [classroomId])
   await audit(q, user.id, `pacing.${input.op}`, 'classroom', classroomId, { op: input, moved: preview.changes.length, overflow: preview.overflow.length })

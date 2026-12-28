@@ -40,7 +40,7 @@ export function relay(entries: Entry[], from: number, dates: string[], requested
 export type Change = { id: string; label: string; before: string | null; after: string | null }
 export type Preview = { entries: Entry[]; changes: Change[]; overflow: Entry[]; warnings: string[] }
 const describe = (e: Entry) => e.label || e.kind
-function finish(before: Entry[], after: Entry[], dates: string[]): Preview {
+export function finish(before: Entry[], after: Entry[], dates: string[]): Preview {
   const old = new Map(before.map(e => [e.id, e.plannedDate]))
   const changes = after.filter(e => old.has(e.id) ? old.get(e.id) !== e.plannedDate : true).map(e => ({ id: e.id, label: describe(e), before: old.get(e.id) ?? null, after: e.plannedDate }))
   const overflow = after.filter(e => e.status === 'planned' && !e.publishedAt && !e.plannedDate)

@@ -5,7 +5,7 @@ import {staffClassrooms} from '@/lib/access'
 import {schoolDate,calendarState,validateCalendar} from '@/lib/season/calendar'
 import {curriculumReady} from '@/lib/curriculum/import'
 import {bellReady} from '@/lib/bell-work/server'
-import {gradeItems,gradeClasses} from '@/lib/curriculum/grade-display'
+import {gradeItems,gradeClasses,plannedToday} from '@/lib/curriculum/grade-display'
 import {dayLabels,defaultDay,fieldsOf,type EditableContent} from '@/lib/curriculum/lesson-edit-model'
 import {DisplayCenter} from './center'
 import {cookbookReady} from '@/lib/cookbook/server'
@@ -48,7 +48,8 @@ export default async function Page(){
    const selected=locked ? periods.find(p=>p.publishedToday)?.publishedKey??last?.key??null : plannedKeys.length?defaultDay(items,today,null,plannedKeys):last?.key??defaultDay(items,today,null,[])
    const [calendar]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[grade])
    let instructionalWeek:number|null=null;try{if(calendar?.config)instructionalWeek=calendarState(validateCalendar(calendar.config),new Date()).week||null}catch{}
-   return {grade,options,instructionalWeek,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(x=>x.locked||x.off),periods:periods.map((p,i)=>({id:p.id,label:p.label,version:locks[i].version,off:locks[i].off&&!locks.every(x=>x.off),title:p.publishedToday?p.publishedTitle:null}))}
+   const room=periods.map(p=>p.plannedKey?null:p.plannedLabel).find(Boolean)??null
+   return {grade,plan:await plannedToday(db,periods.map(p=>p.id),today),plannedRoom:plannedKeys.length?null:room,options,instructionalWeek,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(x=>x.locked||x.off),periods:periods.map((p,i)=>({id:p.id,label:p.label,version:locks[i].version,off:locks[i].off&&!locks.every(x=>x.off),title:p.publishedToday?p.publishedTitle:null}))}
  }))
  const schedules:DayClass[]=await Promise.all(classes.map(async c=>{
   const [cal]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade])

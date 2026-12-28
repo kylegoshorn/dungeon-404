@@ -13,6 +13,7 @@ import { schoolDate } from '@/lib/season/calendar'
 import { trackRow,rowKey } from '@/lib/curriculum/grade-tracking'
 import { createPlan, loadPlan, pacingOp, loadEntryToDisplay, publishEntry, type PacingOpInput } from '@/lib/curriculum/pacing'
 import { editQuarterCalendar } from '@/lib/curriculum/quarter-calendar'
+import { closedClasses } from '@/lib/calendar/day-settings'
 import { saveLinks, type LinkInput } from '@/lib/curriculum/links'
 import { reconcilePreview, reconcileApply } from '@/lib/curriculum/reconcile'
 
@@ -96,7 +97,11 @@ export async function completeGradeAction(raw:unknown){
   const key=JSON.stringify(rows[0].map(rowKey))
   if(rows.some(r=>JSON.stringify(r.map(rowKey))!==key))throw Error('The grade plans differ. Reconcile them before marking the grade complete.')
   if(!rows[0].some(r=>r.date===p.date&&r.status!=='skipped'))throw Error('No lesson planned for this date.')
+  // A class that was off that day (Academic Calendar) did not have the lesson: it is never marked taught along with the others.
+  const off=await closedClasses(q,plans.map(p0=>p0.cls) as never,p.date)
+  if(rows.every((rs,i)=>off.has(ids[i])||!rs.some(r=>r.date===p.date&&r.status==='planned')))throw Error('The remaining class was off that day. Plan its makeup on the Curriculum Pacing Calendar.')
   for(const [i,rs] of rows.entries()){
+   if(off.has(ids[i]))continue
    let version=p.versions.find(v=>v.id===ids[i])!.version
    for(const r of rs.filter(r=>r.date===p.date&&r.status==='planned')){
     const result=await pacingOp(q,u,ids[i],{op:'complete',id:r.id,on:p.date},{apply:true,version})

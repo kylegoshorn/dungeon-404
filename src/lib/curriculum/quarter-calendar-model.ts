@@ -11,7 +11,9 @@ export function previewQuarterCalendar(entries:Entry[],oldDates:string[],newDate
  const first=changed[0]
  const from=first?entries.findIndex(e=>!protectedEntry(e)&&(!e.plannedDate||e.plannedDate>=first)):-1
  const protectedRows=entries.map(e=>protectedEntry(e)&&!frozen(e)?{...e,publishedAt:'protected'}:e)
- const moved=from<0?new Map(entries.map(e=>[e.id,e.plannedDate])):relay(protectedRows,from,newDates.filter(d=>d>=first&&d>=today))
+ // Days are only taken away: later lessons move only as far as needed, so a day left open on purpose is not filled by pulling lessons earlier.
+ const keep=changed.length===removed.length?Object.fromEntries(entries.filter(e=>e.plannedDate).map(e=>[e.id,e.plannedDate!])):{}
+ const moved=from<0?new Map(entries.map(e=>[e.id,e.plannedDate])):relay(protectedRows,from,newDates.filter(d=>d>=first&&d>=today),keep)
  const changes=entries.filter(e=>!protectedEntry(e)&&moved.get(e.id)!==e.plannedDate).map(e=>({id:e.id,label:e.label,before:e.plannedDate,after:moved.get(e.id)??null}))
  const overflow=entries.filter(e=>e.status==='planned'&&!e.publishedAt&&!moved.get(e.id)).length
  return {changes,overflow,removed}

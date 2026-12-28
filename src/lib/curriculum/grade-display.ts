@@ -247,9 +247,15 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
 /** Morning setup: all active periods of one authorized grade, one transaction.
  * Do not change any period once its daily assignment exists. Custom content is
  * for today only; curriculum versions are untouched. */
+/** What the class plans say is taught on a day (class and curriculum lesson). Morning Setup sends back what it was shown. */
+export async function plannedToday(q: Queryable, classIds: string[], day: string) {
+  const rows=await q.query<{c:string;i:string}>("select classroom_id::text as c,coalesce(item_id::text,label) as i from pacing_entries where classroom_id=any($1::uuid[]) and planned_date=$2 and status<>'skipped' order by classroom_id,position",[classIds,day])
+  return rows.map(r=>r.c+':'+r.i).join('|')
+}
+
 export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown) {
   staffOnly(user)
-  const input = z.object({grade:z.enum(['6th','7th','8th']),date:z.string(),itemId:z.uuid().nullable(),version:z.number().int().nullable(),custom:todayInput.nullable(),openingMode:z.enum(['written-required','written-optional','typing','other','none']).optional()}).strict().parse(raw)
+  const input = z.object({grade:z.enum(['6th','7th','8th']),date:z.string(),itemId:z.uuid().nullable(),version:z.number().int().nullable(),custom:todayInput.nullable(),openingMode:z.enum(['written-required','written-optional','typing','other','none']).optional(),plan:z.string().max(8000).optional()}).strict().parse(raw)
   const day = schoolDate(new Date())
   if (input.date !== day) throw Error('The school date changed. Reload before locking.')
   await assertGrade(q,user,input.grade)
@@ -266,6 +272,8 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
   }
   // Hold every class of the grade before reading the Academic Calendar, which can close one class or the whole grade.
   for(const c of classes)await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
+  // The plan can no longer move now. If it did since the page was loaded, the teacher looks again instead of preparing yesterday's plan.
+  if(input.plan!==undefined&&input.plan!==await plannedToday(q,classes.map(c=>String(c.id)),day))throw Error('The lesson planned for today changed since this page was loaded. Reload before confirming.')
   const off=await closedClasses(q,classes as never,day)
   if(off.size===classes.length&&input.grade==='6th')throw Error('No instruction scheduled today for 6th grade. Reload the schedule before confirming.')
   // One class that is off alone is left out and still needs the lesson; the other classes of the grade are prepared normally.
