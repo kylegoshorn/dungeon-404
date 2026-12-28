@@ -1,3 +1,10 @@
+# Academic calendar and visual pacing — handoff (December 28, 2026)
+
+Branch `feature/academic-calendar-and-visual-pacing`, from the frozen January release `afcb4cb5ff0452150713435bc4cc258a86dcef60`. Not merged, not deployed, no hosted database used, fictional data only.
+
+- **Stage A, ready for independent review:** simplified Academic Calendar (Off, Two-hour delay, Normal, Automatic; all grades, one grade or one class; ranges; preview before saving) and the school year with four quarters. Details, tests, migration 103, rollback and limits: `docs/academic-calendar/STAGE_A.md`.
+- **Stage B:** the visual Pacing Calendar follows in separate commits.
+
 # Preparing Bell Work during a schedule change — handoff (December 28, 2026)
 
 Kyle authorized the correction of the preparation race found on December 27, with a check of every way to prepare Bell Work.
