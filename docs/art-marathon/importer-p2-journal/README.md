@@ -16,7 +16,21 @@
 
 Eight related cases were tested as well. **Before: 4 of 10 safe** ([before.txt](before.txt)). **After: 10 of 10 safe** ([after.txt](after.txt)). The ten cases of the first correction are still 10 of 10 safe ([first-ten-cases-again.txt](first-ten-cases-again.txt)).
 
-**An honest limit:** the reviewer's evidence archive (`ce9fb472…`) did not reach this workspace, and neither did the first one. So the reviewer's own scripts could not be run here and are not in this package. These are reproductions from the written description. **Please run your original scripts against this commit.** One thing to know for that: the journal has more fields now (below). A script that writes a whole journal by itself in the old form is refused because of the form alone; to test more, start from a real journal.
+## The reviewer's original script
+The evidence archive (SHA-256 `ce9fb472…`, matches) arrived after the correction was finished. Its script `independent-probe.py` was then run **unchanged**:
+
+| | `9214200` | Corrected importer |
+|---|---|---|
+| Whole log | The same as the reviewer's own, except for the picture that the script picks for case B | |
+| Undamaged journal after a real SIGKILL | All 9 originals back | All 9 originals back |
+| **A.** Last entry removed | Exit 0, "8 files were put back", one file stays replaced, `.art-import` deleted | **Exit 1**, "Step C has 9 files, the journal has 8". Nothing touched, journal and all 9 saved originals still there |
+| **B.** Journal made by hand for a picture outside the plan | Exit 0, the picture is overwritten | **Exit 1**, nothing touched, the folder still there |
+| Exchanged picture and missing plan (first correction) | Refused, 0 files changed | Refused, 0 files changed |
+
+- For case A, the script prints "changed 9 paths" with the corrected importer. It compares with the state **before** the interrupted installation. The nine files are the ones that were replaced before the SIGKILL. The refused recovery changed none of them.
+- For case B, the script writes a journal in the old form, and the corrected importer refuses that form alone. So the same case was also run with every new field right (version, plan checksum, count), in three variants up to a complete list of nine entries. **All three are refused**, because the entries are not the ones of the plan.
+
+Everything is in the package: `evidence/independent-review/`. The archive of the first review never arrived. This script repeats both faults of that review too.
 
 ## How recovery works now
 **It does not believe the journal.** It reads the plan from the saved commit and works out which journal belongs to the step. The journal has to be exactly that one.
@@ -84,6 +98,7 @@ Node 22.24, fictional data, throwaway folders and databases.
 
 | Check | Result |
 |---|---|
+| The reviewer's original script | Both failures reproduced on `9214200`, both refused now. Details above |
 | Twelve deliberate faults in the new checks | The tests notice all twelve |
 | Steps C, A, B in a clone | All files exactly as planned, artwork tests 38 of 38 after each step, everything taken back exactly |
 | Steps C and A on a copy of `afcb4cb` | 9 and 75 files, exactly the plan, taken back exactly |
@@ -107,7 +122,7 @@ node --experimental-strip-types --test tests/art-batch-importer.test.ts tests/ar
 ```
 
 **To accept or refuse, please answer:**
-1. Do your original scripts for A and B end with a refusal, with no file of the game changed and the whole `.art-import` folder still there?
+1. Does your script `independent-probe.py` give you the same result against this commit?
 2. Can you change a real journal in any way, so that `--recover` succeeds and a file is wrong?
 3. Does an undamaged journal bring back every original, also after the recovery itself was killed?
 4. Did anything besides the importer, its tests, its diagnostic scripts and documents change? `git diff --stat 9214200 HEAD`
