@@ -8,6 +8,7 @@ Either the whole step is in the game and checked, or the game is as it was:
   2. Preparation all pictures, small copies and the list of small copies are made in the temporary folder of the computer and compared with the plan.
   3. Installation copies of the originals and a journal are saved in .art-import/ first. Then one file after the other is exchanged in one move.
   4. An error takes everything back. After a power cut the journal stays, every new start is refused, and --recover takes everything back.
+     --recover does not believe the journal: the plan in the saved commit says which files, checksums and order it has to contain. If anything differs, nothing is touched.
 Only pictures: ids, names, rarities, prices and ownership are not in these files. Group B (fitted hats and capes) has its own step: scripts/premium/equip-import.py integrate.
 Seasons, wide backgrounds and everything without Kyle's yes are refused. Guide: docs/art-marathon/INTEGRATION_PLAN.md."""
 import argparse, contextlib, fcntl, hashlib, io, json, os, re, shutil, signal, stat, subprocess, sys, tempfile
@@ -23,6 +24,7 @@ STOCK_GROUPS = {'Collectible repaints': 'A', 'Same painting, moved closer': 'A',
 SHA = re.compile(r'[0-9a-f]{64}')
 
 class Refused(SystemExit): pass
+class Undone(Refused): pass   # refused after originals were already being put back
 def digest(data): return hashlib.sha256(data).hexdigest()
 def is_sha(s): return isinstance(s, str) and bool(SHA.fullmatch(s))
 
@@ -48,13 +50,13 @@ def read(root, rel):
     except FileNotFoundError: return None
     with os.fdopen(h, 'rb') as o: return o.read()
 def state(root, rel): data = read(root, rel); return None if data is None else digest(data)
-def record(root, rel):
+def record(root, rel, data=None):
     """One of the JSON files. A name that stands in it twice is damage too: Python would silently take the last one."""
     def once(pairs):
         d = dict(pairs)
         if len(d) != len(pairs): raise ValueError('a name stands in it twice')
         return d
-    data = read(root, rel)
+    data = read(root, rel) if data is None else data
     if data is None: raise Refused(f'Refused: {rel} is missing. Without it nobody can tell what was approved. Nothing was changed.')
     try: d = json.loads(data.decode('utf-8'), object_pairs_hook=once)
     except (ValueError, RecursionError) as x: raise Refused(f'Refused: {rel} is damaged ({x}). Nothing was changed.')
@@ -71,10 +73,10 @@ def facts(data, name, limit):
     return w, h
 
 # ---- Preflight
-def read_plan(root):
+def read_plan(root, data=None):
     """The whole plan, also the steps that are not asked for: a plan that is damaged anywhere is not used at all."""
     def bad(why): raise Refused(f'Refused: {PLAN} is damaged or incomplete: {why}. Nothing was changed.')
-    plan = record(root, PLAN); rows = plan.get('files')
+    plan = record(root, PLAN, data); rows = plan.get('files')
     if not isinstance(plan.get('groups'), dict) or set(plan['groups']) != set(STEPS): bad('the five steps are not all in it')
     if not isinstance(plan.get('base'), str) or not re.fullmatch('[0-9a-f]{40}', plan['base']): bad('it does not say for which version it was made')
     if not isinstance(rows, list) or not rows: bad('it has no list of files')
@@ -187,41 +189,54 @@ def tidy(work):
     """The journal goes first: a folder without a journal means that no file of the game is waiting for anything."""
     with contextlib.suppress(FileNotFoundError): os.remove(os.path.join(work, 'journal.json'))
     settle(work); shutil.rmtree(work)
-def undo(root, work, journal):
+def journal_for(group, rows, head, plan, modes):
+    """The journal of a step. The plan alone decides what is in it, file by file, in this order. Only the rights of the files are not in the plan."""
+    return dict(version=2, state='installing', group=group, head=head, plan=plan, count=len(rows), files=[dict(path=p, before=rows[p]['before'], after=rows[p]['after'], mode=modes[p]) for p in sorted(rows)])
+def saved_originals(root, work, files):
+    """Every saved original, checked: also those that are not needed, because a folder with one wrong file is not trusted at all. Returns {path: bytes}."""
+    names = set(os.listdir(work)) - {'.gitignore', 'journal.json', 'journal.json.new', 'back'}; numbers = {str(i) for i in range(len(files))}
+    if names != {'old', 'new'} or any(os.path.islink(os.path.join(work, d)) or not os.path.isdir(os.path.join(work, d)) for d in names): raise Refused(f'Refused: {WORK} does not contain what belongs there.')
+    if set(os.listdir(os.path.join(work, 'old'))) != {str(i) for i, r in enumerate(files) if r['before'] is not None} or not set(os.listdir(os.path.join(work, 'new'))) <= numbers: raise Refused('Refused: the saved originals are not complete, or there are files that do not belong to them.')
+    out = {}
+    for i, r in enumerate(files):
+        if r['before'] is None: continue
+        out[r['path']] = data = read(root, f'{WORK}/old/{i}')
+        if data is None or digest(data) != r['before']: raise Refused(f'Refused: the saved original of {r["path"]} is missing or damaged.')
+        if stat.S_IMODE(os.stat(os.path.join(work, 'old', str(i))).st_mode) != r['mode']: raise Refused(f'Refused: the rights of {r["path"]} in the journal and of its saved original are different.')
+    return out
+def undo(root, work, files):
     """Puts every original back. All of it is checked before the first file is touched, and it can be stopped and started again at any point."""
-    rows = journal['files']; back = []
-    for i, r in enumerate(rows):
-        now = state(root, r['path'])
-        if now == r['before']: continue
-        if now not in (r['after'], None): raise Refused(f'Refused: {r["path"]} was changed by something else after the installation stopped. Nothing was put back. The originals are in {WORK}/old.')
-        data = None if r['before'] is None else read(root, f'{WORK}/old/{i}')
-        if r['before'] is not None and (data is None or digest(data) != r['before']): raise Refused(f'Refused: the saved original of {r["path"]} is missing or damaged. Nothing was put back. Use git to restore it.')
-        back.append((r, data))
-    for r, data in back:
+    old = saved_originals(root, work, files); now = {r['path']: state(root, r['path']) for r in files}; n = 0
+    for r in files:
+        if now[r['path']] not in (r['before'], r['after'], None): raise Refused(f'Refused: {r["path"]} was changed by something else after the installation stopped.')
+    for r in files:
+        if now[r['path']] == r['before']: continue
         f = inside(root, r['path'])
-        if data is None: os.remove(f)
+        if r['before'] is None: os.remove(f)
         else:
             t = os.path.join(work, 'back')
             if os.path.lexists(t): os.remove(t)
-            save(t, data, r['mode']); os.replace(t, f)
-        settle(os.path.dirname(f))
-    if any(state(root, r['path']) != r['before'] for r in rows): raise Refused(f'Refused: not every original could be put back. The originals are in {WORK}/old.')
-    return len(back)
+            save(t, old[r['path']], r['mode']); os.replace(t, f)
+        settle(os.path.dirname(f)); n += 1
+    wrong = [r['path'] for r in files if state(root, r['path']) != r['before']]
+    if wrong: raise Undone(f'{wrong[0]} could not be put back')
+    return n
 def install(root, group, rows, made, head):
     work = os.path.join(root, WORK); order = sorted(rows); dirs = {os.path.dirname(inside(root, p)) for p in order}; journal = None
     if any(os.stat(d).st_dev != os.stat(root).st_dev for d in dirs): raise Refused('Refused: the picture folder is on another disk than the project, so files could not be exchanged in one move. Nothing was changed.')
     os.mkdir(work, 0o700)
     try:
-        save(os.path.join(work, '.gitignore'), b'*\n'); os.mkdir(os.path.join(work, 'old')); os.mkdir(os.path.join(work, 'new')); files = []
+        save(os.path.join(work, '.gitignore'), b'*\n'); os.mkdir(os.path.join(work, 'old')); os.mkdir(os.path.join(work, 'new')); modes = {}
         for i, p in enumerate(order):
-            old, r = read(root, p), rows[p]; mode = 0o644 if old is None else stat.S_IMODE(os.stat(inside(root, p)).st_mode)
+            old, r = read(root, p), rows[p]; mode = 0o644 if old is None else stat.S_IMODE(os.stat(inside(root, p)).st_mode) & 0o777
             if (None if old is None else digest(old)) != r['before']: raise OSError(f'{p} was changed by something else at the same time')
-            if old is not None: save(os.path.join(work, 'old', str(i)), old)
-            save(os.path.join(work, 'new', str(i)), made[p], mode); files.append(dict(path=p, before=r['before'], after=r['after'], mode=mode))
+            if old is not None: save(os.path.join(work, 'old', str(i)), old, mode)
+            save(os.path.join(work, 'new', str(i)), made[p], mode); modes[p] = mode
+        start = journal_for(group, rows, head, state(root, PLAN), modes); files = start['files']
         for i, r in enumerate(files):
             if state(root, f'{WORK}/new/{i}') != r['after'] or state(root, f'{WORK}/old/{i}') != r['before']: raise OSError(f'the prepared files of {r["path"]} were not saved correctly')
         for d in ('old', 'new'): settle(os.path.join(work, d))
-        settle(root); start = dict(state='installing', group=group, head=head, files=files); write_journal(work, start); journal = start   # from here on, a power cut leaves everything that is needed to go back
+        settle(root); write_journal(work, start); journal = start   # from here on, a power cut leaves everything that is needed to go back
         for i, r in enumerate(files):
             f = inside(root, r['path'])
             if state(root, r['path']) != r['before']: raise OSError(f'{r["path"]} was changed by something else at the same time')
@@ -232,30 +247,60 @@ def install(root, group, rows, made, head):
     except BaseException as x:
         with deaf():
             try:
-                if journal: undo(root, work, journal)
+                if journal: write_journal(work, journal); undo(root, work, files)   # first the journal again: it may say "installed" already, and that must never stand beside a half step
                 tidy(work)
             except BaseException as y: raise Refused(f'Not installed: {x or type(x).__name__}. Taking it back did not work either: {y or type(y).__name__} Run this again with --recover.')
         raise Refused(f'Not installed: {x or type(x).__name__}. Everything was put back as it was.')
     try: tidy(work)
     except BaseException as x: raise Refused(f'Step {group} is completely installed and checked. Only the folder {WORK} could not be removed ({x or type(x).__name__}). Run this again with --recover.')
+def trusted_plan(root, head):
+    """The plan of the saved commit, not only the file that lies in the folder. Both have to be the same."""
+    r = subprocess.run(['git', '-C', root, 'show', f'{head}:{PLAN}'], capture_output=True)
+    if head is None or r.returncode: raise Refused(f'Refused: there is no saved commit with {PLAN}.')
+    if read(root, PLAN) != r.stdout: raise Refused(f'Refused: {PLAN} is not the one of the saved commit.')
+    return read_plan(root, r.stdout), digest(r.stdout)
+def elsewhere(root, plan, group):
+    """Files of the other steps that are not as in the saved commit. While one step is installed, nothing of another step can change."""
+    mine = {r['path'] for r in plan if r['group'] == group}; r = subprocess.run(['git', '-C', root, 'status', '--porcelain', '-z', '--untracked-files=all', '--no-renames', '--', 'public', 'src'], capture_output=True, text=True)
+    if r.returncode: raise Refused('Refused: git cannot tell what has changed.')
+    return sorted(({x[3:] for x in r.stdout.split('\0') if x} & {r['path'] for r in plan}) - mine)
+def checked_journal(root, work, plan, sha, head):
+    """The journal, if it is exactly the one that this program writes for a step of the plan. Only read, nothing is changed."""
+    j = record(root, f'{WORK}/journal.json'); g = j.get('group'); listed = j.get('files')
+    if j.get('version') != 2 or j.get('state') not in ('installing', 'installed') or not isinstance(g, str) or g not in KIND or not isinstance(listed, list): raise Refused('Refused: the journal is damaged, or another version of this program wrote it.')
+    if j.get('head') != head: raise Refused(f'Refused: the project is at another commit than when the installation started ({str(j.get("head"))[:12]}). Go back to that commit first.')
+    if j.get('plan') != sha: raise Refused('Refused: the journal belongs to another plan.')
+    rows = {r['path']: r for r in plan if r['group'] == g}
+    if j.get('count') != len(rows) or len(listed) != len(rows): raise Refused(f'Refused: the journal is not complete. Step {g} has {len(rows)} files, the journal has {len(listed)}.')
+    for i, (p, r) in enumerate(zip(sorted(rows), listed)):
+        m = r.get('mode') if isinstance(r, dict) else None
+        if type(m) is not int or m & ~0o777 or (rows[p]['before'] is None and m != 0o644) or r != dict(path=p, before=rows[p]['before'], after=rows[p]['after'], mode=m): raise Refused(f'Refused: entry {i + 1} of the journal is not the one that belongs to {p}.')
+    if j != dict(journal_for(g, rows, head, sha, {r['path']: r['mode'] for r in listed}), state=j['state']): raise Refused('Refused: the journal has entries that do not belong there.')
+    other = elsewhere(root, plan, g)
+    if other: raise Refused(f'Refused: {other[0]} belongs to another step and is not as in the saved commit.')
+    return j
 def recover(root):
-    """After a power cut or a killed run: takes a half installation back, or removes what a finished one left behind."""
-    work = os.path.join(root, WORK); f = f'{WORK}/journal.json'; bad = lambda why: Refused(f'Refused: {why}. Nothing was touched. The originals are in {WORK}/old.')
+    """After a power cut or a killed run: takes a half installation back, or removes what a finished one left behind.
+    The journal folder is only removed after every file of the step was read again and is right. If anything is refused, it stays as it is."""
+    work = os.path.join(root, WORK)
     if not os.path.lexists(work): return 'There is nothing to recover. No installation was interrupted.'
-    if os.path.islink(work) or not os.path.isdir(work): raise bad(f'{WORK} is not a folder of this program')
-    if read(root, f) is None:   # stopped before the first file of the game was touched, or while tidying up. The game itself is asked, not only believed
-        for g in KIND:
-            rows = [r for r in read_plan(root) if r['group'] == g]; now = [state(root, r['path']) for r in rows]
-            if now not in ([r['before'] for r in rows], [r['after'] for r in rows]): raise bad(f'the journal is missing, and step {g} is neither completely in the game nor completely out of it')
-        tidy(work); return 'No picture of the game was half installed. Only the leftover folder was removed.'
-    j = record(root, f); rows = j.get('files'); g = j.get('group')
-    if j.get('state') not in ('installing', 'installed') or g not in KIND or not isinstance(rows, list) or not rows: raise bad('the journal is damaged')
-    for r in rows:
-        if not isinstance(r, dict) or set(r) != {'path', 'before', 'after', 'mode'} or not isinstance(r['path'], str) or not re.fullmatch(STEPS[g], r['path']) or not is_sha(r['after']) or not (r['before'] is None or is_sha(r['before'])) or type(r['mode']) is not int or r['mode'] & ~0o777: raise bad('the journal is damaged')
-    if len({r['path'] for r in rows}) != len(rows): raise bad('the journal is damaged')
-    if j.get('head') != commit(root): raise bad(f'the project is at another commit than when the installation started ({str(j.get("head"))[:12]}). Go back to that commit first')
-    if j['state'] == 'installed' and all(state(root, r['path']) == r['after'] for r in rows): tidy(work); return f'Step {g} was completely installed and checked. Only the leftover folder was removed.'
-    n = undo(root, work, j); tidy(work); return f'Step {g} was interrupted. {n} files were put back, and all {len(rows)} files are as they were before.'
+    try:
+        if os.path.islink(work) or not os.path.isdir(work): raise Refused(f'Refused: {WORK} is not a folder of this program.')
+        head = commit(root); plan, sha = trusted_plan(root, head)
+        if read(root, f'{WORK}/journal.json') is None:   # stopped before the first file of the game was touched, or while tidying up. The game itself is asked: as in the commit, or one step completely
+            changed = elsewhere(root, plan, None); step = [g for g in KIND if changed and set(changed) == {r['path'] for r in plan if r['group'] == g} and all(state(root, r['path']) == r['after'] for r in plan if r['group'] == g)]
+            if changed and not step: raise Refused(f'Refused: the journal is missing, and {changed[0]} is not as in the saved commit.')
+            if set(os.listdir(work)) - {'.gitignore', 'old', 'new', 'back', 'journal.json.new'}: raise Refused(f'Refused: {WORK} has files that do not belong there.')
+            tidy(work); return 'No picture of the game was half installed. Only the leftover folder was removed.'
+        j = checked_journal(root, work, plan, sha, head); g, files = j['group'], j['files']; now = [state(root, r['path']) for r in files]
+        if j['state'] == 'installed':
+            saved_originals(root, work, files); wrong = [r['path'] for r, s in zip(files, now) if s != r['after']]
+            if wrong: raise Refused(f'Refused: the journal says that step {g} is finished, but {wrong[0]} is not the approved file.')
+            tidy(work); return f'Step {g} was completely installed and checked. Only the leftover folder was removed.'
+        n = undo(root, work, files)
+    except (Undone, OSError) as x: raise Refused(f'Not finished: {x}. The journal and the saved originals in {WORK} were not removed. Run --recover again.')
+    except Refused as x: raise Refused(f'{x} No file of the game was touched, and {WORK} was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".')
+    tidy(work); return f'Step {g} was interrupted. {n} files were put back, and all {len(files)} files are as they were before.'
 
 # ---- One at a time, and never on the main branch
 @contextlib.contextmanager

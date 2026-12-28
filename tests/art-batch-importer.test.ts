@@ -248,19 +248,108 @@ os.replace = f; go('A', '--write')`, dir], dir); assert.equal(r.signal, 'SIGKILL
   const back = await run([TOOL, '--recover'], dir); assert.equal(back.code, 0, back.out); assert.match(back.out, /40 files were put back, and all 75 files are as they were/); assert.deepEqual(all(dir), before)
   assert.match((await run([TOOL, '--recover'], dir)).out, /nothing to recover/); assert.equal((await run([TOOL, 'A', '--write'], dir)).code, 0); complete(dir, before, 'A')
 })
-test('recovery touches nothing when the saved files, the journal or the game do not fit', async () => {
-  const dir = copy(), r = await run(['-c', LOAD + `real = os.replace; n = [4]
+/** Stops a step with SIGKILL after `files` files, or when it writes the mark "finished" (files = 'mark'), or while it tidies up after that ('tidy'). */
+async function killed(group: 'A' | 'C', files: number | 'mark' | 'tidy', dir = copy()) {
+  const r = await run(['-c', LOAD + `n = [${typeof files === 'number' ? files : 999}]; marks = [0]; how = ${JSON.stringify(files)}; real, gone = os.replace, os.remove
+def die(): os.kill(os.getpid(), signal.SIGKILL)
 def f(a, b):
-    if '/public/' in b:
-        if n[0] == 0: os.kill(os.getpid(), signal.SIGKILL)
+    if '/public/' in b or b.endswith('thumbs.ts'):
+        if n[0] == 0: die()
         n[0] -= 1
+    if b.endswith('/journal.json'):
+        marks[0] += 1
+        if how == 'mark' and marks[0] == 2: die()
     real(a, b)
-os.replace = f; go('C', '--write')`, dir], dir); assert.equal(r.signal, 'SIGKILL')
-  const no = async (word: RegExp, spoil: (d: string) => void) => { const d = path.join(top, 'c' + ++n); cpSync(dir, d, { recursive: true }); spoil(d); const s = all(d), x = await run([TOOL, '--recover'], d); assert.notEqual(x.code, 0); assert.match(x.out, word); assert.doesNotMatch(x.out, /Traceback/); assert.deepEqual(all(d), s) }
-  const journal = (d: string, how: (j: Json) => void) => { const f = path.join(d, '.art-import/journal.json'), j = json(f); how(j); writeFileSync(f, JSON.stringify(j)) }
-  await no(/saved original .* missing or damaged/, d => writeFileSync(path.join(d, '.art-import/old/0'), 'x')); await no(/changed by something else/, d => writeFileSync(path.join(d, CRAWL, 'aura-data-stream.webp'), 'x')); await no(/journal is missing, and step C is neither/, d => rmSync(path.join(d, '.art-import/journal.json')))
-  await no(/damaged/, d => writeFileSync(path.join(d, '.art-import/journal.json'), '{')); await no(/journal is damaged/, d => journal(d, j => { j.files[0].path = '../../outside' })); await no(/journal is damaged/, d => journal(d, j => { j.files[0].path = 'src/lib/content/items.ts' }))
-  await no(/another commit/, d => { git(d, 'commit', '-qm', 'later', '--allow-empty') }); await no(/Not on the main branch/, d => { git(d, 'checkout', '-qb', 'main') })
+def g(p, *a, **k):
+    if how == 'tidy' and str(p).endswith('/journal.json'): die()
+    return gone(p, *a, **k)
+os.replace, os.remove = f, g; go('${group}', '--write')`, dir], dir); assert.equal(r.signal, 'SIGKILL', r.out); return dir
+}
+const JOURNAL = '.art-import/journal.json', journal = (how: (j: Json, d: string) => void) => (d: string) => { const f = path.join(d, JOURNAL), j = json(f); how(j, d); writeFileSync(f, JSON.stringify(j, null, 1)) }
+const old = (d: string, i: number | string) => path.join(d, '.art-import/old', String(i)), OTHER = `${CRAWL}/item-chef-hat-of-flavor-text.webp`   // a real picture of the game that is in no step
+/** --recover refuses with this reason, twice, and a new start as well. Not one byte of the game or of the journal folder changes. With the undamaged folder everything comes back. */
+async function kept(why: string, from: string, first: Json, word: RegExp, spoil: (d: string) => void, end = first) {
+  const d = path.join(top, 'c' + ++n); cpSync(from, d, { recursive: true }); spoil(d); const s = all(d)
+  for (const args of [['--recover'], ['--recover'], ['C', '--write'], ['A', '--write']]) { const x = await run([TOOL, ...args], d); assert.notEqual(x.code, 0, why); assert.match(x.out, args[0] === '--recover' ? word : /interrupted.*--recover first|Not on the main branch/, why); assert.doesNotMatch(x.out, /Traceback/, why); assert.deepEqual(all(d), s, why + ': nothing may change') }
+  rmSync(d, { recursive: true }); cpSync(from, d, { recursive: true }); const x = await run([TOOL, '--recover'], d); assert.equal(x.code, 0, why + x.out); assert.deepEqual(all(d), end, why); rmSync(d, { recursive: true })
+}
+for (const g of ['C', 'A'] as const) {
+  const size = g === 'C' ? 9 : 75, some = g === 'C' ? 4 : 40, last = size - 1, group = async (cases: Promise<void>[]) => { await Promise.all(cases) }
+  test(`step ${g}: a journal with missing, added, double, exchanged or reordered entries is refused, and everything stays for a later recovery`, async () => {
+    const clean = copy(), first = all(clean), half = await killed(g, some), whole = await killed(g, 'mark'); assert.equal(json(path.join(half, JOURNAL)).files.length, size)
+    const no = (why: string, word: RegExp, how: (j: Json, d: string) => void, from = half) => kept(`${g}: ${why}`, from, first, word, journal(how)), fits = (i: number) => new RegExp(`entry ${i + 1} of the journal is not the one`)
+    await group([[0, 'first'], [size >> 1, 'middle'], [last, 'last']].map(([i, w]) => no(`${w} entry removed`, /journal is not complete/, j => { j.files.splice(i as number, 1) }, whole)))   // every file is replaced: the old version put back the others and forgot this one
+    await group([[0, 'first'], [size >> 1, 'middle'], [last, 'last']].map(([i, w]) => no(`${w} entry removed, count corrected`, /journal is not complete/, j => { j.files.splice(i as number, 1); j.count-- }, half)))
+    const outside = (d: string, i: number) => { writeFileSync(old(d, i), 'another picture'); return { path: OTHER, before: sha('another picture'), after: sha(readFileSync(path.join(d, OTHER))), mode: 0o644 } }
+    await group([
+      no('a picture outside the plan added', /journal is not complete/, (j, d) => { j.files.push(outside(d, size)) }), no('the same, count corrected', /journal is not complete/, (j, d) => { j.files.push(outside(d, size)); j.count++ }),
+      no('a picture outside the plan in place of the last one', fits(last), (j, d) => { j.files[last] = outside(d, last) }), no('one entry twice', /journal is not complete/, j => { j.files.push(j.files[0]) }), no('one entry in place of another', fits(1), j => { j.files[1] = j.files[0] }),
+      no('another target', fits(0), j => { j.files[0].path = OTHER }), no('a target outside the project', fits(0), j => { j.files[0].path = '../../outside' }), no('a target of the program', fits(0), j => { j.files[0].path = 'src/lib/content/items.ts' }),
+    ])
+    await group([
+      no('another original, with a fitting checksum', fits(0), (j, d) => { writeFileSync(old(d, 0), 'x'); j.files[0].before = sha('x') }), no('another replacement checksum', fits(0), j => { j.files[0].after = sha('x') }), no('original and replacement exchanged', fits(0), j => { const r = j.files[0]; [r.before, r.after] = [r.after, r.before] }),
+      no('called a new picture, so that it would be deleted', fits(0), j => { j.files[0].before = null }), no('two entries in another order', fits(0), j => { j.files.unshift(j.files.splice(1, 1)[0]) }),
+      no('another order, originals renamed to fit', fits(0), (j, d) => { j.files.unshift(j.files.splice(1, 1)[0]); renameSync(old(d, 0), old(d, 'x')); renameSync(old(d, 1), old(d, 0)); renameSync(old(d, 'x'), old(d, 1)) }),
+      no('other rights', /rights of .* are different/, j => { j.files[0].mode = 0o600 }), no('impossible rights', fits(0), j => { j.files[0].mode = 0o4755 }), no('one more word in an entry', fits(0), j => { j.files[0].note = 'x' }),
+    ])
+  })
+  test(`step ${g}: a journal of another commit, step or plan, and damaged saved originals are refused`, async () => {
+    const clean = copy(), first = all(clean), half = await killed(g, some), other = g === 'C' ? 'A' : 'C'
+    const no = (why: string, word: RegExp, how: (j: Json, d: string) => void) => kept(`${g}: ${why}`, half, first, word, journal(how)), raw = (why: string, word: RegExp, how: (d: string) => void) => kept(`${g}: ${why}`, half, first, word, how)
+    await group([
+      no('another commit', /at another commit/, j => { j.head = '0'.repeat(40) }), no('no commit', /at another commit/, j => { delete j.head }), no('the other step', /journal is not complete/, j => { j.group = other }), no('an unknown step', /journal is damaged/, j => { j.group = 'E' }),
+      no('another plan', /belongs to another plan/, j => { j.plan = sha('x') }), no('no plan', /belongs to another plan/, j => { delete j.plan }), no('one more word', /entries that do not belong there/, j => { j.note = 'x' }), no('an older version', /journal is damaged, or another version/, j => { delete j.version }),
+      raw('the plan was changed too', /is not the one of the saved commit/, d => { plan(d, r => { r.find(x => x.group === g)!.before = sha('x') }) }), raw('the plan is gone', /is not the one of the saved commit/, d => rmSync(path.join(d, P, 'integration-plan.json'))),
+      raw('a later commit', /at another commit/, d => { git(d, 'commit', '-qm', 'later', '--allow-empty') }), raw('on main', /Not on the main branch/, d => { git(d, 'checkout', '-qb', 'main') }),
+    ])
+    await group([
+      // The journal of the whole other step, right in every entry. Its originals are not here, and a half step stays a half step.
+      raw('a complete journal of the other step', /belongs to another step and is not as in the saved commit/, d => { const j = json(path.join(d, JOURNAL)), rows = json(path.join(d, P, 'integration-plan.json')).files.filter((r: Row) => r.group === other).sort((a: Row, b: Row) => a.path < b.path ? -1 : 1); writeFileSync(path.join(d, JOURNAL), JSON.stringify({ ...j, group: other, count: rows.length, files: rows.map((r: Row) => ({ path: r.path, before: r.before, after: r.after, mode: 0o644 })) })) }),
+      raw('the same with its originals', /belongs to another step and is not as in the saved commit/, d => { const j = json(path.join(d, JOURNAL)), rows = json(path.join(d, P, 'integration-plan.json')).files.filter((r: Row) => r.group === other).sort((a: Row, b: Row) => a.path < b.path ? -1 : 1); rmSync(path.join(d, '.art-import/old'), { recursive: true }); mkdirSync(path.join(d, '.art-import/old')); rows.forEach((r: Row, i: number) => { if (r.before) cpSync(path.join(d, r.path), old(d, i)) }); writeFileSync(path.join(d, JOURNAL), JSON.stringify({ ...j, group: other, count: rows.length, files: rows.map((r: Row) => ({ path: r.path, before: r.before, after: r.after, mode: 0o644 })) })) }),
+      raw('a saved original damaged', /missing or damaged/, d => writeFileSync(old(d, 0), 'x')), raw('a saved original missing', /saved originals are not complete/, d => rmSync(old(d, 0))), raw('one that is not needed any more damaged', /missing or damaged/, d => writeFileSync(old(d, readdirSync(old(d, '.')).map(Number).sort((a, b) => b - a)[0]), 'x')),
+      raw('one too many', /saved originals are not complete/, d => writeFileSync(old(d, 200), 'x')), raw('a link in its place', /is a link/, d => { renameSync(old(d, 0), path.join(d, 'elsewhere')); symlinkSync('../../elsewhere', old(d, 0)) }), raw('the folder is a link', /does not contain what belongs there/, d => { renameSync(old(d, '.'), path.join(d, 'elsewhere')); symlinkSync('../elsewhere', path.join(d, '.art-import/old')) }),
+    ])
+    await group([
+      raw('a foreign file in the folder', /does not contain what belongs there/, d => writeFileSync(path.join(d, '.art-import/mine.txt'), 'x')), raw('no journal', /journal is missing, and .* is not as in the saved commit/, d => rmSync(path.join(d, JOURNAL))), raw('half a journal', /damaged/, d => writeFileSync(path.join(d, JOURNAL), readFileSync(path.join(d, JOURNAL), 'utf8').slice(0, 900))),
+      raw('a name twice in the journal', /stands in it twice/, d => writeFileSync(path.join(d, JOURNAL), readFileSync(path.join(d, JOURNAL), 'utf8').replace('"files":', '"files": [], "files":'))), raw('a file in the game changed since', /changed by something else/, d => writeFileSync(path.join(d, json(path.join(d, JOURNAL)).files[0].path), 'x')),
+    ])
+  })
+  test(`step ${g}: the mark "finished" is not believed, and tidying up after a finished step is checked just as strictly`, async () => {
+    const clean = copy(), first = all(clean), half = await killed(g, some), done = await killed(g, 'tidy'); assert.equal(json(path.join(done, JOURNAL)).state, 'installed'); const ready = Object.fromEntries(Object.entries(all(done)).filter(([f]) => !f.startsWith('.art-import'))); complete(clean, first, ''); assert.notDeepEqual(ready, first)
+    const no = (why: string, word: RegExp, how: (d: string) => void) => kept(`${g}: ${why}`, done, first, word, how, ready), mark = (j: Json) => { j.state = 'installed' }
+    await group([
+      kept(`${g}: a half step marked as finished`, half, first, /says that step . is finished, but .* is not the approved file/, journal(mark)), kept(`${g}: and only the replaced files listed`, half, first, /journal is not complete/, journal((j, d) => { mark(j); j.files = j.files.filter((r: Json) => existsSync(path.join(d, r.path)) && sha(readFileSync(path.join(d, r.path))) === r.after); j.count = j.files.length })),
+      kept(`${g}: an unknown mark`, half, first, /journal is damaged/, journal(j => { j.state = 'done' })), no('finished, last entry removed', /journal is not complete/, journal(j => { j.files.pop() })), no('finished, no entries', /journal is not complete/, journal(j => { j.files = []; j.count = 0 })),
+      no('finished, another commit', /at another commit/, journal(j => { j.head = '1'.repeat(40) })), no('finished, another plan', /another plan/, journal(j => { j.plan = sha('x') })), no('finished, a saved original damaged', /missing or damaged/, d => writeFileSync(old(d, 0), 'x')),
+      no('finished, one picture changed since', /is finished, but .* is not the approved file/, d => writeFileSync(path.join(d, json(path.join(d, JOURNAL)).files[last].path), 'x')), no('finished, no journal, one picture changed', /journal is missing, and .* is not as in the saved commit/, d => { const f = json(path.join(d, JOURNAL)).files[0].path; rmSync(path.join(d, JOURNAL)); writeFileSync(path.join(d, f), 'x') }),
+    ])
+  })
+}
+test('a full disk at any moment of the recovery loses nothing, and the next try finishes it', async () => {
+  const dir = copy(), before = all(dir); await killed('C', 6, dir); const r = await run(['-c', LOAD + `import shutil
+shutil.copytree(root + '/.art-import', root + '/../saved-${n}'); half = {r['path']: m.read(root, r['path']) for r in m.read_plan(root) if r['group'] == 'C'}; first = {r['path']: r['before'] for r in m.read_plan(root) if r['group'] == 'C'}; real = (m.save, os.replace, m.settle); k = 0
+while True:
+    left = [k]
+    def failing(f):
+        def g(*a):
+            left[0] -= 1
+            if left[0] == -1: raise OSError('the disk is full')
+            return f(*a)
+        return g
+    m.save, os.replace, m.settle = map(failing, real)
+    try: m.recover(root); done = True
+    except m.Refused as x: done = False; assert 'Run --recover again' in str(x), x
+    except OSError: done = False; assert not os.path.lexists(root + '/.art-import/journal.json')   # only tidying up failed, after every file was right
+    finally: m.save, os.replace, m.settle = real
+    if done: break
+    m.recover(root); assert {p: m.state(root, p) for p in first} == first, k; assert not os.path.lexists(root + '/.art-import')
+    for p, b in half.items(): open(root + '/' + p, 'wb').write(b)
+    shutil.copytree(root + '/../saved-${n}', root + '/.art-import'); k += 1
+print('failed at', k, 'moments')`, dir], dir); assert.equal(r.code, 0, r.out); assert.ok(Number(/failed at (\d+) moments/.exec(r.out)![1]) >= 20, r.out); assert.deepEqual(all(dir), before)
+})
+test('step A in the game, step C interrupted: recovery takes back only step C', async () => {
+  const dir = copy(); assert.equal((await run([TOOL, 'A', '--write'], dir)).code, 0); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'step A'); const withA = all(dir); await killed('C', 5, dir)
+  const x = await run([TOOL, '--recover'], dir); assert.equal(x.code, 0, x.out); assert.match(x.out, /Step C was interrupted\. 5 files were put back, and all 9 files/); assert.deepEqual(all(dir), withA); assert.match((await run([TOOL, '--recover'], dir)).out, /nothing to recover/)
 })
 test('two at the same time: only one works, the other is refused and disturbs nothing', async () => {
   const dir = copy(), before = all(dir), ready = path.join(top, 'ready-' + n), free = path.join(top, 'free-' + n)
