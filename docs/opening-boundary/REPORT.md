@@ -81,7 +81,7 @@ One of the 10 failures on the old code is the test of the new last check, which 
 | Level | Finding |
 |---|---|
 | P0, P1, P2 | None known |
-| P3, new, not corrected | If Bell Work is **prepared** in the same moment a schedule change is being saved, it can get the old times: `openBell` reads the schedule before it waits for the class lock. Saving the schedule again puts it right. It never changes Bell Work that exists. Reproduced in `evidence/prepare-race.mts` |
+| P2, corrected later | Bell Work **prepared** in the same moment a schedule change was being saved could get the old times, or be created on a day being closed. First listed here as a P3. Corrected on December 28: `docs/preparation-race/REPORT.md` |
 | P3, older, not corrected as instructed | Random starting names ending in 69; an approval cannot be withdrawn; the export label for a changed closing time only; see `docs/timing-correction/REPORT.md`. Earlier ones: `docs/launch-readiness/REPORT.md` |
 
 - Between the last check and the saved change lies the database's own save, normally milliseconds. If Bell Work opens in exactly that instant, the class moves as if the change came just before the opening. No answer can be lost or moved: a submission waits for the change, then sees the times in force.

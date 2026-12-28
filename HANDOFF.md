@@ -1,3 +1,19 @@
+# Preparing Bell Work during a schedule change — handoff (December 28, 2026)
+
+Kyle authorized the correction of the preparation race found on December 27, with a check of every way to prepare Bell Work.
+
+**Corrected in `b0844a8cc0b90cf0fb7dd6665163bf3a22ca5ac0`** on `feature/art-production-and-launch-polish`; it replaces the package for `cb5e17469e42`. **Not reviewed independently yet. The release stays on hold until it is.** Not merged, not deployed, no new migration (100–102 are still the only ones waiting).
+
+- **It was worse than first reported (P2, not P3):** Bell Work could also be created on a day that was being closed
+- **Rule now:** preparing Bell Work first waits for the class's schedule lock, then reads the school day. New ways to prepare it must call `openBell`; publishing routes take `lockClassSchedule` before the display lock
+- Cause, all six routes, both orders, results, limits: `docs/preparation-race/REPORT.md`
+- For the reviewers: `docs/preparation-race/GEMINI_REVIEW_PACKAGE.md`
+- Permanent tests: `tests/prepare-order.test.ts` (280 scenarios); real waiting needs a disposable PostgreSQL 17
+
+**Next:** ChatGPT Work's independent acceptance. After approval: the launch package needs the approved commit in place of `e9fe371`, then the iPad, projector and Wi-Fi checks on that version. The older P3 findings are unchanged, as instructed.
+
+---
+
 # Bell Work at the opening moment — handoff (December 27, 2026)
 
 The retest did not approve `e9fe371df6287c3b75f75beb5ca44b6c7d361677`. Kyle authorized two corrections, and only those:
@@ -11,7 +27,7 @@ The retest did not approve `e9fe371df6287c3b75f75beb5ca44b6c7d361677`. Kyle auth
 - Cause, correction, results, limits: `docs/opening-boundary/REPORT.md`
 - For the reviewers: `docs/opening-boundary/GEMINI_REVIEW_PACKAGE.md`
 - Permanent tests: `tests/opening-boundary.test.ts` and `tests/opening-matrix.test.ts` (240 scenarios). Those with a waiting save need a disposable PostgreSQL 17
-- Open, P3, needs Kyle's yes: Bell Work prepared in the same moment as a schedule change can get the old times
+- Bell Work prepared in the same moment as a schedule change: corrected on December 28, see above
 
 **Next:** ChatGPT Work's independent acceptance. After approval: the launch package needs the approved commit in place of `e9fe371`, then the iPad, projector and Wi-Fi checks on that version. The older P3 findings are unchanged, as instructed.
 
