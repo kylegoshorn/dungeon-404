@@ -31,6 +31,8 @@ try {
     }
   }
   for (let w = 1; w < THROUGH; w++) await six.typing(w, Object.fromEntries(six.students.map((id, i) => [id, i === 5 ? 'excused' as const : i % 6 === 4 && w % 2 ? 'missed' as const : 'complete' as const])))
+  // One check of the last week that only three students answered: the teacher gets a hint, nothing else happens.
+  await eight.check(WEEKS[THROUGH - 1][0], Object.fromEntries(eight.students.map((id, i) => [id, i < 3 ? 2 : null])))
   // Mini-challenges as in the lesson plan: grade 8 in weeks 3, 4, 8 and 9, grade 6 has none this quarter.
   await db.query("delete from objectives where season_id = $1 and category ilike '%challenge%' and (grade <> '8th' or floor_number not in (3, 4, 8, 9))", [eight.season])
   for (const o of await db.query<{ id: string }>("select id from objectives where season_id = $1 and grade = '8th' and category ilike '%challenge%' and floor_number < $2", [eight.season, THROUGH])) await db.tx(q => setObjectiveStatus(q, o.id, eight.students.filter((_, i) => i % 4 !== 3), 'complete', eight.teacher.id))
