@@ -87,7 +87,6 @@ export const GOALS = {
   onTime: 10, typingOnTime: 2, fullWeekLeast: 2, worldLeast: 2, sealedLeast: 4,
 } as const
 
-const uniq = <T,>(a: T[]) => new Set(a).size
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 export const shortDay = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}`

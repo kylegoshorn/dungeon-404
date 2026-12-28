@@ -1,6 +1,7 @@
 // Automatic achievements: the rules alone, without a database. All students are fictional.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { ACHIEVEMENTS } from '../src/lib/content/achievements.ts'
 import { BELL_ACHIEVEMENTS } from '../src/lib/bell-work/recognition.ts'
 import { DEFAULT_CONFIG, normalizeConfig } from '../src/lib/game/config.ts'
@@ -120,6 +121,13 @@ test('zero opportunities award nothing: an empty quarter, a quarter without days
   }
 })
 
+test('a quarter without dates is never "over": what is decided at the end stays undecided, however much was done', () => {
+  for (const g of GRADES) {
+    const e: Evidence = { ...student(g), challenges: [1, 3, 5].map(week => ({ week, status: 'complete' as const, held: true })) }, none: Quarter = { ...quarter(), days: [] }
+    const earned = [...permanentProgress(e, none), ...quarterlyProgress(e, none, plan)].filter(p => p.earned).map(p => p.id)
+    for (const end of ['ach-mini-challenge-master', 'ach-bell-quarter-complete', quarterlyId(none.id, 'full-diagnostics'), quarterlyId(none.id, 'well-informed')]) assert.ok(!earned.includes(end), `${g}: ${end}`)
+  }
+})
 test('every badge has its own minimum of real opportunities', () => {
   // Lesson checks held in the whole quarter → badges that can be earned from them by a perfect student.
   const checks = (n: number) => { const e = student('8th', 3); e.checks = e.checks.filter((_, i) => i % 3 === 0).slice(0, n); return quart(e) }
@@ -373,6 +381,14 @@ test('everything starts off, and damaged settings can only switch something off'
   const cfg = normalizeConfig({ ...DEFAULT_CONFIG, achievements: a }); assert.deepEqual(cfg.achievements, a); assert.deepEqual(normalizeConfig(JSON.parse(JSON.stringify(cfg))), cfg)
 })
 
+test('the general settings page and other settings can never change the automatic achievements', () => {
+  // The server action reads the session, so its merge line is checked in source, like the administrator gate in classroom-management.test.ts.
+  const src = readFileSync(new URL('../src/app/actions/teacher.ts', import.meta.url), 'utf8'), start = src.indexOf('export async function saveConfigAction('), body = src.slice(start, src.indexOf('\nexport async function ', start + 1))
+  assert.match(body, /select 1 from settings where id = 1 for update/); assert.match(body, /normalizeConfig\(\{ \.\.\.current, \.\.\.patch, achievements: current\.achievements,/)
+  const kept = normalizeConfig({ ...DEFAULT_CONFIG, achievements: { ...OFF, on: true, badges: { [PERMANENT[0]]: true }, version: 4 } }).achievements
+  assert.deepEqual([kept.on, kept.badges, kept.version], [true, { [PERMANENT[0]]: true }, 4])
+  assert.equal(normalizeConfig({}).achievements.on, false)
+})
 test('quarterly badges start only with a quarter that begins after the approval', () => {
   const now = { createdAt: '2027-01-05T06:00:00.000Z', startsOn: '2027-01-05' }, next = { createdAt: '2027-03-11T06:00:00.000Z', startsOn: '2027-03-11' }, approval = { at: '2027-02-01T12:00:00.000Z' }
   assert.deepEqual([startsWith(null, now, '2027-02-01'), startsWith(null, next, '2027-02-01')], [false, false], 'a deployment alone starts nothing')

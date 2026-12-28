@@ -25,7 +25,7 @@ export function AchievementDesk({ view: v, scope: first }: { view: TeacherView; 
     // In one step with the new data, so a message never stands above old numbers.
     start(() => { setMsg(r.ok ? { t: ok } : { t: r.error ?? 'Error', err: true }); if (r.ok) after?.(); router.refresh() })
   })
-  const inScope = useMemo(() => v.classes.filter(c => scope === 'all' || c.id === scope || c.grade === scope), [v.classes, scope])
+  const inScope = v.classes.filter(c => scope === 'all' || c.id === scope || c.grade === scope)
   const classIds = new Set(inScope.map(c => c.id)), who = useMemo(() => new Map(v.students.map(x => [x.id, x])), [v.students]), here = (student: string) => classIds.has(who.get(student)?.classId ?? '')
   const a = v.settings, chosen = v.switches.filter(x => x.on && !x.locked), chosenKeys = new Set(chosen.map(x => x.key)), wouldAll = v.pending.filter(p => chosenKeys.has(p.key)), would = wouldAll.filter(p => here(p.student))
   const nameOf = (x: string) => v.classes.find(c => c.id === x)?.name ?? `${x} Grade, all periods`, scopeName = all ? 'all classes' : nameOf(first)
@@ -38,7 +38,7 @@ export function AchievementDesk({ view: v, scope: first }: { view: TeacherView; 
     <div className="stack">
       <div className="aa-top">
         <div className="aa-scope" role="group" aria-label="Classes to show">{([[false, nameOf(first)], [true, `All classes (${v.classes.length})`]] as const).map(([k, label]) => <button key={label} type="button" className={`btn sm${all === k ? '' : ' ghost'}`} aria-pressed={all === k} onClick={() => setAll(k)}>{label}</button>)}</div>
-        <TabList label="Automatic achievements">{TABS.map(([k, label]) => <button key={k} type="button" role="tab" id={`aa-tab-${k}`} aria-controls="aa-panel" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className="btn sm" onClick={() => setTab(k)}>{label}{k === 'badges' ? ` ${chosen.length}/${v.switches.filter(x => !x.locked).length}` : ''}</button>)}</TabList>
+        <TabList label="Automatic achievements">{TABS.map(([k, label]) => <button key={k} type="button" role="tab" id={`aa-tab-${k}`} aria-controls="aa-panel" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} className="btn sm" onClick={() => { setTab(k); setMsg(null) }}>{label}{k === 'badges' ? ` ${chosen.length}/${v.switches.filter(x => !x.locked).length}` : ''}</button>)}</TabList>
       </div>
       <div aria-live="polite">{msg && <p className={`notice ${msg.err ? 'err' : 'ok'}`}>{msg.t}</p>}</div>
       {!v.canChange && <p className="notice" role="note">These switches are the same for every class, and another teacher has active classes too. Only an administrator can change them. You can still see everything, confirm typing and correct badges of your own students.</p>}

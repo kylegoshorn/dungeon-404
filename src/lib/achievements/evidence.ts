@@ -122,7 +122,7 @@ export async function readEvidence(q: Queryable, quarter: Quarter, r: Room, only
   const typed = await typingRecords(q, ids, today)
   for (const [id, list] of typed) for (const t of list) { const week = mondays.get(t.monday); if (t.season === quarter.id && week) out.get(id)!.typing.push({ week, status: t.status, confirmedOn: t.on }) }
   const goals = new Map<string, Map<number, Row[]>>() // typing objectives a teacher verified on the Objectives page
-  each(await q.query(`select u.id as student_id, o.floor_number as floor, o.due_on::text as due, o.category, case when p.verified_by is null then null else p.status end as status, ${day('p.verified_at')} as verified,
+  each(await q.query(`select u.id as student_id, o.floor_number as floor, o.due_on::text as due, o.category, case when p.verified_by is null then null else p.status end as status, case when p.verified_by is null then null else ${day('p.verified_at')} end as verified,
       exists (select 1 from objective_progress x join students sx on sx.user_id = x.student_id where x.objective_id = o.id and sx.classroom_id = $4 and x.verified_by is not null and (x.verified_at at time zone '${SCHOOL_ZONE}')::date <= $5::date) as held
     from unnest($1::uuid[]) as u(id) cross join objectives o left join objective_progress p on p.objective_id = o.id and p.student_id = u.id
     where o.season_id = $2 and o.grade = $3 and not o.optional and o.category in ('Mini-challenge','Typing practice') order by o.floor_number, o.id`, [ids, quarter.id, r.grade, r.id, today]), (e, x) => {

@@ -20,6 +20,9 @@ const evidence = async (w: World, through: string, i = 0) => { const c = await w
 const purse = async (w: World, id: string) => (await w.db.query('select xp, lifetime_xp, level, salvage, (select count(*)::int from loot_boxes b where b.student_id = user_id) as boxes, (select count(*)::int from xp_events x where x.student_id = user_id) as events from students where user_id = $1', [id]))[0]
 /** The teacher approves the next quarter on the given day. */
 const approve = async (w: World, day: string) => { await w.db.tx(q => approveNextQuarter(q, w.admin)); await w.db.tx(async q => { const a = await lockedSettings(q, 'update'); assert.ok(a.next); await writeSettings(q, { ...a, next: { ...a.next, at: at(day) } }) }) }
+/** A real second teacher, so a refusal comes from the ownership check and from nothing else. */
+const otherTeacher = async (w: World) => ({ ...w.teacher, id: (await w.db.query("insert into app_users(role, username, display_name) values ('teacher','fictional.other','Fictional Other') returning id"))[0].id as string, role: 'teacher' as const })
+const REFUSED = /You do not have access to/
 const withWorld = (name: string, grade: '6th' | '7th' | '8th', size: number, fn: (w: World) => Promise<void>) => test(name, async () => { const w = await world(grade, size); try { await fn(w) } finally { await w.close() } })
 
 withWorld('delivered state: everything is off, nothing is published, nothing is awarded, whatever the evidence says', '8th', 1, async w => {
@@ -75,7 +78,7 @@ withWorld('undo after the award: the badge stays, nothing is paid twice, the tea
   await w.db.tx(q => giveByHand(q, w.admin, a, 'ach-great-question', 'Deserved after all')); assert.deepEqual(await mine(w), ['ach-great-question'], 'by hand it is always possible')
   const [row] = await w.db.query("select awarded_by, note from achievements_earned where student_id = $1 and achievement_id = 'ach-great-question'", [a]); assert.deepEqual([row.awarded_by, row.note], [w.admin.id, 'Deserved after all'])
   await assert.rejects(w.db.tx(q => giveByHand(q, w.admin, a, 'ach-great-question', 'Twice')), /already has/); await w.db.tx(q => keepBadge(q, w.admin, a, 'ach-great-question')); assert.equal(await count(w, "audit_log where action = 'achievement.keep'"), 1)
-  const stranger = { ...w.teacher, id: crypto.randomUUID(), role: 'teacher' as const }; for (const f of [takeBack, giveByHand]) await assert.rejects(w.db.tx(q => f(q, stranger, a, 'ach-great-question', 'Not my student')), 'another teacher cannot touch this student')
+  const other = await otherTeacher(w); for (const f of [takeBack, giveByHand, keepBadge]) await assert.rejects(w.db.tx(q => f(q, other, a, 'ach-great-question', 'Not my student')), REFUSED, 'another teacher cannot touch this student')
 })
 
 withWorld('Bell Work: submissions count without grades; flags wait; excused and absent days are neutral', '8th', 4, async w => {
@@ -143,7 +146,7 @@ withWorld('weekly typing: one confirmation for the class, no XP, no message, no 
   assert.deepEqual((await list())[0].students.map(s => [w.students.indexOf(s.id), s.status]).sort(), [[0, 'complete'], [1, 'complete'], [2, 'complete'], [3, 'excused']])
   const students = { [a]: 'complete', [b]: 'complete', [c]: 'missed', [d]: 'excused' } as const, send = (input: Record<string, unknown> = {}, when = m) => w.db.tx(q => confirmTyping(q, w.admin, { classroomId: w.room, monday, students, ...input } as never, season, when))
   await assert.rejects(send({ students: { [a]: 'complete' } }), /class list has changed/); await assert.rejects(send({ students: { ...students, [a]: 'yes' } }), /Invalid/); await assert.rejects(send({ monday: mondayOf(W(3)) }), /not over yet/); await assert.rejects(send({}, { through: W(2), today: W(2, 1) }), /not over yet/)
-  await assert.rejects(send({}, { through: '2027-06-01', today: '2027-06-01' }), /already settled/); await assert.rejects(w.db.tx(q => confirmTyping(q, { ...w.teacher, id: crypto.randomUUID() }, { classroomId: w.room, monday, students }, season, m)))
+  await assert.rejects(send({}, { through: '2027-06-01', today: '2027-06-01' }), /already settled/); const other = await otherTeacher(w); await assert.rejects(w.db.tx(q => confirmTyping(q, other, { classroomId: w.room, monday, students }, season, m)), REFUSED)
   assert.deepEqual([await send(), await send()], [{ changed: true }, { changed: false }]); assert.equal(await count(w, "audit_log where action = 'typing.confirm'"), 1, 'pressed twice, recorded once')
   await w.db.query("update audit_log set created_at = $1 where action = 'typing.confirm'", [at(end(2))]); assert.equal((await list())[0].confirmed, true)
   assert.deepEqual(await Promise.all(w.students.map(s => purse(w, s))), before, 'no XP, no level, no box, no salvage'); assert.equal(await count(w, 'announcements'), said); assert.equal(await count(w, 'objectives'), goals); assert.deepEqual(await w.db.query('select * from floor_states order by 1, 2, 3'), floors)
@@ -159,6 +162,7 @@ withWorld('typing objectives a teacher verified on the Objectives page count too
   const four = await goal(4, null), dated = await goal(1, W(2, 1)) // the due date decides the week, not the floor
   await w.db.query("insert into objective_progress(objective_id, student_id, status, verified_at) values ($1,$2,'complete',$3)", [four, b, at(W(1))])
   await verify(dated, [a], 'complete', end(2)); await verify(dated, [a], 'clear', end(2)); await w.run(end(9)); assert.deepEqual([await mine(w), await mine(w, 1)], [[], []], 'cleared, and never verified by a teacher')
+  await w.db.query("insert into objective_progress(objective_id, student_id, status, verified_at) values ($1,$2,'complete',$3)", [dated, b, at(end(2))]) // a record without a teacher, for a goal that was really held
   await verify(dated, [a], 'complete', end(2)); assert.deepEqual((await evidence(w, end(3))).e.typing, [{ week: 2, status: 'complete', confirmedOn: end(2) }]); assert.deepEqual((await evidence(w, end(3), 1)).e.typing, [{ week: 2, status: 'missed', confirmedOn: end(3) }], 'held for the class, not done by this student')
   await w.run(end(1)); assert.deepEqual(await mine(w), [], 'verified later than this run looks'); await w.run(end(2)); assert.deepEqual(await mine(w), ['ach-bell-first-signal', 'ach-bell-full-week'])
   await w.typing(2, [a, b]); assert.deepEqual([(await evidence(w, end(3))).e.lifetime.typing, (await evidence(w, end(3), 1)).e.typing], [1, [{ week: 2, status: 'complete', confirmedOn: end(2) }]], 'recorded twice, counted once; the weekly confirmation is the clearer record')
@@ -202,6 +206,9 @@ withWorld('ten quarterly badges from real activity, exactly once, with three tit
   const id = quarterlyId(w.season, 'steady-quarter'), title = id.replace('ach-', 'title-'); await w.db.tx(q => equip(q, a, 'title', title)); await w.db.tx(q => takeBack(q, w.admin, a, id, 'Fictional reason'))
   assert.equal(await count(w, 'inventory where student_id = $1 and content_id = $2', [a, title]), 0); assert.equal(await count(w, "students where user_id = $1 and equipped ? 'title'", [a]), 0); assert.equal((await w.run(LAST)).awarded, 0)
   for (let i = 0; i < 2; i++) { await w.db.tx(q => awardAchievement(q, a, id, w.admin.id)) } assert.deepEqual(await w.db.query('select quantity from inventory where student_id = $1 and content_id = $2', [a, title]), [{ quantity: 1 }]); assert.deepEqual(await purse(w, a), before)
+  // A title that is already there (however it got there) is not doubled and not turned into salvage.
+  const other = w.students[1], poor = await purse(w, other); await w.db.tx(q => takeBack(q, w.admin, other, id, 'Fictional').catch(() => {})); await w.db.query("insert into inventory(student_id, content_id, source) values ($1,$2,'event') on conflict do nothing", [other, title])
+  await w.db.tx(q => awardAchievement(q, other, id, w.admin.id)); assert.deepEqual(await w.db.query('select quantity from inventory where student_id = $1 and content_id = $2', [other, title]), [{ quantity: 1 }]); assert.deepEqual(await purse(w, other), poor)
   assert.equal(await count(w, "achievements_earned e join content c on c.id = e.achievement_id where e.student_id = $1 and e.note is null and c.id like 'ach-ch-%'", [a]), 1, 'every automatic award carries its explanation; only the one given by hand has none')
 })
 
@@ -222,6 +229,8 @@ withWorld('a new quarter: old badges, titles and collections stay, progress star
   const q1 = await w.quarter('Quarter 1: Fictional', '2027-08-05', '2027-10-08'); await w.db.query("update seasons set created_at = '2027-05-25' where id = $1", [q1]); await approve(w, '2027-06-01')
   assert.equal((await w.db.tx(startApprovedQuarter))?.id, q1, 'prepared before the approval, but not begun yet'); assert.equal(await w.db.tx(startApprovedQuarter), null, 'once'); assert.equal((await lockedSettings(w.db, 'share')).next, null)
   assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [q1]), 10)
+  await w.xp(a, 'Bell work', W(3), w.teacher.id, 150); await w.xp(a, 'Bell work', '2027-08-09', w.teacher.id, 7); const fresh = await w.context('2027-08-13', q1)
+  assert.equal((await readEvidence(w.db, fresh.quarter, fresh.room)).get(a)!.xp, 7, 'XP of the old quarter does not climb levels in the new one')
   await w.check('2027-08-10', { [a]: 3, [w.students[1]]: 1 }, { season: q1 }); await w.run('2027-08-13', q1)
   const now = await w.db.query("select achievement_id from achievements_earned where student_id = $1 and achievement_id like 'ach-ch-%-systems-check'", [a]); assert.equal(now.length, 2, 'the same badge of two quarters is two badges'); assert.ok(now.some(x => x.achievement_id === quarterlyId(q1, 'systems-check')))
 })
