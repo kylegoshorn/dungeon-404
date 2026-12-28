@@ -147,6 +147,9 @@ test('grade 6 earns the six opening badges with weekly typing, never with lesson
   for (const g of GRADES) assert.deepEqual([1, 2, 3].map(w => one(perm(student(g, 1, w), quarter(w)), 'on-time-streak').earned), g === '6th' ? [false, true, true] : [false, false, true], `${g}: shortened first week`)
   const late = student('6th'); late.objectives[3] = { ...typing(4, null) }; assert.deepEqual([one(perm(late), 'quarter-complete').earned, one(perm(late), 'quarter-complete').closed], [false, true])
   late.objectives[3] = { ...typing(4, 'complete'), verifiedOn: WEEKS[5][0] }; assert.equal(one(perm(late), 'quarter-complete').earned, true, 'finished later still counts, like late Bell Work')
+  // The full week in grade 6 is the typing AND every lesson check of the same week, as the student reads it.
+  const skips = student('6th', 1); for (const c of skips.checks) { c.answered = false; c.correct = 0 }
+  assert.equal(one(perm(skips), 'full-week').earned, false); skips.checks[4].answered = true; assert.equal(one(perm(skips), 'full-week').earned, true)
 })
 
 test('grade 6 does not collect the typing badges on the same day', () => {

@@ -1,37 +1,50 @@
-# Sprint 1: achievements that run themselves
+# Dungeon 404: Sprint 1 decisions and progression planning
 
-**Status: preparation finished, waiting for two approvals. The application itself is unchanged.**
+**Status: planning and preparation finished, waiting for your approval. The application itself is unchanged.**
 
-Your order says: if classroom acceptance is still pending, continue specification and test preparation. It is still pending. The last commit recorded as independently approved is `9f1722b`; the newer January version `099d292` is marked "Not reviewed independently yet". See [BASE_VERIFICATION.md](BASE_VERIFICATION.md).
+The January release still has no independent approval for its newest version, so nothing was built. See [BASE_VERIFICATION.md](BASE_VERIFICATION.md).
 
-## What is ready
+## What you asked for
 
-| Part of your order | State | Document |
+| Your point | Result | Page |
 |---|---|---|
-| Thirteen automatic awards | Rules written and tested, not yet in the application | [SPECIFICATION.md](SPECIFICATION.md) |
-| Twelve quarterly achievements | Exact names, texts, goals and rewards, **for your approval** | [QUARTERLY_ACHIEVEMENTS.md](QUARTERLY_ACHIEVEMENTS.md) |
-| Fairness between grades | Nine weeks simulated for all three grades | [GRADE_FAIRNESS.md](GRADE_FAIRNESS.md) |
-| Student and teacher pages | Prototypes in both iPad directions | [INTERFACE.md](INTERFACE.md) |
-| Inventory before and after | All 67 existing and 12 new | [INVENTORY.md](INVENTORY.md) |
-| Tests | Prepared tests and the complete existing suite | [TEST_RESULTS.md](TEST_RESULTS.md) |
-| Independent acceptance | Steps and questions for the reviewers | [ACCEPTANCE.md](ACCEPTANCE.md) |
+| 1. Release dependency | No application code. Waiting for the exact approved commit | [Base](BASE_VERIFICATION.md) |
+| 2. Confirmed XP rules, corrected simulation | The 154 XP gap is gone. It came from missing typing XP | [Fairness](GRADE_FAIRNESS.md) |
+| 3. Approval table for 25 achievements, four titles | Ready to mark | [Table](APPROVAL_TABLE.md) · [PDF](APPROVAL_TABLE.pdf) · [Excel](APPROVAL_TABLE.csv) |
+| 4. Grade 6 equivalents | Weekly typing replaces Bell Work everywhere. No assumed number of lesson checks | [Specification](SPECIFICATION.md) |
+| 5. Shared worlds and bosses | Same three worlds and bosses, one battle per class | [Worlds](progression/WORLDS_AND_BOSSES.md) |
+| 6. Automatic weekly progression | Every Monday, no action from you, breaks do not use up weeks | [Weeks](progression/WEEKS.md) |
+| 7. Available XP and weekly goals | Eight separate numbers, a fair measure for goals and bosses | [Available XP](progression/AVAILABLE_XP.md) |
+| 8. Complete roadmap | Four phases, steps that save you work first | [Roadmap](ROADMAP.md) |
+
+Also here: [prototypes](INTERFACE.md) · [exact badge texts](QUARTERLY_ACHIEVEMENTS.md) · [inventory](INVENTORY.md) · [test results](TEST_RESULTS.md) · [steps for the reviewers](ACCEPTANCE.md)
 
 ## What I need from you
 
-1. **The base:** the exact commit that is independently approved for the classroom.
-2. **The twelve quarterly achievements:** yes, or the changes you want. This includes the four title rewards.
-3. **Grade 6:** yes or no to lesson checks standing in for Bell Work in the six Bell Work badges.
-4. **The XP gap:** I recommend leaving XP alone and keeping classes off the schoolwide board, which is the default today.
+**To start building Sprint 1:**
 
-## Remaining limitations
+1. The exact commit that is independently approved for the classroom.
+2. The marked approval table, including the four titles.
+3. Grade 6 and "Steady Quarter": seven weeks instead of eight? I recommend seven.
 
-- **Not built yet:** the daily run, both pages, the switches, the quiet option and the first-run summary exist as specification, tests or prototype.
-- **Fictional students:** the simulation shows how the rules behave, not how your classes will.
+**For the later sprints, no hurry:**
+
+4. Weekly goal at 70 power and boss at 65 class power: yes, or other numbers?
+5. Worlds end with each class's own Boss Battle lesson. Or the same split for all grades?
+6. An exit ticket below 100 percent brings 0 XP. Correct?
+7. A shortened week needs 3 typing minutes per class day for the same 25 XP. Correct?
+8. Real point values and exit ticket numbers per grade, without student names.
+9. Quarter 4 dates and spring break. They are not in the repository.
+10. Boss days in grade 6: the application's code says lessons 13, 24 and 43, the question bank says 13, 23 and 37. I used the first.
+
+## Limits
+
+- **Simulated:** students are fictional and point values are assumed.
 - **Emulated iPad:** no page was checked on a physical one.
-- **The twelve are generous:** in the simulation, nearly every student who takes part earns ten to twelve.
-- **Titles count as collectibles:** up to four a quarter also move the existing collector badges.
-- **A badge says "done", not "good":** an empty answer counts as handed in unless a review flag holds it back.
+- **Not built:** pages, switches, the daily run and the weekly rollover exist as rules, tests and prototypes.
+- **Two new database tables** will be needed for available XP. That migration needs a separate yes later. Sprint 1 needs none.
+- **Weekly typing:** Typing.com is not connected. Someone has to confirm it once a week, or it comes from your gradebook file.
 
 ## Not touched
 
-The January 5 release branch, the audit checkpoint, the frozen artwork, hosted databases, real student data, migrations and image credits.
+The January release branch, the audit and artwork checkpoints, hosted databases, real student data, migrations, image credits and Miller Bell Work.

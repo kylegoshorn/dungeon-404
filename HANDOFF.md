@@ -1,14 +1,17 @@
-# Sprint 1 preparation: achievements that run themselves (December 28, 2026)
+# Sprint 1 decisions and progression planning (December 28, 2026)
 
-Branch `feature/achievements-that-run-themselves`, from the independently approved commit `9f1722bddd315a9dd3ab03c528356fe7df68f74f`. Automatic deployment is off for this branch.
+Branch `feature/achievements-that-run-themselves`, from the independently approved commit `9f1722bddd315a9dd3ab03c528356fe7df68f74f`, on top of the preserved preparation checkpoint `cc376b2c26323e48b913674582962dbdb776181b`. Automatic deployment is off for this branch.
 
-**Specification and test preparation only. No application code, database, artwork or XP rule was changed**, because classroom acceptance of the newer January version (`099d292`) is still pending. Not merged, not deployed, no migration, no hosted database, no real student data, no image credits.
+**Planning, simulation, prototypes and tests only. No application code, database, artwork or XP rule was changed**, because the January release has no independent approval for its newest version yet. Not merged, not deployed, no migration, no hosted database, no real student data, no image credits.
 
 - Start here: `docs/sprint-1-achievements/README.md`
+- Approval table for 25 achievements and four titles: `docs/sprint-1-achievements/APPROVAL_TABLE.md`, `.pdf`, `.csv`
+- Automatic weeks, available XP, shared bosses: `docs/sprint-1-achievements/progression/`
+- Roadmap: `docs/sprint-1-achievements/ROADMAP.md`
 - For the reviewers: `docs/sprint-1-achievements/ACCEPTANCE.md`
-- Prepared rules and tests: `tests/prepared/achievements/`, not part of `npm test`
+- Prepared rules and tests: `tests/prepared/`, not part of `npm test`
 
-**Next:** Kyle names the approved base commit and decides about the twelve quarterly achievements, the grade 6 equivalents and the XP gap. Then the build follows `docs/sprint-1-achievements/SPECIFICATION.md`.
+**Next:** Kyle marks the approval table and names the approved base commit. Then the build follows `docs/sprint-1-achievements/SPECIFICATION.md`.
 
 ---
 

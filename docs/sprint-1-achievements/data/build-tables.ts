@@ -22,14 +22,21 @@ function targets(o: { checks?: number; away?: number[]; from?: number; last?: nu
   return quarterlyProgress(e, quarter, { levels: LEVELS }).map((p, i) => (p.share ? (CHAPTER[i].key === 'full-diagnostics' ? `${p.target - Math.max(1, Math.floor((1 - p.share) * p.target + 1e-9))} of ${p.target}` : `${Math.ceil(p.share * p.target)} of ${p.target}`) : `${p.target}`))
 }
 const cases: [string, string[]][] = [['One lesson check a week', targets({})], ['Three a week', targets({ checks: 3 })], ['Excused for two weeks', targets({ away: [4, 5] })], ['Joined in week 5', targets({ from: 5 })], ['One week closed', targets({ closed: [4] })], ['Quarter of 7 weeks', targets({ last: 7 })]]
-writeFileSync(`${DOCS}/data/quarterly-targets.md`, `| Achievement | ${cases.map(c => c[0]).join(' | ')} |\n|---|${cases.map(() => '---').join('|')}|\n${CHAPTER.map((c, i) => `| ${c.name} | ${cases.map(x => x[1][i]).join(' | ')} |`).join('\n')}\n`)
+const targetsTable = `| Achievement | ${cases.map(c => c[0]).join(' | ')} |\n|---|${cases.map(() => '---').join('|')}|\n${CHAPTER.map((c, i) => `| ${c.name} | ${cases.map(x => x[1][i]).join(' | ')} |`).join('\n')}\n`
 
 // ---- the approval table: nine columns, one row per badge
-const SIM = JSON.parse(readFileSync(`${DOCS}/data/quarter-simulation.json`, 'utf8')) as { perAssumption: Record<string, Record<Grade, { freq: Record<string, Record<string, number>> }>>; moreChecksAndRecognition: Record<Grade, { freq: Record<string, Record<string, number>> }> }
+type Sim = Record<Grade, { freq: Record<string, Record<string, number>>; types: { typical: { steadyWeeks: Record<string, number> } } }>
+const SIM = JSON.parse(readFileSync(`${DOCS}/data/quarter-simulation.json`, 'utf8')) as { perAssumption: Record<string, Sim>; moreChecksAndRecognition: Sim }
 const range = (a: number[]) => (Math.min(...a) === Math.max(...a) ? `${a[0]}` : `${Math.min(...a)} to ${Math.max(...a)}`)
+type Freq = Record<'engaged' | 'typical' | 'less' | 'week', number>
+const freqOf = (id: string, grades: Grade[]): Freq[] => [...Object.values(SIM.perAssumption), SIM.moreChecksAndRecognition].flatMap(x => grades.map(g => (x[g].freq[id] ?? { engaged: 0, typical: 0, less: 0, week: NaN }) as Freq))
+const three = (r: Freq[]) => `Highly engaged ${range(r.map(x => x.engaged))}, typical ${range(r.map(x => x.typical))}, less active ${range(r.map(x => x.less))} of 100 students.`
+/** One line for all grades, or grade 6 on its own where it differs clearly. */
 function frequency(id: string, grades: Grade[]) {
-  const rows = [...Object.values(SIM.perAssumption), SIM.moreChecksAndRecognition].flatMap(x => grades.map(g => x[g].freq[id] ?? { engaged: 0, typical: 0, less: 0, week: NaN })), weeks = rows.map(r => r.week).filter(w => w > 0)
-  return `Highly engaged ${range(rows.map(r => r.engaged))}, typical ${range(rows.map(r => r.typical))}, less active ${range(rows.map(r => r.less))} of 100 students. Usually in week ${range(weeks)}.`
+  const rows = freqOf(id, grades), weeks = rows.map(r => r.week).filter(w => w > 0), when = `Usually in week ${range(weeks)}.`
+  const mean = (g: Grade[], k: 'typical' | 'less') => { const a = freqOf(id, g).map(r => r[k]); return a.reduce((n, x) => n + x, 0) / a.length }
+  const split = grades.length === 3 && Math.abs(mean(['6th'], 'typical') - mean(['7th', '8th'], 'typical')) >= 10
+  return split ? `Grades 7 and 8: ${three(freqOf(id, ['7th', '8th']))} Grade 6: ${three(freqOf(id, ['6th'])).replace('Highly', 'highly')} ${when}` : `${three(rows)} ${when}`
 }
 const ALL = 'All three', NOTE = 'Grade 6: ', EASY = 'Nothing to catch up. There is no deadline and no lower limit per week.'
 type Row = { need: string; grades: string; in: Grade[]; how: string; away: string }
@@ -71,12 +78,47 @@ const both = (f: (g: Grade) => string) => (f('6th') === f('8th') ? f('8th') : `$
 const quarterly = CHAPTER.map(c => [`${c.name} (${c.rarity})`, both(g => c.requirement(c.usual, g)), C[c.key].need, ALL, C[c.key].how, 'Badge', c.title ? `${c.title.name} · Quarter 4` : 'None', frequency(`ch-${c.key}`, GRADES), C[c.key].away])
 const permanent = Object.entries(PERMANENT_TEXT).map(([id, t]) => [`${t.name} (${t.rarity})`, P[id].in.length === 1 ? t.requirement(P[id].in[0], goalOf(P[id].in[0], id)) : both(g => t.requirement(g, goalOf(g, id))), P[id].need, P[id].grades, P[id].how, 'Badge', 'None', frequency(id, P[id].in), P[id].away])
 const md = (rows: string[][]) => `| ${COLUMNS.join(' | ')} |\n|${COLUMNS.map(() => '---').join('|')}|\n${rows.map(r => `| **${r[0].replace(' (', '** (')} | ${r.slice(1).join(' | ')} |`).join('\n')}\n`
-writeFileSync(`${DOCS}/data/approval-quarterly.md`, md(quarterly)); writeFileSync(`${DOCS}/data/approval-permanent.md`, md(permanent))
+const six = (weeks: 7 | 8) => [...Object.values(SIM.perAssumption), SIM.moreChecksAndRecognition].map(x => x['6th'].types.typical.steadyWeeks[weeks])
+writeFileSync(`${DOCS}/APPROVAL_TABLE.md`, `# Approval table: 25 automatic achievements
+
+**Nothing here is final. No goal and no title is used until you have said yes.** The same table to print and mark: [APPROVAL_TABLE.pdf](APPROVAL_TABLE.pdf). To edit in Excel: [APPROVAL_TABLE.csv](APPROVAL_TABLE.csv).
+
+- **Reward:** the badge itself. No achievement here gives XP, a box or salvage. Four of them also give a text title.
+- **How often:** simulated with 1,000 fictional students per grade and assumed behavior, over five sets of assumptions. It is not a forecast for your classes.
+- **Grade 6** earns the routine badges with weekly typing. It never needs Bell Work.
+- **Lesson checks:** only the ones you really held count. No weekly number is assumed.
+
+## Your four title decisions
+
+| Title | Comes with | Highly engaged | Typical | Less active |
+|---|---|---|---|---|
+${CHAPTER.filter(c => c.title).map(c => { const r = freqOf(`ch-${c.key}`, GRADES); return `| **${c.title!.name}** | ${c.name} | ${range(r.map(x => x.engaged))} of 100 | ${range(r.map(x => x.typical))} of 100 | ${range(r.map(x => x.less))} of 100 |` }).join('\n')}
+
+A title is shown as "${CHAPTER.find(c => c.title)!.title!.name} · Quarter 4". It never drops from boxes, cannot be crafted and carries the quarter's name, so it is never a duplicate.
+
+## Twelve quarterly achievements, new every quarter
+
+${md(quarterly)}
+## Thirteen permanent achievements that become automatic
+
+They exist today with these names, pictures and rewards. New are the automatic award and the exact requirement.
+
+${md(permanent)}
+## Please look at these
+
+1. **Steady Quarter is harder in grade 6.** Bell Work gives grades 7 and 8 five chances a week and forgives one miss. Weekly typing is one chance. In the simulation all typical students of grades 7 and 8 reach eight steady weeks, in grade 6 only ${range(six(8))} of 100. **My recommendation: seven weeks instead of eight for grade 6.** Then it is ${range(six(7))} of 100. The table still shows eight, because the goal is your decision.
+2. **Suspiciously Well Informed is the only truly hard one.** It asks for 3 of 4 answers right over the whole quarter. A typical student almost never reaches it, a highly engaged one usually does.
+3. **Clean Sweep and First Boss Down are class awards.** In the simulation every ordinary class beats all three bosses, so everybody gets them. They celebrate the class, not one student.
+4. **Officially Helpful Crawler and Focused Like a Laser depend on how often you give quick XP.** With three recognitions a week for a whole class, nearly nobody gets three different days in one quarter. With ten a week, about a third of the most engaged do. Two days instead of three would make them more common.
+5. **Mini-Challenge Master now covers the quarter.** In your lesson plans no week has two mini-challenges, so the old rule "all of one week" would have meant a single one. Grade 6 has none in January and reads that it is not missing anything.
+6. **Express Elevator depends on your real point values.** With small ones, less active students rarely climb twelve levels. With large ones, most do.
+7. **Before the Bell in grade 6** needs two typing weeks. That is the same two weeks of work as ten Bell Work answers.
+`)
 const cell = (s: string) => `"${s.replaceAll('"', '""')}"`
 writeFileSync(`${DOCS}/APPROVAL_TABLE.csv`, '\ufeff' + [['Group', ...COLUMNS, 'Kyle: approve or change'], ...quarterly.map(r => ['Every quarter', ...r, '']), ...permanent.map(r => ['Permanent', ...r, ''])].map(l => l.map(cell).join(',')).join('\r\n') + '\r\n')
 writeFileSync(`${DOCS}/data/approval.json`, JSON.stringify({ columns: COLUMNS, quarterly, permanent }))
 
-writeFileSync(`${DOCS}/data/quarterly-proposals.md`, CHAPTER.map((c, i) => `### ${i + 1}. ${c.name}
+const texts = CHAPTER.map((c, i) => `### ${i + 1}. ${c.name}
 
 | | |
 |---|---|
@@ -85,7 +127,37 @@ ${c.requirement(c.usual, '6th') === c.requirement(c.usual, '8th') ? '' : `| Grad
 | The System says | “${c.announce}” |
 | Rarity and picture | ${cap(c.rarity)}, existing “${c.glyph}” picture |
 | Reward | ${c.title ? `The badge and the text title **${c.title.name} · Quarter 4** (the name of the quarter is filled in)` : 'The badge'} |
-`).join('\n'))
+`).join('\n')
+writeFileSync(`${DOCS}/QUARTERLY_ACHIEVEMENTS.md`, `# The twelve quarterly achievements: exact texts and adaptive goals
+
+For your approval together with the [approval table](APPROVAL_TABLE.md). This page is generated from the tested rules, so texts and tests always agree.
+
+## What changed since the first proposal
+
+| | First proposal | Now |
+|---|---|---|
+| Grade 6 routine | Lesson checks | Weekly typing. Lesson checks only support it |
+| Lesson checks | Goal from a planned number each week | Goal from the checks you really held |
+| Full Diagnostics, Suspiciously Well Informed | A fixed number | A share of the whole quarter, decided on the last class day |
+| Steady Quarter | 6 weeks | 8 of the ten Monday weeks |
+| Fresh Finds | 5 new collectibles | 8, because the confirmed XP rules bring more boxes |
+| Express Elevator | 5 levels | 12, because the confirmed XP rules bring more levels |
+| Bosses | One victory per grade | One victory per class |
+
+## How goals adapt
+
+A stated goal can get smaller during the quarter, never larger. Work you did not offer never counts as missed.
+
+${targetsTable}
+**Steady week in grades 7 and 8:** at least one piece of work done and no more than one missing, Bell Work and lesson checks together. **In grade 6:** the weekly typing is done and no more than one lesson check is missing. It never means a grade.
+
+- **Absent or excused days** are left out. A week mostly away lowers the goals.
+- **A lesson check that fewer than a third of the class answered** counts as a mistaken start and is ignored.
+- **Titles from badges** do not count for Fresh Finds.
+
+## The exact texts
+
+${texts}`)
 
 // ---- before and after
 const csv = readFileSync(`${DOCS}/data/audit-achievements.csv`, 'utf8').replace(/^\ufeff/, '').trim().split('\n').slice(1).map(l => [...l.matchAll(/"((?:[^"]|"")*)"/g)].map(m => m[1].replaceAll('""', '"')))
@@ -99,5 +171,9 @@ const all = [...rows, ...added], q = (s: string) => `"${s.replaceAll('"', '""')}
 writeFileSync(`${DOCS}/data/inventory.csv`, '\ufeff' + [['ID', 'Name', 'Kind', 'Rarity', 'Before', 'After', 'Change', 'Rule after the sprint', 'Reward'], ...all.map(x => [x.id, x.name, x.kind, x.rarity, x.before, x.after, x.change, x.rule, x.reward])].map(l => l.map(q).join(',')).join('\r\n') + '\r\n')
 const n = (f: (x: (typeof all)[number]) => boolean, list = all) => list.filter(f).length
 const count = { before: rows.length, autoBefore: n(x => x.before === 'Automatic', rows), handBefore: n(x => x.before.startsWith('Teacher'), rows), off: n(x => x.before.startsWith('Built'), rows), autoAfter: n(x => x.after === 'Automatic', rows), handAfter: n(x => x.after.startsWith('Teacher'), rows), quarterly: added.length }
-writeFileSync(`${DOCS}/data/inventory.md`, `| | Before | After |\n|---|---|---|\n| Permanent achievements | ${count.before} | ${rows.length} |\n| Awarded automatically | ${count.autoBefore} | ${count.autoAfter} |\n| Awarded by the teacher by hand | ${count.handBefore} | ${count.handAfter} |\n| Built, but switched off | ${count.off} | ${n(x => x.after.startsWith('Built'), rows)} |\n| Quarterly achievements, new every quarter | 0 | ${count.quarterly} |\n\n## The thirteen that become automatic\n\n| Badge | Before | Rule after the sprint |\n|---|---|---|\n${rows.filter(x => x.change !== 'Unchanged').map(x => `| ${x.name} | ${x.before} | ${x.rule} |`).join('\n')}\n\n## Still by hand, always the teacher's decision\n\n${rows.filter(x => x.after.startsWith('Teacher')).map(x => x.name).join(', ')}.\n\n## Automatic today and unchanged\n\n${rows.filter(x => x.before === 'Automatic').map(x => x.name).join(', ')}.\n`)
+writeFileSync(`${DOCS}/INVENTORY.md`, `# Achievement inventory, before and after
+
+Every achievement with its rule and reward: [data/inventory.csv](data/inventory.csv), ${all.length} rows. "After" describes the planned state. Nothing is switched on yet.
+
+| | Before | After |\n|---|---|---|\n| Permanent achievements | ${count.before} | ${rows.length} |\n| Awarded automatically | ${count.autoBefore} | ${count.autoAfter} |\n| Awarded by the teacher by hand | ${count.handBefore} | ${count.handAfter} |\n| Built, but switched off | ${count.off} | ${n(x => x.after.startsWith('Built'), rows)} |\n| Quarterly achievements, new every quarter | 0 | ${count.quarterly} |\n\n## The thirteen that become automatic\n\n| Badge | Before | Rule after the sprint |\n|---|---|---|\n${rows.filter(x => x.change !== 'Unchanged').map(x => `| ${x.name} | ${x.before} | ${x.rule} |`).join('\n')}\n\n## Still by hand, always the teacher's decision\n\n${rows.filter(x => x.after.startsWith('Teacher')).map(x => x.name).join(', ')}.\n\n## Automatic today and unchanged\n\n${rows.filter(x => x.before === 'Automatic').map(x => x.name).join(', ')}.\n\n## What does not change\n\n- No permanent achievement is removed or renamed, and no reward changes.\n- An award that a student already has keeps its date, its giver and its note.\n- Quarterly achievements get their own entry for each quarter. An earned one stays with the student for good.\n`)
 console.log(count, cases.map(c => c[1].join(' ')))

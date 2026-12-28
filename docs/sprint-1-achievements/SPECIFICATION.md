@@ -1,18 +1,26 @@
 # Specification for the build
 
-**Status: specified and tested as rules, not built into the application.** The build starts when you name the independently approved classroom commit.
+**Status: specified and tested as rules, not built into the application.** The build starts when you name the exact independently approved classroom commit and have marked the [approval table](APPROVAL_TABLE.md).
 
-The rules exist as runnable code in `tests/prepared/achievements/`. The application never loads that folder. During the build, the rules move into `src/` and the tests move into the regular suite.
+This page covers Sprint 1, the automatic achievements. The next sprints have their own pages:
 
-## Your approved decisions, and where they are
+- [Automatic Monday weeks](progression/WEEKS.md)
+- [Available XP and weekly goals](progression/AVAILABLE_XP.md)
+- [Shared worlds and class bosses](progression/WORLDS_AND_BOSSES.md)
+
+The rules exist as runnable code in `tests/prepared/`. The application never loads that folder. During the build the rules move into `src/` and the tests move into the regular suite.
+
+## Your decisions, and where they are
 
 | Your decision | How it is fixed in the rules |
 |---|---|
-| 1. Bell Work badges use recorded answers, not approved grades | On-time, late and makeup answers all count. An open review flag or an approved zero holds one answer back until you resolve it |
-| 2. Three quick XP reasons may count | Only XP a teacher gave, only positive, never undone XP. Helping and focus need three different days |
-| 3. Three lesson checks a week, configurable by grade | Default 3, one to five, one number per grade |
-| 4. Twelve proposals for approval | [QUARTERLY_ACHIEVEMENTS.md](QUARTERLY_ACHIEVEMENTS.md) |
-| 5. Start only at an approved quarter boundary | You approve in advance. Only the next quarter **created after** that approval starts the twelve. A deployment never does |
+| Weekly typing is the grade 6 equivalent of Bell Work | The six Bell Work badges and the steady weeks use typing in grade 6. Lesson checks alone never earn them |
+| No assumed number of lesson checks | Goals follow the checks you really held. The setting "planned lesson checks" is gone |
+| Regular participation is attainable, exceptional work stays meaningful | See "How often" in the approval table |
+| No goal or title is final | Nothing starts without your marked table |
+| Bell Work badges use recorded answers, not grades | On-time, late and makeup answers count. An open review flag or an approved zero holds one answer back |
+| Three quick XP reasons may count | Only XP a teacher gave, never undone XP. Helping and focus need three different days |
+| Start only at an approved quarter boundary | You approve in advance. Only the next quarter **created after** that approval starts the twelve. A deployment never does |
 
 ## Exactly once
 
@@ -39,12 +47,18 @@ The rules exist as runnable code in `tests/prepared/achievements/`. The applicat
 - A student without any trace for a whole week is treated as away, even if nobody marked it.
 - Weeks without work, holidays and shortened quarters lower or skip goals.
 - A grade is never judged on an activity it does not have.
+- Weekly typing belongs to the whole week. Finishing it later still counts.
+
+## How weekly typing gets in
+
+Typing.com is not connected to Dungeon 404. The rules read the existing objective of the category "Typing practice", which you confirm.
+
+- **In this sprint:** the build creates this objective by itself each week for grade 6. You confirm it once for the class, with exceptions.
+- **Later:** a typing column in your weekly gradebook export replaces that confirmation.
 
 ## When awards happen
 
 **Once per school day and class, after that class's last period.** The run starts with a teacher page view, for one class at a time. It never runs inside a Bell Work submission, so a badge problem cannot delay or lose an answer.
-
-In the simulation a run for 30 fictional students took 76 to 90 ms at the median and about 0.4 seconds at most, on this test computer.
 
 ## What the build changes
 
@@ -63,9 +77,9 @@ In the simulation a run for 30 fictional students took 76 to 90 ms at the median
 
 ## Not part of this sprint
 
-XP values, levels, loot odds, prices, grades, Bell Work timing, exports, boss rules, artwork, skin tones.
+XP values, levels, loot odds, prices, grades, Bell Work timing, exports, artwork, skin tones, Miller Bell Work. Monday weeks, available XP and class bosses follow later and separately.
 
-The audit also proposed repairs to older badges and a repeat guard for the "grant box" button. Your order for this sprint does not name them, so they stay on the roadmap.
+**Two boss badges and the change of bosses:** until class bosses exist, "First Boss Down" and "Clean Sweep" read the victories the application records today, for the whole grade.
 
 ## Order of the build
 
@@ -74,5 +88,5 @@ The audit also proposed repairs to older badges and a repeat guard for the "gran
 3. Rules, queries and the daily run. The prepared tests join the regular suite.
 4. Teacher page with preview.
 5. Student page.
-6. Quarter boundary and the twelve badges, after your approval of the texts.
+6. Quarter boundary and the twelve badges, with the texts and goals you approved.
 7. Full verification, simulation again, review package. Stop for review.

@@ -1,7 +1,7 @@
 // Draws the charts from data/quarter-simulation.json. Fictional students only.
 //   node docs/sprint-1-achievements/simulation/charts.mjs
 import { createRequire } from 'node:module'
-import { readFileSync, rmSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 const { chromium } = createRequire(import.meta.url)('playwright'), R = new URL('../', import.meta.url).pathname
 const D = JSON.parse(readFileSync(R + 'data/quarter-simulation.json', 'utf8')), A = D.perAssumption, GR = [['6th', 'Grade 6'], ['7th', 'Grade 7'], ['8th', 'Grade 8']]
 const BLUE = '#257de0', ORANGE = '#f47230', GREEN = '#00b894', VIOLET = '#6a4ce2'
@@ -35,4 +35,4 @@ const charts = {}
   charts['chart-levels'] = [wrap(W, H, b), W, H] }
 const br = await chromium.launch(), p = await br.newPage({ deviceScaleFactor: 2 })
 for (const [n, [s, w, h]] of Object.entries(charts)) { await p.setViewportSize({ width: w, height: h }); await p.setContent(`<body style="margin:0">${s}</body>`); await p.screenshot({ path: `${R}images/${n}.png` }) }
-await br.close(); rmSync(R + 'images/chart-quarterly-by-week.png', { force: true })
+await br.close()

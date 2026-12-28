@@ -8,7 +8,7 @@ import { ASSUMED, bossDays, quarterWork, WEEKS, type Planned } from '../../../te
 import { progress, weeklyGoal, xpFor, type Results } from '../../../tests/prepared/progression/available.ts'
 import { battle, PROPOSED } from '../../../tests/prepared/progression/boss.ts'
 import { worldPlan } from '../../../tests/prepared/progression/weeks.ts'
-import { permanentProgress, quarterlyProgress, REASONS, type Evidence, type Grade, type Quarter } from '../../../tests/prepared/achievements/rules.ts'
+import { isSteady, weeks as weeksOf, permanentProgress, quarterlyProgress, REASONS, type Evidence, type Grade, type Quarter } from '../../../tests/prepared/achievements/rules.ts'
 
 const seed = Number(process.argv[2] ?? 404), CLASSES = 40, OUT = 'docs/sprint-1-achievements/data', LEVELS = DEFAULT_CONFIG.levelThresholds, N = WEEKS.length
 let state = 1
@@ -25,7 +25,7 @@ const BEHAVIOR = {
 } as const
 type Behavior = Record<'n' | 'present' | 'submit' | 'quality' | 'onTime' | 'typing' | 'perfect' | 'answer' | 'correct' | 'teacher' | 'tour' | 'weight', number> & { label: string; cards: readonly number[]; away?: readonly number[]; from?: number }
 type Type = keyof typeof BEHAVIOR
-type Student = { id: string; type: Type; results: Results; e: Evidence; bonus: Record<'teacher' | 'checks' | 'keycards', number>; weekXp: number[]; classXp: number; bySource: Record<string, number>; earnedIn: Map<string, number>; goals: Record<string, number>; xpGoals: number; weeksOffered: number }
+type Student = { id: string; type: Type; results: Results; e: Evidence; bonus: Record<'teacher' | 'checks' | 'keycards', number>; weekXp: number[]; classXp: number; bySource: Record<string, number>; earnedIn: Map<string, number>; goals: Record<string, number>; xpGoals: number; weeksOffered: number; steady: number }
 
 const grades: Grade[] = ['6th', '7th', '8th'], quarterAt = (w: number, worlds: number[][]): Quarter => ({ id: 'abcdef01-0000-4000-8000-000000000000', days: WEEKS.flatMap(x => x.days.map(date => ({ date, week: x.number }))), through: WEEKS[w - 1].days.at(-1)!, worlds })
 const SHARES = [.6, .65, .7, .75, .8]
@@ -39,7 +39,7 @@ function simulate(grade: Grade, work: Planned[], checksPerWeek: number, recognit
       const joined = b.from ? WEEKS[b.from - 1].days[0] : '2026-09-01', q = around(b.quality + mood, .08), ok = (p: number) => chance(Math.min(1, Math.max(0, p + mood)))
       const e: Evidence = { grade, joined, onboarding: chance(b.tour) ? 'done' : null, reasons: [], marks: {}, bell: [], checks: [], objectives: [], lifetime: { bellAnswers: 0, bellOnTime: 0, checks: 0, typing: 0 }, finds: 0, xp: 0, bosses: [] }
       for (const w of WEEKS) for (const d of w.days) if (d >= joined) e.marks[d] = b.away?.includes(w.number) ? 'excused' : chance(b.present) ? 'present' : 'absent'
-      const results: Results = {}, s: Student = { id: `${c}-${type}-${i}`, type, results, e, bonus: { teacher: 0, checks: 0, keycards: 0 }, weekXp: Array(N).fill(0), classXp: 0, bySource: {}, earnedIn: new Map(), goals: {}, xpGoals: 0, weeksOffered: 0 }
+      const results: Results = {}, s: Student = { id: `${c}-${type}-${i}`, type, results, e, bonus: { teacher: 0, checks: 0, keycards: 0 }, weekXp: Array(N).fill(0), classXp: 0, bySource: {}, earnedIn: new Map(), goals: {}, xpGoals: 0, weeksOffered: 0, steady: 0 }
       for (const o of work) {
         const here = e.marks[o.date], out = !here || here === 'excused', put = (points: number) => { results[o.id] = { status: 'graded', points } }
         if (o.kind === 'bell') { // late or missing brings no XP; an absent day is not part of the calculation
@@ -81,7 +81,7 @@ function simulate(grade: Grade, work: Planned[], checksPerWeek: number, recognit
         const q = quarterAt(w.number, worlds.map(x => x.weeks))
         for (const p of [...permanentProgress(e, q), ...quarterlyProgress(e, q, { levels: LEVELS })]) if (p.earned) { const id = p.id.replace(/^ach-ch-.{8}-/, 'ch-'); if (!s.earnedIn.has(id)) s.earnedIn.set(id, w.number) }
       }
-      s.e.xp = xp
+      s.e.xp = xp; s.steady = weeksOf(s.e, quarterAt(N, worlds.map(x => x.weeks))).filter(isSteady).length
     }
     students.push(...room)
   }
@@ -97,6 +97,7 @@ function summary(grade: Grade, work: Planned[], sim: ReturnType<typeof simulate>
     level: round(avg(list.map(s => levelFromXp(total(s), LEVELS))), 1), top: round(100 * list.filter(s => total(s) >= LEVELS.at(-1)!).length / list.length),
     topWeek: (w => (w.length ? round(avg(w), 1) : null))(list.flatMap(s => { let x = 0; const i = s.weekXp.findIndex(v => (x += v) >= LEVELS.at(-1)!); return i < 0 ? [] : [i + 1] })),
     goals: Object.fromEntries(SHARES.map(x => [x, round(100 * avg(list.map(s => s.goals[x] / Math.max(1, s.weeksOffered))))])),
+    steadyWeeks: Object.fromEntries([6, 7, 8].map(n => [n, round(100 * list.filter(s => s.steady >= n).length / list.length)])),
     goal70ByXp: round(100 * avg(list.map(s => s.xpGoals / Math.max(1, s.weeksOffered)))), levelByWeek: WEEKS.map((_, i) => round(avg(list.map(s => levelFromXp(s.weekXp.slice(0, i + 1).reduce((n, x) => n + x, 0), LEVELS))), 1)),
     bySource: Object.fromEntries([...new Set(work.map(o => o.kind))].map(k => [k, round(avg(list.map(s => s.bySource[k] ?? 0)))])), bonus: { teacher: round(avg(list.map(s => s.bonus.teacher))), checks: round(avg(list.map(s => s.bonus.checks))), keycards: round(avg(list.map(s => s.bonus.keycards))) } })
   const ids = [...new Set(sim.students.flatMap(s => [...s.earnedIn.keys()]))], freq = Object.fromEntries(ids.map(id => [id, Object.fromEntries([...types, 'all' as const].map(t => { const l = of(s => t === 'all' || s.type === t); return [t, round(100 * l.filter(s => s.earnedIn.has(id)).length / l.length)] })) as Record<Type | 'all', number> & { week?: number }]))

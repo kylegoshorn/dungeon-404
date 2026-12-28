@@ -41,6 +41,11 @@ test('weekly goal: smaller weeks have smaller goals, and a late grade never take
   }
 })
 
+test('weekly goal: a week without any class work has no goal, so it is neither reached nor missed', () => {
+  assert.deepEqual(weeklyGoal([], {}, 1, .7), { power: 0, target: 70, reached: false, settled: true, offered: false })
+  const all = [op('a', 'assignment', 1, 10)]; assert.equal(weeklyGoal(all, { a: EXCUSED }, 1, .7).offered, false, 'everything excused')
+})
+
 test('weekly goal: exit tickets below 100 percent bring no XP but do count for the goal', () => {
   const all = [op('a', 'assignment', 1, 10), ...[1, 2, 3, 4, 5].map(i => op(`x${i}`, 'exit', 1, 10))], r: Results = { a: got(9), x1: got(10), x2: got(8), x3: got(8), x4: got(9), x5: got(8) }
   assert.equal(progress(all, r).percent, 32, 'the honest share of XP'); assert.deepEqual([weeklyGoal(all, r, 1, .7).power, weeklyGoal(all, r, 1, .7).reached], [86, true])
@@ -76,6 +81,9 @@ test('the size of the class and one missing student do not decide the battle', (
   assert.equal(battle(all, [...good(20), { id: 'away', results: { a1: EXCUSED, a2: EXCUSED, a3: EXCUSED } }], [1, 2, 3], { week: 3 }).beaten, true)
   assert.equal(battle(all, [...good(20), { id: 'struggling', results: { a1: got(0), a2: got(0), a3: got(1) } }], [1, 2, 3], { week: 3 }).beaten, true, 'today one open objective of one student blocks the whole grade')
   assert.equal(classStrength(all, [{ id: 'new', results: {} }], 1).counted, 0)
+  // Half the class is excused or not graded yet: the others decide, and the health is exactly the same as without them.
+  const away = people(10, i => (i % 2 ? { a1: EXCUSED, a2: EXCUSED, a3: EXCUSED } : {})), half = battle(all, [...good(10), ...away], [1, 2, 3], { week: 2 })
+  assert.equal(half.health, battle(all, good(10), [1, 2, 3], { week: 2 }).health); assert.equal(half.weeks[0].counted, 10); assert.ok(Math.abs(half.weeks[0].strength! - .8) < 1e-9)
 })
 
 test('health falls week by week, the boss waits for its week, and open grades wait too', () => {
