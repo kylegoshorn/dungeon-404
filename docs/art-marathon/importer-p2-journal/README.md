@@ -54,7 +54,7 @@ What to do when `--recover` refuses: `docs/art-marathon/INTEGRATION_PLAN.md`, "W
 So this protects against damage, mistakes and a changed journal. It is not a protection against an attacker who controls the computer.
 
 ## Tests
-`tests/art-batch-importer.test.ts`: 25 tests, 7 of them new. The recovery test of the last version was replaced by stricter ones that contain all of its cases.
+`tests/art-batch-importer.test.ts`: 25 tests. Eight are new; they replace one recovery test of the last version and contain all of its cases.
 
 | Asked for | Where |
 |---|---|
@@ -71,7 +71,29 @@ So this protects against damage, mistakes and a changed journal. It is not a pro
 | Recovery with an undamaged journal | After every refused case, and "step A, killed in the middle" |
 
 ## Results
-**Not final yet.** The runs are still going. Their real numbers are added before the package is handed over.
+Node 22.24, fictional data, throwaway folders and databases.
+
+| Check | Tests | Passed | Failed | Skipped | Cancelled | To-do |
+|---|---:|---:|---:|---:|---:|---:|
+| Importer tests, run three times in a row | 25 | 25 | 0 | 0 | 0 | 0 |
+| Artwork, characters, collection and Ascension: 32 test files, with the importer tests | 183 | 179 | 0 | 4 | 0 | 0 |
+| The two files with the 4 skipped tests, on PostgreSQL 17.12 | 25 | 25 | 0 | 0 | 0 | 0 |
+| Older picture tests on a copy of the classroom release: today / after C / after C and A | 8 | 8 / 7 / 5 | 0 / 1 / 3 | 0 | 0 | 0 |
+
+**Power cuts:** 360 rounds with the real program, killed from outside with SIGKILL. 306 hit the installation, and 259 of these left it half done. The recovery itself was killed 312 more times. **No round ended with a mix of old and new files.** The importer tests also kill it before each single disk step.
+
+| Check | Result |
+|---|---|
+| Twelve deliberate faults in the new checks | The tests notice all twelve |
+| Steps C, A, B in a clone | All files exactly as planned, artwork tests 38 of 38 after each step, everything taken back exactly |
+| Steps C and A on a copy of `afcb4cb` | 9 and 75 files, exactly the plan, taken back exactly |
+| The manual way out in the guide | Done twice in a copy, also with all 75 files of step A exchanged. No difference to the saved commit afterwards |
+| Approved artwork | 140 designs, 230 of 230 checksums right. Nothing in `art-production`, `public`, `src` or `db` changed since `f848b6f` |
+| TypeScript, lint, production build | No errors, no new findings, passed (telemetry off) |
+
+**First failures, kept in the evidence:** the new tests needed three runs until all passed. One old test expected the earlier wording of a refusal. Two new cases expected another reason than the importer gave, because a stricter check came first. The importer refused correctly each time. The first version of the power cut script rarely hit the exchange itself, so it was aimed better.
+
+**Not repeated:** the whole test suite of the website (756 tests, 0 failed, at `69c9e91`). No file of the website changed since then.
 
 ## Check it yourself
 Needs Node 22, git, Python 3 with Pillow 13.0.0 (libwebp 1.6.0) and NumPy, on macOS or Linux. Everything runs in throwaway copies. In a clone of the repository:
