@@ -13,6 +13,7 @@ import { audit } from '../game/engine.ts'
 import { lessonInput, publicLesson, rowLesson, type LessonInput } from '../classroom/lesson-model.ts'
 import { saveDisplay, publishDisplay } from '../classroom/lessons.ts'
 import { publishLesson } from '../bell-work/server.ts'
+import { lockClassSchedule } from '../bell-work/roster.ts'
 import { openingModeOf, isWritten } from './opening.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { staffOnly, templateFor, type ItemContent } from './import.ts'
@@ -218,11 +219,12 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
   if (!Array.isArray(classIds) || !classIds.length || classIds.length > 40) throw Error('Choose at least one class period')
   const it = await ownItem(q, user, itemId)
   const results: PublishResult[] = []
+  for (const id of classIds) await assertClassroom(q, user, id)
+  await lockClassSchedule(q, classIds) // all periods first, in one order; then each period is published
   for (const classroomId of [...new Set(classIds)]) {
     const cls = await assertClassroom(q, user, classroomId)
     const name = label(cls)
     if (cls.campaign_grade !== it.grade) throw Error(`${cls.name} is not a ${it.grade} grade class.`)
-    await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [classroomId])
     const [open] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [classroomId, day])
     if (open) { results.push({ classroomId, name, status: 'skipped', reason: 'Bell Work is already open today; that session and its question stay as they are.', paced: false }); continue }
     const [cur] = await q.query(`select version, mode, published_source, published_at >= ${startOfDay} as today from classroom_lessons where classroom_id=$1`, [classroomId, day])

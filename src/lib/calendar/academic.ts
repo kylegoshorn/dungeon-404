@@ -178,6 +178,10 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     }
     // All days and classes are held before the first one moves (school-day.ts), and checked again as the last step.
     const held = bell.length && hasBell ? await holdPreparedDays(q, bell.flatMap(b => b.classes.filter(c => c.apply).map(c => c.id)), changedDays) : []
+    // The preview looked for Bell Work on a closed day before these locks. Bell Work prepared while this save waited counts too.
+    const closed = changedDays.filter(d => { const e = byAfter.get(d); return e && isClosure(e.kind) })
+    const [taught] = held.length && closed.length ? await q.query(`select c.name, s.instructional_date::text as day from bell_sessions s join classrooms c on c.id = s.classroom_id where s.id = any($1::uuid[]) and s.instructional_date = any($2::date[]) limit 1`, [held.map(s => s.id), closed]) : []
+    if (taught) throw new GameError(`${taught.name} already has Bell Work on ${taught.day}. That day is teaching history and cannot be closed.`)
     for (const b of bell) {
       const kinds = new Map<string, string[]>()
       for (const c of b.classes.filter(c => c.apply && c.bellKind)) kinds.set(c.bellKind!, [...(kinds.get(c.bellKind!) ?? []), c.id])

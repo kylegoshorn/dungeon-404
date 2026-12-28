@@ -5,15 +5,20 @@ import {assertClassroom} from '../access.ts'
 import {staff,publishDisplay} from '../classroom/lessons.ts'
 import {announce,audit,awardXp} from '../game/engine.ts'
 import {createHash} from 'node:crypto'
-import {defaultSchedule,scheduleInput,sessionWindow,sameSchedule,SCHEDULE_CONFLICT} from './schedule.ts'
+import {schoolDate,defaultSchedule,scheduleInput,sessionWindow,sameSchedule,SCHEDULE_CONFLICT} from './schedule.ts'
 import {calendarReady} from '../season/server.ts'
 import {isWritten,openingModeOf} from '../curriculum/opening.ts'
 import {punctualityAfter,type Punctuality} from './punctuality.ts'
-import {lockClassRoster} from './roster.ts'
+import {lockClassRoster,lockClassSchedule} from './roster.ts'
+import {saveQuickDisplay,markWritten,type QuickTarget} from '../classroom/quick-display.ts'
 export async function bellReady(q:Queryable){const [r]=await q.query("select to_regclass('public.bell_sessions') is not null as ok");return Boolean(r.ok)}
 export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown,expected:unknown){staff(user);const cls=await assertClassroom(q,user,classroomId);if(expected===undefined)throw Error(SCHEDULE_CONFLICT);await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[classroomId]);const [saved]=await q.query('select config from classroom_schedules where classroom_id=$1',[classroomId]);const current=saved?.config??defaultSchedule(cls.campaign_grade,cls.period);if(!sameSchedule(current,expected))throw Error(SCHEDULE_CONFLICT);const c=scheduleInput.parse(raw);await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id]);await audit(q,user.id,'bell.schedule','classroom',classroomId)}
 export async function openBell(q:Queryable,user:SessionUser,classroomId:string,day:string){
- staff(user);const cls=await assertClassroom(q,user,classroomId)
+ staff(user);await assertClassroom(q,user,classroomId)
+ // Both locks come before anything is read: a schedule, calendar or closure being saved at this moment is finished and seen, and a
+ // student approved at this moment is either in the copy below or adds themselves right after it (roster.ts).
+ await lockClassSchedule(q,[classroomId]);await lockClassRoster(q,classroomId)
+ const cls=await assertClassroom(q,user,classroomId)
  const [season]=await q.query("select id,starts_on::text,ends_on::text from seasons where status='active'");if(!season)throw Error('An active season is required')
  if(day<season.starts_on||day>season.ends_on)throw Error('Instructional date is outside the active season')
  const [display]=await q.query('select * from classroom_lessons where classroom_id=$1',[classroomId]);if(!display?.published_source?.body?.bellWork?.trim())throw Error('Publish a lesson with a Bell Work question first')
@@ -24,8 +29,6 @@ export async function openBell(q:Queryable,user:SessionUser,classroomId:string,d
  const [hasPacing]=await q.query("select to_regclass('public.pacing_plans') is not null as ok")
  const [quarter]=hasPacing?.ok?await q.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id=p.quarter_id where p.classroom_id=$1',[classroomId]):[]
  const w=sessionWindow(config,day,[...(cal?.config.holidays??[]),...(quarter?.days_off??[])])
- // A student approved at this same moment is either in the copy below or adds themselves right after it (roster.ts).
- await lockClassRoster(q,classroomId)
  const [s]=await q.query(`insert into bell_sessions(classroom_id,season_id,instructional_date,template_id,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) on conflict(classroom_id,instructional_date) do nothing returning *`,[classroomId,season.id,day,display.template_id,JSON.stringify(display.published_source),w.opensAt,w.deadline,w.closesAt,user.id]);if(!s)throw Error('A Bell Work session already exists on this date. Its question snapshot is preserved.')
  await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at,disposition,exception_note) select $1,s.user_id,s.classroom_id,$2,$3,$5,$6 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId,optional?'not required':'required',optional?'Optional Bell Work':'']);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type,optional});return s
 }
@@ -65,6 +68,7 @@ export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,r
 /** Publish the previewed classroom display and prepare that day's Bell Work from the same snapshot, in one transaction.
  *  If preparation fails (no question, outside the season, no schedule, already prepared) the publish is rolled back too. */
 export async function publishWithBell(q:Queryable,user:SessionUser,classroomId:string,version:number,day:string){
+ await assertClassroom(q,user,classroomId);await lockClassSchedule(q,[classroomId]) // before the display lock, as everywhere else
  await publishDisplay(q,user,classroomId,version)
  const session=await openBell(q,user,classroomId,day)
  return {sessionId:session.id as string,deadline:session.deadline}
@@ -78,4 +82,11 @@ export async function publishLesson(q:Queryable,user:SessionUser,classroomId:str
  if(explicit&&!isWritten(explicit)){await publishDisplay(q,user,classroomId,version);return {sessionId:null,deadline:null,openingMode:explicit}}
  const r=await publishWithBell(q,user,classroomId,version,day)
  return {...r,openingMode:openingModeOf(draft?.draft?.body??{})}
+}
+/** Customize Display · save the typed content for each chosen class, then open today's written Bell Work from it (server date). */
+export async function publishQuickBell(q:Queryable,user:SessionUser,targets:QuickTarget[],fields:unknown){
+ if(Array.isArray(targets)&&targets.length<=40){for(const t of targets)await assertClassroom(q,user,t.classroomId);await lockClassSchedule(q,targets.map(t=>t.classroomId))}
+ const saved=await saveQuickDisplay(q,user,targets,fields),day=schoolDate(new Date()),out=[]
+ for(const s of saved){const m=await markWritten(q,user,s.classroomId,s.version);out.push({...s,...await publishLesson(q,user,s.classroomId,m.version,day)})}
+ return out
 }

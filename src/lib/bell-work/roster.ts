@@ -9,6 +9,12 @@ import { audit } from '../game/engine.ts'
 /** Serializes "copy the class into a new session" with "a student joins this class": whichever is second sees the first. */
 export const lockClassRoster = (q: Queryable, classroomId: string) => q.query("select pg_advisory_xact_lock(hashtextextended('bell-roster:' || $1, 0))", [classroomId])
 
+/** The lock every schedule, calendar and pacing change of a class holds while it saves. Preparing Bell Work takes it first (before the
+ *  display and the roster), so the school day it then reads is the saved one. Several classes: always in this one order. */
+export async function lockClassSchedule(q: Queryable, classroomIds: string[]) {
+  for (const id of [...new Set(classroomIds)].sort()) await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [id])
+}
+
 /** Add this active student to their own classroom's open or upcoming Bell Work. Safe to repeat. Returns sessions joined. */
 export async function joinOpenBellWork(q: Queryable, studentId: string, actorId: string | null): Promise<string[]> {
   const [ready] = await q.query<{ ok: boolean }>("select to_regclass('public.bell_sessions') is not null as ok")
