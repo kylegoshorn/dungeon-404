@@ -47,6 +47,13 @@ test('never while Bell Work is open, never during the class, once afterwards', a
   } finally { await w.close() }
 })
 
+test('grade 6 has no Bell Work, and its own period is still left alone', async () => {
+  const { w, visit } = await school('6th', 1)
+  try {
+    await w.xp(w.students[0], 'Great question', D(1)); for (const time of ['09:00', '09:30', '09:44']) assert.equal(await visit(D(1), time), null, time); assert.equal((await visit(D(1), '09:50'))!.awarded, 1)
+  } finally { await w.close() }
+})
+
 test('Bell Work of any other class blocks a run too, planned or opened by hand', async () => {
   const { w, visit } = await school()
   try {
@@ -55,7 +62,7 @@ test('Bell Work of any other class blocks a run too, planned or opened by hand',
     assert.equal(await visit(D(1), '10:30'), null, 'the other class can already open its Bell Work')
     await w.db.query('delete from classroom_schedules where classroom_id = $1', [other.id]); await w.db.query('update classrooms set active = false where id = $1', [other.id])
     await w.db.query("insert into bell_sessions(classroom_id, season_id, instructional_date, snapshot, opens_at, deadline, closes_at, created_by) values ($1,$2,$3,'{}',$4,$5,$6,$7)", [other.id, w.season, D(1), T(D(1), '10:20'), T(D(1), '10:35'), T(D(1), '11:00'), w.teacher.id])
-    assert.equal(await visit(D(1), '10:30'), null); assert.ok(await visit(D(1), '10:38'), 'over: now it runs')
+    for (const time of ['10:19', '10:30', '10:38', '10:59', '11:01']) assert.equal(await visit(D(1), time), null, `${time}: an answer can still be handed in`); assert.ok(await visit(D(1), '11:03'), 'closed: now it runs')
   } finally { await w.close() }
 })
 
@@ -88,11 +95,11 @@ test('a visit that breaks off is replaced after a few minutes; one that keeps fa
   } finally { await w.close() }
 })
 
-test('a run that is out of time leaves the rest for the next visit', async () => {
+test('a visit without time does nothing and leaves everything for the next one', async () => {
   const { w, visit } = await school('8th', 3)
   try {
     for (const s of w.students) await w.xp(s, 'Great question', D(1))
-    const r = await visit(D(1), '10:00', -1); assert.deepEqual([r!.awarded, r!.left, r!.done], [0, 3, false]); assert.equal((await visit(D(1), '10:00'))!.awarded, 3, 'at once, without waiting')
+    assert.equal(await visit(D(1), '10:00', -1), null, 'no time at all'); assert.deepEqual((await w.db.query("select 1 from login_attempts where bucket like 'achievements:%'")), [], 'and no claim that others would wait for'); assert.equal((await visit(D(1), '10:00'))!.awarded, 3, 'at once, without waiting')
   } finally { await w.close() }
 })
 

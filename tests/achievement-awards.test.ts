@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { awardAchievement, awardXp, checkAchievements, craft, equip, getConfig, revokeAchievement, setBossDefeated, setObjectiveStatus, undoXp } from '../src/lib/game/engine.ts'
 import { launchFromBank, controlSet, submit } from '../src/lib/cfu/server.ts'
-import { due, lockedSettings, progressOf, startApprovedQuarter, writeSettings } from '../src/lib/achievements/engine.ts'
+import { due, lockedSettings, progressOf, startQuarterBadges } from '../src/lib/achievements/engine.ts'
 import { approveNextQuarter, cancelNextQuarter, giveByHand, keepBadge, setSwitches, takeBack } from '../src/lib/achievements/control.ts'
 import { confirmTyping, typingWeeks } from '../src/lib/achievements/typing.ts'
 import { readEvidence, readSeasons } from '../src/lib/achievements/evidence.ts'
@@ -20,8 +20,6 @@ const mine = async (w: World, i = 0) => ours(await w.earned(w.students[i]))
 const count = async (w: World, sql: string, p: unknown[] = []) => (await w.db.query<{ n: number }>(`select count(*)::int as n from ${sql}`, p))[0].n
 const evidence = async (w: World, through: string, i = 0) => { const c = await w.context(through), e = (await readEvidence(w.db, c.quarter, c.room)).get(w.students[i])!; return { e, c, p: (key: string) => progressOf({ ...c, opened: true }, e).find(x => x.id.endsWith(key))! } }
 const purse = async (w: World, id: string) => (await w.db.query('select xp, lifetime_xp, level, salvage, (select count(*)::int from loot_boxes b where b.student_id = user_id) as boxes, (select count(*)::int from xp_events x where x.student_id = user_id) as events from students where user_id = $1', [id]))[0]
-/** The teacher approves the next quarter on the given day. */
-const approve = async (w: World, day: string) => { await w.db.tx(q => approveNextQuarter(q, w.admin)); await w.db.tx(async q => { const a = await lockedSettings(q, 'update'); assert.ok(a.next); await writeSettings(q, { ...a, next: { ...a.next, at: at(day) } }) }) }
 /** A real second teacher, so a refusal comes from the ownership check and from nothing else. */
 const otherTeacher = async (w: World) => ({ ...w.teacher, id: (await w.db.query("insert into app_users(role, username, display_name) values ('teacher','fictional.other','Fictional Other') returning id"))[0].id as string, role: 'teacher' as const })
 const REFUSED = /You do not have access to/
@@ -205,19 +203,19 @@ withWorld('typing objectives a teacher verified on the Objectives page count too
 withWorld('lesson checks: open and cancelled ones are ignored; a real one from launch to close counts once', '8th', 4, async w => {
   const [a, b, c, d] = w.students; await w.on(SWITCHES, true)
   await w.check(W(1), { [a]: 3, [b]: 3, [c]: null, [d]: null }, { status: 'open' }); await w.check(W(1), { [a]: 3, [b]: null, [c]: null, [d]: null })
-  await w.run(end(1)); assert.deepEqual(await mine(w), [], 'still open, and one answer out of four is a mistaken start')
+  await w.run(end(1)); const single = { date: W(1), answered: true, correct: 3, questions: 3 }; assert.deepEqual((await evidence(w, end(1))).e.checks, [single], 'the open one waits; one answer out of four students counts for the one who gave it'); assert.ok((await mine(w)).includes('ch-systems-check'))
   const [lesson] = await w.db.query('select lesson_id as id from cfu_questions q join cfu_lessons l on l.id = q.lesson_id where l.grade = 8 and q.kind <> $1 group by lesson_id having count(*) >= 3 limit 1', ['short'])
   const first = await w.db.tx(q => launchFromBank(q, w.teacher.id, w.room, lesson.id, null))
   const set = await w.db.query('select id, canonical_answer from live_questions where objective_set_id = (select objective_set_id from live_questions where id = $1)', [first])
   for (const x of set) for (const s of [a, b]) await w.db.tx(q => submit(q, s, x.id, { round: 1, attempt: 1, answer: x.canonical_answer }))
   await w.db.tx(q => controlSet(q, w.teacher.id, first, 'close')); await w.db.query('update live_questions set created_at = $2 where id = any($1)', [set.map(x => x.id), at(W(1, 2))])
-  // Starting the next check closes the open one, so that one is over now and counts too. The mistaken start never does.
-  assert.deepEqual((await evidence(w, end(1))).e.checks, [0, 2].map(i => ({ date: W(1, i), answered: true, correct: 3, questions: 3 })))
-  await w.run(end(1)); assert.ok((await mine(w)).includes('ch-systems-check')); assert.ok(!(await mine(w, 2)).includes('ch-systems-check'))
+  // Starting the next check closes the open one, so that one is over now and counts too.
+  assert.deepEqual((await evidence(w, end(1))).e.checks, [0, 0, 2].map(i => ({ ...single, date: W(1, i) })))
+  await w.run(end(1)); assert.ok((await mine(w, 1)).includes('ch-systems-check')); assert.ok(!(await mine(w, 2)).includes('ch-systems-check'))
 })
 
 withWorld('ten quarterly badges from real activity, exactly once, with three titles that never drop and never repeat', '8th', 3, async w => {
-  const [a, , c] = w.students; await w.on(QUARTERLY, true); await w.db.tx(startApprovedQuarter)
+  const [a, , c] = w.students; await w.on(QUARTERLY, true)
   assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement' and id like 'ach-ch-%'", [w.season]), 10); assert.equal(await count(w, "content where id like '%boss-down%' or id like '%clean-sweep%'"), 0, 'the boss badges do not exist as content')
   for (const days of WEEKS) for (const day of days.slice(0, 3)) await w.check(day, { [a]: 3, [w.students[1]]: 1, [c]: null })
   for (const [n, days] of WEEKS.entries()) for (const day of days) await w.bell(day, { [a]: { answer: 'on time' }, [w.students[1]]: { answer: n % 2 ? 'on time' : null, attendance: 'present' }, [c]: { attendance: 'present' } })
@@ -254,26 +252,25 @@ withWorld('a new quarter: old badges, titles and collections stay, progress star
   const rows = await all(E), inv = await all(I); assert.ok(had.includes('ch-well-informed') && had.includes('ach-great-question'))
   await w.db.query("update inventory set first_acquired_at = $2 where student_id = $1 and source like 'achievement:%'", [a, at(W(4))])
   assert.ok(inv.some(i => i.content_id.startsWith('title-ch-'))); assert.equal((await evidence(w, end(9))).e.finds, 0, 'a title from a badge is not a find')
-  const next = await w.quarter('Quarter 4: Fictional', '2027-03-11', '2027-05-21'); await w.db.tx(startApprovedQuarter)
+  const next = await w.quarter('Quarter 4: Fictional', '2027-03-11', '2027-05-21')
   assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [next]), 0, 'a new quarter alone creates no badges')
   assert.equal((await w.run('2027-04-30', next)).awarded, 0, 'the approval was for the quarter before'); assert.deepEqual([await all(E), await all(I)], [rows, inv])
   // An approval given while Quarter 4 runs waits for the quarter after it.
-  await approve(w, '2027-04-01'); await w.db.tx(startApprovedQuarter); assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [next]), 0, 'never the running quarter'); assert.ok((await lockedSettings(w.db, 'share')).next)
-  await w.db.tx(q => cancelNextQuarter(q, w.admin)); assert.equal((await lockedSettings(w.db, 'share')).next, null)
-  const q1 = await w.quarter('Quarter 1: Fictional', '2027-08-05', '2027-10-08'); await w.db.query("update seasons set created_at = '2027-05-25' where id = $1", [q1]); await approve(w, '2027-06-01')
-  assert.equal((await w.db.tx(startApprovedQuarter))?.id, q1, 'prepared before the approval, but not begun yet'); assert.equal(await w.db.tx(startApprovedQuarter), null, 'once'); assert.equal((await lockedSettings(w.db, 'share')).next, null)
-  assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [q1]), 10)
+  await w.db.tx(q => approveNextQuarter(q, w.admin)); assert.equal((await lockedSettings(w.db, 'share')).next!.from, next); assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [next]), 0, 'never the running quarter')
+  await w.db.tx(q => cancelNextQuarter(q, w.admin)); assert.equal((await lockedSettings(w.db, 'share')).next, null); await w.db.tx(q => approveNextQuarter(q, w.admin))
+  const q1 = await w.quarter('Quarter 1: Fictional', '2027-08-05', '2027-10-08'); assert.equal((await lockedSettings(w.db, 'share')).next, null, 'used'); assert.equal(await w.db.tx(q => startQuarterBadges(q, q1, next)), null, 'once')
+  assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [q1]), 10); assert.deepEqual([await all(E), await all(I)], [rows, inv], 'the start awards nothing and takes nothing')
   await w.xp(a, 'Bell work', W(3), w.teacher.id, 150); await w.xp(a, 'Bell work', '2027-08-09', w.teacher.id, 7); const fresh = await w.context('2027-08-13', q1)
   assert.equal((await readEvidence(w.db, fresh.quarter, fresh.room)).get(a)!.xp, 7, 'XP of the old quarter does not climb levels in the new one')
   await w.check('2027-08-10', { [a]: 3, [w.students[1]]: 1 }, { season: q1 }); await w.run('2027-08-13', q1)
   const now = await w.db.query("select achievement_id from achievements_earned where student_id = $1 and achievement_id like 'ach-ch-%-systems-check'", [a]); assert.equal(now.length, 2, 'the same badge of two quarters is two badges'); assert.ok(now.some(x => x.achievement_id === quarterlyId(q1, 'systems-check')))
 })
 
-withWorld('an approval belongs to the first quarter after it; when that one passed unused it expires', '7th', 1, async w => {
-  await w.on(SWITCHES); await approve(w, '2027-02-01'); await w.db.tx(q => setSwitches(q, w.admin, { on: false }))
-  const four = await w.quarter('Quarter 4: Fictional', '2027-03-11', '2027-05-21'); assert.equal(await w.db.tx(startApprovedQuarter), null, 'nothing starts while everything is off')
-  await w.quarter('Quarter 1: Fictional', '2027-08-05', '2027-10-08'); await w.db.tx(q => setSwitches(q, w.admin, { on: true })); assert.equal(await w.db.tx(startApprovedQuarter), null); assert.equal((await lockedSettings(w.db, 'share')).next, null)
-  assert.equal(await count(w, "content where id like 'ach-ch-%'"), 0); const [log] = await w.db.query("select entity_id from audit_log where action = 'achievements.approval-expired'"); assert.equal(log.entity_id, four)
+withWorld('an approval belongs to the first quarter after it; when that one starts without it, it ends', '7th', 1, async w => {
+  await w.on(SWITCHES); await w.db.tx(q => approveNextQuarter(q, w.admin)); await w.db.tx(q => setSwitches(q, w.admin, { on: false }))
+  const four = await w.quarter('Quarter 4: Fictional', '2027-03-11', '2027-05-21'); assert.equal((await lockedSettings(w.db, 'share')).next, null, 'nothing starts while everything is off, and the approval does not wait for another quarter')
+  await w.db.tx(q => setSwitches(q, w.admin, { on: true })); await w.quarter('Quarter 1: Fictional', '2027-08-05', '2027-10-08')
+  assert.equal(await count(w, "content where id like 'ach-ch-%'"), 0); const log = await w.db.query("select entity_id, metadata->>'why' as why from audit_log where action = 'achievements.approval-expired'"); assert.deepEqual(log, [{ entity_id: four, why: 'automatic achievements were off' }])
 })
 
 withWorld('existing progression is untouched: awards by hand, automatic badges, XP and levels work as before', '7th', 1, async w => {

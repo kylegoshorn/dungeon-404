@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { ACHIEVEMENTS } from '../src/lib/content/achievements.ts'
 import { BELL_ACHIEVEMENTS } from '../src/lib/bell-work/recognition.ts'
 import { DEFAULT_CONFIG, normalizeConfig } from '../src/lib/game/config.ts'
-import { duties, GOALS, INACTIVE, isSteady, permanentProgress, PERMANENT, QUARTERLY, quarterlyId, quarterlyKey, quarterlyProgress, settled, startsWith, steadyTargets, weeks, type Evidence, type Grade, type Mark, type Plan, type Progress, type Quarter } from '../src/lib/achievements/rules.ts'
+import { duties, GOALS, INACTIVE, isSteady, permanentProgress, PERMANENT, QUARTERLY, quarterlyId, quarterlyKey, quarterlyProgress, settled, steadyTargets, weeks, type Evidence, type Grade, type Mark, type Plan, type Progress, type Quarter } from '../src/lib/achievements/rules.ts'
 import { ACTIVE_QUARTER_BADGES, badgeByKey, KIND_LABEL, PERMANENT_BADGES, QUARTER_BADGES, quarterLabel, quarterRows, SWITCHES } from '../src/lib/achievements/texts.ts'
 import { isOn, managed, normalizeAchievements, OFF } from '../src/lib/achievements/settings.ts'
 import { isBlankAnswer } from '../src/lib/achievements/evidence.ts'
@@ -389,9 +389,7 @@ test('the general settings page and other settings can never change the automati
   assert.deepEqual([kept.on, kept.badges, kept.version], [true, { [PERMANENT[0]]: true }, 4])
   assert.equal(normalizeConfig({}).achievements.on, false)
 })
-test('quarterly badges start only with a quarter that begins after the approval', () => {
-  const now = { createdAt: '2027-01-05T06:00:00.000Z', startsOn: '2027-01-05' }, next = { createdAt: '2027-03-11T06:00:00.000Z', startsOn: '2027-03-11' }, approval = { at: '2027-02-01T12:00:00.000Z' }
-  assert.deepEqual([startsWith(null, now, '2027-02-01'), startsWith(null, next, '2027-02-01')], [false, false], 'a deployment alone starts nothing')
-  assert.equal(startsWith(approval, now, '2027-02-01'), false, 'never the running quarter'); assert.equal(startsWith(approval, next, '2027-02-01'), true)
-  assert.equal(startsWith(approval, { createdAt: '2027-01-20T06:00:00.000Z', startsOn: '2027-03-11' }, '2027-02-01'), true, 'prepared before, but not begun yet'); assert.equal(startsWith(approval, { createdAt: '2027-01-20T06:00:00.000Z', startsOn: '2027-02-01' }, '2027-02-01'), false, 'begins today: running')
+test('an approval without the quarter it was given in is not an approval', () => {
+  const id = '11111111-1111-4111-8111-111111111111', at = '2027-02-01T12:00:00.000Z', next = (n: unknown) => normalizeConfig({ achievements: { ...OFF, next: n } } as never).achievements.next
+  assert.equal(next({ at, by: null }), null, 'stored by an earlier version'); assert.equal(next({ at, by: null, from: 'Quarter 3' }), null); assert.deepEqual(next({ at, by: null, from: id }), { at, by: null, from: id })
 })

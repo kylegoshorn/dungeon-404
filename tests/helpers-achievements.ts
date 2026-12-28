@@ -10,7 +10,7 @@ import type { Grade } from '../src/lib/achievements/rules.ts'
 import { mondayOf } from '../src/lib/achievements/weeks.ts'
 import { SWITCHES } from '../src/lib/achievements/texts.ts'
 import { readSeasons, TYPING_CONFIRM } from '../src/lib/achievements/evidence.ts'
-import { classContext, lockedSettings, settleClass, startApprovedQuarter, writeSettings } from '../src/lib/achievements/engine.ts'
+import { classContext, lockedSettings, settleClass, startQuarterBadges, writeSettings } from '../src/lib/achievements/engine.ts'
 import { setSwitches } from '../src/lib/achievements/control.ts'
 
 /** The documented January quarter: 44 class days in ten calendar weeks, some of them shortened. */
@@ -97,7 +97,10 @@ export async function world(grade: Grade = '8th', size = 3, join?: { db: Db; sea
     /** Switches badges on the way the teacher's page does it. `quarterly` also starts the badges of this quarter, approved before it began. */
     async on(badges: readonly string[] = SWITCHES, quarterly = false) {
       await db.tx(q => setSwitches(q, admin as never, { on: true, badges: Object.fromEntries(badges.map(b => [b, true])) }))
-      if (quarterly) { await db.tx(async q => writeSettings(q, { ...await lockedSettings(q, 'update'), next: { at: '2026-12-20T12:00:00.000Z', by: null } })); await db.tx(startApprovedQuarter) }
+      if (quarterly) {
+        const [{ id: from }] = await db.query("select id from seasons where id <> $1 order by created_at desc limit 1", [season])
+        await db.tx(async q => { await writeSettings(q, { ...await lockedSettings(q, 'update'), next: { at: '2026-12-20T12:00:00.000Z', by: null, from: from as string } }); await startQuarterBadges(q, season, from as string) })
+      }
     },
     async context(through: string, season_ = season, today = through) { return (await classContext(db, room.id, (await readSeasons(db)).find(s => s.id === season_)!, { through, today }))! },
     /** The run of one day. */

@@ -5,7 +5,7 @@
 # Two more numbers split the work: `db 0 8` runs part 0 of 8. Several parts may run at the same time.
 import os,shutil,subprocess,sys,re,tempfile
 REPO=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); S=tempfile.mkdtemp(prefix='d404-errors-')
-R='src/lib/achievements/rules.ts'; W='src/lib/achievements/weeks.ts'; E='src/lib/achievements/engine.ts'; V='src/lib/achievements/evidence.ts'; C='src/lib/achievements/catch-up.ts'; K='src/lib/achievements/control.ts'; Y='src/lib/achievements/typing.ts'; G='src/lib/game/engine.ts'; T='src/lib/achievements/settings.ts'; TA='src/app/actions/teacher.ts'
+R='src/lib/achievements/rules.ts'; W='src/lib/achievements/weeks.ts'; E='src/lib/achievements/engine.ts'; V='src/lib/achievements/evidence.ts'; C='src/lib/achievements/catch-up.ts'; K='src/lib/achievements/control.ts'; Y='src/lib/achievements/typing.ts'; G='src/lib/game/engine.ts'; T='src/lib/achievements/settings.ts'; TA='src/app/actions/teacher.ts'; X_='src/lib/cfu/cancel.ts'; B='src/lib/achievements/bell-guard.ts'; D='src/lib/achievements/bounded.ts'
 rules=[
 (R,'grade 6 steady without typing',' && !w.typingOpen',''),
 (R,'grade 6 judged by Bell Work',"if (e.grade === '6th') return [...typingDuties(e, quarter), ...checks]",''),
@@ -36,25 +36,30 @@ rules=[
 (R,'a full week from a single Bell Work','fullWeekLeast: 2','fullWeekLeast: 1'),
 (R,'two recognitions on one day count twice',"const days = (reason: string) => [...new Set(e.reasons.filter(r => r.reason === reason && r.date <= quarter.through).map(r => r.date))].sort()","const days = (reason: string) => [...Array(9)].flatMap(() => e.reasons.filter(r => r.reason === reason && r.date <= quarter.through).map(r => r.date)).sort()"),
 (R,'a week without any trace counts against the student','away: out || silent','away: out'),
-(R,'approval opens the running quarter',"(season.createdAt > approval.at ||","(true ||"),
+(T,'an approval without its quarter is accepted',"at && typeof next.from === 'string' && UUID.test(next.from) ?","at ?"),
 (T,'damaged settings switch something on','on: r.on === true','on: !!r.on'),
 (T,'boss badges can be stored as switched on','SWITCHES.filter(k => Object.hasOwn(badges, k)).map','Object.keys(badges).map'),
 (W,'holidays count as class days','&& !closed.has(d)',''),
 (TA,'the general settings page can switch achievements','...patch, achievements: current.achievements,','...patch,'),
 ]
-A='awards'; N='concurrency'; U='catch-up'; P='pages'
+A='awards'; N='concurrency'; U='catch-up'; P='pages'; X='corrections'
 db=[
-(E,'no lock while awarding (a correction in between is missed)',"await q.query('select 1 from students where user_id = $1 for update', [studentId])\n        const now","const now",N,'still being saved'),
+(E,'no lock while awarding (a correction in between is missed)',"if (!(await q.query('select 1 from students where user_id = $1 for update skip locked', [studentId])).length) throw new Deferred('The student is busy')",'',N,'in the very moment'),
+(E,'waits in line for a busy student','for update skip locked','for update',X,'every student is busy'),
 (E,'a badge taken back is given again by the run',"&& !revoked.has(`${studentId} ${p.id}`)",'',A,'undo after the award'),
 (E,'the switch of a single badge is ignored','isOn(c.settings, switchOf(p.id))','c.settings.on',A,'own switch'),
 (E,'the master switch is ignored',"if (!c.settings.on) return { ...out, stopped: true }",'',A,'delivered state'),
-(E,'switching off does not stop a running run',"if (!now.on || now.version !== c.settings.version) return -1",'',N,'switching off in the middle'),
-(E,'evidence is not read again behind the lock',"const { list } = await due(q, { ...c, settings: now }, [studentId])","const list = plan.filter(x => x.studentId === studentId)",N,'between planning and writing'),
+(E,'switching off does not stop a running run',"if (!now.on || now.version !== c.settings.version) return 'switches'","",N,'switching off in the middle'),
+(E,'evidence is not read again behind the lock',"const { list } = await due(q, { ...c, settings: now }, [studentId]), got","const list = (globalThis as any).plan.filter((x: Due) => x.studentId === studentId) as Due[], got",N,'between planning and writing'),
 (E,'one failing student ends the run',"out.failed++; console.error(","throw e; console.error(",N,'one student failing'),
-(E,'one message for each badge instead of one','if (!got.length) return 0','if (!got.length) return 0\n        for (const r of got.slice(1)) await tell(q, studentId, c.room.grade, [r], false)',N,'eight runs'),
-(E,'an approval moves on to a later quarter',"if (!first.active || quarterOpened(a, first.id)) {","if (false) {",A,'an approval belongs'),
+(E,'one message for each badge instead of one','if (!got.length) return { awarded: 0, more: false }','if (!got.length) return { awarded: 0, more: false }\n    for (const r of got.slice(1)) await tell(q, studentId, c.room.grade, [r], false)',N,'eight runs'),
+(E,'an approval moves on to a later quarter',"next.from !== previousId ? 'approved for another quarter' : ",'',X,'given in another quarter'),
+(E,'an unused approval stays for a later quarter',"await writeSettings(q, { ...a, next: null, version: a.version + 1 })\n    await audit","await audit",A,'an approval belongs'),
+(E,'asking again starts the same quarter again','if (!next || quarterOpened(a, seasonId)) return null','if (quarterOpened(a, seasonId) && !next) await writeSettings(q, { ...a, version: a.version + 1 })\n  if (!next) return null',X,'asking again'),
+(C,'a visit starts approved quarter badges','const classes = await classRows(q), day','if (a.next) { const s = (await readSeasons(q)).find(x => x.active); if (s) await (await import(\'./engine.ts\')).startQuarterBadges(q, s.id, a.next.from) }\n    const classes = await classRows(q), day',X,'editing the dates'),
+(E,'quarter badges start while everything is off'," : !a.on ? 'automatic achievements were off' : null",' : null',A,'an approval belongs'),
 (E,'quarterly titles can drop from boxes',"j({ lootable: false, quarterly: s.id })","j({ quarterly: s.id })",A,'ten quarterly badges'),
-(E,'automatic badges give XP','if (!got.length) return 0',"if (!got.length) return 0\n        await q.query('update students set xp = xp + 5 where user_id = $1', [studentId])",A,'ten quarterly badges'),
+(E,'automatic badges give XP','if (!got.length) return { awarded: 0, more: false }',"if (!got.length) return { awarded: 0, more: false }\n    await q.query('update students set xp = xp + 5 where user_id = $1', [studentId])",A,'ten quarterly badges'),
 (E,'one badge row for all quarters',"$1,'achievement',$2,$3,$4,$5::jsonb,'published','library',$6","'ach-ch-'||right($1,8),'achievement',$2,$3,$4,$5::jsonb,'published','library',$6",A,'ten quarterly badges'),
 (G,'the title of a quarterly badge turns into salvage','if (ach.data?.reward && ach.data.quarterly)','if (false)',A,'ten quarterly badges'),
 (G,'the title stays when the badge is taken back',"and a.data->>'quarterly' is not null and i.student_id","and false and i.student_id",A,'ten quarterly badges'),
@@ -65,10 +70,20 @@ db=[
 (V,'blank Bell Work answers count',"or regexp_replace(r.response, $3, '', 'g') = ''","or $3 = ''",A,'blank answers'),
 (V,'an approved zero counts as a valid answer','if (x.answer && !x.flagged && !x.zero &&','if (x.answer && !x.flagged &&',A,'approved zero'),
 (V,'a flagged answer counts at once','if (x.answer && !x.flagged && !x.zero &&','if (x.answer && !x.zero &&',A,'submissions count'),
-(V,'cancelled lesson checks count','where s.answered * 3 >= s.roster group by','group by',A,'lesson checks'),
+(V,'cancelled lesson checks count',' and coalesce(l.objective_set_id, l.id)::text not in (${CANCELLED_CHECKS})','',X,'the teacher cancels'),
+(V,'low participation cancels by itself again',"having bool_and(l.status in ('closed','archived'))","having bool_and(l.status in ('closed','archived')) and 3 * (select count(distinct y.student_id) from live_responses y where y.question_id = any(array_agg(l.id))) >= (select count(distinct y.student_id) from live_roster y where y.question_id = any(array_agg(l.id)))",X,'three classmates absent'),
+(X_,'the first decision about a check wins','order by entity_id, id desc','order by entity_id, id asc',X,'the teacher cancels'),
+(X_,'pressing cancel twice is recorded twice','if (now === cancelled) return','if (false) return',X,'the teacher cancels'),
+(X_,'absent students make a check look ignored','(x.answered or not x.away))','(x.answered or true))',X,'three classmates absent'),
+(X_,'a cancelled check stays open for students',"if (m.status !== 'archived') await control","if (false) await control",X,'are not cancelling'),
+(V,'earlier quarters lose typing weeks','if (seasons.length) goals.push','if (false) goals.push',X,'six finished weeks'),
+(V,'a week in both places counts twice','byWeek.set(`${t.season} ${t.monday}`','byWeek.set(`${t.season} ${t.monday} again`',X,'the same week in both places'),
+(V,'week 1 of two quarters is one week','byWeek.set(`${t.season} ${t.monday}`','byWeek.set(`${t.monday}`',X,'the same week in both places'),
+(V,'a missed confirmation is ignored','for (const t of typed.get(id) ?? []) byWeek',"for (const t of typed.get(id) ?? []) if (t.status === 'complete') byWeek",X,'decides about its week'),
+(V,'an excused week counts as finished',"all.filter(t => t.status === 'complete').length","all.filter(t => t.status !== 'missed').length",X,'decides about its week'),
 (V,'open lesson checks count',"having bool_and(l.status in ('closed','archived'))",'',A,'lesson checks'),
 (V,'a typing goal nobody verified counts',"case when p.verified_by is null then null else p.status end as status","p.status as status",A,'typing objectives'),
-(V,'a mini-challenge of one student counts for the whole class','status, held: x.held })',"status: x.held ? 'complete' : status, held: x.held })",A,'grades 7 and 8 from real records'),
+(V,'a mini-challenge of one student counts for the whole class','status: x.verified && x.verified > today ? null : x.status, held',"status: x.held ? 'complete' : x.status, held",A,'grades 7 and 8 from real records'),
 (V,'an older typing confirmation wins','order by a.id`, [ids, TYPING_CONFIRM]','order by a.id desc`, [ids, TYPING_CONFIRM]',A,'the same six badges'),
 (V,'titles count as new finds',"and i.source not like 'achievement:%'",'',A,'a new quarter'),
 (V,'school closures count as class days','kind = any($2::text[])',"kind = any($2::text[]) and false",A,'calendar'),
@@ -80,12 +95,26 @@ db=[
 (K,'boss badges can be switched on',"if (!SWITCHES.includes(key)) throw","if (false) throw",A,'switches: only'),
 (K,'a badge can be taken back without a reason',"if (t.length < 3) throw","if (false) throw",A,'undo after the award'),
 (K,'a teacher corrects students of another teacher',"const why = reasonOf(note); await assertStudents(q, user, [studentId])\n  if (!ours(achievementId)) throw new GameError('Unknown badge')\n  if (!(await revoke","const why = reasonOf(note)\n  if (!ours(achievementId)) throw new GameError('Unknown badge')\n  if (!(await revoke",A,'undo after the award'),
-(C,'runs while Bell Work is open','if (d.bellOpen) return null','',U,'any other class'),
-(C,'runs during the class','if (inClass(d, job.classroomId)) continue','',U,'never while Bell Work'),
-(C,'planned Bell Work of other classes is not seen','bellOpen: planned || !!open','bellOpen: !!open',U,'any other class'),
-(C,'two visits do the same work',"if (r.recent || r.all >= MOST_TRIES) return null",'',U,'many visits'),
+(C,'runs while Bell Work is open','return day.bellOpen ? null : {','return {',X,'the whole ordinary window'),
+(C,'a teacher can start a check during Bell Work','if (day.bellOpen) throw new GameError(BELL_FIRST)','',X,'the whole ordinary window'),
+(B,'only the time until the deadline is protected',"s.closes_at >= t.now - interval '${BELL_TAIL_MS} milliseconds')\n","s.deadline >= t.now - interval '${BELL_TAIL_MS} milliseconds')\n",X,'the whole ordinary window'),
+(B,'individual windows are not protected',"or exists (select 1 from own where own.closes_at","or exists (select 1 from own where false and own.closes_at",X,'an approved longer time'),
+(B,'a makeup of an earlier day is not protected','r.closes_at >= t.now','s.instructional_date = t.now::date and r.closes_at >= t.now',X,'a makeup session'),
+(B,'one long individual window stops everybody for days',"own.closes_at < (((own.now at time zone","own.closes_at < 'infinity' and own.now < (((own.now at time zone",X,'over several days'),
+(E,'a student with an open window is evaluated',"if (b?.mine) throw","if (false) throw",X,'over several days'),
+(E,'Bell Work is not asked again behind the locks',"    await bellFirst(q)\n    const { list }","    const { list }",X,'opened between'),
+(E,'Bell Work is not asked again before saving',"    await bellFirst(q) // opened","    // opened",X,'opened between'),
+(D,'no limit for lock waits','String(LOCK_MS), String(limit',"'0', String(limit",X,'limits: a lock'),
+(D,'no limit for statements','String(limit.statement ?? STATEMENT_MS)',"'0'",X,'limits: a lock'),
+(D,'a frozen server function keeps its locks','String(SILENT_MS)]',"'0']",X,'limits: a lock'),
+(C,'a broken-off evaluation blocks for ever','RUNNER_SECONDS = 30','RUNNER_SECONDS = 86400',X,'broke off frees'),
+(C,'a finished evaluation keeps its place','} finally { await drop(db, mine.runner) }\n  }','} finally { }\n  }',X,'broke off frees'),
+(C,'unfinished work waits for the lease','if (r && r.left && !r.failed) await drop','if (false && r && mine.job) await drop',X,'every student is busy'),
+(C,'runs during the class','if (inClass(day, job.classroomId)) continue','',U,'its own period is still'),
+(C,'planned Bell Work of other classes is not seen',"windows.filter(w => w.row.campaign_grade !== '6th')","windows.filter(w => false)",U,'any other class'),
+(C,'two visits do the same work (both safeguards removed)',"if (!lock.ok || await running(q, now)) return 'busy'",'',U,'many visits'),
 (C,'a job that keeps failing is tried forever','if (r.recent || r.all >= MOST_TRIES)','if (r.recent)',U,'breaks off'),
-(C,'an unfinished run is marked as finished','done = !r.failed && !r.left && !r.stopped','done = true',U,'out of time'),
+(C,'an unfinished run is marked as finished','done = !r.failed && !r.left && !r.stopped','done = true',X,'every student is busy'),
 (C,'a changed switch waits until tomorrow',"(m.version === String(a.version) || !season.active)","true",U,'changed switch'),
 (C,'corrections after the quarter are ignored','(final ? m.final : m.through >= moment.through)','m.through >= season.endsOn! || m.through >= moment.through',U,'after the quarter'),
 (C,'today counts before the class is over','through: over ? d.today : addDays(d.today, -1)','through: d.today',U,'without a schedule'),
@@ -139,9 +168,10 @@ for m in M:
     if src.count(a)!=1 and name not in ('an absent day breaks the week',): print(f'!! {name}: text found {src.count(a)} times',flush=True); missed+=1; continue
     s=src.replace(a,b)
     if name=='Quarter Archive Sealed before the quarter ends': assert s.count('counts: !w.finished || (')==1; s=s.replace('counts: !w.finished || (','counts: w.finished && (')
-    if 'evidence is not read again' in name: s=s.replace("const students = [...new Set((await due(db, c)).list.map(","const plan = (await due(db, c)).list, students = [...new Set(plan.map(")
+    if 'evidence is not read again' in name: x="  if (!plan) return { ...out, left: 1 }"; assert s.count(x)==1; s=s.replace(x,x+"\n  ;(globalThis as any).plan = plan")
+    if 'both safeguards removed)' in name and f==C: x="if (r.recent || r.all >= MOST_TRIES) return 'resting'"; assert s.count(x)==1; s=s.replace(x,'')
     open(f'{d}/{f}','w').write(s); e=None
-    if 'both safeguards' in name:
+    if 'both safeguards' in name and f==G:
         e=open(f'{REPO}/{E}').read(); x="!owned.has(`${studentId} ${p.id}`) && "; assert e.count(x)==1; open(f'{d}/{E}','w').write(e.replace(x,''))
     if 'both locks' in name: assert s.count(' order by user_id for update')==1; open(f'{d}/{f}','w').write(s.replace(' order by user_id for update',' order by user_id'))
     files=['progression-ledger','progression-available'] if f==PL else ['progression-weeks','progression-available','progression-curriculum'] if mode=='plans' else [f'achievement-{"rules" if mode=="rules" else m[4]}']+(['progression-weeks'] if f==W else [])

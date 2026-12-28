@@ -3,8 +3,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { awardAchievement, revokeAchievement, undoXp } from '../src/lib/game/engine.ts'
-import { setSwitches } from '../src/lib/achievements/control.ts'
-import { startApprovedQuarter, lockedSettings, writeSettings } from '../src/lib/achievements/engine.ts'
+import { approveNextQuarter, setSwitches } from '../src/lib/achievements/control.ts'
+import { startQuarterBadges, lockedSettings } from '../src/lib/achievements/engine.ts'
+import { startSeason } from '../src/lib/season/rollover.ts'
 import { SWITCHES } from '../src/lib/achievements/texts.ts'
 import { ours, WEEKS, world } from './helpers-achievements.ts'
 
@@ -85,12 +86,17 @@ test('one student failing does not lose the others, and the next run finishes th
   } finally { await w.close() }
 })
 
-test('several visits start the approved quarter at the same moment: one set of badges', async () => {
+test('the next quarter is started six times at the same moment: one quarter, one set of badges, one approval used', async () => {
   const w = await world('7th', 1)
   try {
-    await w.on(SWITCHES); await w.db.tx(async q => writeSettings(q, { ...await lockedSettings(q, 'update'), next: { at: '2026-12-20T12:00:00.000Z', by: null } }))
-    const started = await Promise.all(Array.from({ length: 6 }, () => w.db.tx(startApprovedQuarter))); assert.equal(started.filter(Boolean).length, 1)
-    const [n] = await w.db.query("select count(*)::int as n from content where id like 'ach-ch-%'"); assert.equal(n.n, 10); const a = await lockedSettings(w.db, 'share'); assert.deepEqual([a.next, a.opened.length], [null, 1])
+    await w.on(SWITCHES); await w.db.tx(q => approveNextQuarter(q, w.admin))
+    const start = () => w.db.tx(q => startSeason(q, w.admin as never, { name: 'Quarter 4: Fictional', theme: 'Fictional', startsOn: '2027-03-11', endsOn: '2027-05-21', copyObjectives: false, carryXp: false }))
+    const all = parallel ? await Promise.allSettled(Array.from({ length: 6 }, start)) : [await Promise.resolve(start()).then(value => ({ status: 'fulfilled' as const, value }))], won = all.flatMap(r => (r.status === 'fulfilled' ? [r.value.id] : []))
+    const quarters = await w.db.query("select distinct season_id from content where id like 'ach-ch-%'"), a = await lockedSettings(w.db, 'share')
+    assert.equal(quarters.length, 1); assert.equal(a.opened.length, 1); assert.equal(a.next, null); assert.ok(won.includes(a.opened[0].id))
+    assert.equal((await w.db.query("select 1 from content where id like 'ach-ch-%'")).length, 10); assert.equal((await w.db.query("select 1 from seasons where status = 'active'")).length, 1)
+    // The same request for the same quarter again: nothing changes, not even the version.
+    await Promise.all(Array.from({ length: 4 }, () => w.db.tx(q => startQuarterBadges(q, a.opened[0].id, w.season)))); assert.deepEqual(await lockedSettings(w.db, 'share'), a)
   } finally { await w.close() }
 })
 
@@ -102,17 +108,23 @@ test('two switches changed at the same moment are both kept', async () => {
   } finally { await w.close() }
 })
 
-test('a correction still being saved: the run waits for it instead of reading the old state', { skip: parallel ? false : 'needs a second connection (PostgreSQL)' }, async () => {
+test('a correction still being saved: the run neither waits for it nor reads the old state; the next one finishes', { skip: parallel ? false : 'needs a second connection (PostgreSQL)' }, async () => {
   const { w, go } = await ready()
   try {
     const [a] = w.students, [e] = await w.db.query("select id::text from xp_events where student_id = $1 and reason = 'Great question'", [a])
-    const waiting = async () => (await w.db.query<{ n: number }>("select count(*)::int as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'"))[0].n
-    let run!: Promise<unknown>
-    await w.db.tx(async q => {
-      await undoXp(q, e.id, w.teacher.id); run = go()
-      for (let i = 0; i < 400 && !(await waiting()); i++) await new Promise(r => setTimeout(r, 10))
-    })
-    await run; const list = await w.earned(a)
+    await w.db.tx(async q => { await undoXp(q, e.id, w.teacher.id); const r = await go(); assert.deepEqual([r.left, r.students, r.failed], [1, 5, 0]) })
+    assert.deepEqual(ours(await w.earned(a)), [], 'left alone while the correction was being saved')
+    assert.equal((await go()).students, 1); const list = await w.earned(a)
     assert.ok(!list.includes('ach-great-question')); assert.ok(list.includes('ach-bell-first-signal'))
+  } finally { await w.close() }
+})
+
+test('a correction that is saved in the very moment a run reaches the student is never overlooked', { skip: parallel ? false : 'needs a second connection (PostgreSQL)' }, async () => {
+  const { w, go } = await ready()
+  try {
+    const a = [...w.students].sort()[0], [e] = await w.db.query("select id::text from xp_events where student_id = $1 and reason = 'Great question'", [a]); let over = false, run!: Promise<unknown>
+    const waiting = async () => (await w.db.query<{ n: number }>("select count(*)::int as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'"))[0].n
+    await w.db.tx(async q => { await undoXp(q, e.id, w.teacher.id); run = go().then(() => { over = true }); while (!over && !(await waiting())) await new Promise(r => setTimeout(r, 5)) })
+    await run; await go(); const list = await w.earned(a); assert.ok(!list.includes('ach-great-question')); assert.ok(list.includes('ach-bell-first-signal'))
   } finally { await w.close() }
 })
