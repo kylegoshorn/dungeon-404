@@ -46,6 +46,15 @@ The rehearsal stops with an error if a step changes any file other than artwork,
 
 **Found by the rehearsal and corrected:** two tests assumed that no fitted painting is in the game, and that a cape is only one layer. They would have failed after step B. They now test the same rules with and without fitted paintings. In the last rehearsal, one new importer test read the real picture list of the game and failed after step B. It uses its own list now. The artwork was not the cause.
 
+<a id="older-tests"></a>
+## Found on December 28: three older tests describe the old pictures
+With all tests, not only the artwork tests, three tests stop after the steps. The pictures are right, the tests still ask for the earlier ones. **Nothing was changed for this. It belongs into the same commit as the step, and needs Kyle's yes together with it.**
+
+| Step | Test | What it still asks for |
+|---|---|---|
+| C | `tests/character-phase-two.test.ts`, "Phase II: every new output has matching hashes" | The old checksums of the Frogfolk girl and the Lizardfolk girl in `docs/character-phase-2/assets.json` |
+| A | `tests/phase-three-art.test.ts`, "companion paintings" and "equipment paintings" | 768 x 768 pixels for every picture. The 17 pictures cut closer are 411 to 679 pixels |
+
 ## How to carry out a step, after Kyle's yes
 1. New branch from the version that is then in use. Not on `main`.
 2. Show first, change nothing: `python3 scripts/premium/integrate-collectibles.py C`
@@ -53,7 +62,7 @@ The rehearsal stops with an error if a step changes any file other than artwork,
    - C or A: `python3 scripts/premium/integrate-collectibles.py C --write` (or `A`). The step is in the game completely, or the game is as it was
    - If the computer went off in the middle: `python3 scripts/premium/integrate-collectibles.py --recover`. Until then, every new start is refused. Do not use `git clean` or delete `.art-import` before that: the originals are in it
    - B: `python3 scripts/premium/equip-import.py integrate <names>`. It refuses anything that is not approved
-4. `npx tsc --noEmit`, all tests, production build.
+4. Bring the [three older tests](#older-tests) in line with the approved pictures. Then `npx tsc --noEmit`, all tests, production build.
 5. Look at My Crawler, Inventory and Collection, on a real iPad.
 6. One commit for each step. Review, then a separate decision about the release.
 

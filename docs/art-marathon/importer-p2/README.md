@@ -79,7 +79,8 @@ bash scripts/qa/importer-classroom-copy.sh /tmp/d404-classroom                  
 ## Remaining findings
 | Severity | Finding |
 |---|---|
-| P0, P1, P2 | None known |
+| P0, P1, P2 in the importer | None known |
+| **New, before step C or A** | Three older tests still describe the old pictures and stop after the steps: one after C, two after A. The pictures are exactly the approved ones, and without the steps these tests pass. The earlier rehearsal ran only the artwork tests and did not show this. Not changed here, because it belongs to the integration. Details: `docs/art-marathon/INTEGRATION_PLAN.md`, "Found on December 28" |
 | P3, kept as it is | 14 small pixel-difference flags on two evolved Slimes, without a visible defect |
 | P3, kept as it is | One season thumbnail is above the 60 KB goal, within the 80 KB limit |
 | P3, corrected in this package | Documents that tests read were missing in the last package. They are all in this one now |
