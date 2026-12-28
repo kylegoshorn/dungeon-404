@@ -1,67 +1,83 @@
 # Test results
 
-Run on December 28, 2026, on Linux, with fictional data only. PostgreSQL 17.12 ran as a throwaway server in this container. All logs are in `evidence/` of the review ZIP.
+Run on December 28, 2026, on Linux with Node 22.23.5 and fictional data only. PostgreSQL 17.12 ran as a throwaway server in this container. All logs are in `evidence/` of the review ZIP.
+
+**The application code was final at `06d25e2`.** The test corrections came with `2efd67d`, which all final runs below used. Later commits change documents, pictures and the package script only.
 
 ## Summary
 
-| Check | Approved classroom version | With Sprint 1 |
-|---|---|---|
-| Complete regression suite, PostgreSQL 17 | 1,295 tests: 1,265 passed, 0 failed, 22 skipped, 8 open | **1,423 tests: 1,393 passed, 0 failed, 22 skipped, 8 open** |
-| Complete regression suite, in memory | 1,157 tests: 1,054 passed, 0 failed, 95 skipped, 8 open | **1,285 tests: 1,181 passed, 0 failed, 96 skipped, 8 open** |
-| TypeScript | 0 errors | 0 errors |
-| Lint | 216 known findings | No new finding, the same 216 |
-| Production build | not repeated | Passed |
-| Browser checks | new in this sprint | **400 of 400 passed** in 8 runs |
-| Deliberate errors | new in this sprint | **109 of 109 caught** |
+| Check | Tests | Passed | Failed | Skipped | Cancelled | To do |
+|---|---|---|---|---|---|---|
+| Complete suite, PostgreSQL 17, first run | 1,458 | 1,427 | **1** | 22 | 0 | 8 |
+| Complete suite, PostgreSQL 17, second run | 1,458 | 1,427 | **1** | 22 | 0 | 8 |
+| **Complete suite, PostgreSQL 17, third run** | 1,458 | **1,428** | **0** | 22 | 0 | 8 |
+| **Complete suite, in memory** | 1,320 | **1,211** | **0** | 101 | 0 | 8 |
 
-- **Skipped:** 22 speed benchmarks that only run on request. In memory, the tests that need a real PostgreSQL server are skipped too. They ran on PostgreSQL 17.
-- **The 8 open entries are reminders** for checks on real devices or hosted previews, such as a physical iPad. They were open before.
-
-## New tests in the regular suite: 128
-
-| File | Tests | What it proves |
-|---|---|---|
-| `achievement-rules` | 40 | Every requirement, all three grades, short quarters, absences, late enrollment, texts and goals agree |
-| `achievement-awards` | 21 | All badges from real records, corrections, undo, titles, quarters, typing without XP |
-| `achievement-concurrency` | 8 | Eight runs at once, awards and corrections in the same moment |
-| `achievement-catch-up` | 10 | Normal visits do the work, never during Bell Work or the class |
-| `achievement-pages` | 9 | Own records only, own classes only, off means off |
-| `progression-*`, four files | 40 | Prepared rules for later sprints |
-
-## Your verification list
-
-| Your point | Result |
+| Check | Result |
 |---|---|
-| All achievement requirements | Every one of the 23 active badges is awarded from real records in the database. Students just below a goal do not get it |
-| Exactly once under concurrency | Eight runs at once, awards by hand and corrections in the same moment: one badge, one title, one message |
-| Duplicate imports and retries | A repeated run, a broken run and a repeated weekly import change nothing |
-| Undo and taking back | Undone XP does not count. A badge you took back stays away, with its title |
-| Absences, excused work, late enrollment | Never a miss. Goals only get smaller |
-| Grade 6 typing | Replaces Bell Work in every routine badge. The confirmation and the weekly file, both sent twice, give 25 XP once |
-| Shortened weeks and quarter boundaries | Three minutes for each class day, smaller goals, and XP of an old quarter does not count in the new one |
-| Everything off has no effect | No award, no message, no menu change, no run |
-| XP, loot and classroom behavior unchanged | All existing tests pass. Awards add no XP and no box |
-| Bell Work timing and preparation protection | The existing tests for the opening moment, approved times and preparation order all pass |
-| Student and teacher pages | Chromium and WebKit, landscape and portrait |
+| Four findings, diagnostics on the rejected version | 14 expectations not met: all four defects appear |
+| The same diagnostics on the corrected version | **5 of 5 repeats without a defect** |
+| Concurrency, catch-up and correction tests | 53 of 53, **5 repeats** |
+| Deliberate errors | **138 of 138 caught** |
+| Browser checks | **452 of 452 passed** in 8 runs |
+| TypeScript, production build without telemetry | 0 errors, passed |
+| Lint | No new finding, the same 216 as before |
 
-## Browser checks
+- **Skipped:** 22 speed benchmarks that only run on request. In memory, tests that need a real PostgreSQL server are skipped too. They ran on PostgreSQL 17.
+- **To do:** 8 reminders for real devices or hosted previews, open since before this sprint.
 
-Chromium and WebKit, each at 1080 × 810 and 810 × 1080, each with two situations: from "everything off" to "running" (58 checks) and a running quarter (42 checks). **An emulated iPad, not a physical one.**
+## The two first failures
 
-They cover the whole way of a teacher: choose, preview, switch on, check, take back, award by hand, confirm typing, approve a quarter, switch off. They also measure touch size, contrast, text size, sideways scrolling and privacy.
+Both are kept in `evidence/`.
+
+1. **First run: a mistake in one of my new tests.** It counted Keyboard Gladiator in the whole fictional school, where 25 seeded students already have it, instead of in its own class. The application was right. Corrected in `2efd67d`. Because a test that always fails could also make the deliberate errors look better than they are, that script now proves the unchanged code first. All 138 errors were repeated after that.
+2. **Second run: a speed limit for signing in.** The slowest of 30 simultaneous sign-ins was 288 ms over the computer's own hashing time; the limit is 250 ms. Three other test files were using the same processor.
+   - Sign-in code and test are identical to the approved classroom version `afcb4cb`.
+   - It ran 20 more times alone on each version, in turn. While I was converting pictures on the same computer, one of five runs of the corrected version was over the limit (278 ms). With nothing else running, all 15 pairs were within it: at most 184 ms on the corrected version, 163 ms on the approved one.
+   - **This test depends on how busy the computer is. It may fail again on a slow machine.** I did not change it.
+
+## Bell Work and evaluation at the same moment
+
+| Measured | Rejected version | Corrected, 5 repeats |
+|---|---|---|
+| Wait of a Bell Work answer behind an evaluation | 6.72 s | 0.19 to 0.23 s |
+| Evaluation while others hold locks (limit 6 s) | 6.84 s | 0.24 to 0.32 s |
+| Evaluations started by ten visits at once | 10 | 1 |
+| Students awarded after Bell Work opened | 3 | 0 |
+
+**With a whole school year of records** (33,270 roster rows, 30 students, 390 badges) one student was locked for 35 ms on average and 46 ms at most. The whole class took 1.2 s.
+
+## Protections from before
+
+| Group on PostgreSQL 17 | Result |
+|---|---|
+| Achievements and progression | 163 of 163 (123 achievements, 40 progression) |
+| Preparation order | 295 of 295 |
+| Timestamp matrix | 257 of 257 |
+| Opening moment | 12 of 12 |
+| Approved times | 12 of 12 |
+| Original timing diagnostics: opening moment, approved time, preparation race | 3 of 3 as required |
+
+## New tests
+
+`tests/achievement-corrections.test.ts` has 33 tests: 13 for Bell Work, 5 for the change of quarter, 9 for lesson checks and 6 for typing weeks. The tests for simultaneous requests and for catching up grew by one each. No older test was weakened. Tests that described the old one-third rule or the old quarter start now describe the ordered behavior.
 
 ## Do the tests notice mistakes?
 
-I put 109 deliberate errors into copies of the code, one at a time. **All 109 were caught.**
-
-| Group | Errors | Examples |
+| Group | Deliberate errors | Caught |
 |---|---|---|
-| Requirements and settings | 34 | Grade 6 needs eight weeks, an absence counts as a miss, one Bell Work answer is a full week |
-| Awards and catch-up on PostgreSQL 17 | 45 | Blank answers count, a badge comes back after it was taken back, a check runs during Bell Work |
-| Prepared rules of later sprints | 30 | Ungraded work counts as zero, a break uses up a week |
+| Requirements and settings | 34 | 34 |
+| Awards, Bell Work guard, quarter, lesson checks, typing on PostgreSQL 17 | 74 | 74 |
+| Prepared rules of later sprints | 30 | 30 |
 
-## Not tested
+On the way there, seven errors were not caught at first. The tests were made stronger for them; the first results are in `evidence/6-deliberate-errors/first-attempts`.
 
-- A physical iPad, VoiceOver and a real classroom Wi-Fi.
-- Real classes and a hosted database. Both were excluded by your order.
-- **The speed on the hosted server.** In this container the first check of one class took about 0.6 seconds (30 students, a whole quarter of records, 390 badges), a later one about 0.03 seconds. A check stops by itself after six seconds and goes on with the next visit.
+## Browser checks
+
+Chromium and WebKit, each at 1080 × 810 and 810 × 1080, each with two situations: from "everything off" to "running" (71 checks) and a running quarter (42 checks). New are the hint for few answers, cancelling a check, counting it again and the explanations. **An emulated iPad, not a physical one.**
+
+## Limits of this verification
+
+- **Your evidence archive did not reach me.** The diagnostics are rebuilt from the written findings. While I built them, one version of my own script waited for itself and was corrected before the runs above.
+- Not tested: a physical iPad, VoiceOver, a real classroom network, real classes, anything hosted.
+- Speeds are from this container, not from the hosted server.

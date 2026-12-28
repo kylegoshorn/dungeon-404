@@ -9,7 +9,7 @@
 | 3 · P2 Lesson checks | `530970c` | `achievement-corrections` part 3, `achievement-rules` | C1, C2 |
 | 4 · P2 Typing weeks | `530970c` | `achievement-corrections` part 4 | T1, T2 |
 
-The tests came with `de0c577`, the browser checks and one clearer sentence with `06d25e2`.
+The tests came with `de0c577`, the browser checks and one clearer sentence with `06d25e2`. One mistake in a new test was corrected in `2efd67d`. Results of every run: [TEST_RESULTS.md](TEST_RESULTS.md).
 
 **The evidence archive with the original scripts did not reach me.** I rebuilt the diagnostics from the written findings and ran them on the rejected version first. Please run the original scripts again as well.
 
@@ -18,8 +18,8 @@ The tests came with `de0c577`, the browser checks and one clearer sentence with 
 | Reproduced on the rejected version | Rejected | Corrected |
 |---|---|---|
 | Evaluation starts, then Bell Work opens | 3 students awarded while it was open | 0 after the opening |
-| A Bell Work answer behind an evaluation | Waited 6.72 s | Waited 0.27 s |
-| Evaluation while other locks are held | 6.84 s, over its budget | 0.34 s |
+| A Bell Work answer behind an evaluation | Waited 6.72 s | Waited 0.19 to 0.23 s |
+| Evaluation while other locks are held | 6.84 s, over its budget | 0.24 to 0.32 s |
 | Late time, approved longer time, makeup session, revision | Evaluation ran in all four | Does not run |
 | Ten visits at once | 10 evaluations | 1 evaluation |
 
@@ -77,5 +77,6 @@ The tests came with `de0c577`, the browser checks and one clearer sentence with 
 | P3, on purpose | A longer Bell Work time for one student that ends today postpones all badges until it ends. Nothing is lost |
 | P3, on purpose | An approval ends unused if the main switch is off at the change of quarter. The page warns before |
 | P3, on purpose | "Few answers" looks at one third of the students in class. It only controls the hint |
+| Observation, older | One sign-in speed test depends on how busy the computer is and failed in one of three complete runs. Its code is unchanged since the approved version |
 | P3, older, left alone as ordered | Random starting names that end in 69 are refused by the name rules, which can make one older test fail by chance |
 | Your P3 and your observation | Not corrected, because only the four findings were authorized. Their text was in the archive that did not arrive |

@@ -39,11 +39,15 @@ git log --format='%h %ad %s' --date=short "$BASE"..HEAD > "$PKG/COMMITS.txt"
 git diff --stat "$BASE"..HEAD > "$PKG/CHANGES.stat.txt"
 git diff "$BASE"..HEAD -- . ':(exclude)public' ':(exclude)package-lock.json' ':(exclude)*.png' ':(exclude)*.jpg' > "$PKG/CHANGES.patch"
 
+# A second review: SINCE=<rejected checkpoint> adds only what changed after it.
+if [ -n "${SINCE:-}" ]; then git diff "$SINCE"..HEAD -- . ':(exclude)*.png' ':(exclude)*.jpg' > "$PKG/CORRECTIONS.patch"; git diff --stat "$SINCE"..HEAD > "$PKG/CORRECTIONS.stat.txt"; fi
+
 # 3. Optional evidence.
 if [ -n "${EVIDENCE_DIR:-}" ] && [ -d "$EVIDENCE_DIR" ]; then cp -R "$EVIDENCE_DIR"/. "$PKG/evidence/"; fi
 
 # 4. Review brief at the top level.
-cp "$DOCS/GEMINI_REVIEW_PACKAGE.md" "$PKG/README_FOR_REVIEWER.md"
+if [ -f "$DOCS/README_FOR_REVIEWER.md" ]; then sed -E "s|\]\(([A-Z_]+[.]md)|](${DOCS}/\1|g" "$DOCS/README_FOR_REVIEWER.md" > "$PKG/README_FOR_REVIEWER.md"
+else cp "$DOCS/GEMINI_REVIEW_PACKAGE.md" "$PKG/README_FOR_REVIEWER.md"; fi
 printf 'commit %s\nbranch '"$BRANCH"'\nbase %s\nbuilt %s\n' "$(git rev-parse HEAD)" \
   "$(git rev-parse "$BASE")" "$(date -u +%FT%TZ)" > "$PKG/PACKAGE_INFO.txt"
 
