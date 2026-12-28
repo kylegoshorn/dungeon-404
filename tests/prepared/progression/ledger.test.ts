@@ -51,7 +51,9 @@ test('eight files at the same moment book every point once', async () => {
   const { w, xp, col, load, entries } = await ready()
   try {
     const file = [col('A', 30, [30, 24, 18, 6]), col('B', 100, [100, 90, 80, 70], 'project')], run = crypto.randomUUID()
-    const all = await Promise.allSettled([...Array(4).fill(0).map(() => load(file, run)), ...Array(4).fill(0).map(() => load(file))])
+    // Half of the files have their columns in the other order: without one lock per class they would wait for each other forever.
+    const turned = [...file].reverse()
+    const all = await Promise.allSettled(Array(8).fill(0).map((_, i) => load(i % 2 ? turned : file, i < 4 ? run : undefined)))
     assert.ok(all.every(r => r.status === 'fulfilled'), JSON.stringify(all.filter(r => r.status === 'rejected').map(r => String((r as PromiseRejectedResult).reason))))
     assert.deepEqual(await Promise.all([0, 1, 2, 3].map(xp)), [130, 114, 98, 76]); assert.equal(await entries(0), 1)
   } finally { await w.db.close() }

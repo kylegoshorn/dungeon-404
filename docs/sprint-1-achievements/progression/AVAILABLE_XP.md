@@ -71,4 +71,4 @@ Two gaps I filled, **please confirm:**
 
 - **Two new tables,** for published work and its results. That is a database migration and needs your separate approval. A draft exists only inside the tests.
 - XP is booked through the existing engine, with its existing protection against double entries.
-- Tested on PostgreSQL 17: eight simultaneous uploads of the same file book every point once.
+- Tested on PostgreSQL 17: eight simultaneous uploads of the same grades, half of them with the columns in another order, book every point once.
