@@ -6,16 +6,17 @@ import { awardAchievement, awardXp, craft, revokeAchievement, setBossDefeated, s
 import { launchFromBank, controlSet, submit } from '../../../src/lib/cfu/server.ts'
 import { ALL_ON, openChapter, preview, quarterlyId, settleClass, type Switches } from './settle.ts'
 import { readEvidence, readPlan, readQuarter, room } from './evidence.ts'
-import { quarterlyProgress, permanentProgress } from './rules.ts'
+import { quarterlyProgress } from './rules.ts'
+import { recordVictory } from '../progression/ledger.ts'
 import { at, ours, WEEKS, world, type World } from './world.ts'
 
 const W = (week: number, day = 0) => WEEKS[week - 1][day]
-const end = (week: number) => WEEKS[week - 1].at(-1)!
+const end = (week: number) => WEEKS[week - 1].at(-1)!, LAST = end(WEEKS.length)
 const approve = (w: World): Switches => ({ ...ALL_ON, chapter: { approvedAt: '2026-12-20T12:00:00.000Z', seasonId: w.season } })
 const run = (w: World, through: string, sw: Switches = ALL_ON, season = w.season) => settleClass(w.db, w.room, season, through, sw)
 const mine = async (w: World, i = 0) => ours(await w.earned(w.students[i]))
 const count = async (w: World, sql: string, p: unknown[] = []) => (await w.db.query<{ n: number }>(`select count(*)::int as n from ${sql}`, p))[0].n
-const evidence = async (w: World, through: string, i = 0) => { const r = await room(w.db, w.room), q = await readQuarter(w.db, w.season, r, through); return { e: (await readEvidence(w.db, q, r)).get(w.students[i])!, q, plan: await readPlan(w.db, r.grade) } }
+const evidence = async (w: World, through: string, i = 0) => { const r = await room(w.db, w.room), q = await readQuarter(w.db, w.season, r, through); return { e: (await readEvidence(w.db, q, r)).get(w.students[i])!, q, plan: await readPlan(w.db) } }
 
 test('switched off: no award, whatever the evidence says', async () => {
   const w = await world()
@@ -85,32 +86,32 @@ test('Bell Work: an approved zero holds an answer; a makeup after an absence ear
   } finally { await w.close() }
 })
 
-test('grade 6: the same six badges through lesson checks, attendance and verified objectives', async () => {
+test('grade 6: the same six badges through weekly typing, without Bell Work and without lesson checks', async () => {
   const w = await world('6th', 3)
   try {
     const [a, b, c] = w.students
-    for (const [n, days] of WEEKS.slice(0, 3).entries()) for (const [i, day] of days.slice(0, 3).entries()) await w.check(day, { [a]: 2, [b]: n === 1 && i === 1 ? null : 1, [c]: n === 1 && i === 1 ? null : 3 })
-    await w.attend(W(2, 1), { [c]: 'absent' })
-    await run(w, end(2)); assert.deepEqual(await mine(w), ['ach-bell-first-signal', 'ach-bell-full-week', 'ach-bell-on-time-streak'])
-    await run(w, end(3)); assert.ok((await mine(w)).includes('ach-bell-world-complete')); assert.ok(!(await mine(w, 1)).includes('ach-bell-world-complete'), 'one check skipped while in class')
-    assert.ok((await mine(w, 2)).includes('ach-bell-world-complete'), 'absent that day'); assert.equal(await count(w, 'bell_sessions where classroom_id = $1', [w.room]), 0)
-    const week2 = await w.db.query("select id from objectives where season_id = $1 and grade = '6th' and floor_number = 2 and not optional", [w.season])
-    for (const o of week2) await w.db.tx(q => setObjectiveStatus(q, o.id, [c], 'complete', w.teacher.id))
-    await w.db.query('update objective_progress set verified_at = $2 where student_id = $1', [c, at(end(2))])
-    await run(w, end(3)); assert.ok((await mine(w, 2)).includes('ach-bell-makeup-recovery'))
+    await w.typing(1, [a, b, c]); await w.typing(2, [a, c]); await w.typing(3, [a, b, c]); await w.attend(W(2, 1), { [b]: 'present', [c]: 'absent' })
+    await run(w, end(1)); assert.deepEqual(await mine(w), ['ach-bell-first-signal', 'ach-bell-full-week'])
+    await run(w, end(2)); assert.ok((await mine(w)).includes('ach-bell-on-time-streak')); assert.ok(!(await mine(w, 1)).includes('ach-bell-on-time-streak'))
+    await run(w, end(3)); assert.ok((await mine(w)).includes('ach-bell-world-complete') && (await mine(w)).includes('ach-home-row-hero')); assert.ok(!(await mine(w, 1)).includes('ach-bell-world-complete'), 'typing of week 2 is open')
+    assert.ok((await mine(w, 2)).includes('ach-bell-world-complete') && (await mine(w, 2)).includes('ach-bell-makeup-recovery'), 'absent on one day, typing still finished')
+    // The teacher corrects week 2 afterwards: the next run gives what is due.
+    await w.typing(2, [b], 'complete', W(4, 1)); await run(w, end(4)); assert.ok((await mine(w, 1)).includes('ach-bell-world-complete'))
+    assert.equal(await count(w, 'bell_sessions where classroom_id = $1', [w.room]), 0); assert.equal(await count(w, 'live_questions where classroom_id = $1', [w.room]), 0)
   } finally { await w.close() }
 })
 
 test('objectives: only teacher-verified ones count, a cleared one does not', async () => {
   const w = await world('6th', 2)
   try {
+    await w.db.query("delete from objectives where category = 'Typing practice' and floor_number <> 4 and season_id = $1", [w.season])
     const [a, b] = w.students, [o] = await w.db.query("select id from objectives where season_id = $1 and grade = '6th' and category = 'Typing practice' limit 1", [w.season])
     // Student B: every typing objective of the quarter says complete, but no teacher verified one.
     await w.db.query("insert into objective_progress(objective_id, student_id, status, verified_at) select id, $1, 'complete', $2 from objectives where season_id = $3 and grade = '6th' and category = 'Typing practice'", [b, at(W(1)), w.season])
     await w.db.tx(q => setObjectiveStatus(q, o.id, [a], 'complete', w.teacher.id)); await w.db.tx(q => setObjectiveStatus(q, o.id, [a], 'clear', w.teacher.id))
     await run(w, end(9)); assert.deepEqual([await mine(w), await mine(w, 1)], [[], []])
     await w.db.tx(q => setObjectiveStatus(q, o.id, [a], 'complete', w.teacher.id)); await w.db.query('update objective_progress set verified_at = $2 where student_id = $1', [a, at(W(4))])
-    await run(w, end(3)); assert.deepEqual(await mine(w), [], 'verified later than this run looks'); await run(w, end(4)); assert.deepEqual(await mine(w), ['ach-keyboard-gladiator'])
+    await run(w, end(3)); assert.deepEqual(await mine(w), [], 'verified later than this run looks'); await run(w, end(4)); assert.deepEqual(await mine(w), ['ach-bell-first-signal', 'ach-bell-full-week'])
   } finally { await w.close() }
 })
 
@@ -139,17 +140,17 @@ test('twelve quarterly badges from real activity, exactly once, with four titles
     assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement' and id like 'ach-ch-%'", [w.season]), 12)
     for (const days of WEEKS) for (const day of days.slice(0, 3)) await w.check(day, { [a]: 3, [w.students[1]]: 1, [c]: null })
     for (const [n, days] of WEEKS.entries()) for (const day of days) await w.bell(day, { [a]: { answer: 'on time' }, [w.students[1]]: { answer: n % 2 ? 'on time' : null, attendance: 'present' }, [c]: { attendance: 'present' } })
-    const items = await w.db.query("select id from content where kind = 'item' and status = 'published' and season_id is null limit 5")
+    const items = await w.db.query("select id from content where kind = 'item' and status = 'published' and season_id is null limit 8")
     for (const i of items) await w.db.query("insert into inventory(student_id, content_id, source, first_acquired_at) values ($1,$2,'loot',$3)", [a, i.id, at(W(4))])
-    for (const d of WEEKS[2]) await w.xp(a, 'Bell work', d, w.teacher.id, 50)
+    for (const d of WEEKS[2]) await w.xp(a, 'Bell work', d, w.teacher.id, 150)
     for (const f of [3, 6, 9]) { await w.db.tx(q => setBossDefeated(q, w.season, '8th', f, true, w.teacher.id)); await w.db.query('update floor_states set boss_defeated_at = $4 where season_id = $1 and grade = $2 and floor_number = $3', [w.season, '8th', f, at(end(f))]) }
     const before = await w.db.query('select xp, lifetime_xp, salvage, (select count(*)::int from loot_boxes b where b.student_id = user_id) as boxes from students where user_id = $1', [a])
-    const list = await preview(w.db, w.room, w.season, end(9), sw), planned = list.list.filter(x => x.studentId === a).length
+    const list = await preview(w.db, w.room, w.season, LAST, sw), planned = list.list.filter(x => x.studentId === a).length
     assert.deepEqual(await mine(w), [], 'the preview writes nothing')
-    await run(w, end(9), sw); const badges = (await mine(w)).filter(x => x.startsWith('ch-'))
+    await run(w, LAST, sw); const badges = (await mine(w)).filter(x => x.startsWith('ch-'))
     assert.equal(badges.length, 12); assert.equal((await mine(w)).length, planned, 'the run awards exactly what the preview showed')
-    assert.deepEqual((await mine(w, 2)).filter(x => x.startsWith('ch-')).sort(), ['ch-clean-sweep', 'ch-first-boss-down'], 'present without any work: only what the whole grade did')
-    assert.equal((await run(w, end(9), sw)).awarded, 0, 'a second run changes nothing')
+    assert.deepEqual((await mine(w, 2)).filter(x => x.startsWith('ch-')).sort(), ['ch-clean-sweep', 'ch-first-boss-down'], 'present without any work: only what the class did together')
+    assert.equal((await run(w, LAST, sw)).awarded, 0, 'a second run changes nothing')
     const titles = await w.db.query("select c.name, i.quantity, c.data from inventory i join content c on c.id = i.content_id where i.student_id = $1 and c.id like 'title-ch-%' order by c.name", [a])
     assert.deepEqual(titles.map(t => [t.name, t.quantity, t.data.lootable]), ['Boss Cleanup Crew', 'Certified Diagnostician', 'Keeper of Good Answers', 'The Dependable One'].map(n => [`${n} · Quarter 3`, 1, false]))
     assert.deepEqual(await w.db.query('select xp, lifetime_xp, salvage, (select count(*)::int from loot_boxes b where b.student_id = user_id) as boxes from students where user_id = $1', [a]), before, 'no XP, no box, no salvage from any of them')
@@ -163,12 +164,12 @@ test('a new quarter: old badges, titles and collections stay, progress starts at
   try {
     const [a] = w.students, sw = approve(w); await openChapter(w.db, w.season)
     for (const days of WEEKS.slice(0, 5)) for (const day of days.slice(0, 3)) await w.check(day, { [a]: 3, [w.students[1]]: 0 })
-    await w.xp(a, 'Great question', W(1)); await run(w, end(9), sw)
+    await w.xp(a, 'Great question', W(1)); await run(w, LAST, sw)
     const had = await w.earned(a), rows = await w.db.query('select achievement_id, earned_at::text from achievements_earned where student_id = $1 order by 1', [a]), inv = await w.db.query('select content_id, quantity, source from inventory where student_id = $1 order by 1', [a])
     assert.ok(had.includes('ch-well-informed') && had.includes('ach-great-question'))
     await w.db.query("update inventory set first_acquired_at = $2 where student_id = $1 and source like 'achievement:%'", [a, at(W(4))])
     assert.ok(inv.some(i => i.content_id.startsWith('title-ch-'))); assert.equal((await evidence(w, end(9))).e.finds, 0, 'a title from a badge is not a find')
-    const next = await w.quarter('Quarter 4: Fictional', '2027-03-22', '2027-05-28')
+    const next = await w.quarter('Quarter 4: Fictional', '2027-03-11', '2027-05-21')
     assert.equal(await count(w, "content where season_id = $1 and kind = 'achievement'", [next]), 0, 'a new quarter alone creates no badges')
     assert.equal((await run(w, '2027-04-30', sw, next)).awarded, 0, 'the approval was for the quarter before')
     assert.deepEqual(await w.db.query('select achievement_id, earned_at::text from achievements_earned where student_id = $1 order by 1', [a]), rows)
@@ -195,23 +196,24 @@ test('existing progression is untouched: awards by hand, automatic badges, XP an
   } finally { await w.close() }
 })
 
-test('calendar: closures, a shortened quarter and late enrollment lower the targets', async () => {
+test('calendar: closures, a shortened quarter and late enrollment lower the goals', async () => {
   const w = await world('8th', 1)
   try {
     const late = await w.enroll(W(6)); await openChapter(w.db, w.season)
     const target = async (i: number, key: string) => { const x = await evidence(w, W(1), i); return quarterlyProgress(x.e, x.q, x.plan).find(p => p.id.endsWith(key))!.target }
-    assert.deepEqual([await target(0, 'full-diagnostics'), await target(1, 'full-diagnostics')], [12, 5]); assert.equal(late, w.students[1])
+    assert.deepEqual([await target(0, 'express-elevator'), await target(1, 'express-elevator'), await target(1, 'steady-quarter')], [12, 7, 3]); assert.equal(late, w.students[1])
     for (const day of [...WEEKS[3], ...WEEKS[4]]) await w.db.query("insert into academic_calendar_exceptions(owner_id, day, kind, label, created_by) values ($1,$2,'weather-closure','Fictional',$1)", [w.teacher.id, day])
-    assert.equal((await evidence(w, end(1))).q.days.filter(d => d.week === 4 || d.week === 5).length, 0); assert.equal(await target(0, 'full-diagnostics'), 9)
-    await w.db.query("update seasons set ends_on = '2027-02-19' where id = $1", [w.season]); assert.ok((await target(0, 'full-diagnostics')) < 9)
+    const q = (await evidence(w, end(1))).q; assert.equal(q.days.length, 44 - 9); assert.equal(Math.max(...q.days.map(d => d.week)), 8, 'two closed weeks do not use up a week number'); assert.equal(await target(0, 'express-elevator'), 11)
+    await w.db.query("update seasons set ends_on = '2027-02-19' where id = $1", [w.season]); assert.equal(await target(0, 'express-elevator'), 7)
   } finally { await w.close() }
 })
 
-test('the plan per grade can be changed and never falls outside one to five', async () => {
-  const w = await world('6th', 1)
+test('a class victory counts for this class only, on the day it was recorded', async () => {
+  const w = await world('8th', 1)
   try {
-    const set = (n: unknown) => w.db.query(`update settings set config = config || jsonb_build_object('autoAwards', jsonb_build_object('checksPerWeek', jsonb_build_object('6th', $1::int))) where id = 1`, [n])
-    assert.equal((await evidence(w, end(1))).plan.checksPerWeek, 3); await set(2); const x = await evidence(w, end(1)); assert.equal(x.plan.checksPerWeek, 2)
-    assert.equal(permanentProgress(x.e, x.q, x.plan).find(p => p.id === 'ach-bell-on-time-streak')!.target, 4); await set(9); assert.equal((await evidence(w, end(1))).plan.checksPerWeek, 5)
+    const bosses = async (through: string) => { const x = await evidence(w, through); return quarterlyProgress(x.e, x.q, x.plan).filter(p => /boss-down|clean-sweep/.test(p.id)).map(p => p.have) }
+    assert.deepEqual(await bosses(LAST), [0, 0]); await w.db.tx(q => recordVictory(q, w.season, '8th', crypto.randomUUID(), 1)); assert.deepEqual(await bosses(LAST), [0, 0], 'another class won')
+    for (const m of [1, 2] as const) await w.db.tx(q => recordVictory(q, w.season, '8th', w.room, m)); await w.db.query('update season_deliveries set delivered_at = $1', [at(W(6))])
+    assert.deepEqual(await bosses(LAST), [1, 2]); assert.deepEqual(await bosses(end(5)), [0, 0], 'not before it happened')
   } finally { await w.close() }
 })

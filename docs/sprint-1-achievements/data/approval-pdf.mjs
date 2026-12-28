@@ -1,0 +1,13 @@
+// Prints the approval table (data/approval.json) as a landscape PDF with a column to tick.
+//   node docs/sprint-1-achievements/data/approval-pdf.mjs
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+const { chromium } = createRequire(import.meta.url)('playwright'), R = new URL('../', import.meta.url).pathname, D = JSON.parse(readFileSync(R + 'data/approval.json', 'utf8'))
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), split = s => esc(s).replace(/ ?Grade 6: /, '<br><b>Grade 6:</b> ')
+const name = s => s.replace(/^(.*) \((\w+)\)$/, (_, n, r) => `<b>${esc(n)}</b><br><i>${r}</i>`)
+const table = rows => `<table><colgroup>${[9, 19, 17, 7, 10, 5, 8, 11, 11, 6].map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${[...D.columns, 'Your decision'].map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${name(r[0])}</td>${r.slice(1).map(c => `<td>${split(c)}</td>`).join('')}<td class="k">☐ yes<br>☐ change</td></tr>`).join('')}</tbody></table>`
+const html = `<!doctype html><meta charset="utf-8"><title>Dungeon 404: achievement approval table</title><style>*{box-sizing:border-box}body{font:8.3px/1.4 Inter,"DejaVu Sans",Arial,sans-serif;color:#191919;margin:0}h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;margin:0 0 6px}p{font-size:9.5px;margin:0 0 6px;max-width:210mm}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:14px}th{background:#191919;color:#fff;text-align:left;padding:5px;font-weight:600}td{border-bottom:1px solid #ccc;padding:5px;vertical-align:top;overflow-wrap:anywhere}td i{color:#666;font-style:normal}tr{break-inside:avoid}thead{display:table-header-group}.k{white-space:nowrap}section+section{break-before:page}</style>
+<section><h1>Achievement approval table</h1><p>Proposals. No goal and no title name is final until you approve it. No badge brings XP, boxes or salvage. The frequencies come from a simulation with 1,000 fictional students per grade, not from your classes.</p><h2>Twelve new badges every quarter</h2>${table(D.quarterly)}</section><section><h2>Thirteen existing badges that would become automatic</h2>${table(D.permanent)}</section>`
+const br = await chromium.launch(), p = await br.newPage(); await p.setContent(html)
+await p.pdf({ path: R + 'APPROVAL_TABLE.pdf', format: 'Letter', landscape: true, printBackground: true, margin: { top: '10mm', bottom: '12mm', left: '9mm', right: '9mm' }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:7px;width:100%;text-align:center;color:#666">Dungeon 404 · proposal for approval · page <span class="pageNumber"></span> of <span class="totalPages"></span></div>' })
+await br.close()

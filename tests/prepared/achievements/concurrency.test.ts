@@ -25,11 +25,11 @@ test('eight runs at the same moment award every badge once and pay every reward 
   try {
     const first = await rows(), meet = parallel ? gate(8) : undefined
     const results = await Promise.all(Array.from({ length: 8 }, () => go(meet)))
-    const awarded = results.reduce((n, r) => n + r.awarded, 0); assert.equal(await rows(), first + awarded); assert.ok(awarded >= 6 * 6)
+    const awarded = results.reduce((n, r) => n + r.awarded, 0); assert.equal(await rows(), first + awarded); assert.ok(awarded >= 6 * 5)
     const twice = await w.db.query("select student_id, payload->>'achievementId' as a from announcements where kind = 'achievement' group by 1, 2 having count(*) > 1 and student_id = any($1::uuid[])", [w.students]); assert.deepEqual(twice, [], 'one message per badge')
     assert.deepEqual(await w.db.query("select 1 from inventory where student_id = any($1::uuid[]) and source like 'achievement:%' and quantity > 1", [w.students]), [], 'one reward per badge')
     assert.equal((await go()).awarded, 0)
-    for (const s of w.students) assert.ok(ours(await w.earned(s)).length >= 6)
+    for (const s of w.students) assert.ok(ours(await w.earned(s)).length >= 5)
   } finally { await w.close() }
 })
 

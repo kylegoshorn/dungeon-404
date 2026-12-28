@@ -31,7 +31,7 @@ async function context(q: Queryable, classroomId: string, seasonId: string, thro
   const r = await room(q, classroomId)
   const [s] = await q.query<{ id: string; at: string }>('select id, created_at::text as at from seasons where id = $1', [seasonId])
   const chapter = !!s && chapterState(sw.chapter, { id: s.id, createdAt: new Date(s.at).toISOString() }) === 'active'
-  return { room: r, quarter: await readQuarter(q, seasonId, r, through), plan: await readPlan(q, r.grade), chapter, sw }
+  return { room: r, quarter: await readQuarter(q, seasonId, r, through), plan: await readPlan(q), chapter, sw }
 }
 /** Badges that are earned by the rules, switched on, published, not yet awarded and never revoked. */
 async function due(q: Queryable, c: Ctx, only?: string[]) {

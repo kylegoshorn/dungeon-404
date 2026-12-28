@@ -1,16 +1,15 @@
 // SPRINT 1 PREPARATION · a small fictional class and quarter for the achievement tests. No real person, class or answer.
 import { freshDb } from '../../helpers.ts'
 import { startSeason } from '../../../src/lib/season/rollover.ts'
-import { awardXp } from '../../../src/lib/game/engine.ts'
+import { awardXp, setObjectiveStatus } from '../../../src/lib/game/engine.ts'
 import { generateWeeks } from '../../../src/lib/season/calendar.ts'
-import { datesInRange } from '../../../src/lib/calendar/academic-model.ts'
 import type { SessionUser } from '../../../src/lib/auth.ts'
+import { Q3, WEEKS as LIST } from '../progression/curriculum.ts'
 import type { Grade } from './rules.ts'
 
-export const HOLIDAYS = ['2027-01-18', '2027-02-15']
-export const START = '2027-01-05', END = '2027-03-12'
-/** The nine weeks of the fictional quarter as lists of class days. */
-export const WEEKS = generateWeeks(START, HOLIDAYS).map(w => datesInRange(w.start, w.end, true).filter(d => !HOLIDAYS.includes(d)))
+/** The documented January quarter: 44 class days in ten calendar weeks, some of them shortened. */
+export const HOLIDAYS = Q3.closed, START = Q3.start, END = Q3.end
+export const WEEKS = LIST.map(w => w.days)
 export const at = (date: string, time = '15:00') => `${date}T${time}:00Z`
 export type World = Awaited<ReturnType<typeof world>>
 type Answer = 'on time' | 'late' | 'makeup submitted' | null
@@ -34,6 +33,11 @@ export async function world(grade: Grade = '8th', size = 3) {
     const { id } = await db.tx(q => startSeason(q, admin as never, { name, theme: 'Fictional', startsOn: start, endsOn: end, copyObjectives, carryXp: false }))
     await db.query('update seasons set created_at = $2 where id = $1', [id, at(start, '06:00')])
     if (start === START) await db.query('insert into season_calendars(season_id, grade, config, updated_by) values ($1,$2,$3::jsonb,$4)', [id, grade, JSON.stringify({ holidays: HOLIDAYS, weeks: generateWeeks(START, HOLIDAYS) }), teacher.id])
+    // One weekly typing goal for every week with class. In the build this happens by itself when a week opens.
+    if (grade === '6th' && start === START) {
+      await db.query("delete from objectives where season_id = $1 and grade = '6th' and category = 'Typing practice'", [id])
+      for (const i of WEEKS.keys()) await db.query("insert into objectives(season_id, grade, floor_number, title, category) values ($1,'6th',$2,'Weekly typing','Typing practice')", [id, i + 1])
+    }
     return id
   }
   await db.query("update seasons set created_at = '2026-08-01' where status in ('active','archived')") // the seeded demo quarters are older
@@ -81,6 +85,12 @@ export async function world(grade: Grade = '8th', size = 3) {
         }
       }
       return set
+    },
+    /** The weekly typing of grade 6, recorded by the teacher on the last day of the week or on `on`. */
+    async typing(week: number, who: string[], status: 'complete' | 'excused' | 'clear' = 'complete', on = WEEKS[week - 1].at(-1)!) {
+      const [o] = await db.query("select id from objectives where season_id = $1 and grade = '6th' and category = 'Typing practice' and floor_number = $2", [season, week])
+      await db.tx(q => setObjectiveStatus(q, o.id, who, status, teacher.id))
+      await db.query('update objective_progress set verified_at = $3 where objective_id = $1 and student_id = any($2::uuid[])', [o.id, who, at(on)])
     },
     async attend(date: string, who: Record<string, string>) {
       for (const [id, status] of Object.entries(who)) await db.query(`insert into classroom_non_bell_attendance(classroom_id, instructional_date, student_id, status, updated_by) values ($1,$2,$3,$4,$5)

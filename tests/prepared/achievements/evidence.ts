@@ -3,10 +3,12 @@
 import type { Queryable, Row } from '../../../src/lib/db.ts'
 import { getConfig } from '../../../src/lib/game/engine.ts'
 import { punctualitySql } from '../../../src/lib/bell-work/punctuality.ts'
-import { generateWeeks, SCHOOL_ZONE, type Calendar } from '../../../src/lib/season/calendar.ts'
-import { CLOSURE_KINDS, datesInRange } from '../../../src/lib/calendar/academic-model.ts'
+import { SCHOOL_ZONE, type Calendar } from '../../../src/lib/season/calendar.ts'
+import { CLOSURE_KINDS } from '../../../src/lib/calendar/academic-model.ts'
+import { adventureWeeks } from '../progression/weeks.ts'
+import { victoryKey } from '../progression/boss.ts'
 import { DEFAULT_OWNED } from '../../../src/lib/game/engine.ts'
-import { REASONS, type ClassDay, type Evidence, type Grade, type Mark, type Plan, type Quarter } from './rules.ts'
+import { REASONS, type Evidence, type Grade, type Mark, type Plan, type Quarter } from './rules.ts'
 
 const has = async (q: Queryable, table: string) => !!(await q.query<{ ok: boolean }>('select to_regclass($1) is not null as ok', [`public.${table}`]))[0]?.ok
 /** School date of a timestamp column. The column names are fixed text in this file, never input. */
@@ -19,25 +21,18 @@ export async function room(q: Queryable, classroomId: string): Promise<Room> {
   return c as Room
 }
 
-/** Class days of the quarter: nine weeks of the season calendar, without holidays and closures, cut at the quarter's last day. */
+/** Class days of the quarter from its first to its last day, without holidays and closures. One week = one calendar week with class. */
 export async function readQuarter(q: Queryable, seasonId: string, r: Room, through: string): Promise<Quarter> {
   const [s] = await q.query('select starts_on::text as start, ends_on::text as end from seasons where id = $1', [seasonId])
-  if (!s?.start) return { id: seasonId, days: [], through }
+  if (!s?.start || !s.end) return { id: seasonId, days: [], through }
   const [cal] = (await has(q, 'season_calendars')) ? await q.query<{ config: Calendar }>('select config from season_calendars where season_id = $1 and grade = $2', [seasonId, r.grade]) : []
-  const holidays = cal?.config.holidays ?? [], list = cal?.config.weeks ?? generateWeeks(s.start, holidays)
-  const closed = new Set(holidays)
+  const closed = new Set(cal?.config.holidays ?? [])
   if (await has(q, 'academic_calendar_exceptions'))
     for (const x of await q.query('select day::text from academic_calendar_exceptions where owner_id = $1 and removed_at is null and kind = any($2)', [r.teacher, [...CLOSURE_KINDS]])) closed.add(x.day)
-  const days: ClassDay[] = list.flatMap((w, i) => datesInRange(w.start, w.end, true).map(date => ({ date, week: i + 1 })))
-    .filter(d => !closed.has(d.date) && d.date >= s.start && (!s.end || d.date <= s.end))
-  return { id: seasonId, days, through }
+  return { id: seasonId, days: adventureWeeks({ start: s.start, end: s.end, closed: [...closed] }).flatMap(w => w.days.map(date => ({ date, week: w.number }))), through }
 }
 
-export async function readPlan(q: Queryable, grade: Grade): Promise<Plan> {
-  const cfg = await getConfig(q)
-  const [raw] = await q.query<{ n: number | null }>(`select (config->'autoAwards'->'checksPerWeek'->>$1)::int as n from settings where id = 1`, [grade])
-  return { checksPerWeek: Math.min(5, Math.max(1, raw?.n ?? 3)), levels: cfg.levelThresholds }
-}
+export async function readPlan(q: Queryable): Promise<Plan> { return { levels: (await getConfig(q)).levelThresholds } }
 
 /** Evidence of the given students (all active students of the class when none are named). */
 export async function readEvidence(q: Queryable, quarter: Quarter, r: Room, only?: string[]): Promise<Map<string, Evidence>> {
@@ -107,7 +102,10 @@ export async function readEvidence(q: Queryable, quarter: Quarter, r: Room, only
   each(await q.query(`with span as (${span}) select i.student_id, count(*)::int as n from inventory i, span where i.student_id = any($1::uuid[]) and i.first_acquired_at >= span."from" and i.first_acquired_at < span."to"
       and i.source not like 'achievement:%' and i.content_id <> all($3) group by 1`, [ids, quarter.id, [...DEFAULT_OWNED]]), (e, x) => { e.finds = x.n })
 
-  const bosses = await q.query(`select floor_number as week, ${day('boss_defeated_at')} as defeated from floor_states where season_id = $1 and grade = $2 and floor_number in (3,6,9) and boss_id is not null order by 1`, [quarter.id, r.grade])
-  for (const e of out.values()) e.bosses = bosses.map(b => ({ week: b.week, defeatedOn: b.defeated }))
+  // A class's own victories, recorded once per class and boss. Until a class has any, the grade's boss days of today's application count.
+  const own = new Map((await has(q, 'season_deliveries') ? await q.query(`select event_key, ${day('delivered_at')} as defeated from season_deliveries where season_id = $1 and grade = $2`, [quarter.id, r.grade]) : []).map(x => [x.event_key, x.defeated as string]))
+  const grade = await q.query(`select floor_number as week, ${day('boss_defeated_at')} as defeated from floor_states where season_id = $1 and grade = $2 and floor_number in (3,6,9) and boss_id is not null order by 1`, [quarter.id, r.grade])
+  const bosses = ([1, 2, 3] as const).map(module => ({ module, defeatedOn: own.get(victoryKey(r.id, module)) ?? (grade.find(b => b.week === 3 * module)?.defeated as string | undefined) ?? null, exists: grade.some(b => b.week === 3 * module) || own.has(victoryKey(r.id, module)) }))
+  for (const e of out.values()) e.bosses = bosses.filter(b => b.exists).map(({ module, defeatedOn }) => ({ module, defeatedOn }))
   return out
 }
