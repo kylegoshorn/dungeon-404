@@ -16,6 +16,7 @@ import {Icon,type IconName} from '@/components/navigation/icon'
 import {TodayProjector} from './today-projector'
 import {HomeSchedule,type HomeDayClass} from './home-schedule'
 import {autoClass} from '@/lib/classroom/current-period'
+import {typingToConfirm} from '@/lib/achievements/view'
 import './home.css'
 
 export const dynamic='force-dynamic'
@@ -74,6 +75,8 @@ export default async function Page(){
  if(!schoolOff)for(const g of groups.filter(g=>!g.ready))attention.push({label:g.grade+' grade '+(g.partial?'has partially prepared lessons':'lesson needs preparation'),href:'/teacher/display#prepare-'+g.grade,icon:'book'})
  if(review?.n)attention.push({label:review.n+' Bell Work '+(review.n===1?'response needs':'responses need')+' attendance or submission review',href:'/teacher/bell-display?tab=responses',icon:'check'})
  if(dow===5&&groups.some(g=>g.grade!=='6th'))attention.push({label:'Friday · Download this week’s Bell Work for grading',href:'/teacher/grading/export',icon:'clock'})
+ // Grade 6 weekly typing for the automatic achievements. Empty while they are off.
+ for(const t of await typingToConfirm(db,user,now).catch(()=>[]))attention.push({label:`${t.name}: ${t.weeks===1?'one week':t.weeks+' weeks'} of typing to confirm`,href:`/teacher/achievements?c=${t.classId}#typing`,icon:'check'})
  // Real, not fabricated: the class in session or next today (same rule as Teach Live), and the quarter containing today.
  const auto=classes.length&&!schoolOff?await autoClass(db,classes as never,now).catch(()=>null):null
  const et=(iso:string|null)=>iso?new Intl.DateTimeFormat('en-US',{timeZone:SCHOOL_ZONE,hour:'numeric',minute:'2-digit'}).format(new Date(iso)):''

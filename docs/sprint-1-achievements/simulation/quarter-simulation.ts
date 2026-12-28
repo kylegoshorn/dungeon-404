@@ -1,4 +1,4 @@
-// The January quarter, simulated for 1,000 fictional students per grade with Kyle's confirmed XP rules and the prepared rules.
+// The January quarter, simulated for 1,000 fictional students per grade with Kyle's confirmed XP rules and the rules of the application.
 //   node --experimental-strip-types --no-warnings docs/sprint-1-achievements/simulation/quarter-simulation.ts [seed]
 // No database, no real student, no real class. How students behave and what assignments are worth is ASSUMED (see BEHAVIOR and
 // ASSUMED in tests/prepared/progression/curriculum.ts). Dates, lessons, Bell Work days, XP rules and levels are not.
@@ -8,7 +8,7 @@ import { ASSUMED, bossDays, quarterWork, WEEKS, type Planned } from '../../../te
 import { progress, weeklyGoal, xpFor, type Results } from '../../../tests/prepared/progression/available.ts'
 import { battle, PROPOSED } from '../../../tests/prepared/progression/boss.ts'
 import { worldPlan } from '../../../tests/prepared/progression/weeks.ts'
-import { isSteady, weeks as weeksOf, permanentProgress, quarterlyProgress, REASONS, type Evidence, type Grade, type Quarter } from '../../../tests/prepared/achievements/rules.ts'
+import { isSteady, weeks as weeksOf, permanentProgress, quarterlyProgress, REASONS, type Evidence, type Grade, type Quarter } from '../../../src/lib/achievements/rules.ts'
 
 const seed = Number(process.argv[2] ?? 404), CLASSES = 40, OUT = 'docs/sprint-1-achievements/data', LEVELS = DEFAULT_CONFIG.levelThresholds, N = WEEKS.length
 let state = 1
@@ -27,7 +27,7 @@ type Behavior = Record<'n' | 'present' | 'submit' | 'quality' | 'onTime' | 'typi
 type Type = keyof typeof BEHAVIOR
 type Student = { id: string; type: Type; results: Results; e: Evidence; bonus: Record<'teacher' | 'checks' | 'keycards', number>; weekXp: number[]; classXp: number; bySource: Record<string, number>; earnedIn: Map<string, number>; goals: Record<string, number>; xpGoals: number; weeksOffered: number; steady: number }
 
-const grades: Grade[] = ['6th', '7th', '8th'], quarterAt = (w: number, worlds: number[][]): Quarter => ({ id: 'abcdef01-0000-4000-8000-000000000000', days: WEEKS.flatMap(x => x.days.map(date => ({ date, week: x.number }))), through: WEEKS[w - 1].days.at(-1)!, worlds })
+const grades: Grade[] = ['6th', '7th', '8th'], quarterAt = (w: number, worlds: number[][]): Quarter => ({ id: 'abcdef01-0000-4000-8000-000000000000', days: WEEKS.flatMap(x => x.days.map(date => ({ date, week: x.number }))), through: WEEKS[w - 1].days.at(-1)!, worlds, final: w === N })
 const SHARES = [.6, .65, .7, .75, .8]
 
 function simulate(grade: Grade, work: Planned[], checksPerWeek: number, recognitions = 3, size?: Partial<Record<keyof typeof BEHAVIOR, number>>) {
@@ -37,25 +37,25 @@ function simulate(grade: Grade, work: Planned[], checksPerWeek: number, recognit
     const checkDays = WEEKS.flatMap(w => { const free = w.days.filter(d => d !== WEEKS[0].days[0]); return Array.from({ length: Math.min(free.length, checksPerWeek) }, (_, i) => ({ week: w.number, date: free[Math.floor(((i + .5) * free.length) / Math.min(free.length, checksPerWeek))] })) })
     for (const [type, b] of Object.entries(BEHAVIOR) as [Type, Behavior][]) for (let i = 0; i < (size?.[type] ?? b.n); i++) {
       const joined = b.from ? WEEKS[b.from - 1].days[0] : '2026-09-01', q = around(b.quality + mood, .08), ok = (p: number) => chance(Math.min(1, Math.max(0, p + mood)))
-      const e: Evidence = { grade, joined, onboarding: chance(b.tour) ? 'done' : null, reasons: [], marks: {}, bell: [], checks: [], objectives: [], lifetime: { bellAnswers: 0, bellOnTime: 0, checks: 0, typing: 0 }, finds: 0, xp: 0, bosses: [] }
+      const e: Evidence = { grade, joined, onboarding: chance(b.tour) ? 'done' : null, reasons: [], marks: {}, seen: [], bell: [], checks: [], challenges: [], typing: [], lifetime: { bellAnswers: 0, bellOnTime: 0, typing: 0 }, finds: 0, xp: 0 }
       for (const w of WEEKS) for (const d of w.days) if (d >= joined) e.marks[d] = b.away?.includes(w.number) ? 'excused' : chance(b.present) ? 'present' : 'absent'
       const results: Results = {}, s: Student = { id: `${c}-${type}-${i}`, type, results, e, bonus: { teacher: 0, checks: 0, keycards: 0 }, weekXp: Array(N).fill(0), classXp: 0, bySource: {}, earnedIn: new Map(), goals: {}, xpGoals: 0, weeksOffered: 0, steady: 0 }
       for (const o of work) {
         const here = e.marks[o.date], out = !here || here === 'excused', put = (points: number) => { results[o.id] = { status: 'graded', points } }
         if (o.kind === 'bell') { // late or missing brings no XP; an absent day is not part of the calculation
           const answer = here === 'present' ? (ok(b.onTime) ? 'on time' : chance(b.answer * .85) ? 'late' : null) : here && chance(b.submit * .5) ? 'makeup submitted' : null // half of the missed days are offered as a makeup
-          if (here) e.bell.push({ date: o.date, required: here !== 'excused', answer, held: false, technical: false, makeup: answer === 'makeup submitted' })
+          if (here) e.bell.push({ date: o.date, required: here !== 'excused', answer, flagged: false, zero: false, technical: false, makeup: answer === 'makeup submitted' })
           if (here !== 'present') results[o.id] = { status: 'excused' }; else put(answer === 'on time' ? 5 : 0)
         } else if (o.kind === 'typing') {
           const days = WEEKS[o.week - 1].days, gone = 2 * days.filter(d => e.marks[d] !== 'present').length > days.length, done = !gone && ok(b.typing)
-          if (days.some(d => d >= joined)) e.objectives.push({ week: o.week, category: 'Typing practice', optional: false, status: gone ? 'excused' : done ? 'complete' : null, verifiedOn: done ? days.at(-1)! : null })
+          if (days.some(d => d >= joined)) e.typing.push({ week: o.week, status: gone ? 'excused' : done ? 'complete' : 'missed', confirmedOn: days.at(-1)! })
           if (gone) results[o.id] = { status: 'excused' }; else put(done ? 25 : 0)
         } else if (o.kind === 'exit') { if (here !== 'present') results[o.id] = { status: 'excused' }; else put(ok(b.perfect) ? o.max : Math.round(o.max * around(Math.min(.8, q - .1), .15))) }
         else if (out) results[o.id] = { status: 'excused' }
         else put(ok(b.submit) ? Math.round(o.max * around(q, .12)) : 0)
         const r = results[o.id]!, xp = r.status === 'graded' ? xpFor(o, r.points) : 0
         s.weekXp[o.week - 1] += xp; s.classXp += xp; s.bySource[o.kind] = (s.bySource[o.kind] ?? 0) + xp
-        if (o.kind === 'mini-challenge' && !out) e.objectives.push({ week: o.week, category: 'Mini-challenge', optional: false, status: xp > 0 ? 'complete' : null, verifiedOn: o.date })
+        if (o.kind === 'mini-challenge' && !out) e.challenges.push({ week: o.week, status: xp > 0 ? 'complete' : null, held: true })
       }
       for (const k of checkDays) { const here = e.marks[k.date]; if (!here || here === 'excused') continue // existing XP rule: 2 for taking part and 5 for a correct answer, per question
         const answered = here === 'present' && chance(b.answer), correct = answered ? [0, 1, 2].filter(() => ok(b.correct)).length : 0
@@ -70,14 +70,13 @@ function simulate(grade: Grade, work: Planned[], checksPerWeek: number, recognit
     for (const need of SHARES) worlds.forEach((w, i) => { if (battle(work, members, w.weeks, { week: w.bossWeek }, { ...PROPOSED, need }).beaten) wins[need][i]++ })
     result.forEach((r, i) => health[i].push(r.health))
     for (const s of room) {
-      s.e.bosses = worlds.map((w, i) => ({ module: w.module, defeatedOn: result[i].beaten ? WEEKS[w.bossWeek - 1].days.at(-1)! : null }))
       for (const share of SHARES) s.goals[share] = 0
       for (const w of WEEKS) { const g = SHARES.map(x => weeklyGoal(work, s.results, w.number, x)); if (g[0].offered) { s.weeksOffered++; g.forEach((x, i) => { if (x.reached) s.goals[SHARES[i]]++ }); if ((progress(work, s.results, [w.number]).percent ?? 0) >= 70) s.xpGoals++ } }
       let xp = 0
       for (const w of WEEKS) {
         xp += s.weekXp[w.number - 1]; const last = w.days.at(-1)!, level = levelFromXp(xp, LEVELS)
-        const e: Evidence = { ...s.e, xp, finds: Math.floor(1.2 * (level - 1)), lifetime: { bellAnswers: s.e.bell.filter(b => b.answer && b.date <= last).length, bellOnTime: s.e.bell.filter(b => b.answer === 'on time' && b.date <= last).length, checks: s.e.checks.filter(k => k.answered && k.date <= last).length, typing: s.e.objectives.filter(o => o.category === 'Typing practice' && o.status === 'complete' && o.week <= w.number).length },
-          objectives: s.e.objectives.map(o => (o.week > w.number && o.status === 'complete' ? { ...o, status: null, verifiedOn: null } : o)) }
+        const e: Evidence = { ...s.e, xp, finds: Math.floor(1.2 * (level - 1)), lifetime: { bellAnswers: s.e.bell.filter(b => b.answer && b.date <= last).length, bellOnTime: s.e.bell.filter(b => b.answer === 'on time' && b.date <= last).length, typing: s.e.typing.filter(o => o.status === 'complete' && o.week <= w.number).length },
+          typing: s.e.typing.filter(o => o.week <= w.number), challenges: s.e.challenges.map(o => (o.week > w.number ? { ...o, status: null, held: false } : o)) }
         const q = quarterAt(w.number, worlds.map(x => x.weeks))
         for (const p of [...permanentProgress(e, q), ...quarterlyProgress(e, q, { levels: LEVELS })]) if (p.earned) { const id = p.id.replace(/^ach-ch-.{8}-/, 'ch-'); if (!s.earnedIn.has(id)) s.earnedIn.set(id, w.number) }
       }

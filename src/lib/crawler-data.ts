@@ -52,7 +52,8 @@ export async function getDashboard(c: Crawler) {
       from objectives o left join objective_progress p on p.objective_id = o.id and p.student_id = $1
       where o.season_id = $2 and o.grade = $3 and o.floor_number <= $4 order by (p.status is not null), o.floor_number desc, o.due_on nulls last limit 8`, [uid, c.season.id, c.s.campaign_grade, c.floor]) : Promise.resolve([]),
     db.query<Row>(`select id::text, kind, headline, body, expression, created_at, seen_at from announcements where student_id = $1 or (classroom_id = $2 and is_public) order by created_at desc limit 6`, [uid, c.s.classroom_id]),
-    db.query<Row>(`select (select count(*)::int from content where status = 'published' and kind in ('race','class','item','companion','achievement','title','frame','background') and ${availableSql('content', 4)}) as total,
+    db.query<Row>(`select (select count(*)::int from content where status = 'published' and kind in ('race','class','item','companion','achievement','title','frame','background') and ${availableSql('content', 4)}
+        and (data->>'quarterly' is null or id in (select content_id from inventory where student_id = $1) or id in (select achievement_id from achievements_earned where student_id = $1))) as total,
       (select count(*)::int from inventory i join content c on c.id = i.content_id where i.student_id = $1 and c.kind in ('item','companion','title','frame','background')) +
       (select count(*)::int from achievements_earned where student_id = $1) + (case when $2::text is null then 0 else 1 end) + (case when $3::text is null then 0 else 1 end) as owned`, [uid, c.s.race_id, c.s.class_id, releasedJson(c.cfg)]),
     db.query<Row>(`select id, name, announcement, art, mode, goal, progress, objective, ends_at from classroom_events where status = 'active' and $1 = any(classroom_ids) order by created_at desc`, [c.s.classroom_id]),

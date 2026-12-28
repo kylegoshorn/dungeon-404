@@ -124,6 +124,7 @@ export const teacherGroups: Group[] = [
       ['Events', '/teacher/events', 'Dungeon events'],
       ['Loot and Rewards', '/teacher/rewards', 'Loot boxes and rewards'],
       ['Achievements', '/teacher/studio?kind=achievement', 'Achievement content'],
+      ['Automatic Achievements', '/teacher/achievements', 'Switches, preview, weekly typing and award history'],
       ['Companions', '/teacher/studio?kind=companion', 'Companion content'],
       ['The Broadcast Room', '/teacher/broadcast', 'Weekly broadcast'],
       ['Weekly Awards', '/teacher/awards', 'Weekly student awards'],
@@ -209,7 +210,8 @@ export const studentGroups: Group[] = [
       ['Loot Vault', '/crawler/loot'],
       ['Crawler Codex', '/crawler/codex'],
       ['Companions', '/crawler/codex?tab=companion'],
-      ['Achievements', '/crawler/codex?tab=achievement'],
+      ['Achievements', '/crawler/codex?tab=achievement'], // while the automatic achievements are off
+      ['Achievements', '/crawler/achievements'], // while they are on; the layout shows exactly one of the two
       ['Hall of Legends', '/crawler/legends'],
       ['Student Showcase', '/crawler/showcase'],
     ],

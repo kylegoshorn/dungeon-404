@@ -53,7 +53,7 @@ export const gradeLabel = (g: string) => `${g} Grade`
 export type ScopeKind = 'grade' | 'choose' | 'class'
 export function scopeKind(path: string, params: { get(k: string): string | null }): ScopeKind {
   const tab = params.get('tab') ?? ''
-  if (path === '/teacher/bell-display' || path === '/teacher/cfu' || path === '/teacher/xp-import') return 'grade'
+  if (path === '/teacher/bell-display' || path === '/teacher/cfu' || path === '/teacher/xp-import' || path === '/teacher/achievements') return 'grade'
   if (path === '/teacher/xp') return tab === 'seating' ? 'choose' : 'grade'
   if (['/teacher', '/teacher/today', '/teacher/timer', '/teacher/seating', '/teacher/bell-work', '/teacher/pacing', '/teacher/help'].includes(path)) return 'choose'
   if (path.startsWith('/teacher/east-time') || path.startsWith('/teacher/grading') || path.startsWith('/teacher/curriculum')) return 'grade'

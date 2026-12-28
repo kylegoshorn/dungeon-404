@@ -620,15 +620,6 @@
       "all": 100,
       "week": 4
      },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
-     },
      "ch-signal-strength": {
       "engaged": 100,
       "typical": 100,
@@ -656,6 +647,15 @@
       "all": 84,
       "week": 7
      },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 97,
+      "less": 19,
+      "excused": 100,
+      "late": 100,
+      "all": 85,
+      "week": 7
+     },
      "ch-good-answer": {
       "engaged": 100,
       "typical": 88,
@@ -664,15 +664,6 @@
       "late": 88,
       "all": 79,
       "week": 10
-     },
-     "ch-steady-quarter": {
-      "engaged": 99,
-      "typical": 86,
-      "less": 6,
-      "excused": 90,
-      "late": 98,
-      "all": 77,
-      "week": 8
      },
      "ach-bell-quarter-complete": {
       "engaged": 83,
@@ -699,15 +690,6 @@
       "excused": 13,
       "late": 10,
       "all": 30,
-      "week": 10
-     },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 10
      },
      "ach-bell-makeup-recovery": {
@@ -739,7 +721,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.6,
+     "quarterly": 8.7,
      "permanent": 8.1
     },
     "bossWins": {
@@ -1167,10 +1149,10 @@
      "ach-bell-world-complete": {
       "engaged": 100,
       "typical": 96,
-      "less": 50,
-      "excused": 85,
+      "less": 52,
+      "excused": 100,
       "late": 90,
-      "all": 89,
+      "all": 90,
       "week": 3
      },
      "ch-steady-stride": {
@@ -1190,15 +1172,6 @@
       "late": 100,
       "all": 100,
       "week": 4
-     },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
      },
      "ch-signal-strength": {
       "engaged": 100,
@@ -1272,15 +1245,6 @@
       "all": 29,
       "week": 10
      },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 10
-     },
      "ach-bell-makeup-recovery": {
       "engaged": 28,
       "typical": 57,
@@ -1310,7 +1274,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.8,
+     "quarterly": 8.8,
      "permanent": 6.9
     },
     "bossWins": {
@@ -1713,19 +1677,10 @@
      "ach-bell-world-complete": {
       "engaged": 100,
       "typical": 94,
-      "less": 48,
-      "excused": 90,
-      "late": 90,
-      "all": 88,
-      "week": 2
-     },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
+      "less": 49,
       "excused": 100,
-      "late": 100,
-      "all": 100,
+      "late": 90,
+      "all": 89,
       "week": 2
      },
      "ach-bell-on-time-streak": {
@@ -1794,7 +1749,7 @@
      "ach-mini-challenge-master": {
       "engaged": 94,
       "typical": 74,
-      "less": 22,
+      "less": 23,
       "excused": 85,
       "late": 78,
       "all": 72,
@@ -1825,15 +1780,6 @@
       "excused": 10,
       "late": 5,
       "all": 29,
-      "week": 10
-     },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 10
      },
      "ach-bell-makeup-recovery": {
@@ -1874,7 +1820,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.8,
+     "quarterly": 8.8,
      "permanent": 6.8
     },
     "bossWins": {
@@ -2314,15 +2260,6 @@
       "all": 100,
       "week": 4
      },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
-     },
      "ch-signal-strength": {
       "engaged": 100,
       "typical": 100,
@@ -2352,12 +2289,12 @@
      },
      "ch-steady-quarter": {
       "engaged": 100,
-      "typical": 87,
-      "less": 7,
-      "excused": 95,
-      "late": 95,
-      "all": 78,
-      "week": 8
+      "typical": 97,
+      "less": 17,
+      "excused": 98,
+      "late": 100,
+      "all": 85,
+      "week": 7
      },
      "ach-bell-quarter-complete": {
       "engaged": 81,
@@ -2384,15 +2321,6 @@
       "excused": 78,
       "late": 78,
       "all": 78,
-      "week": 10
-     },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 10
      },
      "ach-great-question": {
@@ -2442,7 +2370,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.7,
+     "quarterly": 8.7,
      "permanent": 8.1
     },
     "bossWins": {
@@ -2870,10 +2798,10 @@
      "ach-bell-world-complete": {
       "engaged": 100,
       "typical": 96,
-      "less": 50,
-      "excused": 85,
+      "less": 52,
+      "excused": 100,
       "late": 90,
-      "all": 89,
+      "all": 90,
       "week": 3
      },
      "ch-steady-stride": {
@@ -2893,15 +2821,6 @@
       "late": 100,
       "all": 100,
       "week": 4
-     },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
      },
      "ch-signal-strength": {
       "engaged": 100,
@@ -2975,15 +2894,6 @@
       "all": 29,
       "week": 10
      },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 10
-     },
      "ach-bell-makeup-recovery": {
       "engaged": 28,
       "typical": 57,
@@ -3013,7 +2923,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.8,
+     "quarterly": 8.8,
      "permanent": 6.9
     },
     "bossWins": {
@@ -3417,18 +3327,9 @@
       "engaged": 100,
       "typical": 94,
       "less": 56,
-      "excused": 93,
+      "excused": 98,
       "late": 98,
       "all": 90,
-      "week": 2
-     },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 2
      },
      "ach-bell-on-time-streak": {
@@ -3530,15 +3431,6 @@
       "all": 29,
       "week": 10
      },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 10
-     },
      "ach-bell-makeup-recovery": {
       "engaged": 32,
       "typical": 59,
@@ -3577,7 +3469,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.8,
+     "quarterly": 8.8,
      "permanent": 6.9
     },
     "bossWins": {
@@ -4017,15 +3909,6 @@
       "all": 100,
       "week": 3
      },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
-     },
      "ch-express-elevator": {
       "engaged": 100,
       "typical": 100,
@@ -4055,12 +3938,12 @@
      },
      "ch-steady-quarter": {
       "engaged": 100,
-      "typical": 83,
-      "less": 6,
-      "excused": 95,
+      "typical": 96,
+      "less": 18,
+      "excused": 100,
       "late": 100,
-      "all": 77,
-      "week": 8
+      "all": 85,
+      "week": 7
      },
      "ch-good-answer": {
       "engaged": 100,
@@ -4096,15 +3979,6 @@
       "excused": 8,
       "late": 5,
       "all": 29,
-      "week": 10
-     },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 10
      },
      "ach-bell-makeup-recovery": {
@@ -4145,7 +4019,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.7,
+     "quarterly": 8.8,
      "permanent": 8.1
     },
     "bossWins": {
@@ -4573,10 +4447,10 @@
      "ach-bell-world-complete": {
       "engaged": 100,
       "typical": 98,
-      "less": 55,
-      "excused": 95,
+      "less": 59,
+      "excused": 98,
       "late": 88,
-      "all": 91,
+      "all": 92,
       "week": 3
      },
      "ch-steady-stride": {
@@ -4589,15 +4463,6 @@
       "week": 3
      },
      "ch-fresh-finds": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
-     },
-     "ch-first-boss-down": {
       "engaged": 100,
       "typical": 100,
       "less": 100,
@@ -4678,15 +4543,6 @@
       "all": 29,
       "week": 10
      },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 10
-     },
      "ach-bell-makeup-recovery": {
       "engaged": 31,
       "typical": 53,
@@ -4716,7 +4572,7 @@
      }
     },
     "badges": {
-     "quarterly": 11,
+     "quarterly": 9,
      "permanent": 6.9
     },
     "bossWins": {
@@ -5120,18 +4976,9 @@
       "engaged": 100,
       "typical": 95,
       "less": 39,
-      "excused": 93,
-      "late": 90,
-      "all": 87,
-      "week": 2
-     },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
       "excused": 100,
-      "late": 100,
-      "all": 100,
+      "late": 93,
+      "all": 87,
       "week": 2
      },
      "ach-bell-on-time-streak": {
@@ -5200,10 +5047,10 @@
      "ach-mini-challenge-master": {
       "engaged": 96,
       "typical": 77,
-      "less": 21,
+      "less": 23,
       "excused": 88,
       "late": 70,
-      "all": 73,
+      "all": 74,
       "week": 10
      },
      "ach-bell-quarter-complete": {
@@ -5231,15 +5078,6 @@
       "excused": 13,
       "late": 15,
       "all": 31,
-      "week": 10
-     },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 10
      },
      "ach-bell-makeup-recovery": {
@@ -5280,7 +5118,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.9,
+     "quarterly": 8.9,
      "permanent": 6.9
     },
     "bossWins": {
@@ -5722,15 +5560,6 @@
       "all": 100,
       "week": 4
      },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
-     },
      "ch-signal-strength": {
       "engaged": 100,
       "typical": 100,
@@ -5758,6 +5587,15 @@
       "all": 89,
       "week": 7
      },
+     "ch-steady-quarter": {
+      "engaged": 100,
+      "typical": 97,
+      "less": 19,
+      "excused": 100,
+      "late": 100,
+      "all": 85,
+      "week": 7
+     },
      "ch-good-answer": {
       "engaged": 100,
       "typical": 88,
@@ -5766,15 +5604,6 @@
       "late": 88,
       "all": 79,
       "week": 10
-     },
-     "ch-steady-quarter": {
-      "engaged": 99,
-      "typical": 86,
-      "less": 6,
-      "excused": 90,
-      "late": 98,
-      "all": 77,
-      "week": 8
      },
      "ach-bell-quarter-complete": {
       "engaged": 83,
@@ -5801,15 +5630,6 @@
       "excused": 13,
       "late": 10,
       "all": 30,
-      "week": 10
-     },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 10
      },
      "ach-bell-makeup-recovery": {
@@ -5841,7 +5661,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.7,
+     "quarterly": 8.7,
      "permanent": 8.1
     },
     "bossWins": {
@@ -6269,10 +6089,10 @@
      "ach-bell-world-complete": {
       "engaged": 100,
       "typical": 96,
-      "less": 50,
-      "excused": 85,
+      "less": 52,
+      "excused": 100,
       "late": 90,
-      "all": 89,
+      "all": 90,
       "week": 3
      },
      "ch-steady-stride": {
@@ -6292,15 +6112,6 @@
       "late": 100,
       "all": 100,
       "week": 4
-     },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 3
      },
      "ch-signal-strength": {
       "engaged": 100,
@@ -6374,15 +6185,6 @@
       "all": 29,
       "week": 10
      },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
-      "week": 10
-     },
      "ach-bell-makeup-recovery": {
       "engaged": 28,
       "typical": 57,
@@ -6412,7 +6214,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.8,
+     "quarterly": 8.8,
      "permanent": 6.9
     },
     "bossWins": {
@@ -6816,18 +6618,9 @@
       "engaged": 100,
       "typical": 95,
       "less": 39,
-      "excused": 93,
-      "late": 90,
-      "all": 87,
-      "week": 2
-     },
-     "ch-first-boss-down": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
       "excused": 100,
-      "late": 100,
-      "all": 100,
+      "late": 93,
+      "all": 87,
       "week": 2
      },
      "ach-bell-on-time-streak": {
@@ -6896,10 +6689,10 @@
      "ach-mini-challenge-master": {
       "engaged": 96,
       "typical": 77,
-      "less": 21,
+      "less": 23,
       "excused": 88,
       "late": 70,
-      "all": 73,
+      "all": 74,
       "week": 10
      },
      "ach-bell-quarter-complete": {
@@ -6927,15 +6720,6 @@
       "excused": 13,
       "late": 15,
       "all": 31,
-      "week": 10
-     },
-     "ch-clean-sweep": {
-      "engaged": 100,
-      "typical": 100,
-      "less": 100,
-      "excused": 100,
-      "late": 100,
-      "all": 100,
       "week": 10
      },
      "ach-bell-makeup-recovery": {
@@ -6976,7 +6760,7 @@
      }
     },
     "badges": {
-     "quarterly": 10.8,
+     "quarterly": 8.8,
      "permanent": 6.9
     },
     "bossWins": {
@@ -7426,15 +7210,6 @@
      "all": 100,
      "week": 3
     },
-    "ch-first-boss-down": {
-     "engaged": 100,
-     "typical": 100,
-     "less": 100,
-     "excused": 100,
-     "late": 100,
-     "all": 100,
-     "week": 3
-    },
     "ch-good-answer": {
      "engaged": 100,
      "typical": 100,
@@ -7464,12 +7239,12 @@
     },
     "ch-steady-quarter": {
      "engaged": 100,
-     "typical": 82,
-     "less": 3,
-     "excused": 90,
-     "late": 90,
-     "all": 75,
-     "week": 8
+     "typical": 95,
+     "less": 10,
+     "excused": 100,
+     "late": 98,
+     "all": 83,
+     "week": 7
     },
     "ach-bell-quarter-complete": {
      "engaged": 80,
@@ -7496,15 +7271,6 @@
      "excused": 0,
      "late": 0,
      "all": 28,
-     "week": 10
-    },
-    "ch-clean-sweep": {
-     "engaged": 100,
-     "typical": 100,
-     "less": 100,
-     "excused": 100,
-     "late": 100,
-     "all": 100,
      "week": 10
     },
     "ach-bell-makeup-recovery": {
@@ -7545,7 +7311,7 @@
     }
    },
    "badges": {
-    "quarterly": 10.9,
+    "quarterly": 8.9,
     "permanent": 8.7
    },
    "bossWins": {
@@ -7973,10 +7739,10 @@
     "ach-bell-world-complete": {
      "engaged": 100,
      "typical": 97,
-     "less": 53,
-     "excused": 95,
+     "less": 54,
+     "excused": 98,
      "late": 88,
-     "all": 90,
+     "all": 91,
      "week": 3
     },
     "ch-good-answer": {
@@ -7998,15 +7764,6 @@
      "week": 3
     },
     "ch-fresh-finds": {
-     "engaged": 100,
-     "typical": 100,
-     "less": 100,
-     "excused": 100,
-     "late": 100,
-     "all": 100,
-     "week": 3
-    },
-    "ch-first-boss-down": {
      "engaged": 100,
      "typical": 100,
      "less": 100,
@@ -8078,15 +7835,6 @@
      "all": 28,
      "week": 10
     },
-    "ch-clean-sweep": {
-     "engaged": 100,
-     "typical": 100,
-     "less": 100,
-     "excused": 100,
-     "late": 100,
-     "all": 100,
-     "week": 10
-    },
     "ach-bell-makeup-recovery": {
      "engaged": 23,
      "typical": 56,
@@ -8116,7 +7864,7 @@
     }
    },
    "badges": {
-    "quarterly": 11.1,
+    "quarterly": 9.1,
     "permanent": 7.6
    },
    "bossWins": {
@@ -8520,21 +8268,12 @@
      "engaged": 100,
      "typical": 97,
      "less": 39,
-     "excused": 85,
+     "excused": 98,
      "late": 83,
-     "all": 87,
+     "all": 88,
      "week": 2
     },
     "ch-signal-strength": {
-     "engaged": 100,
-     "typical": 100,
-     "less": 100,
-     "excused": 100,
-     "late": 100,
-     "all": 100,
-     "week": 2
-    },
-    "ch-first-boss-down": {
      "engaged": 100,
      "typical": 100,
      "less": 100,
@@ -8600,10 +8339,10 @@
     "ach-mini-challenge-master": {
      "engaged": 95,
      "typical": 75,
-     "less": 25,
+     "less": 26,
      "excused": 73,
      "late": 70,
-     "all": 72,
+     "all": 73,
      "week": 10
     },
     "ach-bell-quarter-complete": {
@@ -8631,15 +8370,6 @@
      "excused": 0,
      "late": 3,
      "all": 28,
-     "week": 10
-    },
-    "ch-clean-sweep": {
-     "engaged": 100,
-     "typical": 100,
-     "less": 100,
-     "excused": 100,
-     "late": 100,
-     "all": 100,
      "week": 10
     },
     "ach-bell-makeup-recovery": {
@@ -8680,7 +8410,7 @@
     }
    },
    "badges": {
-    "quarterly": 11,
+    "quarterly": 9,
     "permanent": 7.5
    },
    "bossWins": {

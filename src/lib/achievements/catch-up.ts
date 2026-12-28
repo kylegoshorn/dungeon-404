@@ -6,7 +6,7 @@
 //   • One class for each look, a few seconds at most; what is left is finished by a later visit.
 //   • A claim keeps two visits from doing the same work. It is only for thrift: exactly-once awards come from engine.ts.
 import type { Db, Queryable } from '../db.ts'
-import { audit, getConfig } from '../game/engine.ts'
+import { audit, GameError, getConfig } from '../game/engine.ts'
 import { periodWindows, type PeriodWindow } from '../classroom/current-period.ts'
 import { SCHOOL_ZONE, schoolDate } from '../season/calendar.ts'
 import { addDays } from '../calendar/academic-model.ts'
@@ -91,6 +91,21 @@ export async function catchUp(db: Db, now = new Date(), budget = BUDGET_MS): Pro
     return r
   }
   return null
+}
+
+/** The teacher presses "Check now" for one class. The same run as always, only at once; never while Bell Work is open. */
+export async function checkNow(db: Db, classroomId: string, actor: string, now = new Date(), budget = 4 * BUDGET_MS): Promise<Report | null> {
+  let a = (await getConfig(db)).achievements
+  if (!a.on) throw new GameError('Automatic achievements are off.')
+  const classes = await classRows(db), d = await schoolDay(db, classes, now), until = Date.now() + budget
+  if (d.bellOpen) throw new GameError('Bell Work is open right now. Try again when it is over. Nothing is lost: every class is also checked by itself.')
+  if (a.next && await db.tx(startApprovedQuarter)) a = (await getConfig(db)).achievements
+  const season = (await readSeasons(db, 6)).find(s => s.active)
+  const jobs = (await openJobs(db, a, d, classes)).filter(j => j.classroomId === classroomId && !j.season.active), done: Report[] = []
+  if (season) jobs.push({ classroomId, season, moment: momentOf(d, classroomId), final: !!season.endsOn && d.today >= settledFrom(season.endsOn) })
+  for (const job of jobs) { const r = await runJob(db, a, job, Math.max(1, until - Date.now()), actor); if (r) done.push(r) }
+  const last = done.at(-1), sum = (k: 'awarded' | 'failed' | 'left') => done.reduce((n, r) => n + r[k], 0)
+  return last ? { ...last, awarded: sum('awarded'), failed: sum('failed'), left: sum('left'), done: done.every(r => r.done) } : null
 }
 
 // ---------------------------------------------------------------- called by the student and teacher layouts

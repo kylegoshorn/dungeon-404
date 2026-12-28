@@ -8,7 +8,7 @@ import { ASSUMED, bossDays, Q3, quarterWork, WEEKS, type Planned } from '../../.
 import { progress, weeklyGoal, xpFor, xpView, type Results } from '../../../tests/prepared/progression/available.ts'
 import { battle, PROPOSED, type Member } from '../../../tests/prepared/progression/boss.ts'
 import { adventureState, adventureWeeks, previewOverride, worldOf, worldPlan } from '../../../tests/prepared/progression/weeks.ts'
-import type { Grade } from '../../../tests/prepared/achievements/rules.ts'
+import type { Grade } from '../../../src/lib/achievements/rules.ts'
 
 const out = process.argv[2] ?? '.'; mkdirSync(out, { recursive: true })
 const GOAL = .7, TODAY = WEEKS[4].days[3], state = adventureState(Q3, TODAY, 5), W = state.week, LEVELS = DEFAULT_CONFIG.levelThresholds

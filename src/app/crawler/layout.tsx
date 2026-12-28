@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { after } from 'next/server'
 import { appearanceFromPrefs } from '@/lib/art/appearance'
 import { borderOf } from '@/lib/art/customize'
 import { requireStudent } from '@/lib/auth'
@@ -13,6 +14,7 @@ import { peekProgress } from '@/lib/ascension/server'
 import { activeSeasonId } from '@/lib/game/engine'
 import { redirect } from 'next/navigation'
 import { eastTimeReady, studentMembership } from '@/lib/east-time/core'
+import { catchUpAfterVisit } from '@/lib/achievements/catch-up'
 import './premium.css'
 
 export const dynamic = 'force-dynamic'
@@ -36,10 +38,13 @@ export default async function CrawlerLayout({
         <p className="notice err">Crawler record not found.</p>
       </main>
     )
+  // Automatic achievements catch up after this page is on its way. Off: nothing is scheduled and the menu stays as it was.
+  const automatic = c.cfg.achievements.on
+  if (automatic) after(() => catchUpAfterVisit(db))
   return (
     <WorkspaceShell
       identity={c.s.crawler_name}
-      hide={c.premium.gallery ? undefined : ['/crawler/collection']}
+      hide={[...(c.premium.gallery ? [] : ['/crawler/collection']), automatic ? '/crawler/codex?tab=achievement' : '/crawler/achievements']}
       badges={points ? { '/crawler/identity': { count: points, label: points === 1 ? 'stat point to spend' : 'stat points to spend' } } : undefined}
       controls={
         <>

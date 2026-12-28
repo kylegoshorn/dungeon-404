@@ -1,0 +1,25 @@
+/* Student achievements page. The approved prototype, inside the existing page frame; every color is one the app already uses. */
+.av .page-head { align-items: flex-end; }
+.av-private { margin: .3rem 0 0; color: var(--muted); font-size: .95rem; }
+.av-sum { display: grid; grid-auto-flow: column; gap: 1.4rem; margin: 0; }
+.av-sum div { display: flex; flex-direction: column-reverse; gap: .25rem; } .av-sum dd { margin: 0; font: 800 1.35rem/1 var(--font-display); white-space: nowrap; } .av-sum dt { color: var(--muted); font-size: .88rem; }
+.av-first { margin: 0; padding: .9rem 1.1rem; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--r); background: rgba(255, 210, 63, .08); color: #fff1c4; }
+.av-part { display: grid; gap: .7rem; } .av-part h2, .av-part > p { margin: 0; }
+.av-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: .8rem; }
+.av-recent { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .6rem; }
+.av-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: .2rem .85rem; align-content: start; padding: .9rem; border: 1px solid var(--edge2); border-left: 4px solid var(--rc); border-radius: var(--r); background: var(--panel); }
+.av-card.done { background: linear-gradient(120deg, color-mix(in srgb, var(--rc) 16%, var(--panel)), var(--panel) 60%); }
+.av-art { grid-row: span 2; width: 64px; height: 64px; display: grid; place-items: center; } .av-art > * { max-width: 100%; }
+.av-card:not(.done) .av-art { opacity: .6; filter: saturate(.45); } .av-card.done .av-art { border-radius: 50%; box-shadow: 0 0 18px -4px var(--rc); }
+.av-card h3 { margin: 0; font: 800 1.05rem/1.25 var(--font-display); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .6rem; align-items: baseline; }
+.av-rar { font: 700 .78rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--rc) 78%, #fff); white-space: nowrap; }
+.av-text p { margin: .15rem 0 0; color: #d3cbe6; font-size: .95rem; line-height: 1.42; } .av-text .av-why { color: var(--muted); font-size: .88rem; }
+.av-prog { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: .7rem; align-items: center; margin-top: .55rem; font: 700 .88rem var(--font-mono); }
+.av-bar { height: 10px; border-radius: 6px; background: #0a0710; border: 1px solid var(--edge2); overflow: hidden; } .av-bar i { display: block; height: 100%; background: var(--term); border-radius: 6px; }
+.av-state, .av-wait { grid-column: 1 / -1; margin: .5rem 0 0; font-weight: 700; font-size: .9rem; } .av-state.earned, .av-state.checking { color: var(--term); } .av-state.end, .av-state.closed, .av-state.ask { color: #cfc6e4; } .av-wait { margin-top: .2rem; color: #ffe7a3; font-weight: 600; }
+.av-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 0; font-size: .85rem; } .av-kind, .av-title { padding: .25rem .6rem; border-radius: 8px; } .av-kind { border: 1px solid var(--edge2); color: #cfc6e4; } .av-title { background: rgba(255, 210, 63, .09); color: #ffe7a3; } .av-title b { color: var(--gold); }
+.av-recent .av-card { grid-template-columns: 48px minmax(0, 1fr); } .av-recent .av-art { width: 48px; height: 48px; }
+.av-tabs { display: flex; flex-wrap: wrap; gap: .5rem; } .av-tabs .btn { min-height: 44px; }
+.av-else { margin: 0; }
+.av-titles { list-style: none; margin: 0 0 .9rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 1.4rem; } .av-titles li { display: flex; justify-content: space-between; gap: .8rem; padding: .6rem 0; border-top: 1px solid var(--edge); font-weight: 700; } .av-titles em { color: var(--term); font-style: normal; font-size: .88rem; white-space: nowrap; }
+@media (max-width: 700px) { .av-sum { width: 100%; justify-content: start; } }

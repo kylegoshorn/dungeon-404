@@ -100,6 +100,9 @@ export const QUARTER_BADGES: QuarterBadge[] = [
 ]
 export const ACTIVE_QUARTER_BADGES = QUARTER_BADGES.filter(b => b.active)
 export const badgeByKey = new Map<string, Badge | QuarterBadge>([...PERMANENT_BADGES, ...QUARTER_BADGES].map(b => [b.key, b]))
+/** The goal of a permanent badge in a normal quarter, for places that show it without a student's own numbers. */
+export const usualGoal = (key: string, g: Grade): number => (key === 'ach-bell-on-time-streak' ? (six(g) ? GOALS.typingOnTime : GOALS.onTime)
+  : ({ 'ach-helpful-crawler': GOALS.recognized, 'ach-focused-like-a-laser': GOALS.recognized, 'ach-keyboard-gladiator': GOALS.typingWeeks, 'ach-home-row-hero': GOALS.typingQuarter } as Record<string, number>)[key] ?? 1)
 /** The keys that have a switch: 13 permanent badges and 10 quarterly ones. */
 export const SWITCHES: readonly string[] = [...PERMANENT, ...QUARTERLY]
 

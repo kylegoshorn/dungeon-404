@@ -1,5 +1,6 @@
 // A small fictional class and quarter for the achievement tests. No real person, class or answer.
 import { freshDb } from './helpers.ts'
+import type { Db } from '../src/lib/db.ts'
 import { startSeason } from '../src/lib/season/rollover.ts'
 import { awardXp } from '../src/lib/game/engine.ts'
 import { generateWeeks } from '../src/lib/season/calendar.ts'
@@ -19,8 +20,9 @@ export const at = (date: string, time = '15:00') => `${date}T${time}:00Z`
 export type World = Awaited<ReturnType<typeof world>>
 type Answer = 'on time' | 'late' | 'makeup submitted' | null
 
-export async function world(grade: Grade = '8th', size = 3) {
-  const db = await freshDb()
+/** `join` puts a second class into a database and quarter that already exist (used by the browser checks). */
+export async function world(grade: Grade = '8th', size = 3, join?: { db: Db; season?: string }) {
+  const db = join?.db ?? await freshDb()
   const [admin] = await db.query("select id, role, username, display_name from app_users where role = 'admin' limit 1")
   const [cls] = await db.query('select teacher_id from classrooms where campaign_grade = $1 limit 1', [grade])
   const teacher = { id: cls.teacher_id as string, role: 'teacher' } as SessionUser
@@ -39,8 +41,8 @@ export async function world(grade: Grade = '8th', size = 3) {
     if (start === START) await db.query('insert into season_calendars(season_id, grade, config, updated_by) values ($1,$2,$3::jsonb,$4)', [id, grade, JSON.stringify({ holidays: HOLIDAYS, weeks: generateWeeks(START, HOLIDAYS) }), teacher.id])
     return id
   }
-  await db.query("update seasons set created_at = '2026-08-01' where status in ('active','archived')") // the seeded demo quarters are older
-  const season = await quarter('Quarter 3: Fictional', START, END)
+  if (!join?.season) await db.query("update seasons set created_at = '2026-08-01' where status in ('active','archived')") // the seeded demo quarters are older
+  const season = join?.season ?? await quarter('Quarter 3: Fictional', START, END)
   for (let i = 0; i < size; i++) await enroll('2026-09-01')
 
   const w = {

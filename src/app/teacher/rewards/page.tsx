@@ -14,7 +14,7 @@ export default async function RewardsPage({ searchParams }: { searchParams: Prom
   if (!cls) return <p>No classes.</p>
   const [roster, achievements, boxes, earned] = await Promise.all([
     rosterFor(db, cls.id),
-    db.query<Row>(`select id, kind, name, rarity, description, data from content where kind = 'achievement' and status = 'published' order by (data->'trigger'->>'type' <> 'teacher'), data->>'category', name`),
+    db.query<Row>(`select id, kind, name, rarity, description, data from content where kind = 'achievement' and status = 'published' and data->>'quarterly' is null order by (data->'trigger'->>'type' <> 'teacher'), data->>'category', name`),
     db.query<Row>(`select id, name, data from content where kind = 'box' and status = 'published' order by sort_order`),
     db.query<Row>(`select e.achievement_id, count(*)::int as n from achievements_earned e join students s on s.user_id = e.student_id where s.classroom_id = $1 group by 1`, [cls.id]),
   ])

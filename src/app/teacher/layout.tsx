@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation'
 import { mustChangePassword } from '@/lib/security/accounts'
 import { getDb } from '@/lib/db'
 import { cookies } from 'next/headers'
+import { after } from 'next/server'
+import { catchUpAfterVisit } from '@/lib/achievements/catch-up'
 import { staffClassrooms } from '@/lib/teacher-data'
 import { SCOPE_COOKIES } from '@/lib/scope'
 import {currentPeriod} from '@/lib/classroom/current-period'
@@ -36,6 +38,7 @@ export default async function TeacherLayout({
     grade: String(c.campaign_grade),
     period: String(c.period ?? ''),
   }))
+  after(() => catchUpAfterVisit(db)) // automatic achievements; does nothing while they are off
   const jar = await cookies()
   const saved = { cls: jar.get(SCOPE_COOKIES.cls)?.value ?? (current?String(current.id):null), grade: jar.get(SCOPE_COOKIES.grade)?.value ?? (current?String(current.campaign_grade):null), scope: jar.get(SCOPE_COOKIES.scope)?.value ?? (current?'class':null) }
   return (

@@ -138,7 +138,7 @@ export default async function MyCrawler() {
       <div className="cx-ops">
         <div className="cx-plane">
           <section aria-labelledby="ach-h">
-            <header className="cx-head"><h2 id="ach-h">Recent Achievements</h2><Link className="btn xs" href="/crawler/codex?tab=achievement">Codex</Link></header>
+            <header className="cx-head"><h2 id="ach-h">Recent Achievements</h2>{c.cfg.achievements.on ? <Link className="btn xs" href="/crawler/achievements">All</Link> : <Link className="btn xs" href="/crawler/codex?tab=achievement">Codex</Link>}</header>
             {d.achievements.length ? <ul className="cx-medals">{d.achievements.map(a => <li key={a.id as string}><ContentArt item={a as ContentLike} size={52} /><span><strong>{a.name as string}</strong><small>{a.description as string}</small></span></li>)}</ul>
               : <p className="muted">None yet. The System is watching (supportively).</p>}
           </section>
