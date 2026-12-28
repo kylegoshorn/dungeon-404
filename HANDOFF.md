@@ -24,7 +24,9 @@
 Covered buttons in narrow windows, the flat head while a hat loads, the thin line around capes, clipping, and small holes in the front of eight capes. Before and after: `docs/art-marathon/ACCEPTANCE.md`, section 5.
 
 ## Corrected on December 28: the importer for steps C and A
-The independent review approved all 140 designs and found one fault in the tool: it could leave half a step in the game, and it accepted exchanged artwork when the plan was missing. Both are corrected in `scripts/premium/integrate-collectibles.py`. No picture was changed, nothing was put into the game. **Start here: `docs/art-marathon/importer-p2/README.md`.**
+The independent review approved all 140 designs and found one fault in the tool: it could leave half a step in the game, and it accepted exchanged artwork when the plan was missing. Both are corrected in `scripts/premium/integrate-collectibles.py`. No picture was changed, nothing was put into the game. Report: `docs/art-marathon/importer-p2/README.md`.
+
+**The second review confirmed both and found one more fault:** `--recover` believed a journal that had been changed by hand. Corrected too. **Start here: `docs/art-marathon/importer-p2-journal/README.md`.**
 
 ## Still open
 1. **Physical iPad.** Nobody has seen this artwork on a real iPad. Checklist: `docs/art-marathon/final/IPAD_CHECKLIST.md`
@@ -44,7 +46,8 @@ Four files, all for the character scene: `src/components/character-stage.css` an
 | **Acceptance package** | `docs/art-marathon/final/README.md` |
 | Results | `docs/art-marathon/REPORT.md` |
 | Combined equipment, student pages, display corrections | `docs/art-marathon/ACCEPTANCE.md` |
-| **Corrected importer, for the next review** | `docs/art-marathon/importer-p2/README.md` |
+| **Corrected recovery journal, for the next review** | `docs/art-marathon/importer-p2-journal/README.md` |
+| Corrected importer, reviewed | `docs/art-marathon/importer-p2/README.md` |
 | **Integration plan, not carried out** | `docs/art-marathon/INTEGRATION_PLAN.md`, every file in `art-production/integration-plan.json` |
 | Performance | `docs/art-marathon/PERFORMANCE.md` |
 | All artwork with its state | `docs/art-production/INVENTORY.md` |

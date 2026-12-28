@@ -66,6 +66,14 @@ With all tests, not only the artwork tests, three tests stop after the steps. Th
 5. Look at My Crawler, Inventory and Collection, on a real iPad.
 6. One commit for each step. Review, then a separate decision about the release.
 
+<a id="when-recover-refuses"></a>
+**When `--recover` refuses:** the journal, a saved original or a picture in the game is not as it has to be. The program changed nothing and removed nothing. The saved commit has every original, so nothing is lost:
+1. Keep the evidence, outside the project: `cp -a .art-import ../art-import-evidence`. Find out why it was changed.
+2. Look at what differs from the saved commit: `git status --short public/art/crawl src/lib/art/thumbs.ts`. If something of your own is in that list, save it first. The next step removes it.
+3. `git restore public/art/crawl src/lib/art/thumbs.ts`, then `git clean -n public/art/crawl`. That only lists the new small copies. If the list is right, run it again with `-f` in place of `-n`.
+4. `mv .art-import ../art-import-old`
+5. `python3 scripts/premium/integrate-collectibles.py C`, and the same with `A`. Both have to say "Nothing was changed".
+
 **To take a step back:** `git revert <that commit>`, then a new release. No student loses anything, because owned items are stored by id, not by picture. Until then, Teacher > Collections > Character scene **off** hides fitted equipment at once, with no new release.
 
 <a id="on-a-real-ipad"></a>

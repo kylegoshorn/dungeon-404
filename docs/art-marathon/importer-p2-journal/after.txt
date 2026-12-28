@@ -1,0 +1,65 @@
+Importer of 1f1f04aca32cd95e075026d90b9b562554f77ad8, SHA-256 c6c892af21158b7d05cae09ab82f0d2442a703befff9402bdc97f22ffc9cf801
+Artwork of  f848b6fa7b5bbd34650e5821bf1208bd94931df8
+
+A  Reviewer: one entry removed from the journal, a file that was already replaced
+   replaced before the power cut: 9
+   --recover: exit 1, says: Refused: the journal is not complete. Step C has 9 files, the journal has 8. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 9, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+B  Reviewer: an entry added for a picture outside the plan
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the journal is not complete. Step C has 9 files, the journal has 10. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+1  First entry removed
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the journal is not complete. Step C has 9 files, the journal has 8. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+2  Middle entry removed, step A
+   replaced before the power cut: 40
+   --recover: exit 1, says: Refused: the journal is not complete. Step A has 75 files, the journal has 74. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 40, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+3  Target exchanged for a picture outside the plan
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: entry 1 of the journal is not the one that belongs to public/art/crawl/aura-arcane-current.webp. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+4  Other original with a fitting checksum in the journal
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: entry 1 of the journal is not the one that belongs to public/art/crawl/aura-arcane-current.webp. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+5  Entries in another order, saved originals renamed to fit
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: entry 1 of the journal is not the one that belongs to public/art/crawl/aura-arcane-current.webp. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+6  Marked as finished, only the replaced files left in the journal
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the journal is not complete. Step C has 9 files, the journal has 3. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+7  A saved original damaged
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the saved original of public/art/crawl/aura-arcane-current.webp is missing or damaged. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+8  A saved original missing
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the saved originals are not complete, or there are files that do not belong to them. No file of the game was touched, and .art-import was not removed. What to do now: docs/art-marathon/INTEGRATION_PLAN.md, "When --recover refuses".
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+
+10 cases: 10 safe, 0 not safe

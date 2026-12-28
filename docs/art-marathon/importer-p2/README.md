@@ -1,5 +1,7 @@
 # Corrected artwork importer: review brief, December 28, 2026
 
+> **Continued on December 28:** the independent review confirmed both corrections below and found one more fault, in the recovery journal. That correction has its own brief: [importer-p2-journal/README.md](../importer-p2-journal/README.md). The importer described here has changed since then.
+
 **Please check only this correction.** The visual acceptance of the 140 designs is complete and does not need to be repeated: no picture was changed.
 
 Affected tool: `scripts/premium/integrate-collectibles.py`, steps C (portraits, auras) and A (collectibles). It is a tool for a developer. The website does not contain it, and nothing was put into the game.

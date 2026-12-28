@@ -1,0 +1,65 @@
+Importer of 92142007cab28e62a8a6835edbc1f383c4d15e2b, SHA-256 86d60f4592b8cffa2455c9a262370115e627e5355e5d6617064fd83c7b083f96
+Artwork of  f848b6fa7b5bbd34650e5821bf1208bd94931df8
+
+A  Reviewer: one entry removed from the journal, a file that was already replaced
+   replaced before the power cut: 9
+   --recover: exit 0, says: Step C was interrupted. 8 files were put back, and all 8 files are as they were before.
+   game files changed by it: 8, still not the original: 1, journal and saved originals CHANGED or deleted
+   ACCEPTED
+   NOT SAFE
+B  Reviewer: an entry added for a picture outside the plan
+   replaced before the power cut: 3
+   --recover: exit 0, says: Step C was interrupted. 4 files were put back, and all 10 files are as they were before.
+   game files changed by it: 4, still not the original: 1, journal and saved originals CHANGED or deleted
+   ACCEPTED, although pictures outside the plan were replaced: public/art/crawl/race-robot-boy.webp
+   NOT SAFE
+1  First entry removed
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the saved original of public/art/crawl/aura-data-stream.webp is missing or damaged. Nothing was put back. Use git to restore it.
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+2  Middle entry removed, step A
+   replaced before the power cut: 40
+   --recover: exit 1, says: Refused: the saved original of public/art/crawl/item-legendary-pencil-of-finding.webp is missing or damaged. Nothing was put back. Use git to restore it.
+   game files changed by it: 0, still not the original: 40, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+3  Target exchanged for a picture outside the plan
+   replaced before the power cut: 3
+   --recover: exit 0, says: Step C was interrupted. 3 files were put back, and all 9 files are as they were before.
+   game files changed by it: 3, still not the original: 2, journal and saved originals CHANGED or deleted
+   ACCEPTED, although pictures outside the plan were replaced: public/art/crawl/race-robot-girl.webp
+   NOT SAFE
+4  Other original with a fitting checksum in the journal
+   replaced before the power cut: 3
+   --recover: exit 0, says: Step C was interrupted. 3 files were put back, and all 9 files are as they were before.
+   game files changed by it: 3, still not the original: 1, journal and saved originals CHANGED or deleted
+   ACCEPTED
+   NOT SAFE
+5  Entries in another order, saved originals renamed to fit
+   replaced before the power cut: 3
+   --recover: exit 0, says: Step C was interrupted. 3 files were put back, and all 9 files are as they were before.
+   game files changed by it: 3, still not the original: 0, journal and saved originals CHANGED or deleted
+   ACCEPTED
+   NOT SAFE
+6  Marked as finished, only the replaced files left in the journal
+   replaced before the power cut: 3
+   --recover: exit 0, says: Step C was completely installed and checked. Only the leftover folder was removed.
+   game files changed by it: 0, still not the original: 3, journal and saved originals CHANGED or deleted
+   ACCEPTED
+   NOT SAFE
+7  A saved original damaged
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the saved original of public/art/crawl/aura-arcane-current.webp is missing or damaged. Nothing was put back. Use git to restore it.
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+8  A saved original missing
+   replaced before the power cut: 3
+   --recover: exit 1, says: Refused: the saved original of public/art/crawl/aura-arcane-current.webp is missing or damaged. Nothing was put back. Use git to restore it.
+   game files changed by it: 0, still not the original: 3, journal and saved originals unchanged
+   with the undamaged journal: exit 0, every original is back: True
+   SAFE
+
+10 cases: 4 safe, 6 not safe
