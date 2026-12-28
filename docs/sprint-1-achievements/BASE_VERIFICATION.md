@@ -11,7 +11,8 @@ Checked on December 28, 2026, against the repository on GitHub.
 | `e9fe371df6287c3b75f75beb5ca44b6c7d361677` | "The retest did not approve" | No |
 | `099d292854f54d5f8a61516400497342ad8d9a39` | "Not reviewed independently yet. The release stays on hold until it is." | Not yet |
 | `cb5e17469e42b662781fb89f28d645cb5b56c028` | Changes documents and a rehearsal script after `099d292` | Not yet |
-| `b0844a8cc0b90cf0fb7dd6665163bf3a22ca5ac0` | Newest commit of the release branch, 02:20 UTC. Corrects preparing Bell Work while a schedule change is being saved | Not yet |
+| `b0844a8cc0b90cf0fb7dd6665163bf3a22ca5ac0` | Corrects preparing Bell Work while a schedule change is being saved. "Not reviewed independently yet. The release stays on hold until it is." | Not yet |
+| `afcb4cb5ff0452150713435bc4cc258a86dcef60` | Newest commit of the release branch, 02:59 UTC. Only documents, the code is the same as `b0844a8` | Not yet |
 
 - The evidence is the written record in the repository. I found no tag, approval comment or separate approval document for a newer commit.
 - The differences between `9f1722b` and `b0844a8` touch Bell Work times, attendance, the calendar and error pages. They do not touch achievements or the game engine.
@@ -30,4 +31,4 @@ Checked on December 28, 2026, against the repository on GitHub.
 
 ## What starts the implementation
 
-One sentence from you with the exact commit, for example: "Commit `099d292…` is independently approved, use it as the base." The branch then moves to that commit, and the application code follows the specification here.
+One sentence from you with the exact commit, for example: "Commit `b0844a8…` is independently approved, use it as the base." The branch then moves to that commit, and the application code follows the specification here.

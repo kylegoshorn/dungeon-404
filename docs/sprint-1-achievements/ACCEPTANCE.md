@@ -15,7 +15,7 @@ For ChatGPT Work, Gemini or anyone else who checks this package. Use fictional d
 | 2 | Earlier checkpoint preserved | `git merge-base --is-ancestor cc376b2 HEAD && echo yes` | yes |
 | 3 | Deployment is off for this branch | `vercel.json` | `"feature/achievements-that-run-themselves": false` |
 | 4 | The prepared rules hold | `node --experimental-strip-types --test tests/prepared/achievements/*.test.ts tests/prepared/progression/*.test.ts` | 84 tests, 0 failed. Without PostgreSQL one is skipped |
-| 5 | The existing application still passes | `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` | No failures, no new findings. One name test can fail by chance, see [TEST_RESULTS.md](TEST_RESULTS.md) |
+| 5 | The existing application still passes | `npm test`, `npx tsc --noEmit -p .`, `npm run lint`, `npm run build` | No failures, no new findings. One name test can fail by chance, see [TEST_RESULTS.md](TEST_RESULTS.md) |
 | 6 | The simulation repeats | `node --experimental-strip-types --no-warnings docs/sprint-1-achievements/simulation/quarter-simulation.ts`, then `git status` | No changed file |
 | 7 | Tables match the rules | `node --experimental-strip-types --no-warnings docs/sprint-1-achievements/data/build-tables.ts`, then `git status` | No changed file |
 
