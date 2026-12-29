@@ -1,5 +1,7 @@
 # Stage A: Academic Calendar, school years and quarters
 
+**Historical record of Stage A.** The release candidate corrects parts of it: see [CANDIDATE.md](CANDIDATE.md).
+
 Base: `afcb4cb5ff0452150713435bc4cc258a86dcef60` (the frozen January classroom release, unchanged).
 Branch: `feature/academic-calendar-and-visual-pacing`. Code of this stage: `e9e927f`. The commit that adds this file is the
 Stage A checkpoint. Not merged, not deployed, no hosted database used. Fictional data only.
@@ -53,6 +55,6 @@ Skipped everywhere: 22 speed measurements (`auth-benchmark`, `auth-pool-benchmar
 
 ## Known limits
 
-- A day that already has Bell Work, even unopened, cannot be set to Off. Excuse it on the Bell Work page. A delay or Normal does move unopened Bell Work.
+- ~~A day that already has Bell Work, even unopened, cannot be set to Off.~~ Corrected in the candidate: unopened, unanswered Bell Work is put away and comes back. Opened or answered Bell Work stays protected.
 - Holidays entered for the game season stay in Season Control. The calendar warns when the two differ.
 - `scripts/hosted-upgrade-launch.sh` expects migrations 100 to 102. Run the January launch from the frozen release, not from this branch.

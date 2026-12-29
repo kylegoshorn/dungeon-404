@@ -14,6 +14,8 @@ import { openEnrollment } from '../src/lib/intake/enrollment.ts'
 import { deleteStudentRecords, previewStudentDeletion } from '../src/lib/retention.ts'
 import { planAcademicCalendar } from '../src/lib/calendar/academic.ts'
 import { pacingOp } from '../src/lib/curriculum/pacing.ts'
+import { changePacing } from '../src/lib/curriculum/pacing-calendar.ts'
+import { lockGradeDay } from '../src/lib/curriculum/grade-display.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
 const DAY = '2027-01-07', EARLY = '2027-01-07T11:30:00Z', OPEN = '2027-01-07T14:05:00Z' // 6:30, and 9:05 when period 1 is open
@@ -82,6 +84,35 @@ run('opening with a two-hour delay: class times follow the new bells, an approve
   const x = await w.session(w.a), win = sessionWindow(await classSchedule(w.db, w.a), DAY); assert.deepEqual([x.opens_at, x.deadline, x.closes_at].map(d => +new Date(d)), [win.opensAt, win.deadline, win.closesAt].map(Number))
   const own = async (id: string) => (await w.db.query('select deadline, closes_at from bell_roster where session_id = $1 and student_id = $2', [x.id, id])).map(r => [+new Date(r.deadline), +new Date(r.closes_at)])[0]
   assert.deepEqual(await own(s.user_id), [Date.parse('2027-01-07T14:40:00Z'), Date.parse('2027-01-07T15:00:00Z')]); assert.deepEqual(await own(t.user_id), [Number(win.deadline), Number(win.closesAt)])
+})
+
+run('a lesson that was taught ahead on an earlier day does not turn today into teaching history: a snow day still works for every grade', async w => {
+  // 8th grade had today's lesson yesterday. 6th grade (Typing.com, no written Bell Work) is ahead as well.
+  await w.now('2027-01-06T20:00:00Z')
+  for (const g of ['6th', '8th']) {
+    const l = (await w.on(DAY, g))!, done = w.full({ op: 'complete', id: l.id, classes: w.classes.filter(c => c.campaign_grade === g).map(c => c.id), on: '2027-01-06' } as never, g)
+    const p = await w.db.tx(q => changePacing(q, w.teacher, done, false, undefined, '2027-01-06')); await w.db.tx(q => changePacing(q, w.teacher, done, true, p.token, '2027-01-06'))
+  }
+  await w.now(EARLY)
+  const history = () => w.db.query("select id::text, status, completed_on::text, planned_date::text, published_at is not null as published from pacing_entries where status = 'completed' order by id"), links = () => w.db.query("select id::text, bell_session_id::text from pacing_entries where bell_session_id is not null order by id")
+  const confirm = (grade: string, item: { id: string; version: number }) => w.db.tx(q => lockGradeDay(q, w.teacher, { grade, date: DAY, itemId: item.id, version: Number(item.version), custom: null }))
+  const lessonOf = async (grade: string, day: string) => (await w.db.query<{ id: string; version: number }>("select i.id::text, i.version from pacing_entries e join curriculum_items i on i.id = e.item_id join classrooms c on c.id = e.classroom_id where c.campaign_grade = $1 and e.planned_date = $2 and e.status <> 'skipped' limit 1", [grade, day]))[0]
+  for (const day of [DAY, '2027-01-08']) { // the teacher confirms the same lesson again, or already the next one
+    await confirm('6th', await lessonOf('6th', day)); await confirm('8th', await lessonOf('8th', day))
+    const before = await w.rows(), past = await history(), tied = await links(); assert.equal(before.bell_sessions.length, 2)
+    await w.cal(DAY, 'non-instructional'); for (const [t, list] of Object.entries(await w.rows())) assert.equal(list.length, 0, t)
+    assert.deepEqual(await history(), past, 'what was taught stays taught'); assert.equal((await links()).length, 0)
+    const back = await w.cal(DAY, null); assert.deepEqual(back.reopened.map(r => r.reason), back.reopened.map(() => '')); assert.equal(back.reopened.length, 4)
+    same(before, await w.rows()); assert.deepEqual(await links(), tied); assert.deepEqual(await history(), past)
+    for (const scope of [{ grade: '8th' }, { classroomId: w.b.id }]) { // one grade or one class goes through the class plans instead of the quarter
+      await w.cal(DAY, 'non-instructional', scope); assert.equal((await w.rows()).bell_sessions.length, 'grade' in scope ? 0 : 1); assert.deepEqual(await history(), past)
+      await w.cal(DAY, null, scope); same(before, await w.rows()); assert.deepEqual(await links(), tied); assert.deepEqual(await history(), past)
+    }
+    // Start over for the second round: the day is closed and opened without its prepared work.
+    await w.cal(DAY, 'non-instructional'); await w.db.query('delete from bell_day_closures'); await w.cal(DAY, null)
+  }
+  // Taught today is history of today.
+  await confirm('8th', await lessonOf('8th', DAY)); await w.db.query("update pacing_entries set completed_on = $1 where status = 'completed'", [DAY]); await assert.rejects(w.cal(DAY, 'non-instructional'), /marked taught/)
 })
 
 run('opened, answered or taught work is history: the day cannot be closed, and answers, punctuality, approved times and XP stay', async w => {

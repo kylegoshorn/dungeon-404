@@ -21,9 +21,11 @@ export type DayWork = {
   classroomId: string; name: string; day: string; sessionId: string | null; lesson: string; students: number; approved: number
   /** Why this work is history and the day cannot be taken back; null when it can. */
   kept: 'opened' | 'answered' | 'taught' | null
-  /** The class plan's lessons recorded as prepared by exactly this work, and the class makeup it was. */
-  entries: { id: string; published_at: string }[]; makeupId: string | null
+  /** The class plan's lessons recorded as prepared by exactly this work, and the class makeup it was. `ahead`: the class had already
+   *  been taught this lesson on an earlier day. That stays its history; it does not make this day teaching history. */
+  entries: PreparedEntry[]; makeupId: string | null
 }
+type PreparedEntry = { id: string; published_at: string; ahead?: true }
 /** Only the record of this preparation. An earlier record of the same lesson (another day's Bell Work) is not touched. */
 async function recordedBy(q: Queryable, classroomId: string, day: string, sessionId: string | null) {
   const [ready] = await q.query("select to_regclass('public.pacing_entries') is not null as ok")
@@ -31,9 +33,11 @@ async function recordedBy(q: Queryable, classroomId: string, day: string, sessio
   const lesson = sessionId ? undefined : (await dayLessons(q, [classroomId], day))[0]
   const [makeup] = await makeupsReady(q) ? await q.query<{ id: string; entry_id: string; prepared_at: string }>(`select id::text, entry_id::text, prepared_at::text from pacing_class_makeups where classroom_id = $1 and prepared_at is not null and removed_at is null
     and (bell_session_id = $2 or $2::uuid is null and bell_session_id is null and id = $3::uuid)`, [classroomId, sessionId, lesson?.makeupId ?? null]) : []
-  const entries = await q.query<{ id: string; published_at: string }>(`select id::text, published_at::text from pacing_entries where classroom_id = $1 and status = 'planned' and published_at is not null
+  const entries = await q.query<PreparedEntry>(`select id::text, published_at::text from pacing_entries where classroom_id = $1 and status = 'planned' and published_at is not null
     and case when $2::uuid is not null then bell_session_id = $2 else bell_session_id is null and (planned_date = $3 and $4::uuid is null or id = $4::uuid and published_at = $5::timestamptz) end order by position`, [classroomId, sessionId, day, makeup?.entry_id ?? null, makeup?.prepared_at ?? null])
-  return { entries, makeupId: makeup?.id ?? null }
+  const ahead = await q.query<{ id: string; published_at: string }>(`select id::text, published_at::text from pacing_entries where classroom_id = $1 and status = 'completed' and completed_on < $3::date and published_at is not null
+    and case when $2::uuid is not null then bell_session_id = $2 else planned_date = $3::date end order by position`, [classroomId, sessionId, day])
+  return { entries: [...entries, ...ahead.map(e => ({ ...e, ahead: true as const }))], makeupId: makeup?.id ?? null }
 }
 export async function closuresReady(q: Queryable) {
   const [r] = await q.query<{ ok: boolean }>(`select to_regclass('public.bell_day_closures') is not null and to_regclass('public.bell_sessions') is not null as ok`)
@@ -57,7 +61,7 @@ export async function preparedWork(q: Queryable, classes: ClosureClass[], days: 
   const pacing = await has('pacing_entries')
   const traces: string[] = []; for (const t of ['bell_responses', 'bell_evaluations', 'bell_review_flags', 'bell_suggestions', 'bell_checkins']) if (await has(t)) traces.push(`exists (select 1 from ${t} x where x.session_id = s.id)`)
   const sessions = await q.query<Row>(`select s.id::text, s.classroom_id::text as c, s.instructional_date::text as day, s.snapshot->>'title' as title, s.opens_at <= clock_timestamp() as opened, (${traces.join(' or ')} or to_jsonb(s)->>'recap_finalized_at' is not null) as answered,
-      (select count(*)::int from bell_roster r where r.session_id = s.id) as students${pacing ? ", exists (select 1 from pacing_entries e where e.bell_session_id = s.id and e.status = 'completed')" : ', false'} as taught
+      (select count(*)::int from bell_roster r where r.session_id = s.id) as students${pacing ? ", exists (select 1 from pacing_entries e where e.bell_session_id = s.id and e.status = 'completed' and (e.completed_on is null or e.completed_on >= s.instructional_date))" : ', false'} as taught
     from bell_sessions s where s.classroom_id = any($1::uuid[]) and s.instructional_date = any($2::date[]) order by s.instructional_date, s.classroom_id`, [ids, days])
   for (const s of sessions) out.push({ classroomId: s.c, name: classes.find(c => c.id === s.c)!.name, day: s.day, sessionId: s.id, lesson: s.title ?? '', students: s.students, approved: (await approvedTimes(q, s.id)).length, kept: s.answered ? 'answered' : s.opened ? 'opened' : s.taught ? 'taught' : null, ...await recordedBy(q, s.c, s.day, s.id) })
   // Prepared without written Bell Work (Typing.com and other openings): the display is locked for the day or the plan says published.
@@ -69,7 +73,8 @@ export async function preparedWork(q: Queryable, classes: ClosureClass[], days: 
     const [published] = entry ? await q.query(entry.makeupId ? 'select prepared_at is not null as ok from pacing_class_makeups where id = $1' : 'select published_at is not null and bell_session_id is null as ok from pacing_entries where id = $1', [entry.makeupId ?? entry.entryId]) : []
     if (!display && !published?.ok) continue
     const [attendance] = nonBell ? await q.query("select 1 from classroom_non_bell_attendance where classroom_id = $1 and instructional_date = $2 and status <> 'unconfirmed' limit 1", [c.id, day]) : []
-    const kept = entry?.status === 'completed' ? 'taught' as const : attendance ? 'answered' as const : day === today && await classStarted(q, c, day) ? 'opened' as const : null
+    const [taught] = entry?.status === 'completed' ? await q.query('select completed_on is null or completed_on >= $2::date as ok from pacing_entries where id = $1', [entry.entryId, day]) : []
+    const kept = taught?.ok ? 'taught' as const : attendance ? 'answered' as const : day === today && await classStarted(q, c, day) ? 'opened' as const : null
     out.push({ classroomId: c.id, name: c.name, day, sessionId: null, lesson: display?.title ?? entry?.label ?? '', students: 0, approved: 0, kept, ...await recordedBy(q, c.id, day, null) })
   }
   return out
@@ -90,7 +95,9 @@ export async function closePreparedDays(q: Queryable, user: SessionUser, classes
   const work = (await preparedWork(q, classes, days)).filter(w => !w.kept)
   for (const w of work) {
     const [s] = w.sessionId ? await q.query('select to_jsonb(x) as row from bell_sessions x where id = $1', [w.sessionId]) : []
-    if (w.entries.length) await q.query('update pacing_entries set published_at = null, bell_session_id = null, updated_at = now() where id = any($1::uuid[])', [w.entries.map(e => e.id)])
+    const own = w.entries.filter(e => !e.ahead).map(e => e.id), ahead = w.entries.filter(e => e.ahead).map(e => e.id)
+    if (own.length) await q.query('update pacing_entries set published_at = null, bell_session_id = null, updated_at = now() where id = any($1::uuid[])', [own])
+    if (ahead.length && w.sessionId) await q.query('update pacing_entries set bell_session_id = null, updated_at = now() where id = any($1::uuid[]) and bell_session_id = $2', [ahead, w.sessionId])
     if (w.makeupId) await q.query('update pacing_class_makeups set prepared_at = null, bell_session_id = null where id = $1', [w.makeupId])
     // The day's display is free again: Morning Setup can prepare the day anew, and no screen presents this lesson as today's.
     const [d] = await q.query<{ row: Row; v: number }>(`select jsonb_build_object('version', version, 'draft', draft, 'published', published, 'published_source', published_source, 'published_at', published_at) as row, version + 1 as v from classroom_lessons
@@ -126,10 +133,10 @@ export async function reopenPreparedDays(q: Queryable, user: SessionUser, classe
       continue
     }
     const [{ now }] = await q.query<{ now: string }>('select clock_timestamp()::text as now')
-    const lesson = (await dayLessons(q, [x.c], x.day))[0], entries = x.entries as { id: string; published_at: string }[]
+    const lesson = (await dayLessons(q, [x.c], x.day))[0], entries = x.entries as PreparedEntry[]
     const [other] = await q.query("select 1 from bell_sessions where classroom_id = $1 and instructional_date = $2 union all select 1 from classroom_lessons where classroom_id = $1 and published_source->'body'->>'dailyLockDate' = $2::text", [x.c, x.day])
     const wanted = x.makeup_id ? lesson?.makeupId === x.makeup_id : entries.length ? lesson && !lesson.makeupId && entries.some(e => e.id === lesson.entryId) : !lesson?.makeupId
-    const reason = other ? 'The day has been prepared again since.' : !wanted ? 'Another lesson is planned for that day now.' : lesson && lesson.status !== 'planned' ? 'That lesson was already taught.'
+    const reason = other ? 'The day has been prepared again since.' : !wanted ? 'Another lesson is planned for that day now.' : lesson?.status === 'completed' && entries.some(e => e.id === lesson.entryId && !e.ahead) ? 'That lesson was already taught.'
       : window !== 'no bell times' && window.deadline.getTime() <= Date.parse(now) ? 'The on-time period of that day is over.' : ''
     out.push({ classroomId: x.c, name: c.name, day: x.day, lesson: x.session?.snapshot?.title ?? lesson?.label ?? '', approved: x.approved_times, restored: !reason, reason })
     if (reason) continue
@@ -147,7 +154,8 @@ export async function reopenPreparedDays(q: Queryable, user: SessionUser, classe
          where s.id = $1 on conflict (session_id, student_id) do nothing`, [x.session_id])
       await q.query(`delete from bell_day_closure_rows x where x.source = 'bell_guidance_revisions' and x.closure_id = $1 or ${here}`, [x.id, x.c])
     }
-    for (const e of entries) await q.query("update pacing_entries set published_at = $2::timestamptz, bell_session_id = $3, updated_at = now() where id = $1 and status = 'planned' and published_at is null", [e.id, e.published_at, x.session_id])
+    for (const e of entries) if (!e.ahead) await q.query("update pacing_entries set published_at = $2::timestamptz, bell_session_id = $3, updated_at = now() where id = $1 and status = 'planned' and published_at is null", [e.id, e.published_at, x.session_id])
+    else if (x.session_id) await q.query("update pacing_entries set bell_session_id = $2, updated_at = now() where id = $1 and status = 'completed' and bell_session_id is null", [e.id, x.session_id])
     if (x.makeup_id) await q.query('update pacing_class_makeups set prepared_at = now(), bell_session_id = $2 where id = $1', [x.makeup_id, x.session_id])
     if (x.display) await q.query(`update classroom_lessons l set draft = c.display->'draft', published = c.display->'published', published_source = c.display->'published_source', published_at = (c.display->>'published_at')::timestamptz, version = l.version + 1
       from bell_day_closures c where c.id = $1 and l.classroom_id = c.classroom_id and l.version = c.display_version`, [x.id])

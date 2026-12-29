@@ -76,8 +76,12 @@ test('every kind of approval survives repeated schedule changes; ordinary studen
   const paper = async () => JSON.stringify([await db.query("select id,metadata,created_at from audit_log where entity_id=$1 and action in ('bell.timing','bell.makeup') order by id", [s]), await db.query('select student_id,exception_note,makeup_id from bell_roster where session_id=$1 order by student_id', [s]), await db.query('select * from bell_makeups order by id')])
   const before = await paper()
   for (const kind of ['delay', 'normal', 'wednesday', 'normal', 'delay', 'wednesday', 'delay', 'none', 'automatic', 'delay', 'delay', 'normal'] as DayKind[]) {
-    const [was] = [await klass()]; await set(kind)
-    assert.deepEqual(await klass(), CLASS[kind] ?? was, kind) // "none" leaves a prepared day for the teacher to excuse
+    await set(kind)
+    if (kind === 'none') { // Off (order of December 29, section B): unopened work is put away whole. The next change brings all of it back.
+      for (const t of ['bell_sessions where id=$1', 'bell_roster where session_id=$1']) assert.equal((await db.query(`select 1 from ${t}`, [s])).length, 0, 'nobody is on a list for a day off')
+      continue
+    }
+    assert.deepEqual(await klass(), CLASS[kind], kind)
     assert.deepEqual([await row(ordinary), await row(noted)], [await klass(), await klass()], `ordinary, ${kind}`)
     for (const [i, [id, t]] of own.entries()) assert.deepEqual(await row(id), t, `approval ${i}, ${kind}`)
   }

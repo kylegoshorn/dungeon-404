@@ -1,5 +1,7 @@
 # Test results, Stage A and Stage B together
 
+**Historical: branch `35d7549`.** Results of the release candidate are in [CANDIDATE.md](CANDIDATE.md).
+
 Fictional data only: the built-in database (PGlite) and a disposable PostgreSQL 17.12. No hosted database.
 
 **Tested app code:** `581f0dca9ea4a15b53e93e9ee78a7c5a03ebc7ae`. After it, one style rule changed (labels in the Academic Calendar wrap) and one test was corrected. The site was then rebuilt; rows marked ● ran on that build.

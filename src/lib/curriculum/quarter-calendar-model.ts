@@ -7,7 +7,9 @@ export function previewQuarterCalendar(entries:Entry[],oldDates:string[],newDate
  const removed=oldDates.filter(d=>!nextSet.has(d))
  const protectedEntry=(e:Entry)=>frozen(e)||Boolean(e.plannedDate&&e.plannedDate<today)
  if(changed.some(d=>d<today))throw Error('Past instructional dates cannot be changed.')
- if(entries.some(e=>protectedEntry(e)&&e.status!=='skipped'&&e.plannedDate&&removed.includes(e.plannedDate)))throw Error('A published or completed lesson is on a removed date. Its history must be preserved.')
+ // A lesson the class was already taught on an earlier day is history of that earlier day: the date it was planned for may become a day off.
+ const taughtAhead=(e:Entry)=>e.status==='completed'&&Boolean(e.completedOn&&e.plannedDate&&e.completedOn<e.plannedDate)
+ if(entries.some(e=>protectedEntry(e)&&e.status!=='skipped'&&!taughtAhead(e)&&e.plannedDate&&removed.includes(e.plannedDate)))throw Error('A published or completed lesson is on a removed date. Its history must be preserved.')
  const first=changed[0]
  const from=first?entries.findIndex(e=>!protectedEntry(e)&&(!e.plannedDate||e.plannedDate>=first)):-1
  const protectedRows=entries.map(e=>protectedEntry(e)&&!frozen(e)?{...e,publishedAt:'protected'}:e)

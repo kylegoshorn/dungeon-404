@@ -32,6 +32,8 @@ try {
   await taught('6th', 13); await taught('7th', 9); await taught('8th', 10, '2027-01-14'); await db.query('delete from pacing_calendar_changes')
   // For makeup-browser.mjs: one 7th grade class with a plan of its own (a review day of its own, so another lesson today, and one lesson turned into a flex day).
   if (process.env.SEED_APART) {
+    // The second 8th grade class needs fictional students too, so its own Bell Work can be seen (day-off-browser.mjs, device checklist).
+    await db.query('update students set classroom_id=$2 where user_id in (select user_id from students where classroom_id=$1 order by crawler_name limit 3)', [eight[0].id, eight[1].id])
     const [c] = await db.query<{ id: string }>("select id::text from classrooms where campaign_grade='7th' and teacher_id=$1 and active order by period desc limit 1", [t.id]), entry = async (day: string) => (await db.query<{ id: string }>('select id::text from pacing_entries where classroom_id=$1 and planned_date=$2 order by position limit 1', [c.id, day]))[0].id
     const op = async (input: PacingOpInput) => { const [{ version }] = await db.query<{ version: number }>('select version from pacing_plans where classroom_id=$1', [c.id]); await db.tx(q => pacingOp(q, t, c.id, input, { apply: true, version: Number(version), today: '2027-01-21' })) }
     await op({ op: 'insert', afterId: await entry('2027-01-15'), kind: 'review', label: 'Fictional review day' }); await op({ op: 'to-flex', id: await entry('2027-01-26') })

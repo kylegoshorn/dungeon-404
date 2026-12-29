@@ -1,5 +1,7 @@
 # Stage B: Curriculum Pacing Calendar
 
+**Historical record of Stage B.** The release candidate corrects parts of it: see [CANDIDATE.md](CANDIDATE.md).
+
 Builds on the Stage A checkpoint `ec74b731b3db08bbb2fc06557dce656f911419c7`. Not merged, not deployed, no hosted database used. Fictional data only.
 Test results: [TESTS.md](TESTS.md). Device checks: [MAC_AND_IPAD.md](MAC_AND_IPAD.md).
 
@@ -60,7 +62,7 @@ There is no second curriculum and no second order. The page reads and writes the
 ## Known limits
 
 - **The January launch must run from the frozen release `afcb4cb`.** `scripts/hosted-upgrade-launch.sh` there applies exactly migrations 100 to 102. 103 and 104 need their own approved step.
-- **A makeup day for one class** is a reminder on the calendar. It does not prepare separate Bell Work for that class.
+- ~~**A makeup day for one class** is a reminder on the calendar.~~ Corrected in the candidate: it is a real lesson with its own display and Bell Work for that class only.
 - **Lessons that share one day** (project days) move together.
 - **Permanent order** is changed in the Cookbook, not here.
 - **A finished quarter** can be read but not changed.
