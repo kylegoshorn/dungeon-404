@@ -18,7 +18,7 @@ export type Difference = {
   kind: 'missing' | 'extra' | 'changed'
 }
 export type GradePlan = {
-  /** The plan most classes share; the first of them stands for the grade. */
+  /** The plan most classes share. With a tie the plan nearest to the curriculum stands for the grade: most lessons, fewest days of its own. */
   ref: number; rows: GradeRow[]; extra: Entry[][]; differences: Difference[][]
   /** Per class: the same lessons to come, and also on the same days. */
   same: boolean[]; follows: boolean[]
@@ -33,11 +33,15 @@ export function lessonKeys(entries: Entry[]): Map<string, Entry> {
   }
   return out
 }
+export const isRoom = (e: Entry) => ROOM.includes(e.kind)
 const open = (e: Entry | null | undefined): e is Entry => Boolean(e && !frozen(e))
+const elsewhere = (r: GradeRow, mine: Entry | null) => r.own.some(x => x && x !== mine && x.status !== 'skipped' && frozen(x))
 
 export function gradePlan(plans: ClassPlan[]): GradePlan {
   const keyed = plans.map(p => lessonKeys(p.entries)), sign = keyed.map(m => JSON.stringify([...m].map(([k, e]) => [k, e.kind]))), votes = (s: string) => sign.filter(x => x === s).length
-  const ref = sign.reduce((best, s, i) => (votes(s) > votes(sign[best]) ? i : best), 0), days = JSON.stringify(plans[ref]?.dates)
+  const rank = (i: number) => { const es = [...keyed[i].values()], lessons = es.filter(e => e.origin === 'curriculum'); return [votes(sign[i]), lessons.filter(e => !isRoom(e)).length, lessons.length - es.length] }
+  const better = (a: number[], b: number[]) => { const k = a.findIndex((x, j) => x !== b[j]); return k >= 0 && a[k] > b[k] }
+  const ref = plans.reduce((best, _, i) => (better(rank(i), rank(best)) ? i : best), 0), days = JSON.stringify(plans[ref]?.dates)
   const rows: GradeRow[] = [...(keyed[ref] ?? [])].map(([key, mine]) => {
     const own = keyed.map(m => m.get(key) ?? null), all = own.filter((e): e is Entry => Boolean(e)), used = all.filter(e => e.status !== 'skipped'), at = [mine, ...used].find(e => e.status !== 'skipped' && frozen(e)) ?? (mine.status !== 'skipped' ? mine : used[0]) ?? mine
     const status = !used.length ? 'skipped' as const : used.some(e => e.status === 'completed') ? 'completed' as const : 'planned' as const
@@ -52,18 +56,22 @@ export function gradePlan(plans: ClassPlan[]): GradePlan {
     ...[...keyed[i]].filter(([k, e]) => !known.has(k) && open(e)).map(([k, e]): Difference => ({ key: k, label: e.label || e.kind, date: e.plannedDate, kind: 'extra' })),
   ])
   const same = differences.map(d => !d.length)
-  return { ref, rows, extra, differences, same, follows: plans.map((p, i) => same[i] && JSON.stringify(p.dates) === days && rows.every(r => !open(r.own[i]) || r.own[i]!.plannedDate === r.entry.plannedDate)) }
+  // A lesson another class already had is history there. Here it only waits (classNeeds names it), so an earlier day of its own is no other plan.
+  const agrees = (r: GradeRow, e: Entry | null) => !open(e) || e.plannedDate === r.entry.plannedDate || (elsewhere(r, e) && e.plannedDate != null && r.entry.plannedDate != null && e.plannedDate < r.entry.plannedDate)
+  return { ref, rows, extra, differences, same, follows: plans.map((p, i) => same[i] && JSON.stringify(p.dates) === days && rows.every(r => agrees(r, r.own[i]))) }
 }
 
 /** A class's own plan after the grade's rows changed: its history stays as it is, lessons to come take the grade's day, and entries
- *  only this class has keep their place after the lesson before them. `fresh` gives a new entry its id. */
-export function classEntries(plan: ClassPlan, before: GradeRow[], index: number, after: Entry[], fresh: () => string): Entry[] {
+ *  only this class has keep their place after the lesson before them. A lesson that waits here because another class already had it keeps
+ *  its day, unless the class takes over the whole plan of the grade (`all`). `fresh` gives a new entry its id. */
+export function classEntries(plan: ClassPlan, before: GradeRow[], index: number, after: Entry[], fresh: () => string, all = false): Entry[] {
+  const waits = new Set(all ? [] : before.filter(r => open(r.own[index]) && elsewhere(r, r.own[index])).map(r => r.entry.id))
   const own = new Map(before.map(r => [r.entry.id, r.own[index]])), used = new Set(before.map(r => r.own[index]?.id)), list: Entry[] = []
   for (const e of after) {
     if (!own.has(e.id)) { list.push({ ...e, id: fresh() }); continue }
     const mine = own.get(e.id); if (!mine) continue
     const entry: Entry = mine
-    list.push(open(mine) ? { ...entry, plannedDate: e.plannedDate, sameDay: e.sameDay, status: e.status === 'skipped' ? 'skipped' : entry.status } : { ...entry })
+    list.push(open(mine) ? { ...entry, ...(waits.has(e.id) ? {} : { plannedDate: e.plannedDate, sameDay: e.sameDay }), status: e.status === 'skipped' ? 'skipped' : entry.status } : { ...entry })
   }
   const old = byPlace(plan.entries)
   for (const [i, e] of old.entries()) if (!used.has(e.id)) { let at = -1; for (let k = i - 1; k >= 0 && at < 0; k--) at = list.findIndex(x => x.id === old[k].id); list.splice(at + 1, 0, { ...e }) }
@@ -76,7 +84,6 @@ export function classEntries(plan: ClassPlan, before: GradeRow[], index: number,
 export type Makeup = { id: string; classroomId: string; entryId: string; day: string; prepared: boolean; removed: boolean }
 export type Reason = 'taught-elsewhere' | 'off' | 'makeup-took-its-day' | 'other-lesson-prepared' | 'not-prepared' | 'makeup'
 export type Need = { key: string; entryId: string; date: string | null; reason: Reason; /** What the class had instead. */ instead: string | null; prepared: boolean; makeup: { id: string; day: string; prepared: boolean } | null }
-export const isRoom = (e: Entry) => ROOM.includes(e.kind)
 
 /** Lessons one class did not get although the plan has gone past them, with the reason. Every one needs a decision. */
 export function classNeeds(g: GradePlan, plans: ClassPlan[], index: number, makeups: Makeup[], today: string): Need[] {

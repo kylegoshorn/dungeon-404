@@ -100,7 +100,7 @@ export async function pacingCalendar(q: Queryable, user: SessionUser, want: { gr
       pace: pace(rows, original(ref), ref.dates, today),
       classes: plans.map((p, k) => ({
         id: p.id, name: p.name, label: classLabel(p), version: p.version, off: p.ownOff, pace: pace(p.entries, original(p), p.ownDates, today),
-        differs: !g.follows[k], sameLessons: g.same[k], differences: g.differences[k],
+        differs: !g.follows[k], sameLessons: g.same[k], differences: g.differences[k].map(d => { const i = g.rows.findIndex(r => r.key === d.key), n = i < 0 ? null : info.get(rows[i].id); return n?.number != null ? { ...d, label: `Lesson ${n.number}: ${n.title}` } : d }),
         needs: classNeeds(g, plans, k, makeups, today).map(({ key, entryId: _e, makeup, ...n }) => ({ ...n, row: rowId.get(key)!, makeup: makeup ? { ...makeup, open: p.ownDates.includes(makeup.day) } : null })),
       })),
       changes: changes.map(c => ({ ...c, undoable: editable && !c.undone })),
@@ -228,18 +228,18 @@ export async function changePacing(q: Queryable, user: SessionUser, raw: unknown
     for (const x of questions) if (answers[x.key] && x.choices.includes(answers[x.key])) x.answer = answers[x.key]
     if (Object.keys(answers).some(a => !questions.some(x => x.key === a))) throw new GameError('The lesson plan changed since your preview. Look at the new preview first.')
     const said = (key: string) => questions.find(x => x.key === key)?.answer
-    const mineBefore = new Set(c.entries.map(e => e.id))
+    const mineBefore = new Set(c.entries.map(e => e.id)), added = new Map<string, string>() // a new entry's random id → its lesson, so that the same preview is recognised when it is saved
     // The class's own list after the change: history stays, missing lessons come back in, only-this-class days leave when the teacher said so.
-    const after = classEntries(c, g.rows.map(r => ({ ...r, own: r.own.map((e, n) => (n === k && !e && r.entry.status !== 'skipped' ? { ...r.entry, id: `new:${r.key}`, status: 'planned' as const, completedOn: null, publishedAt: null } : e)) })), k, rows, () => randomUUID())
+    const after = classEntries(c, g.rows.map(r => ({ ...r, own: r.own.map((e, n) => (n === k && !e && r.entry.status !== 'skipped' ? { ...r.entry, id: `new:${r.key}`, status: 'planned' as const, completedOn: null, publishedAt: null } : e)) })), k, rows, () => randomUUID(), true)
       .map(e => {
         const key = e.id.startsWith('new:') ? e.id.slice(4) : g.rows.find(r => r.own[k]?.id === e.id)?.key ?? questions.find(x => x.kind === 'extra' && lessonOf(c, x.key)?.id === e.id)?.key, a = key ? said(key) : null, row = g.rows.find(r => r.key === key)
         const back = row && a === 'teach' && !frozen(e) ? { ...e, kind: row.entry.kind, label: row.entry.label } : e
         return a === 'leave-out' && !frozen(back) ? { ...back, status: 'skipped' as const } : back
-      }).map(e => (mineBefore.has(e.id) ? e : { ...e, id: randomUUID() }))
+      }).map(e => { if (mineBefore.has(e.id)) return e; const id = randomUUID(); added.set(id, g.rows.find(r => `new:${r.key}` === e.id)?.entry.id ?? e.id); return { ...e, id } })
     const old = new Map(c.entries.map(e => [e.id, e]))
     result = [{ classroomId: c.id, entries: after }]
     const moved = after.filter(e => e.status === 'planned' && old.get(e.id)?.plannedDate !== e.plannedDate)
-    preview = { entries: after, changes: moved.map(e => ({ id: g.rows.find(r => r.own[k]?.id === e.id)?.entry.id ?? e.id, label: e.label, before: old.get(e.id)?.plannedDate ?? null, after: e.plannedDate })), overflow: [], warnings: [] }
+    preview = { entries: after, changes: moved.map(e => ({ id: g.rows.find(r => r.own[k]?.id === e.id)?.entry.id ?? added.get(e.id) ?? e.id, label: e.label, before: old.get(e.id)?.plannedDate ?? null, after: e.plannedDate })), overflow: [], warnings: [] }
     const late = moved.filter(e => e.plannedDate != null && e.plannedDate < today && !frozen(e)).map(e => e.label)
     if (late.length) note.push(`The grade’s day has passed for ${list(late)}. ${classLabel(c)} still needs ${late.length === 1 ? 'it' : 'them'}: plan a makeup, or say that this class does not need ${late.length === 1 ? 'it' : 'them'}.`)
     const waiting = questions.filter(x => !x.answer).length

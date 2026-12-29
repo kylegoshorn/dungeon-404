@@ -18,10 +18,14 @@ const reasons = (plans: ClassPlan[], i: number, today: string, m: Makeup[] = [])
 test('history may differ, lessons to come may not', () => {
   const done = { status: 'completed' as const, completedOn: D(11) }, a = P('a', week('a', { 1: done })), g = (b: Entry[]) => gradePlan([a, P('b', b)])
   assert.deepEqual(g(week('b')).follows, [true, true]); assert.deepEqual(g(week('b', { 1: { plannedDate: D(12), publishedAt: 'x' } })).follows, [true, true], 'prepared on another day: history')
+  const late = [P('a', week('a', { 2: { plannedDate: D(13), publishedAt: 'x' } })), P('b', week('b'))]; assert.deepEqual(gradePlan(late).follows, [true, true], 'the other class had it later: here it only waits'); assert.deepEqual(reasons(late, 1, D(13)), [['b2', 'not-prepared']])
+  { const r = gradePlan(late).rows, out = classEntries(late[1], r, 1, r.map(x => x.entry), () => 'fresh'); assert.equal(out[1].plannedDate, D(12), 'a grade change does not touch the day of a waiting lesson'); assert.equal(classEntries(late[1], r, 1, r.map(x => x.entry), () => 'fresh', true)[1].plannedDate, D(13)) }
+  assert.deepEqual(g(week('b', { 1: { plannedDate: D(12) } })).follows, [true, false], 'a later day of its own is another plan')
   assert.deepEqual(g(week('b', { 2: { status: 'skipped' } })).follows, [true, true], 'excused: decided'); assert.deepEqual(g(week('b', { 2: { plannedDate: D(13) } })).follows, [true, false])
   const fewer = g(week('b').filter(e => e.id !== 'b3')); assert.deepEqual(fewer.differences[1].map(d => [d.kind, d.label]), [['missing', 'Lesson 3']]); assert.deepEqual(fewer.same, [true, false])
   const more = g([...week('b'), E('b', 6, D(15), { origin: 'repeat', label: 'Repeat: Lesson 1' })]); assert.deepEqual(more.differences[1].map(d => d.kind), ['extra']); assert.deepEqual(g([...week('b'), E('b', 6, D(11), { origin: 'repeat', status: 'completed' })]).follows, [true, true], 'an extra day that was taught is history')
   assert.deepEqual(g(week('b', { 4: { kind: 'flex' } })).differences[1].map(d => d.kind), ['changed'])
+  { const own = P('o', [...week('o'), E('o', 6, D(15), { origin: 'inserted', itemId: null, kind: 'review', label: 'Own' })]), flex = P('f', week('f', { 4: { kind: 'flex' } })); for (const x of [own, flex]) { assert.equal(gradePlan([x, a]).ref, 1, 'a tie: the plan nearest to the curriculum'); assert.equal(gradePlan([a, x]).ref, 0) } }
   assert.equal(gradePlan([P('odd', week('odd').slice(1)), a, P('b', week('b'))]).ref, 1, 'the plan most classes share stands for the grade')
 })
 test('every reason a class still needs a lesson', () => {
@@ -61,6 +65,13 @@ run('a class with other lessons: every difference is a question, nothing is save
   const r = await w.change({ ...ask, answers }); v = await w.cls(); assert.equal(v.differs, false); assert.deepEqual(v.differences, []); assert.ok((await w.view()).aligned)
   const now = await w.raw(c); assert.ok(start.every(e => now.some(x => x.id === e.id)), 'nothing is deleted'); assert.deepEqual(now.filter(e => e.status === 'planned').map(e => [e.item, e.d]), grade.filter(e => e.status === 'planned').map(e => [e.item, e.d])); assert.equal(now.filter(e => e.status === 'skipped').length, 2); assert.deepEqual(await w.raw(w.ref), grade)
   const m = (await w.on(D(11)))!; const s = await w.change({ op: 'delay', id: m.id, to: D(13) }); assert.ok((await w.view()).aligned, 'the grade moves together again'); assert.equal((await cookbookView(w.db, w.teacher, '8th'))!.consistent, true); assert.equal(gradeTracking(await w.track(), D(8))[0].aligned, true, 'the dashboard too, although one class keeps a review day of its own as history'); { const q = { id: w.quarterId, ...(await w.quarter()) }; await w.db.tx(x => editQuarterCalendar(x, w.teacher, { ...q, apply: false })) } await w.undo(s.changeId!); await w.undo(r.changeId!); assert.deepEqual(await w.raw(c), start)
+})
+run('a lesson that is missing in one class: the teacher adds it back or says it is not needed; undo is exact', async w => {
+  const { a, b } = w; for (const n of [7, 9]) await w.db.query('delete from pacing_entries where id = $1', [await w.own(a, n)]) // either class may lack it: the plan nearest to the curriculum stands for the grade
+  const start = await w.raw(a), v = await w.view(); assert.deepEqual(v.classes.map(c => c.differs), v.classes.map(c => c.id === a.id)); assert.deepEqual((await w.cls(a)).differences.map(d => [d.kind, d.label.split(':')[0]]), [['missing', 'Lesson 7'], ['missing', 'Lesson 9']])
+  const [x, y] = (await w.cls(a)).differences, ask = { op: 'align' as const, classroomId: a.id, answers: { [x.key]: 'teach' as const, [y.key]: 'leave-out' as const } }, p = await w.preview(ask), y0 = await w.own(b, 9); const r = await w.apply(ask, p.token)
+  assert.ok((await w.view()).aligned); const now = await w.raw(a), grade = await w.raw(b); assert.deepEqual(now.filter(e => e.status === 'planned').map(e => [e.item, e.d]), grade.filter(e => e.item !== grade.find(g => g.id === y0)?.item).map(e => [e.item, e.d]))
+  await w.undo(r.changeId!); const place = (es: typeof start) => es.map((e, i) => ({ ...e, position: i })); assert.deepEqual(place(await w.raw(a)), place(start), 'the same lessons in the same order; only the gap in the numbering is closed')
 })
 run('a class that fell behind is listed lesson by lesson when it follows the grade again', async w => {
   const { other: c, ref } = w, four = await w.own(c, 4); await w.op(c, { op: 'postpone', id: four }) // January 8: this class needs another day; lesson 4 is on the 11th for it
