@@ -27,12 +27,13 @@ async function ready(q: Queryable) { if (!(await cookbookReady(q))) throw new Ga
 /** The teacher's own active classes of one grade that have a pacing plan, with their entries (position order). */
 async function gradePlans(q: Queryable, user: SessionUser, grade: string) {
   const classes = (await staffClassrooms(q, user)).filter(c => c.campaign_grade === grade && (user.role !== 'admin' || c.teacher_id === user.id))
+  // One statement for all classes: a lesson move saved in this moment is seen for every class of the grade or for none.
+  const rows = await q.query(`select e.*, e.planned_date::text as planned_date, e.completed_on::text as completed_on, p.classroom_id::text as plan_class, p.quarter_id::text as plan_quarter, p.version as plan_version
+    from pacing_plans p left join pacing_entries e on e.classroom_id = p.classroom_id where p.classroom_id = any($1::uuid[]) order by e.position`, [classes.map(c => c.id)])
   const out: { id: string; name: string; quarterId: string; version: number; entries: Entry[] }[] = []
   for (const c of classes) {
-    const [p] = await q.query<{ quarter_id: string; version: number }>('select quarter_id::text, version from pacing_plans where classroom_id=$1', [c.id])
-    if (!p) continue
-    const rows = await q.query('select *, planned_date::text as planned_date, completed_on::text as completed_on from pacing_entries where classroom_id=$1 order by position', [c.id])
-    out.push({ id: String(c.id), name: String(c.name), quarterId: p.quarter_id, version: Number(p.version), entries: rows.map(toEntry) })
+    const own = rows.filter(r => r.plan_class === String(c.id))
+    if (own.length) out.push({ id: String(c.id), name: String(c.name), quarterId: own[0].plan_quarter, version: Number(own[0].plan_version), entries: own.filter(r => r.id).map(toEntry) })
   }
   return out
 }
