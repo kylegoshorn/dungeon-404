@@ -101,7 +101,7 @@ export async function pacingCalendar(q: Queryable, user: SessionUser, want: { gr
       classes: plans.map((p, k) => ({
         id: p.id, name: p.name, label: classLabel(p), version: p.version, off: p.ownOff, pace: pace(p.entries, original(p), p.ownDates, today),
         differs: !g.follows[k], sameLessons: g.same[k], differences: g.differences[k].map(d => { const i = g.rows.findIndex(r => r.key === d.key), n = i < 0 ? null : info.get(rows[i].id); return n?.number != null ? { ...d, label: `Lesson ${n.number}: ${n.title}` } : d }),
-        needs: classNeeds(g, plans, k, makeups, today).map(({ key, entryId: _e, makeup, ...n }) => ({ ...n, row: rowId.get(key)!, makeup: makeup ? { ...makeup, open: p.ownDates.includes(makeup.day) } : null })),
+        needs: classNeeds(g, plans, k, makeups, today).map(({ key, date, reason, instead, prepared, makeup }) => ({ date, reason, instead, prepared, row: rowId.get(key)!, makeup: makeup ? { ...makeup, open: p.ownDates.includes(makeup.day) } : null })),
       })),
       changes: changes.map(c => ({ ...c, undoable: editable && !c.undone })),
     },

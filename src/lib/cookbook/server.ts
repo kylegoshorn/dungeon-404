@@ -234,7 +234,6 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   if (apply) await holdSequence(q, user, grade)
   const plans = await gradePlans(q, user, grade)
   if (!plans.length) throw new GameError('Create pacing plans for this grade first.')
-  const ref = plans[0]
   const shared = sharedPlan(plans)
   if (!shared) throw new GameError('The class plans for this grade differ. Reconcile them in Pacing before reordering.')
   const tails = shared.lists.map(l => l.slice(shared.start)), tail = tails[0]
@@ -270,7 +269,7 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   const changed = perm.some((v, i) => v !== i)
   const digest = createHash('sha256').update(JSON.stringify([user.id, grade, scope, plans.map(p => [p.id, p.version]), tail.map(e => e.id), raw.order, master.map(m => [m.id, m.sequence, m.version])])).digest('hex')
   const preview = {
-    token: digest, changed, scope, classes: classes.map(({ order, days, ...c }) => c), sequence: sequenceChanges,
+    token: digest, changed, scope, classes: classes.map(c => ({ id: c.id, name: c.name, version: c.version, changes: c.changes, overflow: c.overflow })), sequence: sequenceChanges,
     moved: perm.filter((v, i) => v !== i).length,
   }
   if (!apply) return { ...preview, changeId: null as string | null }
