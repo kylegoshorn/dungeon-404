@@ -205,12 +205,8 @@ export async function clearQuarterVersion(q: Queryable, user: SessionUser, itemI
 
 // ---------------------------------------------------------------- sequencing (drag and drop, up/down, keyboard)
 
-/** Before a new order is decided and saved: this grade's sequence, then every class plan in the one order all schedule
- *  changes use. Locking the classes by period instead could deadlock with a calendar or pacing change of the same grade. */
-async function holdGrade(q: Queryable, user: SessionUser, grade: string) {
-  await q.query(`select pg_advisory_xact_lock(hashtextextended('cookbook-seq:' || $1 || ':' || $2, 0))`, [user.id, grade])
-  await lockClassSchedule(q, (await staffClassrooms(q, user)).filter(c => c.campaign_grade === grade).map(c => String(c.id)))
-}
+/** One change of a grade's order at a time (a reorder or its undo). Taken before any lesson or class. */
+const holdSequence = (q: Queryable, user: SessionUser, grade: string) => q.query(`select pg_advisory_xact_lock(hashtextextended('cookbook-seq:' || $1 || ':' || $2, 0))`, [user.id, grade])
 type ReorderInput = { grade: string; scope: ReorderScope; order: string[] }
 /**
  * `order` lists the reference class's upcoming entry ids (the movable part of the sequence) in the new order. Every
@@ -225,7 +221,7 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   if (!['quarter', 'permanent', 'both'].includes(scope)) throw new GameError('Choose where the new order applies')
   if (!Array.isArray(raw.order) || raw.order.length > 600 || raw.order.some(x => typeof x !== 'string')) throw new GameError('Invalid order')
   await assertGrade(q, user, grade)
-  if (apply) await holdGrade(q, user, grade)
+  if (apply) await holdSequence(q, user, grade)
   const plans = await gradePlans(q, user, grade)
   if (!plans.length) throw new GameError('Create pacing plans for this grade first.')
   const ref = plans[0]
@@ -257,8 +253,10 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   if (!apply) return { ...preview, changeId: null as string | null }
   if (token !== digest) throw new GameError('The plan changed since your preview. Preview again before saving.')
   if (!changed) throw new GameError('Nothing to change: the order is the same.')
-  for (const c of classes) await pacingOp(q, user, c.id, { op: 'reorder', order: c.order }, { apply: true, version: c.version })
+  // Lock order of Confirm All Lessons and every schedule change: lessons first, then the classes by class ID (not by period).
   if (scope !== 'quarter') for (const [i, id] of newMaster.entries()) await q.query('update curriculum_items set sequence=$2, updated_at=now() where id=$1 and owner_id=$3 and sequence<>$2', [id, i + 1, user.id])
+  await lockClassSchedule(q, classes.map(c => c.id))
+  for (const c of classes) await pacingOp(q, user, c.id, { op: 'reorder', order: c.order }, { apply: true, version: c.version })
   const before = { classes: Object.fromEntries(plans.map(p => [p.id, p.entries.slice(start).map(e => e.id)])), master: master.map(m => [m.id, m.sequence]) }
   const after = { classes: Object.fromEntries(classes.map(c => [c.id, c.order])), master: newMaster.map((id, i) => [id, i + 1]), moved: perm.filter((v, i) => v !== i) }
   const [row] = await q.query<{ id: string }>('insert into cookbook_sequence_changes(owner_id, grade, scope, before, after) values ($1,$2,$3,$4::jsonb,$5::jsonb) returning id::text',
@@ -282,7 +280,7 @@ export async function undoReorder(q: Queryable, user: SessionUser, changeId: str
     'select id::text, grade, scope, before, undone_at::text from cookbook_sequence_changes where id=$1 and owner_id=$2', [changeId, user.id])
   if (!ch) throw new GameError('Change not found')
   if (ch.undone_at) throw new GameError('That change was already undone.')
-  if (apply) await holdGrade(q, user, ch.grade)
+  if (apply) await holdSequence(q, user, ch.grade)
   const plans = await gradePlans(q, user, ch.grade)
   if (!plans.length && ch.scope !== 'permanent') throw new GameError('No class plans for this grade.')
   const ref = plans[0]
@@ -303,6 +301,8 @@ export async function undoReorder(q: Queryable, user: SessionUser, changeId: str
   const p = await planReorder(q, user, { grade: ch.grade, scope: 'quarter', order }, false)
   if (!apply) return p
   if (token !== p.token) throw new GameError('Preview the undo again.')
+  // Lessons before classes, as in reorder(): hold the lessons that are put back below.
+  if (ch.scope === 'both') await q.query('select 1 from curriculum_items where id=any($1::uuid[]) and owner_id=$2 order by sequence, id for no key update', [ch.before.master.map(m => m[0]), user.id])
   if (p.changed) await planReorder(q, user, { grade: ch.grade, scope: 'quarter', order }, true, p.token)
   if (ch.scope === 'both') for (const [id, seq] of ch.before.master) await q.query('update curriculum_items set sequence=$2, updated_at=now() where id=$1 and owner_id=$3', [id, seq, user.id])
   await q.query('update cookbook_sequence_changes set undone_at=now() where id=$1', [ch.id])

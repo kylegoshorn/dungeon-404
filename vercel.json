@@ -19,7 +19,9 @@
       "feature/final-classroom-rpg-experience": false,
       "feature/premium-art-and-collections": false,
       "feature/art-production-and-launch-polish": false,
-      "feature/academic-calendar-and-visual-pacing": false
+      "feature/january-cookbook-lock-correction": false,
+      "feature/academic-calendar-and-visual-pacing": false,
+      "feature/calendar-release-candidate": false
     }
   }
 }
