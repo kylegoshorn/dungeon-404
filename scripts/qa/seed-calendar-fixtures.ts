@@ -7,7 +7,7 @@ import { previewImport, applyImport } from '../../src/lib/curriculum/import.ts'
 import { createPlan } from '../../src/lib/curriculum/pacing.ts'
 import { buildFixtureWorkbook, QUARTER } from '../../tests/fixtures/pacing-workbook.ts'
 import type { SessionUser } from '../../src/lib/auth.ts'
-if (process.env.QA_FIXTURE_LOCAL !== '1' || process.env.DATABASE_URL || process.env.VERCEL || existsSync('.data')) throw Error('Fresh local database required')
+if (process.env.QA_FIXTURE_LOCAL !== '1' || process.env.DATABASE_URL || process.env.VERCEL || existsSync(process.env.LOCAL_PGLITE_DIR ?? '.data')) throw Error('Fresh local database required')
 const db = await openDb()
 try {
   await migrate(db); await ensureSeeded(db)

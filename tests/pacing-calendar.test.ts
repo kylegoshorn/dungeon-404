@@ -9,6 +9,10 @@ import type { SessionUser } from '../src/lib/auth.ts'
 import { changePacing, pacingCalendar, undoPacing } from '../src/lib/curriculum/pacing-calendar.ts'
 import { gradeDisplay } from '../src/lib/curriculum/grade-display.ts'
 import { pacingOp } from '../src/lib/curriculum/pacing.ts'
+import { openWindow, submit } from './helpers-bell.ts'
+import { attendanceAction } from '../src/lib/bell-work/attendance.ts'
+import { WORKBOOK_COLUMNS, createWeeklyExport } from '../src/lib/bell-work/weekly-export.ts'
+import { readXlsx } from '../src/lib/sheets/xlsx-read.ts'
 
 const D = (n: number, m = 1) => `2027-0${m}-${String(n).padStart(2, '0')}`
 const using = async (f: (w: World) => Promise<void>, at?: string) => { const w = await pacingWorld(at); try { await f(w) } finally { await w.close() } }
@@ -66,6 +70,31 @@ test('taught and prepared lessons are protected, and stay on their day when othe
   // Teach it again: the lesson keeps its day and its Bell Work; the new day has no Bell Work yet.
   await w.change({ op: 'repeat', id: today.id, to: D(8) }); const [copy] = await w.db.query("select item_id::text as i, bell_session_id, published_at from pacing_entries where origin='repeat' limit 1"); assert.equal(copy.bell_session_id, null); assert.equal(copy.published_at, null)
   assert.deepEqual(await w.db.query('select * from bell_sessions order by id'), sessions)
+}))
+
+test('student answers, punctuality, approved times, XP, snapshots and the weekly export stay the same through every pacing change', () => using(async w => {
+  await w.lock(); const { db, teacher } = w, [s] = await db.query<{ id: string }>('select id from bell_sessions where classroom_id=$1', [w.eight.find(x => x.period === '1')!.id]), item = (await w.raw(w.eight[0])).find(x => x.d === D(7))!.item
+  const [a, b, c] = (await db.query<{ i: string }>('select student_id as i from bell_roster where session_id=$1 order by student_id', [s.id])).map(r => r.i); assert.ok(c, 'three fictional students')
+  await openWindow(db, s.id); await submit(db, s.id, a, 'fictional first answer'); await openWindow(db, s.id, false); await submit(db, s.id, b, 'fictional late answer')
+  const soon = (m: number) => new Date(Math.floor(Date.now() / 1000) * 1000 + m * 60_000).toISOString(), [{ now }] = await db.query<{ now: number }>('select extract(epoch from now())::float8*1000 as now'), t = (m: number) => new Date(Date.parse(soon(m)) - Date.now() + now).toISOString()
+  await db.tx(q => attendanceAction(q, teacher, { sessionId: s.id, ids: [c], kind: 'timing', note: 'Fictional approved time', deadline: t(50), closesAt: t(80) }))
+  const tables = ['bell_sessions', 'bell_roster', 'bell_responses', 'bell_response_revisions', 'xp_events']
+  const history = async () => Object.fromEntries(await Promise.all(tables.map(async x => [x, (await db.query(`select to_jsonb(t) as r from ${x} t order by to_jsonb(t)::text`)).map(r => r.r)])))
+  const rows = async () => { // the export without its new random student references
+    const out = await db.tx(q => createWeeklyExport(q, teacher, { grade: '8th', monday: D(4) })), [h, ...r] = readXlsx(out.workbook).sheets.find(x => x.name === 'Bell Work Responses')!.rows.map(x => x.map(v => String(v?.value ?? '')))
+    assert.deepEqual(h, [...WORKBOOK_COLUMNS]); return r.map(x => x.slice(1).join('|')).sort() }
+  const before = await history(), exported = await rows(); assert.equal(before.bell_responses.length, 2); assert.ok(before.xp_events.length); assert.ok(exported.some(r => r.includes('fictional first answer')))
+
+  const l = async (d: number, m = 1) => (await w.on(D(d, m)))!.id
+  await w.change({ op: 'swap', id: await l(8), with: await l(11) }); await w.change({ op: 'insert', id: await l(12), to: D(14) }); await w.change({ op: 'delay', id: await l(13), to: D(14) })
+  await w.change({ op: 'repeat', id: await l(7), to: D(8) }); await w.change({ op: 'skip', id: await l(19), close: true }); await w.cal(D(15), 'non-instructional'); await w.cal(D(12), 'two-hour-delay')
+  const made = await w.change({ op: 'add', kind: 'makeup', to: D(20) }); await w.undo(made.changeId!); await w.change({ op: 'complete', id: await l(7), classes: w.eight.map(x => x.id), on: D(7) })
+  assert.deepEqual(await history(), before, 'nothing a student did or was promised has changed'); assert.deepEqual(await rows(), exported, 'the export of that week is the same')
+  const [link] = await db.query("select item_id::text as i from pacing_entries where bell_session_id=$1", [s.id]); assert.equal(link.i, item, 'the Bell Work still belongs to its lesson')
+
+  // A late improvement of an on-time answer stays on time and earns nothing more.
+  await submit(db, s.id, a, 'fictional improved answer', 1); const xp = (await db.query('select to_jsonb(t) as r from xp_events t order by to_jsonb(t)::text')).map(r => r.r); assert.deepEqual(xp, before.xp_events)
+  assert.ok((await rows()).some(r => r.includes('fictional improved answer') && r.includes('|on time|')))
 }))
 
 test('undo stops when a lesson was prepared, taught or moved since, and changes nothing', () => using(async w => {
