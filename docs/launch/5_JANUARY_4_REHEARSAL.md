@@ -33,7 +33,7 @@ Start it as on page 1, on your home Wi‑Fi. The yellow REHEARSAL bar can change
 [ ] The student places stat points and confirms
 [ ] Bell Work on time, then one late; both are labelled correctly
 [ ] Type half an answer, turn the iPad, switch Wi-Fi off and on: the answer is still there
-[ ] Lock in the day, then Today's schedule > Two-hour delay > Apply today: the message names the classes. Set it back to Automatic
+[ ] Lock in the day, then Command Center > Today's schedule > Two-hour delay > Apply today: the message names the classes. Set it back to Automatic
 [ ] Switch classes in Teach Live right after awarding XP: the XP stays with the right student
 [ ] Excuse a student and undo it
 [ ] One Live Checkpoint with two devices

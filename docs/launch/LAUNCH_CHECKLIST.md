@@ -1,8 +1,9 @@
 # Dungeon 404: the one launch checklist
 
-Launch Package Version 4, December 29, 2026. All times are Indianapolis time. Work from top to bottom. The page number tells you where the exact steps are.
+Launch Package Version 4, December 29, 2026. All times are Indianapolis time. Work from top to bottom. "Page 4" means the page with that title.
 
 **Version to release:** `e614036bc4b8281ca91621ba7288e48c8c59d66d`
+
 **Approved by the independent engineering review: yes. Allowed to go live: not yet.** Only Kyle's written approvals in part 4 allow that.
 
 ## 1. Already done

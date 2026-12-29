@@ -29,13 +29,13 @@ Start at the top. Teaching goes on with paper whenever a step takes longer than 
 ```text
 [ ] Question on the board; first name, last initial, period and answer on a slip
 [ ] Write "late" on slips handed in after the on-time minute
-[ ] When the site is back: Teach Live > **Bell Work** mode > choose those students > excuse
-[ ] XP for paper, if you want: Teach Live > **Award XP**
+[ ] When the site is back: Teach Live > Bell Work mode > choose those students > excuse
+[ ] XP for paper, if you want: Teach Live > Award XP
 [ ] Keep the slips with that week's export. Paper answers are not in the Excel file
 ```
 
 ## A two-hour delay or snow day
-- **Delay:** Morning Setup > **Today's schedule** > **Two-hour delay** > **Apply today**. This works even after you locked in the day: Bell Work that has not opened yet moves to the delay times, and the message names the classes. Do it before 9:00.
+- **Delay:** Command Center > **Today's schedule** > **Two-hour delay** > **Apply today**. This works even after you locked in the day: Bell Work that has not opened yet moves to the delay times, and the message names the classes. Do it before 9:00.
 - A student with their own approved time keeps it. If the message says **"cannot submit"**, open the **Bell Work** page and approve a new time for that student. If it says **"can still submit"**, the answer would count as late; approve a new time if you do not want that.
 - If it says "Bell Work opened while saving. Nothing changed", press **Apply today** again.
 - Bell Work that already opened keeps its times. Then excuse the students, or use paper.

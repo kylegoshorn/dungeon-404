@@ -19,6 +19,8 @@ December 29, 2026. **Replaces Version 3 and every earlier launch page.**
 | [9 Release runbook](9_PRODUCTION_PREPARATION.md) | The release, step by step |
 | [10 Written approvals](10_WRITTEN_APPROVALS.md) | Kyle fills this in |
 
+Copy Terminal commands from `ALL_PAGES.html` or from these pages on GitHub, not from the PDF: a PDF can break a long line.
+
 ## Which version?
 | | Commit |
 |---|---|
