@@ -1,6 +1,6 @@
 import {previewKey} from '../cfu/projector-preview.ts'
 
-export type ProjectorChoice={kind:'lesson'|'timer'|'east-time'|'music';grade?:string;team?:string;scale:number}
+export type ProjectorChoice={kind:'lesson'|'timer'|'east-time'|'music';grade?:string;/** One class of the grade, when it has its own lesson today. */classroomId?:string;team?:string;scale:number}
 export const PROJECTOR_CHOICE_EVENT='d404-projector-choice'
 export const eastTimeTeamKey=(storageKey:string)=>storageKey+':east-time-team'
 const validTeam=(value:unknown):value is string=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(value)
@@ -37,8 +37,9 @@ export function sharedProjectorSource({cfu,periods,timer,choice,grades,fixedGrad
  if(cfu&&periods.includes(cfu))return '/display/checkpoint?c='+encodeURIComponent(cfu)+'&clean=1'
  if(timer)return '/display/timer?clean=1&room=1'
  if(fixedGrade&&grades.includes(fixedGrade))return '/display/lesson?clean=1&grade='+encodeURIComponent(fixedGrade)+'&scale='+fixedScale
- const v=choice&&typeof choice==='object'?choice as {kind?:string;grade?:string;team?:unknown;scale?:number}:null
+ const v=choice&&typeof choice==='object'?choice as {kind?:string;grade?:string;classroomId?:unknown;team?:unknown;scale?:number}:null
  const scale=typeof v?.scale==='number'&&[.85,1,1.15,1.3,1.5].includes(v.scale)?v.scale:1
+ if(v?.kind==='lesson'&&typeof v.classroomId==='string'&&periods.includes(v.classroomId))return '/display/lesson?clean=1&c='+encodeURIComponent(v.classroomId)+'&scale='+scale
  if(v?.kind==='lesson'&&v.grade&&grades.includes(v.grade))return '/display/lesson?clean=1&grade='+encodeURIComponent(v.grade)+'&scale='+scale
  if(v?.kind==='east-time')return '/display/east-time?clean=1'+(validTeam(v.team)?'&team='+encodeURIComponent(v.team):'')
  if(v?.kind==='music')return '/display/music'

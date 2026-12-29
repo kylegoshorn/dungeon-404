@@ -3,6 +3,7 @@
 // listed and confirmed), and Responses summarizes each period. Pacing stays per class: Today's Lesson and attendance
 // open one class period. The school-day control (delay / no school) applies to every authorized class at once.
 import Link from 'next/link'
+import { dayLessons } from '@/lib/curriculum/day-plan'
 import { requireStaff } from '@/lib/auth'
 import { getDb, type Queryable } from '@/lib/db'
 import { staffClassrooms, teacherScope } from '@/lib/teacher-data'
@@ -87,8 +88,8 @@ async function Customize({ db, user, targets, sixth, today, scopeText }: { db: Q
     const config = bells ? await classSchedule(db, { id: t.id, name: t.name, campaign_grade: t.grade, period: t.period }) : null
     classes.push({ id: t.id, label: periodLabel(t), version: d?.version ?? 0, current: quickOf(d?.draft), bell: config ? bellPreview(config, today, await holidays(db, t.grade)) : null, sessionOpen: Boolean(s) })
     if (pacing) {
-      const [e] = await db.query(`select e.label, t.* from pacing_entries e join curriculum_items i on i.id=e.item_id join lesson_templates t on t.id=i.template_id
-        where e.classroom_id=$1 and e.planned_date=$2 and e.status <> 'skipped' and e.kind <> 'flex' order by e.position limit 1`, [t.id, today])
+      const own = (await dayLessons(db, [t.id], today)).find(l => l.kind !== 'flex')
+      const [e] = own ? await db.query(`select e.label, t.* from pacing_entries e join curriculum_items i on i.id=e.item_id join lesson_templates t on t.id=i.template_id where e.id=$1`, [own.entryId]) : []
       const fields = e ? quickOf(rowLesson(e)) : null
       if (fields) planned.push({ classId: t.id, label: periodLabel(t), title: fields.title, fields })
     }
@@ -137,8 +138,8 @@ async function GradeToday({ db, targets, today }: { db: Queryable; targets: Scop
   const pacing = await curriculumReady(db)
   const rows = await Promise.all(targets.map(async t => {
     const [d] = await db.query('select published_at, draft from classroom_lessons where classroom_id=$1', [t.id])
-    const [e] = pacing ? await db.query("select label, status from pacing_entries where classroom_id=$1 and planned_date=$2 and status <> 'skipped' order by position limit 1", [t.id, today]) : []
-    return { t, shown: d?.published_at ? String(d.draft?.title ?? 'Published lesson') : null, planned: e ? String(e.label) : null }
+    const [e] = pacing ? await dayLessons(db, [t.id], today) : []
+    return { t, shown: d?.published_at ? String(d.draft?.title ?? 'Published lesson') : null, planned: e ? e.label + (e.makeupId ? ' (makeup for this class)' : '') : null }
   }))
   return <section className="panel stack" aria-label="Today by class period">
     <p className="small muted">{fmt(today)} · each class period keeps its own pacing, so lessons are published one period at a time.</p>

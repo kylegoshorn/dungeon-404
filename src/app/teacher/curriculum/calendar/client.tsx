@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { monthGrid } from '@/lib/calendar/academic-model'
 import type { Board } from '@/lib/curriculum/pacing-calendar'
 import { dayText, longDay, MONTHS, WEEKDAYS } from '../../calendar/dates'
-import { paceText } from '@/lib/curriculum/pace-model'
 import { KIND, lessonName, tone, TONE, type Row } from './rows'
 import { LessonPanel, Preview, TargetPanel } from './panel'
 import { Summary } from './summary'
@@ -29,7 +28,7 @@ export function PacingCalendar({ board, grade, quarter, today }: { board: Board;
   const live = board.rows.filter(r => r.status !== 'skipped'), rowOf = (id?: string | null) => board.rows.find(r => r.id === id), on = (d: string) => live.filter(r => r.date === d), total = board.classes.length
   const editable = board.editable && board.aligned, mover = rowOf(moving), selected = rowOf(picked.row), undated = live.filter(r => !r.date), lessonsLeft = undated.filter(r => !['flex', 'makeup', 'review'].includes(r.kind)).length, skipped = board.rows.filter(r => r.status === 'skipped')
   const moved = new Map((change.plan?.data.changes ?? []).map(c => [c.after, c.label])), leaving = new Set((change.plan?.data.changes ?? []).map(c => c.before))
-  const makeups = board.classes.flatMap(c => c.needs.filter(n => n.makeup).map(n => ({ day: n.makeup!.day, text: `${c.label} makeup`, row: n.row, label: c.label })))
+  const makeups = board.makeups.flatMap(m => { const c = board.classes.find(x => x.id === m.classroomId); return c && m.row ? [{ day: m.day, text: `${c.label} makeup${m.prepared ? ' ✓' : ''}`, row: m.row, label: c.label }] : [] })
 
   const showPanel = () => { if (window.matchMedia('(max-width: 1000px)').matches) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start', behavior: 'instant' })) }
   const stop = () => { setMoving(null); setTarget(null); setOver(null); setDrag(false); change.clear() }
@@ -75,11 +74,13 @@ export function PacingCalendar({ board, grade, quarter, today }: { board: Board;
   }
   const weeks = view === 'month' ? monthGrid(ym.y, ym.m).map(w => w.slice(1, 6)).filter(w => w.some(d => d && d >= quarter.start && d <= quarter.end)) : weeksOf(quarter.start, quarter.end)
   const step = (n: number) => { const x = new Date(Date.UTC(ym.y, ym.m - 1 + n, 1)); setYm({ y: x.getUTCFullYear(), m: x.getUTCMonth() + 1 }) }, mk = `${ym.y}-${String(ym.m).padStart(2, '0')}`
-  const behind = board.classes.filter(c => c.needs.length || c.differs)
+  const behind = board.classes.filter(c => c.needs.length || c.differs), names = (ids: string[]) => ids.map(id => rowOf(id)!)
 
   return <>
     <Summary board={board} undated={lessonsLeft} quarterStart={quarter.start} today={today} />
     {change.msg && <p className={`notice ${change.msg.err ? 'err' : 'ok'} pp-msg`} role={change.msg.err ? 'alert' : 'status'}><span>{change.msg.t}</span>{change.msg.undo && <button type="button" className="btn ghost" disabled={change.busy} onClick={() => change.undo(change.msg!.undo!)}>Undo</button>}</p>}
+    {board.unmarked.length > 0 && <section className="panel pp-classes" aria-label="Lessons nobody has marked"><h2>Not marked taught</h2><p className="muted">{board.unmarked.length === 1 ? 'Its day has' : 'Their days have'} passed. Mark {board.unmarked.length === 1 ? 'it' : 'each one'} taught, move it or skip it. Nothing is completed or skipped on its own.</p>
+      <div className="pp-actions">{names(board.unmarked).map(r => <button key={r.id} type="button" className="btn ghost" onClick={() => pick({ row: r.id })}>{lessonName(r)}{r.date ? `, ${dayText(r.date)}` : ''}</button>)}</div></section>}
     {behind.length > 0 && <Classes open={attention} setOpen={k => { if (k) { setPicked({}); stop() } setAttention(k) }} board={board} change={change} editable={board.editable} today={today} onPick={id => pick({ row: id })} />}
     <div className="pp-main">
       <section className="panel" aria-label="Lesson calendar">
@@ -95,7 +96,7 @@ export function PacingCalendar({ board, grade, quarter, today }: { board: Board;
         {mover && target ? <TargetPanel key={mover.id + target} row={mover} day={target} board={board} today={today} change={change} onCancel={stop} onDone={() => { setMoving(null); setTarget(null); if (view === 'month') goto(target) }} />
           : selected ? <LessonPanel key={selected.id} row={selected} board={board} today={today} change={change} onMove={() => startMove(selected.id)} onTarget={d => { aim(d); setMoving(selected.id); setPicked({ row: selected.id }) }} onDone={() => undefined} />
             : picked.day ? <OpenDay day={picked.day} change={change} onDone={() => setPicked({})} />
-              : <><h2>Choose a lesson</h2><p className="muted">{editable ? 'Select a lesson to move it, mark it taught or teach it again. With a mouse you can also drag it to another day.' : 'Select a lesson to see its details.'}</p></>}
+              : <><h2>Choose a lesson</h2><p className="muted">{editable ? 'Select a lesson to move it, mark it taught or teach it again to the whole grade. With a mouse you can also drag it to another day.' : 'Select a lesson to see its details.'}</p></>}
       </aside>
     </div>
     {(board.changes.length > 0 || skipped.length > 0) && <section className="panel pp-log">
@@ -111,18 +112,46 @@ function OpenDay({ day, change, onDone }: { day: string; change: ReturnType<type
     <Preview change={change} onSaved={onDone} onCancel={change.clear} /></>
 }
 
-/** Classes that missed a lesson the others had, or follow their own dates. Nothing moves them along on its own. */
+type ClassRow = Board['classes'][number]
+type Needed = ClassRow['needs'][number]
+/** Why this class still needs the lesson, in the words of a teacher. */
+function reasonText(c: ClassRow, n: Needed) {
+  const day = n.date ? dayText(n.date) : ''
+  return n.reason === 'off' ? `${c.label} is off on ${day}.` : n.reason === 'makeup-took-its-day' ? `On ${day} it has the makeup of ${n.instead} instead.` : n.reason === 'other-lesson-prepared' ? `On ${day} it had ${n.instead} instead.`
+    : n.reason === 'not-prepared' ? `It was not prepared for this class${day ? ` on ${day}` : ''}.` : n.reason === 'makeup' ? '' : `It was taught to the other classes${day ? `, planned for ${day}` : ''}.`
+}
+function makeupText(n: Needed, today: string) {
+  const m = n.makeup!, day = dayText(m.day)
+  return !m.open ? `Its makeup day, ${day}, is off now.` : m.day < today ? `Its makeup was ${m.prepared ? 'prepared' : 'planned'} for ${day}. Mark it taught or choose a new day.` : m.prepared ? `Its makeup is prepared for ${day}.` : `Makeup planned for ${day}.`
+}
+
+/** Classes that missed a lesson the others had, or follow their own plan. Nothing moves them along on its own. */
 function Classes({ open, setOpen, board, change, editable, today, onPick }: { open: string | null; setOpen: (k: string | null) => void; board: Board; change: ReturnType<typeof usePacingChange>; editable: boolean; today: string; onPick: (id: string) => void }) {
-  const [day, setDay] = useState('')
+  const [day, setDay] = useState(''), close = () => { setOpen(null); change.clear() }
   return <section className="panel pp-classes" aria-label="Classes that need attention"><h2>Classes that need attention</h2><ul>
     {board.classes.flatMap(c => [
-      ...(c.differs ? [<li key={c.id}><div><strong>{c.label}</strong> has its own lesson {c.sameLessons ? 'dates' : 'plan'}. The grade cannot be moved together until it matches. {!c.sameLessons && <Link href={`/teacher/pacing?c=${c.id}`}>Open Class Pacing</Link>}</div>
-        {c.sameLessons && editable && <button type="button" className="btn ghost" onClick={() => { setOpen('a' + c.id); change.preview({ op: 'align', classroomId: c.id }) }}>Use the grade’s dates</button>}{open === 'a' + c.id && <Preview change={change} onSaved={() => setOpen(null)} onCancel={() => { setOpen(null); change.clear() }} />}</li>] : []),
-      ...c.needs.map(n => { const r = board.rows.find(x => x.id === n.row)!, k = c.id + n.row, days = board.dates.filter(d => d >= today && !c.off.includes(d)), ask = (d: string) => { setDay(d); change.clear(); if (d) change.preview({ op: 'class-makeup', id: n.row, classroomId: c.id, to: d }) }
-        return <li key={k}><div><strong>{c.label}</strong> still needs <button type="button" className="pp-linkish" onClick={() => onPick(n.row)}>{lessonName(r)}</button>{n.date ? ` from ${dayText(n.date)}` : ''}. {n.makeup ? <span className={n.makeup.open && n.makeup.day >= today ? 'muted' : 'pp-warn'}>{!n.makeup.open ? `Its makeup day, ${dayText(n.makeup.day)}, is off now.` : n.makeup.day < today ? `Its makeup was planned for ${dayText(n.makeup.day)}. Mark it taught or choose a new day.` : `Makeup planned for ${dayText(n.makeup.day)}.`}</span> : null} <span className="muted">Class pace: {paceText(c.pace).toLowerCase()}.</span></div>
-          {editable && <div className="row"><button type="button" className="btn ghost" aria-expanded={open === k} onClick={() => { if (open === k) { setOpen(null); change.clear() } else { setOpen(k); ask(n.makeup?.open && n.makeup.day >= today ? '' : days.find(d => d > today) ?? '') } }}>{n.makeup ? 'Change makeup day' : 'Plan a makeup'}</button>
-            <button type="button" className="btn ghost" onClick={() => { setOpen('t' + k); change.preview({ op: 'complete', id: n.row, classes: [c.id], on: n.makeup && n.makeup.day <= today ? n.makeup.day : today }) }}>Mark taught</button></div>}
-          {open === k && <label className="pp-field">Makeup day for {c.label}<input type="date" value={day} min={today} max={board.dates.at(-1)} onChange={e => ask(e.target.value)} /></label>}
-          {(open === k || open === 't' + k) && <Preview change={change} onSaved={() => setOpen(null)} onCancel={() => { setOpen(null); change.clear() }} />}</li> })])}
+      ...(c.differs ? [<li key={c.id}><div><strong>{c.label}</strong> has its own lesson {c.sameLessons ? 'dates' : 'plan'}. The grade cannot be moved together until it matches.{!c.sameLessons && ` ${c.differences.length} ${c.differences.length === 1 ? 'lesson differs' : 'lessons differ'}; you decide each one.`} <Link href={`/teacher/pacing?c=${c.id}`}>Open Class Pacing</Link></div>
+        {editable && <button type="button" className="btn ghost" aria-expanded={open === 'a' + c.id} onClick={() => { if (open === 'a' + c.id) return close(); setOpen('a' + c.id); change.preview({ op: 'align', classroomId: c.id, answers: {} }) }}>{c.sameLessons ? 'Use the grade’s dates' : 'Match the grade’s plan'}</button>}
+        {open === 'a' + c.id && <Align c={c} change={change} onDone={() => setOpen(null)} onCancel={close} />}</li>] : []),
+      ...c.needs.map(n => { const r = board.rows.find(x => x.id === n.row)!, k = c.id + n.row, taken = new Set(board.makeups.filter(m => m.classroomId === c.id && m.row !== n.row).map(m => m.day)), days = board.dates.filter(d => d >= today && !c.off.includes(d) && !taken.has(d)), ask = (d: string) => { setDay(d); change.clear(); if (d) change.preview({ op: 'class-makeup', id: n.row, classroomId: c.id, to: d }) }, ahead = Boolean(n.makeup?.open && n.makeup.day >= today)
+        return <li key={k}><div><strong>{c.label}</strong> still needs <button type="button" className="pp-linkish" onClick={() => onPick(n.row)}>{lessonName(r)}</button>. {reasonText(c, n)} {n.makeup ? <span className={ahead ? 'pp-good' : 'pp-warn'}>{makeupText(n, today)}</span> : <span className="pp-warn">No makeup is planned.</span>}</div>
+          {editable && <div className="row wrap">{!(n.makeup?.prepared && ahead) && <button type="button" className="btn ghost" aria-expanded={open === k} onClick={() => { if (open === k) return close(); setOpen(k); ask(ahead ? '' : days.find(d => d > today) ?? '') }}>{n.makeup ? 'Change makeup day' : 'Plan a makeup'}</button>}
+            {ahead && !n.makeup!.prepared && <button type="button" className="btn ghost" onClick={() => { setOpen('t' + k); change.preview({ op: 'class-makeup', id: n.row, classroomId: c.id, to: null }) }}>Remove makeup</button>}
+            <button type="button" className="btn ghost" onClick={() => { setOpen('t' + k); change.preview({ op: 'complete', id: n.row, classes: [c.id], on: n.makeup && n.makeup.day <= today ? n.makeup.day : today }) }}>Mark taught</button>
+            {!n.prepared && <button type="button" className="btn ghost" onClick={() => { setOpen('t' + k); change.preview({ op: 'class-skip', id: n.row, classroomId: c.id }) }}>Not needed</button>}</div>}
+          {open === k && <label className="pp-field">Makeup day, only for {c.label}<input type="date" value={day} min={today} max={board.dates.at(-1)} onChange={e => ask(e.target.value)} /></label>}
+          {(open === k || open === 't' + k) && <Preview change={change} onSaved={() => setOpen(null)} onCancel={close} />}</li> })])}
   </ul></section>
+}
+
+/** A class follows the grade again. Lessons that differ are decided one by one; nothing can be saved before every one has an answer. */
+function Align({ c, change, onDone, onCancel }: { c: ClassRow; change: ReturnType<typeof usePacingChange>; onDone: () => void; onCancel: () => void }) {
+  const [answers, setAnswers] = useState<Record<string, 'teach' | 'leave-out'>>({}), decide = (key: string, a: 'teach' | 'leave-out') => { const next = { ...answers, [key]: a }; setAnswers(next); if (c.differences.every(d => next[d.key])) change.preview({ op: 'align', classroomId: c.id, answers: next }) }
+  const left = c.differences.filter(d => !answers[d.key]).length
+  return <div className="pp-align">
+    {c.differences.length > 0 && <ul>{c.differences.map(d => <li key={d.key}><div><strong>{d.label}</strong>{d.date ? `, ${dayText(d.date)}` : ''}<br /><span className="muted">{d.kind === 'missing' ? `The grade has this lesson. ${c.label}’s plan does not.` : d.kind === 'extra' ? `Only ${c.label} has this day in its plan. The record stays.` : `${c.label} has a different kind of day here.`}</span></div>
+      <div className="pp-seg" role="group" aria-label={`Decision for ${d.label}`}>{d.kind !== 'extra' && <button type="button" aria-pressed={answers[d.key] === 'teach'} onClick={() => decide(d.key, 'teach')}>{d.kind === 'missing' ? `Add it for ${c.label}` : 'Use the grade’s'}</button>}
+        <button type="button" aria-pressed={answers[d.key] === 'leave-out'} onClick={() => decide(d.key, 'leave-out')}>{d.kind === 'extra' ? 'Leave it out' : `${c.label} does not need it`}</button></div></li>)}</ul>}
+    {left > 0 ? <div className="row"><span className="muted" role="status">{left} {left === 1 ? 'decision' : 'decisions'} left</span><button type="button" className="btn ghost" onClick={onCancel}>Cancel</button></div> : <Preview change={change} onSaved={onDone} onCancel={onCancel} />}
+  </div>
 }

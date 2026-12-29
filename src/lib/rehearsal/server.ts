@@ -4,6 +4,7 @@
 // classroom check (a teacher can only rehearse their own classes); nothing here bypasses enrollment or authentication.
 import type { Db, Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
+import { dayLessons } from '../curriculum/day-plan.ts'
 import { assertClassroom } from '../access.ts'
 import { staffOnly } from '../curriculum/import.ts'
 import { GameError } from '../game/engine.ts'
@@ -38,9 +39,10 @@ async function build(q: Queryable, user: SessionUser, classroomId: string, date:
   const instructional = cal ? cal.dates.includes(date) : null
   const dayNumber = cal && instructional ? cal.dates.indexOf(date) + 1 : null
 
-  const [entry] = await q.query<{ item_id: string | null; label: string; status: string; curriculum_key: string | null; content: EditableContent | null }>(`select e.item_id::text, e.label, e.status,
-      i.curriculum_key, i.content from pacing_entries e left join curriculum_items i on i.id = e.item_id
-      where e.classroom_id = $1 and e.planned_date = $2 and e.status <> 'skipped' order by e.position limit 1`, [classroomId, date])
+  // A class with its own makeup on this day is taught that lesson, as in Morning Setup.
+  const [today] = await dayLessons(q, [classroomId], date)
+  const [entry] = today ? await q.query<{ item_id: string | null; label: string; status: string; curriculum_key: string | null; content: EditableContent | null }>(`select e.item_id::text, e.label, e.status,
+      i.curriculum_key, i.content from pacing_entries e left join curriculum_items i on i.id = e.item_id where e.id = $1`, [today.entryId]) : []
   let lesson: null | { label: string; key: string | null; source: 'current quarter' | 'curriculum'; fields: ReturnType<typeof fieldsOf> | null } = null
   let cfu: { lesson: string; questions: { order: number; kind: string; prompt: string }[] }[] = []
   if (entry) {

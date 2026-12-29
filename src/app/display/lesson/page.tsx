@@ -83,7 +83,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const timers = !clean && (await timerReady(db)) ? await db.query("select classroom_id from mission_timers where classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) and state<>'idle'", [JSON.stringify(ids)]) : []
   if (clean) {
     // Present only today's saved lesson; never silently preview a different workbook day.
-    const chosen = bell?.classroom_id ?? scope.find(c => g?.classes.some(p => p.id === String(c.id) && p.publishedToday))?.id ?? scope[0]?.id
+    // Between classes the grade's lesson stands on the screen, not the makeup of one class.
+    const ready = g?.classes.filter(p => p.publishedToday && scope.some(c => String(c.id) === p.id)) ?? []
+    const chosen = bell?.classroom_id ?? (ready.find(p => !p.makeup && !p.apart) ?? ready[0])?.id ?? scope[0]?.id
     const [saved] = chosen ? await db.query("select published from classroom_lessons where classroom_id=$1 and published_at >= ($2::date::timestamp at time zone 'America/Indiana/Indianapolis')",[chosen,today]) : []
     const frozen = bell ?? sessions.find(s => String(s.classroom_id) === String(chosen)) ?? sessions[0]
     const parsed = frozen ? lessonInput.safeParse(frozen.snapshot) : null
@@ -103,7 +105,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     period={g?.period?.id ?? null} wholeHref={`/display/lesson?grade=${grade}&p=all${g?.selected ? '&day=' + encodeURIComponent(g.selected) : ''}`}
     periods={(g?.classes ?? gradeClasses.map(c => ({ id: String(c.id), label: c.period ? `Period ${c.period}` : String(c.name), plannedKey: null, plannedLabel: null }))).map(c => ({
       id: c.id, label: c.label, href: `/display/lesson?c=${c.id}`,
-      note: c.plannedKey && g?.selected && c.plannedKey !== g.selected ? ` · today’s plan: ${c.plannedLabel}` : c.plannedLabel ? ' · on pace' : '' }))} />
+      note: 'makeup' in c && c.makeup ? ` · own makeup today: ${c.plannedLabel}` : c.plannedKey && g?.selected && c.plannedKey !== g.selected ? ` · today’s plan: ${c.plannedLabel}` : c.plannedLabel ? ' · on pace' : '' }))} />
   const foot = <footer className="lp-foot"><span className="gd-links"><Link href={'/display?c=' + (scope[0]?.id ?? '')}>Dungeon display</Link><Link href={'/display/checkpoint?c=' + (scope[0]?.id ?? '')}>CFU projector</Link><Link href={'/display/timer?c=' + (scope[0]?.id ?? '')}>Mission Timer</Link></span><ProjectorOptions /></footer>
 
   if (!lesson) return <main className="lesson-projector lp gd"><AutoRefresh seconds={8} />{!clean && nav}

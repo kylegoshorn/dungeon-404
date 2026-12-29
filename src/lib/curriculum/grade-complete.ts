@@ -27,7 +27,7 @@ export async function completeGradeDay(q: Queryable, user: SessionUser, raw: unk
   const grade = ids.filter(id => !off.has(id) && !lessons.some(l => l.classroomId === id && l.makeupId)).map(id => JSON.stringify(lessons.filter(l => l.classroomId === id).map(l => l.itemId ?? l.label)))
   if (new Set(grade).size > 1) throw Error('The classes have different lessons on this day. Mark each class on the Curriculum Pacing Calendar.')
   const due = lessons.filter(l => !off.has(l.classroomId) && l.status === 'planned')
-  if (!due.length) throw Error(lessons.some(l => l.status === 'planned') ? 'The remaining class was off that day. Plan its makeup on the Curriculum Pacing Calendar.' : 'Every class is already marked for this day.')
+  if (!due.length) throw Error(lessons.some(l => l.status === 'planned') ? 'The remaining class was off that day. Plan its makeup on the Curriculum Pacing Calendar.' : 'Every class is already marked for this day. A class that was off or had a makeup still needs the lesson: plan it on the Curriculum Pacing Calendar.')
   const version = new Map(p.versions.map(v => [v.id, v.version]))
   for (const l of due) version.set(l.classroomId, (await pacingOp(q, user, l.classroomId, { op: 'complete', id: l.entryId, on: p.date }, { apply: true, version: version.get(l.classroomId) })).version)
   return { grade: p.grade, marked: due.map(l => ({ classroomId: l.classroomId, lesson: l.label, makeup: Boolean(l.makeupId) })) }

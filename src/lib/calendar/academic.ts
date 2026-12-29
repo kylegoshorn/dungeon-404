@@ -9,6 +9,7 @@
 // closed class keeps the grade's shared dates and is reported as still needing the lesson. Automatic removes the setting and
 // whatever else changed the day (Bell Work page, quarter days off), so the weekly schedule applies again.
 // Past dates are history and never change. Today comes from the school timezone (America/Indiana/Indianapolis).
+import { makeupsReady } from '../curriculum/day-plan.ts'
 import { createHash } from 'node:crypto'
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
@@ -224,6 +225,10 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
      from bell_sessions s join classrooms c on c.id = s.classroom_id where s.classroom_id = any($1::uuid[]) and s.instructional_date = any($2::date[]) order by s.instructional_date, c.name`,
     [classes.map(c => c.id), changedDays]) : []
   const bellWork = prepared.filter(p => !closes(classes.find(c => c.id === p.id)!, p.day) && bell.some(b => b.day === p.day && b.classes.some(c => c.id === p.id && c.apply))).map(p => ({ day: p.day, name: p.name, opened: p.opened }))
+  // A makeup of one class that was planned for a day that becomes Off: it stays on the list of what the class needs and gets a new day there.
+  if (await makeupsReady(q)) for (const m of await q.query<{ c: string; name: string; day: string; label: string }>(`select c.id::text as c, c.name, m.planned_for::text as day, e.label from pacing_class_makeups m join classrooms c on c.id = m.classroom_id join pacing_entries e on e.id = m.entry_id
+      where m.classroom_id = any($1::uuid[]) and m.planned_for = any($2::date[]) and m.removed_at is null and e.status = 'planned' order by m.planned_for, c.name`, [classes.map(c => c.id), changedDays]))
+    if (closes(classes.find(c => c.id === m.c)!, m.day)) warnings.push(`${m.name}: its makeup of “${m.label}” on ${m.day} loses its day. Choose a new day on the Curriculum Pacing Calendar.`)
   const takenBack = work.map(w => ({ day: w.day, name: w.name, lesson: w.lesson, approved: w.approved, sessionId: w.sessionId }))
   // Work kept from an earlier closure of a day that opens again: it returns when the same lesson is planned there.
   const returning = (await keptWork(q, classes, touched, id => newDate.get(id))).filter(k => { const c = classes.find(c => c.id === k.classroomId)!; return inScope(k.day, c) && !closes(c, k.day) })

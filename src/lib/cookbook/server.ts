@@ -10,7 +10,7 @@ import { lockClassSchedule } from '../bell-work/roster.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { pacingOp, planDates, toEntry } from '../curriculum/pacing.ts'
-import { frozen, movableFrom, type Entry } from '../curriculum/pacing-model.ts'
+import { frozen, movableFrom, previewOp, type Entry } from '../curriculum/pacing-model.ts'
 import { applyEdit, fieldsOf, type EditableContent } from '../curriculum/lesson-edit-model.ts'
 import { lessonFieldsInput, saveLessonPermanently, saveToday, type Target } from '../curriculum/grade-display.ts'
 import { cleanNotes, masterOrderFor, sequenceCsv, weekOf, worldOfWeek, type LessonNotes, type ReorderScope } from './model.ts'
@@ -37,7 +37,10 @@ async function gradePlans(q: Queryable, user: SessionUser, grade: string) {
   }
   return out
 }
-const signature = (entries: Entry[]) => JSON.stringify(entries.map(e => [e.itemId, e.kind, e.origin, e.label, e.status === 'skipped']))
+/** The same lessons in the same order. What one class already did (taught, excused, its own makeup) is its history and does not split the grade. */
+const signature = (entries: Entry[]) => JSON.stringify(entries.map(e => [e.itemId, e.kind, e.origin, e.label]))
+/** The first lesson that is still open to a new order in every class. */
+const openFrom = (plans: { entries: Entry[] }[]) => Math.max(0, ...plans.map(p => movableFrom(p.entries)))
 
 async function masterItems(q: Queryable, ownerId: string, grade: string) {
   return q.query<{ id: string; key: string; sequence: number; kind: string; title: string; version: number; world: string; content: Record<string, unknown> }>(
@@ -62,7 +65,7 @@ export async function cookbookView(q: Queryable, user: SessionUser, grade: strin
     `select curriculum_key as key, notes, version, updated_at::text from cookbook_notes where owner_id=$1 and grade=$2`, [user.id, grade])
   const noteMap = Object.fromEntries(notes.map(n => [n.key, { notes: n.notes, version: n.version, updatedAt: n.updated_at }]))
   const overrides = ref ? new Set((await q.query<{ item_id: string }>('select item_id::text from cookbook_quarter_lessons where quarter_id=$1', [ref.quarterId])).map(r => r.item_id)) : new Set<string>()
-  const movable = ref ? movableFrom(ref.entries) : 0
+  const movable = openFrom(plans)
   const sequence = (ref?.entries ?? []).map((e, i) => {
     const it = e.itemId ? byItem.get(e.itemId) : undefined
     const week = weekOf(dates, e.plannedDate)
@@ -227,16 +230,27 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   if (!plans.length) throw new GameError('Create pacing plans for this grade first.')
   const ref = plans[0]
   if (plans.some(p => signature(p.entries) !== signature(ref.entries))) throw new GameError('The class plans for this grade differ. Reconcile them in Pacing before reordering.')
-  const start = movableFrom(ref.entries), tail = ref.entries.slice(start)
+  const start = openFrom(plans), tail = ref.entries.slice(start)
   const index = new Map(tail.map((e, i) => [e.id, i]))
   if (raw.order.length !== tail.length || raw.order.some(id => !index.has(id)) || new Set(raw.order).size !== raw.order.length)
     throw new GameError('Only upcoming lessons can be reordered, and the list changed. Refresh and try again.')
   const perm = raw.order.map(id => index.get(id)!)
-  const classes = [] as { id: string; name: string; version: number; order: string[]; changes: { label: string; before: string | null; after: string | null }[]; overflow: number }[]
+  const classes = [] as { id: string; name: string; version: number; order: string[]; days: (string | null)[]; changes: { label: string; before: string | null; after: string | null }[]; overflow: number }[]
+  // Classes that share the days of these lessons share the new days too: a day one class already used, or does not meet, is not
+  // filled for that class alone. Such a class keeps the grade's days and its own list of what it still needs.
+  const calendars = scope === 'permanent' ? [] : await Promise.all(plans.map(p => planDates(q, p.id))), daysKey = (p: { entries: Entry[] }) => JSON.stringify(p.entries.slice(start).map(e => e.plannedDate))
+  const sharedDays = (p: { entries: Entry[] }) => {
+    const same = plans.map((x, i) => ({ x, dates: calendars[i]?.dates ?? [] })).filter(({ x }) => daysKey(x) === daysKey(p)), held = new Set(same.flatMap(({ x }) => x.entries.filter(e => frozen(e) && e.status !== 'skipped').map(e => e.plannedDate)))
+    const lead = same[0].x.entries, order = [...lead.slice(movableFrom(lead), start), ...perm.map(i => lead[start + i])].map(e => e.id), dates = [...new Set(same.flatMap(s => s.dates))].sort().filter(d => !held.has(d))
+    const next = new Map(previewOp(lead, dates, { op: 'reorder', order }).entries.map(e => [e.id, e.plannedDate]))
+    return perm.map(i => next.get(lead[start + i].id) ?? null)
+  }
   if (scope !== 'permanent') for (const p of plans) {
-    const pt = p.entries.slice(start), order = perm.map(i => pt[i].id)
-    const r = await pacingOp(q, user, p.id, { op: 'reorder', order }, { apply: false })
-    classes.push({ id: p.id, name: p.name, version: r.version, order, changes: r.preview.changes.map(c => ({ label: c.label, before: c.before, after: c.after })), overflow: r.preview.overflow.length })
+    // The plan of a class that is behind may be open earlier than the grade: those lessons keep their place.
+    const pt = p.entries.slice(start), order = [...p.entries.slice(movableFrom(p.entries), start), ...perm.map(i => pt[i])].map(e => e.id)
+    const days = [...p.entries.slice(movableFrom(p.entries), start).map(e => e.plannedDate), ...sharedDays(p)]
+    const r = await pacingOp(q, user, p.id, { op: 'reorder', order }, { apply: false, days })
+    classes.push({ id: p.id, name: p.name, version: r.version, order, days, changes: r.preview.changes.map(c => ({ label: c.label, before: c.before, after: c.after })), overflow: r.preview.overflow.length })
   }
   const master = await masterItems(q, user.id, grade)
   const movedBefore = tail.map(e => e.itemId).filter((x): x is string => Boolean(x))
@@ -248,7 +262,7 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   const changed = perm.some((v, i) => v !== i)
   const digest = createHash('sha256').update(JSON.stringify([user.id, grade, scope, plans.map(p => [p.id, p.version]), tail.map(e => e.id), raw.order, master.map(m => [m.id, m.sequence, m.version])])).digest('hex')
   const preview = {
-    token: digest, changed, scope, classes: classes.map(({ order, ...c }) => c), sequence: sequenceChanges,
+    token: digest, changed, scope, classes: classes.map(({ order, days, ...c }) => c), sequence: sequenceChanges,
     moved: perm.filter((v, i) => v !== i).length,
   }
   if (!apply) return { ...preview, changeId: null as string | null }
@@ -257,7 +271,7 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   // Lock order of Confirm All Lessons and every schedule change: lessons first, then the classes by class ID (not by period).
   if (scope !== 'quarter') for (const [i, id] of newMaster.entries()) await q.query('update curriculum_items set sequence=$2, updated_at=now() where id=$1 and owner_id=$3 and sequence<>$2', [id, i + 1, user.id])
   await lockClassSchedule(q, classes.map(c => c.id))
-  for (const c of classes) await pacingOp(q, user, c.id, { op: 'reorder', order: c.order }, { apply: true, version: c.version })
+  for (const c of classes) await pacingOp(q, user, c.id, { op: 'reorder', order: c.order }, { apply: true, version: c.version, days: c.days })
   const before = { classes: Object.fromEntries(plans.map(p => [p.id, p.entries.slice(start).map(e => e.id)])), master: master.map(m => [m.id, m.sequence]) }
   const after = { classes: Object.fromEntries(classes.map(c => [c.id, c.order])), master: newMaster.map((id, i) => [id, i + 1]), moved: perm.filter((v, i) => v !== i) }
   const [row] = await q.query<{ id: string }>('insert into cookbook_sequence_changes(owner_id, grade, scope, before, after) values ($1,$2,$3,$4::jsonb,$5::jsonb) returning id::text',
@@ -287,7 +301,7 @@ export async function undoReorder(q: Queryable, user: SessionUser, changeId: str
   const ref = plans[0]
   let order: string[] = []
   if (ref && ch.scope !== 'permanent') {
-    const tail = ref.entries.slice(movableFrom(ref.entries)).map(e => e.id), want = ch.before.classes[ref.id] ?? []
+    const tail = ref.entries.slice(openFrom(plans)).map(e => e.id), want = ch.before.classes[ref.id] ?? []
     order = [...want.filter(id => tail.includes(id)), ...tail.filter(id => !want.includes(id))]
   }
   if (ch.scope === 'permanent') {

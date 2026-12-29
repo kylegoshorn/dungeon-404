@@ -26,7 +26,7 @@ type Mode = 'repeat' | 'makeup' | 'review' | 'flex' | 'taught' | 'skip' | null
 export function LessonPanel({ row, board, today, change, onMove, onTarget, onDone }: { row: Row; board: Board; today: string; change: ChangeState; onMove: () => void; onTarget: (d: string) => void; onDone: () => void }) {
   const [mode, setMode] = useState<Mode>(null), upcoming = board.dates.filter(d => d >= today), held = new Set(board.rows.filter(r => r.fixed && r.status !== 'skipped').map(r => r.date))
   const after = upcoming.find(d => d > (row.date ?? '') && !held.has(d)) ?? '', [to, setTo] = useState(after)
-  const open = board.classes.filter(c => !row.taught.includes(c.id)), met = open.filter(c => !(row.date && c.off.includes(row.date)))
+  const open = board.classes.filter(c => !row.taught.includes(c.id) && !row.excused.includes(c.id)), met = open.filter(c => !(row.date && c.off.includes(row.date)))
   const [chosen, setChosen] = useState<string[]>((met.length ? met : open).map(c => c.id)), taughtOn = row.date && row.date < today ? row.date : today, [on, setOn] = useState(taughtOn)
   const pick = (m: Mode) => { setMode(m); change.clear(); if (m === 'repeat' && to) change.preview({ op: 'repeat', id: row.id, to }); else if (m && m !== 'taught' && m !== 'skip' && to) change.preview({ op: 'add', kind: m as 'makeup', to }); if (m === 'taught' && chosen.length) mark(chosen, on) }
   const mark = (classes: string[], day: string) => { change.clear(); if (classes.length) change.preview({ op: 'complete', id: row.id, classes, on: day }) }
@@ -37,16 +37,18 @@ export function LessonPanel({ row, board, today, change, onMove, onTarget, onDon
     <dl className="pp-facts"><div><dt>Scheduled</dt><dd>{row.date ? longDay(row.date) : 'No day yet'}</dd></div>{row.original && <div><dt>Originally</dt><dd>{row.original === row.date ? 'Same day' : dayText(row.original)}</dd></div>}
       {row.completedOn && <div><dt>Taught</dt><dd>{dayText(row.completedOn)}{row.taught.length < board.classes.length && board.sameLessons ? `, ${board.classes.filter(c => row.taught.includes(c.id)).map(c => c.label).join(' and ')} only` : ''}</dd></div>}</dl>
     {row.fixed && row.status === 'planned' && <p className="notice">Prepared for class, so it stays on this day. To continue it, use Teach again.</p>}
+    {row.excused.length > 0 && <p className="notice">{board.classes.filter(c => row.excused.includes(c.id)).map(c => c.label).join(' and ')}: marked as not needed.</p>}
     {board.editable && board.aligned && <div className="pp-actions">
       {movable && <button type="button" className="btn primary" onClick={() => { setMode(null); onMove() }}>Move</button>}
       {movable && row.date && after && <button type="button" className="btn ghost" onClick={() => { setMode(null); change.preview({ op: 'delay', id: row.id, to: upcoming.find(d => d > row.date! && !held.has(d))! }) }}>One day later</button>}
       {open.length > 0 && row.status !== 'skipped' && B('taught', 'Mark taught')}
-      {row.status !== 'skipped' && row.origin !== 'inserted' && after && B('repeat', 'Teach again')}
-      {after && B('makeup', 'Add makeup day')}
+      {row.status !== 'skipped' && row.origin !== 'inserted' && after && B('repeat', board.classes.length > 1 ? 'Teach again (whole grade)' : 'Teach again')}
+      {after && B('makeup', board.classes.length > 1 ? 'Add makeup day (whole grade)' : 'Add makeup day')}
       {movable && B('skip', 'Skip')}
     </div>}
     {movable && <label className="pp-field">Move to a date<input type="date" min={today} max={board.dates.at(-1)} onChange={e => { if (/^20\d\d-/.test(e.target.value)) { setMode(null); onTarget(e.target.value) } }} /></label>}
     {(mode === 'repeat' || mode === 'makeup' || mode === 'review' || mode === 'flex') && <div className="pp-form">
+      {board.classes.length > 1 && <p className="small muted">This gives every class of the grade another day. If only one class missed the lesson, use Plan a makeup under Classes that need attention.</p>}
       {mode !== 'repeat' && <label className="pp-field">Kind of day<select value={mode} onChange={e => { const m = e.target.value as 'makeup'; setMode(m); change.clear(); if (to) change.preview({ op: 'add', kind: m, to }) }}><option value="makeup">Makeup day</option><option value="review">Review day</option><option value="flex">Flex day</option></select></label>}
       <label className="pp-field">{mode === 'repeat' ? 'Teach it again on' : 'Add it on'}<input type="date" value={to} min={today} max={board.dates.at(-1)} onChange={e => day(e.target.value)} /></label></div>}
     {mode === 'skip' && <div className="pp-choices"><button type="button" onClick={() => change.preview({ op: 'skip', id: row.id, close: true })}><strong>Skip and move later lessons up</strong><span>Up to the next open day.</span></button><button type="button" onClick={() => change.preview({ op: 'skip', id: row.id, close: false })}><strong>Skip and leave the day open</strong><span>No other lesson moves.</span></button></div>}

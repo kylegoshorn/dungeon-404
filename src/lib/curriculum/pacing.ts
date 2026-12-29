@@ -118,7 +118,7 @@ export async function writePlan(q: Queryable, user: SessionUser, classroomId: st
 }
 
 /** Preview (apply=false) or apply a pacing change. Applying needs the plan version the preview was made from. */
-export async function pacingOp(q: Queryable, user: SessionUser, classroomId: string, raw: PacingOpInput, opts: { apply: boolean; version?: number; confirm?: boolean; today?: string; /** The teacher is absent but school is open: a substitute may still use the prepared Bell Work, so it stays. */ absence?: boolean }) {
+export async function pacingOp(q: Queryable, user: SessionUser, classroomId: string, raw: PacingOpInput, opts: { apply: boolean; version?: number; confirm?: boolean; today?: string; /** The teacher is absent but school is open: a substitute may still use the prepared Bell Work, so it stays. */ absence?: boolean; /** Cookbook only: the days all classes of the grade share after a new order. */ days?: (string | null)[] }) {
   staffOnly(user)
   const cls = await assertClassroom(q, user, classroomId) as unknown as ClosureClass
   const input = opSchema.parse(raw)
@@ -136,7 +136,7 @@ export async function pacingOp(q: Queryable, user: SessionUser, classroomId: str
   const op: Op = input.op === 'complete' ? { op: 'complete', id: input.id, on: input.on ?? opts.today ?? schoolDate(new Date()) }
     : input.op === 'repeat' ? { op: 'repeat', id: input.id, newId: randomUUID() }
     : input.op === 'insert' ? { op: 'insert', afterId: input.afterId, kind: input.kind, label: input.label, newId: randomUUID() }
-    : input
+    : input.op === 'reorder' ? { ...input, days: opts.days } : input
   const preview: Preview = previewOp(before, cal.dates, op)
   if (input.op === 'closure') {
     const hit = before.find(e => frozen(e) && e.status !== 'skipped' && e.plannedDate === input.date)

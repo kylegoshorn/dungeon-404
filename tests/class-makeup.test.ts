@@ -8,6 +8,11 @@ import { loadEntryToDisplay, loadPlan, pacingOp, publishEntry } from '../src/lib
 import { completeGradeDay } from '../src/lib/curriculum/grade-complete.ts'
 import { submitBell } from '../src/lib/bell-work/server.ts'
 import { weeklyLedger } from '../src/lib/grading/ledger.ts'
+import { cookbookView, planReorder, undoReorder } from '../src/lib/cookbook/server.ts'
+import { editQuarterCalendar } from '../src/lib/curriculum/quarter-calendar.ts'
+import { planAcademicCalendar } from '../src/lib/calendar/academic.ts'
+import { rehearse } from '../src/lib/rehearsal/server.ts'
+import { sharedProjectorSource } from '../src/lib/classroom/shared-projector.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 
 const D = (n: number) => `2027-01-${String(n).padStart(2, '0')}`, MORNING = (n: number) => `${D(n)}T11:30:00Z`
@@ -124,4 +129,27 @@ run('a class on its own plan keeps its own lesson when the teacher leaves it the
   const now = await v(); await w.db.tx(q => pacingOp(q, w.teacher, b.id, { op: 'postpone', id: five }, { apply: true, version: now })); await w.now(MORNING(12)); const g = await gradeDisplay(w.db, w.teacher, '8th', {}); assert.deepEqual(g.classes.map(c => [c.label, c.plannedLabel!.match(/lesson \d+/)![0]]).sort(), [['Period 1', 'lesson 6'], ['Period 2', 'lesson 5']]); assert.equal(g.classes.filter(c => c.apart).length, 1)
   const six = await w.mine(a, 6), [it] = await w.db.query<{ i: string; v: number }>('select e.item_id::text as i, i.version as v from pacing_entries e join curriculum_items i on i.id = e.item_id where e.id = $1', [six.id]), input = { grade: '8th', date: D(12), itemId: it.i, version: Number(it.v), custom: null }
   const r = await w.db.tx(q => lockGradeDay(q, w.teacher, { ...input, own: [b.id] })); assert.equal(r.filter(x => x.own).length, 1); assert.match((await w.of(D(12), b))!.title, /lesson 5/); assert.equal((await w.mine(b, 5)).s, (await w.of(D(12), b))!.id); assert.equal((await w.mine(b, 6)).pub, null)
+})
+
+run('the history of one class never blocks the grade: a new Cookbook order, its undo and a new quarter end still work', async w => {
+  const { a, b, missed } = w; await w.change(w.plan(b, missed.id, D(12))); await w.now(MORNING(12)); await w.lock(D(12)); await w.complete(D(12)); const six = (await w.needs(b))[0]; await w.change({ op: 'class-skip', id: six.row, classroomId: b.id })
+  const plans = () => Promise.all([a, b].map(c => w.db.query<{ item: string; d: string | null }>("select item_id::text as item, planned_date::text as d from pacing_entries where classroom_id = $1 and status = 'planned' and published_at is null order by position", [c.id]))), before = await plans(); assert.deepEqual(before[0], before[1])
+  const v = (await cookbookView(w.db, w.teacher, '8th'))!; assert.equal(v.consistent, true); const open = v.sequence.filter(s => s.movable).map(s => s.entryId), order = [open[1], open[0], ...open.slice(2)], p = await planReorder(w.db, w.teacher, { grade: '8th', scope: 'quarter', order })
+  const r = await w.db.tx(q => planReorder(q, w.teacher, { grade: '8th', scope: 'quarter', order }, true, p.token)), after = await plans(); assert.deepEqual(after[0], after[1]); assert.notDeepEqual(after[0], before[0]); assert.equal((await w.view()).aligned, true)
+  const u = await undoReorder(w.db, w.teacher, r.changeId) as { token: string }; await w.db.tx(q => undoReorder(q, w.teacher, r.changeId, true, u.token)); assert.deepEqual(await plans(), before)
+  const [cq] = await w.db.query<{ s: string; e: string; off: string[] }>('select starts_on::text as s, ends_on::text as e, days_off as off from curriculum_quarters where id = $1', [w.quarterId]), edit = { id: w.quarterId, start: cq.s, end: cq.e, daysOff: [...cq.off, D(20)].sort() }
+  const q1 = await w.db.tx(q => editQuarterCalendar(q, w.teacher, { ...edit, apply: false })); await w.db.tx(q => editQuarterCalendar(q, w.teacher, { ...edit, apply: true, token: q1.token })); const last = await plans(); assert.deepEqual(last[0], last[1]); assert.ok(last[0].every(e => e.d !== D(20))); assert.deepEqual([(await w.mine(b, 3)).status, (await w.mine(b, 6)).status], ['completed', 'skipped'])
+})
+
+run('a coming day off of one class does not pull its plan away from the grade when the order changes', async w => {
+  const { a, b } = w; await w.cal(D(14), 'non-instructional', { classroomId: b.id }); const v = (await cookbookView(w.db, w.teacher, '8th'))!, open = v.sequence.filter(s => s.movable).map(s => s.entryId), order = [open[1], open[0], ...open.slice(2)]
+  const p = await planReorder(w.db, w.teacher, { grade: '8th', scope: 'quarter', order }); await w.db.tx(q => planReorder(q, w.teacher, { grade: '8th', scope: 'quarter', order }, true, p.token))
+  const dates = (c: { id: string }) => w.db.query("select item_id::text as i, planned_date::text as d from pacing_entries where classroom_id = $1 and status = 'planned' and published_at is null and planned_date >= '2027-01-08' order by position", [c.id]), v2 = await w.view()
+  assert.deepEqual(await dates(a), await dates(b), 'one shared plan'); assert.equal(v2.aligned, true); assert.ok((await w.needs(b)).some(n => n.reason === 'off' && n.date === D(14)), 'the lesson of the day off is on the list')
+})
+
+run('every other reader shows the makeup for this class: Lesson Rehearsal, the projector and the calendar warning', async w => {
+  const { a, b, missed } = w; await w.change(w.plan(b, missed.id, D(12))); assert.match((await rehearse(w.db, w.teacher, { classroomId: b.id, date: D(12) })).lesson!.label, /lesson 3/); assert.match((await rehearse(w.db, w.teacher, { classroomId: a.id, date: D(12) })).lesson!.label, /lesson 6/)
+  const p = await w.db.tx(q => planAcademicCalendar(q, w.teacher, { changes: [{ day: D(12), kind: 'non-instructional', classroomId: b.id }] })); assert.ok(p.summary.warnings.some(x => /its makeup of .*lesson 3.* loses its day/.test(x)))
+  const src = (classroomId: string, periods = [a.id, b.id]) => sharedProjectorSource({ cfu: null, periods, timer: false, grades: ['8th'], choice: { kind: 'lesson', grade: '8th', classroomId, scale: 1 } }); assert.equal(src(b.id), `/display/lesson?clean=1&c=${b.id}&scale=1`); assert.match(src('someone-else'), /grade=8th/)
 })

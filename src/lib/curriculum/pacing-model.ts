@@ -72,7 +72,7 @@ export type Op =
   | { op: 'move'; id: string; to: string }
   | { op: 'to-flex'; id: string }
   | { op: 'closure'; date: string }
-  | { op: 'reorder'; order: string[] }
+  | { op: 'reorder'; order: string[]; /** The days of the listed entries, when several classes share them. */ days?: (string | null)[] }
 
 /** Index of the first entry that may be reordered: everything after the last completed, skipped or published entry. */
 export function movableFrom(entries: Entry[]) {
@@ -155,7 +155,8 @@ export function previewOp(input: Entry[], dates: string[], op: Op): Preview {
       const next = op.order.map((id, k) => { const e = byId.get(id)!; return k > 0 && tail[k - 1]?.id === op.order[k - 1] && tail[k]?.id === id ? e : { ...e, sameDay: false } })
       const first = next.findIndex((e, k) => e.id !== tail[k].id)
       after = renumber([...after.slice(0, start), ...next])
-      if (first >= 0) after = apply(after, start + first, dates)
+      if (op.days) { const day = new Map(op.order.map((id, k) => [id, op.days![k]])); after = after.map(e => (day.has(e.id) ? { ...e, plannedDate: day.get(e.id)! } : e)) }
+      else if (first >= 0) after = apply(after, start + first, dates)
       break
     }
     case 'closure': {

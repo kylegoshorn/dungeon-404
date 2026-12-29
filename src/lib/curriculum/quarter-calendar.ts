@@ -8,6 +8,7 @@ import { calendarReady } from '../season/server.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { instructionalDates } from './workbook.ts'
 import { toEntry } from './pacing.ts'
+import { plansAgree, type TrackRow } from './grade-tracking.ts'
 import { previewQuarterCalendar } from './quarter-calendar-model.ts'
 
 const input=z.object({id:z.uuid(),start:z.iso.date(),end:z.iso.date(),daysOff:z.array(z.iso.date()).max(120),apply:z.boolean(),token:z.string().optional(),
@@ -55,8 +56,8 @@ export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown)
    if(hit)throw Error('Existing Bell Work on '+hit.day+' prevents removing that date. Set the day Off on the Academic Calendar: Bell Work that has not opened is taken back there.')
   }
   const changes=preview.changes
-  const shape=JSON.stringify(entries.map(e=>[e.itemId,e.kind,e.origin,e.position,e.label,e.plannedDate,e.status==='skipped']))
-  const signature=JSON.stringify(entries.map(e=>[e.itemId,e.kind,e.origin,e.position,e.label,changes.find(ch=>ch.id===e.id)?.after??(changes.some(ch=>ch.id===e.id)?null:e.plannedDate),e.status==='skipped']))
+  const shape:TrackRow[]=entries.map(e=>({id:e.id,itemId:e.itemId,origin:e.origin,kind:e.kind,position:e.position,label:e.label,date:e.plannedDate,status:e.status,published:Boolean(e.publishedAt)}))
+  const signature=shape.map(r=>{const ch=changes.find(x=>x.id===r.id);return ch?{...r,date:ch.after}:r})
   results.push({id:String(plan.id),name:String(plan.name),grade:String(plan.grade),version:Number(plan.version),changes,overflow:preview.overflow,capacity:newDates.length,signature,shape,extra})
  }
  // Class plans that match must still match afterwards. Plans that already differ (one period has its own makeup day, for
@@ -65,8 +66,8 @@ export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown)
  const differing:string[]=[]
  for(const grade of new Set(results.map(r=>r.grade))){
   const own=results.filter(r=>r.grade===grade)
-  if(new Set(own.map(r=>r.signature)).size<2)continue
-  if(p.separately&&new Set(own.map(r=>r.shape)).size>1){differing.push(grade);continue}
+  if(own.every(r=>plansAgree(own[0].signature,r.signature)))continue
+  if(p.separately&&own.some(r=>!plansAgree(own[0].shape,r.shape))){differing.push(grade);continue}
   throw Error(grade+' grade plans would differ. Reconcile the grade before changing its quarter calendar.')
  }
  const token=createHash('sha256').update(JSON.stringify([p.id,quarter.start,quarter.end,oldOff,p.start,p.end,daysOff,results])).digest('hex')

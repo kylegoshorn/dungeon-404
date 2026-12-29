@@ -14,6 +14,7 @@ import {SchoolDay,type DayClass} from '../bell-display/school-day'
 import {loadPlan} from '@/lib/curriculum/pacing'
 import {trackRow,type TrackClass} from '@/lib/curriculum/grade-tracking'
 import {CurriculumTracking} from '../curriculum/dashboard/tracking'
+import {pacingCalendar} from '@/lib/curriculum/pacing-calendar'
 import {closedClasses} from '@/lib/calendar/day-settings'
 import '@/components/mission-timer.css'
 import '../curriculum/curriculum.css'
@@ -44,12 +45,17 @@ export default async function Page(){
    // Prefer today's actual pacing assignment; remembered lesson is a fallback only when no plan is scheduled.
    const [prior]=await db.query<{item_id:string;day:string}>("select metadata->>'itemId' as item_id, metadata->>'day' as day from audit_log where actor_id=$1 and action='curriculum.lock-grade' and entity_type='grade' and entity_id=$2 and metadata->>'day'<$3 and coalesce(metadata->>'itemId','')<>'' order by metadata->>'day' desc limit 1",[user.id,grade,today])
    const last=options.find(o=>o.id===prior?.item_id)
-   const plannedKeys=periods.map(p=>p.plannedKey).filter((x):x is string=>!!x)
-   const selected=locked ? periods.find(p=>p.publishedToday)?.publishedKey??last?.key??null : plannedKeys.length?defaultDay(items,today,null,plannedKeys):last?.key??defaultDay(items,today,null,[])
+   // The grade's lesson comes from the classes that follow the grade today: not from a class with its own makeup or its own plan.
+   const together=periods.filter(p=>!p.makeup&&!p.apart&&!off.has(p.id)),lead=together.length?together:periods.filter(p=>!p.makeup).length?periods.filter(p=>!p.makeup):periods
+   const plannedKeys=lead.map(p=>p.plannedKey).filter((x):x is string=>!!x)
+   // Lessons before today that still wait for a decision. Nothing is prepared or skipped for them on its own.
+   const {board}=await pacingCalendar(db,user,{grade},today),name=(id:string)=>{const r=board!.rows.find(x=>x.id===id)!;return r.number!=null?`Lesson ${r.number}`:r.title}
+   const waiting=board?[...board.classes.flatMap(c=>{const n=c.needs.filter(n=>(!n.date||n.date<today)&&!(n.makeup?.open&&n.makeup.day>=today));return n.length?[c.label+' still needs '+n.map(x=>name(x.row)).join(', ')]:[]}),...(board.unmarked.length?[board.unmarked.map(name).join(', ')+(board.unmarked.length===1?' is':' are')+' not marked taught']:[])]:[]
+   const selected=locked ? (lead.find(p=>p.publishedToday)??periods.find(p=>p.publishedToday))?.publishedKey??last?.key??null : plannedKeys.length?defaultDay(items,today,null,plannedKeys):last?.key??defaultDay(items,today,null,[])
    const [calendar]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[grade])
    let instructionalWeek:number|null=null;try{if(calendar?.config)instructionalWeek=calendarState(validateCalendar(calendar.config),new Date()).week||null}catch{}
-   const room=periods.map(p=>p.plannedKey?null:p.plannedLabel).find(Boolean)??null
-   return {grade,plan:await plannedToday(db,periods.map(p=>p.id),today),plannedRoom:plannedKeys.length?null:room,options,instructionalWeek,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(x=>x.locked||x.off),periods:periods.map((p,i)=>({id:p.id,label:p.label,version:locks[i].version,off:locks[i].off&&!locks.every(x=>x.off),title:p.publishedToday?p.publishedTitle:null}))}
+   const room=lead.map(p=>p.plannedKey?null:p.plannedLabel).find(Boolean)??null
+   return {grade,waiting,plan:await plannedToday(db,periods.map(p=>p.id),today),plannedRoom:plannedKeys.length?null:room,options,instructionalWeek,lastLesson:last?{label:last.label,date:prior.day}:null,selected:options.find(x=>x.key===selected)?.id??options[0]?.id??'',locked,partial:locked&&!locks.every(x=>x.locked||x.off),periods:periods.map((p,i)=>({id:p.id,label:p.label,version:locks[i].version,off:locks[i].off&&!locks.every(x=>x.off),title:p.publishedToday?p.publishedTitle:null,makeup:p.makeup,apart:p.apart&&!p.makeup,own:p.makeup||p.apart?p.plannedLabel:null,waits:p.waits}))}
  }))
  const schedules:DayClass[]=await Promise.all(classes.map(async c=>{
   const [cal]=await db.query("select c.config from season_calendars c join seasons s on s.id=c.season_id and s.status='active' where c.grade=$1",[c.campaign_grade])
