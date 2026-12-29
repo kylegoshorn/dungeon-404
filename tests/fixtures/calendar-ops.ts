@@ -44,7 +44,8 @@ export async function matrixWorld() {
   const [sa] = await db.query<{ id: string }>('select id::text from bell_sessions where classroom_id = $1 and instructional_date = $2', [a.id, DAY])
   await db.tx(q => attendanceAction(q, teacher, { sessionId: sa.id, ids: [kids.a[0]], kind: 'timing', note: 'Fictional approval', deadline: `${DAY}T14:40:00Z`, closesAt: `${DAY}T15:00:00Z` })); await store('prepared')
   await w.cal(DAY, 'non-instructional'); await store('day off'); await restore('prepared'); await store('opened')
-  return { ...w, a, b, seventh, kids, away, reg: reg.id, missed: missed.id, moved: moved.changeId!, reordered, session: sa.id, order, store, restore, fixed }
+  const known = new Set((await db.query<{ id: string }>('select id::text from app_users')).map(r => r.id))
+  return { ...w, known, a, b, seventh, kids, away, reg: reg.id, missed: missed.id, moved: moved.changeId!, reordered, session: sa.id, order, store, restore, fixed }
 }
 export type W = Awaited<ReturnType<typeof matrixWorld>>
 export type Op = { name: string; bases: Base[]; ready: (w: W) => Promise<(q: Queryable) => Promise<unknown>> }
