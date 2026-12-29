@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { pacingWorld, type World } from './fixtures/pacing-world.ts'
+import { pacingWorld, type Change, type World } from './fixtures/pacing-world.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
 import type { Queryable } from '../src/lib/db.ts'
 import { planReorder, undoReorder } from '../src/lib/cookbook/server.ts'
@@ -186,5 +186,6 @@ test('a Cookbook reorder and its undo hold the classes in the same order as ever
   const raw = { grade: '8th', scope: 'quarter' as const, order }, p = await w.db.tx(q => planReorder(q, w.teacher, raw))
   const saved = await held(q => planReorder(q, w.teacher, raw, true, p.token)); assert.deepEqual(saved.seen, ids)
   const back = await w.db.tx(q => undoReorder(q, w.teacher, saved.r.changeId!)), undone = await held(q => undoReorder(q, w.teacher, saved.r.changeId!, true, back.token)); assert.deepEqual(undone.seen, ids); await same(w)
-  assert.deepEqual((await held(async q => { const x = (await w.on(D(8)))!, c = w.full({ op: 'swap', id: x.id, with: (await w.on(D(11)))!.id }); return changePacing(q, w.teacher, c, true, (await changePacing(q, w.teacher, c)).token) })).seen, ids, 'the pacing calendar too')
+  const move: Change = { op: 'swap', id: (await w.on(D(8)))!.id, with: (await w.on(D(11)))!.id }, { token } = await w.preview(move)
+  assert.deepEqual((await held(q => changePacing(q, w.teacher, w.full(move), true, token))).seen, ids, 'the pacing calendar too')
 }))
