@@ -51,7 +51,7 @@ async function world() {
   const reset = async (on = DAY) => {
     day = on; mock.timers.reset(); mock.timers.enable({ apis: ['Date'], now: Date.parse(`${on}T06:00:00-05:00`) })
     await db.query("update testclock.shift set ms = extract(epoch from ($1::timestamptz - pg_catalog.clock_timestamp())) * 1000", [`${on}T06:00:00-05:00`])
-    for (const x of ['pacing_entries', 'pacing_plans', 'bell_roster', 'bell_sessions', 'classroom_lessons', 'classroom_schedules', 'season_calendars', 'academic_calendar_exceptions']) await db.query(`delete from ${x}`)
+    for (const x of ['bell_day_closures', 'pacing_entries', 'pacing_plans', 'bell_roster', 'bell_sessions', 'classroom_lessons', 'classroom_schedules', 'season_calendars', 'academic_calendar_exceptions']) await db.query(`delete from ${x}`)
     await db.query('update curriculum_quarters q set starts_on=s.starts_on, ends_on=s.ends_on, days_off=s.days_off from snap.curriculum_quarters s where s.id=q.id')
     for (const x of ['pacing_plans', 'pacing_entries']) await db.query(`insert into ${x} select * from snap.${x}`)
     // One schedule type of its own, as a teacher could have added it.
@@ -87,8 +87,9 @@ const ROUTES: { route: string; periods: 1 | 2; needsPlan?: true; ready: (w: Worl
 const itemFor = async (w: World) => { const [i] = await w.db.query('select i.id, i.version from curriculum_items i join snap.pacing_entries s on s.item_id=i.id where s.classroom_id=$1 and s.planned_date=$2', [w.classes[0], w.day]); return i as { id: string; version: number } }
 
 /** Every way to change a school day. `from` is saved before, `to` is what the day becomes. `prepared` says what the change does with Bell Work that
- *  was prepared first: it moves it, keeps it (the schedule editor and “No school” never touch prepared work), or is refused as a whole. */
-type Change = { change: string; on?: string; from?: Bell; to: Bell; prepared: 'moves' | 'keeps' | 'refused'; noPlan?: true; base?: (w: World) => Promise<unknown>; ready: (w: World) => Promise<Work> }
+ *  was prepared first: it moves it, keeps it (other bell times in the schedule editor), puts it away until the day opens again (order of
+ *  December 29, 2026: a closure may take back Bell Work that has not opened), or is refused as a whole and must be previewed again. */
+type Change = { change: string; on?: string; from?: Bell; to: Bell; prepared: 'moves' | 'keeps' | 'put away' | 'refused'; noPlan?: true; base?: (w: World) => Promise<unknown>; ready: (w: World) => Promise<Work> }
 const today = (kind: DayKind) => async (w: World): Promise<Work> => q => setSchoolDay(q, w.teacher, w.classes, w.day, kind)
 const first = (ready: (w: World) => Promise<Work>) => async (w: World) => w.db.tx(await ready(w))
 const editor = (edit: (s: Schedule, day: string) => unknown) => async (w: World): Promise<Work> => { const was = await Promise.all(w.classes.map(w.schedule)); return async q => { for (const [i, c] of w.classes.entries()) await saveSchedule(q, w.teacher, c, scheduleInput.parse(edit(was[i], w.day)), was[i]) } }
@@ -106,14 +107,14 @@ const CHANGES: Change[] = [
   { change: 'back to normal from a delay', from: 'delay', to: 'standard', prepared: 'moves', base: first(today('delay')), ready: today('normal') },
   { change: 'back to automatic from a delay', from: 'delay', to: 'standard', prepared: 'moves', base: first(today('delay')), ready: today('automatic') },
   { change: 'back to automatic on a Wednesday', on: WEDNESDAY, from: 'standard', to: 'wednesday', prepared: 'moves', base: first(today('normal')), ready: today('automatic') },
-  { change: 'no school', to: null, prepared: 'keeps', ready: today('none') },
+  { change: 'no school', to: null, prepared: 'put away', ready: today('none') },
   { change: 'reopened as automatic', from: null, to: 'standard', prepared: 'moves', base: first(today('none')), ready: today('automatic') },
   { change: 'reopened with a delay', from: null, to: 'delay', prepared: 'moves', base: first(today('none')), ready: today('delay') },
-  { change: 'missed school day', to: null, prepared: 'keeps', ready: async w => {
+  { change: 'missed school day', to: null, prepared: 'put away', ready: async w => {
     const plans = await w.db.query('select classroom_id, version from pacing_plans'), was = await Promise.all(w.classes.map(async id => ({ id, config: await w.schedule(id) })))
     return async q => { for (const id of [...w.classes].sort()) await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [id]); for (const id of [...w.classes].sort()) await pacingOp(q, w.teacher, id, { op: 'closure', date: w.day }, { apply: true, version: plans.find(p => p.classroom_id === id)!.version }); await setSchoolDay(q, w.teacher, w.classes, w.day, 'none', was) } } },
   { change: 'schedule editor: other bell times', to: 'edited', prepared: 'keeps', ready: editor(s => ({ ...s, types: { ...s.types, standard: { start: '09:20', end: '10:00' } } })) },
-  { change: 'schedule editor: a holiday', to: null, prepared: 'keeps', ready: editor((s, day) => ({ ...s, holidays: [day] })) },
+  { change: 'schedule editor: a holiday', to: null, prepared: 'put away', ready: editor((s, day) => ({ ...s, holidays: [day] })) },
   { change: 'schedule editor: holiday removed', from: null, to: 'standard', prepared: 'keeps', base: first(editor((s, day) => ({ ...s, holidays: [day] }))), ready: editor(s => ({ ...s, holidays: [] })) },
   { change: 'calendar: two-hour delay', to: 'delay', prepared: 'moves', ready: calendar('two-hour-delay') },
   { change: 'calendar: own bell schedule', to: 'assembly', prepared: 'moves', ready: calendar('custom', 'assembly') },
@@ -170,7 +171,15 @@ for (const r of ROUTES) {
           await w.db.tx(change); assert.deepEqual(await w.sessions(), {}); await w.db.tx(prepare); assert.deepEqual(await w.sessions(), expect(w, r.periods, c.to)); return
         }
         const result = await inOrder(w, prepare, change)
-        if (c.prepared === 'refused') { assert.match(why(result), /Bell Work|published or completed|changed/); assert.equal(await w.settings(), settings, 'the calendar and schedules are as before'); assert.deepEqual(await w.sessions(), expect(w, r.periods, was)) }
+        if (c.prepared === 'refused') { assert.match(why(result), /Bell Work|published or completed|changed/); assert.equal(await w.settings(), settings, 'the calendar and schedules are as before'); assert.deepEqual(await w.sessions(), expect(w, r.periods, was))
+          if (/^calendar: snow day/.test(c.change)) { await w.db.tx(await c.ready(w)); assert.deepEqual(await w.sessions(), {}, 'previewed again, the closure takes it back') } }
+        else if (c.prepared === 'put away') { // nothing is left on the closed day, and opening it again returns exactly what was prepared
+          assert.equal(why(result), 'saved'); assert.notEqual(await w.settings(), settings); assert.deepEqual(await w.sessions(), {})
+          await w.db.tx(await (/editor/.test(c.change) ? editor(s => ({ ...s, holidays: [] })) : today('automatic'))(w))
+          // A missed day also moved the lesson plan: the class stays Off until it is opened where the plan moves back, the Academic Calendar.
+          if (/missed/.test(c.change)) { assert.deepEqual(await w.sessions(), {}); await w.db.tx(await calendar(null)(w)) }
+          assert.deepEqual(await w.sessions(), expect(w, r.periods, was))
+        }
         else { assert.equal(why(result), 'saved'); assert.notEqual(await w.settings(), settings); assert.deepEqual(await w.sessions(), expect(w, r.periods, c.prepared === 'moves' ? c.to : was)) }
       })
     } finally { mock.timers.reset(); await w.db.close() }
