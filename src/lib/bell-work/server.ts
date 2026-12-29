@@ -10,9 +10,28 @@ import {calendarReady} from '../season/server.ts'
 import {isWritten,openingModeOf} from '../curriculum/opening.ts'
 import {punctualityAfter,type Punctuality} from './punctuality.ts'
 import {lockClassRoster,lockClassSchedule} from './roster.ts'
+import {carryApprovedTimes,closePreparedDays,closuresReady,reopenPreparedDays} from './day-closure.ts'
+import {confirmUnopened,holdPreparedDays,moveUnopenedSession} from './school-day.ts'
 import {saveQuickDisplay,markWritten,type QuickTarget} from '../classroom/quick-display.ts'
 export async function bellReady(q:Queryable){const [r]=await q.query("select to_regclass('public.bell_sessions') is not null as ok");return Boolean(r.ok)}
-export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown,expected:unknown){staff(user);const cls=await assertClassroom(q,user,classroomId);if(expected===undefined)throw Error(SCHEDULE_CONFLICT);await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[classroomId]);const [saved]=await q.query('select config from classroom_schedules where classroom_id=$1',[classroomId]);const current=saved?.config??defaultSchedule(cls.campaign_grade,cls.period);if(!sameSchedule(current,expected))throw Error(SCHEDULE_CONFLICT);const c=scheduleInput.parse(raw);await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id]);await audit(q,user.id,'bell.schedule','classroom',classroomId)}
+export async function saveSchedule(q:Queryable,user:SessionUser,classroomId:string,raw:unknown,expected:unknown){
+ staff(user);const cls=await assertClassroom(q,user,classroomId);if(expected===undefined)throw Error(SCHEDULE_CONFLICT)
+ await lockClassSchedule(q,[classroomId])
+ const [saved]=await q.query('select config from classroom_schedules where classroom_id=$1',[classroomId]);const current=saved?.config??defaultSchedule(cls.campaign_grade,cls.period);if(!sameSchedule(current,expected))throw Error(SCHEDULE_CONFLICT)
+ const c=scheduleInput.parse(raw)
+ // A date set to "No instruction" here follows the same rule as everywhere else: unopened Bell Work of that day is taken back, and
+ // returns when the date opens again. Prepared Bell Work of other days keeps its times, as before.
+ const own={id:classroomId,name:String(cls.name),campaign_grade:String(cls.campaign_grade),period:cls.period},today=schoolDate(new Date())
+ const days=await closuresReady(q)?(await q.query<{d:string}>("select instructional_date::text as d from bell_sessions where classroom_id=$1 and instructional_date>=$2 union select day::text from bell_day_closures where classroom_id=$1 and day>=$2 and reopened_at is null and superseded_at is null union select $2::text order by 1",[classroomId,today])).map(r=>r.d):[]
+ const meets=(config:unknown,day:string)=>{try{sessionWindow(config,day);return true}catch{return false}}
+ const closing=days.filter(d=>!meets(c,d)&&(!current||meets(current,d))),opening=days.filter(d=>meets(c,d)&&current&&!meets(current,d))
+ const held=closing.length||opening.length?await holdPreparedDays(q,[classroomId],[...closing,...opening]):[]
+ await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()',[classroomId,JSON.stringify(c),user.id])
+ await closePreparedDays(q,user,[own],closing)
+ for(const r of await reopenPreparedDays(q,user,[own],opening))if(r.restored)await moveUnopenedSession(q,user,classroomId,c,r.day)
+ await audit(q,user.id,'bell.schedule','classroom',classroomId)
+ await confirmUnopened(q,held)
+}
 export async function openBell(q:Queryable,user:SessionUser,classroomId:string,day:string){
  staff(user);await assertClassroom(q,user,classroomId)
  // Both locks come before anything is read: a schedule, calendar or closure being saved at this moment is finished and seen, and a
@@ -30,7 +49,7 @@ export async function openBell(q:Queryable,user:SessionUser,classroomId:string,d
  const [quarter]=hasPacing?.ok?await q.query('select cq.days_off from pacing_plans p join curriculum_quarters cq on cq.id=p.quarter_id where p.classroom_id=$1',[classroomId]):[]
  const w=sessionWindow(config,day,[...(cal?.config.holidays??[]),...(quarter?.days_off??[])])
  const [s]=await q.query(`insert into bell_sessions(classroom_id,season_id,instructional_date,template_id,snapshot,opens_at,deadline,closes_at,created_by) values($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9) on conflict(classroom_id,instructional_date) do nothing returning *`,[classroomId,season.id,day,display.template_id,JSON.stringify(display.published_source),w.opensAt,w.deadline,w.closesAt,user.id]);if(!s)throw Error('A Bell Work session already exists on this date. Its question snapshot is preserved.')
- await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at,disposition,exception_note) select $1,s.user_id,s.classroom_id,$2,$3,$5,$6 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId,optional?'not required':'required',optional?'Optional Bell Work':'']);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type,optional});return s
+ await q.query(`insert into bell_roster(session_id,student_id,classroom_id,deadline,closes_at,disposition,exception_note) select $1,s.user_id,s.classroom_id,$2,$3,$5,$6 from students s join app_users u on u.id=s.user_id and u.active where s.classroom_id=$4`,[s.id,w.deadline,w.closesAt,classroomId,optional?'not required':'required',optional?'Optional Bell Work':'']);await carryApprovedTimes(q,user,classroomId,day,s.id);await audit(q,user.id,'bell.open','bell-session',s.id,{day,schedule:w.type,optional});return s
 }
 export async function submitBell(q:Queryable,user:SessionUser,sessionId:string,response:string,expectedRevision:number,expectedQuestion?:string){
  if(user.role!=='student')throw Error('Student authorization required')

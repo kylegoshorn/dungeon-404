@@ -50,3 +50,19 @@ export function tooEarlyNotice(results: { name: string; tooEarly?: number; close
   return (closed ? ` Approved student times that now end before Bell Work opens: ${closed}. Approve a new time for them on the Bell Work page; until then they cannot submit.` : '')
     + (late ? ` Approved on-time deadlines that now pass before Bell Work opens: ${late}. These students can still submit until their approved closing time, but not on time. Approve a new time if that is not what you want.` : '')
 }
+
+/** Teacher message for prepared Bell Work that an Off day takes back, or that returns when the day opens again. */
+export function takenBackText(w: { name: string; lesson: string; approved: number }) {
+  return `${w.name}: “${w.lesson}” was prepared but not opened. It is taken back and nobody owes Bell Work for it.${w.approved ? ` ${w.approved} approved student ${w.approved === 1 ? 'time is' : 'times are'} kept in case the day opens again.` : ''}`
+}
+type DayResult = { name: string; existingSession?: boolean; takenBack?: { name: string; lesson: string; approved: number } | null; reopened?: { name: string; lesson: string; approved: number; restored: boolean; reason: string } | null }
+/** After saving a school day: what was taken back, what came back, and what stays because it already opened. */
+export function closureNotice(results: DayResult[], kind?: string) {
+  const stays = kind === 'none' ? results.filter(r => r.existingSession).map(r => r.name) : []
+  return results.map(r => r.takenBack ? ' ' + takenBackText(r.takenBack) : r.reopened ? ' ' + reopenedText(r.reopened) : '').join('')
+    + (stays.length ? ` Bell Work already opened or has answers in ${stays.join(', ')}, so it stays as history. If the class did not meet, excuse it on the Bell Work page.` : '')
+}
+export function reopenedText(r: { name: string; lesson: string; approved: number; restored: boolean; reason: string }) {
+  return r.restored ? `${r.name}: “${r.lesson}” is prepared again as before${r.approved ? `, with ${r.approved} approved student ${r.approved === 1 ? 'time' : 'times'}` : ''}.`
+    : `${r.name}: “${r.lesson}” was not put back. ${r.reason}${r.approved ? ` ${r.approved} approved student ${r.approved === 1 ? 'time carries' : 'times carry'} over when you prepare this day.` : ''}`
+}

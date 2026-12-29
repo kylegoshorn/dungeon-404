@@ -33,7 +33,7 @@ async function world() {
   /** Back to the start: no Bell Work, no settings, every lesson on its first date. */
   const first = JSON.stringify(await db.query('select id, planned_date::text as d from pacing_entries'))
   const reset = async () => {
-    await db.query('delete from bell_roster'); await db.query('update pacing_entries set published_at=null, bell_session_id=null'); await db.query('delete from bell_sessions'); await db.query('delete from classroom_lessons'); await db.query('delete from classroom_schedules')
+    await db.query('delete from bell_day_closures'); await db.query('delete from bell_roster'); await db.query('update pacing_entries set published_at=null, bell_session_id=null'); await db.query('delete from bell_sessions'); await db.query('delete from classroom_lessons'); await db.query('delete from classroom_schedules')
     await db.query('delete from academic_calendar_exceptions'); await db.query('delete from academic_day_overrides'); await db.query('delete from academic_school_years')
     await db.query('update curriculum_quarters set days_off=$1::jsonb', [JSON.stringify(QUARTER.daysOff)]); await db.query("update pacing_plans set extra_days_off='[]'::jsonb")
     await db.query("update pacing_entries p set planned_date=x.d from jsonb_to_recordset($1::jsonb) x(id uuid, d date) where p.id=x.id", [first])

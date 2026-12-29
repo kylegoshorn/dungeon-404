@@ -2,7 +2,8 @@
 // existing systems through their existing services, after a preview:
 //   - closures   → curriculum quarter days off via editQuarterCalendar (remaining lessons move to the next instructional
 //                  day; published/completed lessons, past days and days with Bell Work are protected) and the class bell
-//                  schedule's "No school";
+//                  schedule's "No school". Bell Work prepared for that day is taken back when it has not opened and nobody
+//                  has answered, and returns if the day opens again (bell-work/day-closure.ts);
 //   - modified   → bell schedule only (Wednesday, two-hour delay, normal, a custom bell type). Lessons stay on that day.
 // A setting is for everyone, one grade or one class (migration 103). A closed grade's lesson dates move in its class plans; one
 // closed class keeps the grade's shared dates and is reported as still needing the lesson. Automatic removes the setting and
@@ -16,6 +17,7 @@ import { schoolDate } from '../season/calendar.ts'
 import { editQuarterCalendar } from '../curriculum/quarter-calendar.ts'
 import { approvedTooEarly, classSchedule, confirmUnopened, holdPreparedDays, moveUnopenedSession, setSchoolDay, withDayKind } from '../bell-work/school-day.ts'
 import { scheduleInput } from '../bell-work/schedule.ts'
+import { closePreparedDays, closuresReady, keptWork, preparedWork, reopenPreparedDays, type Reopened } from '../bell-work/day-closure.ts'
 import {
   KIND_LABEL, applyChanges, bellKindFor, exceptionFor, instructionalDays, isClosure, lessonClosures, nextDaysOff, sameException, scopeKey, validDay, validateChanges,
   type CalendarException, type ClassDays, type DayScope, type ExceptionChange,
@@ -29,7 +31,8 @@ type SemesterChange = { id?: string | null; name: string; start: string; end: st
 type QuarterDates = { id: string; start: string; end: string }
 export type CalendarInput = { changes?: unknown; semesters?: unknown; quarters?: unknown; schoolYear?: unknown }
 
-const taughtMessage = (name: string, day: string) => `${name} already has Bell Work on ${day}. That day is teaching history and cannot be closed. Excuse that Bell Work on the Bell Work page if the class did not meet.`
+const keptWhy = { opened: 'already opened', answered: 'already has student work', taught: 'is marked taught' } as const
+const taughtMessage = (name: string, day: string, kept: keyof typeof keptWhy) => `The lesson for ${name} on ${day} ${keptWhy[kept]}. That day is teaching history and cannot be closed. If the class did not meet, excuse its Bell Work on the Bell Work page. Other classes can still be set Off one by one.`
 const staff = (u: SessionUser) => { if (u.role !== 'teacher' && u.role !== 'admin') throw new GameError('Staff only', 403) }
 
 export type CalendarPlan = Awaited<ReturnType<typeof planAcademicCalendar>>
@@ -130,24 +133,27 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     .filter(d => active.some(x => (x.days_off ?? []).includes(d)) && !before.some(e => e.day === d && !scopeKey(e)) && !changes.some(c => c.day === d && !scopeKey(c)))
     .map(day => ({ day, kind: 'non-instructional' as const, label: 'From the quarter calendar', customType: null }))
   const after = applyChanges([...before, ...recorded], changes, gradeOf)
+  let held: Awaited<ReturnType<typeof holdPreparedDays>> = []
   const at = (list: CalendarException[], day: string, scope: DayScope = {}) => list.find(e => e.day === day && scopeKey(e) === scopeKey(scope))
   const touched = [...new Set(changes.map(c => c.day))].sort()
   const everyone = new Set([...changes.filter(c => !scopeKey(c)).map(c => c.day), ...recorded.map(e => e.day)])
   const inScope = (day: string, c: { id: string; campaign_grade: string }) => everyone.has(day) || changes.some(x => x.day === day && (x.classroomId === c.id || x.grade === c.campaign_grade))
 
-  // A day with Bell Work is teaching history and cannot be closed.
+  // A prepared day can still become Off while nothing opened and nobody answered: the same save takes that work back. Anything that
+  // opened, was answered or was taught is history and refuses.
   const [bt] = await q.query<{ ok: boolean; season: boolean }>(`select to_regclass('public.bell_sessions') is not null as ok, to_regclass('public.season_calendars') is not null as season`)
   const hasBell = Boolean(bt?.ok), effective = (c: { id: string; campaign_grade: string }, day: string) => exceptionFor(after, day, c.campaign_grade, c.id)
-  if (hasBell && touched.length) for (const s of await q.query<{ id: string; day: string }>(`select classroom_id::text as id, instructional_date::text as day from bell_sessions where classroom_id = any($1::uuid[]) and instructional_date = any($2::date[]) order by instructional_date`, [classes.map(c => c.id), touched])) {
-    const c = classes.find(c => c.id === s.id)!, e = effective(c, s.day)
-    if (inScope(s.day, c) && e && isClosure(e.kind)) throw new GameError(taughtMessage(c.name, s.day))
-  }
+  const closes = (c: { id: string; campaign_grade: string }, day: string) => { const e = effective(c, day); return inScope(day, c) && Boolean(e && isClosure(e.kind)) }
+  if (apply && hasBell && touched.length) held = await holdPreparedDays(q, classes.filter(c => touched.some(d => inScope(d, c))).map(c => c.id), touched)
+  const work = hasBell && touched.length ? (await preparedWork(q, classes, touched)).filter(w => closes(classes.find(c => c.id === w.classroomId)!, w.day)) : []
+  for (const w of work) if (w.kept || !await closuresReady(q)) throw new GameError(taughtMessage(w.name, w.day, w.kept ?? 'answered'))
+  const released = { entries: work.flatMap(w => w.entries.map(e => e.id)), sessions: work.flatMap(w => w.sessionId ? [w.sessionId] : []) }
 
   // Pacing: every owned quarter that is not archived and whose days off or dates change.
   const was = lessonClosures(before), now = lessonClosures(after), asClosures = (days: Iterable<string>) => [...days].filter(d => d >= today).map(day => ({ day, kind: 'non-instructional' as const, label: '', customType: null }))
   const pacing: { quarterId: string; name: string; start: string; end: string; daysBefore: number; daysAfter: number; token: string | null; daysOff: string[]; classDaysOff: Record<string, string[]>; plans: number;
     classes: { name: string; grade: string; overflow: number; changes: { label: string; before: string | null; after: string | null }[] }[] }[] = []
-  const lessonDays = new Set<string>(), differing = new Set<string>()
+  const newDate = new Map<string, string | null>(), lessonDays = new Set<string>(), differing = new Set<string>()
   for (const qr of active) {
     const dates = quarterDates.find(d => d.id === qr.id) ?? { id: qr.id, start: qr.start, end: qr.end }
     const oldOff = (qr.days_off ?? []) as string[]
@@ -165,9 +171,10 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     const row = { quarterId: qr.id, name: qr.name, start: dates.start, end: dates.end, daysOff, classDaysOff, plans: qr.plans,
       daysBefore: instructionalDays(qr.start, qr.end, [], oldOff).length, daysAfter: instructionalDays(dates.start, dates.end, [], daysOff).length, token: null as string | null, classes: [] as typeof pacing[number]['classes'] }
     if (qr.plans > 0) {
-      const p = await editQuarterCalendar(q, user, { id: qr.id, start: dates.start, end: dates.end, daysOff, classDaysOff, separately: true, apply: false })
+      const p = await editQuarterCalendar(q, user, { id: qr.id, start: dates.start, end: dates.end, daysOff, classDaysOff, separately: true, released, apply: false })
       row.token = p.token
       for (const g of p.differing) differing.add(g)
+      for (const r of p.results) for (const c of r.changes) newDate.set(c.id, c.after)
       row.classes = p.results.map(r => ({ name: r.name, grade: r.grade, overflow: r.overflow, changes: r.changes.map(c => ({ label: c.label, before: c.before, after: c.after })) }))
     } else {
       if (dates.start !== qr.start && qr.start < today) throw new GameError('The start date cannot be moved into or out of teaching history.')
@@ -216,7 +223,10 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
       (s.opens_at <= clock_timestamp() or exists (select 1 from bell_responses r where r.session_id = s.id)) as opened
      from bell_sessions s join classrooms c on c.id = s.classroom_id where s.classroom_id = any($1::uuid[]) and s.instructional_date = any($2::date[]) order by s.instructional_date, c.name`,
     [classes.map(c => c.id), changedDays]) : []
-  const bellWork = prepared.filter(p => bell.some(b => b.day === p.day && b.classes.some(c => c.id === p.id && c.apply))).map(p => ({ day: p.day, name: p.name, opened: p.opened }))
+  const bellWork = prepared.filter(p => !closes(classes.find(c => c.id === p.id)!, p.day) && bell.some(b => b.day === p.day && b.classes.some(c => c.id === p.id && c.apply))).map(p => ({ day: p.day, name: p.name, opened: p.opened }))
+  const takenBack = work.map(w => ({ day: w.day, name: w.name, lesson: w.lesson, approved: w.approved, sessionId: w.sessionId }))
+  // Work kept from an earlier closure of a day that opens again: it returns when the same lesson is planned there.
+  const returning = (await keptWork(q, classes, touched, id => newDate.get(id))).filter(k => { const c = classes.find(c => c.id === k.classroomId)!; return inScope(k.day, c) && !closes(c, k.day) })
   for (const g of [...differing].sort()) warnings.push(`The ${g} grade classes do not have the same lesson plan. The lessons of each class move separately.`)
 
   // Semesters.
@@ -230,9 +240,10 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     removed: changedDays.filter(d => !byDay(after, d)).length,
     warnings: [...warnings, ...bell.flatMap(b => b.classes.map(c => c.warning).filter(Boolean)) as string[]],
   }
-  const digest = createHash('sha256').update(JSON.stringify([user.id, today, before, after, semesterChanges, ownedSemesters, pacing.map(p => [p.quarterId, p.start, p.end, p.daysOff, p.classDaysOff, p.token]), bell, year])).digest('hex')
+  const digest = createHash('sha256').update(JSON.stringify([user.id, today, before, after, semesterChanges, ownedSemesters, pacing.map(p => [p.quarterId, p.start, p.end, p.daysOff, p.classDaysOff, p.token]), bell, year, takenBack, returning])).digest('hex')
 
   const tooEarly: { name: string; tooEarly: number; closed: number }[] = [] // approved student times that no longer fit the new opening
+  const reopened: Reopened[] = []
   if (apply) {
     if (token !== digest) throw new GameError('The calendar or lesson plans changed since your preview. Preview again before saving.')
     // Settings: only the ones that differ are written; the earlier version stays as history.
@@ -243,30 +254,32 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
       if (table(e) === 'academic_day_overrides') await q.query(`insert into academic_day_overrides(owner_id, day, kind, label, custom_type, created_by, grade, classroom_id) values ($1,$2,$3,$4,$5,$1,$6,$7)`, [user.id, e.day, e.kind, e.label, e.customType, e.grade ?? null, e.classroomId ?? null])
       else await q.query(`insert into academic_calendar_exceptions(owner_id, day, kind, label, custom_type, created_by) values ($1,$2,$3,$4,$5,$1)`, [user.id, e.day, e.kind, e.label, e.customType])
     }
+    // Taken back before the lessons move, so they move like lessons that were never prepared.
+    for (const c of classes) await closePreparedDays(q, user, [c], work.filter(w => w.classroomId === c.id).map(w => w.day))
     for (const p of pacing) {
-      if (p.plans > 0) await editQuarterCalendar(q, user, { id: p.quarterId, start: p.start, end: p.end, daysOff: p.daysOff, classDaysOff: p.classDaysOff, separately: true, apply: true, token: p.token! })
+      if (p.plans > 0) await editQuarterCalendar(q, user, { id: p.quarterId, start: p.start, end: p.end, daysOff: p.daysOff, classDaysOff: p.classDaysOff, separately: true, released, apply: true, token: p.token! })
       else await q.query(`update curriculum_quarters set starts_on = $2, ends_on = $3, days_off = $4::jsonb, updated_at = now() where id = $1 and owner_id = $5`, [p.quarterId, p.start, p.end, JSON.stringify(p.daysOff), user.id])
     }
-    // All days and classes are held before the first one moves (school-day.ts), and checked again as the last step.
-    const held = bell.length && hasBell ? await holdPreparedDays(q, bell.flatMap(b => b.classes.filter(c => c.apply).map(c => c.id)), changedDays) : []
-    // The preview looked for Bell Work on a closed day before these locks. Bell Work prepared while this save waited counts too.
-    const closed = bell.flatMap(b => b.classes.filter(c => c.bellKind === 'none').map(c => ({ day: b.day, id: c.id })))
-    const [taught] = held.length && closed.length ? await q.query(`select c.name, s.instructional_date::text as day from bell_sessions s join classrooms c on c.id = s.classroom_id join unnest($2::date[], $3::uuid[]) x(day, id) on x.day = s.instructional_date and x.id = s.classroom_id where s.id = any($1::uuid[]) limit 1`, [held.map(s => s.id), closed.map(x => x.day), closed.map(x => x.id)]) : []
-    if (taught) throw new GameError(taughtMessage(taught.name, taught.day))
     for (const b of bell) {
       const kinds = new Map<string, string[]>()
       for (const c of b.classes.filter(c => c.apply && c.bellKind)) kinds.set(c.bellKind!, [...(kinds.get(c.bellKind!) ?? []), c.id])
-      for (const [kind, ids] of kinds) tooEarly.push(...(await setSchoolDay(q, user, ids, b.day, kind as 'none')).filter(r => r.tooEarly))
+      for (const [kind, ids] of kinds) {
+        const saved = await setSchoolDay(q, user, ids, b.day, kind as 'none')
+        tooEarly.push(...saved.filter(r => r.tooEarly)); reopened.push(...saved.flatMap(r => r.reopened ? [r.reopened] : []))
+      }
       for (const c of b.classes.filter(c => c.apply && c.custom)) {
         const cfg = scheduleInput.parse(await classSchedule(q, { id: c.id, name: c.name, campaign_grade: '', period: null }))
         const next = scheduleInput.parse({ ...cfg, overrides: { ...cfg.overrides, [b.day]: c.custom } })
         await q.query('insert into classroom_schedules(classroom_id,config,updated_by) values($1,$2::jsonb,$3) on conflict(classroom_id) do update set config=excluded.config,updated_by=excluded.updated_by,updated_at=now()', [c.id, JSON.stringify(next), user.id])
+        reopened.push(...await reopenPreparedDays(q, user, classes.filter(k => k.id === c.id), [b.day]))
         await moveUnopenedSession(q, user, c.id, next, b.day)
         const [session] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [c.id, b.day]), n = session ? await approvedTooEarly(q, session.id) : null
         if (n?.tooEarly) tooEarly.push({ name: c.name, ...n })
         await audit(q, user.id, 'bell.school-day', 'classroom', c.id, { day: b.day, kind: 'custom', type: c.custom })
       }
     }
+    // Classes without bell times (6th grade), and days whose bell setting did not need a change.
+    for (const day of touched) reopened.push(...await reopenPreparedDays(q, user, classes.filter(c => inScope(day, c) && !closes(c, day) && !reopened.some(r => r.classroomId === c.id && r.day === day)), [day]))
     for (const s of semesterChanges) {
       if (s.remove) await q.query(`delete from academic_semesters where id = $1 and owner_id = $2`, [s.id, user.id])
       else if (s.id) await q.query(`update academic_semesters set name = $3, starts_on = $4, ends_on = $5, updated_at = now() where id = $1 and owner_id = $2`, [s.id, user.id, s.name, s.start, s.end])
@@ -276,5 +289,5 @@ export async function planAcademicCalendar(q: Queryable, user: SessionUser, inpu
     await audit(q, user.id, 'calendar.exceptions', 'app_user', user.id, { ...summary, days: changedDays, quarters: pacing.map(p => p.quarterId), semesters: semesterChanges.length, ...(year?.changes.length ? { schoolYear: year.name, schoolYearChanges: year.changes } : {}) })
     await confirmUnopened(q, held)
   }
-  return { token: digest, today, summary, pacing, bell, semesters: semesterChanges.length, tooEarly, needs, bellWork, schoolYear: year ? { name: year.name, changes: year.changes } : null }
+  return { token: digest, today, summary, pacing, bell, semesters: semesterChanges.length, tooEarly, needs, bellWork, takenBack, returning, reopened, schoolYear: year ? { name: year.name, changes: year.changes } : null }
 }

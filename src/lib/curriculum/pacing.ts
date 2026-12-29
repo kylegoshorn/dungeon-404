@@ -10,6 +10,8 @@ import { audit } from '../game/engine.ts'
 import { calendarReady } from '../season/server.ts'
 import { lessonInput, rowLesson, saveDisplay } from '../classroom/lessons.ts'
 import { publishLesson } from '../bell-work/server.ts'
+import { closePreparedDays, closuresReady, preparedWork, type ClosureClass, type DayWork } from '../bell-work/day-closure.ts'
+import { confirmUnopened, holdPreparedDays } from '../bell-work/school-day.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { instructionalDates } from './workbook.ts'
 import { previewOp, standing, frozen, type Entry, type Op, type Preview } from './pacing-model.ts'
@@ -112,14 +114,19 @@ export async function writePlan(q: Queryable, user: SessionUser, classroomId: st
 }
 
 /** Preview (apply=false) or apply a pacing change. Applying needs the plan version the preview was made from. */
-export async function pacingOp(q: Queryable, user: SessionUser, classroomId: string, raw: PacingOpInput, opts: { apply: boolean; version?: number; confirm?: boolean; today?: string }) {
+export async function pacingOp(q: Queryable, user: SessionUser, classroomId: string, raw: PacingOpInput, opts: { apply: boolean; version?: number; confirm?: boolean; today?: string; /** The teacher is absent but school is open: a substitute may still use the prepared Bell Work, so it stays. */ absence?: boolean }) {
   staffOnly(user)
-  await assertClassroom(q, user, classroomId)
+  const cls = await assertClassroom(q, user, classroomId) as unknown as ClosureClass
   const input = opSchema.parse(raw)
   if (opts.apply) await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [classroomId])
   const [plan] = await q.query('select version, extra_days_off from pacing_plans where classroom_id=$1', [classroomId])
   if (!plan) throw Error('Create a pacing plan for this class first.')
   const before = (await q.query('select *, planned_date::text as planned_date, completed_on::text as completed_on from pacing_entries where classroom_id=$1 order by position', [classroomId])).map(toEntry)
+  // The class does not meet that day: a lesson that was prepared but never opened or answered goes back into the plan and moves with it.
+  const closing = input.op === 'closure' && !opts.absence && input.date >= schoolDate(new Date()) && await closuresReady(q) ? input.date : null
+  const held = closing && opts.apply ? await holdPreparedDays(q, [classroomId], [closing]) : []
+  const takenBack: DayWork[] = closing ? (await preparedWork(q, [{ ...cls, id: classroomId }], [closing])).filter(w => !w.kept) : []
+  for (const e of before) if (takenBack.some(w => w.entries.some(x => x.id === e.id))) e.publishedAt = null
   const cal = (await planDates(q, classroomId, input.op === 'closure' ? [input.date] : []))!
   if (input.op === 'closure' && !instructionalDates(cal.start, cal.end, []).includes(input.date)) throw Error('Choose a weekday inside the quarter.')
   const op: Op = input.op === 'complete' ? { op: 'complete', id: input.id, on: input.on ?? opts.today ?? schoolDate(new Date()) }
@@ -131,14 +138,16 @@ export async function pacingOp(q: Queryable, user: SessionUser, classroomId: str
     const hit = before.find(e => frozen(e) && e.status !== 'skipped' && e.plannedDate === input.date)
     if (hit) preview.warnings.push(`${hit.label} is already ${hit.status === 'planned' ? 'published' : hit.status} on ${input.date}; its record is kept as it was.`)
   }
-  if (!opts.apply) return { preview, version: plan.version as number }
+  if (!opts.apply) return { preview, version: plan.version as number, takenBack }
   if (opts.version !== plan.version) throw Error('The plan changed since this preview. Preview again before applying.')
   if (input.op === 'skip' && !opts.confirm) throw Error('Confirm the skip. A skipped lesson stays in the history but is not taught.')
+  if (closing) await closePreparedDays(q, user, [{ ...cls, id: classroomId }], [closing])
   await writePlan(q, user, classroomId, before, preview.entries, input.op === 'complete' ? input.id : undefined)
   if (input.op === 'closure') await q.query(`update pacing_plans set extra_days_off=$2::jsonb where classroom_id=$1`, [classroomId, JSON.stringify([...new Set([...cal.extra, input.date])].sort())])
   await q.query('update pacing_plans set version=version+1, updated_at=now() where classroom_id=$1', [classroomId])
   await audit(q, user.id, `pacing.${input.op}`, 'classroom', classroomId, { op: input, moved: preview.changes.length, overflow: preview.overflow.length })
-  return { preview, version: plan.version + 1 }
+  await confirmUnopened(q, held)
+  return { preview, version: plan.version + 1, takenBack }
 }
 
 /** Week number (1–9) a date falls in for this class, counting five instructional days per week. */

@@ -13,7 +13,10 @@ import { previewQuarterCalendar } from './quarter-calendar-model.ts'
 const input=z.object({id:z.uuid(),start:z.iso.date(),end:z.iso.date(),daysOff:z.array(z.iso.date()).max(120),apply:z.boolean(),token:z.string().optional(),
  // Academic Calendar only: the new days off of single class plans (a grade that is off while the others have school), and
  // moving plans that already differed one by one instead of refusing (see below).
- classDaysOff:z.record(z.uuid(),z.array(z.iso.date()).max(400)).optional(),separately:z.boolean().optional()}).strict()
+ classDaysOff:z.record(z.uuid(),z.array(z.iso.date()).max(400)).optional(),separately:z.boolean().optional(),
+ // Academic Calendar only: prepared lessons and Bell Work of a day that becomes Off, not opened and not answered. They count as not
+ // prepared here, because the same save takes them back first (day-closure.ts).
+ released:z.object({entries:z.array(z.uuid()),sessions:z.array(z.uuid())}).optional()}).strict()
 
 /** Existing imported quarter only. Preview before writing; one transaction, scoped to the owner. */
 // The quarter is held like the Academic Calendar holds it: against another calendar change, but not against a class plan that only
@@ -45,11 +48,11 @@ export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown)
   if(extra&&JSON.stringify(oldExtra.filter(d=>d<today).sort())!==JSON.stringify(extra.filter(d=>d<today)))throw Error('Past excluded dates cannot be changed.')
   const oldDates=instructionalDates(quarter.start,quarter.end,[...oldOff,...oldExtra,...season])
   const newDates=instructionalDates(p.start,p.end,[...daysOff,...(extra??oldExtra),...season])
-  const entries=(await q.query("select *,planned_date::text as planned_date,completed_on::text as completed_on from pacing_entries where classroom_id=$1 order by position",[plan.id])).map(toEntry)
+  const entries=(await q.query("select *,planned_date::text as planned_date,completed_on::text as completed_on from pacing_entries where classroom_id=$1 order by position",[plan.id])).map(toEntry).map(e=>p.released?.entries.includes(e.id)?{...e,publishedAt:null}:e)
   const preview=previewQuarterCalendar(entries,oldDates,newDates,today)
   if(bell?.ok&&preview.removed.length){
-   const [hit]=await q.query("select instructional_date::text as day from bell_sessions where classroom_id=$1 and instructional_date::text in (select jsonb_array_elements_text($2::jsonb)) limit 1",[plan.id,JSON.stringify(preview.removed)])
-   if(hit)throw Error('Existing Bell Work on '+hit.day+' prevents removing that date.')
+   const [hit]=await q.query("select instructional_date::text as day from bell_sessions where classroom_id=$1 and instructional_date::text in (select jsonb_array_elements_text($2::jsonb)) and id <> all($3::uuid[]) order by 1 limit 1",[plan.id,JSON.stringify(preview.removed),p.released?.sessions??[]])
+   if(hit)throw Error('Existing Bell Work on '+hit.day+' prevents removing that date. Set the day Off on the Academic Calendar: Bell Work that has not opened is taken back there.')
   }
   const changes=preview.changes
   const shape=JSON.stringify(entries.map(e=>[e.itemId,e.kind,e.origin,e.position,e.label,e.plannedDate,e.status==='skipped']))

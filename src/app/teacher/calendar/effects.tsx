@@ -1,6 +1,7 @@
 'use client'
 import type { CalendarPlan } from '@/lib/calendar/academic'
 import { dayText } from './dates'
+import { takenBackText } from '@/lib/bell-work/school-day-model'
 
 const n = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`
 type Row = CalendarPlan['pacing'][number]['classes'][number]
@@ -32,6 +33,8 @@ export function Effects({ plan }: { plan: CalendarPlan }) {
       {plan.needs.map(x => <p key={x.name + x.day + x.label} className="notice warn"><strong>{x.name}</strong> still needs “{x.label}” from {dayText(x.day)}. The other classes of the grade keep their dates, so plan a makeup day for this class.</p>)}
       {plan.bell.length > 0 && <><h4>Bell Work times</h4>
         {bell.size ? <ul>{[...bell].map(([effect, names]) => <li key={effect}><strong>{effect}</strong>: {[...names].join(', ')}</li>)}</ul> : <p>No bell times change.</p>}</>}
+      {plan.takenBack.map(w => <p key={w.name + w.day} className="notice">{dayText(w.day)} · {takenBackText(w)}</p>)}
+      {plan.returning.map(w => <p key={w.name + w.day} className="notice">{dayText(w.day)} · <strong>{w.name}</strong>: {w.same ? <>“{w.lesson}” was prepared before this day became Off. It is prepared again as before{w.approved ? `, with ${n(w.approved, 'approved student time')}` : ''}.</> : <>“{w.lesson}” was prepared before this day became Off, but another lesson is planned here now. Prepare that lesson as usual{w.approved ? `; ${n(w.approved, 'approved student time')} will carry over` : ''}.</>}</p>)}
       {moving.length > 0 && <p>Prepared Bell Work moves to the new times: {moving.map(b => b.name).join(', ')}. Times you approved for a student stay as they are.</p>}
       {kept.length > 0 && <p className="notice warn">Bell Work is already open for {kept.map(b => b.name).join(', ')}. It keeps the times it opened with.</p>}
       {plan.summary.warnings.map(w => <p key={w} className="notice warn">{w}</p>)}

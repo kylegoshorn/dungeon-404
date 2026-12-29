@@ -346,9 +346,8 @@ async function revisionTargets(q:Queryable,user:SessionUser,grade:string,day:str
  const classes=(await staffClassrooms(q,user)).filter(c=>c.campaign_grade===grade).sort((a,b)=>String(a.id).localeCompare(String(b.id)))
  if(!classes.length)throw Error('No authorized classes for this grade.')
  const targets=[]
+ for(const lock of ['pacing:','lesson-display:'])for(const c of classes)await q.query("select pg_advisory_xact_lock(hashtextextended($2||$1,0))",[c.id,lock]) // every class, then every display
  for(const c of classes){
-  await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
-  await q.query("select pg_advisory_xact_lock(hashtextextended('lesson-display:'||$1,0))",[c.id])
   const [d]=await q.query("select version,published_source,template_id from classroom_lessons where classroom_id=$1 and published_at >= ($2::date::timestamp at time zone 'America/Indiana/Indianapolis') for update",[c.id,day])
   if(!d?.published_source)throw Error('Not every class has a published lesson today. Prepare those classes first.')
   const [s]=await q.query('select id,snapshot,opens_at,recap_finalized_at from bell_sessions where classroom_id=$1 and instructional_date=$2 for update',[c.id,day])

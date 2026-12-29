@@ -36,7 +36,7 @@ export async function saveCalendarRecord(q:Queryable,user:SessionUser,grade:stri
         const [ready]=await q.query("select to_regclass('public.bell_sessions') is not null as bell,to_regclass('public.classroom_lessons') is not null as lessons")
         const [session]=ready.bell?await q.query("select 1 from bell_sessions b join classrooms c on c.id=b.classroom_id where c.active and c.campaign_grade=$1 and b.instructional_date::text in (select jsonb_array_elements_text($2::jsonb)) limit 1",[grade,JSON.stringify(added)]):[]
         const [confirmed]=ready.lessons?await q.query("select 1 from classroom_lessons l join classrooms c on c.id=l.classroom_id where c.active and (c.campaign_grade=$1 or (c.campaign_grade='6th' and exists(select 1 from classrooms other where other.active and other.campaign_grade=$1 and other.teacher_id=c.teacher_id))) and l.published_source->'body'->>'dailyLockDate' in (select jsonb_array_elements_text($2::jsonb)) limit 1",[grade,JSON.stringify(added)]):[]
-        if(session||confirmed)throw Error('A confirmed lesson or Bell Work session already exists on a selected holiday. Review it before changing the calendar.')
+        if(session||confirmed)throw Error('A confirmed lesson or Bell Work session already exists on a selected holiday. Review it before changing the calendar. Setting the day Off on the Academic Calendar first takes back Bell Work that has not opened.')
       }
       config.pausedAt = config.paused
         ? (previous?.config.pausedAt ?? new Date().toISOString())

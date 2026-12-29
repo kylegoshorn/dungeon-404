@@ -135,9 +135,10 @@ test('Morning Setup prepares the classes that meet and leaves out the one that i
     assert.deepEqual(await w.db.query("select 1 from classroom_lessons where classroom_id=$1 and published_source->'body'->>'dailyLockDate'='2027-01-07'", [b.id]), [])
     await w.set('2027-01-07', 'non-instructional', { grade: '6th' })
     await assert.rejects(lock('6th'), /No instruction scheduled today for 6th grade/)
-    // 7th grade is not affected. A day that already has Bell Work cannot be closed any more.
+    // 7th grade is not affected. A day whose Bell Work opened cannot be closed any more (day-closure.test.ts has the unopened case).
     assert.ok((await lock('7th')).every(x => !x.off))
-    await assert.rejects(w.set('2027-01-07', 'non-instructional'), /already has Bell Work on 2027-01-07.*Excuse that Bell Work/)
+    await w.db.query("update bell_sessions set opens_at = clock_timestamp() - interval '1 minute' where instructional_date = '2027-01-07'")
+    await assert.rejects(w.set('2027-01-07', 'non-instructional'), /on 2027-01-07 already opened.*teaching history and cannot be closed.*excuse its Bell Work/)
   } finally { await done(w.db) }
 })
 

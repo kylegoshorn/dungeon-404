@@ -32,8 +32,10 @@ test('prepared but unopened Bell Work moves to the delay bells and back; a stude
     assert.deepEqual(after.session, ['2035-01-08T15:25:00.000Z', '2035-01-08T15:43:00.000Z', '2035-01-08T16:10:00.000Z'])
     assert.equal(after.roster[students[0]], '2035-01-08T15:43:00.000Z'); assert.equal(after.roster[students[1]], own.toISOString())
     assert.equal((await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'delay')))[0].moved, false, 'the same choice again changes nothing')
-    assert.equal((await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'none')))[0].moved, false); assert.deepEqual(await times(), after)
-    await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'normal')); assert.deepEqual((await times()).session, before.session); assert.equal(iso(w.deadline), before.roster[students[0]])
+    // No school: the unopened work is taken back whole, and returns with the same approved time (day-closure.test.ts has the details).
+    const [off] = await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'none')); assert.deepEqual([off.moved, off.takenBack?.approved, off.existingSession], [false, 0, false])
+    assert.equal((await db.query('select 1 from bell_roster')).length, 0)
+    const [back] = await db.tx(q => setSchoolDay(q, teacher, [c.id], day, 'normal')); assert.equal(back.reopened?.restored, true); assert.equal((await times()).roster[students[1]], own.toISOString()); assert.deepEqual((await times()).session, before.session); assert.equal(iso(w.deadline), before.roster[students[0]])
   } finally { await db.close() }
 })
 

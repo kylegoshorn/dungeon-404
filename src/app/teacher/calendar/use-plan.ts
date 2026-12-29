@@ -2,7 +2,7 @@
 import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { previewCalendarAction, saveCalendarAction } from '@/app/actions/calendar'
-import { tooEarlyNotice } from '@/lib/bell-work/school-day-model'
+import { reopenedText, tooEarlyNotice } from '@/lib/bell-work/school-day-model'
 import type { CalendarInput, CalendarPlan } from '@/lib/calendar/academic'
 
 /** Preview, then save exactly what was previewed. A newer preview replaces an older one that is still loading. */
@@ -27,7 +27,7 @@ export function useCalendarPlan() {
       try {
         const r = await saveCalendarAction(plan.input, plan.data.token)
         setPlan(null)
-        if (r.ok) { setMsg({ t: done + tooEarlyNotice(r.data.tooEarly) }); after?.(); router.refresh() } else setMsg({ t: r.error, err: true })
+        if (r.ok) { setMsg({ t: done + r.data.reopened.map(x => ' ' + reopenedText(x)).join('') + tooEarlyNotice(r.data.tooEarly) }); after?.(); router.refresh() } else setMsg({ t: r.error, err: true })
       } finally { saving.current = false }
     })
   }
