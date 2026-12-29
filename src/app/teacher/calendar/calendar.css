@@ -33,6 +33,7 @@
 .ac-num { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: .3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ac-today { font-size: .72rem; font-weight: 600; color: var(--sky); }
 .ac-tag { display: inline-block; max-width: 100%; padding: 1px 6px; border-radius: 5px; font-size: .75rem; font-weight: 600; line-height: 1.45; white-space: nowrap; border: 1px solid var(--edge2); color: var(--text); }
+.ac-day .ac-tag { white-space: normal; text-align: left; overflow-wrap: anywhere; line-height: 1.25; }
 .ac-tag.t-off { background: #5c2f3b; border-color: #a35568; color: #ffe1e5; }
 .ac-tag.t-delay { background: #5a431f; border-color: #a7823f; color: #ffe9c7; }
 .ac-tag.t-normal, .ac-tag.t-wednesday, .ac-tag.t-custom { background: #21463f; border-color: #4f8d80; color: #d9fff1; }
