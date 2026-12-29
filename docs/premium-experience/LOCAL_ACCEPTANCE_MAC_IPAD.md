@@ -14,7 +14,7 @@ It refuses to start if `DATABASE_URL` or `VERCEL` is set in the shell, so it can
 Open a **fresh** Terminal window. Do not reuse the one from the migration runbook, which may have `DATABASE_URL` set.
 
 ```bash
-cd ~/dungeon-404 && git checkout --detach <APPROVED COMMIT> && npm ci && npm run build
+cd ~/dungeon-404 && git checkout --detach e614036bc4b8281ca91621ba7288e48c8c59d66d && npm ci && npm run build
 LAN=1 scripts/rehearsal-sandbox.sh 2027-01-05T14:20:00Z reset
 ```
 The time is launch day, 9:20 a.m. in Indianapolis.

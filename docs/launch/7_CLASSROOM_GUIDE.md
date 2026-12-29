@@ -1,4 +1,4 @@
-# Classroom guide
+# Page 7: Classroom guide
 
 ## Weekly Bell Work Export (Friday, about 2 minutes per grade)
 1. **Command Center > Weekly Bell Work Export**, Grade 7 or Grade 8.
@@ -24,6 +24,11 @@
 - What a student wears is saved to the account, not to the iPad.
 - Equipment is only for looks. It gives no XP, no grade and no advantage in class.
 - Finishing a collection is recorded, and gives nothing else.
+
+## Cookbook and pacing workbook
+**Never save a new lesson order while a pacing workbook is being imported**, also not in a second tab or as a second person. If both happen in the same instant, one is cancelled with an error. Nothing is half saved. Refresh, look at the order, and repeat the one that is missing with a fresh preview.
+
+Changing the day's schedule while saving a lesson order is safe now.
 
 ## Switches (Teacher > Collections, administrator only)
 | Switch | Starts | Turned off |

@@ -1,14 +1,26 @@
+# January version approved and frozen; Launch Package Version 4 — handoff (December 29, 2026)
+
+**`e614036bc4b8281ca91621ba7288e48c8c59d66d` is the independently approved, frozen January classroom version.** `afcb4cb5ff0452150713435bc4cc258a86dcef60` stays unchanged as the previous one. **The release is not authorized.**
+
+- Commits after `e614036` on `feature/january-cookbook-lock-correction` change documents only. **Release that exact commit, not the branch**
+- Launch Package Version 4: `docs/launch/README.md`; the one checklist: `docs/launch/LAUNCH_CHECKLIST.md`
+- Approval, evidence and migration checksums: `docs/launch/acceptance/README.md`
+- No application changes, also not for the three P3 findings, without Kyle's separate authorization
+- Not in January: Stage A and B (calendar and pacing), automatic achievements, premium artwork, skin tones, Ascension work. Miller Bell Work is a separate decision
+
+**Next:** Kyle's Mac, iPad, VoiceOver, projector, privacy and Wi-Fi checks, then the four written approvals in `docs/launch/10_WRITTEN_APPROVALS.md`.
+
+---
+
 # Cookbook reorder and schedule changes at the same instant — handoff (December 29, 2026)
 
 Kyle authorized one correction to the frozen January release `afcb4cb5ff0452150713435bc4cc258a86dcef60`, and only that one.
 
-**Corrected in `93d48b11f73b0fc5d82ba392546bbdd0898a31ad`** on `feature/january-cookbook-lock-correction`. **Not reviewed independently yet; the release waits for that.** Not merged, not deployed, no migration.
+**Corrected in `93d48b11f73b0fc5d82ba392546bbdd0898a31ad`** on `feature/january-cookbook-lock-correction`. Independently approved on December 29, see above. Not merged, not deployed, no migration.
 
 - Saving a Cookbook order in the same instant as a day change, a calendar change or Confirm All Lessons could end in a database deadlock. Now every one of them locks lessons first, then classes by class ID
 - The version on the calendar branch (`35d7549`) is incomplete: see section 3 of `docs/cookbook-lock-order/REPORT.md`. That branch needs this correction
 - Permanent tests: `tests/cookbook-lock-order.test.ts`
-
-**Next:** ChatGPT Work's independent acceptance, then the physical Mac, iPad, projector and Wi-Fi checks on the approved commit, then the release runbook.
 
 ---
 

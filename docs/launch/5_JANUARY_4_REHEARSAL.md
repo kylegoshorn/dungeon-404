@@ -1,4 +1,4 @@
-# Monday, January 4: teacher rehearsal
+# Page 5: Monday, January 4, teacher rehearsal
 
 Two places, on purpose. **Live site:** real teacher setup, which stays. **Fictional copy:** everything with students.
 
@@ -12,7 +12,7 @@ Only if the release is finished and checked ([9_PRODUCTION_PREPARATION.md](9_PRO
 [ ] Morning Setup: tomorrow's lesson is there for each grade
 [ ] Student Enrollment: every class says LOCKED
 [ ] Teacher > Collections: seasons hidden, auras and platforms off
-[ ] Projector and Wi-Fi: page 4
+[ ] Projector, privacy and Wi-Fi: page 4
 ```
 | Class | Normal day | Wednesday | Two-hour delay |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Bell Work opens 15 minutes before the start, is on time until 3 minutes after it
 Do **not** create test students, award XP or start a Live Checkpoint on the live site.
 
 ## Fictional copy (30 minutes)
-Start it as on page 1. The yellow REHEARSAL bar can change the time.
+Start it as on page 1, on your home Wi‑Fi. The yellow REHEARSAL bar can change the time.
 ```text
 [ ] Register a fictional student on an iPad; approve; choose a seat
 [ ] The student picks a name, race and look, and the race locks
@@ -45,7 +45,12 @@ Start it as on page 1. The yellow REHEARSAL bar can change the time.
 
 ## Decide
 ```text
-[ ] GO, with version (commit): ______________________________
+[ ] Mac, iPad, VoiceOver, projector, privacy and Wi-Fi are checked; what is still open: ______________
+[ ] A school-managed iPad was tested, or I accept that it was not
+[ ] GO, with version e614036bc4b8281ca91621ba7288e48c8c59d66d
 [ ] NO-GO, because: ______________________________
 [ ] Paper Bell Work for tomorrow is printed
+[ ] Approval 4 on page 10 is written, if it is a GO
 ```
+
+**NO-GO, or the release did not happen?** Keep every class locked, teach January 5 on paper, and register later. The old live version has no self-registration.

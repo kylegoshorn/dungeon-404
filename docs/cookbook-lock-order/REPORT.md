@@ -1,6 +1,6 @@
 # Cookbook reorder and schedule changes at the same instant: December 29, 2026
 
-**Corrected on `feature/january-cookbook-lock-correction`. Not reviewed independently yet. Not merged, not deployed.**
+**Corrected on `feature/january-cookbook-lock-correction`. Independently approved December 29, 2026, at `e614036bc4b8281ca91621ba7288e48c8c59d66d` (`docs/launch/acceptance/README.md`). Not merged, not deployed.**
 Base: the frozen January release `afcb4cb5ff0452150713435bc4cc258a86dcef60`. Correction: `93d48b11f73b0fc5d82ba392546bbdd0898a31ad`.
 No migration, no dependency, no hosted database. Fictional data only.
 

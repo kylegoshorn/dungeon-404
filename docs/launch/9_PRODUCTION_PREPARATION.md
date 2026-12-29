@@ -1,31 +1,38 @@
-# Release runbook for Kyle: the short version
+# Page 9: Release runbook for Kyle
 
-**Not authorized yet.** Nobody has run any of this on the live database or Vercel. It was rehearsed only on throwaway databases with fictional people.
+**Not authorized yet.** The engineering approval of December 29 is not permission to do any of this. Each checkpoint needs your written approval on [page 10](10_WRITTEN_APPROVALS.md) first.
+
+Nobody has run any of this on the live database or Vercel. It was rehearsed only on throwaway databases with fictional people. The migration files and the scripts are unchanged since then.
+
+**Version: `e614036bc4b8281ca91621ba7288e48c8c59d66d`, and no other.**
 
 Suggested time: Saturday, January 2 or Sunday, January 3, with nobody signed in. One Terminal window from start to end. Every step says what you must see. **If you see anything else, stop and send Claude the message.** Never paste a database address or a password into the chat.
 
-This version adds **no migration**. Only 100, 101 and 102 are waiting. Reasons and details: `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`.
+This version adds **no migration**. Only 100, 101 and 102 are waiting. Reasons and details: `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md` in the project.
 
 ## You need
 ```text
-[ ] Gemini's approval of one exact commit: ________________________________________
-[ ] Mac, iPad and artwork checks done (pages 1, 2 and 3)
+[x] Independent approval of one exact commit: e614036bc4b8281ca91621ba7288e48c8c59d66d (December 29)
+[ ] Mac and iPad checks done, nothing serious open (pages 1, 2 and 3)
+[ ] Page 10 at hand, to write down each approval
 [ ] The password of D404-Backups.dmg
 [ ] The Supabase Session pooler connection string (Supabase > Connect > Session pooler, port 5432)
 [ ] PostgreSQL 17 and Node 22, once: brew install postgresql@17 node@22
 ```
 
 ## 1. Get ready
-Put the approved commit in the first line, then paste all of it:
+Open a new Terminal window and paste all of it:
 ```bash
-C=PASTE_THE_APPROVED_COMMIT_HERE
+C=e614036bc4b8281ca91621ba7288e48c8c59d66d
 export PATH="$(brew --prefix)/opt/postgresql@17/bin:$(brew --prefix)/opt/node@22/bin:$PATH"
 cd ~/dungeon-404 && git fetch origin && git checkout --detach $C && git status --short && npm ci
 git rev-parse HEAD; pg_dump --version; node --version
 ```
-**You must see:** the approved commit, `17.` and `v22.` No changed files are listed.
+**You must see:** `e614036bc4b8281ca91621ba7288e48c8c59d66d`, `17.` and `v22.` No changed files are listed.
 
 ## 2. Look at the live database (changes nothing)
+> **Approval 1 on page 10 must be written first.** It covers steps 2 and 3.
+
 ```bash
 bash scripts/hosted-upgrade-launch.sh production-preflight
 ```
@@ -45,10 +52,10 @@ bash scripts/d404-backup.sh vault-check && bash scripts/hosted-upgrade-launch.sh
 ```
 **You must see:** `VAULT OK`, then `PREPARE PASSED`. This makes the encrypted backup, restores it, compares every table, and rehearses the migration, the rollback and the recovery on a private copy.
 
-It is valid for **24 hours** and only for this commit. A preparation made for an earlier commit (`b8ba79e`, `b6bdb15`, `96b1a1a`, `7319cb1`, `9f1722b`) does not count.
+It is valid for **24 hours** and only for this commit. A preparation made for an earlier commit (for example `9f1722b` or `afcb4cb`) does not count.
 
 ## 4. The migration (changes the live database)
-> **Checkpoint B. Your written approval.** Write down: "I approve migrations 100–102 for commit ______", with date and time. Nobody is signed in.
+> **Checkpoint B: approval 2 on page 10 must be written first.** Nobody is signed in.
 ```bash
 bash scripts/hosted-upgrade-launch.sh production-migrate
 ```
@@ -60,7 +67,7 @@ bash scripts/hosted-upgrade-launch.sh production-verify
 **You must see:** no `✘` and no `STOP:`.
 
 ## 5. The new version (changes the live site)
-> **Checkpoint C. Your written approval.** "I approve deploying commit ______", with date and time.
+> **Checkpoint C: approval 3 on page 10 must be written first.**
 ```bash
 git fetch origin && git merge-base --is-ancestor origin/main $C && echo "fast-forward OK"
 ```
@@ -96,4 +103,4 @@ hdiutil detach /Volumes/D404-Backups
 - Going back to the old **database** is only for the time before students use it, and only when `bash scripts/hosted-upgrade-launch.sh rollback-check` says **SAFE**. Ask Claude first.
 - The folder `pre-conversion-quarantine` in the vault is never opened, moved or deleted here. The scripts refuse to restore from it.
 
-Miller Bell Work has its own preparation. Do not do both in one Terminal window.
+Miller Bell Work is a separate decision with its own preparation. Nothing here approves it. Never do both in one Terminal window.

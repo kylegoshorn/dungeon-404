@@ -1,10 +1,10 @@
-# Tuesday, January 5: student registration
+# Page 6: Tuesday, January 5, student registration
 
 About 10 minutes for each class. **One class at a time**: the school's network allows 90 registration attempts in 10 minutes, enough for one full class with mistakes, not for three at once.
 
 ## Before the first class
 ```text
-[ ] January 4 was a GO, and approval for real students is recorded
+[ ] January 4 was a GO, and approval 4 (real students) on page 10 is written
 [ ] The live site is open, not the REHEARSAL copy
 [ ] Every class says LOCKED
 [ ] Today's lesson is locked in and the projector is on
@@ -22,7 +22,7 @@ About 10 minutes for each class. **One class at a time**: the school's network a
 ## Choosing a race
 - All 30 races are open at Level 1. None is better: each shows its six attributes, and grades never depend on them.
 - The student confirms, and the race is **locked until the next quarter**. Give them a minute to look around first.
-- The crawler name is public in class. Real names and rude names are refused.
+- The crawler name is public in class. Real names and rude names are refused. A suggested name can end in 69: ask for another one, or change it in **Student Management > Crawler name**.
 - Mistake? **Students > the student > Race and stat point corrections.** A reason is required.
 
 ## Stat points (Ascension)
@@ -46,6 +46,7 @@ A student approved after Bell Work closed is not counted as missing for it. "Abs
 |---|---|
 | Wrong class code | Reject the request; register again |
 | "PIN conflict" on your screen | Reject; ask for a different PIN. Do not say why |
+| Sign-in is slow | Wait, do not tap again. Let students sign in row by row |
 | Forgot the PIN | Student Management > reset PIN |
 | "Your sign-in ended" while writing | Tap **Sign in again**. The answer is still there |
 | Locked out | Teach Live > Needs attention > Sign-in lockouts |

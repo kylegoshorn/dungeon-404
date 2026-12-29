@@ -1,4 +1,4 @@
-# When something goes wrong
+# Page 8: When something goes wrong
 
 Start at the top. Teaching goes on with paper whenever a step takes longer than two minutes.
 
@@ -11,19 +11,19 @@ Start at the top. Teaching goes on with paper whenever a step takes longer than 
 | Many students cannot sign in | Wait a few minutes, paper Bell Work | Safe |
 | The new version is broken for everyone | Vercel > Deployments > the previous production deployment > **Instant Rollback**. Kyle does this | Safe |
 | An iPad page reloads by itself again and again | Instant Rollback, then send Claude the iPadOS version and what was tapped | Safe |
+| "Something went wrong" while saving a lesson order or importing a workbook | Refresh, look, and do it again, one at a time | Safe |
 | Data looks wrong | **Stop.** Change nothing, write down the time, ask Claude. Never restore a backup alone | |
 
 ## Versions to fall back to
-| Order | Version | What students lose |
+| Order | Version | What changes |
 |---|---|---|
-| 1 | `9f1722bddd315a9dd3ab03c528356fe7df68f74f` | Nothing they would notice. It lacks the January reliability corrections |
-| 2 | `7319cb1b24bf4861c923f3060589f520dbc359d0` | Nothing they would notice |
-| 3 | `96b1a1a0f99994e03341f54dadadb301ba5ff388` | Painted artwork and the collection page. Items stay |
-| 4 | `ab6e745`, live today | Everything new since December. Not suitable once students registered through the new version |
+| 1 | `afcb4cb5ff0452150713435bc4cc258a86dcef60`, approved before, kept unchanged | Only the last correction is missing: do not save a Cookbook order and a schedule change in the same moment |
+| 2 | `9f1722bddd315a9dd3ab03c528356fe7df68f74f` | Also lacks the Bell Work timing and delay corrections. Only if version 1 has the same problem |
+| 3 | `ab6e745`, the version on `main` today | Everything new since December. Not suitable once students registered through the new version |
 
-- Versions 1, 2 and 3 use the same database as this version. No migration is needed to go back.
+- Versions 1 and 2 use the same database as `e614036`. No migration is needed to go back.
 - Instant Rollback offers only versions that were live before. Right after the first release that is `ab6e745`. It keeps working on the upgraded database, but has no self-registration.
-- For version 1, 2 or 3, Claude prepares a normal release and Kyle approves it.
+- For version 1 or 2, Claude prepares a normal release and Kyle approves it in writing.
 
 ## Paper Bell Work
 ```text

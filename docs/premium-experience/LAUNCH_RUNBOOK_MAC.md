@@ -4,7 +4,9 @@
 
 Every hosted step is run by Mr. Goshorn on his own Mac, in this order, after explicit authorization. Stop at the first ✘ or `STOP:` line and send that message to Claude. Do not improvise a workaround.
 
-> **Still valid for `feature/premium-art-and-collections` and `feature/art-production-and-launch-polish`** (short checklist: `docs/launch/9_PRODUCTION_PREPARATION.md`). `feature/final-classroom-rpg-experience` and both later branches add **no migration**: 100–102 are still the only files to apply, with the same hashes. **Any earlier `production-prepare` run, backup receipt or preparation note made for an earlier commit (`b8ba79e`, `b6bdb15`, `96b1a1a`, `7319cb1` or `9f1722b`) must be repeated from the new commit** (steps 1–4); receipts also expire after 24 hours. Production migration and deployment are not authorized yet.
+> **December 29, 2026: the approved version is `e614036bc4b8281ca91621ba7288e48c8c59d66d`** (`docs/launch/acceptance/README.md`). Same three migrations, same scripts. The short version with your approvals is `docs/launch/9_PRODUCTION_PREPARATION.md`. **Not authorized yet.**
+>
+> **Still valid for `feature/premium-art-and-collections` and `feature/art-production-and-launch-polish`** (short checklist: `docs/launch/9_PRODUCTION_PREPARATION.md`). `feature/final-classroom-rpg-experience` and both later branches add **no migration**: 100–102 are still the only files to apply, with the same hashes. **Any earlier `production-prepare` run, backup receipt or preparation note made for an earlier commit (`b8ba79e`, `b6bdb15`, `96b1a1a`, `7319cb1`, `9f1722b` or `afcb4cb`) must be repeated from the new commit** (steps 1–4); receipts also expire after 24 hours. Production migration and deployment are not authorized yet.
 
 ## What production looks like today
 Facts as of 23 Dec 2026, from earlier read-only checks and the teacher's account of what was done:
@@ -35,12 +37,12 @@ Facts as of 23 Dec 2026, from earlier read-only checks and the teacher's account
 
 ```bash
 cd ~/dungeon-404 && git fetch origin
-C=PASTE_THE_APPROVED_COMMIT_HERE
+C=e614036bc4b8281ca91621ba7288e48c8c59d66d
 git checkout --detach $C
 git status --short
 npm ci
 ```
-`C` is the full SHA from HANDOFF.md after the final review; the later commands use it as `$C`. `git status --short` must print nothing.
+`C` is the independently approved commit of December 29, 2026; the later commands use it as `$C`. `git status --short` must print nothing.
 
 No command on this page has a `# note` after it, on purpose: the Mac's Terminal does not treat pasted `#` as a note.
 
@@ -145,7 +147,7 @@ Expect `PREPARE PASSED`.
 
 ## 5. Explicit authorization
 Do not continue until:
-- the focused Gemini delta review of this branch is accepted;
+- the independent review of the exact commit is accepted (done December 29, 2026, for `e614036bc4b8281ca91621ba7288e48c8c59d66d`);
 - you have authorized the migration in writing (a note to yourself with the date, the approved commit and the `ACK_ACCOUNTS` value is enough);
 - nobody is signed in.
 
