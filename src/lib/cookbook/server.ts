@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import type { Queryable } from '../db.ts'
 import type { SessionUser } from '../auth.ts'
 import { assertGrade, staffClassrooms } from '../access.ts'
+import { lockClassSchedule } from '../bell-work/roster.ts'
 import { audit, GameError } from '../game/engine.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { pacingOp, planDates, toEntry } from '../curriculum/pacing.ts'
@@ -204,6 +205,12 @@ export async function clearQuarterVersion(q: Queryable, user: SessionUser, itemI
 
 // ---------------------------------------------------------------- sequencing (drag and drop, up/down, keyboard)
 
+/** Before a new order is decided and saved: this grade's sequence, then every class plan in the one order all schedule
+ *  changes use. Locking the classes by period instead could deadlock with a calendar or pacing change of the same grade. */
+async function holdGrade(q: Queryable, user: SessionUser, grade: string) {
+  await q.query(`select pg_advisory_xact_lock(hashtextextended('cookbook-seq:' || $1 || ':' || $2, 0))`, [user.id, grade])
+  await lockClassSchedule(q, (await staffClassrooms(q, user)).filter(c => c.campaign_grade === grade).map(c => String(c.id)))
+}
 type ReorderInput = { grade: string; scope: ReorderScope; order: string[] }
 /**
  * `order` lists the reference class's upcoming entry ids (the movable part of the sequence) in the new order. Every
@@ -218,7 +225,7 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
   if (!['quarter', 'permanent', 'both'].includes(scope)) throw new GameError('Choose where the new order applies')
   if (!Array.isArray(raw.order) || raw.order.length > 600 || raw.order.some(x => typeof x !== 'string')) throw new GameError('Invalid order')
   await assertGrade(q, user, grade)
-  if (apply) await q.query(`select pg_advisory_xact_lock(hashtextextended('cookbook-seq:' || $1 || ':' || $2, 0))`, [user.id, grade])
+  if (apply) await holdGrade(q, user, grade)
   const plans = await gradePlans(q, user, grade)
   if (!plans.length) throw new GameError('Create pacing plans for this grade first.')
   const ref = plans[0]
@@ -275,6 +282,7 @@ export async function undoReorder(q: Queryable, user: SessionUser, changeId: str
     'select id::text, grade, scope, before, undone_at::text from cookbook_sequence_changes where id=$1 and owner_id=$2', [changeId, user.id])
   if (!ch) throw new GameError('Change not found')
   if (ch.undone_at) throw new GameError('That change was already undone.')
+  if (apply) await holdGrade(q, user, ch.grade)
   const plans = await gradePlans(q, user, ch.grade)
   if (!plans.length && ch.scope !== 'permanent') throw new GameError('No class plans for this grade.')
   const ref = plans[0]

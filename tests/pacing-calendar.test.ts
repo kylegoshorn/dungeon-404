@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { pacingWorld, type World } from './fixtures/pacing-world.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
+import type { Queryable } from '../src/lib/db.ts'
+import { planReorder, undoReorder } from '../src/lib/cookbook/server.ts'
 import { changePacing, pacingCalendar, undoPacing } from '../src/lib/curriculum/pacing-calendar.ts'
 import { gradeDisplay } from '../src/lib/curriculum/grade-display.ts'
 import { pacingOp } from '../src/lib/curriculum/pacing.ts'
@@ -174,4 +176,15 @@ test('migration 104 is additive and protected; its rollback refuses while it hol
   const a = (await w.on(D(11)))!; await w.change({ op: 'swap', id: a.id, with: (await w.on(D(12)))!.id }); const plan = await w.raw(w.eight[0]); assert.match(run(), /Refusing: the pacing calendar tables hold data/)
   await w.db.query('delete from pacing_calendar_changes'); assert.match(run(), /ROLLBACK 104 DONE/); assert.deepEqual(await w.raw(w.eight[0]), plan, 'lesson dates stay')
   const v = await pacingCalendar(w.db, w.teacher, { grade: '8th', quarterId: w.quarterId }); assert.equal(v.ready, false); assert.equal(v.board!.editable, false); assert.ok(v.board!.rows.length > 30)
+}))
+
+test('a Cookbook reorder and its undo hold the classes in the same order as every other schedule change', () => using(async w => {
+  // Periods in the opposite order of the ids: locking “by period” would then be the wrong way round.
+  const ids = w.eight.map(c => c.id).sort(); for (const [i, id] of ids.entries()) await w.db.query('update classrooms set period = $2 where id = $1', [id, String(ids.length - i)])
+  const held = async <T>(f: (q: Queryable) => Promise<T>) => { const seen: string[] = []; const r = await w.db.tx(async q => f({ query: ((sql: string, v?: unknown[]) => { if (sql.includes("'pacing:'")) seen.push(String(v![0])); return q.query(sql, v) }) as Queryable['query'] } as Queryable)); return { r, seen: [...new Set(seen)] } }
+  const order = (await w.raw(w.eight.find(c => c.id === ids.at(-1))!)).map(e => e.id); [order[6], order[7]] = [order[7], order[6]]
+  const raw = { grade: '8th', scope: 'quarter' as const, order }, p = await w.db.tx(q => planReorder(q, w.teacher, raw))
+  const saved = await held(q => planReorder(q, w.teacher, raw, true, p.token)); assert.deepEqual(saved.seen, ids)
+  const back = await w.db.tx(q => undoReorder(q, w.teacher, saved.r.changeId!)), undone = await held(q => undoReorder(q, w.teacher, saved.r.changeId!, true, back.token)); assert.deepEqual(undone.seen, ids); await same(w)
+  assert.deepEqual((await held(async q => { const x = (await w.on(D(8)))!, c = w.full({ op: 'swap', id: x.id, with: (await w.on(D(11)))!.id }); return changePacing(q, w.teacher, c, true, (await changePacing(q, w.teacher, c)).token) })).seen, ids, 'the pacing calendar too')
 }))

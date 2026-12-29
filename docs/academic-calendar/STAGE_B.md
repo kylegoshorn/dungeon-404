@@ -48,6 +48,7 @@ There is no second curriculum and no second order. The page reads and writes the
 - **Morning Setup** refuses to confirm if the lesson planned for today changed after the page was opened ("Reload before confirming"). It also says when today is a makeup, review or flex day. Everything else on the page is unchanged.
 - **Pacing Dashboard, checking off a grade:** a class that was off that day is left out instead of being marked taught.
 - **A new day off** no longer pulls later lessons into days that were left open on purpose.
+- **Cookbook, changing the lesson order:** it locked a grade's classes by period, every other schedule change by ID. Two saves at the same moment could deadlock; the database then cancelled one of them and the teacher saw a raw error. Found by the new race test (4 of 30 runs under load). It now uses the same order and passed 36 of 36. **The frozen release still has the old order.** There it can only meet an Academic Calendar change, a day-type change or Confirm All Lessons in the same instant; nothing is saved twice or half, and trying again works.
 - The header's grade menu is hidden on both calendars, because they have their own.
 
 ## Database
@@ -62,7 +63,6 @@ There is no second curriculum and no second order. The page reads and writes the
 - **A makeup day for one class** is a reminder on the calendar. It does not prepare separate Bell Work for that class.
 - **Lessons that share one day** (project days) move together.
 - **Permanent order** is changed in the Cookbook, not here.
-- **In a rare tie with a Cookbook reorder,** the Cookbook may answer that the class plans differ. Nothing is changed; trying again works.
 - **A finished quarter** can be read but not changed.
 - **Physical Mac and iPad checks have not been done.** All device results are emulated.
 - On Morning Setup, the button in the frozen release is called **Confirm All Lessons**. The order calls it "Confirm & Lock All 3 Grades". It was left as it is.
