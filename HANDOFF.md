@@ -1,3 +1,18 @@
+# Calendar release candidate — handoff (December 29, 2026)
+
+Branch `feature/calendar-release-candidate`. **Waits for independent acceptance.** Not merged, not deployed, no hosted database used, fictional data only.
+
+- **What was corrected, results, failures, findings, recommendation:** `docs/academic-calendar/CANDIDATE.md`
+- **Physical checks, not done yet:** `docs/academic-calendar/MAC_AND_IPAD.md`
+- **Database upgrade 100 to 105:** separate branch `feature/calendar-upgrade-tooling`, `docs/academic-calendar/UPGRADE_100_105.md`. It needs its own acceptance
+- **January fallback:** `e614036bc4b8281ca91621ba7288e48c8c59d66d`, frozen and unchanged. It also runs on a database that already has 103 to 105
+
+**Rules for new code:** take locks in the order written in `CANDIDATE.md` (test `lock-trace` checks it). Closing a day goes through `closePreparedDays`, opening it through `reopenPreparedDays` (`src/lib/bell-work/day-closure.ts`).
+
+**Next:** independent acceptance of the candidate and of the upgrade tool, then Kyle's checks on the real devices, then Kyle decides whether January starts with the calendar or with the fallback.
+
+---
+
 # Academic calendar and visual pacing — handoff (December 29, 2026)
 
 Branch `feature/academic-calendar-and-visual-pacing`, from the frozen January release `afcb4cb5ff0452150713435bc4cc258a86dcef60`. **Both stages wait for independent engineering acceptance.** Not merged, not deployed, no hosted database used, fictional data only. The frozen release branch is unchanged.
