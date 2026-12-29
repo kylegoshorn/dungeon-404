@@ -52,7 +52,7 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
  */
 export function masterOrderFor(master: string[], movedBefore: string[], movedAfter: string[]): string[] {
   const moved = new Set(movedBefore)
-  if (movedAfter.length !== movedBefore.length || movedAfter.some(id => !moved.has(id))) throw Error('Moved lessons do not match')
+  if (moved.size !== movedBefore.length || movedAfter.length !== movedBefore.length || new Set(movedAfter).size !== moved.size || movedAfter.some(id => !moved.has(id))) throw Error('Moved lessons do not match')
   const inMaster = movedAfter.filter(id => master.includes(id))
   let k = 0
   return master.map(id => (moved.has(id) ? inMaster[k++] ?? id : id))

@@ -157,6 +157,29 @@ test('permanent reorder changes the master sequence (optionally the current quar
   } finally { await db.close(); mock.timers.reset() }
 })
 
+test('a lesson that is taught twice in the plan keeps one place in the curriculum, and no other lesson loses its own', async () => {
+  pin('2027-01-07T14:00:00Z')
+  const { db, teacher, classes } = await setup()
+  try {
+    const twice = (await cookbookView(db, teacher, '8th'))!.sequence[3]
+    for (const c of classes) { // an upcoming lesson gets a second day in both classes
+      const [e] = await db.query<{ id: string }>('select id::text from pacing_entries where classroom_id=$1 and item_id=$2', [c, twice.itemId]), p = await db.tx(q => pacingOp(q, teacher, c, { op: 'repeat', id: e.id }, { apply: false }))
+      await db.tx(q => pacingOp(q, teacher, c, { op: 'repeat', id: e.id }, { apply: true, version: p.version }))
+    }
+    const v = (await cookbookView(db, teacher, '8th'))!, places = async () => (await db.query<{ id: string; sequence: number }>("select id::text, sequence from curriculum_items where grade='8th' and owner_id=$1 and retired_at is null order by sequence, id", [teacher.id]))
+    assert.equal(v.sequence.filter(x => x.itemId === twice.itemId).length, 2)
+    const before = (await places()).map(x => x.id)
+    for (const [from, to] of [[4, 0], [3, 7], [0, 5]]) {
+      const now = (await cookbookView(db, teacher, '8th'))!, order = moveItem(now.sequence.map(x => x.entryId), from, to), p = await db.tx(q => planReorder(q, teacher, { grade: '8th', scope: 'both', order }))
+      await db.tx(q => planReorder(q, teacher, { grade: '8th', scope: 'both', order }, true, p.token))
+      const after = await places()
+      assert.deepEqual(after.map(x => x.sequence), after.map((_, i) => i + 1), 'every lesson has its own place'); assert.deepEqual(after.map(x => x.id).sort(), [...before].sort())
+      // The curriculum follows the lessons' own days, not the second day.
+      const plan = (await cookbookView(db, teacher, '8th'))!.sequence.filter(x => x.origin !== 'repeat' && x.itemId).map(x => x.itemId!); assert.deepEqual(after.map(x => x.id).filter(x => plan.includes(x)), plan)
+    }
+  } finally { await db.close(); mock.timers.reset() }
+})
+
 test('private notes: versioned, conflict-safe, teacher-only, and never in student or projector output', async () => {
   pin('2027-01-07T14:00:00Z')
   const { db, teacher, classes } = await setup()

@@ -260,8 +260,9 @@ async function reorder(q: Queryable, user: SessionUser, raw: ReorderInput, apply
     classes.push({ id: p.id, name: p.name, version: r.version, order, days, changes: r.preview.changes.map(c => ({ label: c.label, before: c.before, after: c.after })), overflow: r.preview.overflow.length })
   }
   const master = await masterItems(q, user.id, grade)
-  const movedBefore = tail.map(e => e.itemId).filter((x): x is string => Boolean(x))
-  const movedAfter = perm.map(i => tail[i].itemId).filter((x): x is string => Boolean(x))
+  // A lesson taught again is a second day of the same lesson: only the lesson's own day decides its place in the curriculum.
+  const lessonsIn = (list: Entry[]) => [...new Set(list.filter(e => e.origin !== 'repeat').map(e => e.itemId).filter((x): x is string => Boolean(x)))]
+  const movedBefore = lessonsIn(tail), movedAfter = lessonsIn(perm.map(i => tail[i]))
   const masterIds = master.map(m => m.id)
   const newMaster = scope === 'quarter' ? masterIds : masterOrderFor(masterIds, movedBefore.filter(id => masterIds.includes(id)), movedAfter.filter(id => masterIds.includes(id)))
   const sequenceChanges = newMaster.map((id, i) => ({ id, before: master.find(m => m.id === id)!.sequence, after: i + 1 })).filter((c, i) => masterIds[i] !== newMaster[i] || c.before !== c.after)

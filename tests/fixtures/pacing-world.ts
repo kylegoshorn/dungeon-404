@@ -23,7 +23,7 @@ export async function testClock(db: Db & { url?: string }, at: string): Promise<
   await set(at); return { db: own, set }
 }
 export async function pacingWorld(at = '2027-01-07T11:30:00Z', opts: { clock?: boolean } = {}) {
-  mock.timers.enable({ apis: ['Date'], now: Date.parse(at) })
+  try { mock.timers.enable({ apis: ['Date'], now: Date.parse(at) }) } catch { mock.timers.setTime(Date.parse(at)) } // several worlds may share the clock
   const made = await freshDb(), { db, set } = opts.clock ? await testClock(made, at) : { db: made, set: async () => null }
   const [tr] = await db.query("select teacher_id as id from classrooms where campaign_grade='8th' and period='1'"), teacher = { id: tr.id, role: 'teacher' } as SessionUser
   await db.query("update seasons set starts_on='2026-12-01', ends_on='2027-06-30' where status='active'")
