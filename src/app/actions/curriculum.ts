@@ -10,13 +10,15 @@ import { bellReady } from '@/lib/bell-work/server'
 import { classSchedule, holdPreparedDays, setSchoolDay, takenBackText } from '@/lib/bell-work/school-day'
 import { staffClassrooms } from '@/lib/access'
 import { schoolDate } from '@/lib/season/calendar'
-import { trackRow,rowKey } from '@/lib/curriculum/grade-tracking'
+import { trackRow,rowKey,plansAgree,type TrackRow } from '@/lib/curriculum/grade-tracking'
+import { completeGradeDay } from '@/lib/curriculum/grade-complete'
+import type { Entry } from '@/lib/curriculum/pacing-model'
 import { createPlan, loadPlan, pacingOp, loadEntryToDisplay, publishEntry, type PacingOpInput } from '@/lib/curriculum/pacing'
 import { editQuarterCalendar } from '@/lib/curriculum/quarter-calendar'
-import { closedClasses } from '@/lib/calendar/day-settings'
 import { saveLinks, type LinkInput } from '@/lib/curriculum/links'
 import { reconcilePreview, reconcileApply } from '@/lib/curriculum/reconcile'
 
+const trackEntry=(e:Entry):TrackRow=>({id:e.id,itemId:e.itemId,origin:e.origin,kind:e.kind,position:e.position,label:e.label,date:e.plannedDate,status:e.status,published:Boolean(e.publishedAt)})
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 async function run<T>(fn: (q: Queryable, user: SessionUser) => Promise<T>, paths: string[] = []): Promise<Result<T>> {
   try {
@@ -67,49 +69,25 @@ export async function missedDayAction(raw:unknown){
   if(plans.some(plan=>!plan.plan))throw Error('Every classroom in the selected grades needs a pacing plan first.')
   for(const grade of p.grades){
    const same=plans.filter(plan=>plan.cls.campaign_grade===grade)
-   const signatures=same.map(plan=>JSON.stringify(plan.rows!.map(trackRow).map(rowKey)))
-   if(new Set(signatures).size!==1)throw Error(grade+' grade plans differ. Review class pacing before shifting the grade.')
+   const rows=same.map(plan=>plan.rows!.map(trackRow))
+   if(rows.some(r=>!plansAgree(rows[0],r)))throw Error(grade+' grade plans differ. Review class pacing before shifting the grade.')
   }
   const results=[]
   for(const id of ids){
    const r=await pacingOp(q,u,id,{op:'closure',date:p.date},{apply:p.apply,version:p.versions.find(v=>v.id===id)?.version,absence:!closing})
-   results.push({id,grade:String(selected.find(c=>String(c.id)===id)!.campaign_grade),version:r.version,schedule:await classSchedule(q,selected.find(c=>String(c.id)===id)! as never),changes:r.preview.changes,warnings:[...r.preview.warnings,...r.takenBack.map(w=>takenBackText(w))],overflow:r.preview.overflow.length,signature:JSON.stringify(r.preview.entries.map(e=>[e.itemId,e.origin,e.kind,e.position,e.label,e.plannedDate,e.status==='skipped']))})
+   results.push({id,grade:String(selected.find(c=>String(c.id)===id)!.campaign_grade),version:r.version,schedule:await classSchedule(q,selected.find(c=>String(c.id)===id)! as never),changes:r.preview.changes,warnings:[...r.preview.warnings,...r.takenBack.map(w=>takenBackText(w))],overflow:r.preview.overflow.length,after:r.preview.entries.map(trackEntry)})
    if(p.apply)await audit(q,u.id,'pacing.missed-day','classroom',id,{date:p.date,reason:p.reason})
   }
-  for(const grade of p.grades)if(new Set(results.filter(r=>r.grade===grade).map(r=>r.signature)).size!==1)throw Error(grade+' grade has protected lessons that prevent a matching shift. Review class pacing first; nothing changed.')
+  for(const grade of p.grades)if(results.filter(r=>r.grade===grade).some((r,_,all)=>!plansAgree(all[0].after,r.after)))throw Error(grade+' grade has protected lessons that prevent a matching shift. Review class pacing first; nothing changed.')
   if(p.apply&&closing&&bell)await setSchoolDay(q,u,ids,p.date,'none',p.expectedSchedules)
-  return {results,bellSchedule:closing&&bell}
+  return {results:results.map(({after:_a,...r})=>r),bellSchedule:closing&&bell}
  },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display','/teacher/bell-display'])
 }
 
 const gradeSchema=z.enum(['6th','7th','8th'])
 const versionSchema=z.object({id:z.uuid(),version:z.number().int().nonnegative()})
 export async function completeGradeAction(raw:unknown){
- return run(async(q,u)=>{
-  const p=z.object({grade:gradeSchema,date:z.iso.date(),versions:z.array(versionSchema).min(1).max(40)}).strict().parse(raw)
-  if(p.date>schoolDate(new Date()))throw Error('Future lessons cannot be marked taught.')
-  const ids=(await staffClassrooms(q,u)).filter(c=>c.campaign_grade===p.grade).map(c=>String(c.id)).sort()
-  if(!ids.length||ids.length!==p.versions.length||ids.some(id=>!p.versions.some(v=>v.id===id)))throw Error('Grade classrooms changed. Refresh the page.')
-  for(const id of ids)await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[id])
-  const plans=await Promise.all(ids.map(id=>loadPlan(q,u,id,p.date)))
-  if(plans.some((p0,i)=>!p0.plan||p0.plan.version!==p.versions.find(v=>v.id===ids[i])?.version))throw Error('Grade pacing changed. Refresh before completing.')
-  const rows=plans.map(p0=>p0.rows!.map(trackRow))
-  const key=JSON.stringify(rows[0].map(rowKey))
-  if(rows.some(r=>JSON.stringify(r.map(rowKey))!==key))throw Error('The grade plans differ. Reconcile them before marking the grade complete.')
-  if(!rows[0].some(r=>r.date===p.date&&r.status!=='skipped'))throw Error('No lesson planned for this date.')
-  // A class that was off that day (Academic Calendar) did not have the lesson: it is never marked taught along with the others.
-  const off=await closedClasses(q,plans.map(p0=>p0.cls) as never,p.date)
-  if(rows.every((rs,i)=>off.has(ids[i])||!rs.some(r=>r.date===p.date&&r.status==='planned')))throw Error('The remaining class was off that day. Plan its makeup on the Curriculum Pacing Calendar.')
-  for(const [i,rs] of rows.entries()){
-   if(off.has(ids[i]))continue
-   let version=p.versions.find(v=>v.id===ids[i])!.version
-   for(const r of rs.filter(r=>r.date===p.date&&r.status==='planned')){
-    const result=await pacingOp(q,u,ids[i],{op:'complete',id:r.id,on:p.date},{apply:true,version})
-    version=result.version
-   }
-  }
-  return {grade:p.grade}
- },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display'])
+ return run((q,u)=>completeGradeDay(q,u,raw),['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/curriculum/calendar','/teacher/display'])
 }
 
 /** Create only missing plans, using a single explicitly selected quarter. */
@@ -141,18 +119,17 @@ export async function gradePacingAction(raw:unknown){
   const plans=await Promise.all(ids.map(id=>loadPlan(q,u,id)))
   if(plans.some(x=>!x.plan))throw Error('Set up all grade plans first.')
   const rows=plans.map(x=>x.rows!.map(trackRow))
-  const signature=JSON.stringify(rows[0].map(rowKey))
-  if(rows.some(rs=>JSON.stringify(rs.map(rowKey))!==signature))throw Error('Grade plans differ. Review the plan setup first.')
-  const results=[]
+  if(rows.some(rs=>!plansAgree(rows[0],rs)))throw Error('Grade plans differ. Review the plan setup first.')
+  const results:{id:string;version:number;changes:unknown[];warnings:string[];overflow:number;after:TrackRow[]}[]=[]
   for(const [i,rs] of rows.entries()){
-   const row=rs.find(r=>rowKey(r)===p.key)
+   const row=rs[rows[0].findIndex(r=>rowKey(r)===p.key)]
    if(!row)throw Error('Lesson changed. Preview again.')
    const op:PacingOpInput=p.kind==='makeup'||p.kind==='review'||p.kind==='flex'?{op:'insert',afterId:row.id,kind:p.kind,label:''}:{op:p.kind,id:row.id}
    const r=await pacingOp(q,u,ids[i],op,{apply:p.apply,version:p.versions.find(v=>v.id===ids[i])?.version,confirm:p.kind==='skip'})
-   results.push({id:ids[i],version:r.version,changes:r.preview.changes,warnings:r.preview.warnings,overflow:r.preview.overflow.length,signature:JSON.stringify(r.preview.entries.map(e=>[e.itemId,e.origin,e.kind,e.position,e.label,e.plannedDate,e.status==='skipped']))})
+   results.push({id:ids[i],version:r.version,changes:r.preview.changes,warnings:r.preview.warnings,overflow:r.preview.overflow.length,after:r.preview.entries.map(trackEntry)})
   }
-  if(new Set(results.map(r=>r.signature)).size!==1)throw Error('Protected records would make the grade plans differ. Nothing changed.')
-  return {results}
+  if(results.some(r=>!plansAgree(results[0].after,r.after)))throw Error('Protected records would make the grade plans differ. Nothing changed.')
+  return {results:results.map(({after:_a,...r})=>r)}
  },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display'])
 }
 

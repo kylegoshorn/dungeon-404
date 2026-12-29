@@ -16,6 +16,7 @@ import { schoolDate } from '../season/calendar.ts'
 import { instructionalDates } from './workbook.ts'
 import { previewOp, standing, frozen, type Entry, type Op, type Preview } from './pacing-model.ts'
 import { staffOnly } from './import.ts'
+import { dayLessons, recordMakeup } from './day-plan.ts'
 
 export const toEntry = (r: any): Entry => ({
   id: r.id, itemId: r.item_id, kind: r.kind, origin: r.origin, label: r.label, position: r.position,
@@ -78,8 +79,11 @@ export async function loadPlan(q: Queryable, user: SessionUser, classroomId: str
       i.content->>'assessment' as assessment, i.content->>'world' as world, i.content->'tags' as tags, i.content->>'bellWork' as bell_work, i.content->>'openingRoutine' as opening_routine, i.content->>'objective' as objective
     from pacing_entries e left join curriculum_items i on i.id=e.item_id where e.classroom_id=$1 order by e.position`, [classroomId])
   const cal = await planDates(q, classroomId)
-  const entries = rows.map(toEntry)
-  return { cls, plan, rows, entries, calendar: cal!, standing: standing(entries, today), today }
+  const entries = rows.map(toEntry), at = standing(entries, today)
+  // A makeup of this class takes the place of the plan's lesson on its day; that lesson then waits.
+  const makeup = (await dayLessons(q, [classroomId], today)).find(l => l.makeupId) ?? null
+  if (makeup) at.today = entries.filter(e => e.id === makeup.entryId)
+  return { cls, plan, rows, entries, calendar: cal!, standing: at, today, makeup }
 }
 
 const opSchema = z.discriminatedUnion('op', [
@@ -101,8 +105,8 @@ export async function writePlan(q: Queryable, user: SessionUser, classroomId: st
   for (const e of after) {
     const was = old.get(e.id)
     if (!was) {
-      await q.query(`insert into pacing_entries(id, classroom_id, item_id, kind, origin, label, position, planned_date, same_day) values ($1,$2,$3,$4,$5,$6,$7,$8,false)`,
-        [e.id, classroomId, e.itemId, e.kind, e.origin, e.label, e.position, e.plannedDate])
+      await q.query(`insert into pacing_entries(id, classroom_id, item_id, kind, origin, label, position, planned_date, same_day, status) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        [e.id, classroomId, e.itemId, e.kind, e.origin, e.label, e.position, e.plannedDate, e.sameDay, e.status])
       continue
     }
     if (frozen(was) && (was.plannedDate !== e.plannedDate || (was.status !== e.status && !(was.id === completing && was.status === 'planned' && e.status === 'completed')))) throw Error('A completed, skipped or published entry cannot change.')
@@ -185,12 +189,15 @@ export async function publishEntry(q: Queryable, user: SessionUser, classroomId:
   if (!e) throw Error('That entry is not in this class plan.')
   if (e.status === 'skipped') throw Error('A skipped entry cannot be published.')
   const planned = e.planned_date ? String(e.planned_date).slice(0, 10) : null
-  if (planned !== day) throw Error(`This entry is planned for ${planned ?? 'no date'}. Move it to ${day} first (the move shows a preview).`)
+  const makeup = (await dayLessons(q, [classroomId], day)).find(l => l.makeupId)
+  if (makeup && makeup.entryId !== entryId) throw Error(`This class has its makeup of “${makeup.label}” on that day. Publish the makeup, or change its day on the Curriculum Pacing Calendar first.`)
+  if (!makeup && planned !== day) throw Error(`This entry is planned for ${planned ?? 'no date'}. Move it to ${day} first (the move shows a preview).`)
   const [d] = await q.query('select draft, mode from classroom_lessons where classroom_id=$1', [classroomId])
   const key = d?.draft?.body?.curriculumKey ?? ''
   if (e.curriculum_key && e.kind !== 'flex' && key !== e.curriculum_key) throw Error('The saved display draft is a different lesson. Load this entry into the display first.')
   const r = await publishLesson(q, user, classroomId, displayVersion, day)
-  await q.query('update pacing_entries set published_at=coalesce(published_at, now()), bell_session_id=coalesce(bell_session_id, $2), updated_at=now() where id=$1', [entryId, r.sessionId])
+  if (makeup) await recordMakeup(q, makeup, r.sessionId)
+  else await q.query('update pacing_entries set published_at=coalesce(published_at, now()), bell_session_id=coalesce(bell_session_id, $2), updated_at=now() where id=$1', [entryId, r.sessionId])
   await audit(q, user.id, 'pacing.publish', 'classroom', classroomId, { entryId, day, sessionId: r.sessionId, openingMode: r.openingMode })
   return r
 }

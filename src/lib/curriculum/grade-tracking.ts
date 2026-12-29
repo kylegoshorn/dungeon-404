@@ -2,13 +2,17 @@
 export type TrackRow={id:string;itemId:string|null;origin:string;kind:string;position:number;label:string;date:string|null;status:string;published:boolean}
 export type TrackClass={id:string;label:string;grade:string;version:number;rows:TrackRow[];flex:number;overflow:number;planned:boolean}
 export const rowKey=(r:TrackRow)=>JSON.stringify([r.itemId,r.origin,r.kind,r.position,r.label,r.date,r.status==='skipped'])
+const closed=(r:TrackRow)=>r.status!=='planned'||r.published
+/** Class plans of one grade agree when they hold the same lessons and every lesson still to come has the same day. What one class already
+ *  did (taught, prepared, excused) is its own history and does not split the grade. */
+export const plansAgree=(a:TrackRow[],b:TrackRow[])=>a.length===b.length&&a.every((x,i)=>{const y=b[i];return x.itemId===y.itemId&&x.origin===y.origin&&x.kind===y.kind&&x.label===y.label&&(closed(x)||closed(y)||x.date===y.date)})
 export function gradeTracking(classes:TrackClass[],day:string){
  return ['6th','7th','8th'].filter(g=>classes.some(c=>c.grade===g)).map(grade=>{
-  const cs=classes.filter(c=>c.grade===grade),first=cs[0],signature=JSON.stringify(first.rows.map(rowKey))
-  const aligned=cs.every(c=>c.planned&&JSON.stringify(c.rows.map(rowKey))===signature)
+  const cs=classes.filter(c=>c.grade===grade),first=cs[0]
+  const aligned=cs.every(c=>c.planned&&plansAgree(first.rows,c.rows))
   const rows=aligned?first.rows.map((r,i)=>{
-   const all=cs.map(c=>c.rows[i]),done=all.every(a=>a.status==='completed')
-   return {...r,status:r.status==='skipped'?'skipped':done?'completed':'planned',published:all.some(a=>a.published),partial:!done&&all.some(a=>a.status==='completed')}
+   const all=cs.map(c=>c.rows[i]).filter(a=>a.status!=='skipped'),done=all.length>0&&all.every(a=>a.status==='completed')
+   return {...r,status:!all.length?'skipped':done?'completed':'planned',published:all.some(a=>a.published),partial:!done&&all.some(a=>a.status==='completed')}
   }):[]
   const live=rows.filter(r=>r.status!=='skipped')
   const todayRows=live.filter(r=>r.date===day)

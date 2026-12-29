@@ -124,15 +124,16 @@ test('ahead and behind: only lessons marked taught count; a closed day moves the
 test('one class falls behind: it is shown, gets its own makeup day, and the shared plan does not split or advance it', () => using(async w => {
   const [a, b] = w.eight, l = (await w.on(D(7)))!; await w.cal(D(7), 'non-instructional', { classroomId: b.id }); await w.lock()
   assert.equal((await w.db.query('select 1 from bell_sessions')).length, 1, 'only the class that meets is prepared')
-  await assert.rejects(w.preview({ op: 'class-makeup', id: l.id, classroomId: b.id, to: D(12) }), /have not had that lesson/)
+  assert.match((await w.preview({ op: 'class-makeup', id: l.id, classroomId: b.id, to: D(12) })).summary, /^Period \d only: makeup of/, 'a class that is off today can plan its makeup right away')
+  await assert.rejects(w.preview({ op: 'class-makeup', id: l.id, classroomId: a.id, to: D(12) }), /still has that lesson ahead/)
   await w.change({ op: 'complete', id: l.id, classes: [a.id], on: D(7) }); w.now('2027-01-08T12:00:00Z')
   let v = await w.view(), cb = v.classes.find(c => c.id === b.id)!; assert.ok(v.aligned); assert.deepEqual(cb.needs.map(n => [n.row, n.makeup]), [[l.id, null]]); assert.deepEqual(v.classes.find(c => c.id === a.id)!.needs, []); assert.equal(cb.pace.completed, 0)
   await assert.rejects(w.preview({ op: 'class-makeup', id: l.id, classroomId: b.id, to: D(18) }), /no class on that day/)
-  const p = await w.change({ op: 'class-makeup', id: l.id, classroomId: b.id, to: D(12) }); assert.match(p.note.join(), /also has/); v = await w.view(); assert.equal(v.classes.find(c => c.id === b.id)!.needs[0].makeup!.day, D(12)); assert.equal(v.rows.find(r => r.id === l.id)!.date, D(7))
+  const p = await w.change({ op: 'class-makeup', id: l.id, classroomId: b.id, to: D(12) }); assert.match(p.note.join(), /instead of Lesson .* and then still needs that lesson.*other classes get no extra work/); v = await w.view(); assert.equal(v.classes.find(c => c.id === b.id)!.needs[0].makeup!.day, D(12)); assert.equal(v.rows.find(r => r.id === l.id)!.date, D(7))
   await w.cal(D(12), 'non-instructional', { classroomId: b.id }); assert.equal((await w.view()).classes.find(c => c.id === b.id)!.needs[0].makeup!.open, false, 'a makeup on a day that was closed later is flagged')
   await w.change({ op: 'class-makeup', id: l.id, classroomId: b.id, to: D(13) }); w.now('2027-01-13T21:00:00Z')
-  const r = await w.change({ op: 'complete', id: l.id, classes: [b.id], on: D(13) }); v = await w.view(); const open = (v: Awaited<ReturnType<World['view']>>) => v.classes.find(c => c.id === b.id)!.needs.map(n => v.rows.find(r => r.id === n.row)!.date); assert.deepEqual(open(v), [D(12)], 'only the lesson of the second day off is left'); assert.equal((await w.db.query('select completed_on::text as d from pacing_entries where classroom_id=$1 and status=$2', [b.id, 'completed']))[0].d, D(13)); assert.ok(v.aligned)
-  await w.undo(r.changeId!); assert.deepEqual(open(await w.view()), [D(7), D(12)], 'a wrong mark can be taken back'); assert.equal((await w.db.query("select 1 from pacing_entries where status='completed'")).length, 1)
+  const r = await w.change({ op: 'complete', id: l.id, classes: [b.id], on: D(13) }); v = await w.view(); const open = (v: Awaited<ReturnType<World['view']>>) => v.classes.find(c => c.id === b.id)!.needs.map(n => v.rows.find(r => r.id === n.row)!.date); assert.deepEqual(open(v), [D(12), D(13)], 'the lesson of the second day off and the one that gave its day to the makeup are left'); assert.equal((await w.db.query('select completed_on::text as d from pacing_entries where classroom_id=$1 and status=$2', [b.id, 'completed']))[0].d, D(13)); assert.ok(v.aligned)
+  await w.undo(r.changeId!); assert.deepEqual(open(await w.view()), [D(7), D(12), D(13)], 'a wrong mark can be taken back'); assert.equal((await w.db.query("select 1 from pacing_entries where status='completed'")).length, 1)
 }))
 
 test('a class with its own dates is named, blocks shared moves, and can follow the grade again', () => using(async w => {
@@ -172,8 +173,8 @@ test('a finished quarter is history: it can be read, not changed', () => using(a
 test('migration 104 is additive and protected; its rollback refuses while it holds data; without it the calendar can still be read', { skip: process.env.TEST_DATABASE_URL ? false : 'needs psql and PostgreSQL' }, () => using(async w => {
   const sql = readFileSync('db/migrations/104_pacing_calendar.sql', 'utf8').replace(/--.*$/gm, ''); assert.doesNotMatch(sql, /\b(drop \w|delete from|update \w+ set|truncate|insert into)/i)
   assert.deepEqual([...sql.matchAll(/alter table (\w+)/g)].map(m => m[1]).sort(), ['pacing_calendar_changes', 'pacing_class_makeups']); assert.ok((await w.db.query("select relrowsecurity as on from pg_class where relname in ('pacing_calendar_changes','pacing_class_makeups')")).every(r => r.on))
-  const run = () => { try { return execFileSync('psql', [(w.db as unknown as { url: string }).url, '-X', '-v', 'ON_ERROR_STOP=1', '-f', 'db/ops/rollback-104.sql'], { encoding: 'utf8', stdio: 'pipe' }) } catch (e) { return String((e as { stderr: string }).stderr) } }
-  const a = (await w.on(D(11)))!; await w.change({ op: 'swap', id: a.id, with: (await w.on(D(12)))!.id }); const plan = await w.raw(w.eight[0]); assert.match(run(), /Refusing: the pacing calendar tables hold data/)
+  const run = (n = 104) => { try { return execFileSync('psql', [(w.db as unknown as { url: string }).url, '-X', '-v', 'ON_ERROR_STOP=1', '-f', `db/ops/rollback-${n}.sql`], { encoding: 'utf8', stdio: 'pipe' }) } catch (e) { return String((e as { stderr: string }).stderr) } }
+  const a = (await w.on(D(11)))!; await w.change({ op: 'swap', id: a.id, with: (await w.on(D(12)))!.id }); const plan = await w.raw(w.eight[0]); assert.match(run(), /Run db\/ops\/rollback-105.sql first/); assert.match(run(105), /ROLLBACK 105 DONE/); assert.match(run(), /Refusing: the pacing calendar tables hold data/)
   await w.db.query('delete from pacing_calendar_changes'); assert.match(run(), /ROLLBACK 104 DONE/); assert.deepEqual(await w.raw(w.eight[0]), plan, 'lesson dates stay')
   const v = await pacingCalendar(w.db, w.teacher, { grade: '8th', quarterId: w.quarterId }); assert.equal(v.ready, false); assert.equal(v.board!.editable, false); assert.ok(v.board!.rows.length > 30)
 }))

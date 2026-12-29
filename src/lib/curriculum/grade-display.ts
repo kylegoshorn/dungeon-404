@@ -18,6 +18,7 @@ import { openingModeOf, isWritten } from './opening.ts'
 import { schoolDate } from '../season/calendar.ts'
 import { staffOnly, templateFor, type ItemContent } from './import.ts'
 import { planDates, weekFor } from './pacing.ts'
+import { dayLessons, firstLessons, recordMakeup, type DayLesson } from './day-plan.ts'
 import { applyEdit, dayLabels, defaultDay, fieldsOf, type DayItem, type LessonFields, type EditableContent } from './lesson-edit-model.ts'
 import { rankRows } from '../recognition/leaderboards.ts'
 import { recognitionReady } from '../recognition/awards.ts'
@@ -33,7 +34,9 @@ export const lessonFieldsInput = z.object({
 }).strict()
 export const todayInput = lessonFieldsInput.extend({ announcements: t }).strict()
 
-export type GradeClass = { id: string; label: string; period: string; plannedKey: string | null; plannedLabel: string | null; publishedKey: string | null; publishedTitle: string | null; publishedToday: boolean; sessionToday: boolean; rankings: boolean }
+/** `makeup`: this class alone is taught that lesson today; `waits` is the grade's lesson it still needs then. `apart`: its own plan has another
+ *  lesson today than most classes of the grade. */
+export type GradeClass = { id: string; label: string; period: string; plannedKey: string | null; plannedLabel: string | null; makeup: boolean; apart: boolean; waits: string | null; publishedKey: string | null; publishedTitle: string | null; publishedToday: boolean; sessionToday: boolean; rankings: boolean }
 type ItemRow = DayItem & { templateId: string | null; version: number; content: ItemContent }
 
 export async function gradeItems(q: Queryable, ownerId: string, grade: string): Promise<ItemRow[]> {
@@ -50,15 +53,22 @@ const startOfDay = `($2::date::timestamp at time zone 'America/Indiana/Indianapo
 export async function gradeClasses(q: Queryable, user: SessionUser, grade: string, today: string): Promise<GradeClass[]> {
   const classes = (await staffClassrooms(q, user)).filter(c => c.campaign_grade === grade)
   const bells = Boolean((await q.query("select to_regclass('public.bell_sessions') is not null as ok"))[0]?.ok)
+  const plan = firstLessons(await dayLessons(q, classes.map(c => String(c.id)), today)), apart = apartClasses([...plan.values()])
   return Promise.all(classes.map(async c => {
-    const [e] = await q.query(`select e.label, i.curriculum_key from pacing_entries e left join curriculum_items i on i.id=e.item_id
-      where e.classroom_id=$1 and e.planned_date=$2 and e.status <> 'skipped' order by e.position limit 1`, [c.id, today])
+    const e = plan.get(String(c.id))
     const [d] = await q.query(`select published_source->'body'->>'curriculumKey' as key, published->>'title' as title, published_at >= ${startOfDay} as today
       from classroom_lessons where classroom_id=$1 and published is not null`, [c.id, today])
     const [s] = bells ? await q.query('select 1 from bell_sessions where classroom_id=$1 and instructional_date=$2', [c.id, today]) : []
-    return { id: String(c.id), label: label(c), period: c.period == null ? '' : String(c.period), plannedKey: e?.curriculum_key ?? null, plannedLabel: e?.label ?? null,
+    return { id: String(c.id), label: label(c), period: c.period == null ? '' : String(c.period), plannedKey: e?.key ?? null, plannedLabel: e?.label ?? null, makeup: Boolean(e?.makeupId), apart: apart.has(String(c.id)), waits: e?.waits?.label ?? null,
       publishedKey: d?.key || null, publishedTitle: d?.title ?? null, publishedToday: Boolean(d?.today), sessionToday: Boolean(s), rankings: Boolean(c.rankings_enabled) }
   }))
+}
+
+/** Classes whose own plan has another lesson on this day than most classes of the grade (makeups are not counted: they are known). */
+function apartClasses(lessons: DayLesson[]): Set<string> {
+  const own = lessons.filter(l => !l.makeupId), of = (l: DayLesson) => l.itemId ?? l.label, n = (k: string) => own.filter(l => of(l) === k).length
+  const grade = own.reduce<string | null>((best, l) => (best === null || n(of(l)) > n(best) ? of(l) : best), null)
+  return new Set(own.filter(l => l.itemId && of(l) !== grade).map(l => l.classroomId))
 }
 
 /** Top three of the displayed grade by season XP: crawler name, rank, XP and the crawler's current portrait only. Same rules as every other board:
@@ -97,7 +107,8 @@ export async function gradeDisplay(q: Queryable, user: SessionUser, grade: strin
   const classes = await gradeClasses(q, user, grade, today)
   const period = classes.find(c => c.id === opts.periodId) ?? null
   const scope = period ? [period] : classes
-  const planned = scope.map(c => c.plannedKey).filter((k): k is string => Boolean(k))
+  // The whole-grade view follows the grade's lesson; a makeup is one class's own and is shown for that class.
+  const together = scope.filter(c => !c.makeup), planned = (together.length ? together : scope).map(c => c.plannedKey).filter((k): k is string => Boolean(k))
   const day = opts.day && raw.some(i => i.key === opts.day) ? opts.day : defaultDay(raw, today, opts.remembered ?? null, planned)
   const it = raw.find(i => i.key === day) ?? null
   let lesson: DisplayLesson | null = null, source: GradeDisplay['source'] = null, question: string | null = null
@@ -122,8 +133,8 @@ export async function gradeDisplay(q: Queryable, user: SessionUser, grade: strin
       const qc = scope.length ? await quarterContent(q, it.id, scope[0].id) : null
       lesson = publicLesson(qc ? withContent(base, qc) : base)
     }
-    const open = scope.filter(c => c.sessionToday).map(c => c.id)
-    if (open.length && source) {
+    const open = shown.filter(c => c.sessionToday).map(c => c.id)
+    if (open.length) {
       const [s] = await q.query(`select snapshot->'body'->>'bellWork' as q from bell_sessions where classroom_id=$1 and instructional_date=$2`, [open[0], today])
       question = s?.q ?? null
     }
@@ -232,6 +243,8 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
     if (cls.campaign_grade !== it.grade) throw Error(`${cls.name} is not a ${it.grade} grade class.`)
     const [open] = await q.query('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [classroomId, day])
     if (open) { results.push({ classroomId, name, status: 'skipped', reason: 'Bell Work is already open today; that session and its question stay as they are.', paced: false }); continue }
+    const makeup = (await dayLessons(q, [classroomId], day)).find(l => l.makeupId)
+    if (makeup && makeup.itemId !== it.id) { results.push({ classroomId, name, status: 'skipped', reason: `Its makeup of “${makeup.label}” is planned for today. Prepare that lesson, or change the makeup day on the Curriculum Pacing Calendar.`, paced: false }); continue }
     const [cur] = await q.query(`select version, mode, published_source, published_at >= ${startOfDay} as today from classroom_lessons where classroom_id=$1`, [classroomId, day])
     // A "today only" version of this same lesson saved for this period is what gets published.
     const keepToday = cur?.today && cur?.published_source?.body?.curriculumKey === it.curriculum_key && cur.mode !== 'automatic'
@@ -240,8 +253,9 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
       : await saveDisplay(q, user, classroomId, it.template_id ? 'customized' : 'manual', await lessonFor(q, it, classroomId), it.template_id, cur?.version ?? 0)
     const r = await publishLesson(q, user, classroomId, saved.version, day)
     const [entry] = await q.query(`select e.id from pacing_entries e where e.classroom_id=$1 and e.item_id=$2 and e.planned_date=$3 and e.status <> 'skipped' order by e.position limit 1`, [classroomId, it.id, day])
-    if (entry) await q.query('update pacing_entries set published_at=coalesce(published_at, now()), bell_session_id=coalesce(bell_session_id, $2), updated_at=now() where id=$1', [entry.id, r.sessionId])
-    results.push({ classroomId, name, status: 'published', sessionId: r.sessionId, deadline: r.deadline ? new Date(String(r.deadline)).toISOString() : null, paced: Boolean(entry) })
+    if (makeup) await recordMakeup(q, makeup, r.sessionId)
+    else if (entry) await q.query('update pacing_entries set published_at=coalesce(published_at, now()), bell_session_id=coalesce(bell_session_id, $2), updated_at=now() where id=$1', [entry.id, r.sessionId])
+    results.push({ classroomId, name, status: 'published', sessionId: r.sessionId, deadline: r.deadline ? new Date(String(r.deadline)).toISOString() : null, paced: Boolean(makeup ?? entry) })
   }
   results.sort((a, b) => classIds.indexOf(a.classroomId) - classIds.indexOf(b.classroomId)) // shown in the order the teacher chose
   await audit(q, user.id, 'curriculum.publish-grade', 'curriculum-item', it.id, { day, results: results.map(r => ({ c: r.classroomId, s: r.status, b: r.sessionId ?? null })) })
@@ -254,19 +268,27 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
  * for today only; curriculum versions are untouched. */
 /** What the class plans say is taught on a day (class and curriculum lesson). Morning Setup sends back what it was shown. */
 export async function plannedToday(q: Queryable, classIds: string[], day: string) {
-  const rows=await q.query<{c:string;i:string}>("select classroom_id::text as c,coalesce(item_id::text,label) as i from pacing_entries where classroom_id=any($1::uuid[]) and planned_date=$2 and status<>'skipped' order by classroom_id,position",[classIds,day])
-  return rows.map(r=>r.c+':'+r.i).join('|')
+  // A makeup is one class's own lesson, prepared as it is in the curriculum: its version belongs to what the teacher was shown.
+  return (await dayLessons(q,classIds,day)).map(r=>r.classroomId+':'+(r.makeupId?'makeup:'+(r.itemId??r.label)+'@'+r.version:r.itemId??r.label)).join('|')
 }
 
 export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown) {
   staffOnly(user)
-  const input = z.object({grade:z.enum(['6th','7th','8th']),date:z.string(),itemId:z.uuid().nullable(),version:z.number().int().nullable(),custom:todayInput.nullable(),openingMode:z.enum(['written-required','written-optional','typing','other','none']).optional(),plan:z.string().max(8000).optional()}).strict().parse(raw)
+  const input = z.object({grade:z.enum(['6th','7th','8th']),date:z.string(),itemId:z.uuid().nullable(),version:z.number().int().nullable(),custom:todayInput.nullable(),openingMode:z.enum(['written-required','written-optional','typing','other','none']).optional(),plan:z.string().max(8000).optional(),
+    // Classes whose own plan has another lesson today and which the teacher leaves on it. A class with a makeup always gets its makeup.
+    own:z.array(z.uuid()).max(40).optional()}).strict().parse(raw)
   const day = schoolDate(new Date())
   if (input.date !== day) throw Error('The school date changed. Reload before locking.')
   await assertGrade(q,user,input.grade)
   const authorized=await staffClassrooms(q,user)
   const classes=authorized.filter(c=>c.campaign_grade===input.grade).sort((a,b)=>String(a.id).localeCompare(String(b.id)))
   if (!classes.length) throw Error('No active classrooms for this grade.')
+  const ids=classes.map(c=>String(c.id)),own=new Set(input.own??[])
+  if([...own].some(c=>!ids.includes(c)))throw Error('Grade classrooms changed. Refresh the page.')
+  // Lessons first (all of them in one order, as in the Cookbook), then the classes. A class with a makeup, or left on its own plan, is taught its own lesson.
+  const apart=async()=>new Map([...firstLessons(await dayLessons(q,ids,day))].filter(([c,l])=>l.makeupId||own.has(c)&&l.itemId))
+  const seen=await apart(),sign=(m:Map<string,DayLesson>)=>JSON.stringify([...m].map(([c,l])=>[c,l.entryId,l.itemId,l.makeupId]).sort())
+  await q.query('select 1 from curriculum_items where id=any($1::uuid[]) and owner_id=$2 order by sequence,id for no key update',[[...new Set([input.itemId,...[...seen.values()].map(l=>l.itemId)])].filter(Boolean),user.id])
   const it=input.itemId?await ownItem(q,user,input.itemId,true):null
   if(it&&(it.grade!==input.grade||it.retired_at||it.version!==input.version))throw Error('Lesson changed. Reload before locking.')
   if(!it&&!input.custom)throw Error('Choose a lesson or custom display.')
@@ -279,6 +301,9 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
   for(const c of classes)await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))",[c.id])
   // The plan can no longer move now. If it did since the page was loaded, the teacher looks again instead of preparing yesterday's plan.
   if(input.plan!==undefined&&input.plan!==await plannedToday(q,classes.map(c=>String(c.id)),day))throw Error('The lesson planned for today changed since this page was loaded. Reload before confirming.')
+  const special=await apart()
+  if(sign(special)!==sign(seen))throw Error('The lesson planned for today changed since this page was loaded. Reload before confirming.')
+  for(const l of special.values()){if(!l.itemId)throw Error(`The makeup “${l.label}” has no lesson of its own. Choose another makeup on the Curriculum Pacing Calendar.`);if(l.status!=='planned')throw Error(`“${l.label}” is already marked taught for one class. Reload before confirming.`)}
   const off=await closedClasses(q,classes as never,day)
   if(off.size===classes.length&&input.grade==='6th')throw Error('No instruction scheduled today for 6th grade. Reload the schedule before confirming.')
   // One class that is off alone is left out and still needs the lesson; the other classes of the grade are prepared normally.
@@ -311,24 +336,26 @@ export async function lockGradeDay(q: Queryable, user: SessionUser, raw: unknown
     const [cur]=await q.query("select published_source->'body'->>'dailyLockDate' as locked from classroom_lessons where classroom_id=$1",[c.id])
     if(existing||cur?.locked===day)throw Error(label(c)+' already has today’s locked work. Nothing was changed.')
   }
-  const result:{label:string;sessionId:string|null;deadline:string|null;off?:boolean}[]=[]
+  const result:{label:string;sessionId:string|null;deadline:string|null;off?:boolean;own?:string;makeup?:boolean;waits?:string}[]=[]
   for(const c of meeting){
     const [cur]=await q.query('select version from classroom_lessons where classroom_id=$1',[c.id])
-    let l=it?await lessonFor(q,it,String(c.id)):lessonInput.parse({grade:input.grade,course:'Computer Science',week:1,lessonNumber:1,instructionalDay:1,title:input.custom!.title,body:{}})
-    if(input.custom){
+    const mine=special.get(String(c.id)),item=mine?await ownItem(q,user,mine.itemId!):it
+    let l=item?await lessonFor(q,item,String(c.id)):lessonInput.parse({grade:input.grade,course:'Computer Science',week:1,lessonNumber:1,instructionalDay:1,title:input.custom!.title,body:{}})
+    if(input.custom&&!mine){
       const f=input.custom
       const mode=input.grade==='6th'?'typing':input.openingMode??(f.opening.trim()?'written-required':'none')
       l=lessonInput.parse({...l,title:f.title,body:{...l.body,objectives:f.objective,agenda:f.agenda,successCriteria:f.successCriteria,standards:f.standards,turnIn:f.turnIn,assessments:f.turnIn,location:f.location,teacherNotes:f.teacherNotes,expectedAnswer:f.expectedAnswer??l.body.expectedAnswer,gradingGuidance:f.gradingGuidance??l.body.gradingGuidance,resources:f.resources??l.body.resources,announcements:f.announcements,openingMode:mode,bellWork:mode.startsWith('written')?f.opening:'',typingReminder:mode==='typing'?f.opening:l.body.typingReminder,opening:mode==='other'?f.opening:''}})
     }
     if(input.grade==='6th'&&String(l.body.openingMode??'').startsWith('written'))throw Error('Sixth grade uses Typing.com, not written Bell Work.')
     l=lessonInput.parse({...l,body:{...l.body,dailyLockDate:day}})
-    const saved=await saveDisplay(q,user,String(c.id),it?.template_id?'customized':'manual',l,it?.template_id??null,cur?.version??0)
+    const saved=await saveDisplay(q,user,String(c.id),item?.template_id?'customized':'manual',l,item?.template_id??null,cur?.version??0)
     const r=await publishLesson(q,user,String(c.id),saved.version,day)
-    if(it)await q.query("update pacing_entries set published_at=coalesce(published_at,now()),bell_session_id=coalesce(bell_session_id,$3),updated_at=now() where classroom_id=$1 and item_id=$2 and planned_date=$4 and status <> 'skipped'",[c.id,it.id,r.sessionId,day])
-    result.push({label:label(c),sessionId:r.sessionId,deadline:r.deadline?new Date(String(r.deadline)).toISOString():null})
+    if(mine?.makeupId)await recordMakeup(q,mine,r.sessionId)
+    else if(item)await q.query("update pacing_entries set published_at=coalesce(published_at,now()),bell_session_id=coalesce(bell_session_id,$3),updated_at=now() where classroom_id=$1 and item_id=$2 and planned_date=$4 and status <> 'skipped'",[c.id,item.id,r.sessionId,day])
+    result.push({label:label(c),sessionId:r.sessionId,deadline:r.deadline?new Date(String(r.deadline)).toISOString():null,...(mine?{own:mine.label,makeup:Boolean(mine.makeupId),...(mine.waits?{waits:mine.waits.label}:{})}:{})})
   }
   for(const c of classes)if(!meeting.includes(c))result.push({label:label(c),sessionId:null,deadline:null,off:true})
-  await audit(q,user.id,'curriculum.lock-grade','grade',input.grade,{day,periods:meeting.length,custom:!!input.custom,itemId:input.custom?null:it?.id??null})
+  await audit(q,user.id,'curriculum.lock-grade','grade',input.grade,{day,periods:meeting.length,custom:!!input.custom,itemId:input.custom?null:it?.id??null,...(special.size?{own:[...special.values()].map(l=>({c:l.classroomId,item:l.itemId,makeup:l.makeupId}))}:{})})
   return result
 }
 
@@ -347,7 +374,13 @@ async function revisionTargets(q:Queryable,user:SessionUser,grade:string,day:str
  if(!classes.length)throw Error('No authorized classes for this grade.')
  const targets=[]
  for(const lock of ['pacing:','lesson-display:'])for(const c of classes)await q.query("select pg_advisory_xact_lock(hashtextextended($2||$1,0))",[c.id,lock]) // every class, then every display
- for(const c of classes){
+ // Only the classes that share the grade's lesson today: a class that is off, has its makeup or was left on its own plan is not changed along.
+ const off=await closedClasses(q,classes as never,day),plan=firstLessons(await dayLessons(q,classes.map(c=>String(c.id)),day)),others=apartClasses([...plan.values()])
+ const published=new Map((await q.query<{c:string;k:string|null}>("select classroom_id::text as c,published_source->'body'->>'curriculumKey' as k from classroom_lessons where classroom_id=any($1::uuid[]) and published_at >= ($2::date::timestamp at time zone 'America/Indiana/Indianapolis')",[classes.map(c=>c.id),day])).map(r=>[r.c,r.k]))
+ const alone=(c:string)=>{const l=plan.get(c);return Boolean(l?.key&&published.get(c)===l.key&&(l.makeupId||others.has(c)))}
+ const together=classes.filter(c=>!alone(String(c.id))&&!(off.has(String(c.id))&&!published.has(String(c.id)))),left=classes.filter(c=>!together.includes(c)).map(c=>label(c)+(off.has(String(c.id))?' (off today)':' (its own lesson today)'))
+ if(!together.length)throw Error('No class of this grade has the grade’s lesson today. Edit a class’s own lesson in Bell Work & Display.')
+ for(const c of together){
   const [d]=await q.query("select version,published_source,template_id from classroom_lessons where classroom_id=$1 and published_at >= ($2::date::timestamp at time zone 'America/Indiana/Indianapolis') for update",[c.id,day])
   if(!d?.published_source)throw Error('Not every class has a published lesson today. Prepare those classes first.')
   const [s]=await q.query('select id,snapshot,opens_at,recap_finalized_at from bell_sessions where classroom_id=$1 and instructional_date=$2 for update',[c.id,day])
@@ -366,13 +399,13 @@ async function revisionTargets(q:Queryable,user:SessionUser,grade:string,day:str
    if(new Date(now)>=new Date(t.session.opens_at)||r||t.session.recap_finalized_at)canEditOpening=false
   }else if(isWritten(openingModeOf(t.lesson.body)))canEditOpening=false
  }
- return {targets,canEditOpening}
+ return {targets,canEditOpening,left}
 }
 export async function unlockGradeDay(q:Queryable,user:SessionUser,raw:unknown){
  const p=revisionBase.strict().parse(raw)
- const {targets,canEditOpening}=await revisionTargets(q,user,p.grade,p.date)
+ const {targets,canEditOpening,left}=await revisionTargets(q,user,p.grade,p.date)
  const keys=[...new Set(targets.map(t=>t.lesson.body.curriculumKey))]
- return {fields:dailyFields(targets[0].lesson),openingMode:openingModeOf(targets[0].lesson.body),canEditOpening,curriculumKey:keys.length===1&&keys[0]?keys[0]:null,versions:targets.map(t=>({id:t.id,version:t.version}))}
+ return {fields:dailyFields(targets[0].lesson),openingMode:openingModeOf(targets[0].lesson.body),canEditOpening,curriculumKey:keys.length===1&&keys[0]?keys[0]:null,versions:targets.map(t=>({id:t.id,version:t.version})),left}
 }
 export async function relockGradeDay(q:Queryable,user:SessionUser,raw:unknown){
  const p=revisionBase.extend({fields:todayInput,versions:z.array(z.object({id:z.uuid(),version:z.number().int().nonnegative()})).min(1).max(40)}).strict().parse(raw)

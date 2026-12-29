@@ -7,6 +7,7 @@ begin;
 do $$
 declare t text; n bigint; total bigint := 0; detail text := '';
 begin
+  if to_regclass('public.bell_day_closures') is not null then raise exception 'Refusing: migration 105 builds on 104. Run db/ops/rollback-105.sql first. Nothing was changed.'; end if;
   foreach t in array array['pacing_calendar_changes','pacing_class_makeups'] loop
     if to_regclass('public.' || t) is not null then
       execute format('select count(*) from public.%I', t) into n;

@@ -15,7 +15,8 @@ export type Change = PacingChange extends infer T ? T extends unknown ? Omit<T, 
 /** Bell Work opens by the database's clock. This gives a test database a clock that can be set, so a test means the same on any day. */
 export async function testClock(db: Db & { url?: string }, at: string): Promise<{ db: Db; set: (t: string) => Promise<unknown> }> {
   await db.exec(`create table test_clock(shift interval not null); insert into test_clock values ('0');
-    create function public.clock_timestamp() returns timestamptz language sql volatile as $f$ select pg_catalog.clock_timestamp() + (select shift from public.test_clock) $f$;`)
+    create function public.clock_timestamp() returns timestamptz language sql volatile as $f$ select pg_catalog.clock_timestamp() + (select shift from public.test_clock) $f$;
+    create function public.now() returns timestamptz language sql stable as $f$ select pg_catalog.now() + (select shift from public.test_clock) $f$;`)
   let own: Db = db
   if (db.url) { await db.exec(`alter database ${new URL(db.url).pathname.slice(1)} set search_path = public, pg_catalog`); await db.close(); own = Object.assign(await openDb({ url: db.url }), { url: db.url }) } else await db.exec('set search_path = public, pg_catalog')
   const set = (t: string) => own.query('update test_clock set shift = $1::timestamptz - pg_catalog.clock_timestamp()', [t])
