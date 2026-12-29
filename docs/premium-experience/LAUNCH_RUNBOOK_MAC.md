@@ -36,7 +36,8 @@ Facts as of 23 Dec 2026, from earlier read-only checks and the teacher's account
 - Open a **new** Terminal window and keep it for the whole run. Never paste the connection string into a file, a note or chat.
 
 ```bash
-cd ~/dungeon-404 && git fetch origin
+cd ~/dungeon-404 && git restore docs/character-phase-2/review-bundle.json public/art-studio.js public/art-studio.css
+git fetch origin
 C=e614036bc4b8281ca91621ba7288e48c8c59d66d
 git checkout --detach $C
 git status --short

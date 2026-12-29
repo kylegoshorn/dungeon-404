@@ -4,13 +4,14 @@ At home. Fictional students only. Nothing here touches the live site. **Not done
 
 ## Start (new Terminal window)
 ```bash
-cd ~/dungeon-404 && git fetch origin && git checkout --detach e614036bc4b8281ca91621ba7288e48c8c59d66d && npm ci && npm run build
+cd ~/dungeon-404 && git restore docs/character-phase-2/review-bundle.json public/art-studio.js public/art-studio.css
+git fetch origin && git checkout --detach e614036bc4b8281ca91621ba7288e48c8c59d66d && npm ci && npm run build
 LAN=1 scripts/rehearsal-sandbox.sh 2027-01-05T13:45:00Z reset
 ```
 - **Mac:** http://127.0.0.1:3098, in a **new private window**, then **Enter as Teacher**
 - **iPad:** the `https://…:3443` address it prints
 - The copy's clock says Tuesday, January 5, 8:45 in the morning. **Change time** in the yellow REHEARSAL bar moves it.
-- If Git says you have local changes, stop and ask.
+- Every build rewrites three helper files. The first line puts exactly those three back. If Git still says you have local changes, stop and ask.
 - Stop with Ctrl-C. To start over, run the second line again.
 
 ## The morning (clock at 8:45)

@@ -25,10 +25,11 @@ Open a new Terminal window and paste all of it:
 ```bash
 C=e614036bc4b8281ca91621ba7288e48c8c59d66d
 export PATH="$(brew --prefix)/opt/postgresql@17/bin:$(brew --prefix)/opt/node@22/bin:$PATH"
-cd ~/dungeon-404 && git fetch origin && git checkout --detach $C && git status --short && npm ci
+cd ~/dungeon-404 && git restore docs/character-phase-2/review-bundle.json public/art-studio.js public/art-studio.css
+git fetch origin && git checkout --detach $C && git status --short && npm ci
 git rev-parse HEAD; pg_dump --version; node --version
 ```
-**You must see:** `e614036bc4b8281ca91621ba7288e48c8c59d66d`, `17.` and `v22.` No changed files are listed.
+**You must see:** `e614036bc4b8281ca91621ba7288e48c8c59d66d`, `17.` and `v22.` No changed files are listed. (The Mac check rewrites three helper files; the `git restore` line puts exactly those back.)
 
 ## 2. Look at the live database (changes nothing)
 > **Approval 1 on page 10 must be written first.** It covers steps 2 and 3.
