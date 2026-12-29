@@ -182,6 +182,10 @@ details.more > summary { cursor: pointer; font-weight: 600; padding: .6rem 0; mi
 .morning-notes textarea,.morning-reflect textarea{width:100%}
 .morning-scope{border:1px solid #30415c;border-radius:.5rem;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.35rem}
 .morning-scope label{min-height:36px}
+.own-lesson{border:1px solid #30415c;border-radius:.5rem;padding:.4rem .75rem .6rem;margin:0}
+.own-lesson legend{font:inherit;font-weight:600;color:inherit;text-transform:none;letter-spacing:0;padding:0 .3rem}
+.own-lesson label{display:grid;grid-template-columns:24px 1fr;gap:.6rem;align-items:center;min-height:44px;font-weight:400;text-align:left}
+.own-lesson input[type=radio]{width:20px;height:20px;min-width:20px;min-height:20px;margin:0}
 /* Phase F/G: classroom selector above the seating chart and CFU */
 .class-switcher{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;border:1px solid #30415c;border-radius:.6rem;padding:.5rem .75rem;background:#0f1a28}
 .class-switcher select{min-height:44px;font-size:1rem}

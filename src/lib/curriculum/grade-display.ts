@@ -68,7 +68,7 @@ export async function gradeClasses(q: Queryable, user: SessionUser, grade: strin
 function apartClasses(lessons: DayLesson[]): Set<string> {
   const own = lessons.filter(l => !l.makeupId), of = (l: DayLesson) => l.itemId ?? l.label, n = (k: string) => own.filter(l => of(l) === k).length
   const grade = own.reduce<string | null>((best, l) => (best === null || n(of(l)) > n(best) ? of(l) : best), null)
-  return new Set(own.filter(l => l.itemId && of(l) !== grade).map(l => l.classroomId))
+  return new Set(own.filter(l => of(l) !== grade).map(l => l.classroomId))
 }
 
 /** Top three of the displayed grade by season XP: crawler name, rank, XP and the crawler's current portrait only. Same rules as every other board:

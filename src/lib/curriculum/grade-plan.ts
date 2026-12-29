@@ -88,7 +88,7 @@ export function classNeeds(g: GradePlan, plans: ClassPlan[], index: number, make
     const took = day ? mine.find(m => m.day === day && m.entryId !== e.id && (!m.removed || m.prepared)) : undefined, prepared = Boolean(e.publishedAt)
     const instead = !prepared && day && !e.sameDay ? p.entries.find(x => x.id !== e.id && x.plannedDate === day && !x.sameDay && x.publishedAt && x.status !== 'skipped') : undefined
     const reason: Reason | null = (!day || day < today) && others.some(x => x!.status === 'completed') ? 'taught-elsewhere' : took && !prepared ? 'makeup-took-its-day' : day && p.ownOff.includes(day) ? 'off' : instead ? 'other-lesson-prepared'
-      : !prepared && day && day < today && (others.some(x => x!.publishedAt) || day !== r.entry.plannedDate) ? 'not-prepared' : live ? 'makeup' : null
+      : !prepared && day && day < today && (others.some(x => x!.publishedAt) || !(r.entry.plannedDate && r.entry.plannedDate < today)) ? 'not-prepared' : live ? 'makeup' : null
     return reason ? [{ key: r.key, entryId: e.id, date: day, reason, instead: took ? label(took.entryId) : instead ? instead.label : null, prepared, makeup: live ? { id: live.id, day: live.day, prepared: live.prepared } : null }] : []
   })
 }

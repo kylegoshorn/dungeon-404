@@ -6,6 +6,8 @@ import { pacingWorld, type World } from './fixtures/pacing-world.ts'
 import { classEntries, classNeeds, gradePlan, type ClassPlan, type Makeup } from '../src/lib/curriculum/grade-plan.ts'
 import type { Entry } from '../src/lib/curriculum/pacing-model.ts'
 import { pacingOp, type PacingOpInput } from '../src/lib/curriculum/pacing.ts'
+import { gradeTracking, trackRow } from '../src/lib/curriculum/grade-tracking.ts'
+import { cookbookView } from '../src/lib/cookbook/server.ts'
 import { editQuarterCalendar } from '../src/lib/curriculum/quarter-calendar.ts'
 
 const D = (n: number) => `2027-01-${String(n).padStart(2, '0')}`, MORNING = (n: number) => `${D(n)}T11:30:00Z`
@@ -41,14 +43,16 @@ async function world() {
   const w = await pacingWorld(MORNING(8), { clock: true }), [a, b] = [...w.eight].sort((x, y) => x.period.localeCompare(y.period)), ref = w.eight[0] // the first class stands for the grade when both plans are equally common
   const own = async (c: { id: string }, n: number) => { const [e] = await w.db.query<{ id: string }>("select e.id::text from pacing_entries e join curriculum_items i on i.id = e.item_id where e.classroom_id = $1 and e.origin = 'curriculum' and i.day_number = $2", [c.id, n]); return e.id }
   const op = async (c: { id: string }, input: PacingOpInput) => { const [{ v }] = await w.db.query<{ v: number }>('select version as v from pacing_plans where classroom_id = $1', [c.id]); return w.db.tx(q => pacingOp(q, w.teacher, c.id, input, { apply: true, version: Number(v), confirm: true })) }
+  const track = async () => Promise.all(w.eight.map(async c => ({ id: c.id, label: c.id, grade: '8th', version: 1, flex: 0, overflow: 0, planned: true, rows: (await w.db.query('select *, planned_date::text as planned_date from pacing_entries where classroom_id = $1 order by position', [c.id])).map(trackRow) })))
+  const quarter = async () => { const [r] = await w.db.query<{ s: string; e: string; off: string[] }>('select starts_on::text as s, ends_on::text as e, days_off as off from curriculum_quarters where id = $1', [w.quarterId]); return { start: r.s, end: r.e, daysOff: r.off } }
   const other = w.eight[1], cls = async (c = other) => (await w.view()).classes.find(x => x.id === c.id)!
-  return { ...w, a, b, ref, other, own, op, cls }
+  return { ...w, a, b, ref, other, own, op, cls, track, quarter }
 }
 const run = (name: string, fn: (w: World & Awaited<ReturnType<typeof world>>) => Promise<void>) => test(name, async () => { const w = await world(); try { await fn(w as never) } finally { await w.close() } })
 
 run('a class with other lessons: every difference is a question, nothing is saved before all are answered, and undo is exact', async w => {
   const { other: c } = w; await w.op(c, { op: 'repeat', id: await w.own(c, 5) }); await w.op(c, { op: 'to-flex', id: await w.own(c, 9) }); await w.op(c, { op: 'insert', afterId: await w.own(c, 6), kind: 'review', label: 'Own review' })
-  const start = await w.raw(c), grade = await w.raw(w.ref); let v = await w.cls(); assert.equal(v.sameLessons, false); assert.equal(v.differs, true); assert.deepEqual(v.differences.map(d => d.kind).sort(), ['changed', 'extra', 'extra'])
+  const start = await w.raw(c), grade = await w.raw(w.ref); assert.equal((await cookbookView(w.db, w.teacher, '8th'))!.consistent, false); let v = await w.cls(); assert.equal(v.sameLessons, false); assert.equal(v.differs, true); assert.deepEqual(v.differences.map(d => d.kind).sort(), ['changed', 'extra', 'extra'])
   await assert.rejects(w.preview({ op: 'swap', id: (await w.on(D(11)))!.id, with: (await w.on(D(12)))!.id }), /different plans/)
   const ask = { op: 'align' as const, classroomId: c.id }, p = await w.preview(ask); assert.equal(p.questions.length, 3); assert.ok(p.questions.every(x => x.answer === null)); assert.match(p.note.join(' '), /3 lessons differ and need your decision/)
   await assert.rejects(w.apply(ask, p.token), /Decide first/); assert.deepEqual(await w.raw(c), start)
@@ -56,7 +60,7 @@ run('a class with other lessons: every difference is a question, nothing is save
   await assert.rejects(w.preview({ ...ask, answers: some }).then(x => w.apply({ ...ask, answers: some }, x.token)), /Decide first/); await assert.rejects(w.preview({ ...ask, answers: { ...answers, gone: 'teach' } }), /changed since your preview/)
   const r = await w.change({ ...ask, answers }); v = await w.cls(); assert.equal(v.differs, false); assert.deepEqual(v.differences, []); assert.ok((await w.view()).aligned)
   const now = await w.raw(c); assert.ok(start.every(e => now.some(x => x.id === e.id)), 'nothing is deleted'); assert.deepEqual(now.filter(e => e.status === 'planned').map(e => [e.item, e.d]), grade.filter(e => e.status === 'planned').map(e => [e.item, e.d])); assert.equal(now.filter(e => e.status === 'skipped').length, 2); assert.deepEqual(await w.raw(w.ref), grade)
-  const m = (await w.on(D(11)))!; const s = await w.change({ op: 'delay', id: m.id, to: D(13) }); assert.ok((await w.view()).aligned, 'the grade moves together again'); await w.undo(s.changeId!); await w.undo(r.changeId!); assert.deepEqual(await w.raw(c), start)
+  const m = (await w.on(D(11)))!; const s = await w.change({ op: 'delay', id: m.id, to: D(13) }); assert.ok((await w.view()).aligned, 'the grade moves together again'); assert.equal((await cookbookView(w.db, w.teacher, '8th'))!.consistent, true); assert.equal(gradeTracking(await w.track(), D(8))[0].aligned, true, 'the dashboard too, although one class keeps a review day of its own as history'); { const q = { id: w.quarterId, ...(await w.quarter()) }; await w.db.tx(x => editQuarterCalendar(x, w.teacher, { ...q, apply: false })) } await w.undo(s.changeId!); await w.undo(r.changeId!); assert.deepEqual(await w.raw(c), start)
 })
 run('a class that fell behind is listed lesson by lesson when it follows the grade again', async w => {
   const { other: c, ref } = w, four = await w.own(c, 4); await w.op(c, { op: 'postpone', id: four }) // January 8: this class needs another day; lesson 4 is on the 11th for it

@@ -10,15 +10,13 @@ import { bellReady } from '@/lib/bell-work/server'
 import { classSchedule, holdPreparedDays, setSchoolDay, takenBackText } from '@/lib/bell-work/school-day'
 import { staffClassrooms } from '@/lib/access'
 import { schoolDate } from '@/lib/season/calendar'
-import { trackRow,rowKey,plansAgree,type TrackRow } from '@/lib/curriculum/grade-tracking'
+import { trackRow,trackEntry,rowKey,gradeRows,type TrackRow } from '@/lib/curriculum/grade-tracking'
 import { completeGradeDay } from '@/lib/curriculum/grade-complete'
-import type { Entry } from '@/lib/curriculum/pacing-model'
 import { createPlan, loadPlan, pacingOp, loadEntryToDisplay, publishEntry, type PacingOpInput } from '@/lib/curriculum/pacing'
 import { editQuarterCalendar } from '@/lib/curriculum/quarter-calendar'
 import { saveLinks, type LinkInput } from '@/lib/curriculum/links'
 import { reconcilePreview, reconcileApply } from '@/lib/curriculum/reconcile'
 
-const trackEntry=(e:Entry):TrackRow=>({id:e.id,itemId:e.itemId,origin:e.origin,kind:e.kind,position:e.position,label:e.label,date:e.plannedDate,status:e.status,published:Boolean(e.publishedAt)})
 type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string }
 async function run<T>(fn: (q: Queryable, user: SessionUser) => Promise<T>, paths: string[] = []): Promise<Result<T>> {
   try {
@@ -70,7 +68,7 @@ export async function missedDayAction(raw:unknown){
   for(const grade of p.grades){
    const same=plans.filter(plan=>plan.cls.campaign_grade===grade)
    const rows=same.map(plan=>plan.rows!.map(trackRow))
-   if(rows.some(r=>!plansAgree(rows[0],r)))throw Error(grade+' grade plans differ. Review class pacing before shifting the grade.')
+   if(!gradeRows(rows))throw Error(grade+' grade plans differ. Review class pacing before shifting the grade.')
   }
   const results=[]
   for(const id of ids){
@@ -78,7 +76,7 @@ export async function missedDayAction(raw:unknown){
    results.push({id,grade:String(selected.find(c=>String(c.id)===id)!.campaign_grade),version:r.version,schedule:await classSchedule(q,selected.find(c=>String(c.id)===id)! as never),changes:r.preview.changes,warnings:[...r.preview.warnings,...r.takenBack.map(w=>takenBackText(w))],overflow:r.preview.overflow.length,after:r.preview.entries.map(trackEntry)})
    if(p.apply)await audit(q,u.id,'pacing.missed-day','classroom',id,{date:p.date,reason:p.reason})
   }
-  for(const grade of p.grades)if(results.filter(r=>r.grade===grade).some((r,_,all)=>!plansAgree(all[0].after,r.after)))throw Error(grade+' grade has protected lessons that prevent a matching shift. Review class pacing first; nothing changed.')
+  for(const grade of p.grades)if(!gradeRows(results.filter(r=>r.grade===grade).map(r=>r.after)))throw Error(grade+' grade has protected lessons that prevent a matching shift. Review class pacing first; nothing changed.')
   if(p.apply&&closing&&bell)await setSchoolDay(q,u,ids,p.date,'none',p.expectedSchedules)
   return {results:results.map(({after:_a,...r})=>r),bellSchedule:closing&&bell}
  },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display','/teacher/bell-display'])
@@ -119,16 +117,17 @@ export async function gradePacingAction(raw:unknown){
   const plans=await Promise.all(ids.map(id=>loadPlan(q,u,id)))
   if(plans.some(x=>!x.plan))throw Error('Set up all grade plans first.')
   const rows=plans.map(x=>x.rows!.map(trackRow))
-  if(rows.some(rs=>!plansAgree(rows[0],rs)))throw Error('Grade plans differ. Review the plan setup first.')
+  const joined=gradeRows(rows)
+  if(!joined)throw Error('Grade plans differ. Review the plan setup first.')
   const results:{id:string;version:number;changes:unknown[];warnings:string[];overflow:number;after:TrackRow[]}[]=[]
   for(const [i,rs] of rows.entries()){
-   const row=rs[rows[0].findIndex(r=>rowKey(r)===p.key)]
+   const row=joined[rows.indexOf(rs)][joined[0].findIndex(r=>rowKey(r)===p.key)]
    if(!row)throw Error('Lesson changed. Preview again.')
    const op:PacingOpInput=p.kind==='makeup'||p.kind==='review'||p.kind==='flex'?{op:'insert',afterId:row.id,kind:p.kind,label:''}:{op:p.kind,id:row.id}
    const r=await pacingOp(q,u,ids[i],op,{apply:p.apply,version:p.versions.find(v=>v.id===ids[i])?.version,confirm:p.kind==='skip'})
    results.push({id:ids[i],version:r.version,changes:r.preview.changes,warnings:r.preview.warnings,overflow:r.preview.overflow.length,after:r.preview.entries.map(trackEntry)})
   }
-  if(results.some(r=>!plansAgree(results[0].after,r.after)))throw Error('Protected records would make the grade plans differ. Nothing changed.')
+  if(!gradeRows(results.map(r=>r.after)))throw Error('Protected records would make the grade plans differ. Nothing changed.')
   return {results:results.map(({after:_a,...r})=>r)}
  },['/teacher','/teacher/pacing','/teacher/curriculum/dashboard','/teacher/display'])
 }

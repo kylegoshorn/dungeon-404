@@ -36,7 +36,7 @@ try {
   await press(t.getByRole('button', { name: 'Quarter', exact: true })); must(await t.locator('td.pp-cell .pp-card').count() >= 39, 'whole quarter'); must(await t.locator('.pp-bound').count() === 2, 'quarter boundaries'); await shot('quarter-overview'); await press(t.getByRole('button', { name: 'Month', exact: true })); ok('quarter overview shows every lesson, both boundaries and days off')
 
   // Taught lessons are history.
-  await press(lesson(9)); must(await act('Move').count() === 0 && await act('Skip').count() === 0 && await act('Teach again').count() === 1, 'a taught lesson has no Move or Skip'); must(await cell('01-19').locator('.pp-card').getAttribute('draggable') === 'false', 'not draggable'); await shot('taught-protected'); ok('a taught lesson cannot be moved or skipped, only taught again')
+  await press(lesson(9)); must(await act('Move').count() === 0 && await act('Skip').count() === 0 && await act('Teach again (whole grade)').count() === 1, 'a taught lesson has no Move or Skip'); must(await cell('01-19').locator('.pp-card').getAttribute('draggable') === 'false', 'not draggable'); await shot('taught-protected'); ok('a taught lesson cannot be moved or skipped, only taught again')
 
   // Move onto an occupied day: ask, preview, save, undo.
   await move(13, '01-25', '01-27'); await panel.getByText('is on this day. What should happen?').waitFor(); must(await t.getByRole('button', { name: 'Save this change' }).count() === 0, 'nothing may be previewed before a choice')
@@ -52,7 +52,7 @@ try {
   // Postpone, makeup, teach again, skip.
   await press(lesson(14)); await press(act('One day later')); await saved('Lesson 14: Networks moved to Wed, Jan 27'); await until('01-27', 14); await on('01-26', null); await shot('postponed'); ok('postpone keeps the order and leaves an open day')
   await press(cell('01-26').getByRole('button', { name: /open day/ })); await press(panel.getByRole('button', { name: 'Add makeup day' })); await saved('Makeup'); await cell('01-26').getByText('Makeup').first().waitFor(); ok('a makeup day fills the open day')
-  await press(lesson(10)); await press(act('Teach again')); await panel.getByLabel('Teach it again on').fill('2027-01-29'); await saved('again on Fri, Jan 29'); await cell('01-29').getByText('Parameters').waitFor(); await on('01-20', 10); ok('teach again adds a second day; the taught lesson keeps its own')
+  await press(lesson(10)); await press(act('Teach again (whole grade)')); await panel.getByLabel('Teach it again on').fill('2027-01-29'); await saved('again on Fri, Jan 29'); await cell('01-29').getByText('Parameters').waitFor(); await on('01-20', 10); ok('teach again adds a second day; the taught lesson keeps its own')
   await press(t.getByRole('button', { name: 'Next month' })); await press(lesson(20)); await press(act('Skip')); await press(panel.getByRole('button', { name: /leave the day open/ })); await saved('skipped'); await t.getByText('Skipped lessons (1)').waitFor(); ok('a skipped lesson stays in the plan'); await press(t.getByRole('button', { name: 'Previous month' }))
 
   // A lesson that lost its day takes the flex day.
@@ -60,7 +60,7 @@ try {
   await press(panel.getByRole('button', { name: 'Use the flex day' })); await saved('Lesson 40: Boss Battle 3 moved'); await t.locator('.pp-tray').getByRole('button', { name: /^Lesson 40:/ }).waitFor({ state: 'detached' }); ok('a lesson without a day can use a flex day'); await press(t.getByRole('button', { name: 'Month', exact: true })); while (await t.getByRole('button', { name: 'Previous month' }).isEnabled()) await press(t.getByRole('button', { name: 'Previous month' }))
 
   // One class behind the other.
-  const cls = t.locator('.pp-classes'); await cls.getByText('still needs').waitFor(); await press(cls.getByRole('button', { name: 'Plan a makeup' })); await cls.getByLabel(/Makeup day for/).fill('2027-01-26'); await cls.getByText(/also has/).waitFor(); await shot('class-makeup'); await saved('makeup of Lesson 7'); await cell('01-26').getByRole('button', { name: /makeup: Lesson 7/ }).waitFor(); ok('one class gets its own makeup day; the grade plan stays shared')
+  const cls = t.locator('.pp-classes'); await cls.getByText('still needs').waitFor(); await press(cls.getByRole('button', { name: 'Plan a makeup' })); await cls.getByLabel(/Makeup day, only for/).fill('2027-01-26'); await cls.getByText(/other classes get no extra work/).waitFor(); await shot('class-makeup'); await saved('makeup of Lesson 7'); await cell('01-26').getByRole('button', { name: /makeup: Lesson 7/ }).waitFor(); ok('one class gets its own makeup day; the grade plan stays shared')
   await press(cls.getByRole('button', { name: 'Mark taught' })); await saved('Lesson 7'); await cls.waitFor({ state: 'detached' }); ok('marking it taught for that class clears the notice')
 
   // Keyboard: arrow keys, Enter, the date field and Save without a mouse.
