@@ -38,6 +38,7 @@ const A = {
   help: action('helpRecordAction', 'teacher'), undoHelp: action('helpUndoAction', 'teacher'), launch: action('launchAdhocAction', 'cfu'), control: action('controlAction', 'cfu'),
   answer: action('submitCheckpointAction', 'cfu'), timer: action('timerAction', 'timer'), export: action('weeklyExportAction', 'bell-export'), box: action('openBoxAction', 'crawler'), race: action('chooseIdentityAction', 'crawler'),
   previewDay: action('previewCalendarAction', 'calendar'), saveDay: action('saveCalendarAction', 'calendar'),
+  previewPacing: action('previewPacingAction', 'pacing-calendar'), savePacing: action('savePacingAction', 'pacing-calendar'),
 }
 
 // Connections in use, five times a second, for the whole rehearsal (this script's own two are left out).
@@ -272,7 +273,7 @@ try {
   start('Thursday, two-hour delay announced after the day was already confirmed')
   await at('07:30', '2027-01-07')
   t1 = await teacherIn('fictional.one')
-  const setDay = async (t: Device, d: string, kind: string | null, label = '') => { const input = { changes: [{ day: d, kind, label }] }, p = await t.call('calendar preview', A.previewDay, input); if (!p?.ok) return p; const saved = await Promise.all([t, other(t)].map(x => x.call('calendar save', A.saveDay, input, p.data.token))); return saved.find(r => r?.ok) ?? saved[0] }
+  const setDay = async (t: Device, d: string, kind: string | null, label = '', scope: { classroomId?: string } = {}) => { const input = { changes: [{ day: d, kind, label, ...scope }] }, p = await t.call('calendar preview', A.previewDay, input); if (!p?.ok) return p; const saved = await Promise.all([t, other(t)].map(x => x.call('calendar save', A.saveDay, input, p.data.token))); return saved.find(r => r?.ok) ?? saved[0] }
   const cutoffs = async () => (await rows(`select to_char(deadline at time zone 'America/Indiana/Indianapolis','HH24:MI') as d from bell_sessions where instructional_date=$1 and classroom_id=any($2) order by array_position($2, classroom_id)`, [day, [c81.id, c82.id, c73.id]])).map(r => r.d)
   expect('both grades confirmed before the announcement', [(await lockDay(t1, 'fictional.one', '8th')).some(r => r?.ok), (await lockDay(t1, 'fictional.one', '7th')).some(r => r?.ok), await cutoffs()], [true, true, ['09:18', '10:08', '11:30']])
   const history = async () => JSON.stringify(await rows(`select b.session_id, b.student_id, b.status, b.original_response, b.response, b.submitted_at, s.deadline from bell_responses b join bell_sessions s on s.id=b.session_id where s.instructional_date < $1 order by 1, 2`, [day]))
@@ -324,8 +325,46 @@ try {
     expect(`${name} ${grade}: no student names or IDs in the workbook; the private key names every student`, [/"[A-Z][a-z]+ [A-E]\."/.test(text), /[0-9a-f]{8}-[0-9a-f]{4}-/.test(text), key.rows.slice(1).filter(x => /^S\d+/.test(String(x[0]?.value ?? ''))).length], [false, false, new Set(body.map(x => x[0].value)).size])
   }
 
+  start('Monday: every class confirmed, then the snow day is announced')
+  await at('07:40', '2027-01-11'); t1 = await teacherIn('fictional.one')
+  const mine = (d: string) => rows(`select s.classroom_id, s.snapshot->>'title' as title, to_char(s.deadline at time zone 'America/Indiana/Indianapolis','HH24:MI') as cutoff, (select count(*)::int from bell_roster r where r.session_id=s.id) as students from bell_sessions s join classrooms c on c.id=s.classroom_id join app_users u on u.id=c.teacher_id where u.username='fictional.one' and s.instructional_date=$1 order by array_position($2::text[], s.classroom_id::text)`, [d, [c81.id, c82.id, c73.id]])
+  const xpBefore = JSON.stringify([await xpOf(c81), await xpOf(c82), await xpOf(c73)]), answers = async () => JSON.stringify(await rows(`select b.session_id, b.student_id, b.status, b.original_response, b.response, b.submitted_at, s.deadline from bell_responses b join bell_sessions s on s.id=b.session_id where s.instructional_date < '2027-01-11' order by 1, 2`)), lastWeek = await answers()
+  for (const g of ['8th', '7th', '6th']) await lockDay(t1, 'fictional.one', g)
+  expect('Bell Work is ready for every class with students, 27, 26 and 26', (await mine(day)).map(x => x.students).filter(n => n > 0), [27, 26, 26])
+  const closed = await setDay(t1, day, 'weather-closure', 'Snow'); expect('the day may still be set Off', closed?.ok ?? closed, true)
+  expect('nothing is left to submit', await mine(day), [])
+  const late2: Student = { first: 'Oona', initial: 'Z', pin: '731847', cls: c82, device: new Device(bases[0]) }
+  await t1.call('open registration', A.open, c82.id, 15); const [{ join_code: code2 }] = await rows('select join_code from classroom_registration where classroom_id=$1', [c82.id])
+  await late2.device.form('register', A.join, { requestId: randomUUID(), first: late2.first, initial: late2.initial, code: code2, pin: late2.pin, confirm: late2.pin })
+  const [ask2] = await rows(`select id from student_registrations where classroom_id=$1 and status='pending'`, [c82.id]); const joined2 = await t1.call('approve', A.approve, ask2?.id, null); await t1.call('lock registration', A.lock, c82.id)
+  await at('10:00'); await signIn([...s81, ...s82, late2]); const idle = await Promise.all([...s81, ...s82, late2].map(bellOf)), dated = (b: Bell, d: string) => b.sessions.filter(x => (x as { date?: string } | null)?.date === d).length
+  expect('at 10:00 none of 53 students, one approved on the day off, has Bell Work of that day', [joined2?.ok, count(idle, (b: Bell) => dated(b, day) > 0)], [true, 0])
+
+  start('Tuesday: one class is off; Wednesday: its makeup, a snow day called and cancelled')
+  await at('07:40', '2027-01-12'); t1 = await teacherIn('fictional.one')
+  const away = await setDay(t1, day, 'non-instructional', 'Assembly', { classroomId: c82.id }); expect('only Period 2 is off', away?.ok ?? away, true)
+  await lockDay(t1, 'fictional.one', '8th'); const tuesday = await mine(day); expect('only Period 1 has Bell Work', tuesday.map(x => x.classroom_id === c81.id), [true])
+  const [{ quarter }] = await rows('select quarter_id::text as quarter from pacing_plans where classroom_id=$1', [c81.id])
+  const candidates = await rows(`select e.id::text as id from pacing_entries e where e.item_id=(select item_id from pacing_entries where classroom_id=$1 and planned_date=$2 and status<>'skipped' limit 1) and e.classroom_id=any($3)`, [c81.id, day, [c81.id, c82.id]])
+  await at('15:00'); let planned: { ok?: boolean; error?: string } | undefined
+  for (const { id } of candidates) { const change = { grade: '8th', quarterId: quarter, op: 'class-makeup', id, classroomId: c82.id, to: '2027-01-13' }, p = await t1.call('pacing preview', A.previewPacing, change); planned = p?.ok ? await t1.call('pacing save', A.savePacing, change, p.data.token) : p; if (planned?.ok) break }
+  expect('Period 2 gets a makeup of Tuesday’s lesson on Wednesday', planned?.ok ?? planned, true)
+  await at('07:30', '2027-01-13'); t1 = await teacherIn('fictional.one'); await lockDay(t1, 'fictional.one', '8th'); const ready = await mine(day)
+  expect('Period 2 has Tuesday’s lesson, Period 1 the next one, on Wednesday bells', [ready.length, ready[1]?.title === tuesday[0].title, ready[0]?.title !== tuesday[0].title, ready.map(x => x.cutoff)], [2, true, true, ['09:58', '10:38']])
+  const off = await setDay(t1, day, 'weather-closure', 'Snow'), during = await mine(day), on = await setDay(t1, day, null)
+  expect('Off, then open again: both classes have exactly the same Bell Work', [off?.ok ?? off, during.length, on?.ok ?? on, JSON.stringify(await mine(day)) === JSON.stringify(ready)], [true, 0, true, true])
+  for (const [time, list, c] of [['09:50', [...s81, late1], c81], ['10:30', [...s82, late2], c82]] as const) {
+    await at(time); await signIn([...list]); const work = await Promise.all(list.map(bellOf)), sid = await sessionId(c), before = await xpOf(c)
+    const r = await Promise.all(list.flatMap((s, i) => [s.device, other(s.device)].map(async d => { await spread(i); return submit(d, work[i].sessions.find(x => x?.id === sid)!, `Makeup week ${i}`) })))
+    const after = await xpOf(c); expect(`${c.name}: 27 answers on time, each counted once, 5 XP each`, [count(r, (x: { ok: boolean }) => x?.ok), (await board(t1, c)).onTime, Object.keys(after).every(id => after[id] - (before[id] ?? 0) === 5)], [27, 27, true])
+  }
+  const tooLate = await t1.call('calendar preview', A.previewDay, { changes: [{ day, kind: 'weather-closure', label: '' }] }); expect('with answers the day can no longer be set Off', tooLate?.ok, false)
+  const week = await t1.call('weekly export', A.export, '8th', '2027-01-11'), sheet2 = week?.ok ? readXlsx(Buffer.from(week.data.base64, 'base64')).sheets.find(s => s.name === 'Bell Work Responses')! : null, body2 = sheet2 ? sheet2.rows.slice(1).filter(x => x[0]?.value) : [], when = sheet2 ? sheet2.rows[0].map(c => String(c.value)).indexOf('original_punctuality') : -1
+  expect('the weekly export has Tuesday (Period 1 only) and Wednesday, nothing from the snow day', [body2.length, body2.filter(x => String(x[when]?.value ?? '') === 'on time').length], [27 + 27 + 27, 54])
+  expect('last week’s answers, times and results did not change', await answers() === lastWeek, true); expect('and the closed Monday gave or took no XP', JSON.stringify([JSON.parse(xpBefore)[2], 0]) === JSON.stringify([await xpOf(c73), 0]), true)
+
   start('Final counts')
-  expect('students registered, all different accounts', [await one('select count(*) from students'), await one(`select count(distinct user_id) from students`)], [131, 131])
+  expect('students registered, all different accounts', [await one('select count(*) from students'), await one(`select count(distinct user_id) from students`)], [132, 132])
   expect('no student has two answers for one lesson, or two on-time awards for one day', [await one('select count(*) from (select 1 from bell_responses group by session_id, student_id having count(*)>1) x'), await one(`select count(*) from (select 1 from xp_events where category='bell-work' group by student_id, (created_at at time zone 'America/Indiana/Indianapolis')::date having count(*)>1) x`)], [0, 0])
   expect('every answer belongs to a student on that class’s roster', await one('select count(*) from bell_responses b left join bell_roster r on r.session_id=b.session_id and r.student_id=b.student_id where r.student_id is null'), 0)
   // A correction adds an opposite entry and marks the first one undone, so every entry counts in the sum.
