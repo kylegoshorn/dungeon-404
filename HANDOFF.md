@@ -1,3 +1,17 @@
+# Cookbook reorder and schedule changes at the same instant — handoff (December 29, 2026)
+
+Kyle authorized one correction to the frozen January release `afcb4cb5ff0452150713435bc4cc258a86dcef60`, and only that one.
+
+**Corrected in `93d48b11f73b0fc5d82ba392546bbdd0898a31ad`** on `feature/january-cookbook-lock-correction`. **Not reviewed independently yet; the release waits for that.** Not merged, not deployed, no migration.
+
+- Saving a Cookbook order in the same instant as a day change, a calendar change or Confirm All Lessons could end in a database deadlock. Now every one of them locks lessons first, then classes by class ID
+- The version on the calendar branch (`35d7549`) is incomplete: see section 3 of `docs/cookbook-lock-order/REPORT.md`. That branch needs this correction
+- Permanent tests: `tests/cookbook-lock-order.test.ts`
+
+**Next:** ChatGPT Work's independent acceptance, then the physical Mac, iPad, projector and Wi-Fi checks on the approved commit, then the release runbook.
+
+---
+
 # Preparing Bell Work during a schedule change — handoff (December 28, 2026)
 
 Kyle authorized the correction of the preparation race found on December 27, with a check of every way to prepare Bell Work.
