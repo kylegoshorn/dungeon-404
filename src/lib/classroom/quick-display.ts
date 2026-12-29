@@ -60,7 +60,8 @@ export async function saveQuickDisplay(q: Queryable, user: SessionUser, targets:
   if (!['teacher', 'admin'].includes(user.role)) throw Error('Staff authorization required')
   if (!Array.isArray(targets) || !targets.length || targets.length > 40) throw Error('Choose at least one class')
   const f = quickInput.parse(raw), out: { classroomId: string; name: string; version: number }[] = []
-  for (const { classroomId, version } of targets) {
+  // Displays are held in class ID order, as everywhere else; the answer keeps the order the teacher chose.
+  for (const { classroomId, version } of [...targets].sort((a, b) => (a.classroomId < b.classroomId ? -1 : a.classroomId > b.classroomId ? 1 : 0))) {
     const cls = await assertClassroom(q, user, classroomId)
     const [cur] = await q.query('select draft, version from classroom_lessons where classroom_id=$1', [classroomId])
     if ((cur?.version ?? 0) !== version) throw Error(`${cls.name}'s display changed on another device. Reload before saving.`)
@@ -68,7 +69,7 @@ export async function saveQuickDisplay(q: Queryable, user: SessionUser, targets:
     await publishDisplay(q, user, classroomId, saved.version)
     out.push({ classroomId, name: String(cls.name), version: saved.version + 1 })
   }
-  return out
+  return out.sort((a, b) => targets.findIndex(t => t.classroomId === a.classroomId) - targets.findIndex(t => t.classroomId === b.classroomId))
 }
 
 /** Make the saved display open as required written Bell Work (only when the teacher asks to open a session). */

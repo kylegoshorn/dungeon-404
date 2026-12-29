@@ -7,6 +7,7 @@ import { GameError } from '../game/engine.ts'
 import { assertStudents, assertClassroom } from '../access.ts'
 import { transferStudent, setStudentActive } from './enrollment.ts'
 import { lockGroupsOf } from '../security/name-group.ts'
+import { lockClassRosters } from '../bell-work/roster.ts'
 
 export type DirectoryFilter = { search?: string; classroomId?: string; status?: 'active' | 'inactive' | 'all'; onboarding?: 'pending' | 'any' }
 
@@ -31,7 +32,7 @@ export async function transferStudents(q: Queryable, user: SessionUser, studentI
   const ids = await assertStudents(q, user, studentIds)
   await assertClassroom(q, user, classroomId)
   let moved = 0
-  for (const id of ids) if (await transferStudent(q, user.id, id, classroomId, { reason: 'transfer' })) moved++
+  for (const id of [...ids].sort()) if (await transferStudent(q, user.id, id, classroomId, { reason: 'transfer' })) moved++
   return { moved }
 }
 
@@ -40,7 +41,10 @@ export async function setStudentsActive(q: Queryable, user: SessionUser, student
   const ids = await assertStudents(q, user, studentIds)
   if (!active && ids.length > 1 && confirm.trim().toUpperCase() !== `DEACTIVATE ${ids.length}`) throw new GameError(`Type DEACTIVATE ${ids.length} to confirm.`)
   let changed = 0
-  if (active) await lockGroupsOf(q, ids)                                    // P2-H level 0: every group, sorted, first
+  if (active) {
+    await lockGroupsOf(q, ids)                                    // P2-H level 0: every group, sorted, first
+    await lockClassRosters(q, (await q.query<{ id: string }>('select distinct classroom_id::text as id from students where user_id = any($1::uuid[])', [ids])).map(r => r.id))   // then every class
+  }
   for (const id of [...ids].sort()) if (await setStudentActive(q, user.id, id, active)) changed++   // rows locked in id order
   return { changed }
 }

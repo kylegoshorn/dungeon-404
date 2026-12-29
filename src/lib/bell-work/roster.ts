@@ -15,6 +15,12 @@ export async function lockClassSchedule(q: Queryable, classroomIds: string[]) {
   for (const id of [...new Set(classroomIds)].sort()) await q.query("select pg_advisory_xact_lock(hashtextextended('pacing:'||$1,0))", [id])
 }
 
+/** Several classes at once, always in this one order (a roster import or a restore of students from more than one class). Taken before
+ *  any student row, because joining a class updates the student first and copying a class into a session reads the students. */
+export async function lockClassRosters(q: Queryable, classroomIds: string[]) {
+  for (const id of [...new Set(classroomIds)].sort()) await lockClassRoster(q, id)
+}
+
 /** Add this active student to their own classroom's open or upcoming Bell Work. Safe to repeat. Returns sessions joined. */
 export async function joinOpenBellWork(q: Queryable, studentId: string, actorId: string | null): Promise<string[]> {
   const [ready] = await q.query<{ ok: boolean }>("select to_regclass('public.bell_sessions') is not null as ok")

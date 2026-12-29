@@ -16,11 +16,13 @@ const input=z.object({id:z.uuid(),start:z.iso.date(),end:z.iso.date(),daysOff:z.
  classDaysOff:z.record(z.uuid(),z.array(z.iso.date()).max(400)).optional(),separately:z.boolean().optional()}).strict()
 
 /** Existing imported quarter only. Preview before writing; one transaction, scoped to the owner. */
+// The quarter is held like the Academic Calendar holds it: against another calendar change, but not against a class plan that only
+// refers to the quarter. That save already holds the classes this one waits for next.
 export async function editQuarterCalendar(q:Queryable,u:SessionUser,raw:unknown){
  const p=input.parse(raw),today=schoolDate(new Date()),daysOff=[...new Set(p.daysOff)].sort()
  if(p.start>p.end||Date.parse(p.end)-Date.parse(p.start)>366*86400000)throw Error('Choose a valid quarter of at most one year.')
  if(daysOff.some(d=>d<p.start||d>p.end))throw Error('Every excluded date must be inside the quarter.')
- const [quarter]=await q.query("select id,starts_on::text as start,ends_on::text as end,days_off from curriculum_quarters where id=$1 and owner_id=$2"+(p.apply?' for update':''),[p.id,u.id])
+ const [quarter]=await q.query("select id,starts_on::text as start,ends_on::text as end,days_off from curriculum_quarters where id=$1 and owner_id=$2"+(p.apply?' for no key update':''),[p.id,u.id])
  if(!quarter)throw Error('Quarter not found.')
  if(quarter.end<today||p.end<today)throw Error('Archived quarters cannot be edited.')
  if(quarter.start<today&&p.start!==quarter.start||quarter.start>=today&&p.start<today)throw Error('The start date cannot be moved into or out of teaching history.')

@@ -107,7 +107,7 @@ export async function undoExcuseBatch(q:Queryable,user:SessionUser,raw:unknown){
  const p=z.object({sessionId:z.uuid(),changes:z.array(z.object({studentId:z.uuid(),before:z.object({disposition:z.enum(['required','not required']),note:z.string().max(500)})})).min(1).max(200)}).parse(raw)
  const s=await sessionStaff(q,user,p.sessionId)
  if(s.recap_finalized_at)throw Error('This Bell Work recap is finalized.')
- for(const c of p.changes){
+ for(const c of [...p.changes].sort((a,b)=>a.studentId.localeCompare(b.studentId))){ // same row order as every other roster change
   const [r]=await q.query('select disposition from bell_roster where session_id=$1 and student_id=$2 for update',[s.id,c.studentId])
   if(r?.disposition!=='excused')throw Error('A student changed in another tab. Refresh before undoing.')
   await q.query('update bell_roster set disposition=$3,exception_note=$4 where session_id=$1 and student_id=$2',[s.id,c.studentId,c.before.disposition,c.before.note])

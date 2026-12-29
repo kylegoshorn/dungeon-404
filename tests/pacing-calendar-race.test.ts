@@ -65,7 +65,7 @@ test('a move against a Cookbook reorder and against an undo', () => using(async 
   for (let n = 0; n < TIMES; n++) {
     await w.reset(); const a = (await w.on(D(11)))!, b = (await w.on(D(12)))!, c: Change = { op: 'swap', id: a.id, with: b.id }, token = (await w.preview(c)).token
     const ref = (await w.raw(w.eight.find(c => c.period === '1')!)).map(r => r.id), order = [...ref.slice(0, 6), ref[7], ref[6], ...ref.slice(8)], raw = { grade: '8th', scope: 'quarter' as const, order }, p = await w.db.tx(q => planReorder(q, w.teacher, raw))
-    const r = await w.race(n, () => w.apply(c, token), () => w.db.tx(q => planReorder(q, w.teacher, raw, true, p.token)), /changed since your preview/); assert.equal(r.filter(Boolean).length, 1); await w.sound()
+    const r = await w.race(n, () => w.apply(c, token), () => w.db.tx(q => planReorder(q, w.teacher, raw, true, p.token)), /changed since (your|this) preview/); assert.equal(r.filter(Boolean).length, 1); await w.sound()
     await w.reset(); const done = await w.change({ op: 'swap', id: a.id, with: b.id }), next: Change = { op: 'delay', id: a.id, to: D(20) }, t2 = (await w.preview(next)).token
     const [undone, moved] = await w.race(n, () => w.undo(done.changeId!), () => w.apply(next, t2), /changed since your preview|changed again since/); assert.equal(Number(undone) + Number(moved), 1); await w.sound()
     await w.reset(); const once = await w.change({ op: 'swap', id: a.id, with: b.id }); assert.equal((await w.race(n, () => w.undo(once.changeId!), () => w.undo(once.changeId!), /already undone/)).filter(Boolean).length, 1); assert.equal((await w.on(D(11)))!.id, a.id)

@@ -15,6 +15,7 @@ import { prepareNewPins, markSixDigit, type PreparedPin } from '../security/pin-
 import { groupKey, groupKeysOf, lockNameGroups } from '../security/name-group.ts'
 import { readXlsx } from './xlsx.ts'
 import { openEnrollment, transferStudent, setStudentActive } from './enrollment.ts'
+import { lockClassRosters } from '../bell-work/roster.ts'
 
 export const MAX_ROSTER_ROWS = 500
 export const MAX_ROSTER_CSV_BYTES = 256_000
@@ -456,6 +457,9 @@ export async function commitRoster(q: Queryable, user: SessionUser, input: { imp
   const inactive = existing.length ? (await q.query<{ id: string }>('select id from app_users where id = any($1::uuid[]) and not active', [existing])).map(r => r.id) : []
   groups.push(...await groupKeysOf(q, inactive))
   await lockNameGroups(q, groups)
+  // Then the Bell Work roster of every class that gets a student, in one order, before any student row (roster.ts).
+  await lockClassRosters(q, [...plan.rows.map(p => p.classroomId).filter((c): c is string => Boolean(c)),
+    ...(inactive.length ? (await q.query<{ id: string }>('select distinct classroom_id::text as id from students where user_id = any($1::uuid[])', [inactive])).map(r => r.id) : [])])
   const createdIds: string[] = []
   const contacts = (await hasContacts(q)) && !(await identityMinimized(q))
   const cards: SignInCard[] = []

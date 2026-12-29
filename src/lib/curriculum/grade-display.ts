@@ -141,9 +141,11 @@ export async function gradeDisplay(q: Queryable, user: SessionUser, grade: strin
 /** Bell Work timing for one class on a day (the existing schedule rules: normal, automatic Wednesday, two-hour delay, holidays). */
 export { bellPreview } from '../bell-work/school-day-model.ts'
 
+/** `lock` holds the lesson against another edit or reorder until this save ends. It must not block a class plan that only refers to the
+ *  lesson (Teach again, a new plan): that save already holds the classes this one waits for next, and both would wait forever. */
 async function ownItem(q: Queryable, user: SessionUser, itemId: string, lock = false) {
   if (!/^[0-9a-f-]{36}$/i.test(itemId)) throw Error('Lesson not found')
-  const [it] = await q.query(`select * from curriculum_items where id=$1 and owner_id=$2 ${lock ? 'for update' : ''}`, [itemId, user.id])
+  const [it] = await q.query(`select * from curriculum_items where id=$1 and owner_id=$2 ${lock ? 'for no key update' : ''}`, [itemId, user.id])
   if (!it) throw Error('Lesson not found')
   await assertGrade(q, user, it.grade)
   return it
@@ -189,6 +191,7 @@ function overlay(l: LessonInput, base: ItemContent, f: z.infer<typeof todayInput
 }
 
 export type Target = { classroomId: string; version: number }
+export const byClass = <T extends { classroomId: string }>(list: T[]) => [...list].sort((a, b) => (a.classroomId < b.classroomId ? -1 : a.classroomId > b.classroomId ? 1 : 0))
 /** "Save for today only": the chosen class displays show this lesson with these changes today. The curriculum
  *  lesson, its template, pacing plans and Bell Work are not changed. */
 export async function saveToday(q: Queryable, user: SessionUser, itemId: string, targets: Target[], raw: unknown) {
@@ -197,7 +200,7 @@ export async function saveToday(q: Queryable, user: SessionUser, itemId: string,
   if (!Array.isArray(targets) || !targets.length || targets.length > 40) throw Error('Choose at least one class period')
   const it = await ownItem(q, user, itemId)
   const out: { classroomId: string; name: string }[] = []
-  for (const { classroomId, version } of targets) {
+  for (const { classroomId, version } of byClass(targets)) { // displays are held in class ID order, as everywhere else
     const cls = await assertClassroom(q, user, classroomId)
     if (cls.campaign_grade !== it.grade) throw Error(`${cls.name} is not a ${it.grade} grade class.`)
     const l = overlay(await lessonFor(q, it, classroomId), it.content, f)
@@ -205,6 +208,7 @@ export async function saveToday(q: Queryable, user: SessionUser, itemId: string,
     await publishDisplay(q, user, classroomId, saved.version)
     out.push({ classroomId, name: label(cls) })
   }
+  out.sort((a, b) => targets.findIndex(t => t.classroomId === a.classroomId) - targets.findIndex(t => t.classroomId === b.classroomId))
   await audit(q, user.id, 'curriculum.today-only', 'curriculum-item', it.id, { classes: out.map(o => o.classroomId) })
   return out
 }
@@ -222,7 +226,7 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
   const results: PublishResult[] = []
   for (const id of classIds) await assertClassroom(q, user, id)
   await lockClassSchedule(q, classIds) // all periods first, in one order; then each period is published
-  for (const classroomId of [...new Set(classIds)]) {
+  for (const classroomId of [...new Set(classIds)].sort()) {
     const cls = await assertClassroom(q, user, classroomId)
     const name = label(cls)
     if (cls.campaign_grade !== it.grade) throw Error(`${cls.name} is not a ${it.grade} grade class.`)
@@ -239,6 +243,7 @@ export async function publishGradeLesson(q: Queryable, user: SessionUser, itemId
     if (entry) await q.query('update pacing_entries set published_at=coalesce(published_at, now()), bell_session_id=coalesce(bell_session_id, $2), updated_at=now() where id=$1', [entry.id, r.sessionId])
     results.push({ classroomId, name, status: 'published', sessionId: r.sessionId, deadline: r.deadline ? new Date(String(r.deadline)).toISOString() : null, paced: Boolean(entry) })
   }
+  results.sort((a, b) => classIds.indexOf(a.classroomId) - classIds.indexOf(b.classroomId)) // shown in the order the teacher chose
   await audit(q, user.id, 'curriculum.publish-grade', 'curriculum-item', it.id, { day, results: results.map(r => ({ c: r.classroomId, s: r.status, b: r.sessionId ?? null })) })
   return results
 }

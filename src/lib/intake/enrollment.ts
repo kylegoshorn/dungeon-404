@@ -4,7 +4,7 @@
 import type { Queryable, Row } from '../db.ts'
 import { audit } from '../game/engine.ts'
 import { lockGroupsOf } from '../security/name-group.ts'
-import { joinOpenBellWork } from '../bell-work/roster.ts'
+import { joinOpenBellWork, lockClassRosters } from '../bell-work/roster.ts'
 
 export type EnrollReason = 'initial' | 'import' | 'returning' | 'transfer' | 'manual' | 'deactivated' | 'registration'
 export type EndReason = 'transfer' | 'deactivated' | 'import'
@@ -46,6 +46,7 @@ export async function openEnrollment(q: Queryable, studentId: string, classroomI
 export async function transferStudent(q: Queryable, actorId: string, studentId: string, classroomId: string, opts: { reason?: EnrollReason; importId?: string | null } = {}) {
   const [s] = await q.query<{ classroom_id: string }>('select classroom_id from students where user_id = $1', [studentId])
   if (!s || s.classroom_id === classroomId) return false
+  await lockClassRosters(q, [classroomId]) // before the student row (roster.ts)
   await ensureEnrollment(q, studentId)
   await q.query('update students set classroom_id = $2 where user_id = $1', [studentId, classroomId])
   await q.query(`update seating_charts set cells = (select jsonb_agg(case when e #>> '{}' = $1 then 'null'::jsonb else e end order by o) from jsonb_array_elements(cells) with ordinality as t(e, o)), version = version + 1
@@ -59,7 +60,11 @@ export async function transferStudent(q: Queryable, actorId: string, studentId: 
 export async function setStudentActive(q: Queryable, actorId: string, studentId: string, active: boolean, opts: { importId?: string | null } = {}) {
   // P2-H: restoring a student adds them back to their same-name group, so that group's lock comes first (level 0);
   // callers that restore several students lock every group up front (setStudentsActive, commitRoster).
-  if (active) await lockGroupsOf(q, [studentId])
+  if (active) {
+    await lockGroupsOf(q, [studentId])
+    const [now] = await q.query<{ classroom_id: string }>('select classroom_id from students where user_id = $1', [studentId])
+    if (now) await lockClassRosters(q, [now.classroom_id]) // their class's Bell Work next, still before the student's own rows (roster.ts)
+  }
   // P2-F: the account row is locked first (FOR UPDATE), so a sign-in finalizing right now either commits its session
   // before this (and the delete below removes it) or waits and then sees the account inactive.
   const [u] = await q.query<{ active: boolean; classroom_id: string }>('select u.active, s.classroom_id from app_users u join students s on s.user_id = u.id where u.id = $1 for update of u', [studentId])
