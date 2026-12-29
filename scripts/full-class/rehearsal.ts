@@ -93,7 +93,7 @@ type Bell = { session: { id: string; question: string; revision: number; respons
 const bellOf = async (s: Student) => (await s.device.json<Bell>('Bell Work status', '/api/bell-work')).data
 const submit = (d: Device, b: NonNullable<Bell['session']>, response: string, revision = 0) => d.call('submit Bell Work', A.bell, 'submit', { sessionId: b.id, response, revision, question: b.question })
 const sessionId = async (c: Cls, d = day) => (await rows('select id from bell_sessions where classroom_id=$1 and instructional_date=$2', [c.id, d]))[0]?.id as string
-const xpOf = async (c: Cls) => Object.fromEntries((await rows('select user_id, xp from students where classroom_id=$1', [c.id])).map(r => [r.user_id, r.xp])) as Record<string, number>
+const xpOf = async (c: Cls) => Object.fromEntries((await rows('select user_id, xp from students where classroom_id=$1 order by user_id', [c.id])).map(r => [r.user_id, r.xp])) as Record<string, number>
 /** Every seat's Bell Work result as the teacher's Teach Live page shows it. */
 async function board(t: Device, c: Cls) {
   const { text, status } = await t.get('Teach Live page', `/teacher/teach-live?c=${c.id}&mode=bell`); if (status !== 200) throw Error(`Teach Live ${status}`)

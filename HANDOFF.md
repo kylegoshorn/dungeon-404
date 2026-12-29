@@ -1,9 +1,18 @@
-# Academic calendar and visual pacing — handoff (December 28, 2026)
+# Academic calendar and visual pacing — handoff (December 29, 2026)
 
-Branch `feature/academic-calendar-and-visual-pacing`, from the frozen January release `afcb4cb5ff0452150713435bc4cc258a86dcef60`. Not merged, not deployed, no hosted database used, fictional data only.
+Branch `feature/academic-calendar-and-visual-pacing`, from the frozen January release `afcb4cb5ff0452150713435bc4cc258a86dcef60`. **Both stages wait for independent engineering acceptance.** Not merged, not deployed, no hosted database used, fictional data only. The frozen release branch is unchanged.
 
-- **Stage A, ready for independent review:** simplified Academic Calendar (Off, Two-hour delay, Normal, Automatic; all grades, one grade or one class; ranges; preview before saving) and the school year with four quarters. Details, tests, migration 103, rollback and limits: `docs/academic-calendar/STAGE_A.md`.
-- **Stage B:** the visual Pacing Calendar follows in separate commits.
+- **Stage A, checkpoint `ec74b731b3db08bbb2fc06557dce656f911419c7`:** simplified Academic Calendar (Off, Two-hour delay, Normal, Automatic; all grades, one grade or one class; ranges; preview before saving) and the school year with four quarters. `docs/academic-calendar/STAGE_A.md`
+- **Stage B, on top of it:** the Curriculum Pacing Calendar for 6th, 7th and 8th grade: month and quarter, ahead or behind, moving lessons with preview and undo, one class catching up, Morning Setup. `docs/academic-calendar/STAGE_B.md`
+- **Test results:** `docs/academic-calendar/TESTS.md`
+- **Physical Mac and iPad checks, not done yet:** `docs/academic-calendar/MAC_AND_IPAD.md`
+- **Database:** migrations 103 and 104 only add tables and are not applied anywhere hosted. Rollback: `db/ops/rollback-104.sql`, then `rollback-103.sql`; both refuse while they hold data
+
+**January 4 and 5:** run from the frozen release. Its launch script applies exactly migrations 100 to 102, so this branch needs its own approved step.
+
+**Next:** independent acceptance of Stage A and Stage B, then the Mac and iPad checks, then Kyle decides whether and when it is merged. **Open, unchanged, Kyle decides:** 1 in 100 random starting Crawler names ends in 69 and is refused by the name rules (P3 from December 26; it appeared once more in these runs).
+
+---
 
 # Preparing Bell Work during a schedule change — handoff (December 28, 2026)
 
