@@ -23,7 +23,8 @@ bash scripts/rehearse-calendar-tls.sh 2>&1 | tee "$E/tls.log"
 echo 'STEP 2: Native real PostgreSQL transaction, encryption/archive and lock regressions'
 bash scripts/rehearse-calendar-operational-core.sh 2>&1 | tee "$E/core.log"
 echo 'STEP 3: Genuine disposable encrypted disk-image operational rehearsal'
+export D404_MAC_EVIDENCE_DIR="$E/vault-artifacts"
 bash scripts/rehearse-hosted-upgrade-calendar.sh 2>&1 | tee "$E/vault.log"
-(cd "$E"; shasum -a 256 *.log > LOG_SHA256SUMS.txt)
+(cd "$E"; find . -type f ! -name LOG_SHA256SUMS.txt -print | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done > LOG_SHA256SUMS.txt)
 echo "MAC REHEARSAL SCRIPT COMPLETED. Evidence: $E"
 echo 'STOP here. Send the evidence to the independent reviewer. This does not authorize production.'

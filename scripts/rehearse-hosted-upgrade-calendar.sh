@@ -54,8 +54,34 @@ else
     hdiutil detach -quiet "$VAULT" || { echo "STOP: disposable image still mounted at $VAULT; do not delete $T" >&2; return 1; }
   }
 fi
+capture_vault_evidence() {
+  # Only the disposable Mac image from THIS rehearsal. Never collect passphrases,
+  # raw/decrypted dumps, existing backup files, or metadata about unrelated mounts.
+  [ -n "$MACIMG" ] && [ -n "${D404_MAC_EVIDENCE_DIR:-}" ] || return 0
+  [ "$VAULT" = "$T/mount" ] && [ "$D404_VAULT_IMAGE" = "$T/disposable-calendar-vault.dmg" ] || return 1
+  local dest="$D404_MAC_EVIDENCE_DIR"; mkdir -p "$dest/runs" "$dest/receipts" || return 1
+  diskutil info "$VAULT" > "$dest/disposable-diskutil.txt" || return 1
+  hdiutil info | awk -v img="$D404_VAULT_IMAGE" '
+    /^=+[[:space:]]*$/ { if (active) exit; active=0; next }
+    /^image-path[[:space:]]*:/ { line=$0; sub(/^image-path[[:space:]]*:[[:space:]]*/, "", line); active=(line==img) }
+    active {print}
+  ' > "$dest/disposable-attachment.txt" || return 1
+  grep -Fq "$VAULT" "$dest/disposable-attachment.txt" || return 1
+  for f in "$VAULT"/d404_*.verified.json "$VAULT"/d404_*.dump.enc.sha256 "$VAULT"/d404_*.fp; do
+    [ -f "$f" ] || continue; cp "$f" "$dest/receipts/" || return 1
+  done
+  for r in "$VAULT"/calendar-upgrade/run-*; do
+    [ -d "$r" ] || continue; mkdir -p "$dest/runs/$(basename "$r")" || return 1
+    for name in PREPARED MIGRATING MIGRATED ABORTED pre.json after-backup.json operation.json launch.fp report.txt; do
+      [ -f "$r/$name" ] || continue; cp "$r/$name" "$dest/runs/$(basename "$r")/" || return 1
+    done
+  done
+  for f in "$T"/*-fault.log; do [ -f "$f" ] || continue; cp "$f" "$dest/" || return 1; done
+  echo "Preserved disposable image metadata, fictional receipt/fingerprint, operation and fault logs in $dest"
+}
 cleanup() {
   pg_ctl -D "$T/cluster" -m fast -w stop >/dev/null 2>&1 || true
+  capture_vault_evidence || { echo "STOP: evidence collection failed; preserving disposable path $T" >&2; return 1; }
   vault_teardown && rm -rf "$T"
 }
 trap cleanup EXIT
