@@ -1,76 +1,66 @@
-# Database upgrade for the calendar release candidate: migrations 100 to 105
+# Calendar upgrade 100–105 — guarded operational runbook
 
-**Status: rehearsed on local, fictional PostgreSQL 17 only. Nothing here has been run against the hosted database, and nothing here authorizes it.** This branch (`feature/calendar-upgrade-tooling`) adds only the upgrade tool, its rehearsal, a read-only check and this document. It changes no application code, no migration and no existing script. It needs its own independent acceptance.
+Engineering correction checkpoint: 0d0a5926eac38cad87c5f068739962dd9ae40ef8 (feature/calendar-upgrade-tooling).
 
-## 1. Why a separate tool is needed
+**NOT AUTHORIZED FOR PRODUCTION.** Independent acceptance of the corrected tool, genuine disposable Mac encrypted-volume rehearsal, application acceptance outstanding from the previous review, physical classroom checks, and Kyle's written production authorization are separate gates. Do not operate on a hosted database from the engineering or acceptance package.
 
-| Existing tool | With the calendar candidate |
+Frozen checkpoints: application b9011bd49ec093499285de340b8465ef245e8b5d; calendar review 22ec72124293f66ebec349985585f2f99075ffed; starting tool e1a02b036ea7a426b1225a532b7efaec8dc8b82e; January fallback e614036bc4b8281ca91621ba7288e48c8c59d66d. No original migration or application runtime change.
+
+## Exact supported states
+
+| Ledger | Pending | Meaning |
+|---|---|---|
+| 22 files | 100–105 | Converted database before January upgrade |
+| 25 files | 103–105 | January fallback already used |
+| 28 files | None | Diagnostic or receipt-bound final verification only |
+
+All 28 migration file SHA-256 digests are pinned against original approved bytes. The frozen ledger has no hash column; its names and exact original applied-at values are checked, and the new ledger entries carry the durable operation's commit timestamp. Do not add or rewrite ledger columns merely to make the tool pass.
+
+Catalog references were generated on a freshly initialized isolated PostgreSQL 17 from the original migrations and converted-baseline ledger RLS hardening. They cover public application tables, sequences, columns (types, defaults, nullability, identity/generation, collation, options and grants), owners, effective ACLs including PUBLIC, schema ACL, RLS flags/policies, constraints, indexes, functions/security, rules, triggers, types, extensions, default privileges, namespace-dependent objects, storage, security labels, publications, owner membership and database event triggers. Unknown schemas are refused. Explicitly named managed platform namespaces in the SQL are not treated as application objects; their internals are outside this application comparison. This does not independently validate all Supabase platform security. Only exact internal pg_attver=<digits> column metadata and five explicitly listed equivalent PG dump/restore CHECK expression renderings are normalized. Never regenerate expectations from a live database to excuse drift. An unverified hosted ACL, ownership, schema, role, version, permission or catalog discrepancy must STOP for independent investigation.
+
+## Before any later authorized operation
+
+1. Obtain independent acceptance and written permission. Verify code checkpoint, repository tree and migration digests. Keep the fallback branch frozen.
+2. Obtain the correct trusted CA certificate/bundle via the approved administration channel. Set D404_TLS_ROOT_CERT to that file, not an untrusted server certificate. The tool accepts only the approved project direct host or session-pooler hostname/user, port 5432 and database postgres; forces verify-full TLS; refuses alternate routing, duplicate query parameters and weak modes; clears inherited PG connection variables. All source libpq clients use the canonical URI. Private restore clients use isolated local Unix sockets.
+3. Verify the genuine encrypted image and private passphrase file; never use an ordinary folder/emulated volume for production. Never alter real quarantine/deletion records.
+4. Freeze **every** application writer, scheduled job, service, migration runner and administrative DDL path before prepare and keep maintenance through final verification. The frozen app cannot enforce an external maintenance gate before/after the transaction. The tool adds a per-vault operator lock, application's migration advisory lock and ACCESS EXCLUSIVE locks on the existing public data tables (including ledger), held through checks, DDL and COMMIT; conflicting writers/lock waiters cause refusal. It cannot stop a privileged operator who ignores the maintenance window or writes after COMMIT. Independently verify the actual external write freeze; an acknowledgement is not proof the app is stopped.
+5. Do not run ordinary migration, deploy, automatic migration, seed, conversion or destructive rollback during this window.
+
+## Future command sequence (not authorized now)
+
+Only Kyle may separately authorize a future hosted session. Commands prompt for the connection string without displaying it.
+
+| Step | Command | Result |
+|---|---|---|
+| 1 | bash scripts/hosted-upgrade-calendar.sh production-preflight | Exact catalog, ledger and staff; read-only |
+| 2 | ACK_ACCOUNTS="admin=… teacher=… team_teacher=… student=…" bash scripts/hosted-upgrade-calendar.sh production-prepare | Exact counts from preflight; encrypted restore-verified backup and real rehearsal inside image; compare restored/source state |
+| 3 | ACK_MAINTENANCE="ALL WRITERS STOPPED" ACK_ACCOUNTS="…" bash scripts/hosted-upgrade-calendar.sh production-migrate | Typed confirmation, receipt recheck, durable operation identity, pre/post hashes, one guarded transaction |
+| 4 | ACK_MAINTENANCE="ALL WRITERS STOPPED" ACK_ACCOUNTS="…" bash scripts/hosted-upgrade-calendar.sh production-verify | Exact receipt, archive checksum, committed operation ledger, identity, catalog, fingerprints and active staff |
+| 5 | bash scripts/hosted-upgrade-calendar.sh rollback-check | Read-only state recognition, not rollback permission |
+
+Use production-diagnostic for an **unbound diagnostic**, never final verification. Final verification without real preparation and committed receipt is refused. Confirm operation UUID and pre/post SHA-256; retain run/report, operation journal, receipt, encrypted archive, and checksum. Final exact verification is valid only before subsequent application writes. No deployment is performed.
+
+## Disconnection / stale receipt
+
+- A refused confirmation means no attempt. Once a transaction was attempted, a transport or command error means outcome **UNKNOWN**, never assume rollback from missing COMMIT acknowledgement.
+- Keep maintenance active. Run ACK_MAINTENANCE="ALL WRITERS STOPPED" bash scripts/hosted-upgrade-calendar.sh production-reconcile with the same target/vault. It takes the same migration advisory lock without DDL, refuses if the previous operation is still active, and compares exact original and operation-bound post state.
+- COMMITTED: do not reapply; verify the receipt-bound state.
+- NOT_COMMITTED: exact original state only. New prepare, receipt, rehearsal and confirmed operation required. No blind retry.
+- UNKNOWN, expired/damaged receipt, or unexpected state: preserve evidence/archive; no migration, fallback, cleanup or restore. Obtain independent forward-recovery direction.
+- If a process was forcibly killed holding .calendar-operation-lock, leave it in place until independent verification of the exact PID/process (including children), database locks, genuine mounted image, and no live operation. Only then may an authorized reviewer remove stale lock metadata (not the run/receipt) and reconcile. Never remove a live lock.
+- Snapshots retain aggregate counts, catalog, per-table hashes and operation fingerprints, not individual row values. Keep them private inside the image.
+
+## Fallback decision procedure (P1-F1)
+
+| State | Permitted next action after separate authorization |
 |---|---|
-| `scripts/hosted-upgrade-launch.sh` (January launch) | **Refuses** the candidate checkout: "unapproved migration file(s) present: 103…". That is safe, and it stays unchanged. It applies exactly 100 to 102 |
-| `scripts/d404-backup.sh` (encrypted backup) | **Works unchanged.** It reads whatever tables exist. Rehearsed on a used 28-file database with 105 tables: backup, restore, row-by-row comparison |
-| `scripts/d404-restore-gate.sh` (restore check) | **Works unchanged** |
-| `scripts/hosted-upgrade-calendar.sh` | **New**, derived from the launch script with the same safeguards. It finds the starting point itself |
+| Original 22 files | No calendar migrations for fallback launch; independently approved January procedure only |
+| Approved 25-file January schema | Frozen fallback on its approved schema after its own gates |
+| 28 files; all seven candidate tables empty, including history | Empty-table observation, NOT permission. Freeze writes and obtain independent state/fingerprint/rollback acceptance |
+| 28 files; any override, school year/quarter, pacing change, makeup, closure or closure-row record exists (including removed/history/approved roster/times), or unknown state | **Do not deploy or operate the frozen fallback.** Freeze writes; preserve archive rows, approved times, prepared Bell Work, roster and XP. Recover forward under exact candidate or separately approved correction |
 
-| Starting point | What it means | What the new tool applies |
-|---|---|---|
-| 22 files | converted production database, 100 to 102 not applied (the last recorded state) | 100 to 105 in one transaction |
-| 25 files | the January fallback is live and used | 103 to 105 in one transaction |
-| anything else | partial, unknown or already 28 | nothing; it stops with a specific message |
+Do not delete records to manufacture SAFE, run destructive schema rollback, or restore an old backup to solve an application issue. Original rollback SQL is unchanged and tested only on fictional copies; a future destructive decision requires independent evidence and authorization. Original populated closure probe showed the older app could save standard-day changes without restoring archive/approved roster; this was reproduced. Frozen fallback was not edited.
 
-## 2. The six migrations
+## Handoff
 
-100, 101 and 102 are byte for byte the approved files. 103 and 104 are unchanged since the calendar branch `35d7549`. 105 is new.
-
-| File | SHA-256 | Creates | Changes to existing objects | Needs |
-|---|---|---|---|---|
-| `100_student_registration.sql` | `9f6c7ae7ddf6e47dabb31bbe1be7a110f4993b4877771707ada639932b3c80ac` | 2 tables | one check on `enrollment_history` becomes wider | 091 |
-| `101_academic_calendar.sql` | `b9e8b8bd27cbd28c10ba6e42a2af7740e115a035317c098ea02c5c3c9338a3ed` | 2 tables | none | 100 |
-| `102_cookbook.sql` | `14ae44f0e40f4bea669b9f9ac1aabb61e3c5385defbd0563ab5788e496c45db5` | 5 tables | none | 101 |
-| `103_school_day_scopes_and_school_years.sql` | `137bc5cec317304a31eedb0abc51d1218c0c3adb50fcbd274c21a46a19379b2b` | `academic_day_overrides`, `academic_school_years`, `academic_year_quarters` | none | 011 |
-| `104_pacing_calendar.sql` | `5f9036b4ea8ad88042c0720560b46b5866f2e20ddb6f73191f02a6c7063613eb` | `pacing_calendar_changes`, `pacing_class_makeups` | none | 011 |
-| `105_day_closures_and_class_makeups.sql` | `d16c5f41034a61dbab32cf90e3fb03549e567fce91fe8cddde626d81dba58ec1` | `bell_day_closures`, `bell_day_closure_rows` | two empty columns on `pacing_class_makeups` (`prepared_at`, `bell_session_id`), a table that 104 creates | 104 |
-
-- Together: 16 new tables. The database grows from 89 tables (22 files) or 98 (25 files) to 105. No existing row is changed, moved or filled in.
-- All new tables have row-level security on, no policies and no Data API grants, like every other table.
-- Every file is recorded once in `schema_migrations`; the runner never runs one twice.
-
-## 3. Procedure (only after separate, explicit authorization by the teacher)
-
-Same order as `docs/premium-experience/LAUNCH_RUNBOOK_MAC.md`, with `scripts/hosted-upgrade-calendar.sh` in place of the launch script. The teacher runs every hosted step on their own Mac.
-
-| Step | Command | Writes to the hosted database? |
-|---|---|---|
-| 1 | `production-preflight` | no |
-| 2 | mount the encrypted vault, then `production-prepare` with `ACK_ACCOUNTS`: a new verified encrypted backup, then the whole upgrade, rollback and forward recovery on a private copy inside the vault | no |
-| 3 | `production-migrate`, after typing the confirmation it asks for | **yes**, one transaction |
-| 4 | `production-verify` | no |
-| 5 | `rollback-check` | no |
-
-- An independent read-only cross-check is `db/ops/calendar-preflight-readonly.sql`. The expected values are written at its end.
-- A backup taken for the January launch cannot be reused: the receipt is bound to the number of files and to the current contents.
-- Migrate first, then deploy the application. The older application works on the upgraded database.
-
-## 4. What was rehearsed
-
-`scripts/rehearse-hosted-upgrade-calendar.sh`, PostgreSQL 17.12, fictional data: **127 passed, 0 failed.**
-
-- From 22 files and from 25 files with January data in use; every earlier table compared row by row.
-- Interrupted before the commit (nothing applied, a new run continues) and after the commit (verified, not applied twice).
-- Repeat runs refused; wrong confirmation, old or foreign backup, changed data, wrong vault, demo accounts, missing marker, partial histories: all refused without a change.
-- Rollback in order, and forward again; refused rollbacks leave the data intact.
-- Backup, restore and comparison of a used calendar database.
-- **The January fallback on the upgraded database:** the unchanged code of `e614036bc4b8` passed 37 classroom test files (registration, Bell Work, approved times, all 295 preparation-order and 257 opening cases, calendar, pacing, Cookbook, grading, export, XP) on PostgreSQL 17 with 103 to 105 applied. It ignores the new tables.
-- Independent migration probe, extended by 105: from the frozen January state forward, repeat, rollback 105, 104, 103, forward again; the contents of every earlier table stay identical, and a rollback with data is refused.
-
-**Limit:** the rehearsal ran on Linux. Only macOS's report about the encrypted disk image was imitated. The first run on the teacher's Mac must therefore be the rehearsal, not the hosted upgrade.
-
-## 5. If something goes wrong
-
-1. **Application problem after the upgrade:** put the previous application back (Vercel Instant Rollback). Do not touch the database. The January fallback runs on the 28-file database and ignores the new tables. What it does not know until the calendar version returns:
-   - days set Off, delayed or normal for one grade or one class (the bell times and lesson dates already written stay);
-   - Bell Work that was taken back for an Off day. It is kept in `bell_day_closures` and returns only through the calendar version;
-   - a makeup for one class only, if it is planned but not prepared yet.
-2. **The migration stops:** it is one transaction. Run `production-migrate` again; it sees by itself whether nothing or everything was applied.
-3. **The new tables must go, and are still empty:** `rollback-check` must say SAFE. Then `db/ops/rollback-105.sql`, `rollback-104.sql`, `rollback-103.sql`, and only if January data is also empty `rollback-100-102.sql`. In this order.
-4. **The new tables hold data:** all rollback files refuse. Keep the tables, use step 1, correct the application and deploy it again.
-5. **Restoring a backup** is the last resort. It loses everything students did since. Only with `scripts/d404-restore-gate.sh` passing first.
+Native tests: bash scripts/rehearse-hosted-upgrade-calendar.sh --native-only, bash scripts/rehearse-calendar-operational-core.sh and bash scripts/rehearse-calendar-tls.sh. See correction report and original-case matrix for actual results. Never use the legacy Linux vault emulation for acceptance. Use the separate Mac ZIP and its START_HERE.md. It creates a genuine disposable image, private HOME, fictional data and isolated PG17, refuses inherited DB/vault variables, and never uses the real backup vault. The genuine receipt/prepare/migrate/reconcile/verify path remains **NOT EXECUTED in engineering** and release-blocking until independently completed.

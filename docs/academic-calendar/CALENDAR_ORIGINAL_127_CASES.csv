@@ -1,0 +1,128 @@
+Original case,Original description,Engineering result,Evidence / limitation
+1,"fictional classroom history written at the Phase 1 state, as on hosted",PASS,Actual native historical fixture check (historical-final3.log).
+2,fictional demo stand-in holds exactly the 22 release-candidate files,PASS,Actual native historical fixture check (historical-final3.log).
+3,converted with the approved production code (ab6e745 prod:convert),PASS,Actual native historical fixture check (historical-final3.log).
+4,"converted stand-in: 22 files, production marker, $ACK, 0 demo",PASS,Actual native historical fixture check (historical-final3.log).
+5,January stand-in: 25 files and calendar data in use,PASS,Actual native historical fixture check (historical-final3.log).
+6,non-local test URL refused,PASS,Actual native historical fixture check (historical-final3.log).
+7,edited launch migration refused (full SHA-256),PASS,Actual native historical fixture check (historical-final3.log).
+8,edited already-applied migration refused (full SHA-256),PASS,Actual native historical fixture check (historical-final3.log).
+9,unapproved extra migration file refused,PASS,Actual native historical fixture check (historical-final3.log).
+10,edited calendar migration refused (full SHA-256),PASS,Actual native historical fixture check (historical-final3.log).
+11,the January script refuses this checkout before connecting (it approves 100–102 only),PASS,Actual native historical fixture check (historical-final3.log).
+12,missing launch migration refused,PASS,Actual native historical fixture check (historical-final3.log).
+13,original OASIS project refused,PASS,Actual native historical fixture check (historical-final3.log).
+14,wrong database project refused,PASS,Actual native historical fixture check (historical-final3.log).
+15,"project ref only in password/path, not the host or pooler user, refused",PASS,Actual native historical fixture check (historical-final3.log).
+16,right pooler user on a non-Supabase host refused,PASS,Actual native historical fixture check (historical-final3.log).
+17,something that is not a connection string refused,PASS,Actual native historical fixture check (historical-final3.log).
+18,OASIS refused in the local test URL as well,PASS,Actual native historical fixture check (historical-final3.log).
+19,"preflight passes: 22 files, marker, staff present, 0 demo, 100–105 pending",PASS,Actual native historical fixture check (historical-final3.log).
+20,preflight prints the exact acknowledgement to use,PASS,Actual native historical fixture check (historical-final3.log).
+21,"preflight wrote nothing (every table identical, still 22 files)",PASS,Actual native historical fixture check (historical-final3.log).
+22,every database check runs in a READ ONLY transaction,PASS,Actual native historical fixture check (historical-final3.log).
+23,"independent SQL preflight: 22 files, approved history hash, marker, 0 demo, 0 launch and calendar tables, RLS/grants 0",PASS,Actual native historical fixture check (historical-final3.log).
+24,the approved 22-file history hash in the SQL file's comment matches the script's pinned history,PASS,Actual native historical fixture check (historical-final3.log).
+25,independent SQL preflight is read-only (a write inside its transaction is rejected by PostgreSQL),PASS,Actual native historical fixture check (historical-final3.log).
+26,SQL preflight wrote nothing,PASS,Actual native historical fixture check (historical-final3.log).
+27,missing production conversion marker,PASS,Actual native historical fixture check (historical-final3.log).
+28,unconverted fictional demo database (no marker),PASS,Actual native historical fixture check (historical-final3.log).
+29,unexpected migration state: 17-file history,PASS,Actual native historical fixture check (historical-final3.log).
+30,unexpected migration state: only part of 100–102 recorded,PASS,Actual native historical fixture check (historical-final3.log).
+31,unexpected migration state: only part of 103–105 recorded,PASS,Actual native historical fixture check (historical-final3.log).
+32,unexpected migration state: unknown extra migration recorded,PASS,Actual native historical fixture check (historical-final3.log).
+33,unexpected schema: a 100–102 table exists without a recorded migration,PASS,Actual native historical fixture check (historical-final3.log).
+34,"already upgraded (28 files): nothing to apply, points to production-verify",PASS,Actual native historical fixture check (historical-final3.log).
+35,unexpected account state: a demo account in the converted database,PASS,Actual native historical fixture check (historical-final3.log).
+36,unexpected account state: no active administrator,PASS,Actual native historical fixture check (historical-final3.log).
+37,prepare without ACK_ACCOUNTS stops and names the counts,PASS,Actual native historical fixture check (historical-final3.log).
+38,prepare with mismatched ACK_ACCOUNTS stops,PASS,Actual native historical fixture check (historical-final3.log).
+39,"refusals changed nothing (prod still 22 files, every table identical)",PASS,Actual native historical fixture check (historical-final3.log).
+40,fictional mode refuses the converted (marked) database,PASS,Actual native historical fixture check (historical-final3.log).
+41,fictional mode still refuses a real (non-demo) account,PASS,Actual native historical fixture check (historical-final3.log).
+42,migrate refused without a prepare,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+43,fictional mode still works on a fictional demo database (vault backup + private rehearsal),NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+44,fictional receipt records no production marker,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+45,production migrate refuses a prepare made in fictional mode,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+46,plain folder with the expected name refused (not a mounted volume),PASS,Actual native historical fixture check (historical-final3.log).
+47,symbolic link to the volume refused,PASS,Actual native historical fixture check (historical-final3.log).
+48,vault not mounted refused,PASS,Actual native historical fixture check (historical-final3.log).
+49,unencrypted volume refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires actual mounted genuine Mac image or negative mounted-image fixture; no Linux emulation used.
+50,volume not attached from the encrypted image refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires actual mounted genuine Mac image or negative mounted-image fixture; no Linux emulation used.
+51,not on a Mac: refused outright (no emulation),PASS,Actual native historical fixture check (historical-final3.log).
+52,wrong disk image file refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires actual mounted genuine Mac image or negative mounted-image fixture; no Linux emulation used.
+53,missing disk image file refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires actual mounted genuine Mac image or negative mounted-image fixture; no Linux emulation used.
+54,readable passphrase file refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires actual mounted genuine Mac image or negative mounted-image fixture; no Linux emulation used.
+55,vault refusals wrote no backup anywhere,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires actual mounted genuine Mac image or negative mounted-image fixture; no Linux emulation used.
+56,vault-check passes on the mounted encrypted volume,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires actual mounted genuine Mac image or negative mounted-image fixture; no Linux emulation used.
+57,prepare passes,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+58,the backup is encrypted (not a readable dump),NOT EXECUTED — ENVIRONMENTAL LIMITATION,Related native engine/archive case executed in separate suite; exact end-to-end genuine-vault wrapper case not executed.
+59,receipt binds the database,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+60,receipt binds the migration state (22 files),NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+61,receipt binds the production marker,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+62,rehearsal applied exactly 100–105 on the private copy,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+63,rehearsal: rollback of empty tables returns the exact state; forward recovery verified,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Related native engine/archive case executed in separate suite; exact end-to-end genuine-vault wrapper case not executed.
+64,private copy listened on no network address and was deleted,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+65,"no work folder, decrypted dump or database cluster left in the vault",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+66,no plaintext dump or restore cluster anywhere outside the vault,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+67,"prepare left the database untouched (22 files, every table identical)",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+68,receipt for another database refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+69,receipt taken at a different migration state refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+70,receipt without the production marker refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+71,receipt that does not say verified refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+72,receipt older than 24 hours refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+73,changed encrypted backup refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+74,missing receipt refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+75,database changed since the verified backup refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+76,wrong typed confirmation refused; nothing applied,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+77,account acknowledgement changed since prepare refused,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+78,"every refusal changed nothing (22 files, every table identical)",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+79,migrate applies 100–105 and verifies,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+80,"every existing table identical after the upgrade (row by row, credentials included)",PASS,Actual native historical fixture check (historical-final3.log).
+81,the 22 earlier schema_migrations rows untouched,PASS,Actual native historical fixture check (historical-final3.log).
+82,accounts unchanged and still no demo account,PASS,Actual native historical fixture check (historical-final3.log).
+83,production marker survived,PASS,Actual native historical fixture check (historical-final3.log).
+84,repeat migrate refused (prepare already used),NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+85,prepare refused once upgraded,PASS,Actual native historical fixture check (historical-final3.log).
+86,production-verify passes (read-only),NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+87,"independent SQL preflight after the upgrade: 28 files, 3 launch and 3 calendar files, 9 and 7 tables, marker and accounts unchanged, RLS/grants 0",PASS,Actual native historical fixture check (historical-final3.log).
+88,production-verify with different expected counts fails,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+89,prepare (interrupted copy),NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+90,"interrupted run left the marker file and committed nothing (22 files, no new tables)",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Related native engine/archive case executed in separate suite; exact end-to-end genuine-vault wrapper case not executed.
+91,rerun detects the discarded attempt and completes safely,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Original auto-retry expectation superseded by fail-closed no-blind-retry design. Actual transaction boundary test passed separately; full receipt-bound replacement requires genuine Mac vault.
+92,…and the upgrade is complete and verified,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+93,prepare (committed copy),NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+94,"a run interrupted after commit is verified, not re-applied",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Related native engine/archive case executed in separate suite; exact end-to-end genuine-vault wrapper case not executed.
+95,preflight finds the 25-file start by itself,PASS,Actual native historical fixture check (historical-final3.log).
+96,"prepare from 25: backup, private rehearsal, rollback and forward recovery",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+97,…the rehearsal applied exactly 103–105,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+98,…the backup receipt holds the 25-file state,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+99,…the calendar data in use was compared row by row,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+100,a prepare made for 25 files cannot be used on a database at 22 files,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+101,migrate from 25 applies 103–105 and verifies,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Related native engine/archive case executed in separate suite; exact end-to-end genuine-vault wrapper case not executed.
+102,every table of the January release identical after the upgrade,PASS,Actual native historical fixture check (historical-final3.log).
+103,rollback-check keeps 100–102 when January data exists,PASS,Actual native historical fixture check (historical-final3.log).
+104,"calendar rollback alone (105, 104, 103) returns the exact January state",PASS,Actual native historical fixture check (historical-final3.log).
+105,…and every January row is unchanged,PASS,Actual native historical fixture check (historical-final3.log).
+106,forward recovery applies 103–105 again,PASS,Actual native historical fixture check (historical-final3.log).
+107,rollback-check: SAFE right after the upgrade (new tables empty),PASS,Actual native historical fixture check (historical-final3.log).
+108,…and the launch part as well,PASS,Actual native historical fixture check (historical-final3.log).
+109,rollback-check: UNSAFE once live data exists (exit 3),PASS,Actual native historical fixture check (historical-final3.log).
+110,rollback-105 refuses,PASS,Actual native historical fixture check (historical-final3.log).
+111,rollback-104 refuses while 105 is installed,PASS,Actual native historical fixture check (historical-final3.log).
+112,rollback-103 refuses,PASS,Actual native historical fixture check (historical-final3.log).
+113,rollback-100-102 refuses,PASS,Actual native historical fixture check (historical-final3.log).
+114,data intact after the refused rollbacks,PASS,Actual native historical fixture check (historical-final3.log).
+115,"the unchanged backup helper backs up, restores and compares the used calendar (105 tables)",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+116,…its receipt records the 28-file state,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+117,restore gate passes that backup,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+118,restore gate refuses the quarantined pre-conversion backup,PASS,Actual native historical fixture check (historical-final3.log).
+119,restore gate passes the post-conversion pre-release backup,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+120,rollback of all empty new tables (separate copy) succeeds in the documented order,PASS,Actual native historical fixture check (historical-final3.log).
+121,after rollback: 22 files and every original row identical,PASS,Actual native historical fixture check (historical-final3.log).
+122,forward recovery re-applies exactly 100–105,PASS,Actual native historical fixture check (historical-final3.log).
+123,"pre-conversion-quarantine untouched (same files, same bytes)",NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+124,no plaintext dump or cluster anywhere outside the vault,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+125,no leftover work folders in the vault,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+126,nothing written to ~/dungeon404-backups,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
+127,d404-backup cleanup leaves the quarantine alone,NOT EXECUTED — ENVIRONMENTAL LIMITATION,Requires authentic mounted encrypted-vault workflow or resulting prepared/verified receipt and subsequent state.
