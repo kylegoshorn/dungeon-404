@@ -1,4 +1,6 @@
-# Physical Mac disposable encrypted-vault acceptance
+# Physical Mac disposable encrypted-vault acceptance (historical instructions)
+
+**Superseded for V1.3 by [MAC_CALENDAR_VAULT_ACCEPTANCE_V1_3.md](MAC_CALENDAR_VAULT_ACCEPTANCE_V1_3.md).** Obtain independent review before running the V1.3 ZIP. This previous checkpoint is retained for audit only.
 
 **Fictional acceptance only. Do not enter a hosted connection string, use an existing production backup/vault or deploy anything.** Exact tooling and documentation checkpoints are in CHECKPOINT.txt. The separate Mac evidence-collection tooling checkpoint is 4061240d2e1721abec54b585033e7532e48e77b5.
 

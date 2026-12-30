@@ -5,9 +5,15 @@ umask 077
 cd "$(dirname "$0")/.."
 for k in $(env | sed -n 's/^\(PG[A-Z0-9_]*\)=.*/\1/p'); do unset "$k"; done
 unset DATABASE_URL D404_TEST_DATABASE_URL D404_TLS_ROOT_CERT
+source scripts/calendar-pg-version.sh
+calendar_require_pg17 pg_ctl initdb postgres psql pg_dump pg_restore || exit 1
 T=$(mktemp -d /tmp/d404-tls.XXXXXX); PORT=${D404_TLS_PORT:-55827}
+source scripts/calendar-rehearsal-cleanup.sh
+trap 'calendar_cluster_exit "$?" "$T" "$T/pg"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 [[ "$PORT" =~ ^[0-9]+$ ]] || exit 1
-trap 'pg_ctl -D "$T/pg" -m fast stop >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
+
 initdb -D "$T/pg" -U postgres -A trust --no-locale -E UTF8 >/dev/null
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=d404-fictional-ca -keyout "$T/ca.key" -out "$T/ca.crt" >/dev/null 2>&1
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=untrusted-ca -keyout "$T/other.key" -out "$T/other.crt" >/dev/null 2>&1

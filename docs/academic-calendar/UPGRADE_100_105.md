@@ -1,6 +1,6 @@
 # Calendar upgrade 100–105 — guarded operational runbook
 
-Engineering correction checkpoint: 0d0a5926eac38cad87c5f068739962dd9ae40ef8 (feature/calendar-upgrade-tooling).
+Original engineering correction checkpoint: 0d0a5926eac38cad87c5f068739962dd9ae40ef8 (recoverable historical checkpoint). Authorized V1.3 catalog-only correction: db3f35a039c75593dacd3b004029eaabffa85205 (feature/calendar-upgrade-tooling). See [V1.3 correction and outstanding gates](V1_3_CATALOG_CANONICALIZATION.md) and [physical Mac V1.3 handoff](MAC_CALENDAR_VAULT_ACCEPTANCE_V1_3.md). Neither checkpoint is production authorization.
 
 **NOT AUTHORIZED FOR PRODUCTION.** Independent acceptance of the corrected tool, genuine disposable Mac encrypted-volume rehearsal, application acceptance outstanding from the previous review, physical classroom checks, and Kyle's written production authorization are separate gates. Do not operate on a hosted database from the engineering or acceptance package.
 

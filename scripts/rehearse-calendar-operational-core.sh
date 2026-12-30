@@ -7,11 +7,16 @@ for k in $(env | sed -n 's/^\(PG[A-Z0-9_]*\)=.*/\1/p'); do unset "$k"; done
 unset DATABASE_URL D404_TEST_DATABASE_URL D404_VAULT D404_VAULT_IMAGE VERCEL
 export NEXT_TELEMETRY_DISABLED=1
 [ "$(id -u)" != 0 ] || { echo 'Refuse root'; exit 1; }
-[ "$(postgres --version | awk '{print $NF}' | cut -d. -f1)" = 17 ] || { echo 'PG17 required'; exit 1; }
+source scripts/calendar-pg-version.sh
+calendar_require_pg17 pg_ctl initdb postgres psql pg_dump pg_restore || { echo 'PG17 required'; exit 1; }
 T=$(mktemp -d /tmp/d404-core.XXXXXX)
 PORT=${D404_CORE_PORT:-55790}
+source scripts/calendar-rehearsal-cleanup.sh
+trap 'calendar_cluster_exit "$?" "$T" "$T/pg"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 [[ "$PORT" =~ ^[0-9]+$ ]] || exit 1
-trap 'pg_ctl -D "$T/pg" -m fast stop >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
+
 initdb -D "$T/pg" -U postgres -A trust --no-locale -E UTF8 >/dev/null
 pg_ctl -D "$T/pg" -l "$T/server.log" -o "-h 127.0.0.1 -p $PORT -c unix_socket_directories=" -w start >/dev/null || { cat "$T/server.log"; exit 1; }
 BASE="postgresql://postgres@127.0.0.1:$PORT"

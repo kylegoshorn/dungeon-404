@@ -5,10 +5,12 @@ set -euo pipefail; umask 077
 cd "$(dirname "$0")/.."
 for k in $(env | sed -n 's/^\(PG[A-Z0-9_]*\)=.*/\1/p'); do unset "$k"; done
 unset DATABASE_URL D404_TEST_DATABASE_URL
+[ "$(id -u)" != 0 ] || exit 1
+source scripts/calendar-pg-version.sh
+calendar_require_pg17 pg_ctl initdb postgres psql || exit 1
 T=$(mktemp -d /tmp/d404-catalog.XXXXXX); PORT=${D404_CATALOG_PORT:-55828}
 [[ "$PORT" =~ ^[0-9]+$ ]] || exit 1
 trap 'pg_ctl -D "$T/pg" -m fast stop >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
-[ "$(id -u)" != 0 ] && [ "$(postgres --version | awk '{print $NF}' | cut -d. -f1)" = 17 ] || exit 1
 (cd db/migrations; shasum -a 256 -c ../ops/calendar-catalog/MIGRATION_SHA256SUMS)
 initdb -D "$T/pg" -U postgres -A trust --no-locale -E UTF8 >/dev/null
 pg_ctl -D "$T/pg" -l "$T/server.log" -o "-h 127.0.0.1 -p $PORT -c unix_socket_directories=" -w start >/dev/null
