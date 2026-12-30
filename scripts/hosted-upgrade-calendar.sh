@@ -15,7 +15,9 @@
 #   ACK_ACCOUNTS="…" bash scripts/hosted-upgrade-calendar.sh production-prepare
 #                         # encrypted, restore-verified backup in the vault + full rehearsal on a private copy in the vault
 #   ACK_ACCOUNTS="…" bash scripts/hosted-upgrade-calendar.sh production-migrate   # typed confirmation
-#   bash scripts/hosted-upgrade-calendar.sh production-verify      # READ-ONLY post-migration integrity and security
+#   bash scripts/hosted-upgrade-calendar.sh production-verify      # receipt-bound, read-only final operational check
+#   bash scripts/hosted-upgrade-calendar.sh production-diagnostic  # unbound read-only diagnostic, never final verification
+#   bash scripts/hosted-upgrade-calendar.sh production-reconcile   # read-only recovery decision, never re-applies
 #   bash scripts/hosted-upgrade-calendar.sh rollback-check         # READ-ONLY: is a schema rollback still safe?
 # FICTIONAL MODE (fictional demo databases and local rehearsal only): `prepare` / `migrate`.
 #
@@ -83,6 +85,11 @@ MARK=dungeon404:production
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BACKUP="$ROOT/scripts/d404-backup.sh"
+CORE="$ROOT/scripts/calendar-operation.mjs"
+# Ignore inherited libpq routing and trust overrides before any client invocation.
+for k in $(env | sed -n 's/^\(PG[A-Z0-9_]*\)=.*/\1/p'); do unset "$k"; done
+export PGCONNECT_TIMEOUT=15
+GATE=""
 export D404_VAULT=${D404_VAULT:-/Volumes/D404-Backups}
 VAULT=$D404_VAULT
 RUNS="$VAULT/calendar-upgrade"
@@ -92,10 +99,17 @@ W=""
 
 say()  { printf '%s\n' "$*"; }
 ok()   { printf '  ✔ %s\n' "$*"; }
-die()  { printf '\n  ✘ STOPPED: %s\n  Nothing further was done. Send this message to Claude.\n' "$*" >&2; exit 1; }
+die()  { printf '\n  ✘ STOPPED: %s\n  Stop; do not retry or restore until the exact operation state is reconciled.\n' "$*" >&2; exit 1; }
 sha()  { (sha256sum "$1" 2>/dev/null || shasum -a 256 "$1") | cut -c1-64; }
 strsha() { if command -v shasum >/dev/null 2>&1; then printf '%s' "$1" | shasum -a 256 | cut -c1-64; else printf '%s' "$1" | sha256sum | cut -c1-64; fi; }
-field() { sed -n "s/^  \"$2\": \"\{0,1\}\([^\",]*\)\"\{0,1\},\{0,1\}\$/\1/p" "$1" | head -1; }   # JSON receipt field
+field() { node -e 'const o=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(o[process.argv[2]]!==undefined)process.stdout.write(String(o[process.argv[2]]))' "$1" "$2"; }
+core() { local url=$1; shift; DATABASE_URL="$url" node "$CORE" "$@"; }
+vault_gate() {
+  bash "$BACKUP" vault-check || die "the encrypted backup vault check failed (see above)."
+  GATE="$VAULT/.calendar-operation-lock"
+  if ! mkdir "$GATE" 2>/dev/null; then GATE=""; die "another operator or interrupted lock exists. Stop and reconcile; do not remove a live lock."; fi
+  printf '%s\n' "$$" > "$GATE/pid"
+}
 kv() { sed -n "s/^$2=//p" "$1" | head -1; }                                                     # PREPARED field
 
 cleanup_work() {   # the rehearsal copy lives inside the vault; stop it and remove it on every exit
@@ -105,7 +119,7 @@ cleanup_work() {   # the rehearsal copy lives inside the vault; stop it and remo
     rm -rf "$W"
   fi
 }
-trap cleanup_work EXIT
+trap 'cleanup_work; if [ -n "$GATE" ]; then rm -f "$GATE/pid"; rmdir "$GATE"; fi' EXIT
 
 # ---------------------------------------------------------------- checkout and target
 check_tools() {
@@ -143,22 +157,21 @@ url_ref() {   # exact Supabase project of a connection string (direct host db.<r
 }
 
 ask_url() {
-  if [ -n "${D404_TEST_DATABASE_URL:-}" ]; then   # automated rehearsal only: a LOCAL database, never hosted
-    case "$D404_TEST_DATABASE_URL" in *"$OASIS_REF"*) die "that is the OASIS project. Dungeon 404 must never touch it.";; esac
-    case "$D404_TEST_DATABASE_URL" in *@127.0.0.1:*|*@localhost:*|*@localhost/*|*@127.0.0.1/*) DB="$D404_TEST_DATABASE_URL"; TARGET=local-test; LABEL=local-test;;
-      *) die "D404_TEST_DATABASE_URL must point at localhost.";; esac
-    TARGET_ID=$(cd "$ROOT" && DATABASE_URL="$DB" node --experimental-strip-types scripts/student-records.ts target 2>/dev/null) || die "could not identify the test database."
-    return
+  local raw kind
+  if [ -n "${D404_TEST_DATABASE_URL:-}" ]; then
+    raw=$D404_TEST_DATABASE_URL; kind=local; TARGET=local-test; LABEL=local-test
+  else
+    [ "$MODE" = production ] || die "fictional mode requires a loopback test URL"
+    say "Paste the approved Supabase session/direct connection string (hidden)."
+    raw=""; IFS= read -rs -p "Connection string: " raw || true; say ""
+    kind=hosted; TARGET=hosted; LABEL=$PROJECT_REF
   fi
-  say ""; say "Paste the Supabase *Session pooler* connection string for project $PROJECT_REF"
-  say "(Supabase → Connect → Session pooler, with your database password filled in). Nothing is shown while you paste."
-  DB=""; IFS= read -rs -p "Connection string: " DB || true; say ""
-  case "$DB" in postgres://*|postgresql://*) ;; *) die "that does not look like a postgres:// connection string.";; esac
-  case "$DB" in *"$OASIS_REF"*) die "that is the OASIS project. Dungeon 404 must never touch it.";; esac
-  local ref; ref=$(url_ref "$DB")
-  [ "$ref" = "$PROJECT_REF" ] || die "the connection string identifies project '${ref:-unknown}', not $PROJECT_REF (checked on the host or pooler user name, not anywhere in the text)."
-  TARGET=hosted; LABEL=$PROJECT_REF; TARGET_ID="supabase:$PROJECT_REF"
-  ok "connection string accepted for project $PROJECT_REF (not displayed)"
+  DB=$(printf '%s' "$raw" | node "$CORE" url "$kind") || die "connection identity or TLS policy refused"
+  TARGET_ID=$(cd "$ROOT" && DATABASE_URL="$DB" node --experimental-strip-types scripts/student-records.ts target 2>/dev/null) || die "could not identify the database."
+  if [ "$kind" = hosted ]; then
+    [ "$TARGET_ID" = "supabase:$PROJECT_REF" ] || die "unexpected target identity"
+    ok "approved project and verified-TLS connection policy (no alternate routing)"
+  fi
 }
 
 ro() { PGCONNECT_TIMEOUT=15 psql "$1" -X -q -At -v ON_ERROR_STOP=1 -c "begin transaction read only" -c "$2" -c "commit"; }
@@ -226,6 +239,7 @@ check_schema() {   # $1 url, $2 label
   ok "$2: none of the $RANGE tables exist yet"
   [ "$norls" = 0 ] && [ "$grants" = 0 ] || die "$2: security baseline failed (no RLS=$norls, grants=$grants)."
   ok "$2: security baseline: RLS everywhere, 0 Data API grants"
+  core "$1" snapshot "$START" "$MODE" >/dev/null || die "$2: exact catalog verification failed"
 }
 
 # Production (post-conversion) state: exact history, conversion marker, staff present, no demo accounts, counts acknowledged.
@@ -307,6 +321,7 @@ post_verify() {   # $1 url, $2 expected fingerprint (or empty), $3 label — REA
   IFS='|' read -r migs base new norls grants pols chk cols <<<"$s"
   [ "$migs" = "$ALL_MIGRATIONS" ] || die "$3: migration history is not the expected $ALL_COUNT files."
   ok "$3: all $ALL_COUNT migrations recorded"
+  core "$1" snapshot 28 "$MODE" >/dev/null || die "$3: exact catalog or staff verification failed"
   [ "$base" = "$BASE_TABLE_COUNT" ] && [ "$new" = "$NEW_TABLE_COUNT" ] || die "$3: $base of $BASE_TABLE_COUNT baseline tables and $new of $NEW_TABLE_COUNT new tables exist."
   ok "$3: $BASE_TABLE_COUNT baseline tables kept; $NEW_TABLE_COUNT new tables ($RANGE)"
   [ "$norls" = 0 ] && [ "$grants" = 0 ] && [ "$pols" = 0 ] || die "$3: security check failed (tables without RLS=$norls, Data API grants=$grants, policies=$pols)."
@@ -325,8 +340,15 @@ post_verify() {   # $1 url, $2 expected fingerprint (or empty), $3 label — REA
   fi
 }
 
-run_migrate() {   # $1 url → prints the runner's "Applied migrations:" line
-  (cd "$ROOT" && env -u AUTO_MIGRATE DATABASE_URL="$1" AUTO_MIGRATE=false npm run -s db:migrate 2>>"${RUN:-/dev/null}/migrate-stderr.log" | grep '^Applied migrations:')
+run_migrate() { # private restored rehearsal ONLY; never the hosted target
+  local url=$1 p="$W/rehearsal-pre.json" o="$W/rehearsal-operation.json"
+  if [ "$(migrations_of "$url")" = "$ALL_MIGRATIONS" ]; then core "$url" snapshot 28 "$MODE" >/dev/null || return 1; echo "Applied migrations: (none pending)"; return; fi
+  core "$url" snapshot "$START" "$MODE" > "$p" || return 1
+  rm -f "$o"
+  D404_OPERATION_FILE="$o" node "$CORE" operation "$p" "$START" "$MODE" rehearsal private || return 1
+  node "$CORE" sql "$p" "$o" | psql "$url" -Xq -v ON_ERROR_STOP=1 >/dev/null || return 1
+  [ "$(core "$url" reconcile "$p" "$o")" = COMMITTED ] || return 1
+  echo "Applied migrations: ${PENDING_MIGRATIONS//,/, }"
 }
 
 counts_of() {   # $1 url, $2 name=query lines → SAFE | UNSAFE:<counts>
@@ -362,6 +384,8 @@ check_receipt() {   # $1 receipt path, $2 expected .dump.enc sha (or empty) — 
   [ -f "$r" ] || die "backup receipt $(basename "$r") not found in the vault."
   base=${r%.verified.json}; enc="$base.dump.enc"; fp="$base.fp"
   [ -f "$enc" ] && [ -f "$enc.sha256" ] && [ -f "$fp" ] || die "the backup, its .sha256 or its .fp is missing next to $(basename "$r")."
+  [ ! -L "$r" ] && [ ! -L "$enc" ] && [ ! -L "$fp" ] && [ ! -L "$enc.sha256" ] || die "symlinked receipt artifacts refused."
+  [ "$(field "$r" file)" = "$(basename "$enc")" ] && [ "$(field "$r" label)" = pre-release ] && [ "$(field "$r" predates_deletions)" = 0 ] || die "backup receipt metadata invalid."
   [ "$(field "$r" status)" = verified ] || die "the receipt does not say verified."
   [ "$(field "$r" sha256)" = "$(sha "$enc")" ] && [ "$(cut -c1-64 "$enc.sha256")" = "$(sha "$enc")" ] || die "the encrypted backup does not match its receipt (changed or damaged)."
   [ -z "$2" ] || [ "$2" = "$(sha "$enc")" ] || die "the encrypted backup is not the one prepare verified."
@@ -374,6 +398,7 @@ check_receipt() {   # $1 receipt path, $2 expected .dump.enc sha (or empty) — 
   age=$(( $(date -u +%s) - vat ))
   [ "$vat" -gt 0 ] && [ "$age" -ge 0 ] && [ "$age" -lt 86400 ] || die "the backup receipt is more than 24 hours old (or undated). Run prepare again."
   ok "verified backup receipt matches: $(basename "$enc") · $TARGET_ID · $START migrations · marker $want_marker · $(field "$r" rows) rows"
+  [ "${3:-live}" = bound-only ] && return 0
   local live; live=$(DATABASE_URL="$DB" bash "$BACKUP" fingerprint 2>/dev/null | tail -1) || die "could not take the read-only content fingerprint."
   [ "$live" = "$(strsha "$(cat "$fp")")" ] || die "the database changed since the verified backup ($(basename "$enc")). Run prepare again so the backup is current."
   ok "the database is exactly what the verified backup holds (content fingerprint matches)"
@@ -393,16 +418,19 @@ preflight() {
 prepare() {
   say "== Dungeon 404 · CALENDAR UPGRADE PREPARE ($MODE mode: read-only on the database; encrypted backup; private rehearsal) =="
   check_tools; check_hashes
-  bash "$BACKUP" vault-check || die "the encrypted backup vault check failed (see above)."
-  ok "vault mounted from the encrypted image, passphrase file private"
-  local q0; q0=$(quarantine_state)
   ask_url
   check_state "$DB" "$TARGET" yes
+  vault_gate
+  local pending; pending=$(latest_run)
+  if [ -n "$pending" ] && [ -f "$pending/operation.json" ] && [ ! -f "$pending/MIGRATED" ] && [ ! -f "$pending/ABORTED" ]; then die "previous operation unresolved; run production-reconcile first."; fi
+  ok "vault mounted from the encrypted image, passphrase file private"
+  local q0; q0=$(quarantine_state)
   mkdir -p "$RUNS"; chmod 700 "$RUNS"
   RUN="$RUNS/run-$(date +%Y%m%d-%H%M%S)-$$"; mkdir "$RUN"
   REPORT="$RUN/report.txt"; exec > >(tee -a "$REPORT") 2>&1
   say "run folder (inside the vault): $RUN"
 
+  core "$DB" snapshot "$START" "$MODE" > "$RUN/pre.json" || die "could not record exact prepared state"
   local f1; f1=$(fingerprint "$DB")
   ok "content fingerprint taken ($(tables_in "$f1") tables)"
   say "  encrypted backup through scripts/d404-backup.sh (restored and compared inside the vault):"
@@ -413,6 +441,8 @@ prepare() {
   local rec="$VAULT/${enc%.dump.enc}.verified.json"
   check_receipt "$rec" ""
   [ "$(fingerprint "$DB")" = "$f1" ] || die "the data changed during the backup. Try again in a quiet moment."
+  core "$DB" snapshot "$START" "$MODE" > "$RUN/after-backup.json"
+  cmp -s "$RUN/pre.json" "$RUN/after-backup.json" || die "exact state changed during backup"
 
   say "  rehearsal on a private copy restored from the encrypted backup (inside the vault, no network listener):"
   W="$VAULT/.work-launch-$$"; mkdir -p "$W/s"
@@ -424,11 +454,14 @@ prepare() {
   local L="postgresql://postgres@localhost/d404copy?host=$W/s&port=$LOCAL_PORT"
   psql "$L" -X -q -c "drop schema public cascade" >/dev/null
   pg_restore --exit-on-error --no-owner --no-privileges -d "$L" "$W/copy.dump" 2>"$W/restore.err" || die "the rehearsal restore failed: $(head -1 "$W/restore.err")"
+  psql "$L" -Xq -v ON_ERROR_STOP=1 -c "alter schema public owner to pg_database_owner; grant usage on schema public to public" >/dev/null
   rm -f "$W/copy.dump"
   [ "$(ro "$L" "select inet_server_addr() is null")" = t ] || die "the rehearsal copy is reachable over a network address."
   [ "$(fingerprint "$L")" = "$f1" ] || die "the restored copy does not match the database (content fingerprint differs)."
   ok "copy restored from the encrypted backup matches the database exactly (every table, row by row)"
   check_state "$L" "rehearsal copy" yes
+  core "$L" snapshot "$START" "$MODE" > "$W/restored.json"
+  node "$CORE" compare "$RUN/pre.json" "$W/restored.json" || die "restored state not exact"
   local a; a=$(run_migrate "$L") || die "the rehearsal migration failed on the copy."
   say "    $a"
   check_applied "$a" "rehearsal"
@@ -448,98 +481,98 @@ prepare() {
   ok "pre-conversion-quarantine untouched"
   printf '%s\n' "$f1" > "$RUN/launch.fp"
   { echo "mode=$MODE"; echo "start=$START"; echo "target=$TARGET_ID"; echo "receipt=$(basename "$rec")"; echo "enc_sha256=$(sha "$VAULT/$enc")"
-    echo "accounts=$ACCOUNTS"; echo "launch_fp_sha256=$(strsha "$f1")"; echo "quarantine=$q0"; echo "prepared_epoch=$(date -u +%s)"; } > "$RUN/PREPARED"
+    echo "receipt_sha256=$(sha "$rec")"; echo "pre_sha256=$(node "$CORE" digest "$RUN/pre.json")"; echo "accounts=$ACCOUNTS"; echo "launch_fp_sha256=$(strsha "$f1")"; echo "quarantine=$q0"; echo "prepared_epoch=$(date -u +%s)"; } > "$RUN/PREPARED"
   say ""; say "PREPARE PASSED. Encrypted backup verified ($(basename "$enc")) and the upgrade rehearsed on an exact private copy."
   if [ "$MODE" = production ]; then say "Next (quiet window, nobody signed in): ACK_ACCOUNTS=\"$ACCOUNTS\" bash scripts/hosted-upgrade-calendar.sh production-migrate"
   else say "Next: bash scripts/hosted-upgrade-calendar.sh migrate"; fi
   say "Report (no secrets, no names): $REPORT"
 }
 
-migrate() {
-  say "== Dungeon 404 · CALENDAR UPGRADE MIGRATE ($MODE mode: writes the pending files up to 105) =="
-  check_tools; check_hashes
-  bash "$BACKUP" vault-check || die "the encrypted backup vault check failed (see above)."
-  RUN=$(latest_run); [ -n "$RUN" ] && [ -f "$RUN/PREPARED" ] || die "no successful prepare run found in $RUNS. Run prepare first."
-  [ ! -f "$RUN/MIGRATED" ] || die "the last prepare was already used by a completed migrate run. Run prepare again."
+load_run() {
+  check_tools; check_hashes; ask_url; vault_gate
+  RUN=$(latest_run)
+  [ ! -L "$RUN" ] || die "symlinked run refused."
+  [ -n "$RUN" ] && [ -f "$RUN/PREPARED" ] && [ -f "$RUN/pre.json" ] || die "no successful prepare run found. Run prepare first."
   [ "$(kv "$RUN/PREPARED" mode)" = "$MODE" ] || die "the last prepare was made in $(kv "$RUN/PREPARED" mode) mode, not $MODE mode."
-  local age=$(( $(date -u +%s) - $(kv "$RUN/PREPARED" prepared_epoch) ))
-  [ "$age" -lt 86400 ] || die "the last prepare is more than 24 hours old. Run prepare again."
-  REPORT="$RUN/report.txt"; exec > >(tee -a "$REPORT") 2>&1
-  ask_url
-  [ "$(kv "$RUN/PREPARED" target)" = "$TARGET_ID" ] || die "the last prepare was for $(kv "$RUN/PREPARED" target), not $TARGET_ID."
+  [ "$(kv "$RUN/PREPARED" target)" = "$TARGET_ID" ] || die "the last prepare was for a different target."
   set_start "$(kv "$RUN/PREPARED" start)"
-  local f1; f1=$(cat "$RUN/launch.fp")
-  [ "$(strsha "$f1")" = "$(kv "$RUN/PREPARED" launch_fp_sha256)" ] || die "the saved fingerprint of the prepare run was changed."
-  [ "$(quarantine_state)" = "$(kv "$RUN/PREPARED" quarantine)" ] || die "pre-conversion-quarantine changed since prepare. Stop and find out why."
-
-  # Interrupted earlier run: the runner applies every pending file in ONE transaction, so the database holds either the starting files or all 28.
-  if [ -f "$RUN/MIGRATING" ]; then
-    local migs; migs=$(migrations_of "$DB")
-    if [ "$migs" = "$ALL_MIGRATIONS" ]; then
-      say "  An earlier migrate run was interrupted after its transaction committed. Verifying it now (read-only):"
-      post_verify "$DB" "$f1" "$TARGET (completed earlier run)"
-      [ "$MODE" != production ] || [ "$(accounts_of "$DB" | cut -d'|' -f1)" = "$(kv "$RUN/PREPARED" accounts)" ] || die "account counts differ from the prepare run."
-      touch "$RUN/MIGRATED"; say ""; say "CALENDAR MIGRATION VERIFIED (the interrupted run had committed: $ALL_COUNT migrations). Nothing was re-applied."
-      return
-    elif [ "$migs" = "$BASE_MIGRATIONS" ] && [ "$(schema_state "$DB" | cut -d'|' -f2)" = 0 ]; then
-      say "  An earlier migrate run was interrupted before its transaction committed: PostgreSQL discarded it; nothing was applied."
-      rm -f "$RUN/MIGRATING"
-    else
-      die "an earlier migrate run was interrupted and the database is in an unexpected state. Do not retry; send this to Claude."
-    fi
-  fi
-
-  check_receipt "$VAULT/$(kv "$RUN/PREPARED" receipt)" "$(kv "$RUN/PREPARED" enc_sha256)"
-  [ "$(fingerprint "$DB")" = "$f1" ] || die "the data changed since the verified backup. Run prepare again so the backup is current."
-  check_state "$DB" "$TARGET (re-checked before writing)" yes
-  [ "$ACCOUNTS" = "$(kv "$RUN/PREPARED" accounts)" ] || die "account counts differ from the prepare run."
-  say ""; say "This applies $RANGE (and nothing else) to $LABEL. Verified backup: $(kv "$RUN/PREPARED" receipt)"
-  local c=""; read -r -p "Type  MIGRATE $LABEL  to continue: " c || true
-  [ "$c" = "MIGRATE $LABEL" ] || die "confirmation not typed; nothing applied."
-  touch "$RUN/MIGRATING"
-  local t0 a; t0=$(date +%s)
-  a=$(run_migrate "$DB") || die "the migration run failed. It ran in one transaction, so nothing was applied. Do not retry; send this to Claude."
-  say "  $a  ($(( $(date +%s) - t0 )) s)"
-  check_applied "$a" "$TARGET"
-  post_verify "$DB" "$f1" "$TARGET"
-  a=$(run_migrate "$DB"); [ "$a" = "Applied migrations: (none pending)" ] || die "repeat run applied something: $a"
-  ok "$TARGET: repeat run applies nothing"
-  if [ "$MODE" = production ]; then
-    [ "$(accounts_of "$DB" | cut -d'|' -f1)" = "$(kv "$RUN/PREPARED" accounts)" ] || die "account counts changed during the upgrade."
-    ok "$TARGET: account counts unchanged ($(kv "$RUN/PREPARED" accounts))"
-  fi
-  [ "$(quarantine_state)" = "$(kv "$RUN/PREPARED" quarantine)" ] || die "pre-conversion-quarantine changed during migrate."
-  ok "pre-conversion-quarantine untouched"
-  touch "$RUN/MIGRATED"
-  say ""; say "CALENDAR MIGRATION APPLIED AND VERIFIED ($ALL_COUNT migrations). AUTO_MIGRATE was not changed. No conversion, seed or content sync was run."
-  say "Report (no secrets, no names): $REPORT  — paste it to Claude."
+  local receipt_name; receipt_name=$(kv "$RUN/PREPARED" receipt)
+  case "$receipt_name" in */*|*..*) die "receipt must be a basename.";; d404_*_pre-release.verified.json) ;; *) die "invalid prepared receipt name.";; esac
+  REC="$VAULT/$receipt_name"
+  [ "$(node "$CORE" digest "$RUN/pre.json")" = "$(kv "$RUN/PREPARED" pre_sha256)" ] || die "prepared exact state was changed."
+  [ -f "$REC" ] || die "backup receipt not found in the vault."
+  [ "$(sha "$REC")" = "$(kv "$RUN/PREPARED" receipt_sha256)" ] || die "prepared receipt changed."
+  [ "$(quarantine_state)" = "$(kv "$RUN/PREPARED" quarantine)" ] || die "quarantine changed."
 }
-
+bound_operation() {
+  [ -f "$RUN/operation.json" ] || die "no durable migration operation exists."
+  [ "$(field "$RUN/operation.json" target)" = "$TARGET_ID" ] && [ "$(field "$RUN/operation.json" receiptDigest)" = "$(sha "$REC")" ] || die "operation receipt or target identity mismatch."
+  check_receipt "$REC" "$(kv "$RUN/PREPARED" enc_sha256)" bound-only
+}
+migrate() {
+  load_run
+  exec > >(tee -a "$RUN/report.txt") 2>&1
+  [ ! -f "$RUN/operation.json" ] || die "this prepare already used or is unresolved; run production-reconcile, never retry."
+  [ ! -f "$RUN/ABORTED" ] || die "operation aborted; new prepare required."
+  check_receipt "$REC" "$(kv "$RUN/PREPARED" enc_sha256)"
+  check_state "$DB" "$TARGET" yes
+  [ "$ACCOUNTS" = "$(kv "$RUN/PREPARED" accounts)" ] || die "account acknowledgement differs."
+  [ "${ACK_MAINTENANCE:-}" = "ALL WRITERS STOPPED" ] || die "freeze all application/administrative writers and set ACK_MAINTENANCE='ALL WRITERS STOPPED'."
+  local c=""; read -r -p "Type  MIGRATE $LABEL  to continue: " c || true
+  [ "$c" = "MIGRATE $LABEL" ] || die "confirmation not typed; no migration attempted."
+  # Receipt bytes and age rechecked after the potentially unbounded confirmation.
+  [ "$(sha "$REC")" = "$(kv "$RUN/PREPARED" receipt_sha256)" ] || die "prepared receipt changed during confirmation."
+  check_receipt "$REC" "$(kv "$RUN/PREPARED" enc_sha256)"
+  D404_OPERATION_FILE="$RUN/operation.json" node "$CORE" operation "$RUN/pre.json" "$START" "$MODE" "$(sha "$REC")" "$TARGET_ID" || die "durable operation could not be recorded."
+  touch "$RUN/MIGRATING"
+  # Every state assertion, all table locks, the ledger identity, DDL and post-state verification are in ONE transaction.
+  # On a transport error never claim rollback: the COMMIT acknowledgement may have been lost.
+  if ! node "$CORE" sql "$RUN/pre.json" "$RUN/operation.json" | psql "$DB" -Xq -v ON_ERROR_STOP=1; then
+    die "migration outcome UNKNOWN. Keep maintenance active. Run production-reconcile (read-only); do not retry or restore."
+  fi
+  [ "$(core "$DB" reconcile "$RUN/pre.json" "$RUN/operation.json")" = COMMITTED ] || die "commit outcome cannot be verified; reconcile."
+  touch "$RUN/MIGRATED"
+  say "Operation $(field "$RUN/operation.json" id): pre=$(field "$RUN/operation.json" preHash) post=$(field "$RUN/operation.json" postHash)"
+  say "CALENDAR MIGRATION APPLIED AND VERIFIED (28 migrations); keep maintenance active for production-verify. This is not release approval."
+}
+reconcile_cmd() {
+  load_run; bound_operation
+  [ "${ACK_MAINTENANCE:-}" = "ALL WRITERS STOPPED" ] || die "reconciliation requires maintenance to remain active."
+  local result; result=$(core "$DB" reconcile "$RUN/pre.json" "$RUN/operation.json") || die "read-only reconciliation failed."
+  case "$result" in
+    COMMITTED) touch "$RUN/MIGRATED"; say "COMMITTED: exact operation ledger and post-state verified. Nothing was re-applied.";;
+    NOT_COMMITTED) touch "$RUN/ABORTED"; say "NOT_COMMITTED: exact original state verified. New prepare and confirmation required; do not retry this operation.";;
+    *) die "UNKNOWN: state is neither exact pre-state nor exact operation post-state. Freeze writes, preserve archive, obtain independent forward-recovery direction.";;
+  esac
+}
 verify_cmd() {
-  say "== Dungeon 404 · PRODUCTION VERIFY (READ ONLY) =="
-  check_tools; check_hashes; ask_url; set_start 22
-  post_verify "$DB" "" "$TARGET"
-  local summary demo unknown admins teachers
-  IFS='|' read -r summary demo unknown admins teachers <<<"$(accounts_of "$DB")"
-  [ "$demo" = 0 ] && [ "$unknown" = 0 ] || die "$TARGET: $demo demo account(s), $unknown unknown role(s)."
-  ok "$TARGET: accounts (counts only): $summary; 0 demo accounts"
-  [ -z "${ACK_ACCOUNTS:-}" ] || [ "$ACK_ACCOUNTS" = "$summary" ] || die "$TARGET: ACK_ACCOUNTS=\"$ACK_ACCOUNTS\" but the database has \"$summary\"."
-  say ""; say "VERIFY PASSED: $ALL_COUNT migrations, 16 tables of 100–105 with RLS and no Data API grants, marker present, accounts as listed."
+  load_run; bound_operation
+  [ -f "$RUN/MIGRATED" ] || die "no committed migration receipt; reconcile first."
+  [ "${ACK_MAINTENANCE:-}" = "ALL WRITERS STOPPED" ] || die "final verification requires maintenance to remain active."
+  [ "$(core "$DB" reconcile "$RUN/pre.json" "$RUN/operation.json")" = COMMITTED ] || die "exact committed state or active staff not verified."
+  local summary; summary=$(accounts_of "$DB" | cut -d'|' -f1)
+  [ -z "${ACK_ACCOUNTS:-}" ] || [ "$ACK_ACCOUNTS" = "$summary" ] || die "acknowledged accounts differ."
+  say "Operation $(field "$RUN/operation.json" id): pre=$(field "$RUN/operation.json" preHash) post=$(field "$RUN/operation.json" postHash)"
+  say "VERIFY PASSED: exact committed operation, backup/restore receipt, target, ledger, catalog, fingerprints and active staff. Independent release approval still required."
+}
+diagnostic_cmd() {
+  check_tools; check_hashes; ask_url
+  core "$DB" diagnostic "$MODE" || die "exact diagnostic failed"
 }
 
 rollback_check() {
   say "== Dungeon 404 · ROLLBACK CHECK (READ ONLY) =="
-  check_tools; ask_url
+  check_tools; check_hashes; ask_url
+  core "$DB" diagnostic production || die "exact state could not be recognized"
   local c l; c=$(rollback_state "$DB" calendar)
   [ "$c" != NONE ] || { say "Nothing to roll back: migrations 100 to 105 are not all recorded."; return; }
   l=$(rollback_state "$DB" launch)
-  if [ "$c" = SAFE ]; then say "CALENDAR ROLLBACK SAFE: the 7 tables of 103–105 are empty. db/ops/rollback-105.sql, rollback-104.sql and rollback-103.sql, in that order, would lose nothing."; fi
-  if [ "$c" = SAFE ] && [ "$l" = SAFE ]; then say "LAUNCH ROLLBACK SAFE as well: db/ops/rollback-100-102.sql may follow, only if the 22-file state itself is wanted."; fi
+  if [ "$c" = SAFE ]; then say "CALENDAR ROLLBACK SAFE only as an empty-table observation: the 7 tables of 103–105 are empty. This does not authorize schema or application rollback."; fi
+  if [ "$c" = SAFE ] && [ "$l" = SAFE ]; then say "LAUNCH ROLLBACK SAFE as well only as an empty-table observation; no rollback authorized."; fi
   if [ "$c" = SAFE ] && [ "$l" != SAFE ]; then say "Keep 100–102: ${l#UNSAFE:}. rollback-100-102.sql refuses."; fi
-  say "Prefer an application rollback: the additive schema is harmless to the January fallback app and can stay."
-  [ "$c" = SAFE ] && return
+  [ "$c" = SAFE ] && { say "Empty calendar tables only: this is a read-only observation, not rollback authorization. Freeze all writes and obtain independent approval before using the frozen fallback."; return; }
   say "CALENDAR ROLLBACK UNSAFE: ${c#UNSAFE:}"
-  say "Live calendar data exists. The rollback files refuse. Do NOT restore an old backup. Use an application rollback plus forward recovery (docs/academic-calendar/UPGRADE_100_105.md, section 5)."; exit 3
+  say "Live calendar data exists. Do NOT deploy or operate the frozen fallback, run schema rollback, or restore an old backup. Freeze writes and use state-preserving forward recovery (docs/academic-calendar/UPGRADE_100_105.md, section 5)."; exit 3
 }
 
 case "${1:-}" in
@@ -547,9 +580,12 @@ case "${1:-}" in
   production-prepare)   MODE=production; prepare ;;
   production-migrate)   MODE=production; migrate ;;
   production-verify)    MODE=production; verify_cmd ;;
+  production-diagnostic) MODE=production; diagnostic_cmd ;;
+  production-reconcile) MODE=production; reconcile_cmd ;;
+  reconcile) MODE=fictional; reconcile_cmd ;;
   rollback-check)       MODE=production; rollback_check ;;
   prepare)              MODE=fictional; prepare ;;
   migrate)              MODE=fictional; migrate ;;
-  *) say "usage: bash scripts/hosted-upgrade-calendar.sh production-preflight|production-prepare|production-migrate|production-verify|rollback-check"
+  *) say "usage: bash scripts/hosted-upgrade-calendar.sh production-preflight|production-prepare|production-migrate|production-verify|production-diagnostic|production-reconcile|rollback-check"
      say "       (fictional demo databases only: prepare|migrate)"; exit 2 ;;
 esac
