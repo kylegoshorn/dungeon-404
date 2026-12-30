@@ -1,6 +1,7 @@
 # Calendar operational engineering corrections — December 29, 2026
 
 Corrected tooling: 0d0a5926eac38cad87c5f068739962dd9ae40ef8. Branch feature/calendar-upgrade-tooling. Starting tooling e1a02b036ea7a426b1225a532b7efaec8dc8b82e. Independent review and final operational authorization are NOT performed by this engineering session.
+Mac evidence-collection-only follow-up checkpoint: 4061240d2e1721abec54b585033e7532e48e77b5; production wrapper and native transaction/TLS tests unchanged. Native Mac image evidence-collection paths syntax-checked, actual Mac run remains outstanding.
 Tested tooling tree: 5ba06532a21768d54f870366de4bc87c43ddde87 (local test commit 81cee6d082b92e452b5bf277bb4566eb9441b958; authenticated GitHub commit has identical tree).
 
 ## Findings individually

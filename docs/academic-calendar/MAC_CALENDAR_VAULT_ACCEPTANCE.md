@@ -1,6 +1,6 @@
 # Physical Mac disposable encrypted-vault acceptance
 
-**Fictional acceptance only. Do not enter a hosted connection string, use an existing production backup/vault or deploy anything.** Exact tooling and documentation checkpoints are in CHECKPOINT.txt.
+**Fictional acceptance only. Do not enter a hosted connection string, use an existing production backup/vault or deploy anything.** Exact tooling and documentation checkpoints are in CHECKPOINT.txt. The separate Mac evidence-collection tooling checkpoint is 4061240d2e1721abec54b585033e7532e48e77b5.
 
 ## One command at a time
 
@@ -64,7 +64,7 @@
 
        shasum -a 256 -c LOG_SHA256SUMS.txt
 
-   Expected: all logs OK after complete run. If stopped early, retain partial logs even without final checksums. Return whole evidence directory, including failures, to the independent reviewer. Do not infer approval from the final line.
+   Expected: all logs OK after complete run. If stopped early, retain partial logs even without final checksums. Return whole evidence directory, including failures, to the independent reviewer. The vault-artifacts subdirectory records actual disposable diskutil and filtered hdiutil attachment metadata, fictional receipt JSON/checksums/fingerprints, PREPARED/operation/commit markers and reports, and actual interruption logs before safe cleanup. It excludes passphrases and raw or decrypted archives. Do not infer approval from the final line.
 
 ## Created files and cleanup
 
