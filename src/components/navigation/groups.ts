@@ -20,6 +20,14 @@ export const teacherToolbar: [label: string, href: string, icon: IconName, class
   ['Curriculum', '/teacher/curriculum/dashboard', 'map', false, 'Curric'],
   ['East Time', '/teacher/east-time', 'clock', false, 'East'], // East Time teams are independent of the CS class period
 ]
+/** Primary classroom workflow; existing administration remains available in the sidebar. */
+export const cockpitToolbar: [label: string, href: string, icon: IconName, classScoped: boolean, short: string][] = [
+  ['Morning Setup', '/teacher/display', 'display', false, 'Morning'],
+  ['Teach Live', '/teacher/seating', 'people', true, 'Teach'],
+  ['Live CFU', '/teacher/cfu', 'check', true, 'CFU'],
+  ['Broadcast', '/teacher/broadcast', 'radio', false, 'Music'],
+  ['Timer', '/teacher/timer', 'clock', false, 'Timer'],
+]
 // Simplified teacher experience: six daily workspaces + a quieter Settings & Administration area.
 // Every functional destination of the previous menu is still listed exactly once (tests/navigation.test.ts).
 export const teacherGroups: Group[] = [
@@ -216,3 +224,12 @@ export const studentGroups: Group[] = [
     ],
   },
 ]
+
+// Student entry points reuse existing routes; the full navigation remains available.
+export const studentPrimary = [
+  ['Today', '/crawler'],
+  ['Character', '/crawler/identity'],
+  ['Activities', '/crawler/checkpoint'],
+  ['Collection', '/crawler/inventory'],
+  ['Profile', '/crawler/preferences'],
+] as const

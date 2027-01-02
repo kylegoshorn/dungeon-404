@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {sharedProjectorSource,cfuProjectorKey,eastTimeChoice,eastTimeTeamKey,setCfuProjector,clearCfuProjector} from '../src/lib/classroom/shared-projector.ts'
@@ -53,4 +54,19 @@ test('quick East Time selection remembers the team and hides timer/CFU without d
   assert.equal(showEastTimeProjector(key,null).team,undefined)
   assert.equal(storage.getItem(eastTimeTeamKey(key)),null)
  }finally{Reflect.deleteProperty(globalThis,'localStorage');Reflect.deleteProperty(globalThis,'window')}
+})
+
+test('music channel is a presentation route and CFU or timer still override it', () => {
+ const base={cfu:null,periods:[],timer:false,choice:{kind:'music',scale:1},grades:['7th']}
+ assert.equal(sharedProjectorSource(base),'/display/music')
+ assert.equal(sharedProjectorSource({...base,timer:true}),'/display/timer?clean=1&room=1')
+})
+
+
+test('music projector queries only public presentation fields', () => {
+ const source = readFileSync(new URL('../src/app/display/music/page.tsx', import.meta.url), 'utf8')
+ const query = source.match(/select b\.song_title[\s\S]*?limit 1/)?.[0] ?? ''
+ assert.ok(query, 'projector has an explicit allowlisted query')
+ for (const privateField of ['video_url', 'comment', 'student_id', 'real_name']) assert.equal(query.includes(privateField), false, privateField)
+ assert.match(source, /await requireStaff\(\)/)
 })

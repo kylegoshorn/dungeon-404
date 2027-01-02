@@ -36,6 +36,7 @@ export default async function TeacherLayout({
   return (
     <WorkspaceShell
       teacher
+      projectorKey={'d404.projector.v1:'+user.id}
       admin={user.role === 'admin'}
       classes={classes}
       initialSaved={saved}

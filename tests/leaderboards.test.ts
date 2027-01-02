@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { freshDb, newStudent, uuid } from './helpers.ts'
-import { rankRows, studentBoard, personalProgress, teacherBoard } from '../src/lib/recognition/leaderboards.ts'
+import { rankRows, studentBoard, personalProgress, teacherBoard, classProjectorBoard } from '../src/lib/recognition/leaderboards.ts'
 import { setRecognitionSettings, setRecognitionPrefs } from '../src/lib/recognition/hall.ts'
 import { awardXp, undoXp } from '../src/lib/game/engine.ts'
 import type { SessionUser } from '../src/lib/auth.ts'
@@ -9,6 +9,22 @@ import type { SessionUser } from '../src/lib/auth.ts'
 test('rankRows: OASIS tie order, shared ranks, zero XP never ranked', () => {
   const r = rankRows([{ id: 'b', tag: 'zed', xp: 10 }, { id: 'a', tag: 'Amy', xp: 10 }, { id: 'c', tag: 'Bo', xp: 30 }, { id: 'd', tag: 'Nil', xp: 0 }])
   assert.deepEqual(r.map(x => [x.tag, x.rank]), [['Bo', 1], ['Amy', 2], ['zed', 2]])
+})
+
+test('class projector excludes opted-out students and respects the class ranking switch', async () => {
+  const db = await freshDb()
+  try {
+    const [classroom] = await db.query('select * from classrooms limit 1')
+    const [hidden, visible] = await db.query('select user_id,crawler_name from students where classroom_id=$1 limit 2', [classroom.id])
+    await db.query('update students set xp=1000 where user_id=$1', [hidden.user_id])
+    await db.query('update students set xp=999 where user_id=$1', [visible.user_id])
+    await db.tx(q => setRecognitionPrefs(q, {id:hidden.user_id,role:'student'} as SessionUser, hidden.user_id, {hide_from_boards:true}))
+    const rows = await classProjectorBoard(db, {id:classroom.id,rankings_enabled:true})
+    assert.ok(rows.some(row => row.tag === visible.crawler_name))
+    assert.ok(rows.every(row => row.tag !== hidden.crawler_name))
+    assert.ok(rows.every(row => Object.keys(row).sort().join(',') === 'level,tag'))
+    assert.deepEqual(await classProjectorBoard(db, {id:classroom.id,rankings_enabled:false}), [])
+  } finally { await db.close() }
 })
 
 test('leaderboards: class rule preserved, weekly and season standings, top-N only, opt-out, gamer tags only', async () => {
@@ -42,6 +58,11 @@ test('leaderboards: class rule preserved, weekly and season standings, top-N onl
     const hidden = await studentBoard(db, s.user_id, 'class', 'week')
     assert.equal(hidden.youListed, false)
     assert.equal(hidden.hidden, true)
+    const [classmate] = await db.query('select user_id from students where classroom_id=$1 and user_id<>$2 limit 1', [c.id, s.user_id])
+    const [optedOut] = await db.query('select crawler_name from students where user_id=$1', [s.user_id])
+    const classmateBoard = await studentBoard(db, classmate.user_id, 'class', 'season')
+    assert.ok(classmateBoard.rows.every(row => row.tag !== optedOut.crawler_name), 'an opt-out is excluded from classmates’ boards')
+    assert.ok(classmateBoard.rows.every(row => Object.keys(row).sort().join() === 'level,rank,tag,xp,you'))
     assert.equal((await personalProgress(db, s.user_id)).week, 450)
     // Board size setting caps public rows.
     await db.tx(q => setRecognitionSettings(q, teacher, c.id, { board_size: 3 }))

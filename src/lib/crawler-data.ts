@@ -3,6 +3,7 @@ import {currentInstructionalWeek} from './season/server'
 import { getDb, type Row } from './db'
 import { getConfig, raceAvailable, classAvailable, comboDescription, DEFAULT_OWNED } from './game/engine'
 import { levelProgress } from './game/config'
+import { studentBoard } from './recognition/leaderboards'
 
 export async function getCrawler(userId: string) {
   const db = await getDb()
@@ -47,11 +48,8 @@ export async function getDashboard(c: Crawler) {
     db.query<Row>(`select name, (data->'unlock'->>'level')::int as level from content where kind = 'race' and status = 'published' and data->'unlock'->>'type' = 'level' and (data->'unlock'->>'level')::int > $1 order by 2 limit 2`, [c.s.level]),
     db.query<Row>(`select name, (data->>'unlockLevel')::int as level from content where kind = 'class' and status = 'published' and (data->>'unlockLevel') is not null and (data->>'unlockLevel')::int > $1 order by 2 limit 1`, [c.s.level]),
   ])
-  let ranking: { rank: number; total: number; top: Row[] } | null = null
-  if (c.s.rankings_enabled) {
-    const all = await db.query<Row>(`select s.user_id, s.crawler_name, s.xp, s.level from students s join app_users u on u.id = s.user_id and u.active where s.classroom_id = $1 order by s.xp desc, s.crawler_name`, [c.s.classroom_id])
-    ranking = { rank: all.findIndex(r => r.user_id === uid) + 1, total: all.length, top: all.slice(0, 5) }
-  }
+  const board = await studentBoard(db, uid, 'class', 'season')
+  const ranking = board.available ? board.rows : null
   const cfg = c.cfg
   const upcoming: { label: string; at: number }[] = []
   const L = c.s.level as number

@@ -6,6 +6,7 @@ import { staffClassrooms, pickClass } from '@/lib/teacher-data'
 import { SystemFace, FloorScene, ContentArt, Corp } from '@/components/art'
 import { AutoRefresh } from './refresh'
 import { locationLabel } from '@/lib/worlds'
+import { classProjectorBoard } from '@/lib/recognition/leaderboards'
 
 export const metadata = { title: 'Projector Display' }
 export const dynamic = 'force-dynamic'
@@ -29,7 +30,7 @@ export default async function Display({ searchParams }: { searchParams: Promise<
   const released = [...floors].reverse().find(f => f.released) ?? floors[0]
   const week=season?await currentInstructionalWeek(db,season.id,cls.campaign_grade,released?.floor_number??1):1
   const current=floors.find(f=>f.floor_number===week)??released
-  const top = cls.rankings_enabled ? await db.query<Row>(`select s.crawler_name, s.level, s.xp from students s join app_users u on u.id = s.user_id and u.active where s.classroom_id = $1 order by s.xp desc limit 5`, [cls.id]) : []
+  const top = await classProjectorBoard(db, cls as { id: string; rankings_enabled: boolean })
   const latest = feed[0]
   return (
     <main className="display">
@@ -55,7 +56,7 @@ export default async function Display({ searchParams }: { searchParams: Promise<
       <section className="stack">
         {events.map(e => <div key={e.name} className="panel"><div className="mono" style={{ color: 'var(--orange)' }}>CLASSROOM EVENT · {e.mode}</div><h2>{e.name}</h2><p>{e.objective}</p>
           <div className="bar gold" style={{ height: 34 }}><span style={{ width: `${Math.min(100, (e.progress / e.goal) * 100)}%` }} /></div><div className="big" style={{ fontSize: '1.4em' }}>{e.progress} / {e.goal}</div></div>)}
-        {cls.rankings_enabled && <div className="panel"><h2>Top crawlers</h2><ol>{top.map(t => <li key={t.crawler_name}><strong>{t.crawler_name}</strong> · Lv {t.level}</li>)}</ol></div>}
+        {cls.rankings_enabled && <div className="panel"><h2>Top crawlers</h2><ol>{top.map(t => <li key={t.tag}><strong>{t.tag}</strong> · Lv {t.level}</li>)}</ol></div>}
         {current?.bid && !current.boss_defeated_at && <div className="panel row"><ContentArt item={{ id: current.bid, kind: 'boss', name: current.boss, data: current.bdata }} size={120} /><div><div className="mono dim">CURRENT BOSS</div><h2>{current.boss}</h2></div></div>}
         <div className="panel"><h2>System feed</h2><ul className="plain">{feed.slice(1, 5).map((f, i) => <li key={i}><strong>{f.headline}</strong></li>)}</ul></div>
         {ad[0] && <div className="panel hazard"><div className="mono dim">A MESSAGE FROM GLIMMERDYNE</div><strong>{ad[0].name}</strong><p style={{ margin: 0 }}>{ad[0].description}</p></div>}

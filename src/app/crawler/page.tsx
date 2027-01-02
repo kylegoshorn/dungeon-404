@@ -54,6 +54,7 @@ export default async function CrawlerInterface() {
         <p className="notice" style={{ margin: '0 0 .6rem' }}>New here? <Link href="/crawler/welcome">Take the two-minute orientation</Link> — or skip it there and start on your objectives.</p>
       )}
       <BellWork/>
+      <LiveCheckpoint />
       {/* ------------------------------------------------------------ stage */}
       <section className="cx-stage" aria-labelledby="cx-name">
         <div className="cx-backdrop" aria-hidden="true" style={{ backgroundImage: `url(${paintedArt('world-'+world.id) ?? sceneForFloor(c.floor)})` }} />
@@ -133,9 +134,6 @@ export default async function CrawlerInterface() {
         </Link>
       ) : null}
 
-      {/* ------------------------------------------------------------ live academic activity first */}
-      <LiveCheckpoint />
-
       {/* ------------------------------------------------------------ mission deck */}
       <nav className="cx-deck" aria-label="Academic quick access">
         <a href="#cx-obj"><Glyph glyph="clipboard" color="#ffc177" size={30} /><span>Objectives<small>{openObjectives ? `${openObjectives} awaiting` : 'All verified'}</small></span></a>
@@ -198,8 +196,8 @@ export default async function CrawlerInterface() {
           <BroadcastPanel studentId={user.id} />
           {d.ranking && (
             <section className="cx-rank" aria-labelledby="rank-h">
-              <header className="cx-head"><h2 id="rank-h">Class Rankings</h2><span className="cx-k">You · #{d.ranking.rank} of {d.ranking.total}</span></header>
-              <ol>{d.ranking.top.map((r, i) => <li key={r.user_id as string} className={r.user_id === s.user_id ? 'me' : ''}><b>#{i + 1}</b><span>{r.crawler_name as string}</span><em>Lv {r.level as number}</em></li>)}</ol>
+              <header className="cx-head"><h2 id="rank-h">Class Rankings</h2></header>
+              <ol>{d.ranking.map((r, i) => <li key={`${r.tag}-${i}`} className={r.you ? 'me' : ''}><b>#{r.rank}</b><span>{r.tag}</span><em>Lv {r.level} · {r.xp} XP</em></li>)}</ol>
             </section>
           )}
         </div>

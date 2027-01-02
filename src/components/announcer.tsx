@@ -1,4 +1,5 @@
 'use client'
+import { clearBellDrafts } from '@/lib/bell-work/draft'
 import { wakePollers, CHECKPOINT_WAKE } from '@/lib/client/use-poll'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
@@ -175,7 +176,7 @@ export function Announcer({ crawlerName, userKey, seasonKey }: { crawlerName: st
 
 /** Exit button that also clears this crawler's H.A.L.L. data from a shared device before signing out. */
 export function SignOutButton({ className = 'btn sm ghost', label = 'Exit' }: { className?: string; label?: string }) {
-  return <form action={logout} onSubmit={() => hall.signOut()}><button className={className}>{label}</button></form>
+  return <form action={logout} onSubmit={() => { hall.signOut(); try { clearBellDrafts(sessionStorage) } catch {} }}><button className={className}>{label}</button></form>
 }
 
 /** Top-bar button: H.A.L.L.'s sound controls, recent announcements with replay, and orientation. */

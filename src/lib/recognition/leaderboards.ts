@@ -42,6 +42,13 @@ async function candidates(q: Queryable, classIds: string[], period: Period) {
     where s.classroom_id in (select (jsonb_array_elements_text($1::jsonb))::uuid) ${hidden}`, period === 'week' ? [JSON.stringify(classIds), weekOf()] : [JSON.stringify(classIds)])
 }
 
+/** Projector view: honor the class switch and expose only public tag and level. */
+export async function classProjectorBoard(q: Queryable, classroom: { id: string; rankings_enabled: boolean }) {
+  if (!classroom.rankings_enabled) return []
+  return rankRows(await candidates(q, [classroom.id], 'season')).slice(0, 5)
+    .map(({ tag, level }) => ({ tag, level }))
+}
+
 export type StudentBoard = { scope: Scope; period: Period; available: boolean; reason?: string; size: number; rows: (Omit<Ranked, 'id'> & { you: boolean })[]; youListed: boolean; hidden: boolean }
 
 /** A student's view. Returns only gamer tag, XP, level and rank for the top N. */
